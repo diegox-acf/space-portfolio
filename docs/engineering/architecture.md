@@ -1,0 +1,130 @@
+# Architecture
+
+## Overview
+
+A **static Next.js site** (App Router, `output: 'export'`). Every route is a real HTML page with its content (plain view). The **3D universe is a client-side layer** mounted once in the root layout, so it persists across route changes, and it only loads when the device can run it and the visitor hasn't chosen plain view.
+
+```
+                 ┌───────────────────────────── root layout ─────────────────────────────┐
+ static HTML ──► │  <PlainContent/>  (the route's page: real content, always in the DOM) │
+ per route       │                                                                       │
+                 │  <Universe/>  (client only, lazy)                                      │
+                 │    ├── <Canvas>  persistent R3F canvas                                 │
+                 │    │     └── <ObservatoryScene/> | <SystemScene/>   one at a time      │
+                 │    └── DOM overlay: HUD · autopilot · cards · loading · prompts       │
+                 │                                                                       │
+                 │  <Terminal/>    (lazy, on demand, works in both modes)                 │
+                 │  <ShipCursor/>  (fine pointers only)                                   │
+                 └───────────────────────────────────────────────────────────────────────┘
+```
+
+In universe mode the plain content is visually replaced by the canvas and cards but stays in the DOM (screen readers and search engines read it). In plain mode the universe is never downloaded.
+
+## Routes
+
+| Route | Plain page | Universe |
+|---|---|---|
+| `/` | Home with all sections | Observatory hero |
+| `/system` | Map as a list | Free flight, no card |
+| `/about` | About | Landed on the sun |
+| `/stack` | Stack | Landed on the satellite ring |
+| `/experience` | Mission log | Landed at the station |
+| `/contact` | Contact | Landed at the relay beacon |
+| `/projects/[slug]` | Project | Landed on the planet |
+| `/experiments/[slug]` | Experiment | Landed on the asteroid |
+| `/extras/[slug]` | Extra | Landed on the probe |
+| `/now` | Now | Landed in the nebula |
+| `/dev/null` | Graveyard | Landed at the black hole |
+| not found (`404.html`) | Planet 404 poster | Planet 404 |
+
+Dynamic segments are generated at build time (`generateStaticParams`) from the content layer.
+
+## Modes and state
+
+**Mode:** `plain` | `universe`. Chosen from capability + the visitor's stored choice. Switching plays S3.
+
+**Universe state machine** (one place, in the store):
+
+```
+loading → hero → warping → flying ⇄ approaching ⇄ landing → landed → takingOff → flying
+hero ⇄ (returning) ⇄ flying          deepLink → printIn → landed          any → trapped → flying
+terminal is an overlay flag, not a state
+```
+
+**Store (zustand), sliced:**
+
+| Slice | Holds |
+|---|---|
+| `mode` | plain / universe, device tier, reduced motion, pointer type |
+| `journey` | state machine value, current scene, current and previous destination |
+| `flight` | ship position/velocity (kept outside React renders; read in `useFrame`) |
+| `ui` | autopilot open, card open, terminal open, hints shown |
+| `prefs` | muted, ship cursor on, plain view chosen (persisted) |
+| `progress` | last destination, Planet 404 found (persisted) |
+
+Hot per-frame data (ship transform, pointer) lives in refs or transient store reads, never in React state.
+
+## URL ⇄ world sync
+
+- Landing → `router.push(route)` (shallow; the layout and canvas persist). Taking off → `/system`.
+- Route change from outside (Back/Forward, terminal `cd`, a link) → the store sees the new destination → autopilot hop + landing.
+- First load on a destination route → deep link path (S4 print-in, mount in orbit).
+
+## Content pipeline
+
+```
+content/*.ts  ──(zod validation at build)──►  typed content
+      │                                         │
+      ├──► plain pages (server components)       ├──► world layout (orbit order, sizes)
+      ├──► terminal file system                  ├──► autopilot menu
+      └──► sitemap, metadata, JSON-LD            └──► sky constellations
+```
+
+## Tokens pipeline
+
+`tokens/palette.json` + `tokens/motion.json` → a small build step generates CSS custom properties (and the Tailwind theme, if adopted) and typed TS constants. The same tokens feed the 3D materials and GSAP easings.
+
+## Loading strategy
+
+1. HTML + critical CSS (plain content) paint first.
+2. After first paint (idle callback): capability check → if universe, load the R3F chunk + Observatory assets (loading screen shows real progress).
+3. While the hero is showing: prefetch the System scene chunk.
+4. On demand: terminal chunk + VT323 font; ambient audio after the first click; star catalogue with the hero.
+
+## Proposed folder structure
+
+```
+space-portfolio/
+├── docs/                  source of truth (this folder)
+├── .specify/              Spec Kit: constitution, templates
+├── specs/                 Spec Kit: NNN-feature/{spec,plan,tasks}.md
+├── app/                   Next.js routes (plain pages) + root layout
+├── content/               typed content + zod schemas
+├── tokens/                palette.json, motion.json (+ generator)
+├── src/
+│   ├── universe/          canvas, scenes, objects, shaders, camera rigs
+│   ├── ui/                DOM components (cards, HUD, buttons, patch)
+│   ├── terminal/          parser, file system, console UI
+│   ├── cursor/            ship cursor
+│   ├── sky/               astronomy wrappers, catalogue loader
+│   ├── audio/             Web Audio helpers
+│   └── state/             zustand store, state machine
+├── public/                fonts (VT323), patch images, star data
+└── tests/                 unit, component, e2e
+```
+
+Final structure is fixed in the feature 01 plan.
+
+## Persistence
+
+`localStorage` only, prefixed `sp:` — `sp:view`, `sp:muted`, `sp:cursor`, `sp:last`, `sp:found404`, `sp:hints`. No cookies; no backend.
+
+## Failure handling
+
+- Error boundary around the universe: any crash → plain view with a short notice.
+- WebGL context lost → same.
+- Content validation errors fail the build (never at runtime).
+
+## Static export constraints
+
+No server runtime: no middleware, no ISR, no API routes, no on-demand image optimisation (images are pre-sized or unoptimised). The 404 page is the exported `404.html`. Trailing-slash and `/dev/null` paths are verified in feature 01.

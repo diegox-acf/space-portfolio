@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Space portfolio — type &amp; colour study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- one link per family, so a single failure can't take the others down -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,100..900,0..100,0..1&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#e9e4da;color:#1d1d24;font:15px/1.5 system-ui,"Segoe UI",sans-serif}
+  .wrap{width:1300px;margin:0 auto;padding:44px 0 100px}
+  header h1{font-size:32px;margin:0 0 6px;letter-spacing:-.01em}
+  header p{margin:0;color:#57545f;max-width:900px}
+  .toc{display:flex;gap:6px;margin-top:16px}
+  .toc a{font-size:13px;color:#1d1d24;text-decoration:none;padding:4px 12px;border-radius:999px;border:1px solid rgba(0,0,0,.2)}
+  .toc a:hover{background:#fff}
+  section{margin-top:60px;scroll-margin-top:20px}
+  h2{font-size:24px;margin:0 0 4px}
+  h2 small{font-size:14px;font-weight:500;color:#57545f;margin-left:8px}
+  .row{margin-top:30px}
+  .rowh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .key{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 6px;border-radius:8px;background:#1d1d24;color:#fff;font-weight:800;font-size:14px}
+  .rowh b{font-size:18px}
+  .meta{color:#57545f;font-size:14px}
+  .pick{font-size:12px;font-weight:700;color:#fff;background:#e0245e;padding:2px 8px;border-radius:999px}
+  .vibe{margin:6px 0 12px;color:#3b3842;max-width:1000px;font-size:14px}
+  .sw{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 8px}
+  .sw div{display:flex;align-items:center;gap:6px;font:12px ui-monospace,Consolas,monospace;color:#3b3842;background:#fff;border-radius:8px;padding:3px 8px 3px 3px}
+  .sw i{width:20px;height:20px;border-radius:5px;border:1px solid rgba(0,0,0,.2)}
+  .contrast{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 12px}
+  .contrast span{font-size:12px;padding:2px 9px;border-radius:999px;background:#fff;border:1px solid rgba(0,0,0,.12)}
+  .contrast span.ok b{color:#1b6b3a} .contrast span.bad b{color:#b0213f}
+
+  /* ---------- the specimen: hero + planet card + terminal ---------- */
+  .spec{display:grid;grid-template-columns:600px 300px 300px;gap:20px;padding:20px;background:#d8d0c1;border-radius:18px;width:1280px}
+  .spec .hero{position:relative;height:300px;border-radius:14px;overflow:hidden;background:linear-gradient(180deg,var(--bg) 0%,var(--bg) 48%,var(--bg2) 100%);color:var(--onBg)}
+  .spec .hero::before{content:"";position:absolute;inset:0;background-image:radial-gradient(circle,var(--star) 1px,transparent 1.7px),radial-gradient(circle,var(--star) .7px,transparent 1.2px);background-size:53px 47px,29px 37px;background-position:0 0,13px 19px;opacity:.5}
+  .spec .bh{position:absolute;right:4px;top:14px;width:260px;height:156px;overflow:visible}
+  .spec .hill{position:absolute;left:0;bottom:0;width:100%;height:56px;fill:var(--hill)}
+  .spec .txt{position:absolute;left:26px;bottom:76px;right:20px}
+  .kicker{font:600 11px/1.2 var(--body);letter-spacing:.28em;text-transform:uppercase;color:var(--kicker);margin-bottom:6px}
+  .nick{font-family:var(--display);font-weight:var(--dw);font-size:calc(78px * var(--ds));line-height:.95;letter-spacing:var(--dtrack);text-transform:var(--dcase);font-variation-settings:var(--dvs);font-stretch:var(--dstretch);color:var(--name);text-shadow:4px 4px 0 var(--nameShadow);white-space:nowrap}
+  .tagline{font:400 15px/1.3 var(--body);margin-top:8px;opacity:.92}
+  .btns{position:absolute;left:26px;bottom:16px;display:flex;gap:10px}
+  .b1,.b2,.bt span{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 16px;border-radius:999px;font:700 13px var(--body);white-space:nowrap}
+  .b1{background:var(--accent);color:var(--ink);border:2.5px solid var(--ink);box-shadow:0 3px 0 var(--ink)}
+  .b2{border:2px solid var(--onBg);color:var(--onBg)}
+  .spark{display:none;width:.74em;height:.74em;margin-left:.03em;vertical-align:-.03em;overflow:visible;filter:drop-shadow(4px 4px 0 var(--nameShadow))}
+  .spark path{fill:var(--accent2);stroke:var(--ink);stroke-width:7;stroke-linejoin:round}
+  .spark-on .x{display:none} .spark-on .spark{display:inline-block}
+
+  .pcard{position:relative;background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:14px;box-shadow:6px 6px 0 var(--ink);padding:16px;display:flex;flex-direction:column;gap:8px;height:300px;overflow:hidden}
+  .pcard .tg{font:700 10.5px var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--accentInk)}
+  .pcard h3{margin:0;font-family:var(--display);font-weight:var(--dw);font-size:calc(28px * var(--ds));line-height:1.05;text-transform:var(--dcase);font-variation-settings:var(--dvs);font-stretch:var(--dstretch);letter-spacing:var(--dtrack)}
+  .pcard p{margin:0;font:400 13.5px/1.45 var(--body)}
+  .pcard .ch{display:flex;gap:6px;flex-wrap:wrap}
+  .pcard .ch span{font:600 11px var(--mono);padding:2px 8px;border:2px solid var(--ink);border-radius:999px;background:color-mix(in srgb,var(--paper) 60%,white)}
+  .pcard .lk{display:flex;gap:12px;font:700 12.5px var(--body)}
+  .pcard .lk span{text-decoration:underline;text-underline-offset:2px}
+  .pcard .bt{margin-top:auto;display:flex;gap:8px}
+  .bt span{height:32px;padding:0 13px;font-size:12px;border:2.5px solid var(--ink);color:var(--ink)}
+  .bt span.pri{background:var(--accent);box-shadow:0 3px 0 var(--ink)}
+
+  .tm{position:relative;background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:12px;box-shadow:6px 6px 0 var(--ink);overflow:hidden;height:300px}
+  .tm .th{background:var(--accent);border-bottom:3px solid var(--ink);padding:7px 12px;font:700 11px var(--mono);letter-spacing:.04em;display:flex;justify-content:space-between}
+  .tm pre{margin:0;padding:10px 12px;font:400 12px/19px var(--mono);white-space:pre}
+  .tm .p{color:var(--hotInk);font-weight:700} .tm .c{color:var(--coolInk);font-weight:700}
+  .tm .cur{display:inline-block;width:8px;height:14px;background:var(--ink);vertical-align:-2px}
+
+  /* paper grain (toggle) */
+  .grain .hero::after,.grain .pcard::after,.grain .tm::after{content:"";position:absolute;inset:0;pointer-events:none}
+  .grain .hero::after{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .7 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");opacity:.16}
+  .grain .pcard::after,.grain .tm::after{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .7 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");opacity:.22;mix-blend-mode:multiply}
+
+  /* font pairings */
+  .fA{--display:system-ui,"Segoe UI",sans-serif;--dw:800;--ds:1;--dtrack:.01em;--dcase:none;--dvs:normal;--dstretch:100%;--body:system-ui,"Segoe UI",sans-serif;--mono:ui-monospace,Consolas,monospace}
+  .fB{--display:"Unbounded",sans-serif;--dw:800;--ds:.74;--dtrack:0;--dcase:none;--dvs:normal;--dstretch:100%;--body:"Inter",sans-serif;--mono:"Space Mono",monospace}
+  .fC{--display:"Fraunces",serif;--dw:900;--ds:1.02;--dtrack:0;--dcase:none;--dvs:"SOFT" 100,"WONK" 1;--dstretch:100%;--body:"Work Sans",sans-serif;--mono:"DM Mono",monospace}
+  .fD{--display:"Barlow Condensed",sans-serif;--dw:800;--ds:1.3;--dtrack:.02em;--dcase:uppercase;--dvs:normal;--dstretch:100%;--body:"DM Sans",sans-serif;--mono:"JetBrains Mono",monospace}
+  .fE{--display:"Archivo",sans-serif;--dw:900;--ds:.8;--dtrack:0;--dcase:none;--dvs:normal;--dstretch:125%;--body:"IBM Plex Sans",sans-serif;--mono:"IBM Plex Mono",monospace}
+
+  /* mixer */
+  .controls{display:flex;gap:24px;align-items:center;flex-wrap:wrap;margin:12px 0 16px;padding:12px 16px;background:#fff;border-radius:14px;width:1280px}
+  .seg{display:flex;align-items:center;gap:6px}
+  .seg>span{font-weight:700;font-size:13px;margin-right:4px}
+  .seg button{font:600 13px system-ui,sans-serif;height:34px;min-width:44px;padding:0 12px;border-radius:999px;border:1.5px solid #1d1d24;background:#fff;color:#1d1d24;cursor:pointer}
+  .seg button[aria-pressed=true]{background:#1d1d24;color:#fff}
+  .controls label{display:flex;align-items:center;gap:6px;font-size:14px;cursor:pointer}
+  .controls input{width:18px;height:18px}
+  .sel{margin-left:auto;font-size:13px;color:#57545f}
+
+  /* extra ideas */
+  .ideas{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:16px;width:1280px}
+  .idea{background:#fff;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
+  .idea .tile{height:210px;border-radius:12px;display:grid;place-items:center;overflow:hidden;position:relative}
+  .idea h3{margin:0;font-size:16px}
+  .idea p{margin:0;font-size:13.5px;color:#3b3842}
+  .misreg{position:relative;isolation:isolate;font:900 64px/1 system-ui,"Segoe UI",sans-serif;color:var(--hot);letter-spacing:.01em}
+  .misreg::after{content:attr(data-t);position:absolute;left:4px;top:3px;color:var(--cool);mix-blend-mode:multiply}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- flat poster black hole, coloured by the palette's CSS variables -->
+    <symbol id="bh2" viewBox="-200 -120 400 240" overflow="visible">
+      <path d="M -170 0 A 170 44 0 0 1 170 0" fill="none" style="stroke:var(--accent)" stroke-width="22"/>
+      <path d="M -96 2 A 96 96 0 0 1 96 2" fill="none" style="stroke:var(--accent2)" stroke-width="12"/>
+      <circle r="66" fill="none" style="stroke:var(--accent2)" stroke-width="3"/>
+      <circle r="61" style="fill:var(--void);stroke:var(--ink)" stroke-width="4"/>
+      <path d="M -170 0 A 170 44 0 0 0 170 0" fill="none" style="stroke:var(--accent)" stroke-width="22"/>
+      <path d="M -150 6 A 150 34 0 0 0 150 6" fill="none" style="stroke:var(--accent2)" stroke-width="5"/>
+      <path d="M -176 4 A 176 52 0 0 0 176 4" fill="none" style="stroke:var(--hot)" stroke-width="4"/>
+      <g style="stroke:var(--bg)" stroke-width="2.5"><line x1="-158" y1="24" x2="158" y2="24"/><line x1="-138" y1="32" x2="138" y2="32"/><line x1="-114" y1="39" x2="114" y2="39"/></g>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <header>
+    <h1>Type &amp; colour study</h1>
+    <p>Your pick so far is <b>A + P1</b>: the demo font and the poster palette. Everything else is an alternative to compare against it. Each row shows the same three pieces: hero, planet card, terminal. The <b>mixer</b> at the bottom combines any font with any palette. Fonts load from Google Fonts, so this page needs internet.</p>
+    <nav class="toc"><a href="#fonts">Fonts</a><a href="#palettes">Palettes</a><a href="#mixer">Mixer</a><a href="#ideas">Other ideas</a></nav>
+  </header>
+
+  <section id="fonts">
+    <h2>Font pairings <small>display · body · terminal, all on palette P1</small></h2>
+    <div id="fontRows"></div>
+  </section>
+
+  <section id="palettes">
+    <h2>Palettes <small>all with font A, contrast checked against WCAG AA</small></h2>
+    <div id="palRows"></div>
+  </section>
+
+  <section id="mixer">
+    <h2>Mixer <small>combine any font with any palette</small></h2>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Font"><span>Font</span><span id="fontBtns" style="display:flex;gap:6px"></span></div>
+      <div class="seg" role="group" aria-label="Palette"><span>Palette</span><span id="palBtns" style="display:flex;gap:6px"></span></div>
+      <label><input type="checkbox" id="tGrain"> Paper grain</label>
+      <label><input type="checkbox" id="tSpark"> X as a spark</label>
+      <span class="sel" id="selLabel"></span>
+    </div>
+    <div id="mixContrast" class="contrast"></div>
+    <div id="mixOut"></div>
+  </section>
+
+  <section id="ideas">
+    <h2>Other ideas <small>small touches that make the poster look yours</small></h2>
+    <div class="ideas" id="ideaGrid">
+      <div class="idea">
+        <div class="tile" id="ideaSpark"></div>
+        <h3>X as a spark</h3>
+        <p>The X in DIEGOX becomes a four-point star: the letter the black hole eats first and the first thing Hawking radiation rebuilds. Doubles as the favicon. Try it in the mixer.</p>
+      </div>
+      <div class="idea">
+        <div class="tile" id="ideaPatch"></div>
+        <h3>Personal mission patch</h3>
+        <p>One badge for the favicon, the social-preview image and the sun (About). Your full name runs around the rim.</p>
+      </div>
+      <div class="idea">
+        <div class="tile" id="ideaTexture"></div>
+        <h3>Print texture</h3>
+        <p>Paper grain plus halftone dots in the shadows make the 3D look screen-printed instead of computer-rendered. Toggle "Paper grain" in the mixer.</p>
+      </div>
+      <div class="idea">
+        <div class="tile" id="ideaMisreg"></div>
+        <h3>Riso misregistration</h3>
+        <p>Two ink layers slightly out of register: a cheap, very "printed" accent for hover states, and for the moment the black hole tugs a letter.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+const FONTS = {
+  A: { name: 'Current demo', meta: 'Segoe UI (your system font) + Consolas', pick: true,
+       vibe: 'Clean, friendly, neutral: what you saw in the drafts. One catch: it is your operating system\'s font, so on a Mac it becomes SF Pro and on Android Roboto. To keep this exact look everywhere we would ship a matching web font (for example Selawik, Microsoft\'s open-source Segoe UI look-alike).' },
+  B: { name: 'Space-age wide', meta: 'Unbounded + Inter + Space Mono',
+       vibe: 'Wide, rounded, futuristic: like a 1970s space-programme logo. Space Mono gives the terminal a retro typewriter feel.' },
+  C: { name: '70s soft serif', meta: 'Fraunces (soft, wonky) + Work Sans + DM Mono',
+       vibe: 'The most "retro poster": a chunky, soft serif like a 70s book cover. Warm and distinctive; less techy.' },
+  D: { name: 'Launch poster', meta: 'Barlow Condensed + DM Sans + JetBrains Mono',
+       vibe: 'Tall condensed capitals like mission posters and hangar signage. Loud and graphic, with a very readable terminal font.' },
+  E: { name: 'Mission control', meta: 'Archivo Expanded + IBM Plex Sans + IBM Plex Mono',
+       vibe: 'A wide, heavy grotesk plus engineering-grade Plex: control-room hardware labels. The most serious option.' },
+};
+
+const PALS = {
+  P1: { title: 'Poster night', pick: true, note: 'Deep navy sky, cream paper, orange and sun accents, red and teal for details. Calm and classic.',
+        bg:'#141c38', bg2:'#2f3f6e', hill:'#0a0e1f', star:'#f3e6c8', onBg:'#f3e6c8', kicker:'#ffd27a', name:'#f3e6c8', nameShadow:'#d9483b',
+        paper:'#f3e6c8', ink:'#141a2e', void:'#05060c', accent:'#f08a3c', accent2:'#ffd27a', hot:'#d9483b', cool:'#3fb8b0',
+        accentInk:'#9a4310', hotInk:'#a3301f', coolInk:'#1d6f69' },
+  P2: { title: 'Sunset dusk', note: 'The sky warms from aubergine to rust at the horizon. Cosier and more dramatic.',
+        bg:'#2a1630', bg2:'#9c4232', hill:'#1a0c1e', star:'#ffe9cc', onBg:'#f7e8d0', kicker:'#ffc857', name:'#f7e8d0', nameShadow:'#1a0c1e',
+        paper:'#f7e8d0', ink:'#1f1024', void:'#0d0610', accent:'#ff8a3d', accent2:'#ffc857', hot:'#e0453a', cool:'#2fa69a',
+        accentInk:'#9c3d0c', hotInk:'#a32a20', coolInk:'#1b6b63' },
+  P3: { title: 'Mission blueprint', note: 'A cooler blueprint-blue sky with red-orange and mustard, like 70s space-agency print. The most technical feel.',
+        bg:'#0f2440', bg2:'#1f4a7a', hill:'#081628', star:'#dfe9f2', onBg:'#efe7d6', kicker:'#f3a712', name:'#efe7d6', nameShadow:'#e4572e',
+        paper:'#efe7d6', ink:'#0b1626', void:'#03070d', accent:'#e4572e', accent2:'#f3a712', hot:'#c0392b', cool:'#7cc6d6',
+        accentInk:'#a3361a', hotInk:'#922b21', coolInk:'#22606f' },
+  P4: { title: 'Riso daylight', note: 'A light, printed-paper version: navy ink on cream with fluoro orange, pink and blue. Bold and unusual for a space site: "printed night".',
+        bg:'#f1e4c9', bg2:'#e6cfa6', hill:'#d9bd8c', star:'#1b2340', onBg:'#1b2340', kicker:'#b0213f', name:'#1b2340', nameShadow:'#ff6f3c',
+        paper:'#fffaf0', ink:'#1b2340', void:'#1b2340', accent:'#ff6f3c', accent2:'#ffd23f', hot:'#ff4d6d', cool:'#2f6fdb',
+        accentInk:'#b3400f', hotInk:'#b0213f', coolInk:'#2556b0' },
+};
+
+const SPARK = '<svg class="spark" viewBox="-50 -50 100 100" aria-hidden="true"><path d="M0 -46 C 5 -10 10 -5 46 0 C 10 5 5 10 0 46 C -5 10 -10 5 -46 0 C -10 -5 -5 -10 0 -46 Z"/></svg>';
+
+const TEMPLATE = `
+  <div class="hero">
+    <svg class="bh" viewBox="0 0 400 240" aria-hidden="true"><use href="#bh2" width="400" height="240"/></svg>
+    <svg class="hill" viewBox="0 0 600 56" preserveAspectRatio="none" aria-hidden="true"><path d="M0 28 C 100 8 200 22 300 28 C 400 34 500 12 600 20 L600 56 L0 56Z"/></svg>
+    <div class="txt">
+      <div class="kicker">Diego Adrian Charca Flores</div>
+      <div class="nick">DIEGO<span class="x">X</span>${SPARK}</div>
+      <div class="tagline">Software developer · backend &amp; cloud</div>
+    </div>
+    <div class="btns"><span class="b1">&#9654; Launch</span><span class="b2">&gt;_ Terminal</span></div>
+  </div>
+  <div class="pcard">
+    <div class="tg">Project · newest · 2026</div>
+    <h3>[Project 1]</h3>
+    <p>One line about what it does and why it matters. Numbers look like this: 0123456789.</p>
+    <div class="ch"><span>Go</span><span>AWS</span><span>Terraform</span><span>K8s</span></div>
+    <div class="lk"><span>Live ↗</span><span>Repo ↗</span><span>Case study</span></div>
+    <div class="bt"><span>Take off</span><span class="pri">Next planet →</span></div>
+  </div>
+  <div class="tm">
+    <div class="th"><span>TERMINAL · diegox@space:~</span><span>help</span></div>
+<pre><span class="p">$</span> ls
+about  now  projects/  dev/null
+<span class="p">$</span> open project-1
+<span class="c">› autopilot engaged…</span>
+<span class="c">› landed on [Project 1]</span>
+<span class="p">$</span> echo "bugs" &gt; /dev/null
+<span class="c">› the void says thanks.</span>
+<span class="p">$</span> whoami
+diegox · Diego Adrian Charca Flores
+<span class="p">$</span> <span class="cur"></span></pre>
+  </div>`;
+
+function applyPal(el, p) { for (const k in p) if (typeof p[k] === 'string' && p[k][0] === '#') el.style.setProperty('--' + k, p[k]); }
+function spec(fk, pk, opts = {}) {
+  const d = document.createElement('div');
+  d.className = 'spec f' + fk + (opts.grain ? ' grain' : '') + (opts.spark ? ' spark-on' : '');
+  applyPal(d, PALS[pk]); d.innerHTML = TEMPLATE; return d;
+}
+
+// WCAG contrast
+function lum(hex) { const c = hex.slice(1); return [0, 2, 4].map(i => parseInt(c.substr(i, 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4)).reduce((a, v, i) => a + v * [.2126, .7152, .0722][i], 0); }
+function ratio(a, b) { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); }
+function contrastHTML(p) {
+  const checks = [['Text on sky', p.onBg, p.bg], ['Text near horizon', p.onBg, p.bg2], ['Name kicker', p.kicker, p.bg], ['Ink on paper', p.ink, p.paper],
+                  ['Card tag', p.accentInk, p.paper], ['Terminal prompt', p.hotInk, p.paper], ['Terminal reply', p.coolInk, p.paper], ['Launch label', p.ink, p.accent]];
+  return checks.map(([label, fg, bg]) => { const r = ratio(fg, bg), ok = r >= 4.5; return `<span class="${ok ? 'ok' : 'bad'}">${label} <b>${r.toFixed(1)}:1 ${ok ? '✓' : '✗'}</b></span>`; }).join('');
+}
+
+// font rows
+const fontRows = document.getElementById('fontRows');
+for (const [k, f] of Object.entries(FONTS)) {
+  const row = document.createElement('div'); row.className = 'row';
+  row.innerHTML = `<div class="rowh"><span class="key">${k}</span><b>${f.name}</b><span class="meta">${f.meta}</span>${f.pick ? '<span class="pick">your pick so far</span>' : ''}</div><p class="vibe">${f.vibe}</p>`;
+  row.appendChild(spec(k, 'P1')); fontRows.appendChild(row);
+}
+
+// palette rows
+const palRows = document.getElementById('palRows');
+const SW = [['bg', 'sky'], ['bg2', 'horizon'], ['paper', 'paper'], ['ink', 'ink'], ['accent', 'accent'], ['accent2', 'sun'], ['hot', 'hot'], ['cool', 'cool']];
+for (const [k, p] of Object.entries(PALS)) {
+  const row = document.createElement('div'); row.className = 'row';
+  row.innerHTML = `<div class="rowh"><span class="key">${k}</span><b>${p.title}</b>${p.pick ? '<span class="pick">your pick so far</span>' : ''}</div><p class="vibe">${p.note}</p>
+    <div class="sw">${SW.map(([key, label]) => `<div><i style="background:${p[key]}"></i>${label} ${p[key]}</div>`).join('')}</div>
+    <div class="contrast">${contrastHTML(p)}</div>`;
+  row.appendChild(spec('A', k)); palRows.appendChild(row);
+}
+
+// mixer
+const state = { f: 'A', p: 'P1', grain: false, spark: false };
+function mkBtns(hostId, keys, field) {
+  const host = document.getElementById(hostId);
+  keys.forEach(k => { const b = document.createElement('button'); b.type = 'button'; b.textContent = k; b.onclick = () => { state[field] = k; render(); }; b.dataset.k = k; host.appendChild(b); });
+}
+mkBtns('fontBtns', Object.keys(FONTS), 'f'); mkBtns('palBtns', Object.keys(PALS), 'p');
+document.getElementById('tGrain').onchange = e => { state.grain = e.target.checked; render(); };
+document.getElementById('tSpark').onchange = e => { state.spark = e.target.checked; render(); };
+function render() {
+  document.querySelectorAll('#fontBtns button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === state.f));
+  document.querySelectorAll('#palBtns button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === state.p));
+  document.getElementById('selLabel').textContent = `Showing ${state.f} · ${FONTS[state.f].name}  +  ${state.p} · ${PALS[state.p].title}`;
+  document.getElementById('mixContrast').innerHTML = contrastHTML(PALS[state.p]);
+  const out = document.getElementById('mixOut'); out.innerHTML = ''; out.appendChild(spec(state.f, state.p, state));
+}
+render();
+
+// ideas
+(function ideas() {
+  const P = PALS.P1;
+  const spark = document.getElementById('ideaSpark'); applyPal(spark, P); spark.classList.add('fA', 'spark-on');
+  spark.style.background = P.bg;
+  spark.innerHTML = `<div class="nick" style="--ds:.62">DIEGO<span class="x">X</span>${SPARK}</div>`;
+
+  const patch = document.getElementById('ideaPatch'); applyPal(patch, P); patch.style.background = '#efe9dd';
+  patch.innerHTML = `<svg viewBox="0 0 220 220" width="196" height="196" role="img" aria-label="Mission patch with a black hole and the name Diegox">
+      <defs><path id="ring" d="M 110 110 m -84 0 a 84 84 0 1 1 168 0 a 84 84 0 1 1 -168 0"/></defs>
+      <circle cx="110" cy="110" r="106" fill="${P.ink}"/>
+      <circle cx="110" cy="110" r="99" fill="${P.paper}" stroke="${P.accent}" stroke-width="4"/>
+      <circle cx="110" cy="110" r="70" fill="${P.bg}" stroke="${P.ink}" stroke-width="4"/>
+      <text font-family="system-ui,sans-serif" font-size="11" font-weight="800" letter-spacing="2.2" fill="${P.ink}"><textPath href="#ring">DIEGO ADRIAN CHARCA FLORES · EST. [YEAR] ·</textPath></text>
+      <svg x="42" y="58" width="136" height="82" viewBox="0 0 400 240"><use href="#bh2" width="400" height="240"/></svg>
+      <rect x="50" y="136" width="120" height="28" rx="4" fill="${P.accent}" stroke="${P.ink}" stroke-width="3"/>
+      <text x="110" y="156" text-anchor="middle" font-family="system-ui,sans-serif" font-size="16" font-weight="900" letter-spacing="1" fill="${P.ink}">DIEGOX</text>
+    </svg>`;
+
+  const tex = document.getElementById('ideaTexture'); applyPal(tex, P); tex.style.background = P.bg; tex.classList.add('grain');
+  tex.innerHTML = `<svg viewBox="0 0 280 210" width="100%" height="100%" aria-hidden="true">
+      <defs>
+        <pattern id="ht" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="1.6" fill="${P.ink}" fill-opacity=".55"/></pattern>
+        <clipPath id="c1"><circle cx="78" cy="105" r="56"/></clipPath><clipPath id="c2"><circle cx="204" cy="105" r="56"/></clipPath>
+        <filter id="gr"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" result="n"/><feColorMatrix in="n" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .5 0" result="a"/><feComposite in="a" in2="SourceGraphic" operator="in" result="g"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="g"/></feMerge></filter>
+      </defs>
+      <circle cx="78" cy="105" r="56" fill="${P.cool}"/><g clip-path="url(#c1)"><circle cx="100" cy="126" r="56" fill="#2a8f89"/></g>
+      <circle cx="78" cy="105" r="56" fill="none" stroke="${P.ink}" stroke-width="4"/>
+      <g filter="url(#gr)"><circle cx="204" cy="105" r="56" fill="${P.cool}"/><g clip-path="url(#c2)"><circle cx="226" cy="126" r="56" fill="#2a8f89"/><circle cx="226" cy="126" r="56" fill="url(#ht)"/></g></g>
+      <circle cx="204" cy="105" r="56" fill="none" stroke="${P.ink}" stroke-width="4"/>
+      <text x="78" y="190" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="${P.onBg}">clean</text>
+      <text x="204" y="190" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="${P.onBg}">printed</text>
+    </svg>`;
+
+  const mis = document.getElementById('ideaMisreg'); applyPal(mis, P); mis.style.background = P.paper;
+  mis.innerHTML = '<div class="misreg" data-t="DIEGOX">DIEGOX</div>';
+})();
+</script>
+</body>
+</html>

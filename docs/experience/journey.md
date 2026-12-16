@@ -1,0 +1,93 @@
+# Visitor journey
+
+The path from first paint to reading content, with timings. Each step names the feature that builds it.
+
+## 1 · First paint (0–0.5 s) · feature 01, 02
+
+- The server-rendered HTML paints immediately: kicker, **DIEGO✦** wordmark, the full name **Diego Adrian Charca Flores** (the real `h1`), tagline, and a "plain view" link.
+- Nothing waits for JavaScript or 3D. If the visitor's device cannot run the universe, this page simply stays as plain view.
+
+## 2 · Loading (≈1–3 s) · feature 02
+
+- The **mission patch** sits in the centre inside a **12-segment progress ring**. Segments light up with real download progress.
+- A **T-minus countdown** (T–03, T–02, T–01) runs underneath. It follows progress; it never fakes time.
+- If loading takes longer than ~8 s, a "continue in plain view" link appears.
+
+## 3 · Observatory hero · feature 02, 09
+
+- The camera looks up at the **black hole** above the hill. The name sits beside it.
+- The black hole eats the name (spaghettification, the ✦ first), then **Hawking radiation** sparks leak from the ring and click the letters back. The name is readable at least a third of the loop.
+- Pointer movement shifts 6 depth layers (**parallax X1**). On phones, device tilt does the same.
+- Drag to look around the **real night sky** with Diego's skill constellations.
+- Buttons: **▶ Launch** (with an orbiting spark), **>_ Terminal**, and a small **plain view** link. Returning visitors also see **Continue flight**.
+
+## 4 · Launch (≈3 s, skippable) · feature 03
+
+- The click on Launch also unlocks sound (feature 10) and, on iPhone, asks for tilt permission.
+- **S1 warp:** the camera tilts up, stars stretch into streaks, you sweep past the black hole's bent light and come out near the sun with the ship ready.
+- Skip with a click, Space or Esc. Reduced motion: a 250 ms crossfade.
+
+## 5 · First flight · feature 03
+
+- A one-time controls hint: WASD/arrows on desktop, the on-screen joystick on phones.
+- The **autopilot menu** is open the first time, then folds into a corner button.
+- The newest planet gently pulses so people know where to go.
+
+## 6 · Landing and reading · feature 04
+
+- Fly close: a prompt appears (**E** on desktop, **Land** button on phones). Or pick a destination in the autopilot.
+- The camera swoops into orbit (2–3 s) and the card opens: **C1 iris** out of the planet on desktop, **C2 print-run bottom sheet** on phones.
+- The URL changes to that destination (for example `/projects/[slug]`).
+- **Take off** or **Esc** reverses the swoop and returns to flight.
+
+## 7 · Getting back · feature 03
+
+- The **Observatory** button in the HUD plays the warp in reverse, back to the hero.
+- The browser **Back** button moves between destinations (it takes off from the current one and flies to the previous one).
+
+## Shared links (deep links) · feature 04
+
+- Opening `/projects/[slug]` directly skips the hero: **S4 halftone print-in**, a ~1 s intro, then straight into that planet's close-up with the card open.
+- The card has a "start from the beginning" link to the hero.
+- Without WebGL, the same URL simply shows the plain page.
+
+## Returning visitors · feature 03
+
+- The last destination is remembered locally. The hero offers **Continue flight**, which skips the warp and flies there.
+
+## Terminal at any time · feature 05
+
+- `>_` (or the backtick key) opens the console: it rises, the world dims, the CRT powers on. `cd`, `open` and `ls` drive the same destinations. `exit` or Esc powers it off.
+
+## Fallbacks and preferences
+
+| Situation | What happens |
+|---|---|
+| No WebGL, or a very weak device | Plain view only. Same URLs, same content. |
+| WebGL context lost mid-flight | Switch to plain view with a short notice; the URL is kept. |
+| `prefers-reduced-motion` | Camera swoops and transitions become 250 ms fades and cuts; no parallax; still hero name with a slow glow. |
+| Visitor picks plain view | **S3 poster swap** to plain pages; the choice is remembered. A "back to the universe" link swaps back. |
+| Sound | Never before the first click. Mute is always visible and remembered. |
+| Slow network or Save-Data on | Lower device tier; the universe is offered, not forced. |
+
+## Mobile summary
+
+Nearly everything works on phones. Differences:
+
+- Tilt instead of pointer parallax (permission asked at the first tap).
+- Joystick + boost + Land buttons; autopilot is the main way to travel.
+- Cards are bottom sheets (C2).
+- Terminal shows only the DATA lamps and adds quick-command chips above the keyboard.
+- No ship cursor (touch has no pointer). First tap on a planet shows its label; a second tap lands.
+- Lower device tier by default: fewer stars and asteroids, no bloom.
+
+## Journey states
+
+```
+first paint ─► loading ─► hero ─┬─► warping ─► flying ⇄ landing ⇄ landed
+                                │                 │
+                                │      ◄── returning (reverse warp) ◄──┘
+                                ├─► terminal (overlay, from any state)
+                                └─► plain view (from any state)
+deep link ─► print-in ─► landed
+```

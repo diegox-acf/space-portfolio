@@ -1,0 +1,52 @@
+# Roadmap
+
+Build order, milestones and scope tiers. Each feature file in `features/` becomes one Spec Kit spec, numbered the same way (`features/03-launch-and-flight.md` → `specs/003-launch-and-flight/`).
+
+## Tiers
+
+| Tier | Meaning |
+|---|---|
+| **must** | v1 is not v1 without it |
+| **should** | planned for v1; first to cut if time runs out |
+| **could** | only if time allows |
+
+## Features in build order
+
+| # | Feature | Tier | Depends on | Why this position |
+|---|---|---|---|---|
+| 01 | [Plain view + foundation](features/01-plain-view.md) | must | – | Sets up the app, tokens, content and deploy. Every later feature enhances these pages. A readable site ships on day one. |
+| 02 | [Loading + Observatory hero](features/02-loading-and-hero.md) | must | 01 | The first impression and the first 3D scene. Proves the style pipeline (toon, outlines, grain). |
+| 03 | [Launch + flight](features/03-launch-and-flight.md) | must | 02 | The playable layer: warp, solar system, ship, autopilot, HUD. |
+| 04 | [Landing + cards](features/04-landing-and-cards.md) | must | 03 | Turns the world into a portfolio: every destination opens its content and has a URL. |
+| 05 | [Terminal](features/05-terminal.md) | must | 04 | One of the three memorable moments; also a second way to navigate. |
+| 06 | [/dev/null](features/06-dev-null.md) | should | 03, 04 | Reuses the hero black hole; adds graveyard, feed the void, gravity trap. |
+| 07 | [/now nebula](features/07-now-nebula.md) | should | 03, 04 | Small, self-contained destination. |
+| 08 | [Ship cursor](features/08-ship-cursor.md) | should | 02 (hero), 03 (planet hand-off) | DOM-only; can be built any time after 03. |
+| 09 | [Real-time sky](features/09-real-time-sky.md) | should | 02 | Replaces the hero's placeholder star field with the visitor's real sky. |
+| 10 | [Sound](features/10-sound.md) | could | 02–05 | Adds sounds to moments that already exist. |
+| 11 | [Easter egg: Planet 404](features/11-easter-egg.md) | should | 03, 04, 05 | Needs the world edge, landing and the terminal. |
+
+## Milestones
+
+| Milestone | Features | Result | Rough estimate |
+|---|---|---|---|
+| **M1 Readable** | 01 | A complete, fast, accessible content site on Vercel | 2–3 days |
+| **M2 First impression** | 02 | The Observatory hero with the black hole eating the name | 3–4 days |
+| **M3 Flyable** | 03, 04 | Launch, fly, land, read; URLs per destination | 6–8 days |
+| **M4 Dev toys** | 05, 06, 08 | Terminal, /dev/null, ship cursor | 4–6 days |
+| **M5 Living sky** | 07, 09 | /now nebula, the real night sky | 3–4 days |
+| **M6 Polish + launch** | 10, 11, real content | Sound, Planet 404, real CV content, performance and accessibility pass | 3–5 days |
+
+Estimates are guesses for a solo developer working with Claude; total roughly 4–6 weeks. Re-estimate after M2, when the 3D style pipeline is proven.
+
+## Cut lines
+
+- **If behind after M3:** ship M1–M3 + 05 (terminal) as v1. Move 06–11 to v1.1 in that order.
+- **Never cut:** plain view, reduced-motion paths, keyboard access, the budgets in [engineering/quality.md](engineering/quality.md).
+- **Cut inside features first:** each feature file marks its own optional parts (for example terminal tab completion, nebula haze).
+
+## Before public launch
+
+- Replace every placeholder with real content from Diego's CV and links ([experience/content-model.md](experience/content-model.md)).
+- Final performance and accessibility pass on a real mid-range phone.
+- Choose the domain (see [engineering/deployment.md](engineering/deployment.md)).

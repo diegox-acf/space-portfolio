@@ -1,0 +1,77 @@
+# 01 · Plain view + foundation
+
+**Tier:** must · **Depends on:** – · **Milestone:** M1 Readable
+
+## Goal
+
+Ship a complete, fast, accessible content site, with no 3D, that every later feature enhances. Set up the foundation the universe builds on: the app, design tokens, the content layer, SEO and deployment.
+
+## User stories
+
+- As a visitor without WebGL (or who prefers it), I can read everything about Diego in ordinary pages.
+- As a search engine or link-preview bot, I get real HTML, a title, a description and the mission patch as the preview image for every page.
+- As a keyboard or screen-reader user, I can reach every piece of content in a logical order.
+- As Diego, I edit content in one place and both plain view and the universe update.
+
+## Behaviour
+
+**Foundation**
+- Next.js app as a static export, TypeScript strict, pnpm. Folder layout as in [engineering/architecture.md](../engineering/architecture.md).
+- **Design tokens:** one palette file (P1) and one motion file generate the CSS custom properties and the TypeScript constants. See [design/art-direction.md](../design/art-direction.md) and [design/motion.md](../design/motion.md).
+- **Content layer:** typed, validated content per [experience/content-model.md](../experience/content-model.md), filled with placeholders.
+- **Signature pieces built as reusable components now:** mission patch (SVG), spark ✦, paper grain overlay, B4 button, ink-draw link, dashed sun-yellow focus ring.
+
+**Pages (one static HTML file per route)**
+
+| Route | Plain view content |
+|---|---|
+| `/` | Home: hero block (wordmark DIEGO✦, full name as `h1`, tagline), then sections for About, Projects, Experiments, Experience, Stack, Extras, Now, /dev/null and Contact, each linking to its page |
+| `/about` | Bio, patch, links |
+| `/projects/<slug>` | Project page: title, tagline, date, role, stack chips, summary, highlights, moons as "sub-features", links |
+| `/experiments/<slug>` | Experiment page |
+| `/experience` | Mission log of the 4 roles |
+| `/stack` | Stack grouped by category and tier |
+| `/extras/<slug>` | Extra page |
+| `/now` | Now items with `updatedAt` |
+| `/dev/null` | Graveyard entries with lessons (feed the void comes in feature 06) |
+| `/contact` | Contact links |
+| `/system` | The map as a list (a human-readable sitemap) |
+| any unknown | 404 page (plain poster version; Planet 404 art arrives in feature 11) |
+
+**Layout:** retro poster style in DOM: navy sky background, cream paper cards with ink borders, paper grain, P1 accents. A header with the patch, the nickname and a "**Enter the universe**" link (hidden until feature 02 exists; afterwards it plays the S3 poster swap).
+
+**SEO and sharing:** per-page title and description, canonical URL, Open Graph and Twitter card with the patch image, `sitemap.xml`, `robots.txt`, JSON-LD `Person` (name, alternateName `Diegox`, `sameAs` links).
+
+**Deploy:** Vercel project connected to the repo; preview deploys per branch; production from `main`. CI runs lint, type check, unit tests and build. See [engineering/deployment.md](../engineering/deployment.md).
+
+## Acceptance criteria
+
+- [ ] Every route above builds to static HTML and renders its content with JavaScript disabled.
+- [ ] Changing a value in the content files changes plain view after a rebuild; no content is duplicated in components.
+- [ ] Colours, spacing, durations and easings come only from tokens (no hard-coded hex values in components).
+- [ ] Lighthouse on a mid-range mobile profile: Performance ≥ 95, Accessibility 100, Best Practices ≥ 95, SEO 100.
+- [ ] LCP < 2.0 s, CLS < 0.05 on a mid-range phone profile; first-load JS within the budget in [engineering/quality.md](../engineering/quality.md).
+- [ ] Every interactive element is reachable by keyboard with the visible dashed focus ring; headings form a correct outline; colour contrast AA.
+- [ ] Link previews show the patch, title and description (checked with a preview debugger).
+- [ ] A build check lists remaining placeholders.
+- [ ] Deployed on Vercel; preview URL per branch.
+
+## Mobile
+
+Single column, generous tap targets (≥ 44 px), cards full width. Same content.
+
+## Reduced motion
+
+Hover and press effects drop the movement and keep colour changes.
+
+## Out of scope
+
+Any 3D, the loading screen, the terminal, feed the void, sound, the ship cursor.
+
+## Open questions
+
+| Question | Default |
+|---|---|
+| Content format: TypeScript objects, JSON + Markdown, or MDX? | TypeScript objects + Markdown strings, validated with zod |
+| Tailwind CSS for DOM styling? | Yes (v4), themed from the tokens; confirm in the plan |
+| Ship a look-alike web font for font A? | No; system stack |

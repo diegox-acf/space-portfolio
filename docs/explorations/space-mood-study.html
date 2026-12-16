@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Space portfolio — mood study</title>
+<style>
+  :root{--bg:#07070d;--ink:#ece9f2;--dim:#9a97ad;--accent:#ffb46b;--line:rgba(255,255,255,.12)}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:var(--bg);color:var(--ink);font:14px/1.45 ui-sans-serif,system-ui,"Segoe UI",sans-serif}
+  body{display:flex;flex-direction:column;overflow:hidden}
+  header{display:flex;align-items:baseline;gap:16px;padding:14px 18px 6px}
+  header h1{font-size:17px;font-weight:600}
+  header span{color:var(--dim);font-size:13px}
+  main{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:10px;padding:10px 12px 12px;min-height:0}
+  .tile{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);min-height:0}
+  .tile canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+  .tile canvas:active{cursor:grabbing}
+  .cap{position:absolute;left:0;bottom:0;right:0;padding:40px 16px 14px;background:linear-gradient(transparent,rgba(0,0,0,.72));pointer-events:none}
+  .tag{color:var(--accent);font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:600}
+  .cap h2{font-size:19px;margin:1px 0 3px}
+  .cap p{color:#d4d1e0;max-width:46ch;font-size:13px}
+  .cap ul{display:flex;gap:6px;margin-top:8px;list-style:none;flex-wrap:wrap}
+  .cap li{font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.22);color:#e4e1ee}
+  .exp{position:absolute;top:10px;right:10px;padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.45);color:var(--ink);font:inherit;font-size:12px;cursor:pointer;backdrop-filter:blur(6px)}
+  .exp:hover{background:rgba(0,0,0,.7)}
+  .tile.full{position:fixed;inset:0;z-index:50;border-radius:0;border:none}
+  @media (max-width:800px){main{grid-template-columns:1fr;grid-template-rows:repeat(4,70vh);overflow:auto}body{overflow:auto}}
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<header><h1>Mood study</h1><span>Same scene, four art directions · drag to orbit · Expand for full screen</span></header>
+<main id="grid"></main>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+const R = 5, Y = new THREE.Vector3(0, 1, 0);
+
+/* ---------- texture helpers ---------- */
+const canvasTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
+const vGradient = stops => canvasTex(4, 512, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); stops.forEach(([s, c]) => g.addColorStop(s, c)); x.fillStyle = g; x.fillRect(0, 0, w, h); });
+const dot = canvasTex(64, 64, (x) => { const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.3, 'rgba(255,255,255,.8)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); });
+const glow = (r, g, b) => canvasTex(128, 128, (x) => { const gr = x.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, `rgba(${r},${g},${b},1)`); gr.addColorStop(.15, `rgba(${r},${g},${b},.8)`); gr.addColorStop(.4, `rgba(${r},${g},${b},.15)`); gr.addColorStop(1, `rgba(${r},${g},${b},0)`); x.fillStyle = gr; x.fillRect(0, 0, 128, 128); });
+
+function stars(n, color, size, opacity = 1) {
+  const p = new Float32Array(n * 3), v = new THREE.Vector3();
+  for (let i = 0; i < n; i++) { v.randomDirection().multiplyScalar(180 + Math.random() * 120); p.set([v.x, v.y, v.z], i * 3); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+  return new THREE.Points(g, new THREE.PointsMaterial({ color, size, map: dot, transparent: true, opacity, depthWrite: false }));
+}
+
+// periodic value noise → equirectangular planet texture
+const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123; return s - Math.floor(s); };
+function vnoise(x, y, per) {
+  const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+  const w = i => ((i % per) + per) % per;
+  const a = hash(w(xi), yi), b = hash(w(xi + 1), yi), c = hash(w(xi), yi + 1), d = hash(w(xi + 1), yi + 1);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
+function marsTex() {
+  return canvasTex(512, 256, (x, W, H) => {
+    const img = x.createImageData(W, H), dark = new THREE.Color(0x3e170c), mid = new THREE.Color(0xa8552e), light = new THREE.Color(0xe6ae7c), c = new THREE.Color();
+    for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) {
+      let n = 0, amp = .5, per = 5;
+      for (let o = 0; o < 5; o++) { n += amp * vnoise(px / W * per, py / H * per / 2, per); per *= 2; amp *= .5; }
+      const t = Math.min(1, Math.max(0, (n - .25) * 1.8));
+      c.copy(dark).lerp(mid, Math.min(1, t * 1.6)); if (t > .6) c.lerp(light, (t - .6) / .4);
+      const lat = Math.abs(py / H - .5) * 2; if (lat > .86) c.lerp(new THREE.Color(0xf4efe8), Math.min(1, (lat - .86) * 9));
+      const i = (py * W + px) * 4; img.data[i] = c.r * 255; img.data[i + 1] = c.g * 255; img.data[i + 2] = c.b * 255; img.data[i + 3] = 255;
+    }
+    x.putImageData(img, 0, 0);
+  });
+}
+const retroSun = () => canvasTex(256, 256, (x) => {
+  const g = x.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, '#ffd27a'); g.addColorStop(1, '#ef5a3a');
+  x.fillStyle = g; x.beginPath(); x.arc(128, 128, 126, 0, Math.PI * 2); x.fill();
+  x.globalCompositeOperation = 'destination-out';
+  for (let i = 0; i < 7; i++) { const y = 140 + i * 17, h = 2 + i * 1.6; x.fillRect(0, y, 256, h); }
+});
+
+/* ---------- shared scene content (geometry + roles; moods dress it) ---------- */
+const mesh = (geo, role, extra = {}) => { const m = new THREE.Mesh(geo); m.userData = { role, ...extra }; return m; };
+function rocket() {
+  const g = new THREE.Group();
+  const pad = mesh(new THREE.CylinderGeometry(1.2, 1.3, .22, 18), 'dark'); pad.position.y = .11;
+  const body = mesh(new THREE.CylinderGeometry(.42, .5, 2.6, 18), 'hull'); body.position.y = 1.52;
+  const nose = mesh(new THREE.ConeGeometry(.42, .95, 18), 'accent'); nose.position.y = 3.3;
+  const win = mesh(new THREE.SphereGeometry(.16, 14, 10), 'glass'); win.position.set(0, 2.25, .42);
+  g.add(pad, body, nose, win);
+  for (let i = 0; i < 3; i++) { const a = i * Math.PI * 2 / 3, f = mesh(new THREE.BoxGeometry(.08, .8, .6), 'accent'); f.position.set(Math.sin(a) * .55, .65, Math.cos(a) * .55); f.rotation.y = a; g.add(f); }
+  return g;
+}
+function dish() {
+  const g = new THREE.Group();
+  const base = mesh(new THREE.CylinderGeometry(.2, .32, 1.1, 12), 'metal'); base.position.y = .55;
+  const pivot = new THREE.Group(); pivot.position.y = 1.1; pivot.rotation.x = .55;
+  const bowl = mesh(new THREE.SphereGeometry(1.3, 28, 10, 0, Math.PI * 2, 0, 1.0), 'hull', { double: true, noOutline: true }); bowl.rotation.x = Math.PI; bowl.position.y = 1.3;
+  const horn = mesh(new THREE.CylinderGeometry(.04, .04, 1.0, 6), 'metal'); horn.position.y = .5;
+  const tip = mesh(new THREE.SphereGeometry(.12, 10, 8), 'accent'); tip.position.y = 1.0;
+  pivot.add(bowl, horn, tip); g.add(base, pivot); return g;
+}
+function dome() {
+  const g = new THREE.Group();
+  const ring = mesh(new THREE.CylinderGeometry(1.25, 1.35, .28, 22), 'dark'); ring.position.y = .14;
+  const glass = mesh(new THREE.SphereGeometry(1.15, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), 'glass'); glass.position.y = .28;
+  const small = mesh(new THREE.SphereGeometry(.6, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), 'glass'); small.position.set(1.75, .05, .3);
+  const tube = mesh(new THREE.CylinderGeometry(.15, .15, .9, 10), 'metal'); tube.rotation.z = Math.PI / 2; tube.position.set(1.2, .25, .15);
+  g.add(ring, glass, small, tube); return g;
+}
+function place(scene, obj, dir, radius, scale = .62) {
+  dir = dir.clone().normalize(); obj.scale.setScalar(scale);
+  obj.quaternion.setFromUnitVectors(Y, dir); obj.position.copy(dir).multiplyScalar(radius); scene.add(obj); return obj;
+}
+const PROP_DIRS = [new THREE.Vector3(.05, 1, .25), new THREE.Vector3(.85, .55, .35), new THREE.Vector3(-.75, .6, .45)];
+
+function backdrop(scene) {
+  const moon = mesh(new THREE.IcosahedronGeometry(1.1, 3), 'moon'); scene.add(moon);
+  const gas = new THREE.Group(); gas.position.set(-24, 7, -34);
+  gas.add(mesh(new THREE.SphereGeometry(3.4, 48, 32), 'gas'));
+  const ring = mesh(new THREE.RingGeometry(4.6, 6.8, 96), 'ring', { double: true, noOutline: true }); ring.rotation.x = -Math.PI / 2.6; gas.add(ring);
+  scene.add(gas);
+  return { moon };
+}
+
+/* ---------- dressing ---------- */
+const outlineMat = new THREE.ShaderMaterial({
+  uniforms: { color: { value: new THREE.Color(0x141a2e) }, thickness: { value: .05 } },
+  vertexShader: 'uniform float thickness; void main(){ vec3 p = position + normal * thickness; gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }',
+  fragmentShader: 'uniform vec3 color; void main(){ gl_FragColor = vec4(color, 1.0); }',
+  side: THREE.BackSide,
+});
+function dress(root, mood) {
+  const list = []; root.traverse(o => { if (o.isMesh && o.userData.role && !o.userData.dressed) list.push(o); });
+  list.forEach(o => {
+    o.userData.dressed = true;
+    const color = mood.pal[o.userData.role] ?? 0xffffff;
+    if (mood.id === 'neon') {
+      o.material = new THREE.MeshBasicMaterial({ color: 0x000000, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1, side: o.userData.double ? THREE.DoubleSide : THREE.FrontSide });
+      const lc = new THREE.Color(color).multiplyScalar(1.4);
+      o.add(new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, 20), new THREE.LineBasicMaterial({ color: lc })));
+    } else {
+      o.material = mood.mat(o.userData.role, color);
+      if (o.userData.double) o.material.side = THREE.DoubleSide;
+      if (mood.outline && !o.userData.noOutline) { const ol = new THREE.Mesh(o.geometry, outlineMat); o.add(ol); }
+    }
+  });
+}
+
+/* ---------- moods ---------- */
+const toonRamp = (() => { const t = new THREE.DataTexture(new Uint8Array([90, 90, 90, 255, 170, 170, 170, 255, 255, 255, 255, 255]), 3, 1); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; })();
+
+const MOODS = [
+  {
+    id: 'toy', tag: 'A', name: 'Toy world',
+    blurb: 'Low-poly and flat-shaded under a warm sunset sky. Friendly and handmade; simple models and no heavy effects.',
+    tags: ['Playful', 'Light on GPU', 'Easy on mobile'],
+    pal: { hull: 0xfff4e6, accent: 0xff8a5c, glass: 0x7fd8ff, metal: 0xd9d4cc, dark: 0x4a4670, moon: 0xe2d8f5, gas: 0xb79cff, ring: 0xffc58a, tree: 0x3f9e78, trunk: 0x8a5a3c },
+    mat: (role, color) => new THREE.MeshStandardMaterial({ color, flatShading: true, roughness: .85 }),
+    setup(scene) {
+      scene.background = vGradient([[0, '#1d2050'], [.55, '#5a3f78'], [1, '#e48d6a']]);
+      scene.add(stars(500, 0xfff1dd, 1.6, .8));
+      scene.add(new THREE.HemisphereLight(0xc8d6ff, 0xffb08a, 1.2));
+      const d = new THREE.DirectionalLight(0xfff0dd, 1.8); d.position.set(8, 10, 6); scene.add(d);
+      const geo = new THREE.IcosahedronGeometry(R, 5), pos = geo.attributes.position, cols = new Float32Array(pos.count * 3), v = new THREE.Vector3(), c = new THREE.Color();
+      const grass = new THREE.Color(0x63c29c), deep = new THREE.Color(0x3f9e86), sand = new THREE.Color(0xf2d49b);
+      for (let i = 0; i < pos.count; i++) {
+        v.fromBufferAttribute(pos, i).normalize();
+        const h = .18 * Math.sin(v.x * 5 + 1) * Math.sin(v.y * 4 + 2) * Math.sin(v.z * 6);
+        const k = (h + .18) / .36; c.copy(deep).lerp(grass, k); if (k > .8) c.lerp(sand, (k - .8) * 5);
+        v.multiplyScalar(R + h); pos.setXYZ(i, v.x, v.y, v.z); cols.set([c.r, c.g, c.b], i * 3);
+      }
+      geo.setAttribute('color', new THREE.BufferAttribute(cols, 3)); geo.computeVertexNormals();
+      scene.add(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 1 })));
+      for (let i = 0; i < 16; i++) {
+        const dir = new THREE.Vector3().randomDirection(); if (PROP_DIRS.some(p => p.clone().normalize().dot(dir) > .9)) continue;
+        const t = new THREE.Group(), s = .7 + Math.random() * .5;
+        const top = mesh(new THREE.ConeGeometry(.45 * s, 1.3 * s, 7), 'tree'); top.position.y = .45 + .65 * s;
+        const trunk = mesh(new THREE.CylinderGeometry(.08, .1, .5, 6), 'trunk'); trunk.position.y = .25;
+        t.add(top, trunk); place(scene, t, dir, R - .05, 1);
+      }
+      return R - .05;
+    },
+  },
+  {
+    id: 'cine', tag: 'B', name: 'Cinematic',
+    blurb: 'Realistic light with a true day/night edge, atmosphere glow and bloom. Feels like mission footage.',
+    tags: ['Dramatic', 'Heavier GPU', 'Needs good textures'],
+    exposure: 1.15, bloom: [.85, .55, .62],
+    pal: { hull: 0xe2ded6, accent: 0xb8582c, glass: 0x1d2a3a, metal: 0x9a9aa2, dark: 0x22222a, moon: 0x8d8984, gas: 0xa98660, ring: 0xc9a27a },
+    mat: (role, color) => new THREE.MeshStandardMaterial({ color, roughness: role === 'metal' ? .35 : .6, metalness: role === 'metal' ? .7 : .05 }),
+    setup(scene) {
+      scene.background = new THREE.Color(0x000000);
+      scene.add(stars(2500, 0xdfe8ff, .9, .9));
+      scene.add(new THREE.AmbientLight(0x8090b0, .06));
+      const sunDir = new THREE.Vector3(-1, .3, .4).normalize();
+      const d = new THREE.DirectionalLight(0xfff1e0, 7); d.position.copy(sunDir).multiplyScalar(40); scene.add(d);
+      const sun = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow(255, 230, 200), blending: THREE.AdditiveBlending, depthWrite: false }));
+      sun.position.copy(sunDir).multiplyScalar(160); sun.scale.setScalar(55); scene.add(sun);
+      const tex = marsTex();
+      scene.add(new THREE.Mesh(new THREE.SphereGeometry(R, 128, 64), new THREE.MeshStandardMaterial({ map: tex, bumpMap: tex, bumpScale: 3, roughness: 1 })));
+      scene.add(new THREE.Mesh(new THREE.SphereGeometry(R * 1.045, 96, 48), new THREE.ShaderMaterial({
+        uniforms: { c: { value: new THREE.Color(0x76aaff) }, sun: { value: sunDir } },
+        vertexShader: 'varying vec3 n; varying vec3 v; varying vec3 wn; void main(){ vec4 mv = modelViewMatrix * vec4(position,1.); n = normalize(normalMatrix*normal); wn = normalize(mat3(modelMatrix)*normal); v = normalize(-mv.xyz); gl_Position = projectionMatrix*mv; }',
+        fragmentShader: 'uniform vec3 c; uniform vec3 sun; varying vec3 n; varying vec3 v; varying vec3 wn; void main(){ float f = pow(1.0 - max(dot(n,v),0.0), 3.0); float lit = smoothstep(-0.25, 0.4, dot(wn, sun)); gl_FragColor = vec4(c * f * 1.8 * lit, f * lit); }',
+        transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
+      })));
+      return R - .02;
+    },
+  },
+  {
+    id: 'poster', tag: 'C', name: 'Retro poster',
+    blurb: 'Cel-shaded with ink outlines and a limited 70s space-age palette. Strong identity; every frame reads like an illustration.',
+    tags: ['Distinctive', 'Moderate effort', 'Great screenshots'],
+    outline: true,
+    pal: { hull: 0xf3e6c8, accent: 0xf08a3c, glass: 0x2b3a6b, metal: 0xe9d9b4, dark: 0x2b3a6b, moon: 0xf3e6c8, gas: 0xd9483b, ring: 0xf08a3c, crater: 0x2a8f89, planet: 0x3fb8b0 },
+    mat: (role, color) => new THREE.MeshToonMaterial({ color, gradientMap: toonRamp }),
+    setup(scene, camera) {
+      scene.background = vGradient([[0, '#141c38'], [1, '#2f3f6e']]);
+      scene.add(stars(350, 0xf3e6c8, 2.4, .9));
+      scene.add(new THREE.AmbientLight(0xffffff, .55));
+      const d = new THREE.DirectionalLight(0xffffff, 2.2); d.position.set(6, 9, 8); scene.add(d);
+      const sun = new THREE.Sprite(new THREE.SpriteMaterial({ map: retroSun(), depthWrite: false }));
+      sun.position.set(-5, 3.5, -70); sun.scale.setScalar(34); camera.add(sun);
+      scene.add(mesh(new THREE.IcosahedronGeometry(R, 12), 'planet'));
+      for (let i = 0; i < 9; i++) {
+        const dir = new THREE.Vector3().randomDirection(); if (PROP_DIRS.some(p => p.clone().normalize().dot(dir) > .85)) continue;
+        const cr = mesh(new THREE.CylinderGeometry(.35 + Math.random() * .5, .45 + Math.random() * .5, .08, 18), 'crater', { noOutline: true });
+        place(scene, cr, dir, R - .01, 1);
+      }
+      return R - .02;
+    },
+  },
+  {
+    id: 'neon', tag: 'D', name: 'Neon wireframe',
+    blurb: 'Glowing line art on black, like a terminal. Leans into the dev audience and pairs naturally with terminal mode.',
+    tags: ['Dev-flavoured', 'Cheap geometry', 'Relies on bloom'],
+    bloom: [1.0, .4, 0],
+    pal: { hull: 0xff4fd8, accent: 0xffb46b, glass: 0x35f2ff, metal: 0xff4fd8, dark: 0x8a5cff, moon: 0x8a5cff, gas: 0x35f2ff, ring: 0xff4fd8 },
+    setup(scene) {
+      scene.background = new THREE.Color(0x04030a);
+      scene.add(stars(1200, 0x9ff6ff, 1.1, .8));
+      scene.add(new THREE.Mesh(new THREE.SphereGeometry(R * .995, 48, 24), new THREE.MeshBasicMaterial({ color: 0x000000 })));
+      scene.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.SphereGeometry(R, 36, 18), 1), new THREE.LineBasicMaterial({ color: new THREE.Color(0x35f2ff).multiplyScalar(1.2) })));
+      return R;
+    },
+  },
+];
+
+/* ---------- tiles ---------- */
+const grid = document.getElementById('grid'), tiles = [];
+let fullTile = null;
+
+MOODS.forEach(mood => {
+  const el = document.createElement('section'); el.className = 'tile';
+  el.innerHTML = `<div class="cap"><div class="tag">Mood ${mood.tag}</div><h2>${mood.name}</h2><p>${mood.blurb}</p><ul>${mood.tags.map(t => `<li>${t}</li>`).join('')}</ul></div><button class="exp">Expand</button>`;
+  grid.appendChild(el);
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = mood.exposure ?? 1;
+  el.prepend(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(38, 1, .1, 1000); camera.position.set(4, 5.5, 21); scene.add(camera);
+  const surface = mood.setup(scene, camera);
+  [rocket(), dish(), dome()].forEach((p, i) => place(scene, p, PROP_DIRS[i], surface));
+  const { moon } = backdrop(scene);
+  dress(scene, mood);
+
+  const controls = new OrbitControls(camera, renderer.domElement);
+  Object.assign(controls, { enableDamping: true, autoRotate: true, autoRotateSpeed: .55, enablePan: false, minDistance: 9, maxDistance: 32 });
+  controls.target.set(0, 1.2, 0);
+
+  let composer = null;
+  if (mood.bloom) {
+    composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(scene, camera));
+    composer.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), ...mood.bloom));
+    composer.addPass(new OutputPass());
+  }
+
+  const resize = () => {
+    const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return;
+    renderer.setSize(w, h, false); composer?.setSize(w, h);
+    camera.aspect = w / h; camera.updateProjectionMatrix();
+  };
+  new ResizeObserver(resize).observe(el); resize();
+
+  const btn = el.querySelector('.exp');
+  const toggle = () => { const on = !el.classList.contains('full'); document.querySelectorAll('.tile.full').forEach(t => { t.classList.remove('full'); t.querySelector('.exp').textContent = 'Expand'; }); if (on) { el.classList.add('full'); btn.textContent = 'Close'; } fullTile = on ? el : null; };
+  btn.onclick = toggle; el.toggle = toggle;
+
+  tiles.push({ el, update(t) {
+    if (fullTile && fullTile !== el) return;
+    controls.update();
+    moon.position.set(Math.cos(t * .25) * 9, 2.5 + Math.sin(t * .25) * 1.5, Math.sin(t * .25) * 9);
+    composer ? composer.render() : renderer.render(scene, camera);
+  } });
+});
+
+addEventListener('keydown', e => { if (e.key === 'Escape' && fullTile) fullTile.toggle(); });
+const clock = new THREE.Clock();
+(function loop() { requestAnimationFrame(loop); const t = clock.getElapsedTime(); tiles.forEach(x => x.update(t)); })();
+</script>
+</body>
+</html>

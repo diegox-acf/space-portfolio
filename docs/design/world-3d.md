@@ -1,0 +1,87 @@
+# 3D world
+
+How the world is built and kept fast. Reference: `explorations/space-mood-study.html` (mood C, built entirely in code).
+
+## Code-first models
+
+Every model is generated in TypeScript from primitives and simple procedural geometry. No model files in v1 (Blender is in [later.md](../later.md)).
+
+| Object | Built from | Rough triangles |
+|---|---|---|
+| Sun | Sphere + striped poster disk (shader bands), flat corona ring | 2k |
+| Planets (6) | Spheres with band/crater patterns in the toon shader; optional ring | 1–3k each |
+| Moons | Low spheres | 300 each |
+| Asteroids | `InstancedMesh`: 3–4 noise-displaced icosahedron variants | 80–200 each, ~150 instances |
+| Space station | Cylinders, boxes and tori: a core + 4 docked modules with patches | 4k |
+| Relay beacon | Mast, dish (lathe), blinking light | 1k |
+| Probes (4) | Box body, dish, solar panels | 600 each |
+| Satellites | Instanced small boxes + panels on a ring | 100 each, ~20 |
+| Ship (V2 rocket) | Lathe body, 3 fin extrusions, window disc, flame cone | 1.5k |
+| Black hole | Sphere (void) + disk ring with band shader + bent-light ring (drawn) | 3k |
+| Nebula | 6–10 flat cut-paper shapes (shape geometry) with halftone shader | < 1k |
+| Observatory | Hill (displaced plane), dome (half sphere + slit), telescope (cylinders) | 6k |
+| Stars | `Points` (one draw call per field) | – |
+| Planet 404 | Lumpy sphere + little flag | 1k |
+
+Total in view stays well under the 150k-triangle budget.
+
+## Materials and shading
+
+- **One shared toon material** family: `MeshToonMaterial` (or a small custom shader) with a **3-step gradient ramp** built from palette colours. Each object picks base colours from P1 tokens; there are no texture files.
+- **Ink outlines:** inverted hull (a slightly larger back-face copy in `ink`), cheap on every tier. Thickness tuned per object scale.
+- **Lighting:** one directional light from the sun's position plus a low ambient. No real-time shadows (shading comes from the toon ramp).
+- **Post-processing:** one combined pass for **paper grain + halftone**; **bloom** only on the high tier, limited to the sun and the black-hole disk.
+
+## Scenes
+
+Only one scene is mounted at a time; the other is disposed (geometries, materials, render targets).
+
+| Scene | Contents | Camera |
+|---|---|---|
+| **Observatory** | Hill, dome, sky gradient, stars (real-time sky, feature 09), skill constellations, black hole, name letters | Fixed, looking up; parallax nudge; limited drag to look around |
+| **System** | All destinations, asteroid belt, satellites, nebula, black hole, static star field, ship | Chase camera (flight), orbit camera (landed), GSAP paths (autopilot, swoops) |
+
+## Layout
+
+- The system lies on one plane (the ecliptic). The sun is at the origin; destinations are placed outward in the map order ([experience/concept-and-map.md](../experience/concept-and-map.md)).
+- **Derived from content:** project order from `date` (newest closest), planet radius from `scope`, moons from `moons[]`, asteroid names from experiments, probe count from extras.
+- Not to scale: distances compressed so any destination is ≤ ~10 s of manual flight from the sun, and ≤ 3 s by autopilot.
+- Orbits are slow (minutes per revolution) so landing targets barely move.
+
+## Text in 3D
+
+- The hero name and eaten text use SDF glyphs (troika via drei `Text`), one mesh per letter so each can stretch and redshift in the vertex shader.
+- Labels, cards and HUD are DOM, positioned from projected 3D points; never 3D text.
+
+## Device tiers
+
+Detected at start (GPU benchmark with detect-gpu, screen size, `pointer: coarse`, Save-Data) and adjusted at runtime with drei's `PerformanceMonitor`.
+
+| Tier | DPR cap | Bloom | Stars (hero) | Asteroids | Nebula layers | Notes |
+|---|---|---|---|---|---|---|
+| **High** | 2 | On | all (≈1.6k) | 150 | 10 | Lensing distortion on the hero black hole |
+| **Medium** | 1.5 | Off | all | 100 | 8 | Default for laptops without a strong GPU |
+| **Low** | 1 | Off | ≈800 | 50 | 5 | Default for phones |
+| **None** | – | – | – | – | – | Plain view (no WebGL or failed benchmark) |
+
+The tier can drop at runtime if frame rate stays low; it never rises above the start tier in a session.
+
+## Budgets (per scene, in view)
+
+| Metric | Budget |
+|---|---|
+| Hero download (code + data) | < 1 MB compressed |
+| Whole world download | < 4 MB compressed |
+| Triangles | < 150k |
+| Draw calls | < 100 (instancing for asteroids and satellites) |
+| Frame rate | 60 fps laptop, 30+ fps mid-range phone |
+| Textures | None required; procedural only (small ramp textures allowed) |
+
+Budgets are checked in feature acceptance criteria and in [engineering/quality.md](../engineering/quality.md).
+
+## Performance habits
+
+- Instancing for repeated objects; merged static geometry where possible.
+- Frame loop on demand when nothing moves (e.g. card open with reduced motion); pause when the tab is hidden.
+- No allocations inside `useFrame`; reuse vectors.
+- Dispose everything on scene unmount; handle WebGL context loss by switching to plain view.

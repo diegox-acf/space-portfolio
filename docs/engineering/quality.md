@@ -1,0 +1,91 @@
+# Quality
+
+The rules every feature must meet. They feed the Spec Kit constitution and each feature's acceptance criteria.
+
+## Performance budgets
+
+| Metric | Budget | Where it applies |
+|---|---|---|
+| LCP | < 2.0 s on a mid-range phone, 4G | Every route (plain content paints first) |
+| CLS | < 0.05 | Every route |
+| INP | < 200 ms | Every route, including the universe UI |
+| First-load JS (plain view) | < 120 KB compressed | Plain pages, before any 3D |
+| Hero download | < 1 MB compressed | Observatory: code + star data |
+| Whole world | < 4 MB compressed | Everything the universe can load |
+| Triangles in view | < 150k | Any scene |
+| Draw calls | < 100 | Any scene |
+| Frame rate | 60 fps laptop · 30+ fps mid-range phone | With the device tier applied |
+| Star catalogue | < 60 KB compressed | Feature 09 |
+| Ambient sound | 0 KB of audio files (generated in code, [D-030](../decisions.md)) | Feature 10, started after the first click |
+
+**Test devices:** a Windows laptop (Chrome/Edge), a Mac (Safari) when available, an iPhone (Safari), a mid-range Android phone (Chrome). Throttled Chrome profiles in between.
+
+## Accessibility (WCAG 2.2 AA for all DOM UI)
+
+- **Content never lives only in 3D.** Every destination exists as HTML; the canvas is `aria-hidden`.
+- **Keyboard:** everything works without a mouse. Global keys (only when focus isn't in a text field):
+
+| Key | Action |
+|---|---|
+| Tab / Shift+Tab | Move through controls |
+| Enter / Space | Activate |
+| Esc | Close card / terminal / menu; skip warp |
+| W A S D / arrows | Fly |
+| Shift | Boost |
+| E | Land |
+| F | Autopilot |
+| `` ` `` | Terminal |
+| M | Mute |
+
+- **Focus:** always visible (dashed sun ring); focus moves into cards and the terminal and returns afterwards.
+- **Announcements:** landing, trap and mode changes are announced through a polite live region.
+- **Reduced motion:** honoured from the OS setting and an in-site toggle; every motion has the mapped calm version ([design/motion.md](../design/motion.md)).
+- **Contrast:** token text pairs tested automatically; AA minimum.
+- **Targets:** ≥ 24 px everywhere, ≥ 44 px on touch.
+- **No flashing** more than 3 times per second.
+- **Sound** never autoplays; nothing is conveyed by sound alone.
+
+## SEO and sharing
+
+- Static HTML per route with title, description and canonical URL.
+- Open Graph + Twitter card with the mission patch image.
+- `sitemap.xml` (without Planet 404), `robots.txt`.
+- JSON-LD `Person`: name "Diego Adrian Charca Flores", alternateName "Diegox", `sameAs` links.
+- One `h1` per page; the hero's `h1` is the full name.
+
+## Privacy
+
+- No cookies, no third-party trackers, no runtime CDNs (fonts and libraries are bundled or self-hosted).
+- Location: guessed from the timezone; exact location only after the visitor presses "use my location", used in the browser only, never stored or sent.
+- Feed the void: text stays in the browser, is never stored or sent.
+- `localStorage` keys are listed in [architecture.md](architecture.md); nothing personal is stored.
+- Analytics: none in v1. If added later, it must be cookie-less and privacy-friendly (new decision required).
+
+## Security
+
+- Static site: no server code, no secrets in the repo or the bundle.
+- Security headers through Vercel config: Content-Security-Policy (`script-src 'self'`, no inline scripts beyond what Next.js needs with nonces/hashes), `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` (geolocation only on request, gyroscope for tilt).
+- Dependency audit in CI; pin versions with the lockfile.
+- Fed text and terminal input are rendered as text, never as HTML.
+
+## Testing strategy
+
+| Level | Tool | What |
+|---|---|---|
+| Unit | Vitest | Terminal parser and file system, content schemas, layout math (orbit order, sizes), state machine, sky wrappers, token contrast |
+| Component | Vitest + Testing Library | Cards, autopilot menu, terminal UI, buttons, loading screen (a11y roles, focus, keyboard) |
+| End-to-end | Playwright (Chromium) | Plain view journeys on every route; deep link; terminal navigation; a WebGL smoke test (canvas mounts, launch, autopilot landing, URL changes) |
+| Visual / manual | Screenshots on the test devices | Each milestone |
+| Performance | Lighthouse (manual per milestone), bundle-size check in CI, r3f-perf while building | Budgets above |
+
+**Keep test runs light** (Diego's machine): run the tests a change touches; ask before running the full browser matrix. CI runs the full suite.
+
+## Definition of done (every feature)
+
+- [ ] All acceptance criteria in the feature file pass.
+- [ ] Reduced-motion and keyboard paths work.
+- [ ] Checked on a phone (or a phone profile) and a laptop.
+- [ ] Budgets hold; no console errors or warnings.
+- [ ] Tests added for new logic; touched tests pass; CI green.
+- [ ] Reviewed with ECC agents: code + TypeScript + React reviewers; accessibility architect for UI; performance optimizer for 3D work.
+- [ ] Any changed decision written back to [decisions.md](../decisions.md) and the affected docs.

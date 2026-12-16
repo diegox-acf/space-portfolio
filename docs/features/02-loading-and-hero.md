@@ -1,0 +1,86 @@
+# 02 · Loading + Observatory hero
+
+**Tier:** must · **Depends on:** 01 · **Milestone:** M2 First impression
+
+## Goal
+
+The first impression: a loading screen with the mission patch, then the Observatory hero where a black hole eats the name **DIEGO✦** and Hawking radiation brings it back. This is also the first 3D scene, so it proves the style pipeline (toon shading, ink outlines, grain).
+
+## User stories
+
+- As a first-time visitor, I see the name and tagline instantly, then a short, honest loading screen.
+- As a visitor, I watch the black hole eat the name and the name re-form, and I can still read the name most of the time.
+- As a curious visitor, moving my pointer (or tilting my phone) makes the scene shift in depth, and moving near the black hole speeds up its pull.
+- As a visitor, I can launch, open the terminal or switch to plain view from the hero.
+
+## Behaviour
+
+**Capability check (before loading 3D)**
+- WebGL2 available, device tier (see [design/world-3d.md](../design/world-3d.md)), `prefers-reduced-motion`, `pointer: coarse`, Save-Data. No WebGL → stay in plain view, no loading screen.
+- The visitor's remembered choice of plain view is respected.
+
+**Loading screen**
+- The HTML wordmark, full name and tagline stay visible; the loading screen sits around them, it does not replace them.
+- Centre: the **mission patch** inside a **12-segment ring**. Segments light up with real progress of the hero assets (code chunks, star data).
+- **T-minus countdown** (T–03 → T–00) tied to progress. At T–00 the patch "stamps" (print physics) and the hero fades in.
+- Takes as long as loading takes; no artificial delay. After ~8 s, a "continue in plain view" link appears.
+
+**The Observatory scene**
+- A dark hill with a small observatory dome and telescope, a navy-to-horizon sky gradient, placeholder stars (feature 09 replaces them with the real sky), and the **black hole** high in the frame: an ink-outlined event horizon, a banded accretion disk in orange/sun/red, and a subtle bent-light ring.
+- Built in code, poster style (see [design/world-3d.md](../design/world-3d.md)).
+
+**The name loop (≈12 s, repeats)**
+
+| Time | What happens |
+|---|---|
+| 0–5 s | Name fully readable. The black hole idles; the disk turns slowly. |
+| 5–8.5 s | **Spaghettification:** the ✦ is pulled first, then the letters nearest the hole. Each stretches along its path, shifts toward red, and spirals into the disk. Riso misregistration on the letter at the moment of the tug. |
+| 8.5–9.5 s | Name gone; the disk flares briefly. |
+| 9.5–12 s | **Hawking radiation:** faint sparks leak from the ring, drift out, gather, and click back into letters, the ✦ first. |
+
+- Readable time ≥ 1/3 of the loop (here 5 s of 12 s plus the re-forming phase).
+- **Pointer near the black hole** speeds up the pull (time scale up to ~1.6×).
+- The eaten letters are drawn in the canvas over the **real HTML text**, which stays in the DOM for search engines and screen readers (visually hidden only while the canvas copy is showing).
+
+**Parallax X1 (hero depth)**
+- The scene is organised as 6 depth layers: sky, far stars, near stars, black hole, name, hill. Pointer position moves them by depth (factors and limits in [design/motion.md](../design/motion.md)); in 3D this is a small camera nudge with `gsap.quickTo`.
+- Phones: device tilt drives the same nudge. iOS asks permission at the first tap (together with sound).
+
+**Hero UI (DOM over the canvas)**
+- Kicker, wordmark DIEGO✦ (accessible name "Diegox"), full name line (`h1`), tagline.
+- **▶ Launch** (B4 + orbiting spark, B3), **>_ Terminal**, small **plain view** link.
+- **Continue flight** for returning visitors (feature 03 provides the target).
+- Drag to look around the sky (limited range; feature 09 fills the sky).
+
+## Acceptance criteria
+
+- [ ] The name and tagline paint before any 3D code loads; the loading screen never hides them.
+- [ ] Progress ring and countdown reflect real loading progress; no minimum display time.
+- [ ] Hero download (JS + data for this scene) < 1 MB compressed.
+- [ ] The name loop runs as timed above; the name is readable ≥ 1/3 of the loop; the ✦ goes first and comes back first.
+- [ ] Moving the pointer close to the black hole visibly speeds the pull; moving away returns to normal.
+- [ ] Parallax moves the layers by depth within the limits; it stops when the pointer leaves the window.
+- [ ] 60 fps on a typical laptop, 30+ fps on a mid-range phone, with the device tier applied.
+- [ ] Screen readers announce the full name, the tagline and the three actions; the canvas is hidden from assistive tech.
+- [ ] Launch, Terminal and plain view are reachable by keyboard in that order.
+- [ ] No console errors; the canvas and listeners are cleaned up when leaving the hero.
+
+## Mobile
+
+Wordmark scales to the screen width; the black hole sits above the name. Tilt parallax after permission; without permission, a gentle idle drift. Buttons full width at the bottom (thumb zone).
+
+## Reduced motion
+
+No loop and no parallax: the name stays still with a slow glow on the ✦; the black hole disk turns very slowly or is static. Loading shows the ring filling without the stamp.
+
+## Out of scope
+
+The real-time sky and constellations (09), the warp and the solar system (03), feed the void (06), sound (10), the ship cursor (08).
+
+## Open questions
+
+| Question | Default |
+|---|---|
+| Letters in 3D: SDF text (drei `Text`) per glyph, or a canvas texture per letter? | SDF glyphs, one mesh per letter, stretch in the vertex shader |
+| Bent-light (lensing) effect: shader distortion or drawn ring? | Drawn poster ring on all tiers; screen-space distortion only on the high tier |
+| Does the hero show a small "feed the void" input? | Yes, added by feature 06 |

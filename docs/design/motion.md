@@ -1,0 +1,102 @@
+# Motion
+
+Reference: `explorations/space-motion-study.html` (all picks below are tagged "picked" there).
+
+## Principle: print physics
+
+Things behave like ink and paper: they **slide** (paper moving), **stamp** (pressed down, a quick overshoot), **snap** (decisive stops) and **register** (layers lining up). Nothing floats, wobbles or blurs.
+
+- Arrive with a small overshoot; leave with an ease-in.
+- Motion always explains something: where a card came from, where the camera is going, what is clickable.
+
+## Tokens
+
+Source of truth: `tokens/motion.json` (feature 01), exported to CSS custom properties and TypeScript.
+
+**Durations**
+
+| Token | Value | Use |
+|---|---|---|
+| `hover` | 120–200 ms (default 160) | Hover and press feedback |
+| `open` | 400–700 ms (default 550) | Cards, menus, terminal |
+| `scene` | 1.0–1.5 s (default 1.2) | Scene transitions S2–S4 |
+| `flight` | 2–3 s (default 2.5) | Camera swoops, autopilot flights |
+| `warp` | ≈3 s | S1 launch warp (skippable) |
+| `follow` | 0.9 s | Parallax `quickTo` follow |
+| `reduced` | 250 ms | Every transition under reduced motion |
+
+**Easings** (GSAP name / CSS equivalent)
+
+| Token | GSAP | CSS | Use |
+|---|---|---|---|
+| `arrive` | `back.out(1.6)` | `cubic-bezier(.2,1.25,.35,1)` | Stamps, small overshoot on arrival |
+| `slide` | `power3.out` | `cubic-bezier(.2,.7,.2,1)` | Cards and panels sliding in, parallax follow |
+| `iris` | – | `cubic-bezier(.3,.7,.3,1)` | C1 iris card reveal |
+| `leave` | `power2.in` | `cubic-bezier(.5,0,.75,0)` | Exits |
+| `travel` | `power3.inOut` | – | Camera flights, exploded/assembled views |
+| `linear` | `none` | `linear` | Loops (disk rotation, trails) |
+
+## Picks
+
+**Buttons · B4** — hover: riso misregistration (red/teal layers shift 2–3 px); press: the button drops onto its hard offset shadow (stamp). **Launch** adds **B3**: the ✦ spark orbits the button like a moon.
+
+**Links** — ink-draw underline (draws left to right on hover, `hover` duration).
+
+**Focus** — dashed `sun` ring, offset 3 px; never removed, never animated away.
+
+**Cards**
+- **C1 iris** (desktop): the card grows as a circle out of the planet's screen position (`open`, `iris` easing; end radius sized to cover the card).
+- **C2 print run** (phones): the bottom sheet slides up like paper out of a printer (`open`, `slide`).
+
+**Scene transitions** — one per moment, never mixed:
+
+| Transition | Used for | Feel |
+|---|---|---|
+| **S1 warp** | Launch (reversed to return to the Observatory) | Camera tilts up, stars stretch into streaks |
+| **S2 iris** | Gravity trap into `/dev/null` | Black circle closes on the black hole |
+| **S3 poster swap** | Plain view ⇄ universe | One poster slides off as the other slides in |
+| **S4 halftone print-in** | Arrival from a shared link | The scene prints in as growing halftone dots |
+
+**World hover** — the reticle locks onto the destination (snap), the destination scales up ~6%, its orbit line lights up, a printed label pops out on a leader line (`arrive`). Near the black hole the reticle stretches toward it.
+
+**Terminal** — the console rises (`slide`), the world dims, the CRT powers on: dot → horizontal line → picture. Power-off reverses it. Switch flicks on Enter.
+
+**Hero name loop** — see [features/02-loading-and-hero.md](../features/02-loading-and-hero.md): 12 s loop, readable ≥ 1/3, spaghettification then Hawking re-form, the ✦ first both ways.
+
+**Parallax X1 (hero depth)**
+
+| Layer | Depth factor |
+|---|---|
+| Sky | 0 |
+| Far stars | 0.08 |
+| Near stars | 0.22 |
+| Black hole | 0.40 |
+| Name | 0.60 |
+| Hill | 1.00 |
+
+Offset = −pointer (−1…1) × factor × max, with max **28 px** horizontal and **16 px** vertical, followed with `gsap.quickTo` (`follow`, `slide`). Phones: device tilt (gamma ÷ 25, (beta − 40) ÷ 25, clamped). Pointer leaving the window returns everything to 0. In 3D the same numbers drive a small camera nudge.
+
+**Ship cursor** — faces its direction of travel, halftone dot trail, settles to −125° (arrow angle) when still, docks on buttons. See [features/08-ship-cursor.md](../features/08-ship-cursor.md).
+
+**Ambient world motion** — planets spin and orbit slowly, asteroids tumble, station lights blink, probes drift. All `linear` loops, paused when the tab is hidden.
+
+## Reduced motion
+
+`prefers-reduced-motion: reduce` (and an in-site toggle) maps every motion to a calm version that keeps its meaning:
+
+| Motion | Reduced version |
+|---|---|
+| S1–S4, camera swoops, autopilot flights | 250 ms crossfade or cut |
+| C1 / C2 cards | 250 ms fade |
+| Hero name loop | Still name, slow glow on the ✦ |
+| Parallax, ship trail, stretch effects | Off |
+| Hover scale, stamps | Off; colour and outline changes stay |
+| Terminal power-on | Fade |
+| Ambient world loops | Orbits continue very slowly (they show position); tumbling and blinking stop |
+
+## Engineering rules
+
+- Animate only `transform` and `opacity` in the DOM; never layout properties.
+- One frame loop: R3F's `useFrame` for 3D; GSAP's ticker for DOM. Long-lived GSAP animations are created inside a context and reverted on unmount.
+- Pause everything when the tab is hidden.
+- Nothing flashes more than 3 times per second (the warp streaks included).

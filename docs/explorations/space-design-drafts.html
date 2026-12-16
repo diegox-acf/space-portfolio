@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&display=swap">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Space portfolio — design drafts v0</title>
+<style>
+  :root{
+    --n9:#0d1228;--n8:#141c38;--n7:#1b2340;--n6:#2f3f6e;--cream:#f3e6c8;--orange:#f08a3c;--sun:#ffd27a;
+    --red:#d9483b;--teal:#3fb8b0;--teald:#2a8f89;--ink:#141a2e;--cyan:#35f2ff;--mag:#ff4fd8;
+    --pin:#e0245e;--page:#e9e4da;--text:#1d1d24;--muted:#57545f;--orange-text:#9a4310;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--page);color:var(--text);font:15px/1.5 system-ui,"Segoe UI",sans-serif}
+  .wrap{width:1330px;margin:0 auto;padding:44px 0 90px}
+  .top h1{font-size:32px;margin:0 0 6px;letter-spacing:-.01em}
+  .top p{margin:0;color:var(--muted);max-width:820px}
+  .legend{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-top:16px;font-size:13px;color:var(--muted)}
+  .sw{display:inline-flex;align-items:center;gap:6px}
+  .sw i{width:18px;height:18px;border-radius:5px;display:inline-block;border:1px solid rgba(0,0,0,.18)}
+  .toc{display:flex;gap:6px;flex-wrap:wrap;margin-top:18px}
+  .toc a{font-size:13px;color:var(--text);text-decoration:none;padding:4px 10px;border-radius:999px;border:1px solid rgba(0,0,0,.18)}
+  .toc a:hover{background:#fff}
+
+  section.s{display:grid;grid-template-columns:960px 1fr;gap:34px;margin-top:64px;scroll-margin-top:24px}
+  .s h2{grid-column:1/-1;margin:0 0 -16px;font-size:21px}
+  .s h2 span{color:var(--pin);margin-right:10px;font-variant-numeric:tabular-nums}
+  .s h2 code{font:500 14px ui-monospace,Consolas,monospace;color:var(--muted);margin-left:10px}
+  .frame{position:relative;width:960px;border-radius:12px;overflow:hidden;background:#000;box-shadow:0 12px 32px rgba(20,26,46,.28)}
+  .bar{height:30px;background:#26283a;display:flex;align-items:center;gap:7px;padding:0 12px}
+  .bar i{width:10px;height:10px;border-radius:50%;background:#4a4d63}
+  .bar .url{margin-left:14px;width:380px;height:20px;border-radius:6px;background:#15172a;color:#d6d3e2;font:12px/20px ui-monospace,Consolas,monospace;padding:0 10px}
+  .screen{position:relative;width:960px;height:540px;overflow:hidden}
+  /* paper grain (picked) */
+  .screen::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:6;opacity:.14;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .8 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+  .screen>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .pin{position:absolute;width:24px;height:24px;border-radius:50%;background:var(--pin);color:#fff;font:700 12px/24px system-ui,sans-serif;text-align:center;box-shadow:0 0 0 3px rgba(255,255,255,.9);z-index:20}
+  .notes ol{list-style:none;margin:0;padding:0;display:grid;gap:12px;counter-reset:n}
+  .notes li{counter-increment:n;display:grid;grid-template-columns:24px 1fr;gap:10px;font-size:14px;line-height:1.45}
+  .notes li::before{content:counter(n);width:24px;height:24px;border-radius:50%;background:var(--pin);color:#fff;font:700 12px/24px system-ui,sans-serif;text-align:center}
+  .notes .lead{margin:0 0 16px;color:var(--muted);font-size:14px}
+  .notes code{font:13px ui-monospace,Consolas,monospace;background:rgba(0,0,0,.06);padding:0 4px;border-radius:4px}
+
+  .seq{display:flex;gap:30px;margin-top:18px}
+  .seq figure{margin:0;width:300px}
+  .seq svg{width:300px;height:120px;border-radius:10px;display:block;box-shadow:0 6px 16px rgba(20,26,46,.2)}
+  .seq figcaption{font-size:13px;color:var(--muted);margin-top:8px}
+  .seq figcaption b{color:var(--text)}
+
+  /* UI inside screens */
+  .ui{position:absolute;color:var(--cream);font-family:system-ui,"Segoe UI",sans-serif;z-index:5}
+  .btn{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 22px;border-radius:999px;font:700 15px system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+  .btn.pri{background:var(--orange);color:var(--ink);border:2.5px solid var(--ink);box-shadow:0 4px 0 var(--ink)}
+  .btn.sec{border:2px solid var(--cream);color:var(--cream)}
+  .btn.ink{border:2.5px solid var(--ink);color:var(--ink)}
+  .btn.sm{height:36px;padding:0 14px;font-size:13px}
+  .ib{all:unset;box-sizing:border-box;width:36px;height:36px;border-radius:50%;display:inline-grid;place-items:center;border:1.5px solid rgba(243,230,200,.55);color:var(--cream);cursor:pointer}
+  .link{color:var(--cream);font-size:13px;text-decoration:underline;text-underline-offset:3px}
+  .pill{display:inline-block;padding:5px 12px;border-radius:999px;background:var(--cream);color:var(--ink);font-weight:700;font-size:13px;border:2px solid var(--ink);white-space:nowrap}
+  .hint{font-size:13px;color:var(--cream);opacity:.85;white-space:nowrap}
+  .ui kbd{display:inline-block;min-width:22px;text-align:center;border:1.5px solid rgba(243,230,200,.6);border-bottom-width:3px;border-radius:5px;padding:0 5px;font:700 12px/18px system-ui;color:var(--cream);margin:0 1px}
+  .panel{background:rgba(20,28,56,.94);border:2px solid var(--ink);box-shadow:0 0 0 1.5px rgba(243,230,200,.3);border-radius:12px;padding:10px 12px}
+  .ap h4{margin:0 0 6px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--sun);display:flex;justify-content:space-between}
+  .ap h4 span{color:var(--cream);opacity:.7;letter-spacing:0;text-transform:none;font-weight:500}
+  .ap ul{list-style:none;margin:0;padding:0;font-size:13px;line-height:19px}
+  .ap li{display:flex;justify-content:space-between;gap:8px}
+  .ap li small{opacity:.65}
+  .ap li.sub{padding-left:12px;opacity:.9}
+  .ap li.on{color:var(--sun);font-weight:700}
+  .card{background:var(--cream);color:var(--ink);border:3px solid var(--ink);border-radius:14px;padding:16px 18px;box-shadow:6px 6px 0 var(--ink)}
+  .card .tag{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--orange-text)}
+  .card h3{margin:2px 0 6px;font-size:26px;line-height:1.1;letter-spacing:-.01em}
+  .card p{margin:0 0 10px;font-size:14px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+  .chips span{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;border:2px solid var(--ink);background:#fff7e6}
+  .meta{font-size:13px;margin-bottom:10px}
+  .slot{border:2px dashed var(--ink);border-radius:10px;display:grid;place-items:center;font-size:13px;color:var(--muted);background:repeating-linear-gradient(135deg,rgba(20,26,46,.05) 0 8px,transparent 8px 16px);margin-bottom:10px}
+  .links{display:flex;gap:14px;font-size:13px;font-weight:700;margin-bottom:12px}
+  .links a{color:var(--ink)}
+  .row{display:flex;gap:10px}
+  .gy{list-style:none;padding:0;margin:0 0 12px;display:grid;gap:8px;font-size:13px}
+  .gy b{display:block;font-size:14px}
+  .field{display:flex;gap:8px;margin:6px 0 10px}
+  .field input{flex:1;height:40px;border-radius:10px;border:2.5px solid var(--ink);padding:0 12px;font:14px system-ui;background:#fff}
+  .foot{font-size:12px;color:var(--muted)}
+  .term{background:rgba(4,3,10,.9);border:1.5px solid rgba(53,242,255,.6);border-radius:10px;box-shadow:0 0 18px rgba(53,242,255,.25);font:13px/19px ui-monospace,Consolas,monospace;color:var(--cyan);overflow:hidden}
+  .term .th{display:flex;justify-content:space-between;padding:6px 12px;border-bottom:1px solid rgba(53,242,255,.35);color:#9ff6ff;font-size:12px}
+  .term pre{margin:0;padding:10px 12px;font:inherit;white-space:pre}
+  .term .p{color:var(--mag)} .term .o{color:#bdf9ff} .term .c{color:var(--sun)}
+  /* T4 front-panel console (picked) */
+  .t4{background:var(--cream);border:3px solid var(--ink);border-radius:22px;box-shadow:6px 6px 0 rgba(0,0,0,.35);padding:14px 14px 10px}
+  .t4 .bz{background:#dccca6;border:3px solid var(--ink);border-radius:18px;padding:10px}
+  .t4 .scr{position:relative;height:212px;border:3px solid var(--ink);border-radius:26px/32px;background:#170e03;overflow:hidden}
+  .t4 .scr pre{position:absolute;left:20px;right:20px;bottom:12px;margin:0;font:19px/21px "VT323",ui-monospace,monospace;color:#ffb347;text-shadow:0 0 1px #ffb347,0 0 9px rgba(255,150,30,.5);white-space:pre}
+  .t4 .scr .p{color:#ffe2a8} .t4 .scr .c{color:#c98a35}
+  .t4 .scr .cur{display:inline-block;width:.55em;height:1em;vertical-align:-.15em;background:#ffb347;box-shadow:0 0 8px rgba(255,150,30,.5)}
+  .t4 .scr::before{content:"";position:absolute;inset:0;z-index:2;background:repeating-linear-gradient(180deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px)}
+  .t4 .scr::after{content:"";position:absolute;inset:0;z-index:3;background:radial-gradient(ellipse at 50% 50%,transparent 56%,rgba(0,0,0,.62) 100%),linear-gradient(155deg,rgba(255,255,255,.09) 0,transparent 30%)}
+  .t4 .pnl{margin-top:10px;background:var(--orange);border:3px solid var(--ink);border-radius:12px;padding:8px 12px;display:grid;gap:6px}
+  .t4 .lr{display:flex;align-items:center;gap:6px}
+  .t4 .lr b{font:800 9.5px/1 system-ui,sans-serif;letter-spacing:.16em;width:74px;color:var(--ink)}
+  .t4 .lp{width:13px;height:13px;border-radius:50%;border:2.5px solid var(--ink);background:#7d3a10}
+  .t4 .lp.on{background:var(--sun);box-shadow:0 0 9px var(--sun)}
+  .t4 .tg{width:13px;height:20px;border:2.5px solid var(--ink);border-radius:4px;background:var(--cream);box-shadow:0 3px 0 var(--ink)}
+  .t4 .tg.r{background:var(--red)} .t4 .tg.dn{transform:translateY(3px);box-shadow:none}
+  .t4 .g{margin-left:9px}
+  .t4 .chin{display:flex;align-items:center;gap:12px;margin-top:9px;padding:0 4px}
+  .t4 .plate{background:var(--ink);color:var(--cream);font:800 11px/1 system-ui,sans-serif;letter-spacing:.22em;padding:6px 9px;border-radius:6px}
+  .t4 .stp{display:grid;gap:2px;width:56px} .t4 .stp i{height:4px;border-radius:2px}
+  .t4 .vents{flex:1;height:16px;background:repeating-linear-gradient(90deg,var(--ink) 0 3px,transparent 3px 10px);opacity:.5}
+  .t4 .led{width:12px;height:12px;border-radius:50%;border:2px solid var(--ink);background:var(--orange);box-shadow:0 0 10px var(--orange)}
+  .pterm{background:var(--cream);color:var(--ink);border:3px solid var(--ink);border-radius:12px;box-shadow:6px 6px 0 var(--ink);font:13px/20px ui-monospace,Consolas,monospace;overflow:hidden}
+  .pterm .th{display:flex;justify-content:space-between;padding:7px 12px;background:var(--orange);border-bottom:3px solid var(--ink);font-weight:700;font-size:12px;letter-spacing:.04em}
+  .pterm pre{margin:0;padding:10px 14px 12px;font:inherit;white-space:pre}
+  .pterm .p{color:#a3301f;font-weight:700} .pterm .o{color:var(--ink)} .pterm .c{color:#1d6f69;font-weight:700}
+  .pterm .cur{display:inline-block;width:9px;height:16px;background:var(--ink);vertical-align:-3px}
+
+  /* phones */
+  .phones{display:flex;gap:30px;width:960px}
+  .phone{margin:0;position:relative;width:300px;height:650px;border-radius:40px;background:#1d1d24;padding:10px;box-shadow:0 12px 30px rgba(20,26,46,.3)}
+  .pscreen{position:relative;width:280px;height:630px;border-radius:30px;overflow:hidden}
+  .pscreen>svg{position:absolute;inset:0;width:100%;height:100%}
+  .phone figcaption{position:absolute;left:0;right:0;bottom:-30px;text-align:center;font-size:13px;color:var(--muted)}
+  .joy{position:absolute;width:108px;height:108px;border-radius:50%;border:2px solid rgba(243,230,200,.55);background:rgba(243,230,200,.06)}
+  .joy::after{content:"";position:absolute;left:31px;top:31px;width:46px;height:46px;border-radius:50%;background:rgba(243,230,200,.35);border:2px solid var(--cream)}
+  .land{position:absolute;width:76px;height:76px;border-radius:50%;background:var(--orange);border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);display:grid;place-items:center;font:800 15px system-ui;color:var(--ink)}
+  .sheet{position:absolute;left:0;right:0;bottom:0;height:392px;background:var(--cream);color:var(--ink);border-top:3px solid var(--ink);border-radius:22px 22px 0 0;padding:12px 16px 16px}
+  .sheet .handle{width:44px;height:5px;border-radius:3px;background:var(--ink);opacity:.35;margin:0 auto 10px}
+  .sheet h3{font-size:22px;margin:2px 0 4px}
+  .sheet p{font-size:13px;margin:0 0 8px}
+
+  /* plain view */
+  .plain{position:absolute;inset:0;background:var(--cream);color:var(--ink);padding:28px 40px}
+  .plain header{display:flex;flex-direction:column;align-items:flex-start;gap:10px;border-bottom:3px solid var(--ink);padding-bottom:12px}
+  .plain header h3{margin:0;font-size:30px;letter-spacing:-.01em}
+  .plain header p{margin:2px 0 0;font-size:14px}
+  .plain nav{display:flex;gap:12px;font-size:13px;font-weight:700}
+  .plain nav a{color:var(--ink)}
+  .plain h4{margin:18px 0 10px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--orange-text)}
+  .pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .pgrid div{border:2.5px solid var(--ink);border-radius:12px;padding:12px;background:#fff7e6;box-shadow:4px 4px 0 var(--ink)}
+  .pgrid b{display:block;font-size:15px}
+  .pgrid span{font-size:12px;color:var(--muted)}
+  .plain .back{position:absolute;left:40px;bottom:24px;font-weight:700;color:var(--ink);font-size:14px}
+</style>
+</head>
+<body>
+
+<!-- shared SVG definitions -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="g-disk" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#d9483b"/><stop offset=".33" stop-color="#f08a3c"/><stop offset=".5" stop-color="#ffd27a"/><stop offset=".67" stop-color="#f08a3c"/><stop offset="1" stop-color="#d9483b"/>
+    </linearGradient>
+    <linearGradient id="g-sun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#ef5a3a"/></linearGradient>
+    <linearGradient id="g-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1228"/><stop offset=".7" stop-color="#1b2340"/><stop offset="1" stop-color="#2f3f6e"/></linearGradient>
+    <linearGradient id="g-spag" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f3e6c8"/><stop offset=".55" stop-color="#f08a3c"/><stop offset="1" stop-color="#d9483b"/></linearGradient>
+    <radialGradient id="g-glow"><stop offset="0" stop-color="#fff6e0"/><stop offset=".3" stop-color="#ffd27a" stop-opacity=".75"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>
+    <radialGradient id="g-haze" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#f08a3c" stop-opacity="0"/><stop offset="1" stop-color="#f08a3c" stop-opacity=".35"/></radialGradient>
+    <pattern id="halftone" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4.5" cy="4.5" r="1.7" fill="#f3e6c8" fill-opacity=".45"/></pattern>
+    <filter id="neon" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <!-- black hole, poster style: back of disk, lensed arch, photon ring, horizon, front of disk, retro stripe cuts -->
+    <!-- the X of DIEGOX as a four-point spark -->
+    <symbol id="spark" viewBox="-50 -50 100 100" overflow="visible">
+      <path d="M0 -46 C 5 -10 10 -5 46 0 C 10 5 5 10 0 46 C -5 10 -10 5 -46 0 C -10 -5 -5 -10 0 -46 Z" fill="#ffd27a" stroke="#141a2e" stroke-width="8" stroke-linejoin="round"/>
+    </symbol>
+    <!-- personal mission patch -->
+    <symbol id="patch" viewBox="0 0 240 240" overflow="visible">
+      <path id="patchRing" d="M 120 120 m -91 0 a 91 91 0 1 1 182 0 a 91 91 0 1 1 -182 0" fill="none"/>
+      <circle cx="120" cy="120" r="116" fill="#141a2e"/>
+      <circle cx="120" cy="120" r="108" fill="#f3e6c8" stroke="#f08a3c" stroke-width="5"/>
+      <circle cx="120" cy="120" r="76" fill="#141c38" stroke="#141a2e" stroke-width="4"/>
+      <g fill="#f3e6c8"><circle cx="78" cy="78" r="1.6"/><circle cx="158" cy="70" r="1.3"/><circle cx="170" cy="100" r="1.6"/><circle cx="72" cy="124" r="1.2"/><circle cx="100" cy="60" r="1.1"/></g>
+      <text font-family="system-ui,sans-serif" font-size="12.5" font-weight="800" letter-spacing="2.6" fill="#141a2e"><textPath href="#patchRing">DIEGO ADRIAN CHARCA FLORES · EST. [YEAR] ·</textPath></text>
+      <use href="#bh" x="46" y="62" width="148" height="89"/>
+      <rect x="62" y="146" width="116" height="30" rx="5" fill="#f08a3c" stroke="#141a2e" stroke-width="3"/>
+      <text x="110" y="168" text-anchor="middle" font-family="system-ui,sans-serif" font-size="18" font-weight="900" letter-spacing="1" fill="#141a2e">DIEGO</text>
+      <use href="#spark" x="145" y="150" width="22" height="22"/>
+    </symbol>
+    <symbol id="bh" viewBox="-200 -120 400 240" overflow="visible">
+      <path d="M -170 0 A 170 44 0 0 1 170 0" fill="none" stroke="url(#g-disk)" stroke-width="22"/>
+      <path d="M -96 2 A 96 96 0 0 1 96 2" fill="none" stroke="url(#g-disk)" stroke-width="12"/>
+      <circle r="66" fill="none" stroke="#ffd27a" stroke-width="3"/>
+      <circle r="61" fill="#05060c" stroke="#141a2e" stroke-width="4"/>
+      <path d="M -170 0 A 170 44 0 0 0 170 0" fill="none" stroke="url(#g-disk)" stroke-width="22"/>
+      <g stroke="#10162d" stroke-width="2.5"><line x1="-158" y1="24" x2="158" y2="24"/><line x1="-138" y1="32" x2="138" y2="32"/><line x1="-114" y1="39" x2="114" y2="39"/></g>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <header class="top">
+    <h1>Space portfolio · design drafts v0</h1>
+    <p>Flat drafts of the key screens: layout, hierarchy and flow only, not renders. Look: mood C retro poster everywhere, with font A + palette P1 (picked), paper grain, the X as a spark and the mission patch. Typeface is a placeholder; fonts are the next topic. All content is placeholder.</p>
+    <div class="legend">
+      <span class="sw"><i style="background:#141c38"></i>Night navy</span>
+      <span class="sw"><i style="background:#f3e6c8"></i>Cream</span>
+      <span class="sw"><i style="background:#f08a3c"></i>Orange</span>
+      <span class="sw"><i style="background:#ffd27a"></i>Sun</span>
+      <span class="sw"><i style="background:#d9483b"></i>Red</span>
+      <span class="sw"><i style="background:#3fb8b0"></i>Teal</span>
+      <span class="sw"><i style="background:#141a2e"></i>Ink (outlines)</span>
+      <span class="sw"><i style="background:var(--pin);border-radius:50%"></i>Pin = note on the right</span>
+    </div>
+    <nav class="toc">
+      <a href="#s1">01 Loading</a><a href="#s2">02 Hero</a><a href="#s3">03 Launch</a><a href="#s4">04 Flight</a><a href="#s5">05 Planet</a><a href="#s6">06 /dev/null</a><a href="#s7">07 /now</a><a href="#s8">08 Terminal</a><a href="#s9">09 Mobile</a><a href="#s10">10 Plain view</a>
+    </nav>
+  </header>
+
+  <!-- 01 LOADING -->
+  <section class="s" id="s1">
+    <h2><span>01</span>Loading<code>/</code></h2>
+    <div class="frame">
+      <div class="bar"><i></i><i></i><i></i><div class="url">your-domain/</div></div>
+      <div class="screen">
+        <svg viewBox="0 0 960 540" aria-hidden="true">
+          <rect width="960" height="540" fill="#1b2340"/>
+          <g data-stars="70" data-seed="11" fill="#f3e6c8"></g>
+          <!-- progress ring: 12 stage segments, 8 lit (64%) -->
+          <circle cx="480" cy="236" r="134" fill="none" stroke="#f3e6c8" stroke-opacity=".25" stroke-width="12" stroke-dasharray="58 12.2" transform="rotate(-90 480 236)"/>
+          <circle cx="480" cy="236" r="134" fill="none" stroke="#141a2e" stroke-width="19" stroke-dasharray="58 12.2 58 12.2 58 12.2 58 12.2 58 12.2 58 12.2 58 12.2 58 2000" transform="rotate(-90 480 236)"/>
+          <circle cx="480" cy="236" r="134" fill="none" stroke="#f08a3c" stroke-width="12" stroke-dasharray="58 12.2 58 12.2 58 12.2 58 12.2 58 12.2 58 12.2 58 12.2 58 2000" transform="rotate(-90 480 236)"/>
+          <use href="#patch" x="364" y="120" width="232" height="232"/>
+          <text x="484" y="450" text-anchor="middle" font-size="64" font-weight="900" fill="#141a2e" font-family="system-ui,sans-serif">T–03</text>
+          <text x="480" y="446" text-anchor="middle" font-size="64" font-weight="900" fill="#f08a3c" stroke="#141a2e" stroke-width="6" paint-order="stroke" stroke-linejoin="round" font-family="system-ui,sans-serif">T–03</text>
+          <text x="480" y="482" text-anchor="middle" font-size="14" letter-spacing="5" fill="#f3e6c8" font-family="system-ui,sans-serif">LOADING THE UNIVERSE · 64%</text>
+        </svg>
+        <div class="ui" style="left:32px;top:24px">
+          <div style="font-size:24px;font-weight:800;line-height:1.15">Diego Adrian Charca Flores</div>
+          <div style="font-size:14px;opacity:.85">aka Diegox · Software developer · backend &amp; cloud</div>
+        </div>
+        <div class="ui" style="right:24px;top:28px"><a class="link" href="#s10">plain view →</a></div>
+      </div>
+      <span class="pin" style="left:404px;top:66px">1</span>
+      <span class="pin" style="left:568px;top:440px">2</span>
+      <span class="pin" style="left:604px;top:132px">3</span>
+      <span class="pin" style="left:834px;top:54px">4</span>
+      <span class="pin" style="left:322px;top:250px">5</span>
+    </div>
+    <div class="notes">
+      <p class="lead">First second on the site. Something readable before any 3D arrives.</p>
+      <ol>
+        <li><span>First paint is <b>plain HTML</b>: your full name (the page's real heading) + nickname and tagline, readable in under a second and indexed by search engines.</span></li>
+        <li><span><b>T-minus countdown</b> tracks the real download progress of the 3D files. Never a fake timer.</span></li>
+        <li><span><b>Progress ring = rocket stages</b>: segments light up as the hero loads, then the solar system streams in behind it.</span></li>
+        <li><span><b>Plain view</b> is available from the very first second.</span></li>
+        <li><span><b>Your mission patch</b>, the site's emblem. It is drawn as SVG, so it shows instantly. The same badge is the favicon, the link-preview image, the About (sun) card header, and <code>patch</code> in the terminal.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 02 HERO -->
+  <section class="s" id="s2">
+    <h2><span>02</span>Hero: the black hole eats the name<code>/</code></h2>
+    <div>
+      <div class="frame">
+        <div class="bar"><i></i><i></i><i></i><div class="url">your-domain/</div></div>
+        <div class="screen">
+          <svg viewBox="0 0 960 540" aria-hidden="true">
+            <rect width="960" height="540" fill="url(#g-sky)"/>
+            <g data-stars="150" data-seed="2" data-maxy="455" fill="#f3e6c8"></g>
+            <!-- constellation hints at the edges -->
+            <g stroke="#f3e6c8" stroke-opacity=".3" stroke-width="1.3" fill="#f3e6c8">
+              <path d="M 40 74 L 98 52 L 150 86 L 132 136" fill="none"/>
+              <circle cx="40" cy="74" r="2.6"/><circle cx="98" cy="52" r="3.2"/><circle cx="150" cy="86" r="2.6"/><circle cx="132" cy="136" r="2.2"/>
+              <path d="M 470 40 L 520 70 L 575 52" fill="none"/>
+              <circle cx="470" cy="40" r="2.4"/><circle cx="520" cy="70" r="3"/><circle cx="575" cy="52" r="2.4"/>
+            </g>
+            <use href="#bh" x="500" y="30" width="440" height="264"/>
+            <!-- full name, small caps -->
+            <text x="66" y="222" font-size="15" font-weight="600" letter-spacing="4" fill="#ffd27a" font-family="system-ui,sans-serif">DIEGO ADRIAN CHARCA FLORES</text>
+            <!-- nickname: shadow + outlined letters -->
+            <text x="70" y="336" font-size="116" font-weight="800" letter-spacing="3" fill="#141a2e" font-family="system-ui,sans-serif">DIEGO</text>
+            <text x="64" y="330" font-size="116" font-weight="800" letter-spacing="3" fill="#f3e6c8" stroke="#141a2e" stroke-width="8" paint-order="stroke" stroke-linejoin="round" font-family="system-ui,sans-serif">DIEGO</text>
+            <!-- the X is a spark, mid-spaghettification: stretched toward the disk -->
+            <g transform="translate(512 288) rotate(-30) scale(1.75 1.05)"><use href="#spark" x="-46" y="-46" width="92" height="92"/></g>
+            <path d="M 556 256 C 580 236 600 214 624 200" stroke="url(#g-spag)" stroke-width="12" fill="none" stroke-linecap="round"/>
+            <path d="M 548 272 C 582 250 612 226 652 212" stroke="url(#g-spag)" stroke-width="6" fill="none" stroke-linecap="round"/>
+            <path d="M 560 284 C 598 264 628 242 674 226" stroke="url(#g-spag)" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>
+            <text x="66" y="382" font-size="22" fill="#f3e6c8" fill-opacity=".9" font-family="system-ui,sans-serif">Software developer · backend &amp; cloud</text>
+            <!-- hill + observatory -->
+            <path d="M0 470 C 120 440 220 456 320 466 C 420 476 520 432 640 446 C 760 460 860 438 960 448 L960 540 L0 540 Z" fill="#0a0e1f"/>
+            <rect x="802" y="440" width="44" height="16" fill="#0a0e1f"/>
+            <path d="M 796 442 A 28 28 0 0 1 852 442 Z" fill="#0a0e1f"/>
+            <rect x="820" y="418" width="7" height="22" fill="#ffd27a" fill-opacity=".75" transform="rotate(-18 823 430)"/>
+          </svg>
+          <div class="ui" style="left:64px;top:410px;display:flex;gap:12px">
+            <button class="btn pri" type="button">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg>Launch</button>
+            <button class="btn sec" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 17 6-6-6-6"/><path d="M12 19h8"/></svg>Terminal</button>
+          </div>
+          <div class="ui" style="right:16px;top:14px;display:flex;gap:12px;align-items:center">
+            <a class="link" href="#s10">plain view</a>
+            <button class="ib" type="button" aria-label="Sound off">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></svg>
+            </button>
+          </div>
+          <div class="ui hint" style="left:50%;bottom:16px;transform:translateX(-50%)">← drag to look around →</div>
+        </div>
+        <span class="pin" style="left:540px;top:300px">1</span>
+        <span class="pin" style="left:874px;top:120px">2</span>
+        <span class="pin" style="left:34px;top:234px">7</span>
+        <span class="pin" style="left:34px;top:450px">3</span>
+        <span class="pin" style="left:796px;top:48px">4</span>
+        <span class="pin" style="left:168px;top:44px">5</span>
+        <span class="pin" style="left:626px;top:536px">6</span>
+      </div>
+      <div class="seq">
+        <figure>
+          <svg viewBox="0 0 300 120" aria-hidden="true">
+            <rect width="300" height="120" fill="#141c38"/>
+            <use href="#bh" x="185" y="8" width="130" height="78"/>
+            <text x="16" y="86" font-size="36" font-weight="800" letter-spacing="1" fill="#f3e6c8" stroke="#141a2e" stroke-width="5" paint-order="stroke" font-family="system-ui,sans-serif">DIEGO</text>
+            <use href="#spark" x="132" y="56" width="32" height="32"/>
+          </svg>
+          <figcaption><b>0–3 s · readable.</b> The name holds still for at least a third of the loop.</figcaption>
+        </figure>
+        <figure>
+          <svg viewBox="0 0 300 120" aria-hidden="true">
+            <rect width="300" height="120" fill="#141c38"/>
+            <use href="#bh" x="185" y="8" width="130" height="78"/>
+            <text x="16" y="86" font-size="36" font-weight="800" letter-spacing="1" fill="#f3e6c8" stroke="#141a2e" stroke-width="5" paint-order="stroke" font-family="system-ui,sans-serif">DIEGO</text>
+            <path d="M 146 72 C 166 64 184 56 205 50" stroke="url(#g-spag)" stroke-width="7" fill="none" stroke-linecap="round"/>
+            <path d="M 150 82 C 172 72 194 64 222 58" stroke="url(#g-spag)" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <path d="M 154 90 C 180 80 202 70 232 64" stroke="url(#g-spag)" stroke-width="2" fill="none" stroke-linecap="round" opacity=".8"/>
+          </svg>
+          <figcaption><b>3–8 s · tidal pull.</b> Nearest letters stretch into spaghetti, wind into the disk, redden and vanish.</figcaption>
+        </figure>
+        <figure>
+          <svg viewBox="0 0 300 120" aria-hidden="true">
+            <rect width="300" height="120" fill="#141c38"/>
+            <use href="#bh" x="185" y="8" width="130" height="78"/>
+            <text x="16" y="86" font-size="36" font-weight="800" letter-spacing="1" fill="none" stroke="#f3e6c8" stroke-width="2" stroke-dasharray="2 4" font-family="system-ui,sans-serif">DIEGO</text>
+            <use href="#spark" x="132" y="56" width="32" height="32"/>
+            <g fill="#ffd27a"><circle cx="205" cy="58" r="2.4"/><circle cx="188" cy="64" r="2"/><circle cx="172" cy="70" r="1.8"/><circle cx="196" cy="40" r="1.6"/><circle cx="160" cy="62" r="1.5"/><circle cx="214" cy="32" r="1.4"/><circle cx="178" cy="50" r="1.3"/></g>
+          </svg>
+          <figcaption><b>8–12 s · Hawking radiation.</b> Sparks leak from the ring; the ✦ re-forms first, then the letters click back.</figcaption>
+        </figure>
+      </div>
+    </div>
+    <div class="notes">
+      <p class="lead">The Observatory landing, camera tilted up at the black hole. One loop is about 12 seconds.</p>
+      <ol>
+        <li><span><b>The name, mid-spaghetti</b>: the nearest letters stretch into the disk. Real HTML text sits underneath for search engines and screen readers. With reduced motion on: still name, slow glow.</span></li>
+        <li><span><b>Black hole hero.</b> The striped disk echoes the retro sun. It is the same black hole as <code>/dev/null</code> later.</span></li>
+        <li><span><b>Two actions only.</b> Launch (primary; this click also starts sound) and Terminal.</span></li>
+        <li><span><b>Plain view</b> stays small in the corner. Sound shows muted until the first click.</span></li>
+        <li><span><b>Real-time sky</b> behind everything; skill constellations peek in from the edges to invite looking around.</span></li>
+        <li><span><b>Drag hint</b> fades after the first drag. Cursor near the black hole speeds up the pull.</span></li>
+        <li><span><b>Full name</b> in small caps above the nickname. It is also the page's real heading, so search engines index "Diego Adrian Charca Flores".</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 03 LAUNCH -->
+  <section class="s" id="s3">
+    <h2><span>03</span>Launch transition<code>/ → /system</code></h2>
+    <div class="frame">
+      <div class="bar"><i></i><i></i><i></i><div class="url">your-domain/system</div></div>
+      <div class="screen">
+        <svg viewBox="0 0 960 540" aria-hidden="true">
+          <rect width="960" height="540" fill="#05060c"/>
+          <g data-warp="720,170,150"></g>
+          <use href="#bh" x="600" y="98" width="240" height="144"/>
+          <g transform="translate(470 430) rotate(-32)">
+            <path d="M 0 -26 L 14 12 L 0 6 L -14 12 Z" fill="#f3e6c8" stroke="#141a2e" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M -6 12 L 0 30 L 6 12 Z" fill="#f08a3c"/>
+          </g>
+        </svg>
+        <div class="ui" style="right:20px;bottom:20px"><button class="btn sec sm" type="button">Click to skip ›</button></div>
+      </div>
+      <span class="pin" style="left:846px;top:128px">1</span>
+      <span class="pin" style="left:766px;top:520px">2</span>
+    </div>
+    <div class="notes">
+      <p class="lead">About 3 seconds between the hero and the solar system.</p>
+      <ol>
+        <li><span><b>Camera tilts up</b>, stars stretch into warp streaks, the ship swings past the black hole while its light bends, and arrives beside the sun.</span></li>
+        <li><span><b>Skippable</b> with any click or tap. With reduced motion on, it becomes a simple fade.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 04 FLIGHT -->
+  <section class="s" id="s4">
+    <h2><span>04</span>Flight: the solar system<code>/system</code></h2>
+    <div class="frame">
+      <div class="bar"><i></i><i></i><i></i><div class="url">your-domain/system</div></div>
+      <div class="screen">
+        <svg viewBox="0 0 960 540" aria-hidden="true">
+          <rect width="960" height="540" fill="#10162d"/>
+          <g data-stars="170" data-seed="4" fill="#f3e6c8"></g>
+          <!-- far landmarks -->
+          <use href="#bh" x="600" y="30" width="200" height="120"/>
+          <text x="700" y="166" text-anchor="middle" font-size="12" fill="#f3e6c8" fill-opacity=".8" font-family="ui-monospace,Consolas,monospace">/dev/null</text>
+          <g transform="translate(780 402)">
+            <path d="M 0 60 C -10 10 60 -20 120 0 C 170 15 200 60 180 120 L 180 140 L -10 140 Z" fill="#d9483b" opacity=".85"/>
+            <path d="M 30 80 C 40 40 100 30 140 50 C 180 70 190 120 170 140 L 20 140 Z" fill="#f08a3c"/>
+            <path d="M 70 40 C 100 20 150 30 175 60 L 180 100 C 150 90 110 80 70 40 Z" fill="#3fb8b0"/>
+            <path d="M 0 60 C -10 10 60 -20 120 0 C 170 15 200 60 180 120 L 180 140 L -10 140 Z" fill="url(#halftone)"/>
+          </g>
+          <text x="842" y="392" font-size="12" fill="#f3e6c8" fill-opacity=".85" font-family="ui-monospace,Consolas,monospace">/now</text>
+          <!-- orbits -->
+          <g fill="none" stroke="#f3e6c8" stroke-opacity=".17" stroke-width="1.5">
+            <ellipse cx="420" cy="300" rx="130" ry="43"/><ellipse cx="420" cy="300" rx="175" ry="58"/><ellipse cx="420" cy="300" rx="220" ry="73"/>
+            <ellipse cx="420" cy="300" rx="305" ry="101"/><ellipse cx="420" cy="300" rx="350" ry="116"/><ellipse cx="420" cy="300" rx="395" ry="130"/>
+          </g>
+          <!-- asteroid belt + 4 named -->
+          <g data-belt="420,300,262,86,120" fill="#f3e6c8" fill-opacity=".55"></g>
+          <g fill="#f3e6c8" stroke="#141a2e" stroke-width="2">
+            <polygon points="246,230 256,228 259,236 251,241 244,237"/><polygon points="616,240 626,239 628,248 619,251 613,246"/>
+            <polygon points="616,351 626,350 628,359 619,362 613,357"/><polygon points="284,370 294,369 296,378 287,381 281,376"/>
+          </g>
+          <!-- probes -->
+          <g fill="#f3e6c8" stroke="#141a2e" stroke-width="2">
+            <path d="M 880 172 l 7 8 l -7 8 l -7 -8 Z"/><path d="M 252 112 l 7 8 l -7 8 l -7 -8 Z"/><path d="M 700 462 l 7 8 l -7 8 l -7 -8 Z"/><path d="M 96 462 l 7 8 l -7 8 l -7 -8 Z"/>
+          </g>
+          <!-- sun + satellite ring -->
+          <circle cx="420" cy="300" r="30" fill="url(#g-sun)" stroke="#141a2e" stroke-width="3"/>
+          <g stroke="#10162d" stroke-width="2.5"><line x1="392" y1="310" x2="448" y2="310"/><line x1="394" y1="318" x2="446" y2="318"/><line x1="398" y1="325" x2="442" y2="325"/></g>
+          <ellipse cx="420" cy="300" rx="52" ry="17" fill="none" stroke="#f3e6c8" stroke-width="3" stroke-dasharray="0.1 8" stroke-linecap="round"/>
+          <text x="420" y="350" text-anchor="middle" font-size="11" fill="#f3e6c8" fill-opacity=".8" font-family="system-ui,sans-serif">About</text>
+          <!-- station + beacon -->
+          <g transform="translate(360 338)" stroke="#141a2e" stroke-width="1.8">
+            <rect x="-30" y="-3" width="12" height="6" fill="#3fb8b0"/><rect x="18" y="-3" width="12" height="6" fill="#3fb8b0"/>
+            <rect x="-14" y="-5" width="28" height="10" rx="3" fill="#f3e6c8"/><circle cx="0" cy="-9" r="4" fill="#f3e6c8"/>
+          </g>
+          <line x1="324" y1="330" x2="324" y2="312" stroke="#f3e6c8" stroke-width="2"/><circle cx="324" cy="309" r="3.5" fill="#d9483b" stroke="#141a2e" stroke-width="1.5"/>
+          <!-- planets -->
+          <g stroke="#141a2e" stroke-width="3">
+            <circle cx="360" cy="245" r="18" fill="#f08a3c"/>
+            <circle cx="252" cy="347" r="16" fill="#d9483b"/>
+            <ellipse cx="654" cy="236" rx="36" ry="9" fill="none" stroke="#f08a3c" stroke-width="4" transform="rotate(-15 654 236)"/>
+            <circle cx="654" cy="236" r="22" fill="#f3e6c8"/>
+            <circle cx="389" cy="414" r="15" fill="#2a8f89"/>
+            <circle cx="791" cy="255" r="19" fill="#f08a3c"/>
+            <circle cx="542" cy="315" r="14" fill="#3fb8b0"/>
+          </g>
+          <circle cx="542" cy="315" r="24" fill="none" stroke="#f08a3c" stroke-width="2" stroke-dasharray="4 4"/>
+          <circle cx="542" cy="315" r="33" fill="none" stroke="#f08a3c" stroke-width="2" stroke-opacity=".4"/>
+          <!-- ship -->
+          <g transform="translate(580 302)">
+            <path d="M 0 0 L 18 -7 L 18 7 Z" fill="#f3e6c8" stroke="#141a2e" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M 18 -4 L 30 0 L 18 4 Z" fill="#f08a3c"/>
+          </g>
+        </svg>
+        <div class="ui" style="left:16px;top:14px"><button class="btn sec sm" type="button">← Observatory</button></div>
+        <div class="ui" style="right:16px;top:14px;display:flex;gap:10px;align-items:center">
+          <a class="link" href="#s10">plain view</a>
+          <button class="ib" type="button" aria-label="Terminal mode"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 17 6-6-6-6"/><path d="M12 19h8"/></svg></button>
+          <button class="ib" type="button" aria-label="Sound on"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg></button>
+        </div>
+        <div class="ui panel ap" style="left:16px;top:62px;width:196px">
+          <h4>Autopilot <span>fold</span></h4>
+          <ul>
+            <li>About</li><li>Now</li>
+            <li>Projects <small>6</small></li>
+            <li class="sub on">[Project 1] <small>newest</small></li><li class="sub">[Project 2]</li><li class="sub">[Project 3]</li><li class="sub">[Project 4]</li><li class="sub">[Project 5]</li><li class="sub">[Project 6]</li>
+            <li>Experiments <small>4</small></li><li>Experience</li><li>Stack</li><li>Extras <small>4</small></li><li>/dev/null</li><li>Contact</li>
+          </ul>
+        </div>
+        <div class="ui" style="left:452px;top:252px"><span class="pill">[Project 1] · E to land</span></div>
+        <div class="ui hint" style="left:50%;bottom:14px;transform:translateX(-50%)"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> fly · <kbd>E</kbd> land · or pick a destination</div>
+      </div>
+      <span class="pin" style="left:200px;top:60px">1</span>
+      <span class="pin" style="left:570px;top:354px">2</span>
+      <span class="pin" style="left:150px;top:42px">3</span>
+      <span class="pin" style="left:756px;top:46px">4</span>
+      <span class="pin" style="left:288px;top:536px">5</span>
+      <span class="pin" style="left:640px;top:62px">6</span>
+      <span class="pin" style="left:770px;top:440px">7</span>
+      <span class="pin" style="left:632px;top:386px">8</span>
+    </div>
+    <div class="notes">
+      <p class="lead">Top-down, slightly tilted. Newest projects on the inner orbits.</p>
+      <ol>
+        <li><span><b>Autopilot</b>, grouped: open on the first flight, then folds into a corner button. The easter egg is never listed.</span></li>
+        <li><span><b>Newest project pulses</b>; the land prompt appears when you are in range.</span></li>
+        <li><span><b>Back to the Observatory</b>, with the launch transition in reverse.</span></li>
+        <li><span><b>Sound is on now</b> (started by the Launch click) · terminal toggle · plain view.</span></li>
+        <li><span><b>One-time control hint.</b> Phones get a joystick instead (see 09).</span></li>
+        <li><span><b>Black hole = <code>/dev/null</code></b>, visible from everywhere as a landmark to steer by.</span></li>
+        <li><span><b>Nebula = <code>/now</code></b> in the outer system. Probes (diamonds) = extras.</span></li>
+        <li><span><b>Asteroid belt</b>: 4 small projects among decorative rocks. Station + red beacon beside the sun = Experience and Contact.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 05 PLANET -->
+  <section class="s" id="s5">
+    <h2><span>05</span>Planet close-up<code>/projects/project-1</code></h2>
+    <div class="frame">
+      <div class="bar"><i></i><i></i><i></i><div class="url">your-domain/projects/project-1</div></div>
+      <div class="screen">
+        <svg viewBox="0 0 960 540" aria-hidden="true">
+          <defs><clipPath id="clipP"><circle cx="250" cy="300" r="230"/></clipPath></defs>
+          <rect width="960" height="540" fill="#10162d"/>
+          <g data-stars="120" data-seed="5" fill="#f3e6c8"></g>
+          <circle cx="250" cy="300" r="230" fill="#2a8f89"/>
+          <g clip-path="url(#clipP)">
+            <circle cx="205" cy="255" r="232" fill="#3fb8b0"/>
+            <ellipse cx="170" cy="225" rx="32" ry="22" fill="#2a8f89"/><ellipse cx="300" cy="170" rx="18" ry="13" fill="#2a8f89"/>
+            <ellipse cx="130" cy="380" rx="24" ry="17" fill="#2a8f89"/><ellipse cx="360" cy="400" rx="30" ry="20" fill="#227a75"/>
+          </g>
+          <circle cx="250" cy="300" r="230" fill="none" stroke="#141a2e" stroke-width="6"/>
+          <ellipse cx="250" cy="300" rx="300" ry="70" transform="rotate(-12 250 300)" fill="none" stroke="#f3e6c8" stroke-opacity=".45" stroke-width="2" stroke-dasharray="6 8"/>
+          <g transform="translate(530 222) rotate(160)">
+            <path d="M 0 0 L 18 -7 L 18 7 Z" fill="#f3e6c8" stroke="#141a2e" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M 18 -4 L 30 0 L 18 4 Z" fill="#f08a3c"/>
+          </g>
+          <circle cx="510" cy="96" r="22" fill="#f3e6c8" stroke="#141a2e" stroke-width="4"/>
+          <text x="510" y="138" text-anchor="middle" font-size="12" fill="#f3e6c8" font-family="system-ui,sans-serif">moon · [Feature A]</text>
+          <circle cx="486" cy="462" r="14" fill="#f3e6c8" stroke="#141a2e" stroke-width="3"/>
+          <text x="486" y="496" text-anchor="middle" font-size="12" fill="#f3e6c8" font-family="system-ui,sans-serif">moon · [Feature B]</text>
+        </svg>
+        <div class="ui card" style="left:574px;top:30px;width:356px">
+          <div class="tag">Project · newest · [year]</div>
+          <h3>[Project 1]</h3>
+          <p>[One line: what it does and why it matters.]</p>
+          <div class="chips"><span>[Go]</span><span>[AWS]</span><span>[Terraform]</span><span>[Kubernetes]</span></div>
+          <div class="meta"><b>Role</b> [your role] · <b>Scope</b> [team / size]</div>
+          <div class="slot" style="height:92px">[screenshot or short clip]</div>
+          <div class="meta"><b>Moons</b> [Feature A] · [Feature B]</div>
+          <div class="links"><a href="#s5">Live ↗</a><a href="#s5">Repo ↗</a><a href="#s5">Case study</a></div>
+          <div class="row"><button class="btn ink sm" type="button">Take off · Esc</button><button class="btn pri sm" type="button">Next planet →</button></div>
+        </div>
+      </div>
+      <span class="pin" style="left:548px;top:236px">1</span>
+      <span class="pin" style="left:560px;top:50px">2</span>
+      <span class="pin" style="left:534px;top:100px">3</span>
+      <span class="pin" style="left:420px;top:4px">4</span>
+      <span class="pin" style="left:900px;top:496px">5</span>
+    </div>
+    <div class="notes">
+      <p class="lead">Landing is a moment, not a level.</p>
+      <ol>
+        <li><span><b>Camera swoops into orbit</b>; the ship keeps circling while you read.</span></li>
+        <li><span><b>Poster-style card</b>: ink outline and hard offset shadow, the same visual language as the outlines on the 3D models.</span></li>
+        <li><span><b>Moons = sub-features.</b> Clicking a moon jumps to its part of the card.</span></li>
+        <li><span><b>Every planet has its own URL</b>: shareable, and the Back button works.</span></li>
+        <li><span><b>Take off</b> (Esc) returns to flight. <b>Next planet</b> autopilots to the next one.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 06 /dev/null -->
+  <section class="s" id="s6">
+    <h2><span>06</span>/dev/null: the black hole up close<code>/dev/null</code></h2>
+    <div class="frame">
+      <div class="bar"><i></i><i></i><i></i><div class="url">your-domain/dev/null</div></div>
+      <div class="screen">
+        <svg viewBox="0 0 960 540" aria-hidden="true">
+          <defs>
+            <path id="a1" d="M 60 270 A 270 108 0 0 0 600 270"/>
+            <path id="a2" d="M 600 270 A 232 100 0 0 0 136 270"/>
+            <path id="a3" d="M 136 270 A 195 52 0 0 0 526 270"/>
+            <path id="a4" d="M 526 270 A 158 42 0 0 0 210 270"/>
+            <path id="a5" d="M 210 270 A 122 32 0 0 0 454 270"/>
+          </defs>
+          <rect width="960" height="540" fill="#0a0d1c"/>
+          <g data-stars="130" data-seed="6" fill="#f3e6c8"></g>
+          <circle cx="330" cy="270" r="140" fill="none" stroke="#d9483b" stroke-width="2" stroke-dasharray="5 7" stroke-opacity=".8"/>
+          <!-- far side of the spiral (behind) -->
+          <text font-size="14" fill="#f3e6c8" fill-opacity=".55" font-family="ui-monospace,Consolas,monospace"><textPath href="#a2">it works on my machine · v2-for-real · old-portfolio ·</textPath></text>
+          <text font-size="10" fill="#d9483b" fill-opacity=".7" font-family="ui-monospace,Consolas,monospace"><textPath href="#a4">rm -rf · oops · no-tests ·</textPath></text>
+          <use href="#bh" x="50" y="102" width="560" height="336"/>
+          <!-- near side (in front) -->
+          <g stroke="#0a0d1c" stroke-width="4" paint-order="stroke" stroke-linejoin="round" font-family="ui-monospace,Consolas,monospace">
+            <text font-size="17" fill="#f3e6c8"><textPath href="#a1">fix · fix again · final_final_v2 · wip · TODO: remove · temp_hack ·</textPath></text>
+            <text font-size="12" fill="#ffb46b"><textPath href="#a3">deprecated · legacy_api · cron-job-v1 · node_modules ·</textPath></text>
+            <text font-size="10" fill="#ff8a7a"><textPath href="#a5">bye · gone · null ·</textPath></text>
+          </g>
+          <text x="330" y="436" text-anchor="middle" font-size="12" fill="#ff9a8a" font-family="system-ui,sans-serif">gravity trap: fly inside the dashed ring and you get garbage-collected</text>
+        </svg>
+        <div class="ui card" style="left:612px;top:30px;width:322px">
+          <div class="tag">/dev/null</div>
+          <h3>Things that fell in</h3>
+          <ul class="gy">
+            <li><b>[Abandoned project 1]</b>Lesson: [what you learned]</li>
+            <li><b>[Abandoned project 2]</b>Lesson: [what you learned]</li>
+            <li><b>[Abandoned project 3]</b>Lesson: [what you learned]</li>
+          </ul>
+          <label for="feed" style="font-weight:800;font-size:14px">Feed the void</label>
+          <div class="field"><input id="feed" type="text" placeholder="type anything…"><button class="btn pri sm" type="button">Feed →</button></div>
+          <div class="foot">Terminal: <code>echo "…" &gt; /dev/null</code></div>
+        </div>
+      </div>
+      <span class="pin" style="left:40px;top:296px">1</span>
+      <span class="pin" style="left:598px;top:120px">2</span>
+      <span class="pin" style="left:598px;top:360px">3</span>
+      <span class="pin" style="left:452px;top:170px">4</span>
+    </div>
+    <div class="notes">
+      <p class="lead">The hero's black hole, now a destination.</p>
+      <ol>
+        <li><span><b>Your commit messages and abandoned project names</b> spiral in. Letters shrink, redden and pass behind the hole on the far side.</span></li>
+        <li><span><b>Graveyard</b>: 2–3 abandoned projects, each with its lesson learned.</span></li>
+        <li><span><b>Feed the void</b>: type a word and watch it get eaten. Works from the terminal too.</span></li>
+        <li><span><b>Gravity trap</b>: drift inside the dashed ring and you respawn at the sun. Autopilot is always safe.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 07 /now -->
+  <section class="s" id="s7">
+    <h2><span>07</span>Nebula: the nursery<code>/now</code></h2>
+    <div class="frame">
+      <div class="bar"><i></i><i></i><i></i><div class="url">your-domain/now</div></div>
+      <div class="screen">
+        <svg viewBox="0 0 960 540" aria-hidden="true">
+          <rect width="960" height="540" fill="#10162d"/>
+          <g data-stars="110" data-seed="7" fill="#f3e6c8"></g>
+          <path d="M 180 300 C 160 180 320 110 440 150 C 560 190 640 120 760 180 C 860 230 820 380 700 410 C 600 440 520 400 420 430 C 300 470 200 420 180 300 Z" fill="#f08a3c" opacity=".9"/>
+          <path d="M 260 330 C 280 250 380 220 470 250 C 560 280 620 240 680 290 C 720 330 650 380 560 370 C 470 360 420 400 340 390 C 280 380 250 370 260 330 Z" fill="#d9483b"/>
+          <path d="M 520 180 C 600 140 720 150 780 210 C 830 260 760 300 690 280 C 620 260 560 260 520 230 C 500 215 505 190 520 180 Z" fill="#3fb8b0"/>
+          <path d="M 180 300 C 160 180 320 110 440 150 C 560 190 640 120 760 180 C 860 230 820 380 700 410 C 600 440 520 400 420 430 C 300 470 200 420 180 300 Z" fill="url(#halftone)"/>
+          <path d="M 220 250 C 300 210 380 230 430 200" fill="none" stroke="#f3e6c8" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+          <path d="M 560 330 C 620 350 700 330 760 300" fill="none" stroke="#f3e6c8" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+          <g>
+            <circle cx="320" cy="320" r="44" fill="url(#g-glow)"/><circle cx="320" cy="320" r="6" fill="#fff6e0" stroke="#141a2e" stroke-width="2"/>
+            <path d="M 320 298 V 342 M 298 320 H 342" stroke="#fff6e0" stroke-width="2"/>
+            <circle cx="540" cy="226" r="44" fill="url(#g-glow)"/><circle cx="540" cy="226" r="6" fill="#fff6e0" stroke="#141a2e" stroke-width="2"/>
+            <path d="M 540 204 V 248 M 518 226 H 562" stroke="#fff6e0" stroke-width="2"/>
+            <circle cx="700" cy="336" r="44" fill="url(#g-glow)"/><circle cx="700" cy="336" r="6" fill="#fff6e0" stroke="#141a2e" stroke-width="2"/>
+            <path d="M 700 314 V 358 M 678 336 H 722" stroke="#fff6e0" stroke-width="2"/>
+          </g>
+          <rect width="960" height="540" fill="url(#g-haze)"/>
+        </svg>
+        <div class="ui" style="left:252px;top:356px"><span class="pill">Learning · [topic]</span></div>
+        <div class="ui" style="left:470px;top:168px"><span class="pill">Building · [side project]</span></div>
+        <div class="ui" style="left:640px;top:372px"><span class="pill">Exploring · [idea]</span></div>
+        <div class="ui card" style="left:26px;top:26px;width:300px">
+          <div class="tag">/now · updated [month year]</div>
+          <h3>The nursery</h3>
+          <p style="margin:0">What I'm building and learning right now. When one ships, its protostar becomes a planet.</p>
+        </div>
+      </div>
+      <span class="pin" style="left:556px;top:226px">1</span>
+      <span class="pin" style="left:916px;top:56px">2</span>
+      <span class="pin" style="left:312px;top:44px">3</span>
+    </div>
+    <div class="notes">
+      <p class="lead">Fly in from the outer system.</p>
+      <ol>
+        <li><span><b>Protostars</b> = about 3 things in progress: learning, building, exploring.</span></li>
+        <li><span><b>Coloured haze</b> washes over the edges of the screen as you enter: cut-paper layers with halftone dots.</span></li>
+        <li><span><b>/now card</b> with an "updated" date. When a project ships, its protostar becomes a planet in orbit.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 08 TERMINAL -->
+  <section class="s" id="s8">
+    <h2><span>08</span>Terminal mode: 70s front-panel console<code>/system</code></h2>
+    <div class="frame">
+      <div class="bar"><i></i><i></i><i></i><div class="url">your-domain/system</div></div>
+      <div class="screen">
+        <svg viewBox="0 0 960 540" aria-hidden="true">
+          <rect width="960" height="540" fill="#10162d"/>
+          <g data-stars="150" data-seed="8" fill="#f3e6c8"></g>
+          <use href="#bh" x="690" y="30" width="230" height="138"/>
+          <g fill="none" stroke="#f3e6c8" stroke-opacity=".17" stroke-width="1.5">
+            <ellipse cx="640" cy="320" rx="110" ry="36"/><ellipse cx="640" cy="320" rx="170" ry="56"/><ellipse cx="640" cy="320" rx="230" ry="76"/><ellipse cx="640" cy="320" rx="290" ry="96"/>
+          </g>
+          <circle cx="640" cy="320" r="26" fill="url(#g-sun)" stroke="#141a2e" stroke-width="3"/>
+          <g stroke="#141a2e" stroke-width="3">
+            <circle cx="748" cy="332" r="13" fill="#3fb8b0"/><circle cx="520" cy="290" r="16" fill="#f08a3c"/>
+            <circle cx="842" cy="368" r="18" fill="#f3e6c8"/><circle cx="600" cy="384" r="11" fill="#d9483b"/>
+          </g>
+          <circle cx="748" cy="332" r="22" fill="none" stroke="#f08a3c" stroke-width="2" stroke-dasharray="4 4"/>
+          <rect width="960" height="540" fill="#10162d" fill-opacity=".38"/>
+        </svg>
+        <div class="ui" style="right:16px;top:14px"><button class="btn sec sm" type="button">exit · Esc</button></div>
+        <div class="ui t4" style="left:28px;bottom:22px;width:540px">
+          <div class="bz"><div class="scr"><pre><span class="p">diegox@space:~$</span> ls
+about  now  projects/  experiments/  experience
+stack  extras/  dev/null  contact
+<span class="p">diegox@space:~$</span> open project-1
+<span class="c">› AUTOPILOT ENGAGED …</span>
+› LANDED ON [project-1]
+<span class="p">diegox@space:~$</span> echo "my bugs" &gt; /dev/null
+› the void accepts your offering.
+<span class="p">diegox@space:~$</span> <span class="cur"></span></pre></div></div>
+          <div class="pnl">
+            <div class="lr"><b>ADDRESS</b><i class="lp"></i><i class="lp"></i><i class="lp"></i><i class="lp g"></i><i class="lp"></i><i class="lp"></i><i class="lp g"></i><i class="lp"></i><i class="lp"></i><i class="lp g on"></i><i class="lp"></i><i class="lp on"></i></div>
+            <div class="lr"><b>DATA</b><i class="lp"></i><i class="lp on"></i><i class="lp g on"></i><i class="lp"></i><i class="lp on"></i><i class="lp g on"></i><i class="lp"></i><i class="lp"></i></div>
+            <div class="lr"><b>SWITCHES</b><i class="tg r"></i><i class="tg r"></i><i class="tg r"></i><i class="tg g"></i><i class="tg dn"></i><i class="tg"></i><i class="tg g r"></i><i class="tg r"></i><i class="tg r dn"></i><i class="tg g"></i><i class="tg"></i><i class="tg"></i></div>
+          </div>
+          <div class="chin"><span class="plate">DIEGOX·1</span><span class="stp"><i style="background:var(--orange)"></i><i style="background:var(--sun)"></i><i style="background:var(--red)"></i><i style="background:var(--teal)"></i></span><span class="vents"></span><span class="led"></span></div>
+        </div>
+      </div>
+      <span class="pin" style="left:880px;top:290px">1</span>
+      <span class="pin" style="left:580px;top:196px">2</span>
+      <span class="pin" style="left:580px;top:326px">3</span>
+      <span class="pin" style="left:580px;top:440px">4</span>
+    </div>
+    <div class="notes">
+      <p class="lead">Same poster world, driven by typing. A 70s front-panel console rises from the bottom; toggled from the hero or the corner buttons.</p>
+      <ol>
+        <li><span><b>The world stays in retro poster style</b> and dims slightly behind the console so the text stays readable.</span></li>
+        <li><span><b>Amber CRT in VT323</b>, with a boot sequence and <code>?SYNTAX ERROR</code>. Commands mirror the autopilot menu (<code>ls</code>, <code>cd</code>, <code>open</code>, <code>help</code>), plus <code>plot</code> (ASCII black hole) and <code>patch</code>. The camera flies wherever you go.</span></li>
+        <li><span><code>echo "…" &gt; /dev/null</code> feeds the black hole from here too.</span></li>
+        <li><span><b>Front panel</b>: DATA lamps show the bits of each key, ADDRESS counts commands, switches flick when one runs. Phones keep only the DATA row plus quick-command chips. Also the keyboard-only and screen-reader route; Esc or <code>exit</code> leaves.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 09 MOBILE -->
+  <section class="s" id="s9">
+    <h2><span>09</span>Mobile<code>390 × 844</code></h2>
+    <div class="phones" style="margin-bottom:34px">
+      <!-- A: hero -->
+      <figure class="phone">
+        <div class="pscreen">
+          <svg viewBox="0 0 280 630" aria-hidden="true">
+            <rect width="280" height="630" fill="url(#g-sky)"/>
+            <g data-stars="80" data-seed="9" data-w="280" data-h="630" data-maxy="560" fill="#f3e6c8"></g>
+            <use href="#bh" x="20" y="74" width="240" height="144"/>
+            <text x="28" y="248" font-size="10" font-weight="600" letter-spacing="2" fill="#ffd27a" font-family="system-ui,sans-serif">DIEGO ADRIAN CHARCA FLORES</text>
+            <text x="26" y="312" font-size="54" font-weight="800" fill="#f3e6c8" stroke="#141a2e" stroke-width="6" paint-order="stroke" font-family="system-ui,sans-serif">DIEGO</text>
+            <g transform="translate(216 290) rotate(-100) scale(1.5 1)"><use href="#spark" x="-22" y="-22" width="44" height="44"/></g>
+            <path d="M 210 258 C 214 236 206 210 190 190" stroke="url(#g-spag)" stroke-width="6" fill="none" stroke-linecap="round"/>
+            <path d="M 222 262 C 232 236 222 208 206 196" stroke="url(#g-spag)" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <text x="28" y="342" font-size="14" fill="#f3e6c8" font-family="system-ui,sans-serif">Software developer · backend &amp; cloud</text>
+            <path d="M0 580 C 60 566 120 572 170 578 C 220 584 250 568 280 572 L280 630 L0 630 Z" fill="#0a0e1f"/>
+          </svg>
+          <div class="ui" style="left:0;right:0;top:22px;text-align:center"><span class="pill" style="font-size:12px">Welcome back · Continue flight →</span></div>
+          <div class="ui" style="left:24px;right:24px;top:380px;display:grid;gap:10px">
+            <button class="btn pri" type="button">Launch</button>
+            <button class="btn sec" type="button">Terminal</button>
+          </div>
+          <div class="ui" style="left:0;right:0;bottom:66px;text-align:center"><a class="link" href="#s10">plain view</a></div>
+        </div>
+        <span class="pin" style="left:-8px;top:24px">1</span>
+        <figcaption>A · Hero</figcaption>
+      </figure>
+      <!-- B: flight -->
+      <figure class="phone">
+        <div class="pscreen">
+          <svg viewBox="0 0 280 630" aria-hidden="true">
+            <rect width="280" height="630" fill="#10162d"/>
+            <g data-stars="90" data-seed="10" data-w="280" data-h="630" fill="#f3e6c8"></g>
+            <use href="#bh" x="150" y="70" width="120" height="72"/>
+            <g fill="none" stroke="#f3e6c8" stroke-opacity=".18" stroke-width="1.2">
+              <ellipse cx="140" cy="320" rx="62" ry="24"/><ellipse cx="140" cy="320" rx="92" ry="35"/><ellipse cx="140" cy="320" rx="122" ry="46"/><ellipse cx="140" cy="320" rx="160" ry="62"/>
+            </g>
+            <g data-belt="140,320,140,54,60" fill="#f3e6c8" fill-opacity=".5"></g>
+            <circle cx="140" cy="320" r="18" fill="url(#g-sun)" stroke="#141a2e" stroke-width="2.5"/>
+            <g stroke="#141a2e" stroke-width="2.5">
+              <circle cx="200" cy="336" r="10" fill="#3fb8b0"/><circle cx="64" cy="300" r="12" fill="#f08a3c"/><circle cx="170" cy="358" r="9" fill="#d9483b"/><circle cx="40" cy="362" r="13" fill="#f3e6c8"/>
+            </g>
+            <circle cx="200" cy="336" r="18" fill="none" stroke="#f08a3c" stroke-width="2" stroke-dasharray="3 3"/>
+            <g transform="translate(222 322)"><path d="M 0 0 L 14 -5 L 14 5 Z" fill="#f3e6c8" stroke="#141a2e" stroke-width="2"/><path d="M 14 -3 L 23 0 L 14 3 Z" fill="#f08a3c"/></g>
+          </svg>
+          <div class="ui" style="left:14px;top:18px"><button class="btn sec sm" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Autopilot</button></div>
+          <div class="ui" style="right:14px;top:18px;display:flex;gap:8px">
+            <button class="ib" type="button" aria-label="Terminal mode"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 17 6-6-6-6"/><path d="M12 19h8"/></svg></button>
+            <button class="ib" type="button" aria-label="Sound on"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg></button>
+          </div>
+          <div class="ui" style="left:0;right:0;top:254px;text-align:center"><span class="pill" style="font-size:12px">[Project 1] · tap Land</span></div>
+          <div class="joy" style="left:22px;bottom:44px"></div>
+          <div class="land" style="right:24px;bottom:60px">Land</div>
+        </div>
+        <span class="pin" style="left:-8px;top:24px">2</span>
+        <figcaption>B · Flight</figcaption>
+      </figure>
+      <!-- C: bottom sheet -->
+      <figure class="phone">
+        <div class="pscreen">
+          <svg viewBox="0 0 280 630" aria-hidden="true">
+            <defs><clipPath id="clipM"><circle cx="140" cy="150" r="118"/></clipPath></defs>
+            <rect width="280" height="630" fill="#10162d"/>
+            <g data-stars="60" data-seed="12" data-w="280" data-h="630" fill="#f3e6c8"></g>
+            <circle cx="140" cy="150" r="118" fill="#2a8f89"/>
+            <g clip-path="url(#clipM)"><circle cx="118" cy="128" r="118" fill="#3fb8b0"/><ellipse cx="100" cy="120" rx="18" ry="12" fill="#2a8f89"/><ellipse cx="170" cy="96" rx="11" ry="8" fill="#2a8f89"/></g>
+            <circle cx="140" cy="150" r="118" fill="none" stroke="#141a2e" stroke-width="4"/>
+            <circle cx="252" cy="58" r="12" fill="#f3e6c8" stroke="#141a2e" stroke-width="3"/>
+          </svg>
+          <div class="sheet">
+            <div class="handle"></div>
+            <div class="card" style="all:unset;display:block">
+              <div style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--orange-text)">Project · newest</div>
+              <h3>[Project 1]</h3>
+              <p>[One line: what it does and why it matters.]</p>
+              <div class="chips"><span>[Go]</span><span>[AWS]</span><span>[K8s]</span></div>
+              <div class="slot" style="height:88px">[screenshot]</div>
+              <div class="links"><a href="#s9">Live ↗</a><a href="#s9">Repo ↗</a><a href="#s9">Case study</a></div>
+              <div class="row"><button class="btn ink sm" type="button">Take off</button><button class="btn pri sm" type="button">Next →</button></div>
+            </div>
+          </div>
+        </div>
+        <span class="pin" style="left:-8px;top:24px">3</span>
+        <figcaption>C · Planet card</figcaption>
+      </figure>
+    </div>
+    <div class="notes">
+      <p class="lead">Nearly every feature on phones; only the heavy effects are simplified.</p>
+      <ol>
+        <li><span><b>Hero, stacked</b>: black hole on top, name below, full-width buttons. Returning visitors get <b>Continue flight</b>.</span></li>
+        <li><span><b>Virtual joystick</b> on the left, a <b>Land</b> button that appears in range. Autopilot opens as a sheet.</span></li>
+        <li><span><b>Planet cards become bottom sheets</b>; swipe down to take off.</span></li>
+        <li><span><b>Same features</b>, lighter rendering: fewer particles, simpler glow, lower resolution.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 10 PLAIN VIEW -->
+  <section class="s" id="s10">
+    <h2><span>10</span>Plain view<code>/plain</code></h2>
+    <div class="frame">
+      <div class="bar"><i></i><i></i><i></i><div class="url">your-domain/plain</div></div>
+      <div class="screen">
+        <div class="plain">
+          <header>
+            <div><h3>Diego Adrian Charca Flores</h3><p>aka Diegox · Software developer · backend &amp; cloud</p></div>
+            <nav aria-label="Sections"><a href="#s10">About</a><a href="#s10">Now</a><a href="#s10">Projects</a><a href="#s10">Experience</a><a href="#s10">Stack</a><a href="#s10">Extras</a><a href="#s10">/dev/null</a><a href="#s10">Contact</a></nav>
+          </header>
+          <h4>Projects</h4>
+          <div class="pgrid">
+            <div><b>[Project 1]</b><span>[one-liner] · [Go] [AWS]</span></div>
+            <div><b>[Project 2]</b><span>[one-liner] · [stack]</span></div>
+            <div><b>[Project 3]</b><span>[one-liner] · [stack]</span></div>
+            <div><b>[Project 4]</b><span>[one-liner] · [stack]</span></div>
+            <div><b>[Project 5]</b><span>[one-liner] · [stack]</span></div>
+            <div><b>[Project 6]</b><span>[one-liner] · [stack]</span></div>
+          </div>
+          <h4>Experience</h4>
+          <div class="pgrid">
+            <div><b>[Role 1]</b><span>[Company] · [years]</span></div>
+            <div><b>[Role 2]</b><span>[Company] · [years]</span></div>
+            <div><b>[Role 3]</b><span>[Company] · [years]</span></div>
+          </div>
+          <a class="back" href="#s2">← Back to the universe</a>
+        </div>
+      </div>
+      <span class="pin" style="left:520px;top:42px">1</span>
+      <span class="pin" style="left:338px;top:186px">2</span>
+      <span class="pin" style="left:200px;top:516px">3</span>
+    </div>
+    <div class="notes">
+      <p class="lead">Same content, no 3D.</p>
+      <ol>
+        <li><span><b>For no-WebGL devices, very slow phones, search engines and link previews.</b> Every section is here.</span></li>
+        <li><span><b>Same palette and ink outlines</b>, so it still feels like the same site.</span></li>
+        <li><span><b>Back to the universe</b> from anywhere.</span></li>
+      </ol>
+    </div>
+  </section>
+</div>
+
+<script>
+  // Decorative scatter (stars, asteroid belt, warp streaks), seeded so the drafts look the same on every load.
+  function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+  const NS='http://www.w3.org/2000/svg';
+  const mk=(tag,attrs)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);return e};
+  document.querySelectorAll('[data-stars]').forEach(g=>{
+    const r=rng(+g.dataset.seed||1),n=+g.dataset.stars,w=+(g.dataset.w||960),h=+(g.dataset.h||540),maxY=+(g.dataset.maxy||h);
+    for(let i=0;i<n;i++)g.appendChild(mk('circle',{cx:(r()*w).toFixed(1),cy:(r()*maxY).toFixed(1),r:(r()<.07?1.7:.45+r()*.85).toFixed(2),'fill-opacity':(.3+r()*.7).toFixed(2)}));
+  });
+  document.querySelectorAll('[data-belt]').forEach(g=>{
+    const [cx,cy,rx,ry,n]=g.dataset.belt.split(',').map(Number),r=rng(7);
+    for(let i=0;i<n;i++){const a=r()*Math.PI*2,j=.9+r()*.2;g.appendChild(mk('circle',{cx:(cx+Math.cos(a)*rx*j).toFixed(1),cy:(cy+Math.sin(a)*ry*j).toFixed(1),r:(.6+r()*1.5).toFixed(2)}));}
+  });
+  document.querySelectorAll('[data-warp]').forEach(g=>{
+    const [cx,cy,n]=g.dataset.warp.split(',').map(Number),r=rng(3),cols=['#f3e6c8','#ffd27a','#f08a3c'];
+    for(let i=0;i<n;i++){const a=r()*Math.PI*2,r1=40+r()*170,r2=r1+60+r()*340;
+      g.appendChild(mk('line',{x1:(cx+Math.cos(a)*r1).toFixed(1),y1:(cy+Math.sin(a)*r1).toFixed(1),x2:(cx+Math.cos(a)*r2).toFixed(1),y2:(cy+Math.sin(a)*r2).toFixed(1),stroke:cols[i%3],'stroke-width':(.8+r()*2.4).toFixed(1),'stroke-opacity':(.35+r()*.6).toFixed(2),'stroke-linecap':'round'}));}
+  });
+</script>
+</body>
+</html>
