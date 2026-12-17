@@ -31,6 +31,7 @@ Versions are pinned when the project is set up (latest stable at that time), exc
 | Content validation | **zod** | Fail the build on bad or missing content |
 | Unit and component tests | **Vitest** + **Testing Library** | Fast, TS-native |
 | End-to-end tests | **Playwright** (Chromium by default) | Journeys in plain view + a WebGL smoke test |
+| Accessibility tests | **@axe-core/playwright** (dev only) | Automatic WCAG checks inside the end-to-end tests (D-033) |
 | Lint and format | **ESLint** (Next.js config) + **Prettier**, plus a `typecheck` script | Next.js, React hooks and accessibility rules in one config (D-032) |
 | Bundle budget | **size-limit** (or Next's build output check) in CI | Enforce the JS budgets |
 | 3D debugging | drei **`StatsGl`** + a small overlay reading `gl.info.render` (dev only) | fps, draw calls and triangles while building |

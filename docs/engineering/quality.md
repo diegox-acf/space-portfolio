@@ -75,6 +75,7 @@ The rules every feature must meet. They feed the Spec Kit constitution and each 
 | Unit | Vitest | Terminal parser and file system, content schemas, layout math (orbit order, sizes), state machine, sky wrappers, token contrast |
 | Component | Vitest + Testing Library | Cards, autopilot menu, terminal UI, buttons, loading screen (a11y roles, focus, keyboard) |
 | End-to-end | Playwright (Chromium) | Plain view journeys on every route; deep link; terminal navigation; a WebGL smoke test (canvas mounts, launch, autopilot landing, URL changes) |
+| Accessibility | @axe-core/playwright, inside the end-to-end tests | WCAG 2.2 AA rules on every plain route, open cards and the terminal. Keyboard tests and the accessibility review still apply: axe finds only part of the problems |
 | Visual / manual | Screenshots on the test devices | Each milestone |
 | Performance | Lighthouse (manual per milestone), bundle-size check in CI, the dev stats overlay while building | Budgets above |
 

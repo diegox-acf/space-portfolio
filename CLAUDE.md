@@ -13,11 +13,19 @@ Owner: Diego Adrian Charca Flores ("Diegox"). Solo project, built with Claude.
 
 ## Process: Spec-driven development (SDD)
 
-- **GitHub Spec Kit** runs each feature: specify → clarify → plan → tasks → analyze → implement, in `docs/roadmap.md` order (features 01 → 11).
+- **GitHub Spec Kit** runs each feature: `/speckit-specify` → `-clarify` → `-plan` → `-tasks` → `-analyze` → `-implement` → `-converge`, in `docs/roadmap.md` order (features 01 → 11).
 - Spec Kit files live **outside** `docs/`: `.specify/` (constitution, templates) and `specs/NNN-feature/`. Never write Spec Kit output into `docs/`.
-- Answers from `/speckit.clarify` go back into the feature file and `docs/decisions.md`.
+- **Stop for Diego's approval** after the spec (clarify), after the plan, and before the feature's commit.
+- Tests are required in every spec (Spec Kit treats them as optional). One branch per feature: `NNN-feature-name`.
+- Answers from `/speckit-clarify` go back into the feature file and `docs/decisions.md`.
 - **ECC is only for helpers:** reviewer agents (code, TypeScript, React, accessibility architect, performance optimizer) and the e2e runner. Don't use ECC's planning flows (`prp-*`, `orch-*`, `plan`); there is one planning system.
-- Status: docs done; tooling setup in progress; Spec Kit not installed yet; **no app code yet**.
+- **Subagents: Diego has approved these uses, no need to ask each time.**
+  - After each user story, in parallel: `ecc:typescript-reviewer` + `ecc:react-reviewer`.
+  - Before finishing a feature, in parallel: `ecc:code-reviewer`, `ecc:a11y-architect` (UI) and `ecc:performance-optimizer` (3D). Then `ecc:e2e-runner`.
+  - Reviewers **report only**; the main session makes the fixes. Tell every agent: pnpm only (some ECC prompts say `npx`/`npm`), and `docs/` is the source of truth.
+  - At most two builder agents, only for `[P]` tasks in separate folders. Only one agent runs tests at a time. One feature at a time.
+- Spec Kit's CLI for this repo is pinned: `uvx --from specify-cli==1.5.1 specify …`. The global `specify` is an older version used by other projects: don't use or upgrade it here.
+- Status: setup done; next is `/speckit-constitution`, then feature 01. **No app code yet.**
 
 ## Stack (details and reasons: `docs/engineering/stack.md`)
 
@@ -48,7 +56,7 @@ No app yet. The package scripts (dev, build, test, lint) arrive with the feature
 
 ## Testing
 
-- Unit and component tests: Vitest + Testing Library. End-to-end tests: Playwright (Chromium), covering plain-view journeys plus one WebGL smoke test.
+- Unit and component tests: Vitest + Testing Library. End-to-end tests: Playwright (Chromium), covering plain-view journeys plus one WebGL smoke test, with @axe-core/playwright for accessibility checks.
 - **Keep runs light:** run only the tests a change touches. **Ask Diego before** a full Playwright run or stress runs; CI runs the full suite.
 - Definition of done is in `docs/engineering/quality.md`.
 
@@ -57,7 +65,7 @@ No app yet. The package scripts (dev, build, test, lint) arrive with the feature
 - **New big ideas:** talk them through first. No files or code until Diego says to start.
 - **Visual choices:** build a small comparison page (in `docs/explorations/`) and show it. Don't ask Diego to choose from descriptions.
 - Non-visual choices (stack, scope) can be plain questions.
-- Commit only when asked. Use Conventional Commit messages (`feat:`, `fix:`, `docs:`, `chore:`). Branch `main`; no remote yet.
+- Commit only when asked. Use Conventional Commit messages (`feat:`, `fix:`, `docs:`, `chore:`). Features go on their own branch; no remote yet.
 - Line endings are LF (`.gitattributes`); Diego's global `core.autocrlf` is on.
 
 ## Claude tooling in this repo

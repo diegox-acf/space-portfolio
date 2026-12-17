@@ -146,3 +146,11 @@ Study pages referenced below live in [explorations/](explorations/).
   - **ESLint (Next.js config) + Prettier** and a `typecheck` script.
 - **Rejected:** r3f-perf (last release 2024-11, brings older drei and zustand), Biome.
 - **To settle in feature plans:** Content-Security-Policy on a static export, where Next.js inline scripts can't use nonces (feature 01); the font file for the 3D wordmark, chosen from a comparison page (feature 02).
+
+**D-033 · How Spec Kit and ECC work together** · 2026-12-17
+- **Decided:** Spec Kit runs each feature and the main session writes most of the code. ECC subagents review and test: TypeScript + React reviewers after each user story; code, accessibility and 3D performance reviewers, then the e2e runner, at the end of the feature. Full table in [README.md](README.md).
+- **Decided:** Diego approves the spec, the plan and the finished feature.
+- **Decided:** reviewers run in parallel and only report. At most two builders, for `[P]` tasks in separate folders. One agent runs tests at a time.
+- **Decided:** `/speckit-converge` joins the flow, and **@axe-core/playwright** checks accessibility inside the Playwright tests.
+- **Tooling:** Spec Kit 1.5.1, pinned for this repo through `uvx`, with bash scripts and its event handlers off. The older global `specify` is untouched because other projects use it.
+- **Rejected:** building features in parallel (they share the store, tokens and layout, and double the review work); screenshot comparison tests for 3D (they break with moving scenes and different graphics cards).
