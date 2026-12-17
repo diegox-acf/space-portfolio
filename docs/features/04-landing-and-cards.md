@@ -36,7 +36,7 @@ Turn the world into a portfolio: hovering, approaching and landing on any destin
 |---|---|
 | Sun (`/about`) | Mission patch header, full name, bio, links |
 | Satellites (`/stack`) | Stack by star type (core / regular / occasional) and category |
-| Station (`/experience`) | Mission log: 4 role modules with patches, step through with tabs or arrows |
+| Station (`/experience`) | Mission log: 5 role modules with patches, step through with tabs or arrows |
 | Relay beacon (`/contact`) | Email and social links; clicking email plays the "transmission" animation |
 | Planet (`/projects/<slug>`) | Title, tagline, date, role, stack chips, summary, highlights, moons, links |
 | Asteroid (`/experiments/<slug>`) | Small card: title, summary, year, link |

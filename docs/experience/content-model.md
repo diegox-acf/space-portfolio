@@ -11,7 +11,7 @@ All content lives in the repo as typed data, validated at build time. Both plain
 | Profile | 1 | Sun (`/about`), hero, plain view home |
 | Project | 6 | Planets (`/projects/<slug>`) |
 | Experiment | ~4 | Asteroid belt (`/experiments/<slug>`) |
-| Role | 4 | Space station modules (`/experience`) |
+| Role | 5 | Space station modules (`/experience`) |
 | Extra | ~4 | Deep-space probes (`/extras/<slug>`) |
 | Stack item | ~15–25 | Satellite ring (`/stack`), Observatory constellations |
 | Now item | ~3 | Nebula protostars (`/now`) |
@@ -83,7 +83,7 @@ All content lives in the repo as typed data, validated at build time. Both plain
 | `category` | `'language' \| 'frontend' \| 'backend' \| 'infra' \| 'data' \| 'tool'` | groups constellations and satellite clusters |
 | `tier` | `'core' \| 'regular' \| 'occasional'` | star type: bright giant / main sequence / dwarf |
 
-Default seed from Diego's profile (tiers to confirm): Java, Spring, Node.js, Express, Go, React, Next.js, TypeScript, Tailwind CSS, AWS, Terraform, Terragrunt, Kubernetes, Docker, SQL, NoSQL, Linux.
+Default seed from Diego's profile (tiers to confirm): Java, Spring, Node.js, Express, Go, React, Next.js, TypeScript, Tailwind CSS, AWS, Terraform, Terragrunt, Kubernetes, Docker, SQL, NoSQL, Linux. Go is `occasional`: learned, not used in a job.
 
 ### Now item (protostar)
 

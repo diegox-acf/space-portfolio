@@ -148,9 +148,27 @@ Study pages referenced below live in [explorations/](explorations/).
 - **To settle in feature plans:** Content-Security-Policy on a static export, where Next.js inline scripts can't use nonces (feature 01); the font file for the 3D wordmark, chosen from a comparison page (feature 02).
 
 **D-033 · How Spec Kit and ECC work together** · 2026-12-17
-- **Decided:** Spec Kit runs each feature and the main session writes most of the code. ECC subagents review and test: TypeScript + React reviewers after each user story; code, accessibility and 3D performance reviewers, then the e2e runner, at the end of the feature. Full table in [README.md](README.md).
+- **Decided:** Spec Kit runs each feature and the main session writes most of the code. ECC subagents review and test: TypeScript + React reviewers after each user story; code, accessibility and 3D performance reviewers, then the e2e runner, at the end of the feature. Full table in [engineering/sdd-workflow.md](engineering/sdd-workflow.md).
 - **Decided:** Diego approves the spec, the plan and the finished feature.
 - **Decided:** reviewers run in parallel and only report. At most two builders, for `[P]` tasks in separate folders. One agent runs tests at a time.
 - **Decided:** `/speckit-converge` joins the flow, and **@axe-core/playwright** checks accessibility inside the Playwright tests.
 - **Tooling:** Spec Kit 1.5.1, pinned for this repo through `uvx`, with bash scripts and its event handlers off. The older global `specify` is untouched because other projects use it.
 - **Rejected:** building features in parallel (they share the store, tokens and layout, and double the review work); screenshot comparison tests for 3D (they break with moving scenes and different graphics cards).
+
+**D-034 · Plain view JavaScript budget: 150 KB Brotli** · 2026-12-17
+- **Decided:** raise the first-load JavaScript limit for plain view from 120 KB to **150 KB, measured with Brotli**. The loading target (LCP under 2.0 s) does not change.
+- **Why:** an empty Next.js 16.5 static export already uses 114 KB Brotli (134 KB gzip), which left about 6 KB for our code. The HTML shows before the JavaScript runs.
+- **Rejected:** Astro (almost no JavaScript in plain view, but it reopens D-015 and makes the persistent canvas harder).
+
+**D-035 · Changes halfway through a feature** · 2026-12-17
+- **Decided:** fix the highest file that is wrong first (docs → spec → plan → tasks → code), then work down. Diego approves changes to the plan, the behaviour or a project-wide rule. Steps in [engineering/sdd-workflow.md](engineering/sdd-workflow.md).
+- **Decided:** after a merge, the feature's `specs/` folder is a record and is not updated; only `docs/` stays current. Bugs after a merge use a short fix branch with a failing test first, not a full SDD cycle.
+- **Rejected:** Spec Kit's bug-fixing extension (three more commands and report files for what a failing test and a pull request already show).
+
+**D-036 · Content facts from the CV** · 2026-12-17
+- **Decided (Diego):** show **all 5 roles**, so the station has 5 modules (replaces "4 roles" in D-003). Say **8+ years** of experience. **Go** is listed as learned, not used in a job. The 6 projects stay placeholders: most of Diego's work is enterprise backend, so what to show is still open.
+- **Decided (Diego):** the email address may be public. The contact page keeps its email button and social links.
+
+**D-037 · Phones are part of every feature** · 2026-12-17
+- **Decided (Diego asked for it in the constitution):** D-009 becomes a project principle. Every spec describes its phone version and builds it in the same feature. It may be simpler, but it keeps all content, and anything left out is listed with the reason.
+- **Added:** the Playwright tests also run as an emulated Android phone, and pages work from 320 px wide.

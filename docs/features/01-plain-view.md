@@ -29,7 +29,7 @@ Ship a complete, fast, accessible content site, with no 3D, that every later fea
 | `/about` | Bio, patch, links |
 | `/projects/<slug>` | Project page: title, tagline, date, role, stack chips, summary, highlights, moons as "sub-features", links |
 | `/experiments/<slug>` | Experiment page |
-| `/experience` | Mission log of the 4 roles |
+| `/experience` | Mission log of the 5 roles |
 | `/stack` | Stack grouped by category and tier |
 | `/extras/<slug>` | Extra page |
 | `/now` | Now items with `updatedAt` |

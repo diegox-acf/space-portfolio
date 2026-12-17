@@ -29,6 +29,14 @@ Ideas and tools we postponed, with the reason, so they are not lost. Moving an i
 - **X3 plain-view scroll parallax:** header layers scrolling at different speeds, cards printing in. Rejected to keep plain view calm.
 - **Decided:** 2026-12-16 (only X1 hero depth in v1).
 
+## "My sky": the sky over La Paz
+
+- **What:** a switch in the Observatory between the visitor's sky and Diego's sky over La Paz, Bolivia, at the same moment. If it is daytime there, it follows the same rule as [feature 09](features/09-real-time-sky.md) and shows tonight at 22:00.
+- **Would add:** something personal (Diego loves astronomy), and a southern sky most northern visitors have never seen: the Southern Cross, Alpha Centauri, the Magellanic Clouds.
+- **Needs:** feature 09 first. The sky is already computed for any location, so this adds a fixed location, a switch and a caption. The star file must cover the whole southern sky.
+- **Why not in v1:** it keeps feature 09 small.
+- **Saved:** 2026-12-17.
+
 ## Smaller ideas mentioned but not chosen
 
 - **Photo mode:** a button to screenshot your ship.

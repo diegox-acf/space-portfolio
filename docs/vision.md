@@ -6,7 +6,7 @@ An explorable, retro-poster solar system where Diego's work lives: start at a ca
 
 ## Who it is for
 
-**Owner:** Diego Adrian Charca Flores, nickname **Diegox**. Software developer with 7 years of experience: Java/Spring, Node/Express and Go on the backend; React, Next.js, TypeScript and Tailwind on the frontend; AWS, Terraform/Terragrunt, Kubernetes and Docker for infrastructure.
+**Owner:** Diego Adrian Charca Flores, nickname **Diegox**. Software developer with 8+ years of experience: Java/Spring and Node/Express on the backend (Go learned, not yet used at work); React, Next.js, TypeScript and Tailwind on the frontend; AWS, Terraform/Terragrunt, Kubernetes and Docker for infrastructure.
 
 **Audience:** fellow developers and the creative community. They come to be impressed and to explore, so the site is **expressive first, scannable second**. People who want the facts fast still get them: the autopilot reaches any destination in two clicks, and plain view shows all content without 3D.
 
@@ -56,3 +56,4 @@ These feed the Spec Kit constitution.
 6. **Motion is optional.** Every animation has a reduced-motion version that keeps the meaning (fades and cuts).
 7. **Every metaphor earns its place.** Each object in space maps to real content or a real action. Decoration only supports the poster look.
 8. **Privacy by default.** No tracking cookies. Location is only used if the visitor asks; text fed to the void never leaves the browser.
+9. **Phones are part of every feature.** The phone version is designed and built with the feature, not after it. It may be simpler, but it keeps all content and almost every feature (D-009).

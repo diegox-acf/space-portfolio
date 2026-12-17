@@ -9,7 +9,7 @@ The rules every feature must meet. They feed the Spec Kit constitution and each 
 | LCP | < 2.0 s on a mid-range phone, 4G | Every route (plain content paints first) |
 | CLS | < 0.05 | Every route |
 | INP | < 200 ms | Every route, including the universe UI |
-| First-load JS (plain view) | < 120 KB compressed | Plain pages, before any 3D |
+| First-load JS (plain view) | < 150 KB Brotli | Plain pages, before any 3D. An empty Next.js 16.5 app already uses 114 KB ([D-034](../decisions.md)) |
 | Hero download | < 1 MB compressed | Observatory: code + star data |
 | Whole world | < 4 MB compressed | Everything the universe can load |
 | Triangles in view | < 150k | Any scene |
@@ -42,6 +42,7 @@ The rules every feature must meet. They feed the Spec Kit constitution and each 
 - **Reduced motion:** honoured from the OS setting and an in-site toggle; every motion has the mapped calm version ([design/motion.md](../design/motion.md)).
 - **Contrast:** token text pairs tested automatically; AA minimum.
 - **Targets:** ≥ 24 px everywhere, ≥ 44 px on touch.
+- **Small screens:** pages work from 320 px wide without sideways scrolling. Nothing depends on hover, a keyboard, a mouse or device tilt.
 - **No flashing** more than 3 times per second.
 - **Sound** never autoplays; nothing is conveyed by sound alone.
 
@@ -74,9 +75,9 @@ The rules every feature must meet. They feed the Spec Kit constitution and each 
 |---|---|---|
 | Unit | Vitest | Terminal parser and file system, content schemas, layout math (orbit order, sizes), state machine, sky wrappers, token contrast |
 | Component | Vitest + Testing Library | Cards, autopilot menu, terminal UI, buttons, loading screen (a11y roles, focus, keyboard) |
-| End-to-end | Playwright (Chromium) | Plain view journeys on every route; deep link; terminal navigation; a WebGL smoke test (canvas mounts, launch, autopilot landing, URL changes) |
+| End-to-end | Playwright (Chromium), at laptop size and as an emulated Android phone with touch | Plain view journeys on every route; deep link; terminal navigation; a WebGL smoke test (canvas mounts, launch, autopilot landing, URL changes) |
 | Accessibility | @axe-core/playwright, inside the end-to-end tests | WCAG 2.2 AA rules on every plain route, open cards and the terminal. Keyboard tests and the accessibility review still apply: axe finds only part of the problems |
-| Visual / manual | Screenshots on the test devices | Each milestone |
+| Visual / manual | Screenshots on the test devices | Each milestone. Emulation does not show real phone speed, Safari problems or device tilt, so real phones are checked here |
 | Performance | Lighthouse (manual per milestone), bundle-size check in CI, the dev stats overlay while building | Budgets above |
 
 **Keep test runs light** (Diego's machine): run the tests a change touches; ask before running the full browser matrix. CI runs the full suite.

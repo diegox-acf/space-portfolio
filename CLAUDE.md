@@ -17,6 +17,7 @@ Owner: Diego Adrian Charca Flores ("Diegox"). Solo project, built with Claude.
 - Spec Kit files live **outside** `docs/`: `.specify/` (constitution, templates) and `specs/NNN-feature/`. Never write Spec Kit output into `docs/`.
 - **Stop for Diego's approval** after the spec (clarify), after the plan, and before the feature's commit.
 - Tests are required in every spec (Spec Kit treats them as optional). One branch per feature: `NNN-feature-name`.
+- **When something changes halfway through a feature,** follow `docs/engineering/sdd-workflow.md`: fix the highest file that is wrong (docs → spec → plan → tasks → code), then work down. Plan, behaviour and project-wide changes need Diego's approval. Never let code drift from the spec.
 - Answers from `/speckit-clarify` go back into the feature file and `docs/decisions.md`.
 - **ECC is only for helpers:** reviewer agents (code, TypeScript, React, accessibility architect, performance optimizer) and the e2e runner. Don't use ECC's planning flows (`prp-*`, `orch-*`, `plan`); there is one planning system.
 - **Subagents: Diego has approved these uses, no need to ask each time.**
@@ -25,7 +26,7 @@ Owner: Diego Adrian Charca Flores ("Diegox"). Solo project, built with Claude.
   - Reviewers **report only**; the main session makes the fixes. Tell every agent: pnpm only (some ECC prompts say `npx`/`npm`), and `docs/` is the source of truth.
   - At most two builder agents, only for `[P]` tasks in separate folders. Only one agent runs tests at a time. One feature at a time.
 - Spec Kit's CLI for this repo is pinned: `uvx --from specify-cli==1.5.1 specify …`. The global `specify` is an older version used by other projects: don't use or upgrade it here.
-- Status: setup done; next is `/speckit-constitution`, then feature 01. **No app code yet.**
+- Status: setup done, constitution v1.0.0 approved; next is feature 01 (`/speckit-specify`). **No app code yet.**
 
 ## Stack (details and reasons: `docs/engineering/stack.md`)
 
@@ -46,7 +47,7 @@ No app yet. The package scripts (dev, build, test, lint) arrive with the feature
 
 ## Rules
 
-- **Budgets are acceptance criteria** (`docs/engineering/quality.md`): LCP < 2.0 s on a mid-range phone, first-load JS for plain view < 120 KB, hero < 1 MB, whole world < 4 MB, < 150k triangles, < 100 draw calls, 60 fps laptop / 30+ fps phone.
+- **Budgets are acceptance criteria** (`docs/engineering/quality.md`): LCP < 2.0 s on a mid-range phone, first-load JS for plain view < 150 KB Brotli, hero < 1 MB, whole world < 4 MB, < 150k triangles, < 100 draw calls, 60 fps laptop / 30+ fps phone.
 - **Content first:** every destination exists as HTML; the canvas is `aria-hidden`; everything works by keyboard; WCAG 2.2 AA for all DOM UI.
 - **Reduced motion:** every animation has its calm version from `docs/design/motion.md`.
 - **Privacy:** no cookies, no trackers, no runtime CDNs (self-host fonts and libraries). Location and "feed the void" text never leave the browser.
@@ -65,11 +66,14 @@ No app yet. The package scripts (dev, build, test, lint) arrive with the feature
 - **New big ideas:** talk them through first. No files or code until Diego says to start.
 - **Visual choices:** build a small comparison page (in `docs/explorations/`) and show it. Don't ask Diego to choose from descriptions.
 - Non-visual choices (stack, scope) can be plain questions.
-- Commit only when asked. Use Conventional Commit messages (`feat:`, `fix:`, `docs:`, `chore:`). Features go on their own branch; no remote yet.
+- Commit only when asked. Use Conventional Commit messages (`feat:`, `fix:`, `docs:`, `chore:`). Features go on their own branch (`NNN-feature-name`), fixes on `fix/short-name`. Push only when asked.
+- **The GitHub repo is public.** Never commit the CV, phone number, employer-confidential details or secrets. Ask before adding personal details.
 - Line endings are LF (`.gitattributes`); Diego's global `core.autocrlf` is on.
 
 ## Claude tooling in this repo
 
 - Project plugins (`.claude/settings.json`): **typescript-lsp** (code intelligence; the project's TypeScript must include `tsserver`, so 6.x or older) and **context7** (current docs for three.js, R3F, drei, GSAP, Next.js). Look APIs up with context7 instead of writing them from memory.
 - Project skill: **r3f-scene** for all 3D work.
+- ECC ships about 290 skills and can't be trimmed, so use only these: `react-performance`, `nextjs-turbopack`, `react-testing`, `tdd-workflow`, `e2e-testing`, `frontend-a11y`, `benchmark`, `seo`, `verification-loop`, plus `save-session` and `resume-session`. For visual work: `frontend-design`. Skip ECC's `motion-*` (we use GSAP) and `taste*`.
+- Turned off for this repo: cloudinary, gopls-lsp.
 - `.claude/settings.local.json` is personal and git-ignored.

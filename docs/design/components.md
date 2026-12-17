@@ -70,7 +70,7 @@ Anatomy (all variants):
 |---|---|
 | Project (planet) | Moons listed as "sub-features" with small moon icons |
 | Experiment (asteroid) | Compact: title, summary, year, link |
-| Experience (station) | Mission log: 4 modules as tabs or a stepper, each with its mission patch, company, dates, shipped list |
+| Experience (station) | Mission log: 5 modules as tabs or a stepper, each with its mission patch, company, dates, shipped list |
 | About (sun) | Patch as header, full name, bio, links |
 | Stack (satellites) | Groups by star type and category |
 | Extra (probe) | Kind badge, issuer, date |

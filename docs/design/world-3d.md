@@ -12,7 +12,7 @@ Every model is generated in TypeScript from primitives and simple procedural geo
 | Planets (6) | Spheres with band/crater patterns in the toon shader; optional ring | 1–3k each |
 | Moons | Low spheres | 300 each |
 | Asteroids | `InstancedMesh`: 3–4 noise-displaced icosahedron variants | 80–200 each, ~150 instances |
-| Space station | Cylinders, boxes and tori: a core + 4 docked modules with patches | 4k |
+| Space station | Cylinders, boxes and tori: a core + 5 docked modules with patches | 5k |
 | Relay beacon | Mast, dish (lathe), blinking light | 1k |
 | Probes (4) | Box body, dish, solar panels | 600 each |
 | Satellites | Instanced small boxes + panels on a ring | 100 each, ~20 |
