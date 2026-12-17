@@ -1,0 +1,117 @@
+---
+name: r3f-scene
+description: Rules and patterns for the 3D universe in space-portfolio. Use when writing, reviewing or planning any 3D code here (React Three Fiber scenes, three.js objects built in code, toon materials, ink outlines, shaders, cameras, GSAP camera flights, device tiers, post-processing), when a Spec Kit plan or task touches src/universe, src/sky or the ship, or when checking 3D performance budgets.
+---
+
+# r3f-scene: building the 3D universe
+
+The 3D world is a client-only layer over plain HTML. It must look like a 1970s screen-printed poster, stay inside hard budgets, and never be the only way to reach content. This skill turns the docs into coding rules. **The docs win** if they disagree with this file: then fix this file.
+
+## Read first
+
+| Doc | For |
+|---|---|
+| `docs/design/world-3d.md` | Models, materials, scenes, layout, device tiers, budgets |
+| `docs/design/motion.md` | Duration and easing tokens, picks, reduced-motion mapping |
+| `docs/design/art-direction.md` | P1 palette, "paper, not glass" rules |
+| `docs/engineering/architecture.md` | Persistent canvas, state machine, store slices, loading order |
+| `docs/engineering/quality.md` | Budgets, accessibility, definition of done |
+| The feature file in `docs/features/` | What this piece must do |
+
+**Don't write three.js, R3F, drei, postprocessing or GSAP APIs from memory.** They change between major versions. Check the installed version in `package.json`, then look the API up with context7 (`resolve-library-id` then `query-docs`).
+
+## Non-negotiables
+
+1. **Code-first models.** Every object is built in TypeScript from primitives, lathes, extrusions and noise. No model files, no texture files (small ramp textures are allowed).
+2. **One toon material family.** `MeshToonMaterial` (or one small custom shader) with a **3-step gradient ramp** built from P1 tokens. The ramp texture uses `NearestFilter` for min and mag, or the steps blur.
+3. **Ink outlines by inverted hull.** A slightly scaled copy with `side: BackSide` in the `ink` colour, sharing one material. Outlines on instanced meshes cost an extra draw call per batch: count them.
+4. **Colours only from tokens.** Import the generated TS constants from `tokens/`. No hex literals in 3D code.
+5. **Lighting:** one directional light from the sun plus a low ambient. **No real-time shadows**; the ramp does the shading.
+6. **Post-processing:** one combined pass for paper grain + halftone. Bloom **only on the high tier**, and only on the sun and the black-hole disk.
+7. **One scene mounted at a time** (Observatory or System). The other is unmounted and disposed.
+8. **Text:** only the hero name and eaten text are 3D (drei `Text`, one mesh per letter). Labels, cards and HUD are DOM placed from projected points. Always pass a self-hosted `font`; troika otherwise downloads fonts from a CDN. The ✦ is a shape, not a glyph.
+9. **The canvas is `aria-hidden`.** Every destination also exists as HTML.
+
+## Frame loop rules
+
+- **No React state for per-frame data.** Ship transform, pointer and velocities live in refs or are read from the store with `getState()` inside `useFrame`. Never `setState` in `useFrame`.
+- **No allocations in `useFrame`.** Reuse scratch objects declared at module scope.
+- **Use `delta`.** Motion must be frame-rate independent; use maath `easing.damp*` for continuous follow.
+- **Idle means still.** Use `frameloop="demand"` plus `invalidate()` when nothing moves (for example a card open under reduced motion). Pause everything when the tab is hidden.
+- **One owner per property.** GSAP and `useFrame` never write the same property at the same time. Hand off explicitly (for example autopilot flight → chase camera).
+
+```tsx
+import { useRef } from 'react'
+import { useFrame } from '@react-three/fiber'
+import { easing } from 'maath'
+import { Group, Vector3 } from 'three'
+import { useUniverse } from '@/state/store' // names illustrative: the feature 01 plan fixes them
+
+const _target = new Vector3() // scratch, reused every frame
+
+export function ShipRig() {
+  const ref = useRef<Group>(null!)
+  useFrame((_, delta) => {
+    const { x, y, z } = useUniverse.getState().flight.position // transient read, no re-render
+    easing.damp3(ref.current.position, _target.set(x, y, z), 0.25, delta)
+  })
+  return <group ref={ref}>{/* ship meshes */}</group>
+}
+```
+
+## GSAP with R3F
+
+- GSAP drives timelines, camera flights, swoops and `quickTo` pointer follow (D-018). maath handles continuous damping.
+- Durations and easings come from `tokens/motion.json`: `flight` + `travel` for camera paths, `arrive` for stamps, `linear` for loops. No magic numbers.
+- Create tweens inside `useGSAP` from `@gsap/react`, which **reverts them on unmount**.
+- Tween three.js objects through refs (`camera.position`, `mesh.rotation`, `material.uniforms.uX`), never through React props.
+- Every motion has its reduced-motion version from `docs/design/motion.md`. Read the flag from the store's `mode` slice: flights become a 250 ms crossfade or cut; tumbling and blinking stop; orbits keep moving very slowly.
+
+## Device tiers and budgets
+
+- The tier (high, medium, low, none) comes from detect-gpu at start plus drei `PerformanceMonitor` at runtime. It can **drop**, never rise, in a session.
+- detect-gpu gets a self-hosted `benchmarksURL` (its default is unpkg.com).
+- Counts (stars, asteroids, nebula layers), DPR cap and bloom come **from the tier config**, never hard-coded in components.
+
+| Budget (per scene, in view) | Limit |
+|---|---|
+| Triangles | < 150k |
+| Draw calls | < 100 |
+| Frame rate | 60 fps laptop · 30+ fps mid-range phone |
+| Hero download | < 1 MB compressed |
+| Whole world | < 4 MB compressed |
+
+- Use instancing for anything repeated (asteroids, satellites); merge static geometry; stars are one `Points` per field.
+- Check with drei `StatsGl` plus the dev overlay that reads `gl.info.render` (calls, triangles). Development only, never shipped.
+
+## Shaders
+
+Write GLSL as TypeScript template strings (`/* glsl */`). No `.glsl` files or loaders.
+
+## Memory and failure
+
+- Geometries and materials shared by many meshes live in a module cache. Their users set `dispose={null}`, and the scene disposes the cache on unmount.
+- After a scene swap, `gl.info.memory` (geometries, textures) should return to its baseline. Check it when adding objects.
+- An error boundary wraps the universe; any crash or `webglcontextlost` switches to plain view with a short notice.
+
+## Static export and loading
+
+- The universe is client-only: load it with `next/dynamic` and `ssr: false` from a client component. Nothing touches `window`, `document` or WebGL at module scope.
+- Load order (architecture.md): plain HTML first → capability check at idle → R3F chunk + Observatory → prefetch System while the hero shows → terminal, audio and star data on demand.
+
+## Testing
+
+- Keep math pure and testable in Vitest without WebGL: orbit order and sizes from content, gravity-well force, tier selection, autopilot paths, sky conversions.
+- Factories that build geometry return plain three objects, so tests can check vertex or triangle counts against the budget.
+- Playwright covers only the WebGL smoke test (canvas mounts, launch, autopilot landing, URL changes).
+- Run only the tests the change touches. Ask Diego before a full browser run.
+
+## Done checklist (3D work)
+
+- [ ] Looks like the poster: 3-step toon, ink outlines, token colours, no glow outside bloom rules
+- [ ] Budgets hold on high and low tiers (draw calls, triangles and fps noted in the task)
+- [ ] No allocations or React state updates in `useFrame`; GSAP contexts revert on unmount
+- [ ] Reduced-motion version works; tab hidden pauses everything
+- [ ] Scene swap returns `gl.info.memory` to baseline
+- [ ] Pure logic has Vitest tests; touched tests pass
+- [ ] Reviewed with the `ecc:performance-optimizer` and `ecc:react-reviewer` agents

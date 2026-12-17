@@ -134,3 +134,15 @@ Study pages referenced below live in [explorations/](explorations/).
 
 **D-031 · Placeholders and open-question defaults** · 2026-12-16
 - **Decided:** build with bracketed placeholder content for now. Each feature's open questions start from the written default; Diego reviews them before or during `/speckit.clarify`.
+
+**D-032 · Stack review** · 2026-12-17
+- **Decided:** the stack in [engineering/stack.md](engineering/stack.md) stands, with these changes after checking every library's current release:
+  - **pnpm only** (Diego): no `npm`, `npx` or `yarn` anywhere, including CI and Vercel.
+  - **TypeScript 6.0.x**, not 7.0: the 7.0 package has no `tsserver` and no stable JS API, which the language server, TypeScript ESLint and Next.js rely on.
+  - **React 19.3.x** until React Three Fiber supports 19.4.
+  - **drei `StatsGl` + a small dev overlay** replace r3f-perf.
+  - **No hidden CDN downloads:** detect-gpu's benchmark data and drei `Text`'s fonts are self-hosted. The ✦ is drawn as a shape.
+  - **@gsap/react** (`useGSAP`) added. Shaders are TypeScript template strings.
+  - **ESLint (Next.js config) + Prettier** and a `typecheck` script.
+- **Rejected:** r3f-perf (last release 2024-11, brings older drei and zustand), Biome.
+- **To settle in feature plans:** Content-Security-Policy on a static export, where Next.js inline scripts can't use nonces (feature 01); the font file for the 3D wordmark, chosen from a comparison page (feature 02).

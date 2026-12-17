@@ -76,7 +76,7 @@ The rules every feature must meet. They feed the Spec Kit constitution and each 
 | Component | Vitest + Testing Library | Cards, autopilot menu, terminal UI, buttons, loading screen (a11y roles, focus, keyboard) |
 | End-to-end | Playwright (Chromium) | Plain view journeys on every route; deep link; terminal navigation; a WebGL smoke test (canvas mounts, launch, autopilot landing, URL changes) |
 | Visual / manual | Screenshots on the test devices | Each milestone |
-| Performance | Lighthouse (manual per milestone), bundle-size check in CI, r3f-perf while building | Budgets above |
+| Performance | Lighthouse (manual per milestone), bundle-size check in CI, the dev stats overlay while building | Budgets above |
 
 **Keep test runs light** (Diego's machine): run the tests a change touches; ask before running the full browser matrix. CI runs the full suite.
 
