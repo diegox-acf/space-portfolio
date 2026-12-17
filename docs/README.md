@@ -18,7 +18,7 @@ The official documentation for Diego's explorable space portfolio: a calm **Obse
 | Docs (this folder) | v1 written · 2026-12-16 |
 | Setup (folder, git repo, Claude tooling, stack review, Spec Kit init) | Done · 2026-12-17 |
 | Constitution (v1.0.0, approved by Diego) | Done · 2026-12-17 |
-| Build (features 01 → 11, one Spec Kit spec each) | Next: feature 01 |
+| Build (features 01 → 12, one Spec Kit spec each) | Next: feature 01 |
 
 ## Map
 
@@ -44,6 +44,7 @@ The official documentation for Diego's explorable space portfolio: a calm **Obse
 | [09-real-time-sky.md](features/09-real-time-sky.md) | The visitor's real night sky in the Observatory |
 | [10-sound.md](features/10-sound.md) | Ambient drone and sound effects, all made in code |
 | [11-easter-egg.md](features/11-easter-egg.md) | Planet 404 |
+| [12-launch.md](features/12-launch.md) | Real content, final checks, domain, README, public launch |
 | **design/** | |
 | [art-direction.md](design/art-direction.md) | Retro poster look, palette P1 tokens, type, signature elements |
 | [motion.md](design/motion.md) | Print physics, timing and easing tokens, every motion pick |

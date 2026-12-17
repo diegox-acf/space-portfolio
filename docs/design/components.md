@@ -31,7 +31,7 @@ Kicker (sun, mono), wordmark **DIEGO✦** (cream, 4 px red offset shadow), full-
 | Area | Content |
 |---|---|
 | Top left | Mission patch (small) + "Diegox"; acts as the Observatory button |
-| Top right | Autopilot, Terminal `>_`, Plain view, Mute, Ship-cursor toggle (in a small menu) |
+| Top right | Autopilot, Terminal `>_`, Plain view, Mute, and a small menu with the ship-cursor and reduced-motion switches |
 | Bottom centre | Context prompt ("Press E to land" / Land button), first-flight hints |
 | Screen edge | Optional off-screen indicator for the nearest or chosen destination |
 
@@ -114,7 +114,7 @@ Single-line field with a monospace placeholder ("type anything; the void will ta
 
 ## Plain view layout
 
-Header (patch, Diegox, "Enter the universe"), sections as cream cards on the navy page, footer (contact, colophon link, ship-cursor toggle). Same card components as the universe, without the 3D.
+Header (patch, Diegox, "Enter the universe"), sections as cream cards on the navy page, footer (contact, colophon link, reduced-motion switch, ship-cursor toggle). Same card components as the universe, without the 3D.
 
 ## 404 page
 

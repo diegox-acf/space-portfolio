@@ -35,6 +35,7 @@ In universe mode the plain content is visually replaced by the canvas and cards 
 | `/extras/[slug]` | Extra | Landed on the probe |
 | `/now` | Now | Landed in the nebula |
 | `/dev/null` | Graveyard | Landed at the black hole |
+| `/colophon` | How the site is built | None: always a plain page (the terminal prints the same text) |
 | not found (`404.html`) | Planet 404 poster | Planet 404 |
 
 Dynamic segments are generated at build time (`generateStaticParams`) from the content layer.
@@ -59,7 +60,7 @@ terminal is an overlay flag, not a state
 | `journey` | state machine value, current scene, current and previous destination |
 | `flight` | ship position/velocity (kept outside React renders; read in `useFrame`) |
 | `ui` | autopilot open, card open, terminal open, hints shown |
-| `prefs` | muted, ship cursor on, plain view chosen (persisted) |
+| `prefs` | muted, ship cursor on, plain view chosen, reduced motion chosen (persisted) |
 | `progress` | last destination, Planet 404 found (persisted) |
 
 Hot per-frame data (ship transform, pointer) lives in refs or transient store reads, never in React state.
@@ -117,11 +118,11 @@ Final structure is fixed in the feature 01 plan.
 
 ## Persistence
 
-`localStorage` only, prefixed `sp:` — `sp:view`, `sp:muted`, `sp:cursor`, `sp:last`, `sp:found404`, `sp:hints`. No cookies; no backend.
+`localStorage` only, prefixed `sp:` — `sp:view`, `sp:motion`, `sp:muted`, `sp:cursor`, `sp:last`, `sp:found404`, `sp:hints`. No cookies; no backend.
 
 ## Failure handling
 
-- Error boundary around the universe: any crash → plain view with a short notice.
+- Error boundary around the universe: any crash → plain view with a short notice and "try again" (feature 02).
 - WebGL context lost → same.
 - Content validation errors fail the build (never at runtime).
 

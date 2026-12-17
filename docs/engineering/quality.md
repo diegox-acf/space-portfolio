@@ -60,6 +60,7 @@ The rules every feature must meet. They feed the Spec Kit constitution and each 
 - Location: guessed from the timezone; exact location only after the visitor presses "use my location", used in the browser only, never stored or sent.
 - Feed the void: text stays in the browser, is never stored or sent.
 - `localStorage` keys are listed in [architecture.md](architecture.md); nothing personal is stored.
+- Diego's phone number never appears in the site, the content files or the repo ([D-038](../decisions.md)). The email and city may.
 - Analytics: none in v1. If added later, it must be cookie-less and privacy-friendly (new decision required).
 
 ## Security

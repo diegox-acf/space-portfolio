@@ -13,7 +13,7 @@ Owner: Diego Adrian Charca Flores ("Diegox"). Solo project, built with Claude.
 
 ## Process: Spec-driven development (SDD)
 
-- **GitHub Spec Kit** runs each feature: `/speckit-specify` → `-clarify` → `-plan` → `-tasks` → `-analyze` → `-implement` → `-converge`, in `docs/roadmap.md` order (features 01 → 11).
+- **GitHub Spec Kit** runs each feature: `/speckit-specify` → `-clarify` → `-plan` → `-tasks` → `-analyze` → `-implement` → `-converge`, in `docs/roadmap.md` order (features 01 → 12).
 - Spec Kit files live **outside** `docs/`: `.specify/` (constitution, templates) and `specs/NNN-feature/`. Never write Spec Kit output into `docs/`.
 - **Stop for Diego's approval** after the spec (clarify), after the plan, and before the feature's commit.
 - Tests are required in every spec (Spec Kit treats them as optional). One branch per feature: `NNN-feature-name`.

@@ -172,3 +172,13 @@ Study pages referenced below live in [explorations/](explorations/).
 **D-037 · Phones are part of every feature** · 2026-12-17
 - **Decided (Diego asked for it in the constitution):** D-009 becomes a project principle. Every spec describes its phone version and builds it in the same feature. It may be simpler, but it keeps all content, and anything left out is listed with the reason.
 - **Added:** the Playwright tests also run as an emulated Android phone, and pages work from 320 px wide.
+
+**D-038 · No phone number** · 2026-12-17
+- **Decided (Diego):** the phone number never appears in the site, the content files or the repo. The city may be public.
+- **How:** the content check from feature 01 fails the build if it finds one.
+
+**D-039 · The features cover the whole project** · 2026-12-17
+- **Why:** a check of all 11 feature files against the other docs found work that was promised but that no feature built.
+- **Decided (Diego approved):** add **feature 12, real content + launch**. It is a must, always the last one.
+- **Given an owner:** the reduced-motion switch, security headers, full CI checks and a small `/colophon` page go to feature 01. Switching between plain view and the universe, and the fallback when the 3D fails, go to feature 02.
+- **Corrected:** the ship cursor (08) depends on 04, not 03.

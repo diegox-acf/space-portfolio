@@ -18,6 +18,7 @@ All content lives in the repo as typed data, validated at build time. Both plain
 | Dev/null entry | 2–3 | Black hole (`/dev/null`) |
 | Void feed line | ~10–20 | Strings streaming into the black hole |
 | Off-CV fact | ~4–6 | Planet 404 card |
+| Colophon | 1 | `/colophon` page, terminal `colophon` command |
 
 ## Types
 
@@ -35,6 +36,8 @@ All content lives in the repo as typed data, validated at build time. Both plain
 | `links` | Link[] | GitHub, LinkedIn, email… |
 
 `Link`: `{ label, href, kind: 'email' | 'github' | 'linkedin' | 'x' | 'site' | 'other' }`
+
+**No phone number, ever** ([D-038](../decisions.md)). There is no phone field, and the content check fails the build on a `tel:` or WhatsApp link, or on a phone-like number in any text field.
 
 ### Project (planet)
 
@@ -100,6 +103,10 @@ Plain strings streamed into the black hole: abandoned project names, commit mess
 ### Off-CV fact (Planet 404)
 
 `{ label, text }`, e.g. `[Favourite constellation]`, `[Current hobby]`. Shown only on the Planet 404 card and by the secret terminal command.
+
+### Colophon
+
+A list of sections, each `{ title, items: { label, href?, note? }[] }`: stack, tools, credits, licences.
 
 ## Derived data (computed, never hand-edited)
 

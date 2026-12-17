@@ -57,7 +57,7 @@ A working 70s **front-panel console (T4)** that navigates the whole site by comm
 | `patch` | Draw the mission patch in ASCII |
 | `echo "…" > /dev/null` | The text is eaten by the black hole (feature 06 effect; never leaves the browser) |
 | `date` | Date, and tonight's sky summary once feature 09 exists |
-| `colophon` | How the site is built: stack, tools, credits, licences |
+| `colophon` | How the site is built: the same text as the `/colophon` page (feature 01) |
 | `history` | Previous commands |
 | `clear` | Clear the screen |
 | `reboot` | Replay the boot sequence |

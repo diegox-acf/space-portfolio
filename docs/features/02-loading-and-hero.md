@@ -12,6 +12,8 @@ The first impression: a loading screen with the mission patch, then the Observat
 - As a visitor, I watch the black hole eat the name and the name re-form, and I can still read the name most of the time.
 - As a curious visitor, moving my pointer (or tilting my phone) makes the scene shift in depth, and moving near the black hole speeds up its pull.
 - As a visitor, I can launch, open the terminal or switch to plain view from the hero.
+- As a visitor, I can switch between plain view and the universe at any time, and the site remembers my choice.
+- As a visitor whose browser can't keep the 3D running, I still get all the content.
 
 ## Behaviour
 
@@ -52,6 +54,15 @@ The first impression: a loading screen with the mission patch, then the Observat
 - **Continue flight** for returning visitors (feature 03 provides the target).
 - Drag to look around the sky (limited range; feature 09 fills the sky).
 
+**Switching between plain view and the universe**
+- From the universe: the **plain view** link. From plain pages: **Enter the universe** in the header. Both play the **S3 poster swap**.
+- The choice is remembered (`sp:view`). A visitor who chose plain view never downloads the universe until they switch back.
+- Until feature 04 exists, entering from any page opens the hero. After that, it opens the matching destination.
+
+**When the 3D fails**
+- If the universe crashes or the browser drops the WebGL context, the visitor sees the plain page for the same URL with a short notice and a "try again" button.
+- A failure does not change the remembered choice.
+
 ## Acceptance criteria
 
 - [ ] The name and tagline paint before any 3D code loads; the loading screen never hides them.
@@ -63,6 +74,9 @@ The first impression: a loading screen with the mission patch, then the Observat
 - [ ] 60 fps on a typical laptop, 30+ fps on a mid-range phone, with the device tier applied.
 - [ ] Screen readers announce the full name, the tagline and the three actions; the canvas is hidden from assistive tech.
 - [ ] Launch, Terminal and plain view are reachable by keyboard in that order.
+- [ ] Switching works both ways with S3, the choice survives a reload, and the change is announced to screen readers.
+- [ ] With plain view remembered, no universe code is downloaded (checked in a test).
+- [ ] A crash or a lost WebGL context (forced in a test) shows the plain page, the notice and "try again"; the URL stays the same.
 - [ ] No console errors; the canvas and listeners are cleaned up when leaving the hero.
 
 ## Mobile
@@ -71,7 +85,7 @@ Wordmark scales to the screen width; the black hole sits above the name. Tilt pa
 
 ## Reduced motion
 
-No loop and no parallax: the name stays still with a slow glow on the ✦; the black hole disk turns very slowly or is static. Loading shows the ring filling without the stamp.
+No loop and no parallax: the name stays still with a slow glow on the ✦; the black hole disk turns very slowly or is static. Loading shows the ring filling without the stamp. S3 becomes a 250 ms fade.
 
 ## Out of scope
 
