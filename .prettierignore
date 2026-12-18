@@ -1,0 +1,17 @@
+# Build output and generated files
+out/
+.next/
+next-env.d.ts
+tokens/generated/
+coverage/
+test-results/
+playwright-report/
+pnpm-lock.yaml
+
+# Design explorations are hand-made HTML studies
+docs/explorations/
+
+# Prose is written by hand: Prettier would re-pad every Markdown table
+*.md
+.specify/
+.claude/
