@@ -9,7 +9,9 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build && node scripts/finalize-export.ts",
+    "start": "node scripts/serve-out.ts",
+    "tokens": "node scripts/tokens.ts",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

@@ -37,7 +37,7 @@ description: "Task list for feature 001, plain view + foundation"
   - `webServer` runs `pnpm start`; `baseURL` comes from `BASE_URL` when it is set.
 - [x] T008 [P] Create `vercel.json` with `framework: null`, `buildCommand: "pnpm build"`, `outputDirectory: "out"`, `cleanUrls: true`, `trailingSlash: false`, and immutable caching for `/_next/static/(.*)` (research R9). The security headers come in US4
 - [x] T009 [P] Create the first CI workflow `.github/workflows/ci.yml` on pull requests and pushes to `main`: Node 26, pnpm with the frozen lockfile, then `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test` and `pnpm build`. Pin actions by commit SHA
-- [ ] T010 ⛔ Gate: Diego connects the repo to Vercel, makes previews open without a login, and turns off the Vercel toolbar (`docs/engineering/deployment.md`). Push `001-plain-view` and check that the preview address opens
+- [x] T010 ⛔ Gate: Diego connects the repo to Vercel, makes previews open without a login, and turns off the Vercel toolbar (`docs/engineering/deployment.md`). Push `001-plain-view` and check that the preview address opens
 
 ---
 
@@ -47,20 +47,20 @@ description: "Task list for feature 001, plain view + foundation"
 
 **⚠️ No story work starts before this phase is done.**
 
-- [ ] T011 [P] Write failing unit tests in `tests/unit/tokens.test.ts`:
+- [x] T011 [P] Write failing unit tests in `tests/unit/tokens.test.ts`:
   - The generator produces CSS variables, a Tailwind `@theme` that starts with `--*: initial`, the `calm` variant (research R6) and TypeScript constants.
   - The committed files in `tokens/generated/` are up to date.
   - Every pair in the `palette.json` pair list meets its minimum contrast (FR-015).
   - CSS files in `app/` and `src/` contain no hex colours and no raw `px` or `ms` values outside `var()` (FR-010).
-- [ ] T012 [P] Create `tokens/palette.json` with the 15 P1 colours (D-051) and the allowed text pairs, limiting `teal` on `horizon` and `red` on `sky` to large text (research R12). Create `tokens/motion.json` from `docs/design/motion.md`, and `tokens/layout.json` from the T002 approval: the component tokens in `docs/design/components.md` and the text sizes in `docs/design/art-direction.md` (D-051), plus the values in "Plain view layout" (D-052) (data-model.md › Tokens)
-- [ ] T013 Write the generator `scripts/tokens.ts` (`pnpm tokens`). It writes `tokens/generated/tokens.css` and `tokens/generated/tokens.ts`, so that T011 passes
-- [ ] T014 Write `app/globals.css`: import Tailwind and the generated tokens; the navy `sky` page with grain and cream cards (D-052), system font stacks, the focus ring on an ink band for `:focus-visible` (D-046), the base link style, and transitions limited to colour under `calm:`. No raw values
-- [ ] T015 [P] Write failing unit tests in `tests/unit/content-schema.test.ts` for data-model.md › Rules V1, V2, V3, V5, V6 and V7, and for data-model.md › Placeholders:
+- [x] T012 [P] Create `tokens/palette.json` with the 15 P1 colours (D-051) and the allowed text pairs, limiting `teal` on `horizon` and `red` on `sky` to large text (research R12). Create `tokens/motion.json` from `docs/design/motion.md`, and `tokens/layout.json` from the T002 approval: the component tokens in `docs/design/components.md` and the text sizes in `docs/design/art-direction.md` (D-051), plus the values in "Plain view layout" (D-052) (data-model.md › Tokens)
+- [x] T013 Write the generator `scripts/tokens.ts` (`pnpm tokens`). It writes `tokens/generated/tokens.css` and `tokens/generated/tokens.ts`, so that T011 passes
+- [x] T014 Write `app/globals.css`: import Tailwind and the generated tokens; the navy `sky` page with grain and cream cards (D-052), system font stacks, the focus ring on an ink band for `:focus-visible` (D-046), the base link style, and transitions limited to colour under `calm:`. No raw values
+- [x] T015 [P] Write failing unit tests in `tests/unit/content-schema.test.ts` for data-model.md › Rules V1, V2, V3, V5, V6 and V7, and for data-model.md › Placeholders:
   - `Project.date` accepts `2025-06` and `[2025-06]`.
   - `Profile.careerStartYear` accepts `[YEAR]`.
   - `Link.href` accepts `[GitHub URL]`.
   - A Markdown link `[text](address)` is not a placeholder.
-- [ ] T016 Write the zod schemas for all 11 content types in `content/schema.ts`, with fields from `docs/experience/content-model.md`, the inferred types, and an `isPlaceholder()` helper. T015 must pass. Rules from data-model.md:
+- [x] T016 Write the zod schemas for all 11 content types in `content/schema.ts`, with fields from `docs/experience/content-model.md`, the inferred types, and an `isPlaceholder()` helper. T015 must pass. Rules from data-model.md:
   - › Rules V1: every content type.
   - › Rules V2: `Project.date`, `Extra.date`, `Role.start`, `Role.end`, `NowItem.started`, `Experiment.year`, `Profile.careerStartYear`, `Now.updatedAt`.
   - › Rules V3 (format): `Project.slug`, `Experiment.slug`, `Role.slug`, `Extra.slug`, `NowItem.slug`, `DevNullEntry.slug`.
@@ -69,22 +69,22 @@ description: "Task list for feature 001, plain view + foundation"
   - › Rules V7: `Link.href`, `Project.links.live`, `Project.links.repo`, `Project.links.writeup`, `Experiment.link`, `Extra.link`, `Colophon.items.href`.
   - › Rules V11: `Project.media.src`, `Project.media.alt`, `Project.media.kind`.
   - › Placeholders: the forms for months, `Profile.careerStartYear`, `Link.href` and `Project.media`.
-- [ ] T017 [P] Create `content/site.ts` with the site address (a local address until T081) and `launched: false` (FR-025)
-- [ ] T018 Write the placeholder content: `content/profile.ts`, `projects.ts` (6), `experiments.ts` (4), `roles.ts` (5), `extras.ts` (4), `stack.ts` (the 17 seed items; Go is `occasional`), `now.ts` (3), `dev-null.ts` (3), `colophon.ts`, `void-feed.ts` and `off-cv.ts`. Only the full name, the nickname, the technology names and the number of roles are real (FR-022). Each project gets a `[screenshot]` media (data-model.md › Placeholders, `Project.media`)
+- [x] T017 [P] Create `content/site.ts` with the site address (a local address until T081) and `launched: false` (FR-025)
+- [x] T018 Write the placeholder content: `content/profile.ts`, `projects.ts` (6), `experiments.ts` (4), `roles.ts` (5), `extras.ts` (4), `stack.ts` (the 17 seed items; Go is `occasional`), `now.ts` (3), `dev-null.ts` (3), `colophon.ts`, `void-feed.ts` and `off-cv.ts`. Only the full name, the nickname, the technology names and the number of roles are real (FR-022). Each project gets a `[screenshot]` media (data-model.md › Placeholders, `Project.media`)
 - [ ] T019 ⛔ Gate (not blocking): Diego confirms the tier of each technology in `content/stack.ts`. Needed before T087
-- [ ] T020 [P] Write failing unit tests in `tests/unit/content-index.test.ts` for data-model.md › Order:
+- [x] T020 [P] Write failing unit tests in `tests/unit/content-index.test.ts` for data-model.md › Order:
   - `Project.date`, `Extra.date`, `Experiment.year` and `Role.start`: newest first, equal dates by title.
   - Bracketed months sort by the value inside.
   - The stack is ordered by category, then tier, then name.
   - `NowItem.graduatedTo` hides the item.
   - `nextProject()` returns the next older project, and the oldest returns the newest (FR-033).
-- [ ] T021 Write `content/index.ts`: sorted lists from data-model.md › Order (`Project.date`, `Extra.date`, `Experiment.year`, `Role.start`; the stack by `StackItem.category`, `StackItem.tier`, `StackItem.name`; `NowItem.graduatedTo` hides the item), `nextProject()` (FR-033) and lookups by slug. Schema types are imported with `import type`, so no zod code runs. T020 must pass
-- [ ] T022 [P] Write failing unit tests in `tests/unit/format.test.ts`: month formatting (`2025-06`, `[2025-06]`, `present`) and page titles from `specs/001-plain-view/contracts/routes.md` ("About · Diegox"; the home page title)
-- [ ] T023 Write `src/lib/dates.ts` and `src/lib/metadata.ts` (only `pageTitle()` for now), so that T022 passes
-- [ ] T024 [P] Write failing unit tests in `tests/unit/finalize-export.test.ts`, on a fixture folder in `tests/fixtures/export/`: Windows prefetch files are renamed (research R8), and the `_none` and `_not-found` output is deleted
-- [ ] T025 Write `scripts/finalize-export.ts` (rename, delete `_none` routes and `_not-found`) and run it in `pnpm build` after `next build`. The CSP comes in T069. T024 must pass
-- [ ] T026 [P] Write `scripts/serve-out.ts` (`pnpm start`): serve `out/` the way Vercel does, with clean URLs, a 308 redirect for a trailing slash, `404.html` with status 404, and the headers read from `vercel.json`. No new dependency
-- [ ] T027 Write the root layout `app/layout.tsx`:
+- [x] T021 Write `content/index.ts`: sorted lists from data-model.md › Order (`Project.date`, `Extra.date`, `Experiment.year`, `Role.start`; the stack by `StackItem.category`, `StackItem.tier`, `StackItem.name`; `NowItem.graduatedTo` hides the item), `nextProject()` (FR-033) and lookups by slug. Schema types are imported with `import type`, so no zod code runs. T020 must pass
+- [x] T022 [P] Write failing unit tests in `tests/unit/format.test.ts`: month formatting (`2025-06`, `[2025-06]`, `present`) and page titles from `specs/001-plain-view/contracts/routes.md` ("About · Diegox"; the home page title)
+- [x] T023 Write `src/lib/dates.ts` and `src/lib/metadata.ts` (only `pageTitle()` for now), so that T022 passes
+- [x] T024 [P] Write failing unit tests in `tests/unit/finalize-export.test.ts`, on a fixture folder in `tests/fixtures/export/`: Windows prefetch files are renamed (research R8), and the `_none` and `_not-found` output is deleted
+- [x] T025 Write `scripts/finalize-export.ts` (rename, delete `_none` routes and `_not-found`) and run it in `pnpm build` after `next build`. The CSP comes in T069. T024 must pass
+- [x] T026 [P] Write `scripts/serve-out.ts` (`pnpm start`): serve `out/` the way Vercel does, with clean URLs, a 308 redirect for a trailing slash, `404.html` with status 404, and the headers read from `vercel.json`. No new dependency
+- [x] T027 Write the root layout `app/layout.tsx`:
   - `<html lang="en" suppressHydrationWarning>`.
   - An inline boot script that applies `sp:motion` as `data-motion` and sets `data-js` before the first paint (data-model.md › Reduced-motion choice), and ignores blocked storage.
   - A skip link to `#main`, the grain overlay, and slots for the header and footer.

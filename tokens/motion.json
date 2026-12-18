@@ -1,0 +1,19 @@
+{
+  "duration": {
+    "hover": 160,
+    "open": 550,
+    "scene": 1200,
+    "flight": 2500,
+    "warp": 3000,
+    "follow": 900,
+    "reduced": 250
+  },
+  "easing": {
+    "arrive": { "css": [0.2, 1.25, 0.35, 1], "gsap": "back.out(1.6)" },
+    "slide": { "css": [0.2, 0.7, 0.2, 1], "gsap": "power3.out" },
+    "iris": { "css": [0.3, 0.7, 0.3, 1], "gsap": null },
+    "leave": { "css": [0.5, 0, 0.75, 0], "gsap": "power2.in" },
+    "travel": { "css": null, "gsap": "power3.inOut" },
+    "linear": { "css": "linear", "gsap": "none" }
+  }
+}

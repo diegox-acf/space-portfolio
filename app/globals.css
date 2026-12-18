@@ -1,0 +1,58 @@
+/* Global styles for every page. Every value comes from tokens/ (FR-010). */
+@import 'tailwindcss';
+@import '../tokens/generated/tokens.css';
+
+@layer base {
+  html {
+    background-color: var(--color-sky);
+    color: var(--color-cream);
+    font-family: var(--font-body);
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    min-height: 100dvh;
+  }
+
+  /* Links are always underlined, so links inside sentences pass WCAG (D-051). */
+  a {
+    color: inherit;
+    font-weight: var(--font-weight-bold);
+    text-decoration-line: underline;
+    text-decoration-thickness: var(--underline-rest);
+    text-underline-offset: var(--underline-offset);
+  }
+}
+
+/* The night sky's paper grain, printed over everything (site mock, D-052). */
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.14;
+  mix-blend-mode: overlay;
+  background-image: url('/grain.svg');
+}
+
+/* Focus: a dashed sun ring on a solid ink band, visible on navy and on cream (D-046).
+   Unlayered, so no utility can remove it. */
+:focus-visible {
+  outline: var(--focus-ring) dashed var(--color-sun);
+  outline-offset: var(--focus-offset);
+  box-shadow: 0 0 0 var(--focus-band) var(--color-ink);
+}
+
+/* Reduced motion: colours and outlines still change, nothing moves (FR-016, research R6). */
+*,
+*::before,
+*::after {
+  @variant calm {
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    animation: none;
+  }
+}

@@ -34,6 +34,15 @@ export default defineConfig([
   ...nextVitals,
   ...nextTs,
   {
+    rules: {
+      // A leading underscore marks a value left out on purpose, e.g. `const { title: _title, ...rest }`.
+      '@typescript-eslint/no-unused-vars': [
+        'warn',
+        { varsIgnorePattern: '^_', argsIgnorePattern: '^_', ignoreRestSiblings: true },
+      ],
+    },
+  },
+  {
     files: ['app/**/*.{ts,tsx}', 'src/**/*.{ts,tsx}', 'content/**/*.ts'],
     rules: {
       'no-restricted-syntax': ['error', ...rawValues],
