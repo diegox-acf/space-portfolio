@@ -201,7 +201,7 @@ description: "Task list for feature 001, plain view + foundation"
 
 ### Tests for User Story 3 ⚠️
 
-- [ ] T057 [P] [US3] Write failing unit tests in `tests/unit/content-check.test.ts`, on broken samples in `tests/fixtures/content/`, for data-model.md › Rules V1–V10:
+- [x] T057 [P] [US3] Write failing unit tests in `tests/unit/content-check.test.ts`, on broken samples in `tests/fixtures/content/`, for data-model.md › Rules V1–V10:
   - A missing field.
   - A wrong `Project.date`.
   - A repeated slug.
@@ -210,14 +210,14 @@ description: "Task list for feature 001, plain view + foundation"
   - A `Project.media.src` on another domain (data-model.md › Rules V11).
   - Messages in the form file › entry › field from `contracts/commands.md`; every problem is listed, not only the first.
   - Placeholders are listed; the exit codes are right (SC-009).
-- [ ] T058 [P] [US3] Write failing unit tests in `tests/unit/phone.test.ts` for data-model.md › Rules V9: a number with spaces, dots, dashes, brackets or a leading `+` is found; ISO dates, `2021–2022` and `[2025-06]` are not; the number never appears in the message
-- [ ] T059 [P] [US3] Write a failing unit test in `tests/unit/no-copied-content.test.ts`: no title, tagline or name from `content/` is written literally in `app/` or `src/` (FR-018)
-- [ ] T060 [P] [US3] Write failing tests for an empty content type in `tests/unit/site-map.test.ts` and `tests/component/home-sections.test.tsx`: the section, its map entries and its header link disappear, and the `_none` param helper returns the fallback (edge case)
-- [ ] T061 [US3] Write the phone detector `content/phone.ts`, so that T058 passes
-- [ ] T062 [US3] Write `content/check.ts`: `checkContent()` returns the problems and placeholders for data-model.md › Rules V1–V11: the schema rules from T016, plus › Rules V3 (uniqueness of each `slug` within its type), › Rules V4 (`Project.stack`, `Experiment.stack` and `Role.stack` against `StackItem.name`; `NowItem.graduatedTo` against `Project.slug`), › Rules V8 (the V7 link fields and links inside Markdown), › Rules V9 (all text) and › Rules V10. T057 must pass
-- [ ] T063 [US3] Write `scripts/check-content.ts` (`pnpm check:content`) with the output from `contracts/commands.md`. Run it as the first step of `pnpm build` and before `pnpm dev`
-- [ ] T064 [US3] Handle empty types: `src/lib/static-params.ts` (the `_none` helper used by T041); hide the section in `src/plain/home/`; hide the header link in `src/plain/site-header.tsx`. T059 and T060 must pass
-- [ ] T065 [US3] Run quickstart 6–8 by hand: one title change, one new project, an empty `extras.ts`, a wrong date and a fake phone number. Undo the changes afterwards. Then run the review agents in parallel, `ecc:typescript-reviewer` and `ecc:react-reviewer`, and fix the findings
+- [x] T058 [P] [US3] Write failing unit tests in `tests/unit/phone.test.ts` for data-model.md › Rules V9: a number with spaces, dots, dashes, brackets or a leading `+` is found; ISO dates, `2021–2022` and `[2025-06]` are not; the number never appears in the message
+- [x] T059 [P] [US3] Write a failing unit test in `tests/unit/no-copied-content.test.ts`: no title, tagline or name from `content/` is written literally in `app/` or `src/` (FR-018)
+- [x] T060 [P] [US3] Write failing tests for an empty content type in `tests/unit/site-map.test.ts` and `tests/component/home-sections.test.tsx`: the section, its map entries and its header link disappear, and the `_none` param helper returns the fallback (edge case)
+- [x] T061 [US3] Write the phone detector `content/phone.ts`, so that T058 passes
+- [x] T062 [US3] Write `content/check.ts`: `checkContent()` returns the problems and placeholders for data-model.md › Rules V1–V11: the schema rules from T016, plus › Rules V3 (uniqueness of each `slug` within its type), › Rules V4 (`Project.stack`, `Experiment.stack` and `Role.stack` against `StackItem.name`; `NowItem.graduatedTo` against `Project.slug`), › Rules V8 (the V7 link fields and links inside Markdown), › Rules V9 (all text) and › Rules V10. T057 must pass
+- [x] T063 [US3] Write `scripts/check-content.ts` (`pnpm check:content`) with the output from `contracts/commands.md`. Run it as the first step of `pnpm build` and before `pnpm dev`
+- [x] T064 [US3] Handle empty types: `src/lib/static-params.ts` (the `_none` helper used by T041); hide the section in `src/plain/home/`; hide the header link in `src/plain/site-header.tsx`. T059 and T060 must pass
+- [x] T065 [US3] Run quickstart 6–8 by hand: one title change, one new project, an empty `extras.ts`, a wrong date and a fake phone number. Undo the changes afterwards. Then run the review agents in parallel, `ecc:typescript-reviewer` and `ecc:react-reviewer`, and fix the findings
 
 **Checkpoint**: content is safe to edit, and mistakes stop the build.
 

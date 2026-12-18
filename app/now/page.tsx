@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { nowItems, nowUpdatedAt } from '../../content/index.ts'
 import { pageTitle } from '../../src/lib/metadata.ts'
+import { EmptyNote } from '../../src/plain/empty-note.tsx'
 import { PageFrame } from '../../src/plain/page-frame.tsx'
 import { NowCard } from '../../src/ui/cards/now-item.tsx'
 import { When } from '../../src/ui/cards/parts.tsx'
@@ -20,11 +21,15 @@ export default function NowPage() {
         </p>
       }
     >
-      <div className="card-stack">
-        {nowItems.map((item) => (
-          <NowCard key={item.slug} item={item} form="full" />
-        ))}
-      </div>
+      {nowItems.length === 0 ? (
+        <EmptyNote />
+      ) : (
+        <div className="card-stack">
+          {nowItems.map((item) => (
+            <NowCard key={item.slug} item={item} form="full" />
+          ))}
+        </div>
+      )}
     </PageFrame>
   )
 }

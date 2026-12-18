@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import { experiments, extras, projects } from '../../content/index.ts'
 import { buildSiteMap, sitePages } from '../../src/lib/site-map.ts'
+import { staticParams } from '../../src/lib/static-params.ts'
 
 // contracts/routes.md › Pages: every page except the 404 page and the forwards (FR-005).
 const expected = [
@@ -45,5 +46,18 @@ describe('site map (FR-005)', () => {
     const pages = buildSiteMap({ projects: projects.slice(0, 1), experiments: [], extras: [] })
     expect(pages.filter((p) => p.path.startsWith('/projects/'))).toHaveLength(1)
     expect(pages.some((p) => p.path.startsWith('/experiments/'))).toBe(false)
+  })
+})
+
+describe('empty content types (edge case)', () => {
+  test('a type with no entries has no map entries', () => {
+    const pages = buildSiteMap({ projects: [], experiments: [], extras: [] })
+    expect(pages.filter((p) => p.group !== 'Pages')).toEqual([])
+    expect(pages.map((p) => p.path)).toContain('/system')
+  })
+
+  test('the static params helper returns the _none fallback for an empty list (research R8)', () => {
+    expect(staticParams([])).toEqual([{ slug: '_none' }])
+    expect(staticParams([{ slug: 'a' }, { slug: 'b' }])).toEqual([{ slug: 'a' }, { slug: 'b' }])
   })
 })

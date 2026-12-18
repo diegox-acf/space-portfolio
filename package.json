@@ -8,10 +8,11 @@
     "node": "26.x"
   },
   "scripts": {
-    "dev": "next dev",
-    "build": "next build && node scripts/finalize-export.ts",
+    "dev": "node scripts/check-content.ts && next dev",
+    "build": "node scripts/check-content.ts && next build && node scripts/finalize-export.ts",
     "start": "node scripts/serve-out.ts",
     "tokens": "node scripts/tokens.ts",
+    "check:content": "node scripts/check-content.ts",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

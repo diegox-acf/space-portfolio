@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { profile, projects } from '../../content/index.ts'
+import { profile, projects, roles } from '../../content/index.ts'
 import { MissionPatch } from '../ui/mission-patch.tsx'
 import { NavLinks } from './nav-links.tsx'
 
@@ -12,7 +12,7 @@ export function SiteHeader() {
           <MissionPatch size="small" />
           <span>{profile.nickname}</span>
         </Link>
-        <NavLinks hasProjects={projects.length > 0} />
+        <NavLinks show={{ projects: projects.length > 0, experience: roles.length > 0 }} />
       </nav>
     </header>
   )

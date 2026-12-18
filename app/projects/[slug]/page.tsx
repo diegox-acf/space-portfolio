@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { nextProject, projectBySlug, projects } from '../../../content/index.ts'
+import { staticParams } from '../../../src/lib/static-params.ts'
 import { pageTitle } from '../../../src/lib/metadata.ts'
 import { ProjectCard } from '../../../src/ui/cards/project.tsx'
 
@@ -8,9 +9,8 @@ type Props = { params: Promise<{ slug: string }> }
 
 export const dynamicParams = false
 
-// With no projects, one placeholder route keeps the export working; the finalize step removes it (R8).
 export function generateStaticParams() {
-  return projects.length > 0 ? projects.map(({ slug }) => ({ slug })) : [{ slug: '_none' }]
+  return staticParams(projects)
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

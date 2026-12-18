@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { extraBySlug, extras } from '../../../content/index.ts'
+import { staticParams } from '../../../src/lib/static-params.ts'
 import { pageTitle } from '../../../src/lib/metadata.ts'
 import { ExtraCard } from '../../../src/ui/cards/extra.tsx'
 
@@ -9,7 +10,7 @@ type Props = { params: Promise<{ slug: string }> }
 export const dynamicParams = false
 
 export function generateStaticParams() {
-  return extras.length > 0 ? extras.map(({ slug }) => ({ slug })) : [{ slug: '_none' }]
+  return staticParams(extras)
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

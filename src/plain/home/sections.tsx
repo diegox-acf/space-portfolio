@@ -1,13 +1,5 @@
-import {
-  coreStack,
-  devNull,
-  experiments,
-  extras,
-  nowItems,
-  profile,
-  projects,
-  roles,
-} from '../../../content/index.ts'
+import * as content from '../../../content/index.ts'
+import type { Profile } from '../../../content/schema.ts'
 import { AboutCard } from '../../ui/cards/about.tsx'
 import { ContactLinks } from '../../ui/cards/contact-links.tsx'
 import { DevNullCard } from '../../ui/cards/dev-null-entry.tsx'
@@ -19,8 +11,22 @@ import { RoleCard } from '../../ui/cards/role.tsx'
 import { ChipList } from '../../ui/chip.tsx'
 import { HomeSection, TileGrid } from './section.tsx'
 
+export type HomeContent = {
+  profile: Profile
+  projects: typeof content.projects
+  experiments: typeof content.experiments
+  roles: typeof content.roles
+  coreStack: typeof content.coreStack
+  extras: typeof content.extras
+  nowItems: typeof content.nowItems
+  devNull: typeof content.devNull
+}
+
+const siteContent: HomeContent = content
+
 /** The nine home sections in their short forms (FR-032); a type with no entries is left out. */
-export function HomeSections() {
+export function HomeSections({ content: c = siteContent }: { content?: HomeContent }) {
+  const { profile, projects, experiments, roles, coreStack, extras, nowItems, devNull } = c
   return (
     <>
       <HomeSection id="about" title="About" more={{ href: '/about', label: 'More about me' }}>

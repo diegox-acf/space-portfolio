@@ -19,11 +19,11 @@ Each problem is one line: file, entry, field, what is wrong. The command lists e
 
 ```text
 Content: 2 problems
-  projects.ts › project-2 › date: expected YYYY-MM, got "June 2025"
+  projects.ts › project-2 › date: expected YYYY-MM
   roles.ts › role-1 › summary: looks like a phone number (D-038)
 ```
 
-The phone number itself is never printed, because CI logs are public.
+A message may name the wrong value (`"Cobol" is not in stack.ts`), but a phone number is never printed, because CI logs are public: anything printed that looks like one is shown as `[hidden: looks like a phone number]`.
 
 ```text
 Content: OK · 41 placeholders

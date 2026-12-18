@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { devNull } from '../../../content/index.ts'
 import { pageTitle } from '../../../src/lib/metadata.ts'
+import { EmptyNote } from '../../../src/plain/empty-note.tsx'
 import { PageFrame } from '../../../src/plain/page-frame.tsx'
 import { DevNullCard } from '../../../src/ui/cards/dev-null-entry.tsx'
 
@@ -15,11 +16,15 @@ export default function DevNullPage() {
       title="/dev/null"
       lead={<p>Things that fell in: projects I abandoned, and what they taught me.</p>}
     >
-      <div className="card-stack">
-        {devNull.map((entry) => (
-          <DevNullCard key={entry.slug} entry={entry} form="full" />
-        ))}
-      </div>
+      {devNull.length === 0 ? (
+        <EmptyNote />
+      ) : (
+        <div className="card-stack">
+          {devNull.map((entry) => (
+            <DevNullCard key={entry.slug} entry={entry} form="full" />
+          ))}
+        </div>
+      )}
     </PageFrame>
   )
 }
