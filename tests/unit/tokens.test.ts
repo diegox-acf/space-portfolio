@@ -45,6 +45,8 @@ describe('token generator', () => {
     const variant = css.slice(css.indexOf('@custom-variant calm'))
     expect(variant).toContain('@media (prefers-reduced-motion: reduce)')
     expect(variant).toContain('[data-motion="reduce"]')
+    // An ancestor selector, so rules on ::before and ::after stay valid (US2 review).
+    expect(variant).toContain(':where([data-motion="reduce"]) & {')
   })
 
   test('TypeScript constants hold the same values', () => {

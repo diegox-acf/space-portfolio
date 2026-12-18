@@ -1,5 +1,6 @@
 import { profile } from '../../content/index.ts'
 import { InkLink } from '../ui/ink-link.tsx'
+import { MotionSwitch } from './motion-switch.tsx'
 
 /** The footer: contact, map and colophon links, and the reduced-motion switch (US2). */
 export function SiteFooter() {
@@ -24,7 +25,7 @@ export function SiteFooter() {
           </li>
         </ul>
       </nav>
-      {/* The reduced-motion switch arrives with US2 (T052). */}
+      <MotionSwitch />
       <p className="footer-note">
         {profile.fullName} · {profile.nickname}
       </p>

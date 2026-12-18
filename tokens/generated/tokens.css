@@ -110,7 +110,7 @@
   @media (prefers-reduced-motion: reduce) {
     @slot;
   }
-  &:where([data-motion="reduce"], [data-motion="reduce"] *) {
+  :where([data-motion="reduce"]) & {
     @slot;
   }
 }

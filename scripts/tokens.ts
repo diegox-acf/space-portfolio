@@ -131,7 +131,8 @@ export function buildCss(tokens: Tokens): string {
     '  @media (prefers-reduced-motion: reduce) {',
     '    @slot;',
     '  }',
-    '  &:where([data-motion="reduce"], [data-motion="reduce"] *) {',
+    // The ancestor form keeps pseudo-elements valid: `:where(…) .x::before` works, `.x::before:where(…)` is dropped.
+    '  :where([data-motion="reduce"]) & {',
     '    @slot;',
     '  }',
     '}',

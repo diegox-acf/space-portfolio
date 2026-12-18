@@ -58,6 +58,8 @@ for (const { path, title } of sitePages) {
           ),
         ]
           .filter((el) => el.offsetParent !== null && getComputedStyle(el).visibility !== 'hidden')
+          // A checkbox or switch is touched through its label row (components.md › Form controls).
+          .map((el) => (el instanceof HTMLInputElement && el.closest('label')) || el)
           .map((el) => ({
             el: el.textContent?.trim() || el.outerHTML.slice(0, 60),
             ...el.getBoundingClientRect().toJSON(),

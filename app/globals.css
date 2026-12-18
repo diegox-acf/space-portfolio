@@ -46,15 +46,24 @@
   box-shadow: 0 0 0 var(--focus-band) var(--color-ink);
 }
 
-/* Reduced motion: colours and outlines still change, nothing moves (FR-016, research R6). */
-*,
-*::before,
-*::after {
-  @variant calm {
+/* Reduced motion: colours and outlines still change, nothing moves (FR-016, research R6).
+   Written out for both triggers, not with the calm variant: Tailwind wraps a nested selector
+   list in :is(), and :is() cannot hold ::before or ::after, so those rules would be dropped. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
     transition-property:
       color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
     animation: none;
   }
+}
+[data-motion='reduce'] *,
+[data-motion='reduce'] *::before,
+[data-motion='reduce'] *::after {
+  transition-property:
+    color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+  animation: none;
 }
 
 /* ---------------------------------------------------------------------------------------------
@@ -257,12 +266,6 @@
   .btn:active .btn-face {
     @variant calm {
       transform: none;
-    }
-  }
-  .btn:hover .btn-face::before,
-  .btn:hover .btn-face::after {
-    @variant calm {
-      opacity: 0;
     }
   }
   .btn-primary:hover .btn-face {
@@ -564,6 +567,62 @@
     max-width: var(--container-text);
   }
 
+  /* Switch (K9 A): a 48 × 28 pill track; the knob slides right and shows a ✦ when on */
+  .motion-switch {
+    display: none;
+    align-items: center;
+    gap: var(--spacing-3);
+    min-height: var(--touch);
+    margin-block-start: var(--spacing-2);
+    font-size: var(--text-small);
+    font-weight: var(--font-weight-bold);
+  }
+  [data-js] .motion-switch {
+    display: inline-flex;
+    cursor: pointer;
+  }
+  .switch-input {
+    appearance: none;
+    position: relative;
+    flex: none;
+    width: var(--spacing-12);
+    height: calc(var(--spacing-6) + var(--spacing-1));
+    margin: 0;
+    border: var(--border-thick) solid var(--color-cream);
+    border-radius: var(--radius-pill);
+    background-color: transparent;
+    cursor: pointer;
+    transition: background-color var(--duration-hover) var(--ease-arrive);
+  }
+  .switch-input::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: var(--nudge-riso);
+    display: grid;
+    place-items: center;
+    width: var(--spacing-4);
+    height: var(--spacing-4);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-cream);
+    color: var(--color-sun);
+    font-size: var(--text-label);
+    line-height: var(--leading-none);
+    transform: translateY(-50%);
+    transition: transform var(--duration-hover) var(--ease-arrive);
+  }
+  .switch-input:checked {
+    background-color: var(--color-orange);
+  }
+  .switch-input:checked::before {
+    content: '✦';
+    background-color: var(--color-ink);
+    transform: translate(
+      calc(var(--spacing-12) - var(--border-thick) * 2 - var(--spacing-4) - var(--nudge-riso) * 2),
+      -50%
+    );
+  }
+
   /* Map page */
   .map-group + .map-group {
     margin-block-start: var(--spacing-6);
@@ -579,4 +638,41 @@
 main:focus {
   outline: none;
   box-shadow: none;
+}
+
+/* Forced colours (FR-014): shadows and fills are dropped by the system, so lines carry the meaning. */
+@media (forced-colors: active) {
+  .nav-link[aria-current='page'] {
+    box-shadow: none;
+    border-bottom: var(--current-bar) solid CanvasText;
+  }
+  .switch-input {
+    border-color: CanvasText;
+  }
+  .switch-input::before,
+  .switch-input:checked::before {
+    background-color: CanvasText;
+  }
+  .switch-input:checked {
+    background-color: Highlight;
+  }
+  .ink-link:hover,
+  .ink-link:focus-visible {
+    text-decoration-color: currentColor;
+  }
+  :focus-visible {
+    outline-color: Highlight;
+  }
+}
+
+/* Calm buttons: the red and teal outlines stay hidden (pseudo-elements, so written out; see above). */
+@media (prefers-reduced-motion: reduce) {
+  .btn:hover .btn-face::before,
+  .btn:hover .btn-face::after {
+    opacity: 0;
+  }
+}
+[data-motion='reduce'] .btn:hover .btn-face::before,
+[data-motion='reduce'] .btn:hover .btn-face::after {
+  opacity: 0;
 }

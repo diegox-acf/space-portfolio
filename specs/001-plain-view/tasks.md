@@ -163,14 +163,14 @@ description: "Task list for feature 001, plain view + foundation"
 
 ### Tests for User Story 2 ⚠️
 
-- [ ] T048 [P] [US2] Write failing unit tests in `tests/unit/motion-preference.test.ts`: reading and writing `sp:motion`; blocked storage throws nothing and keeps the choice for the current page (data-model.md › Reduced-motion choice)
-- [ ] T049 [P] [US2] Write failing component tests in `tests/component/motion-switch.test.tsx`: one labelled switch, "Always reduce motion" (a checkbox with `role="switch"`): off follows the system, on always reduces; works with the keyboard; announces its state; sets `data-motion` at once; saves the choice (FR-017, D-054)
-- [ ] T050 [P] [US2] Write the failing e2e test `tests/e2e/a11y.spec.ts`, on every route at both sizes:
+- [x] T048 [P] [US2] Write failing unit tests in `tests/unit/motion-preference.test.ts`: reading and writing `sp:motion`; blocked storage throws nothing and keeps the choice for the current page (data-model.md › Reduced-motion choice)
+- [x] T049 [P] [US2] Write failing component tests in `tests/component/motion-switch.test.tsx`: one labelled switch, "Always reduce motion" (a checkbox with `role="switch"`): off follows the system, on always reduces; works with the keyboard; announces its state; sets `data-motion` at once; saves the choice (FR-017, D-054)
+- [x] T050 [P] [US2] Write the failing e2e test `tests/e2e/a11y.spec.ts`, on every route at both sizes:
   - axe with the WCAG 2.2 AA tags (SC-006).
   - The skip link comes first, Tab follows reading order, and the focus ring is visible on the navy page, on cream cards and on the dark /dev/null card.
   - One `h1` and a correct heading order.
   - Forced colours, and 200% zoom without lost content.
-- [ ] T051 [P] [US2] Write the failing e2e test `tests/e2e/motion.spec.ts`:
+- [x] T051 [P] [US2] Write the failing e2e test `tests/e2e/motion.spec.ts`:
   - With the device set to reduce motion, hover changes colour but nothing moves.
   - "Always reduce" survives a reload and other pages.
   - "Follow my system" follows the device setting.
@@ -179,15 +179,15 @@ description: "Task list for feature 001, plain view + foundation"
 
 ### Implementation for User Story 2
 
-- [ ] T052 [US2] Write `src/plain/motion-preference.ts` (read, write and apply the choice), so that T048 passes
-- [ ] T053 [US2] Build the client component `src/plain/motion-switch.tsx`: the UI kit's pill switch with the ✦ knob (D-051, `docs/design/components.md` › Form controls), a native checkbox with `role="switch"`, hidden until `[data-js]`. Add it to `src/plain/site-footer.tsx`. T049 must pass
-- [ ] T054 [US2] Accessibility pass in `src/plain/`, `src/ui/` and `app/`:
+- [x] T052 [US2] Write `src/plain/motion-preference.ts` (read, write and apply the choice), so that T048 passes
+- [x] T053 [US2] Build the client component `src/plain/motion-switch.tsx`: the UI kit's pill switch with the ✦ knob (D-051, `docs/design/components.md` › Form controls), a native checkbox with `role="switch"`, hidden until `[data-js]`. Add it to `src/plain/site-footer.tsx`. T049 must pass
+- [x] T054 [US2] Accessibility pass in `src/plain/`, `src/ui/` and `app/`:
   - Landmarks and `aria-current` on header links in `src/plain/site-header.tsx`.
   - Forced-colours styles in `app/globals.css`.
   - Alternative text: the patch's `alt` is the full name only on About.
   - A target for the skip link in every page.
-- [ ] T055 [US2] Build, then run T048–T051 until they pass: `tests/unit/motion-preference.test.ts`, `tests/component/motion-switch.test.tsx`, `tests/e2e/a11y.spec.ts` and `tests/e2e/motion.spec.ts`
-- [ ] T056 [US2] Run the review agents in parallel, `ecc:typescript-reviewer` and `ecc:react-reviewer`, on the US2 changes in `src/plain/` and `app/`, then fix the findings
+- [x] T055 [US2] Build, then run T048–T051 until they pass: `tests/unit/motion-preference.test.ts`, `tests/component/motion-switch.test.tsx`, `tests/e2e/a11y.spec.ts` and `tests/e2e/motion.spec.ts`
+- [x] T056 [US2] Run the review agents in parallel, `ecc:typescript-reviewer` and `ecc:react-reviewer`, on the US2 changes in `src/plain/` and `app/`, then fix the findings
 
 **Checkpoint**: US1 and US2 work; keyboard, screen-reader and reduced-motion paths are tested.
 
