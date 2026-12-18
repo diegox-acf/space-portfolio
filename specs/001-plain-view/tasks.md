@@ -101,15 +101,15 @@ description: "Task list for feature 001, plain view + foundation"
 
 ### Tests for User Story 1 ⚠️
 
-- [ ] T028 [P] [US1] Write failing unit tests in `tests/unit/site-map.test.ts`: the list of pages from content contains every page in `contracts/routes.md`, except the 404 page and the forwards (FR-005)
-- [ ] T029 [P] [US1] Write failing component tests in `tests/component/cards.test.tsx`:
+- [x] T028 [P] [US1] Write failing unit tests in `tests/unit/site-map.test.ts`: the list of pages from content contains every page in `contracts/routes.md`, except the 404 page and the forwards (FR-005)
+- [x] T029 [P] [US1] Write failing component tests in `tests/component/cards.test.tsx`:
   - The short form of each card shows the fields from FR-032; the full form shows everything.
   - A missing optional part leaves no empty label (edge case).
   - A placeholder `Link.href` shows as text, not a link (data-model.md › Placeholders).
   - A missing `Project.media` leaves no gap; a placeholder one draws the dashed slot (data-model.md › Placeholders).
   - The full project card ends with a "Next project →" link to the project it is given (FR-033).
-- [ ] T030 [P] [US1] Write failing component tests in `tests/component/markdown.test.tsx`: raw HTML and `<script>` show as text; `javascript:` links are dropped; only `https:`, `mailto:` and site paths stay links (data-model.md › Rules V7)
-- [ ] T031 [P] [US1] Write the failing e2e test `tests/e2e/pages.spec.ts`. For every route in `contracts/routes.md`, at laptop and phone size:
+- [x] T030 [P] [US1] Write failing component tests in `tests/component/markdown.test.tsx`: raw HTML and `<script>` show as text; `javascript:` links are dropped; only `https:`, `mailto:` and site paths stay links (data-model.md › Rules V7)
+- [x] T031 [P] [US1] Write the failing e2e test `tests/e2e/pages.spec.ts`. For every route in `contracts/routes.md`, at laptop and phone size:
   - One `h1`, its content and its title.
   - Content and links are there with scripting off.
   - No console errors, apart from the 404 document itself.
@@ -117,7 +117,7 @@ description: "Task list for feature 001, plain view + foundation"
   - The 404 page returns status 404 and links home and to the map.
   - `/projects`, `/experiments` and `/extras` forward with scripting off.
   - `/dev/null` and `/about/` open the right page.
-- [ ] T032 [P] [US1] Write the failing e2e test `tests/e2e/navigation.spec.ts`:
+- [x] T032 [P] [US1] Write the failing e2e test `tests/e2e/navigation.spec.ts`:
   - Laptop header: Projects, Experience, About, Contact and Map. Phone header: Map only (D-042).
   - The home page and the map are one step from every page.
   - Every page is reachable in at most 2 steps (SC-005).
@@ -126,29 +126,29 @@ description: "Task list for feature 001, plain view + foundation"
 
 ### Implementation for User Story 1
 
-- [ ] T033 [P] [US1] Write the page list `src/lib/site-map.ts`. The map page, and later the sitemap and the header, use it. T028 must pass
-- [ ] T034 [P] [US1] Build the signature pieces in `src/ui/` (FR-009):
+- [x] T033 [P] [US1] Write the page list `src/lib/site-map.ts`. The map page, and later the sitemap and the header, use it. T028 must pass
+- [x] T034 [P] [US1] Build the signature pieces in `src/ui/` (FR-009):
   - `src/ui/mission-patch.tsx`: SVG in the sizes from `docs/design/components.md`, ring text from `Profile.fullName` and `Profile.careerStartYear`, decorative unless it heads the About page.
   - `src/ui/spark.tsx`.
   - `src/ui/grain.tsx` with `public/grain.svg`.
-- [ ] T035 [P] [US1] Build the controls in `src/ui/` (FR-009, FR-016):
+- [x] T035 [P] [US1] Build the controls in `src/ui/` (FR-009, FR-016):
   - `src/ui/button.tsx`: B4 riso shift on hover and stamp on press; colour only under `calm:`. Small buttons: the element is the 44 px touch area, with the 36 px pill drawn inside it (`docs/design/components.md` › Button).
   - `src/ui/ink-link.tsx`: built on `next/link` with `prefetch={false}`; a 1 px underline at all times, replaced by the drawn 2.5 px line on hover and focus; `cream` on navy, `ink` on paper (`docs/design/components.md` › Link).
   - `src/ui/chip.tsx`: the pill chip (`docs/design/components.md` › Chip).
-- [ ] T036 [P] [US1] Build `src/ui/markdown.tsx`, react-markdown in a server component, with the link rule from data-model.md › Rules V7. T030 must pass
-- [ ] T037 [US1] Build the content cards in `src/ui/cards/`: `project`, `experiment`, `role`, `extra`, `stack-group`, `now-item`, `dev-null-entry`, `contact-links` and `about`. Each has a `short` form (FR-032) and a `full` form. A placeholder link shows as text. T029 must pass
-- [ ] T038 [US1] Build `src/plain/site-header.tsx`: the patch and "Diegox" link home; laptop links and the phone Map link per D-042; cream text, a 3 px cream line under the header, and the 4 px `orange` bar on the current page's link (`docs/design/components.md` › Plain view layout, Current page). Build `src/plain/site-footer.tsx` with contact, map and colophon links and a place for the motion switch. Add both to `app/layout.tsx`
-- [ ] T039 [US1] Build the home page `app/page.tsx` with section parts in `src/plain/home/`:
+- [x] T036 [P] [US1] Build `src/ui/markdown.tsx`, react-markdown in a server component, with the link rule from data-model.md › Rules V7. T030 must pass
+- [x] T037 [US1] Build the content cards in `src/ui/cards/`: `project`, `experiment`, `role`, `extra`, `stack-group`, `now-item`, `dev-null-entry`, `contact-links` and `about`. Each has a `short` form (FR-032) and a `full` form. A placeholder link shows as text. T029 must pass
+- [x] T038 [US1] Build `src/plain/site-header.tsx`: the patch and "Diegox" link home; laptop links and the phone Map link per D-042; cream text, a 3 px cream line under the header, and the 4 px `orange` bar on the current page's link (`docs/design/components.md` › Plain view layout, Current page). Build `src/plain/site-footer.tsx` with contact, map and colophon links and a place for the motion switch. Add both to `app/layout.tsx`
+- [x] T039 [US1] Build the home page `app/page.tsx` with section parts in `src/plain/home/`:
   - Hero: the full name as the `h1` (small caps, `sun`) above the DIEGO✦ wordmark with the spark, then the tagline (`docs/design/components.md` › Hero block, without the universe buttons).
   - The nine sections with the ids from `contracts/routes.md`, in the short forms of FR-032.
   - A section is left out when its type has no entries.
-- [ ] T040 [P] [US1] Build the single pages: `app/about/page.tsx`, `app/experience/page.tsx`, `app/stack/page.tsx`, `app/now/page.tsx` (with `updatedAt`), `app/dev/null/page.tsx`, `app/contact/page.tsx` and `app/colophon/page.tsx`
-- [ ] T041 [P] [US1] Build the item pages `app/projects/[slug]/page.tsx`, `app/experiments/[slug]/page.tsx` and `app/extras/[slug]/page.tsx`: `generateStaticParams` with the `_none` fallback (research R8), `dynamicParams = false`, and the full card. The project page gives the card its `nextProject()` (FR-033)
-- [ ] T042 [P] [US1] Build the forwards `app/projects/page.tsx`, `app/experiments/page.tsx` and `app/extras/page.tsx`: meta refresh to the home section, a plain backup link, `noindex` (research R2, FR-031)
-- [ ] T043 [P] [US1] Build the map page `app/system/page.tsx` from `src/lib/site-map.ts` (FR-005)
-- [ ] T044 [P] [US1] Build the 404 page `app/not-found.tsx`: "404 · lost in space", with links to the home page and the map
-- [ ] T045 [US1] Build, then run T028–T032 until they pass: `tests/unit/site-map.test.ts`, `tests/component/cards.test.tsx`, `tests/component/markdown.test.tsx`, `tests/e2e/pages.spec.ts` and `tests/e2e/navigation.spec.ts`. Run each Playwright file on its own
-- [ ] T046 [US1] Run the review agents in parallel, `ecc:typescript-reviewer` and `ecc:react-reviewer`, on the US1 changes in `app/`, `src/` and `content/`. They report only; fix the findings here
+- [x] T040 [P] [US1] Build the single pages: `app/about/page.tsx`, `app/experience/page.tsx`, `app/stack/page.tsx`, `app/now/page.tsx` (with `updatedAt`), `app/dev/null/page.tsx`, `app/contact/page.tsx` and `app/colophon/page.tsx`
+- [x] T041 [P] [US1] Build the item pages `app/projects/[slug]/page.tsx`, `app/experiments/[slug]/page.tsx` and `app/extras/[slug]/page.tsx`: `generateStaticParams` with the `_none` fallback (research R8), `dynamicParams = false`, and the full card. The project page gives the card its `nextProject()` (FR-033)
+- [x] T042 [P] [US1] Build the forwards `app/projects/page.tsx`, `app/experiments/page.tsx` and `app/extras/page.tsx`: meta refresh to the home section, a plain backup link, `noindex` (research R2, FR-031)
+- [x] T043 [P] [US1] Build the map page `app/system/page.tsx` from `src/lib/site-map.ts` (FR-005)
+- [x] T044 [P] [US1] Build the 404 page `app/not-found.tsx`: "404 · lost in space", with links to the home page and the map
+- [x] T045 [US1] Build, then run T028–T032 until they pass: `tests/unit/site-map.test.ts`, `tests/component/cards.test.tsx`, `tests/component/markdown.test.tsx`, `tests/e2e/pages.spec.ts` and `tests/e2e/navigation.spec.ts`. Run each Playwright file on its own
+- [x] T046 [US1] Run the review agents in parallel, `ecc:typescript-reviewer` and `ecc:react-reviewer`, on the US1 changes in `app/`, `src/` and `content/`. They report only; fix the findings here
 - [ ] T047 [US1] ⛔ Gate: Diego reviews the built pages on the preview address (D-052, FR-011). Changes he asks for go into `docs/design/components.md` first, then the code (`docs/engineering/sdd-workflow.md`)
 
 **Checkpoint**: the whole portfolio can be read in plain pages. This is the MVP.

@@ -1,0 +1,25 @@
+import type { Metadata } from 'next'
+import { devNull } from '../../../content/index.ts'
+import { pageTitle } from '../../../src/lib/metadata.ts'
+import { PageFrame } from '../../../src/plain/page-frame.tsx'
+import { DevNullCard } from '../../../src/ui/cards/dev-null-entry.tsx'
+
+export const metadata: Metadata = {
+  title: pageTitle('/dev/null'),
+  description: 'Projects I abandoned, and what they taught me.',
+}
+
+export default function DevNullPage() {
+  return (
+    <PageFrame
+      title="/dev/null"
+      lead={<p>Things that fell in: projects I abandoned, and what they taught me.</p>}
+    >
+      <div className="card-stack">
+        {devNull.map((entry) => (
+          <DevNullCard key={entry.slug} entry={entry} form="full" />
+        ))}
+      </div>
+    </PageFrame>
+  )
+}

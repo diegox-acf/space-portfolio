@@ -1,0 +1,19 @@
+import Link from 'next/link'
+import { profile, projects } from '../../content/index.ts'
+import { MissionPatch } from '../ui/mission-patch.tsx'
+import { NavLinks } from './nav-links.tsx'
+
+/** The plain view header (docs/design/components.md › Plain view layout). */
+export function SiteHeader() {
+  return (
+    <header className="site-header">
+      <nav aria-label="Main" className="site-nav">
+        <Link href="/" prefetch={false} className="home-link">
+          <MissionPatch size="small" />
+          <span>{profile.nickname}</span>
+        </Link>
+        <NavLinks hasProjects={projects.length > 0} />
+      </nav>
+    </header>
+  )
+}

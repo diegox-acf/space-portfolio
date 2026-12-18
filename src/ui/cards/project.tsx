@@ -1,0 +1,102 @@
+import { isPlaceholder } from '../../../content/placeholder.ts'
+import type { Project } from '../../../content/schema.ts'
+import { ButtonLink } from '../button.tsx'
+import { ChipList } from '../chip.tsx'
+import { Markdown } from '../markdown.tsx'
+import { Card, CardPart, ContentLink, Dots, SparkList, Tile, When, type Form } from './parts.tsx'
+
+const LINKS = [
+  ['live', 'Live'],
+  ['repo', 'Repository'],
+  ['writeup', 'Write-up'],
+] as const
+
+function Media({ media }: { media: NonNullable<Project['media']> }) {
+  if (isPlaceholder(media.src)) {
+    return (
+      <div className="media-slot" role="img" aria-label={media.alt}>
+        <span aria-hidden="true">{media.kind === 'clip' ? '[clip]' : '[screenshot]'}</span>
+      </div>
+    )
+  }
+  return (
+    <figure className="media">
+      {media.kind === 'clip' ? (
+        <video src={media.src} aria-label={media.alt} controls muted playsInline preload="none" />
+      ) : (
+        // eslint-disable-next-line @next/next/no-img-element -- static export: no image optimisation
+        <img src={media.src} alt={media.alt} loading="lazy" decoding="async" />
+      )}
+    </figure>
+  )
+}
+
+/** A project: short tile on the home page, full card on its own page (FR-032, FR-033). */
+export function ProjectCard({
+  project,
+  form,
+  next,
+}: {
+  project: Project
+  form: Form
+  next?: Project
+}) {
+  const href = `/projects/${project.slug}`
+  if (form === 'short') {
+    return (
+      <Tile href={href} title={project.title}>
+        <p className="tile-line">{project.tagline}</p>
+        <p className="tile-meta">
+          <When value={project.date} />
+        </p>
+      </Tile>
+    )
+  }
+  const links = LINKS.filter(([key]) => project.links[key] !== undefined)
+  return (
+    <Card
+      kicker="Project · planet"
+      title={project.title}
+      meta={
+        <Dots parts={[<When key="d" value={project.date} />, project.role, project.scopeNote]} />
+      }
+    >
+      <p className="card-lead">{project.tagline}</p>
+      {project.media ? <Media media={project.media} /> : null}
+      <Markdown>{project.summary}</Markdown>
+      <CardPart level={2} label="Highlights">
+        <SparkList items={project.highlights} />
+      </CardPart>
+      {project.moons.length > 0 ? (
+        <CardPart level={2} label="Sub-features">
+          <ul className="moon-list">
+            {project.moons.map((moon) => (
+              <li key={moon.name}>
+                <span className="moon-name">{moon.name}</span> {moon.description}
+              </li>
+            ))}
+          </ul>
+        </CardPart>
+      ) : null}
+      <ChipList items={project.stack} label="Stack" />
+      {links.length > 0 ? (
+        <CardPart level={2} label="Links">
+          <ul className="link-row">
+            {links.map(([key, label]) => (
+              <li key={key}>
+                <ContentLink href={project.links[key]}>{label}</ContentLink>
+              </li>
+            ))}
+          </ul>
+        </CardPart>
+      ) : null}
+      {next ? (
+        <p className="card-actions">
+          <ButtonLink href={`/projects/${next.slug}`} variant="primary" small>
+            Next project →
+          </ButtonLink>
+        </p>
+      ) : null}
+    </Card>
+  )
+}

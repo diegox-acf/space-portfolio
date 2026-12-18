@@ -139,6 +139,13 @@ export const layout = {
   breakpoint: {
     laptop: 760,
   },
+  nudge: {
+    lift: 2,
+    riso: 3,
+  },
+  control: {
+    small: 36,
+  },
 } as const
 
 export type PaletteColour = keyof typeof palette

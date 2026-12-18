@@ -97,6 +97,9 @@
   --underline-rest: 1px;
   --underline-hover: 2.5px;
   --underline-offset: 4px;
+  --nudge-lift: 2px;
+  --nudge-riso: 3px;
+  --control-small: 36px;
   --touch: 44px;
   --current-bar: 4px;
   --wordmark-shadow: 4px;

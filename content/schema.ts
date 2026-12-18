@@ -4,16 +4,9 @@
 // pages import types with `import type`, so zod never reaches the browser.
 import { z } from 'zod'
 import { palette } from '../tokens/generated/tokens.ts'
+import { isPlaceholder, unwrap } from './placeholder.ts'
 
-/** Anything in square brackets is a placeholder, except a Markdown link `[text](address)`. */
-export function isPlaceholder(text: string): boolean {
-  return /\[[^\]]+\](?!\()/.test(text)
-}
-
-/** The value inside a whole-field placeholder: `[2025-06]` → `2025-06`. */
-export function unwrap(value: string): string {
-  return value.replace(/^\[(.*)\]$/, '$1')
-}
+export { isPlaceholder, unwrap }
 
 const text = z.string().trim().min(1)
 const markdown = text
@@ -42,7 +35,7 @@ export const href = z
     (v) =>
       /^https:\/\/[^\s/]/.test(v) ||
       /^mailto:\S+$/.test(v) ||
-      /^\/(?!\/)\S*$/.test(v) ||
+      /^\/(?![/\\])[^\s\\]*$/.test(v) ||
       /^\[[^\]]+\]$/.test(v),
     { error: 'expected an https:, mailto: or /path address' },
   )
@@ -70,7 +63,9 @@ export const profileSchema = z.strictObject({
 // V11: a file on this site under /media/, alt text required (D-054).
 const mediaSchema = z
   .strictObject({
-    src: z.string().regex(/^(\/media\/[\w./-]+|\[[^\]]+\])$/, 'expected a file under /media/'),
+    src: z
+      .string()
+      .regex(/^(\/media\/(?!.*\.\.)[\w./-]+|\[[^\]]+\])$/, 'expected a file under /media/'),
     alt: text,
     kind: z.enum(['image', 'clip']),
   })

@@ -1,8 +1,11 @@
-// Placeholder home page from the scaffold (T003). T039 replaces it.
-export default function Home() {
+import { Hero } from '../src/plain/home/hero.tsx'
+import { HomeSections } from '../src/plain/home/sections.tsx'
+
+export default function HomePage() {
   return (
-    <main id="main">
-      <h1>Diego Adrian Charca Flores</h1>
+    <main id="main" tabIndex={-1} className="page">
+      <Hero />
+      <HomeSections />
     </main>
   )
 }

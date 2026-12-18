@@ -33,6 +33,8 @@ export interface Tokens {
     wordmarkShadow: number
     width: Record<string, number>
     breakpoint: Record<string, number>
+    nudge: Record<string, number>
+    control: Record<string, number>
   }
 }
 
@@ -106,6 +108,8 @@ export function buildCss(tokens: Tokens): string {
   for (const [name, v] of Object.entries(layout.focus)) root.push(`--focus-${name}: ${px(v)};`)
   for (const [name, v] of Object.entries(layout.underline))
     root.push(`--underline-${name}: ${px(v)};`)
+  for (const [name, v] of Object.entries(layout.nudge)) root.push(`--nudge-${name}: ${px(v)};`)
+  for (const [name, v] of Object.entries(layout.control)) root.push(`--control-${name}: ${px(v)};`)
   root.push(`--touch: ${px(layout.touch)};`)
   root.push(`--current-bar: ${px(layout.currentBar)};`)
   root.push(`--wordmark-shadow: ${px(layout.wordmarkShadow)};`)

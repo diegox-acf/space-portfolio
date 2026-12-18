@@ -3,12 +3,16 @@ import type { ReactNode } from 'react'
 import { profile } from '../content/index.ts'
 import { pageTitle } from '../src/lib/metadata.ts'
 import { BOOT_SCRIPT } from '../src/plain/boot-script.ts'
+import { SiteFooter } from '../src/plain/site-footer.tsx'
+import { SiteHeader } from '../src/plain/site-header.tsx'
+import { Grain } from '../src/ui/grain.tsx'
 import { palette } from '../tokens/generated/tokens.ts'
 import './globals.css'
 
 export const metadata: Metadata = {
   title: pageTitle(),
   description: profile.tagline,
+  icons: { icon: { url: '/favicon.svg', type: 'image/svg+xml' } },
 }
 
 export const viewport: Viewport = {
@@ -29,10 +33,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         >
           Skip to content
         </a>
-        {/* Site header: T038 */}
+        <SiteHeader />
         {children}
-        {/* Site footer: T038 */}
-        <div className="grain" aria-hidden="true" />
+        <SiteFooter />
+        <Grain />
       </body>
     </html>
   )
