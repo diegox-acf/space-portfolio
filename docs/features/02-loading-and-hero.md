@@ -28,7 +28,7 @@ The first impression: a loading screen with the mission patch, then the Observat
 - Takes as long as loading takes; no artificial delay. After ~8 s, a "continue in plain view" link appears.
 
 **The Observatory scene**
-- A dark hill with a small observatory dome and telescope, a navy-to-horizon sky gradient, placeholder stars (feature 09 replaces them with the real sky), and the **black hole** high in the frame: an ink-outlined event horizon, a banded accretion disk in orange/sun/red, and a subtle bent-light ring.
+- A dark hill with a small observatory dome and telescope, a navy-to-horizon sky gradient, placeholder stars (feature 09 replaces them with the real sky), and the **black hole** high in the frame, design E ([D-053](../decisions.md)): a wide, almost edge-on banded disk in sun/orange/red, its far side bent up over the hole as a hump and its underside as a smaller arc below, around a void shadow with a thin sun photon ring. The disk is tilted so the hill sees it from just above, so the hump is always on top.
 - Built in code, poster style (see [design/world-3d.md](../design/world-3d.md)).
 
 **The name loop (≈12 s, repeats)**
@@ -49,7 +49,7 @@ The first impression: a loading screen with the mission patch, then the Observat
 - Phones: device tilt drives the same nudge. iOS asks permission at the first tap (together with sound).
 
 **Hero UI (DOM over the canvas)**
-- Kicker, wordmark DIEGO✦ (accessible name "Diegox"), full name line (`h1`), tagline.
+- Full name line (`h1`, small caps above the wordmark), wordmark DIEGO✦ (accessible name "Diegox"), tagline ([D-050](../decisions.md)).
 - **▶ Launch** (B4 + orbiting spark, B3), **>_ Terminal**, small **plain view** link.
 - **Continue flight** for returning visitors (feature 03 provides the target).
 - Drag to look around the sky (limited range; feature 09 fills the sky).
@@ -97,4 +97,4 @@ The real-time sky and constellations (09), the warp and the solar system (03), f
 |---|---|
 | Letters in 3D: SDF text (drei `Text`) per glyph, or a canvas texture per letter? | SDF glyphs, one mesh per letter, stretch in the vertex shader |
 | Bent-light (lensing) effect: shader distortion or drawn ring? | Drawn poster ring on all tiers; screen-space distortion only on the high tier |
-| Does the hero show a small "feed the void" input? | Yes, added by feature 06 |
+| Does the hero show a small "feed the void" input? | **No** ([D-050](../decisions.md)) |

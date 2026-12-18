@@ -9,7 +9,7 @@ Owner: Diego Adrian Charca Flores ("Diegox"). Solo project, built with Claude.
 - **`docs/` wins.** If a spec, plan, task, skill or this file disagrees with a doc, the doc is right.
 - **To change a decision:** add a new entry to `docs/decisions.md` (never delete history), update the affected docs, then update or regenerate the spec.
 - Start with `docs/README.md` (index, status, workflow). Most used: `docs/engineering/architecture.md`, `docs/engineering/stack.md`, `docs/engineering/quality.md`, `docs/design/world-3d.md`, `docs/design/motion.md`, and the feature files in `docs/features/`.
-- `docs/explorations/*.html` are visual references from ideation, not decisions.
+- `docs/explorations/*.html` are the design base: build from the options Diego picked, with their exact values. If a doc disagrees with a picked render, the render wins, unless a later decision changed that part (D-048).
 
 ## Process: Spec-driven development (SDD)
 
@@ -18,6 +18,7 @@ Owner: Diego Adrian Charca Flores ("Diegox"). Solo project, built with Claude.
 - **Stop for Diego's approval** after the spec (clarify), after the plan, and before the feature's commit.
 - Tests are required in every spec (Spec Kit treats them as optional). One branch per feature: `NNN-feature-name`.
 - **When something changes halfway through a feature,** follow `docs/engineering/sdd-workflow.md`: fix the highest file that is wrong (docs → spec → plan → tasks → code), then work down. Plan, behaviour and project-wide changes need Diego's approval. Never let code drift from the spec.
+- **Effort level:** each step has one; remind Diego at the start of a step when it should change. See "Effort level" in `docs/engineering/sdd-workflow.md`.
 - Answers from `/speckit-clarify` go back into the feature file and `docs/decisions.md`.
 - **ECC is only for helpers:** reviewer agents (code, TypeScript, React, accessibility architect, performance optimizer) and the e2e runner. Don't use ECC's planning flows (`prp-*`, `orch-*`, `plan`); there is one planning system.
 - **Subagents: Diego has approved these uses, no need to ask each time.**

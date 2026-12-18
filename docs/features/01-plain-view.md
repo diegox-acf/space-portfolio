@@ -37,9 +37,25 @@ Ship a complete, fast, accessible content site, with no 3D, that every later fea
 | `/contact` | Contact links |
 | `/system` | The map as a list (a human-readable sitemap) |
 | `/colophon` | How the site is built: stack, tools, credits, licences. Linked from the footer |
+| `/projects`, `/experiments`, `/extras` | Not pages: they forward to that section of the home page ([D-040](../decisions.md)) |
 | any unknown | 404 page (plain poster version; Planet 404 art arrives in feature 11) |
 
-**Layout:** retro poster style in DOM: navy sky background, cream paper cards with ink borders, paper grain, P1 accents. A header with the patch, the nickname and a "**Enter the universe**" link (hidden until feature 02 exists; afterwards it plays the S3 poster swap).
+**Home page content:** every item is listed in short form; the rest is on its own page ([D-041](../decisions.md)).
+
+| Section | Shown on the home page |
+|---|---|
+| About | The bio |
+| Projects | Title, tagline, date |
+| Experiments | Title, summary, year |
+| Experience | One line per role: title, company, dates |
+| Stack | Core technologies only |
+| Extras | Title, kind, date |
+| Now, /dev/null | Names only |
+| Contact | All the links |
+
+**Layout:** retro poster style in DOM: the layout of screen 10 of `space-design-drafts.html` on the site mock's night look, a navy page with grain and cream cards with ink borders and hard shadows, built with the UI kit's components ([D-051](../decisions.md), [D-052](../decisions.md); details in [design/components.md](../design/components.md)). The page colour is settled in the plain view round, after the site mock ([D-049](../decisions.md)). A header with the patch, the nickname and a "**Enter the universe**" link (hidden until feature 02 exists; afterwards it plays the S3 poster swap).
+
+**Header links** ([D-042](../decisions.md)): on a laptop, Projects (that section of the home page), Experience, About, Contact and Map. On a phone, Map only. The footer has contact, map and colophon links on both.
 
 **Reduced-motion switch:** in the footer, with two choices: follow the system setting, or always reduce. It is remembered locally (`sp:motion`). Without JavaScript, the system setting still works.
 
@@ -65,7 +81,7 @@ Ship a complete, fast, accessible content site, with no 3D, that every later fea
 
 ## Mobile
 
-Single column, generous tap targets (≥ 44 px), cards full width. Same content.
+Single column, generous tap targets (≥ 44 px), cards full width. Same content. The header shows only the Map link; the map and the footer lead to everything else.
 
 ## Reduced motion
 
@@ -77,9 +93,10 @@ Any 3D, the loading screen, the terminal, feed the void, sound, the ship cursor.
 
 ## Open questions
 
-| Question | Default |
+| Question | Answer |
 |---|---|
-| Content format: TypeScript objects, JSON + Markdown, or MDX? | TypeScript objects + Markdown strings, validated with zod |
-| Tailwind CSS for DOM styling? | Yes (v4), themed from the tokens; confirm in the plan |
+| Content format: TypeScript objects, JSON + Markdown, or MDX? | TypeScript objects + Markdown strings, checked with zod ([D-044](../decisions.md)) |
+| Tailwind CSS for DOM styling? | Yes, v4, with its default theme removed so only the tokens exist ([D-044](../decisions.md)) |
+| How does the security policy work without a server? | Headers in `vercel.json` plus a hashed policy in each page ([D-045](../decisions.md)) |
 | Ship a look-alike web font for font A? | No; system stack |
 | May search engines index the site while it still has placeholders? | No: not until launch mode is on (feature 12) |

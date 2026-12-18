@@ -16,17 +16,17 @@ The black hole as a destination: the Unix bin where discarded data disappears. I
 ## Behaviour
 
 **The destination**
-- The same black hole model as the hero, at destination scale, at the outer system.
+- The same black hole model as the hero (design E, [D-053](../decisions.md)), at destination scale, at the outer system.
 - A constant stream of **void feed lines** (abandoned project names, commit messages like `wip`, `final_final_v2`, `fix: actually fix it`) spirals into the disk, using the hero's spaghettification effect.
 
 **The card (`/dev/null`)**
-- Title `/dev/null`, kicker "where projects go to rest".
+- Kicker `/dev/null`, title "Things that fell in" ([D-050](../decisions.md)).
 - **Graveyard:** 2–3 entries, each with name, years, why it was abandoned, 1–3 lessons, and its "last commit".
 - **Feed the void** input (below).
 
 **Feed the void**
 - A single text input ("type anything; the void will take it"). On Enter, the text leaves the input, appears beside the black hole and is eaten letter by letter.
-- Also placed in the hero as a small input (feature 02's open question).
+- Not in the hero ([D-050](../decisions.md)); the terminal has `echo "…" > /dev/null`.
 - **Privacy:** the text never leaves the browser, is not stored, and the input says so ("nothing is sent anywhere").
 - Length limit ~60 characters; rate limit so holding Enter does not flood the scene.
 
@@ -61,4 +61,3 @@ Saving or sharing fed text; leaderboards; a "what others fed" feed (would need a
 
 | Question | Default |
 |---|---|
-| Hero feed input visible by default, or behind a small "feed the void" link? | Small link that expands into the input |

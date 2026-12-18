@@ -8,7 +8,7 @@ The official documentation for Diego's explorable space portfolio: a calm **Obse
 
 - Spec Kit's working files live **outside** `docs/`: `.specify/` (constitution, templates) and `specs/NNN-feature/` (spec, plan, tasks). They are generated from these docs, one feature at a time.
 - If a spec, plan or task disagrees with a doc here, **the doc wins**. To change a decision: update `decisions.md` and the affected doc first, then update or regenerate the spec.
-- `explorations/` holds the interactive study pages from the ideation phase. They are visual references, not decisions; the decisions they led to are written in `decisions.md` and `design/`.
+- `explorations/` holds the interactive study pages and the feature mocks. The options Diego picked are the design base: build from their exact values ([D-048](decisions.md)). `decisions.md` and `design/` describe them in words.
 
 ## Status
 
@@ -18,7 +18,7 @@ The official documentation for Diego's explorable space portfolio: a calm **Obse
 | Docs (this folder) | v1 written · 2026-12-16 |
 | Setup (folder, git repo, Claude tooling, stack review, Spec Kit init) | Done · 2026-12-17 |
 | Constitution (v1.0.0, approved by Diego) | Done · 2026-12-17 |
-| Build (features 01 → 12, one Spec Kit spec each) | Next: feature 01 |
+| Build (features 01 → 12, one Spec Kit spec each) | Feature 01: spec and plan approved · 2026-12-17 |
 
 ## Map
 

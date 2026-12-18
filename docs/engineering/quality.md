@@ -37,7 +37,7 @@ The rules every feature must meet. They feed the Spec Kit constitution and each 
 | `` ` `` | Terminal |
 | M | Mute |
 
-- **Focus:** always visible (dashed sun ring); focus moves into cards and the terminal and returns afterwards.
+- **Focus:** always visible (dashed sun ring on an ink band, [D-046](../decisions.md)); focus moves into cards and the terminal and returns afterwards.
 - **Announcements:** landing, trap and mode changes are announced through a polite live region.
 - **Reduced motion:** honoured from the OS setting and an in-site toggle; every motion has the mapped calm version ([design/motion.md](../design/motion.md)).
 - **Contrast:** token text pairs tested automatically; AA minimum.
@@ -66,7 +66,8 @@ The rules every feature must meet. They feed the Spec Kit constitution and each 
 ## Security
 
 - Static site: no server code, no secrets in the repo or the bundle.
-- Security headers through Vercel config: Content-Security-Policy (`script-src 'self'`, no inline scripts beyond what Next.js needs with nonces/hashes), `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` (geolocation only on request, gyroscope for tilt).
+- Security headers through Vercel config: `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` (geolocation only on request, gyroscope for tilt) and a Content-Security-Policy with `frame-ancestors 'none'`.
+- The rest of the Content-Security-Policy is a `<meta>` tag in each page, written after the build: `script-src 'self'` plus a hash of each inline script on that page, `style-src 'self'`, no `'unsafe-inline'` ([D-045](../decisions.md)). Components never use `style` attributes.
 - Dependency audit in CI; pin versions with the lockfile.
 - Fed text and terminal input are rendered as text, never as HTML.
 

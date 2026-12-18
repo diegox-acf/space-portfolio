@@ -90,3 +90,4 @@ Landing, cards and URLs (04); the black hole's gravity trap (06); nebula visuals
 |---|---|
 | Planar (2.5D) or full 3D flight? | Planar on the ecliptic; easier to control, still looks 3D |
 | Do planets move along their orbits during flight? | Yes, slowly; the autopilot targets the moving position |
+| How do the phone controls look? | Designed in this feature from drafts screen 09 ([D-052](../decisions.md)) |

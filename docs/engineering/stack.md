@@ -1,6 +1,6 @@
 # Stack
 
-Versions are pinned when the project is set up (latest stable at that time), except the two held back in [D-032](../decisions.md): **TypeScript 6.0.x** and **React 19.3.x**. Every addition beyond this list needs an entry in [decisions.md](../decisions.md).
+Versions are pinned when the project is set up (latest stable at that time), except the ones held back: **TypeScript 6.0.x** and **React 19.3.x** ([D-032](../decisions.md)), and **ESLint 9** ([D-044](../decisions.md)). Every addition beyond this list needs an entry in [decisions.md](../decisions.md).
 
 ## Decided
 
@@ -22,18 +22,20 @@ Versions are pinned when the project is set up (latest stable at that time), exc
 | Terminal font | **VT323** (SIL OFL, self-hosted) | 70s CRT look (D-014) |
 | Hosting | **Vercel** | Fast start; static output moves to AWS later (D-024) |
 | Process | **GitHub Spec Kit** + **ECC** agents | Spec-driven build; ECC for reviews and tests (D-025) |
+| Runtime | **Node 26.x**, **pnpm 12** (pinned in `package.json`) | Vercel's default Node and the version on Diego's machine (D-044) |
+| Styling | **Tailwind CSS v4**, default theme removed, themed only from the tokens | Diego's stack; a colour or size outside the tokens produces no CSS (D-044) |
+| Content | TypeScript objects + Markdown strings, checked with **zod** before `next build` | Types while editing; readable build errors; zod never reaches the browser (D-044) |
+| Markdown | **react-markdown**, in server components only | Shows raw HTML as text; adds nothing to the page scripts (D-044) |
+| Unit and component tests | **Vitest** + **Testing Library** + **jsdom** | Fast, TS-native |
+| End-to-end tests | **Playwright** (Chromium), against the exported site | Journeys in plain view + a WebGL smoke test |
+| Accessibility tests | **@axe-core/playwright** (dev only) | Automatic WCAG checks inside the end-to-end tests (D-033) |
+| Lint and format | **ESLint 9** (Next.js config) + **Prettier**, plus a `typecheck` script | ESLint 10 isn't supported by the Next.js config's plugins yet (D-044) |
+| Bundle budget | Our own script: Brotli size of the scripts each exported page loads | size-limit can't read a page's script list (D-044) |
 
-## Proposed (confirm in the feature 01 plan)
+## Proposed (confirm in the feature plan that needs it)
 
 | Area | Proposal | Why |
 |---|---|---|
-| Styling | **Tailwind CSS v4**, themed from the tokens | Diego's stack; tokens as CSS variables |
-| Content validation | **zod** | Fail the build on bad or missing content |
-| Unit and component tests | **Vitest** + **Testing Library** | Fast, TS-native |
-| End-to-end tests | **Playwright** (Chromium by default) | Journeys in plain view + a WebGL smoke test |
-| Accessibility tests | **@axe-core/playwright** (dev only) | Automatic WCAG checks inside the end-to-end tests (D-033) |
-| Lint and format | **ESLint** (Next.js config) + **Prettier**, plus a `typecheck` script | Next.js, React hooks and accessibility rules in one config (D-032) |
-| Bundle budget | **size-limit** (or Next's build output check) in CI | Enforce the JS budgets |
 | 3D debugging | drei **`StatsGl`** + a small overlay reading `gl.info.render` (dev only) | fps, draw calls and triangles while building |
 | Star data | Our own trimmed star file, compiled from a free public catalogue, + our own constellation lines ([D-030](../decisions.md)) | Feature 09 |
 | Timezone → location | Small in-repo table | No extra dependency, no network |

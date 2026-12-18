@@ -37,6 +37,13 @@ Ideas and tools we postponed, with the reason, so they are not lost. Moving an i
 - **Why not in v1:** it keeps feature 09 small.
 - **Saved:** 2026-12-17.
 
+## Plain view design round
+
+- **What:** a dedicated mock of every plain page from drafts screen 10, at phone and laptop size, to polish the plain view look: the page colour, the item pages, and the About, Stack, Experience, Contact, Map, Colophon and 404 layouts.
+- **Options already seen:** the cream paper page ([D-047](decisions.md)) and the navy page with cream cards that v1 ships with.
+- **Why not now:** feature 01 is built from the approved pieces (drafts screen 10, the UI kit, the site mock's night look) and reviewed on the preview. A separate mock round would only delay the first deploy.
+- **Decided:** 2026-12-17 ([D-052](decisions.md)).
+
 ## Smaller ideas mentioned but not chosen
 
 - **Photo mode:** a button to screenshot your ship.

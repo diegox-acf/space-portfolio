@@ -2,14 +2,16 @@
 
 ## Now: Vercel
 
-- **Build:** `pnpm build` with Next.js `output: 'export'` produces a fully static site in `out/`.
+- **Build:** `pnpm build` checks the content, runs Next.js with `output: 'export'`, then finalizes `out/`: it writes each page's security policy ([D-045](../decisions.md)) and fixes two Next.js export problems (prefetch file names on Windows, routes with no entries). The result is a fully static site in `out/`.
+- **Settings in `vercel.json`:** `framework: null` and `outputDirectory: "out"`, so Vercel serves plain files the way S3 will; `cleanUrls: true`; `trailingSlash: false`. Node 26.x and pnpm 12 are pinned in `package.json`.
 - **Project:** a Vercel project connected to the GitHub repository.
   - **Preview deploys** for every branch and pull request (each Spec Kit feature branch, e.g. `001-plain-view`, gets its own preview URL).
   - **Production** deploys from `main`.
 - **Domain:** Vercel's default domain until Diego chooses one.
 - **Environment variables:** none needed (no backend, no secrets).
+- **Project settings (Diego, once):** previews open without a login, so they can be tried on a phone; the Vercel toolbar is off, because it loads from another domain and the security policy blocks it.
 - **Headers** (in `vercel.json`):
-  - Security headers from [quality.md](quality.md) (CSP, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`).
+  - Security headers from [quality.md](quality.md) (`X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, and the CSP's `frame-ancestors`; the rest of the CSP is in each page).
   - Long-lived immutable caching for hashed assets (`/_next/static/*`, fonts, star data); short caching for HTML.
 - **404:** the exported `404.html` (Planet 404) is served for unknown paths.
 - **Check in feature 01:** clean URLs and trailing slashes, and that `/dev/null` resolves correctly.
@@ -19,10 +21,11 @@
 On every pull request and push to `main`:
 
 1. `pnpm install --frozen-lockfile`
-2. Lint and type check
-3. Unit and component tests
-4. Build (static export) + bundle-size check
-5. Playwright e2e (Chromium) against the built site
+2. Dependency audit (`pnpm audit --audit-level high`)
+3. Lint, format check and type check
+4. Unit and component tests
+5. Build (static export) + bundle-size check
+6. Playwright e2e with axe (Chromium, laptop and phone) against the built site
 
 Vercel builds and deploys separately; a failing CI check blocks merging.
 

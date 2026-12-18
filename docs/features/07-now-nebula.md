@@ -19,7 +19,7 @@ A nebula that works as Diego's `/now` page: a star nursery holding ~3 protostars
 - ~3 **protostars**: glowing cores (sun-yellow with an ink outline), each with a small orbiting disk of dust, labelled on hover like planets.
 
 **The card (`/now`)**
-- Title "Nursery · /now", `updatedAt` date ("last updated…").
+- Kicker "/now · updated [date]", title "The nursery" ([D-050](../decisions.md)).
 - One entry per protostar: title, learning or building, started date, a short note, a free-text progress line.
 
 **Graduation**

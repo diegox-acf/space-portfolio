@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&display=swap">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Space portfolio · site mock v1</title>
+<style>
+  :root{
+    --n9:#0d1228;--n8:#141c38;--n7:#1b2340;--n6:#2f3f6e;--cream:#f3e6c8;--orange:#f08a3c;--sun:#ffd27a;
+    --red:#d9483b;--teal:#3fb8b0;--teald:#2a8f89;--ink:#141a2e;--void:#05060c;
+    --pin:#e0245e;--page:#e9e4da;--text:#1d1d24;--muted:#57545f;--orange-text:#9a4310;
+    --arrive:cubic-bezier(.2,1.25,.35,1);--leave:cubic-bezier(.5,0,.75,0);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--page);color:var(--text);font:15px/1.5 system-ui,"Segoe UI",sans-serif}
+
+  /* ---------- mock page chrome ---------- */
+  .wrap{max-width:1640px;margin:0 auto;padding:36px 24px 80px}
+  .top h1{font-size:30px;margin:0 0 6px;letter-spacing:-.01em}
+  .top p{margin:0 0 6px;color:var(--muted);max-width:1060px}
+  .badge{display:inline-block;font:700 11px/18px system-ui,sans-serif;letter-spacing:.04em;padding:0 7px;border-radius:999px;color:#fff;vertical-align:1px}
+  .b-new{background:#1d6f69} .b-up{background:#9a4310} .b-ts{background:var(--pin)} .b-ok{background:#2f3f6e}
+  .home{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 14px 0 4px;border-radius:999px;cursor:pointer;color:var(--cream);font:800 16px system-ui,sans-serif;letter-spacing:.02em;transition:background .15s}
+  .home:hover{background:rgba(243,230,200,.14)}
+  .home svg{width:38px;height:38px}
+  .steps{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:18px 0 14px}
+  .steps button{font:600 13px system-ui,sans-serif;height:34px;padding:0 12px;border-radius:999px;border:1.5px solid var(--text);background:#fff;color:var(--text);cursor:pointer}
+  .steps button b{color:var(--pin);margin-right:6px;font-variant-numeric:tabular-nums}
+  .steps button[aria-pressed="true"]{background:var(--text);color:#fff}
+  .steps button[aria-pressed="true"] b{color:#ffb3c9}
+  .steps label{margin-left:auto;font-size:13px;font-weight:600;display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+  .layout{display:flex;gap:28px;align-items:flex-start}
+  .main{flex:1 1 auto;min-width:0}
+  .notes{flex:0 0 360px;position:sticky;top:16px;background:#fff;border-radius:14px;padding:16px 18px;max-height:calc(100vh - 32px);overflow:auto}
+  @media (max-width:1250px){.layout{flex-direction:column}.notes{position:static;flex-basis:auto;width:100%;max-height:none}}
+  .notes h2{margin:0 0 2px;font-size:19px}
+  .notes h2 span{color:var(--pin);margin-right:8px}
+  .notes h2 code{font:500 13px ui-monospace,Consolas,monospace;color:var(--muted);margin-left:6px}
+  .notes .lead{margin:0 0 12px;color:var(--muted);font-size:14px}
+  .notes ol{list-style:none;margin:0;padding:0;display:grid;gap:10px;counter-reset:n}
+  .notes li{counter-increment:n;display:grid;grid-template-columns:24px 1fr;gap:10px;font-size:13.5px;line-height:1.45}
+  .notes li::before{content:counter(n);width:24px;height:24px;border-radius:50%;background:var(--text);color:#fff;font:700 12px/24px system-ui,sans-serif;text-align:center}
+  .notes code{font:12.5px ui-monospace,Consolas,monospace;background:rgba(0,0,0,.06);padding:0 4px;border-radius:4px}
+  .notes .later{margin:14px 0 0;padding-top:12px;border-top:1px solid #ddd6ca;font-size:13px;color:var(--muted)}
+  .frame{position:relative;width:fit-content;border-radius:12px;overflow:hidden;background:#000;box-shadow:0 12px 32px rgba(20,26,46,.28)}
+  .bar{height:30px;background:#26283a;display:flex;align-items:center;gap:7px;padding:0 12px}
+  .bar i{width:10px;height:10px;border-radius:50%;background:#4a4d63}
+  .bar .url{margin-left:14px;width:380px;height:20px;border-radius:6px;background:#15172a;color:#d6d3e2;font:12px/20px ui-monospace,Consolas,monospace;padding:0 10px}
+  .stage{position:relative;overflow:hidden}
+  .tip{font-size:13px;color:var(--muted);margin:10px 0 0}
+  .tip kbd{font:600 12px ui-monospace,Consolas,monospace;background:#fff;border:1px solid #cfc8bb;border-bottom-width:2px;border-radius:4px;padding:0 4px}
+
+  /* ---------- the site (from space-design-drafts.html, updated) ---------- */
+  .screen{position:absolute;left:0;top:0;width:960px;height:540px;transform-origin:0 0;overflow:hidden;background:var(--n8);outline:none}
+  /* paper grain (picked) */
+  .screen::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:60;opacity:.14;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .8 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+  .scene{position:absolute;inset:0;display:none}
+  .scene.on{display:block;animation:fadein .35s}
+  @keyframes fadein{from{opacity:0}to{opacity:1}}
+  .scene>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .screen.shipcur,.screen.shipcur *{cursor:none}
+  .screen.shipcur input{cursor:text}
+
+  /* focus: dashed sun ring on an ink band (D-020, D-046) */
+  .screen :focus-visible{outline:3px dashed var(--sun);outline-offset:3px;box-shadow:0 0 0 6px var(--ink)}
+
+  /* UI inside screens (drafts) */
+  .ui{position:absolute;color:var(--cream);font-family:system-ui,"Segoe UI",sans-serif;z-index:5}
+  .btn{all:unset;box-sizing:border-box;position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 22px;border-radius:999px;font:700 15px system-ui,sans-serif;cursor:pointer;white-space:nowrap;transition:transform .14s var(--arrive),box-shadow .14s var(--arrive)}
+  .btn.pri{background:var(--orange);color:var(--ink);border:2.5px solid var(--ink);box-shadow:0 4px 0 var(--ink)}
+  .btn.sec{border:2px solid var(--cream);color:var(--cream)}
+  .btn.ink{border:2.5px solid var(--ink);color:var(--ink)}
+  .btn.sm{height:36px;padding:0 14px;font-size:13px}
+  /* B4: riso shift on hover, offset press (picked) */
+  .btn::before,.btn::after{content:"";position:absolute;inset:-2.5px;border-radius:inherit;border:2.5px solid;opacity:0;pointer-events:none;transition:transform .2s var(--arrive),opacity .12s}
+  .btn::before{border-color:var(--red)} .btn::after{border-color:var(--teal)}
+  .btn:hover{transform:translateY(-2px);text-shadow:-1.5px -1px 0 var(--red),1.5px 1px 0 var(--teal)}
+  .btn.pri:hover{box-shadow:0 6px 0 var(--ink)}
+  .btn:hover::before{opacity:1;transform:translate(-3px,-2px)} .btn:hover::after{opacity:1;transform:translate(3px,2px)}
+  .btn:active{transform:translateY(4px);transition-duration:.05s} .btn.pri:active{box-shadow:0 0 0 var(--ink)}
+  .btn:active::before,.btn:active::after{transform:none;transition-duration:.05s}
+  /* B3: the spark orbits Launch only (picked) */
+  .launch .orbit{position:absolute;left:-16px;right:-16px;top:-13px;bottom:-13px;border:1.5px dashed rgba(243,230,200,.55);border-radius:50%;opacity:0;transform:scale(.8);transition:opacity .2s,transform .35s var(--arrive);pointer-events:none}
+  .launch:hover .orbit,.launch:focus-visible .orbit{opacity:1;transform:none}
+  .launch .moon{position:absolute;left:0;top:0;width:16px;height:16px;offset-anchor:50% 50%;offset-rotate:0deg}
+  .launch:hover .moon,.launch:focus-visible .moon{animation:orbit 1.8s linear infinite}
+  @keyframes orbit{to{offset-distance:100%}}
+  .ib{all:unset;box-sizing:border-box;width:36px;height:36px;border-radius:50%;display:inline-grid;place-items:center;border:1.5px solid rgba(243,230,200,.55);color:var(--cream);cursor:pointer;transition:background .15s}
+  .ib:hover,.ib[aria-expanded="true"]{background:rgba(243,230,200,.16)}
+  .link{color:var(--cream);font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+  .pill{display:inline-block;padding:5px 12px;border-radius:999px;background:var(--cream);color:var(--ink);font-weight:700;font-size:13px;border:2px solid var(--ink);white-space:nowrap}
+  .hint{font-size:13px;color:var(--cream);opacity:.85;white-space:nowrap}
+  .ui kbd{display:inline-block;min-width:22px;text-align:center;border:1.5px solid rgba(243,230,200,.6);border-bottom-width:3px;border-radius:5px;padding:0 5px;font:700 12px/18px system-ui;color:var(--cream);margin:0 1px}
+  .card{background:var(--cream);color:var(--ink);border:3px solid var(--ink);border-radius:14px;padding:16px 18px;box-shadow:6px 6px 0 var(--ink)}
+  .card .tag{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--orange-text)}
+  .card h3{margin:2px 0 6px;font-size:26px;line-height:1.1;letter-spacing:-.01em}
+  .card p{margin:0 0 10px;font-size:14px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+  .chips span{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;border:2px solid var(--ink);background:#fff7e6}
+  .meta{font-size:13px;margin-bottom:8px}
+  .slot{border:2px dashed var(--ink);border-radius:10px;display:grid;place-items:center;font-size:13px;color:var(--muted);background:repeating-linear-gradient(135deg,rgba(20,26,46,.05) 0 8px,transparent 8px 16px);margin-bottom:10px}
+  .links{display:flex;gap:14px;font-size:13px;font-weight:700;margin-bottom:12px;flex-wrap:wrap;align-items:center}
+  .links a{color:var(--ink);cursor:pointer}
+  .links .sep{width:1.5px;height:14px;background:var(--ink);opacity:.35}
+  .row{display:flex;gap:10px}
+  .hl{list-style:none;padding:0;margin:0 0 8px;font-size:13px;display:grid;gap:2px}
+  .hl li{position:relative;padding-left:18px}
+  .hl li::before{content:"";position:absolute;left:0;top:4px;width:11px;height:11px;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'><path d='M0 -46 C 5 -10 10 -5 46 0 C 10 5 5 10 0 46 C -5 10 -10 5 -46 0 C -10 -5 -5 -10 0 -46 Z' fill='%23ffd27a' stroke='%23141a2e' stroke-width='10'/></svg>") center/contain no-repeat}
+  .mi{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--cream);border:2.5px solid var(--ink);vertical-align:-1px;margin:0 4px 0 2px}
+  .gy{list-style:none;padding:0;margin:0 0 10px;display:grid;gap:7px;font-size:13px}
+  .gy b{display:block;font-size:14px}
+  .gy b small{font-weight:600;color:var(--muted);margin-left:4px}
+  .gy code{display:block;font:12px ui-monospace,Consolas,monospace;color:#a3301f}
+  .field{display:flex;gap:8px;margin:6px 0 8px}
+  .field input{flex:1;min-width:0;height:40px;border-radius:10px;border:2.5px solid var(--ink);padding:0 10px;font:12px ui-monospace,Consolas,monospace;background:#fff}
+  .foot code{font:11.5px ui-monospace,Consolas,monospace;color:var(--ink)}
+  .foot{font-size:12px;color:var(--muted);margin-bottom:10px}
+  .nl{list-style:none;padding:0;margin:0 0 10px;display:grid;gap:4px;font-size:13px}
+  .nl small{color:var(--muted);font-weight:600}
+  /* C1: the card irises out of the destination (picked, desktop) */
+  .scene.on .c1{animation:c1 .65s var(--arrive) .15s backwards}
+  @keyframes c1{from{clip-path:circle(0 at var(--ox) var(--oy))}to{clip-path:circle(1200px at var(--ox) var(--oy))}}
+
+  /* loading */
+  .htext .fn{font:600 11px/1.3 system-ui,sans-serif;letter-spacing:.26em;text-transform:uppercase;color:var(--sun)}
+  .htext .wm{font:800 46px/1 system-ui,sans-serif;letter-spacing:.02em;color:var(--cream);text-shadow:3px 3px 0 var(--red);margin-top:4px}
+  .htext .wm svg{width:.72em;height:.72em;vertical-align:-.02em;margin-left:.04em;filter:drop-shadow(3px 3px 0 var(--red))}
+  .htext .tg{font-size:14px;opacity:.9;margin-top:4px}
+  .stamp-it{transform-box:fill-box;transform-origin:center;animation:stampit .45s var(--arrive)}
+  @keyframes stampit{0%{transform:scale(1)}35%{transform:scale(1.12)}100%{transform:scale(1)}}
+
+  /* hero parallax layers */
+  .px{transition:transform .25s ease-out}
+
+  /* launch */
+  #warp{position:absolute;inset:0;width:100%;height:100%}
+  .flash{position:absolute;inset:0;z-index:39;background:var(--cream);opacity:0;pointer-events:none}
+
+  /* flight */
+  .dest{cursor:pointer;transition:transform .25s var(--arrive);transform-box:fill-box;transform-origin:center}
+  .dest.hot{transform:scale(1.14)}
+  .orb{transition:stroke .2s,stroke-opacity .2s}
+  .orb.hot{stroke:var(--sun);stroke-opacity:.8}
+  .pulse{transform-box:fill-box;transform-origin:center;animation:pulse 1.8s ease-out infinite}
+  @keyframes pulse{0%{transform:scale(.8);opacity:.9}100%{transform:scale(1.5);opacity:0}}
+  .ap{position:absolute;left:16px;top:62px;width:214px;z-index:6;background:var(--cream);color:var(--ink);border:3px solid var(--ink);border-radius:12px;box-shadow:5px 5px 0 var(--ink);padding:9px 8px 8px}
+  .ap h4{margin:0 4px 6px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--orange-text);display:flex;justify-content:space-between;align-items:center}
+  .ap .fold{all:unset;cursor:pointer;font:600 12px system-ui;letter-spacing:0;text-transform:none;color:var(--ink);text-decoration:underline;text-underline-offset:2px}
+  .ap .it{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;gap:6px;width:100%;padding:1px 6px;border-radius:6px;font-size:13px;line-height:19px;cursor:pointer}
+  .ap .it:hover,.ap .it:focus-visible{background:rgba(240,138,60,.28)}
+  .ap .sub{padding-left:16px}
+  .ap small{opacity:.7}
+  .ap .new{color:var(--orange-text);font-weight:800}
+  .menu{position:absolute;right:16px;top:58px;z-index:7;background:var(--cream);color:var(--ink);border:3px solid var(--ink);border-radius:12px;box-shadow:5px 5px 0 var(--ink);padding:8px 12px;display:grid;font-size:13px}
+  .menu[hidden]{display:none}
+  .menu label{display:flex;gap:8px;align-items:center;min-height:30px;cursor:pointer}
+  .menu input{accent-color:var(--orange);width:16px;height:16px}
+  .ret{position:absolute;z-index:8;pointer-events:none;border:2px dashed var(--sun);border-radius:50%;display:none;animation:spin 6s linear infinite}
+  .ret.on{display:block}
+  .ret::before,.ret::after{content:"";position:absolute;background:var(--sun)}
+  .ret::before{left:50%;top:-8px;bottom:-8px;width:2px;margin-left:-1px;-webkit-mask:linear-gradient(#000 0 8px,transparent 8px calc(100% - 8px),#000 calc(100% - 8px));mask:linear-gradient(#000 0 8px,transparent 8px calc(100% - 8px),#000 calc(100% - 8px))}
+  .ret::after{top:50%;left:-8px;right:-8px;height:2px;margin-top:-1px;-webkit-mask:linear-gradient(90deg,#000 0 8px,transparent 8px calc(100% - 8px),#000 calc(100% - 8px));mask:linear-gradient(90deg,#000 0 8px,transparent 8px calc(100% - 8px),#000 calc(100% - 8px))}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .lbl{position:absolute;z-index:8;pointer-events:none;background:var(--cream);color:var(--ink);border:2.5px solid var(--ink);border-radius:8px;box-shadow:4px 4px 0 var(--ink);padding:4px 9px;font-size:12.5px;white-space:nowrap;display:none}
+  .lbl.on{display:block;animation:print .18s var(--arrive)}
+  @keyframes print{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}}
+  .hov{position:absolute;inset:0;z-index:7;pointer-events:none;width:100%;height:100%}
+  .iris{position:absolute;inset:0;z-index:40;display:none;pointer-events:none}
+  .iris span{position:absolute;left:0;right:0;top:250px;text-align:center;font:700 18px ui-monospace,Consolas,monospace;letter-spacing:.2em;color:var(--red);opacity:0}
+  .toast{position:absolute;left:50%;top:12px;z-index:45;transform:translate(-50%,-90px);background:var(--cream);color:var(--ink);border:2.5px solid var(--ink);border-radius:10px;box-shadow:4px 4px 0 var(--ink);padding:7px 14px;font-size:13px;font-weight:600;max-width:640px;text-align:center;transition:transform .35s var(--arrive)}
+  .toast.on{transform:translate(-50%,0)}
+
+  /* /dev/null: eaten text */
+  .food{position:absolute;z-index:4;font:700 16px ui-monospace,Consolas,monospace;color:var(--cream);white-space:nowrap;transform-origin:0 50%;transition:transform 1.7s cubic-bezier(.5,0,.75,0),opacity 1.7s ease-in,color 1.2s}
+  .food.go{transform:translate(-236px,36px) rotate(-560deg) scale(.04);color:var(--red);opacity:.1}
+
+  /* terminal: T4 front-panel console (picked) */
+  .tov{position:absolute;inset:0;z-index:30;display:none}
+  .tov.on{display:block}
+  .tov .dim{position:absolute;inset:0;background:rgba(16,22,45,.5);animation:fadein .3s}
+  .tov .t4{position:absolute;left:28px;bottom:22px;width:540px;animation:rise .55s var(--arrive)}
+  @keyframes rise{from{transform:translateY(115%)}to{transform:none}}
+  .t4{background:var(--cream);border:3px solid var(--ink);border-radius:22px;box-shadow:6px 6px 0 rgba(0,0,0,.35);padding:14px 14px 10px}
+  .t4 .bz{background:#dccca6;border:3px solid var(--ink);border-radius:18px;padding:10px}
+  .t4 .scr{position:relative;height:212px;border:3px solid var(--ink);border-radius:26px/32px;background:#170e03;overflow:hidden}
+  .t4 .crt{position:absolute;inset:0;z-index:1;animation:poweron .7s ease-out}
+  @keyframes poweron{0%{transform:scale(.03,.004);filter:brightness(4)}45%{transform:scale(1,.008);filter:brightness(2)}100%{transform:none;filter:none}}
+  .t4 pre{position:absolute;left:20px;right:20px;bottom:34px;margin:0;font:19px/21px "VT323",ui-monospace,monospace;color:#ffb347;text-shadow:0 0 1px #ffb347,0 0 9px rgba(255,150,30,.5);white-space:pre-wrap}
+  .t4 .p{color:#ffe2a8} .t4 .c{color:#c98a35}
+  .t4 .tl{position:absolute;left:20px;right:20px;bottom:10px;display:flex;gap:9px;font:19px/21px "VT323",ui-monospace,monospace;color:#ffb347;text-shadow:0 0 1px #ffb347,0 0 9px rgba(255,150,30,.5)}
+  .t4 .tl input{all:unset;flex:1;font:inherit;color:#ffb347;caret-color:#ffb347;text-shadow:inherit}
+  .t4 .scr::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:repeating-linear-gradient(180deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px)}
+  .t4 .scr::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 56%,rgba(0,0,0,.62) 100%),linear-gradient(155deg,rgba(255,255,255,.09) 0,transparent 30%)}
+  .t4 .pnl{margin-top:10px;background:var(--orange);border:3px solid var(--ink);border-radius:12px;padding:8px 12px;display:grid;gap:6px}
+  .t4 .lr{display:flex;align-items:center;gap:6px}
+  .t4 .lr b{font:800 9.5px/1 system-ui,sans-serif;letter-spacing:.16em;width:74px;color:var(--ink)}
+  .t4 .lp{width:13px;height:13px;border-radius:50%;border:2.5px solid var(--ink);background:#7d3a10;transition:background .08s,box-shadow .08s}
+  .t4 .lp.on{background:var(--sun);box-shadow:0 0 9px var(--sun)}
+  .t4 .tg{width:13px;height:20px;border:2.5px solid var(--ink);border-radius:4px;background:var(--cream);box-shadow:0 3px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+  .t4 .tg.r{background:var(--red)} .t4 .tg.dn{transform:translateY(3px);box-shadow:none}
+  .t4 .g{margin-left:9px}
+  .t4 .chin{display:flex;align-items:center;gap:12px;margin-top:9px;padding:0 4px}
+  .t4 .plate{background:var(--ink);color:var(--cream);font:800 11px/1 system-ui,sans-serif;letter-spacing:.22em;padding:6px 9px;border-radius:6px}
+  .t4 .stp{display:grid;gap:2px;width:56px} .t4 .stp i{height:4px;border-radius:2px}
+  .t4 .vents{flex:1;height:16px;background:repeating-linear-gradient(90deg,var(--ink) 0 3px,transparent 3px 10px);opacity:.5}
+  .t4 .led{width:12px;height:12px;border-radius:50%;border:2px solid var(--ink);background:var(--orange);box-shadow:0 0 10px var(--orange)}
+  .t4 .tl input:focus-visible{outline:none;box-shadow:none}
+
+  /* ship cursor: V2 retro rocket (picked) */
+  #cur{position:absolute;left:0;top:0;z-index:70;pointer-events:none;opacity:0;will-change:transform}
+  .screen.shipcur.inside #cur{opacity:1}
+  .screen.shipcur.inside.away #cur,.screen[data-s=launch] #cur{opacity:0}
+  #cur svg{position:absolute;left:-60px;top:-30px;overflow:visible;display:block}
+  #cur .ring{opacity:0;animation:dash 1.1s linear infinite}
+  #cur.dock .ring{opacity:1} #cur.dock .flame{opacity:0}
+  @keyframes dash{to{stroke-dashoffset:-14.6}}
+  .stamp{position:absolute;z-index:69;pointer-events:none;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:2.5px dashed var(--sun);animation:stamp .45s cubic-bezier(.2,.7,.2,1) forwards}
+  @keyframes stamp{0%{transform:scale(.3);opacity:1}100%{transform:scale(1.7);opacity:0}}
+
+  /* reduced motion: calm versions (motion.md) */
+  .rm .scene.on,.rm .lbl.on,.rm .tov .dim{animation:fadein .25s}
+  .rm .scene.on .c1{animation:fadein .25s backwards}
+  .rm .pulse,.rm .ret,.rm .launch .moon,.rm .crt,.rm .stamp-it{animation:none!important}
+  .rm .tov .t4{animation:fadein .25s}
+  .rm .btn:hover,.rm .btn:active{transform:none;text-shadow:none}
+  .rm .btn:hover::before,.rm .btn:hover::after{opacity:0}
+  .rm .btn.pri:hover{box-shadow:0 4px 0 var(--ink);background:var(--sun)}
+  .rm .px{transform:none!important}
+  .rm .food{transition:opacity .8s}
+  .rm .food.go{transform:none;opacity:0}
+</style>
+</head>
+<body>
+
+<!-- shared SVG definitions (from the drafts, plus the V2 rocket) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="g-disk" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#d9483b"/><stop offset=".33" stop-color="#f08a3c"/><stop offset=".5" stop-color="#ffd27a"/><stop offset=".67" stop-color="#f08a3c"/><stop offset="1" stop-color="#d9483b"/>
+    </linearGradient>
+    <linearGradient id="g-sun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#ef5a3a"/></linearGradient>
+    <linearGradient id="g-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1228"/><stop offset=".7" stop-color="#1b2340"/><stop offset="1" stop-color="#2f3f6e"/></linearGradient>
+    <linearGradient id="g-spag" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f3e6c8"/><stop offset=".55" stop-color="#f08a3c"/><stop offset="1" stop-color="#d9483b"/></linearGradient>
+    <radialGradient id="g-glow"><stop offset="0" stop-color="#fff6e0"/><stop offset=".3" stop-color="#ffd27a" stop-opacity=".75"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>
+    <radialGradient id="g-haze" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#f08a3c" stop-opacity="0"/><stop offset="1" stop-color="#f08a3c" stop-opacity=".35"/></radialGradient>
+    <pattern id="halftone" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4.5" cy="4.5" r="1.7" fill="#f3e6c8" fill-opacity=".45"/></pattern>
+    <symbol id="spark" viewBox="-50 -50 100 100" overflow="visible">
+      <path d="M0 -46 C 5 -10 10 -5 46 0 C 10 5 5 10 0 46 C -5 10 -10 5 -46 0 C -10 -5 -5 -10 0 -46 Z" fill="#ffd27a" stroke="#141a2e" stroke-width="8" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="patch" viewBox="0 0 240 240" overflow="visible">
+      <path id="patchRing" d="M 120 120 m -91 0 a 91 91 0 1 1 182 0 a 91 91 0 1 1 -182 0" fill="none"/>
+      <circle cx="120" cy="120" r="116" fill="#141a2e"/>
+      <circle cx="120" cy="120" r="108" fill="#f3e6c8" stroke="#f08a3c" stroke-width="5"/>
+      <circle cx="120" cy="120" r="76" fill="#141c38" stroke="#141a2e" stroke-width="4"/>
+      <g fill="#f3e6c8"><circle cx="78" cy="78" r="1.6"/><circle cx="158" cy="70" r="1.3"/><circle cx="170" cy="100" r="1.6"/><circle cx="72" cy="124" r="1.2"/><circle cx="100" cy="60" r="1.1"/></g>
+      <text font-family="system-ui,sans-serif" font-size="12.5" font-weight="800" letter-spacing="2.6" fill="#141a2e"><textPath href="#patchRing">DIEGO ADRIAN CHARCA FLORES · EST. [YEAR] ·</textPath></text>
+      <use href="#bh" x="46" y="62" width="148" height="89"/>
+      <rect x="62" y="146" width="116" height="30" rx="5" fill="#f08a3c" stroke="#141a2e" stroke-width="3"/>
+      <text x="110" y="168" text-anchor="middle" font-family="system-ui,sans-serif" font-size="18" font-weight="900" letter-spacing="1" fill="#141a2e">DIEGO</text>
+      <use href="#spark" x="145" y="150" width="22" height="22"/>
+    </symbol>
+    <symbol id="bh" viewBox="-200 -120 400 240" overflow="visible">
+      <path d="M -170 0 A 170 44 0 0 1 170 0" fill="none" stroke="url(#g-disk)" stroke-width="22"/>
+      <path d="M -96 2 A 96 96 0 0 1 96 2" fill="none" stroke="url(#g-disk)" stroke-width="12"/>
+      <circle r="66" fill="none" stroke="#ffd27a" stroke-width="3"/>
+      <circle r="61" fill="#05060c" stroke="#141a2e" stroke-width="4"/>
+      <path d="M -170 0 A 170 44 0 0 0 170 0" fill="none" stroke="url(#g-disk)" stroke-width="22"/>
+      <g stroke="#10162d" stroke-width="2.5"><line x1="-158" y1="24" x2="158" y2="24"/><line x1="-138" y1="32" x2="138" y2="32"/><line x1="-114" y1="39" x2="114" y2="39"/></g>
+    </symbol>
+    <!-- V2 retro rocket (motion study): nose at 0,0, facing +x -->
+    <g id="rocketG">
+      <path d="M-29 -5 L-46 0 L-29 5 Z" fill="#f08a3c" stroke="#141a2e" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M-21 -7 L-33 -15 L-29 -6 Z M-21 7 L-33 15 L-29 6 Z" fill="#d9483b" stroke="#141a2e" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M0 0 C -5 -8 -18 -9 -30 -7 L -30 7 C -18 9 -5 8 0 0 Z" fill="#f3e6c8" stroke="#141a2e" stroke-width="2.5" stroke-linejoin="round"/>
+      <circle cx="-15" cy="0" r="3.6" fill="#3fb8b0" stroke="#141a2e" stroke-width="1.8"/>
+    </g>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <header class="top">
+    <h1>Space portfolio · site mock v1</h1>
+    <p>The whole site in one mock: screens 01–08 of <b>space-design-drafts.html</b> joined into one prototype you can click through like the real site, updated with what we decided after the drafts. Mobile (09) and plain view (10) come in a later round. All content is placeholder.</p>
+    <p>In the notes: <span class="badge b-new">new</span> added since the drafts · <span class="badge b-up">updated</span> changed since the drafts · <span class="badge b-ok">settled</span> answered by you (D-050).</p>
+  </header>
+
+  <nav class="steps" id="steps" aria-label="Screens"><label><input type="checkbox" id="rmTop"> Reduced motion</label></nav>
+
+  <div class="layout">
+    <div class="main" id="main">
+      <div class="frame">
+        <div class="bar"><i></i><i></i><i></i><div class="url" id="url">your-domain/</div></div>
+        <div class="stage" id="stage">
+          <div class="screen shipcur" id="screen" tabindex="-1">
+
+            <!-- 01 LOADING -->
+            <section class="scene" data-scene="loading" aria-label="Loading">
+              <svg viewBox="0 0 960 540" aria-hidden="true">
+                <rect width="960" height="540" fill="#1b2340"/>
+                <g data-stars="70" data-seed="11" fill="#f3e6c8"></g>
+                <circle cx="480" cy="236" r="134" fill="none" stroke="#f3e6c8" stroke-opacity=".25" stroke-width="12" stroke-dasharray="58 12.2" transform="rotate(-90 480 236)"/>
+                <circle id="ringInk" cx="480" cy="236" r="134" fill="none" stroke="#141a2e" stroke-width="19" stroke-dasharray="0 2000" transform="rotate(-90 480 236)"/>
+                <circle id="ringLit" cx="480" cy="236" r="134" fill="none" stroke="#f08a3c" stroke-width="12" stroke-dasharray="0 2000" transform="rotate(-90 480 236)"/>
+                <g id="loadPatch"><use href="#patch" x="364" y="120" width="232" height="232"/></g>
+                <text id="tmInk" x="484" y="450" text-anchor="middle" font-size="64" font-weight="900" fill="#141a2e" font-family="system-ui,sans-serif">T–03</text>
+                <text id="tm" x="480" y="446" text-anchor="middle" font-size="64" font-weight="900" fill="#f08a3c" stroke="#141a2e" stroke-width="6" paint-order="stroke" stroke-linejoin="round" font-family="system-ui,sans-serif">T–03</text>
+                <text id="tmPct" x="480" y="482" text-anchor="middle" font-size="14" letter-spacing="5" fill="#f3e6c8" font-family="system-ui,sans-serif">LOADING THE UNIVERSE · 0%</text>
+              </svg>
+              <div class="ui htext" style="left:32px;top:22px">
+                <div class="fn">Diego Adrian Charca Flores</div>
+                <div class="wm">DIEGO<svg viewBox="-50 -50 100 100" aria-hidden="true"><use href="#spark" x="-50" y="-50" width="100" height="100"/></svg></div>
+                <div class="tg">[Software developer · builds systems from cloud to pixels]</div>
+              </div>
+              <div class="ui" style="right:24px;top:28px"><a class="link" data-act="plain" tabindex="0">plain view →</a></div>
+            </section>
+
+            <!-- 02 HERO -->
+            <section class="scene" data-scene="hero" aria-label="Observatory">
+              <svg viewBox="0 0 960 540" aria-hidden="true">
+                <rect width="960" height="540" fill="url(#g-sky)"/>
+                <g class="px" data-d=".15"><g data-stars="150" data-seed="2" data-maxy="455" fill="#f3e6c8"></g></g>
+                <g class="px" data-d=".3" stroke="#f3e6c8" stroke-opacity=".3" stroke-width="1.3" fill="#f3e6c8">
+                  <path d="M 40 74 L 98 52 L 150 86 L 132 136" fill="none"/>
+                  <circle cx="40" cy="74" r="2.6"/><circle cx="98" cy="52" r="3.2"/><circle cx="150" cy="86" r="2.6"/><circle cx="132" cy="136" r="2.2"/>
+                  <path d="M 470 40 L 520 70 L 575 52" fill="none"/>
+                  <circle cx="470" cy="40" r="2.4"/><circle cx="520" cy="70" r="3"/><circle cx="575" cy="52" r="2.4"/>
+                </g>
+                <g class="px" data-d=".5"><use href="#bh" x="500" y="30" width="440" height="264"/></g>
+                <g class="px" data-d=".75">
+                  <text x="66" y="222" font-size="15" font-weight="600" letter-spacing="4" fill="#ffd27a" font-family="system-ui,sans-serif">DIEGO ADRIAN CHARCA FLORES</text>
+                  <text x="68" y="334" font-size="116" font-weight="800" letter-spacing="3" fill="#d9483b" font-family="system-ui,sans-serif">DIEGO</text>
+                  <text x="64" y="330" font-size="116" font-weight="800" letter-spacing="3" fill="#f3e6c8" font-family="system-ui,sans-serif">DIEGO</text>
+                  <g transform="translate(512 288) rotate(-30) scale(1.75 1.05)"><use href="#spark" x="-46" y="-46" width="92" height="92"/></g>
+                  <path d="M 556 256 C 580 236 600 214 624 200" stroke="url(#g-spag)" stroke-width="12" fill="none" stroke-linecap="round"/>
+                  <path d="M 548 272 C 582 250 612 226 652 212" stroke="url(#g-spag)" stroke-width="6" fill="none" stroke-linecap="round"/>
+                  <path d="M 560 284 C 598 264 628 242 674 226" stroke="url(#g-spag)" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>
+                  <text x="66" y="382" font-size="21" fill="#f3e6c8" fill-opacity=".9" font-family="system-ui,sans-serif">[Software developer · builds systems from cloud to pixels]</text>
+                </g>
+                <g class="px" data-d="1">
+                  <path d="M0 470 C 120 440 220 456 320 466 C 420 476 520 432 640 446 C 760 460 860 438 960 448 L960 540 L0 540 Z" fill="#0a0e1f"/>
+                  <rect x="802" y="440" width="44" height="16" fill="#0a0e1f"/>
+                  <path d="M 796 442 A 28 28 0 0 1 852 442 Z" fill="#0a0e1f"/>
+                  <rect x="820" y="418" width="7" height="22" fill="#ffd27a" fill-opacity=".75" transform="rotate(-18 823 430)"/>
+                </g>
+              </svg>
+              <div class="ui" style="left:64px;top:410px;display:flex;gap:12px">
+                <button class="btn pri launch" type="button" data-act="launch"><span class="orbit"><svg class="moon" viewBox="-50 -50 100 100" aria-hidden="true"><use href="#spark" x="-50" y="-50" width="100" height="100"/></svg></span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg>Launch</button>
+                <button class="btn sec" type="button" data-act="terminal">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 17 6-6-6-6"/><path d="M12 19h8"/></svg>Terminal</button>
+                <button class="btn sec" type="button" data-act="continue" id="contBtn" hidden>Continue flight →</button>
+              </div>
+              <div class="ui" style="right:16px;top:14px;display:flex;gap:12px;align-items:center">
+                <a class="link" data-act="plain" tabindex="0">plain view</a>
+                <button class="ib mute" type="button" data-act="mute" aria-label="Sound off"></button>
+              </div>
+              <div class="ui hint" style="left:50%;bottom:16px;transform:translateX(-50%)">← drag to look around →</div>
+            </section>
+
+            <!-- 03 LAUNCH -->
+            <section class="scene" data-scene="launch" aria-label="Launch">
+              <svg viewBox="0 0 960 540" aria-hidden="true"><rect width="960" height="540" fill="#05060c"/><use href="#bh" x="600" y="98" width="240" height="144"/></svg>
+              <canvas id="warp" width="960" height="540"></canvas>
+              <svg viewBox="0 0 960 540" aria-hidden="true" style="position:absolute;inset:0"><use id="warpShip" href="#rocketG" transform="translate(470 440) rotate(-58) scale(2)"/></svg>
+              <div class="ui" style="right:20px;bottom:20px;display:flex;gap:12px;align-items:center"><span class="hint">or Space / Esc</span><button class="btn sec sm" type="button" data-act="skip">Click to skip ›</button></div>
+            </section>
+
+            <!-- 04 FLIGHT -->
+            <section class="scene" data-scene="flight" aria-label="Solar system">
+              <svg viewBox="0 0 960 540" id="sys" aria-hidden="true">
+                <rect width="960" height="540" fill="#10162d"/>
+                <g data-stars="170" data-seed="4" fill="#f3e6c8"></g>
+                <g fill="none" stroke="#f3e6c8" stroke-opacity=".17" stroke-width="1.5">
+                  <ellipse class="orb" cx="420" cy="300" rx="130" ry="43"/><ellipse class="orb" cx="420" cy="300" rx="175" ry="58"/><ellipse class="orb" cx="420" cy="300" rx="220" ry="73"/>
+                  <ellipse class="orb" cx="420" cy="300" rx="305" ry="101"/><ellipse class="orb" cx="420" cy="300" rx="350" ry="116"/><ellipse class="orb" cx="420" cy="300" rx="395" ry="130"/>
+                </g>
+                <g data-belt="420,300,262,86,120" fill="#f3e6c8" fill-opacity=".55"></g>
+                <!-- black hole = /dev/null, with its gravity-trap ring -->
+                <g class="dest" data-id="devnull" data-cx="700" data-cy="90" data-r="34">
+                  <circle cx="700" cy="90" r="56" fill="#000" fill-opacity="0"/>
+                  <circle cx="700" cy="90" r="52" fill="none" stroke="#d9483b" stroke-width="2" stroke-dasharray="5 7" stroke-opacity=".85"/>
+                  <use href="#bh" x="600" y="30" width="200" height="120"/>
+                </g>
+                <text x="700" y="166" text-anchor="middle" font-size="12" fill="#f3e6c8" fill-opacity=".8" font-family="ui-monospace,Consolas,monospace">/dev/null</text>
+                <!-- nebula = /now -->
+                <g class="dest" data-id="now" data-cx="866" data-cy="472" data-r="62">
+                  <g transform="translate(780 402)">
+                    <path d="M 0 60 C -10 10 60 -20 120 0 C 170 15 200 60 180 120 L 180 140 L -10 140 Z" fill="#d9483b" opacity=".85"/>
+                    <path d="M 30 80 C 40 40 100 30 140 50 C 180 70 190 120 170 140 L 20 140 Z" fill="#f08a3c"/>
+                    <path d="M 70 40 C 100 20 150 30 175 60 L 180 100 C 150 90 110 80 70 40 Z" fill="#3fb8b0"/>
+                    <path d="M 0 60 C -10 10 60 -20 120 0 C 170 15 200 60 180 120 L 180 140 L -10 140 Z" fill="url(#halftone)"/>
+                  </g>
+                </g>
+                <text x="842" y="392" font-size="12" fill="#f3e6c8" fill-opacity=".85" font-family="ui-monospace,Consolas,monospace">/now</text>
+                <!-- 4 named asteroids = experiments -->
+                <g fill="#f3e6c8" stroke="#141a2e" stroke-width="2">
+                  <g class="dest" data-id="experiment-1" data-cx="251" data-cy="235" data-r="9"><circle cx="251" cy="235" r="12" fill-opacity="0" stroke="none"/><polygon points="246,230 256,228 259,236 251,241 244,237"/></g>
+                  <g class="dest" data-id="experiment-2" data-cx="620" data-cy="245" data-r="9"><circle cx="620" cy="245" r="12" fill-opacity="0" stroke="none"/><polygon points="616,240 626,239 628,248 619,251 613,246"/></g>
+                  <g class="dest" data-id="experiment-3" data-cx="620" data-cy="356" data-r="9"><circle cx="620" cy="356" r="12" fill-opacity="0" stroke="none"/><polygon points="616,351 626,350 628,359 619,362 613,357"/></g>
+                  <g class="dest" data-id="experiment-4" data-cx="288" data-cy="375" data-r="9"><circle cx="288" cy="375" r="12" fill-opacity="0" stroke="none"/><polygon points="284,370 294,369 296,378 287,381 281,376"/></g>
+                </g>
+                <!-- 4 probes = extras -->
+                <g fill="#f3e6c8" stroke="#141a2e" stroke-width="2">
+                  <g class="dest" data-id="extra-1" data-cx="880" data-cy="180" data-r="9"><circle cx="880" cy="180" r="13" fill-opacity="0" stroke="none"/><path d="M 880 172 l 7 8 l -7 8 l -7 -8 Z"/></g>
+                  <g class="dest" data-id="extra-2" data-cx="252" data-cy="120" data-r="9"><circle cx="252" cy="120" r="13" fill-opacity="0" stroke="none"/><path d="M 252 112 l 7 8 l -7 8 l -7 -8 Z"/></g>
+                  <g class="dest" data-id="extra-3" data-cx="700" data-cy="470" data-r="9"><circle cx="700" cy="470" r="13" fill-opacity="0" stroke="none"/><path d="M 700 462 l 7 8 l -7 8 l -7 -8 Z"/></g>
+                  <g class="dest" data-id="extra-4" data-cx="96" data-cy="470" data-r="9"><circle cx="96" cy="470" r="13" fill-opacity="0" stroke="none"/><path d="M 96 462 l 7 8 l -7 8 l -7 -8 Z"/></g>
+                </g>
+                <!-- satellite ring = stack (hit area under the sun), sun = about -->
+                <g class="dest" data-id="stack" data-cx="420" data-cy="300" data-r="52"><ellipse cx="420" cy="300" rx="52" ry="17" fill="none" stroke="#000" stroke-opacity="0" stroke-width="14"/></g>
+                <g class="dest" data-id="about" data-cx="420" data-cy="300" data-r="30">
+                  <circle cx="420" cy="300" r="30" fill="url(#g-sun)" stroke="#141a2e" stroke-width="3"/>
+                  <g stroke="#10162d" stroke-width="2.5"><line x1="392" y1="310" x2="448" y2="310"/><line x1="394" y1="318" x2="446" y2="318"/><line x1="398" y1="325" x2="442" y2="325"/></g>
+                </g>
+                <ellipse cx="420" cy="300" rx="52" ry="17" fill="none" stroke="#f3e6c8" stroke-width="3" stroke-dasharray="0.1 8" stroke-linecap="round" pointer-events="none"/>
+                <text x="420" y="350" text-anchor="middle" font-size="11" fill="#f3e6c8" fill-opacity=".8" font-family="system-ui,sans-serif">About</text>
+                <!-- station with 5 modules = experience, relay beacon = contact -->
+                <g class="dest" data-id="experience" data-cx="360" data-cy="338" data-r="18" stroke="#141a2e" stroke-width="1.6">
+                  <circle cx="360" cy="338" r="22" fill="#000" fill-opacity="0" stroke="none"/>
+                  <rect x="328" y="335" width="8" height="6" fill="#3fb8b0"/><rect x="384" y="335" width="8" height="6" fill="#3fb8b0"/>
+                  <rect x="336" y="333" width="9.6" height="10" rx="2" fill="#f08a3c"/><rect x="345.6" y="333" width="9.6" height="10" rx="2" fill="#3fb8b0"/><rect x="355.2" y="333" width="9.6" height="10" rx="2" fill="#ffd27a"/><rect x="364.8" y="333" width="9.6" height="10" rx="2" fill="#d9483b"/><rect x="374.4" y="333" width="9.6" height="10" rx="2" fill="#f3e6c8"/>
+                  <circle cx="360" cy="328" r="4" fill="#f3e6c8"/>
+                </g>
+                <g class="dest" data-id="contact" data-cx="324" data-cy="312" data-r="9">
+                  <circle cx="324" cy="316" r="12" fill="#000" fill-opacity="0"/>
+                  <line x1="324" y1="330" x2="324" y2="312" stroke="#f3e6c8" stroke-width="2"/><circle cx="324" cy="309" r="3.5" fill="#d9483b" stroke="#141a2e" stroke-width="1.5"/>
+                </g>
+                <!-- planets = projects (orbit order = recency) -->
+                <g stroke="#141a2e" stroke-width="3">
+                  <g class="dest" data-id="project-2" data-orbit="1" data-cx="360" data-cy="245" data-r="18"><circle cx="360" cy="245" r="18" fill="#f08a3c"/></g>
+                  <g class="dest" data-id="project-3" data-orbit="2" data-cx="252" data-cy="347" data-r="16"><circle cx="252" cy="347" r="16" fill="#d9483b"/></g>
+                  <g class="dest" data-id="project-4" data-orbit="3" data-cx="654" data-cy="236" data-r="22">
+                    <ellipse cx="654" cy="236" rx="36" ry="9" fill="none" stroke="#f08a3c" stroke-width="4" transform="rotate(-15 654 236)"/>
+                    <circle cx="654" cy="236" r="22" fill="#f3e6c8"/>
+                  </g>
+                  <g class="dest" data-id="project-5" data-orbit="4" data-cx="389" data-cy="414" data-r="15"><circle cx="389" cy="414" r="15" fill="#2a8f89"/></g>
+                  <g class="dest" data-id="project-6" data-orbit="5" data-cx="791" data-cy="255" data-r="19"><circle cx="791" cy="255" r="19" fill="#f08a3c"/></g>
+                  <g class="dest" data-id="project-1" data-orbit="0" data-cx="542" data-cy="315" data-r="14"><circle cx="542" cy="315" r="14" fill="#3fb8b0"/></g>
+                </g>
+                <circle class="pulse" cx="542" cy="315" r="24" fill="none" stroke="#f08a3c" stroke-width="2" stroke-dasharray="4 4" pointer-events="none"/>
+                <circle cx="542" cy="315" r="33" fill="none" stroke="#f08a3c" stroke-width="2" stroke-opacity=".4" pointer-events="none"/>
+                <path id="apPath" d="" fill="none" stroke="#f3e6c8" stroke-width="2" stroke-dasharray="1 7" stroke-linecap="round" pointer-events="none"/>
+                <!-- the ship: V2 retro rocket -->
+                <g id="ship" transform="translate(580 302) rotate(180)" pointer-events="none">
+                  <path id="shipFlame" d="M-29 -5 L-46 0 L-29 5 Z" fill="#f08a3c" stroke="#141a2e" stroke-width="2" stroke-linejoin="round" opacity=".35"/>
+                  <path d="M-21 -7 L-33 -15 L-29 -6 Z M-21 7 L-33 15 L-29 6 Z" fill="#d9483b" stroke="#141a2e" stroke-width="2" stroke-linejoin="round"/>
+                  <path d="M0 0 C -5 -8 -18 -9 -30 -7 L -30 7 C -18 9 -5 8 0 0 Z" fill="#f3e6c8" stroke="#141a2e" stroke-width="2.5" stroke-linejoin="round"/>
+                  <circle cx="-15" cy="0" r="3.6" fill="#3fb8b0" stroke="#141a2e" stroke-width="1.8"/>
+                </g>
+              </svg>
+              <div class="ui" style="left:12px;top:10px"><button class="home" type="button" data-act="observatory" aria-label="Diegox, back to the Observatory"><svg viewBox="0 0 240 240" aria-hidden="true"><use href="#patch"/></svg>Diegox</button></div>
+              <div class="ui" style="right:16px;top:14px;display:flex;gap:10px;align-items:center">
+                <button class="ib" type="button" data-act="autopilot" aria-label="Autopilot" aria-expanded="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></button>
+                <a class="link" data-act="plain" tabindex="0">plain view</a>
+                <button class="ib" type="button" data-act="terminal" aria-label="Terminal mode"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 17 6-6-6-6"/><path d="M12 19h8"/></svg></button>
+                <button class="ib mute" type="button" data-act="mute" aria-label="Sound on"></button>
+                <button class="ib" type="button" data-act="menu" aria-label="Settings" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
+              </div>
+              <div class="menu" id="menu" hidden>
+                <label><input type="checkbox" id="optShip" checked> Ship cursor</label>
+                <label><input type="checkbox" id="optRm"> Reduced motion</label>
+              </div>
+              <div class="ap" id="ap" role="menu" aria-label="Autopilot"></div>
+              <div class="ui" id="landPill" hidden><span class="pill">[Project 1] · E to land</span></div>
+              <div class="ui hint" style="left:50%;bottom:14px;transform:translateX(-50%)"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> fly · <kbd>Shift</kbd> boost · <kbd>E</kbd> land · <kbd>F</kbd> autopilot · or click a destination</div>
+            </section>
+
+            <!-- 05 PLANET -->
+            <section class="scene" data-scene="planet" aria-label="Planet close-up">
+              <svg viewBox="0 0 960 540" aria-hidden="true">
+                <defs><clipPath id="clipP"><circle cx="250" cy="300" r="230"/></clipPath></defs>
+                <rect width="960" height="540" fill="#10162d"/>
+                <g data-stars="120" data-seed="5" fill="#f3e6c8"></g>
+                <circle cx="250" cy="300" r="230" style="fill:var(--pd,#2a8f89)"/>
+                <g clip-path="url(#clipP)">
+                  <circle cx="205" cy="255" r="232" style="fill:var(--pl,#3fb8b0)"/>
+                  <ellipse cx="170" cy="225" rx="32" ry="22" style="fill:var(--pd,#2a8f89)"/><ellipse cx="300" cy="170" rx="18" ry="13" style="fill:var(--pd,#2a8f89)"/>
+                  <ellipse cx="130" cy="380" rx="24" ry="17" style="fill:var(--pd,#2a8f89)"/><ellipse cx="360" cy="400" rx="30" ry="20" style="fill:var(--pd,#2a8f89)" opacity=".8"/>
+                </g>
+                <circle cx="250" cy="300" r="230" fill="none" stroke="#141a2e" stroke-width="6"/>
+                <ellipse cx="250" cy="300" rx="300" ry="70" transform="rotate(-12 250 300)" fill="none" stroke="#f3e6c8" stroke-opacity=".45" stroke-width="2" stroke-dasharray="6 8"/>
+                <use href="#rocketG" transform="translate(540 214) rotate(-20) scale(.8)"/>
+                <circle cx="510" cy="96" r="22" fill="#f3e6c8" stroke="#141a2e" stroke-width="4"/>
+                <text x="510" y="138" text-anchor="middle" font-size="12" fill="#f3e6c8" font-family="system-ui,sans-serif">moon · [Feature A]</text>
+                <circle cx="486" cy="462" r="14" fill="#f3e6c8" stroke="#141a2e" stroke-width="3"/>
+                <text x="486" y="496" text-anchor="middle" font-size="12" fill="#f3e6c8" font-family="system-ui,sans-serif">moon · [Feature B]</text>
+              </svg>
+              <div class="ui card c1" style="left:574px;top:22px;width:362px;--ox:-324px;--oy:278px" role="region" aria-labelledby="pTitle">
+                <div class="tag" id="pTag">Project · newest · [2026-06]</div>
+                <h3 id="pTitle">[Project 1]</h3>
+                <p>[One line: what it does and why it matters.]</p>
+                <div class="chips"><span>[Go]</span><span>[AWS]</span><span>[Terraform]</span><span>[Kubernetes]</span></div>
+                <div class="meta"><b>Role</b> [your role] · <b>Scope</b> [team / size]</div>
+                <div class="slot" style="height:68px">[screenshot or short clip]</div>
+                <ul class="hl"><li>[Highlight 1]</li><li>[Highlight 2]</li></ul>
+                <div class="meta"><b>Moons</b> <span class="mi"></span>[Feature A] · <span class="mi"></span>[Feature B]</div>
+                <div class="links"><a tabindex="0">Live ↗</a><a tabindex="0">Repo ↗</a><a tabindex="0">Case study</a><span class="sep"></span><a tabindex="0" data-act="share">Share</a><a tabindex="0" data-act="plain">Plain view</a></div>
+                <div class="row"><button class="btn ink sm" type="button" data-act="takeoff">Take off · Esc</button><button class="btn pri sm" type="button" data-act="next">Next planet →</button></div>
+              </div>
+            </section>
+
+            <!-- 06 /dev/null -->
+            <section class="scene" data-scene="devnull" aria-label="/dev/null">
+              <svg viewBox="0 0 960 540" aria-hidden="true">
+                <defs>
+                  <path id="a1" d="M 60 270 A 270 108 0 0 0 600 270"/>
+                  <path id="a2" d="M 600 270 A 232 100 0 0 0 136 270"/>
+                  <path id="a3" d="M 136 270 A 195 52 0 0 0 526 270"/>
+                  <path id="a4" d="M 526 270 A 158 42 0 0 0 210 270"/>
+                  <path id="a5" d="M 210 270 A 122 32 0 0 0 454 270"/>
+                </defs>
+                <rect width="960" height="540" fill="#0a0d1c"/>
+                <g data-stars="130" data-seed="6" fill="#f3e6c8"></g>
+                <circle cx="330" cy="270" r="140" fill="none" stroke="#d9483b" stroke-width="2" stroke-dasharray="5 7" stroke-opacity=".8"/>
+                <text font-size="14" fill="#f3e6c8" fill-opacity=".55" font-family="ui-monospace,Consolas,monospace"><textPath href="#a2">it works on my machine · v2-for-real · old-portfolio ·</textPath></text>
+                <text font-size="10" fill="#d9483b" fill-opacity=".7" font-family="ui-monospace,Consolas,monospace"><textPath href="#a4">rm -rf · oops · no-tests ·</textPath></text>
+                <use href="#bh" x="50" y="102" width="560" height="336"/>
+                <g stroke="#0a0d1c" stroke-width="4" paint-order="stroke" stroke-linejoin="round" font-family="ui-monospace,Consolas,monospace">
+                  <text font-size="17" fill="#f3e6c8"><textPath href="#a1">fix · fix again · final_final_v2 · wip · TODO: remove · temp_hack ·</textPath></text>
+                  <text font-size="12" fill="#ffb46b"><textPath href="#a3">deprecated · legacy_api · cron-job-v1 · node_modules ·</textPath></text>
+                  <text font-size="10" fill="#ff8a7a"><textPath href="#a5">bye · gone · null ·</textPath></text>
+                </g>
+                <text x="330" y="436" text-anchor="middle" font-size="12" fill="#ff9a8a" font-family="system-ui,sans-serif">gravity trap: fly inside the dashed ring and you get garbage-collected</text>
+              </svg>
+              <div class="ui card c1" style="left:602px;top:22px;width:338px;--ox:-272px;--oy:248px" role="region" aria-labelledby="dnTitle">
+                <div class="tag">/dev/null</div>
+                <h3 id="dnTitle">Things that fell in</h3>
+                <ul class="gy">
+                  <li><b>[Abandoned project 1]<small>[2021–2022]</small></b>Lesson: [what you learned]<code>last commit: final_final_v2</code></li>
+                  <li><b>[Abandoned project 2]<small>[2019]</small></b>Lesson: [what you learned]<code>last commit: wip</code></li>
+                  <li><b>[Abandoned project 3]<small>[2018–2019]</small></b>Lesson: [what you learned]<code>last commit: fix: actually fix it</code></li>
+                </ul>
+                <form id="feedForm">
+                  <label for="feed" style="font-weight:800;font-size:14px">Feed the void</label>
+                  <div class="field"><input id="feed" type="text" maxlength="60" autocomplete="off" placeholder="type anything; the void will take it"></div>
+                  <div class="row" style="align-items:center;justify-content:space-between;margin-bottom:6px"><span class="foot" style="margin:0">Nothing is sent anywhere.</span><button class="btn pri sm" type="submit">Feed the void →</button></div>
+                </form>
+                <div class="foot">Or in the terminal: <code>echo "…" &gt; /dev/null</code></div>
+                <div class="row" style="align-items:center"><button class="btn ink sm" type="button" data-act="takeoff">Take off · Esc</button><div class="links" style="margin:0"><a tabindex="0" data-act="share">Share</a><a tabindex="0" data-act="plain">Plain view</a></div></div>
+              </div>
+            </section>
+
+            <!-- 07 /now -->
+            <section class="scene" data-scene="now" aria-label="/now">
+              <svg viewBox="0 0 960 540" aria-hidden="true">
+                <rect width="960" height="540" fill="#10162d"/>
+                <g data-stars="110" data-seed="7" fill="#f3e6c8"></g>
+                <path d="M 180 300 C 160 180 320 110 440 150 C 560 190 640 120 760 180 C 860 230 820 380 700 410 C 600 440 520 400 420 430 C 300 470 200 420 180 300 Z" fill="#f08a3c" opacity=".9"/>
+                <path d="M 260 330 C 280 250 380 220 470 250 C 560 280 620 240 680 290 C 720 330 650 380 560 370 C 470 360 420 400 340 390 C 280 380 250 370 260 330 Z" fill="#d9483b"/>
+                <path d="M 520 180 C 600 140 720 150 780 210 C 830 260 760 300 690 280 C 620 260 560 260 520 230 C 500 215 505 190 520 180 Z" fill="#3fb8b0"/>
+                <path d="M 180 300 C 160 180 320 110 440 150 C 560 190 640 120 760 180 C 860 230 820 380 700 410 C 600 440 520 400 420 430 C 300 470 200 420 180 300 Z" fill="url(#halftone)"/>
+                <path d="M 220 250 C 300 210 380 230 430 200" fill="none" stroke="#f3e6c8" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+                <path d="M 560 330 C 620 350 700 330 760 300" fill="none" stroke="#f3e6c8" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+                <g>
+                  <circle cx="320" cy="320" r="44" fill="url(#g-glow)"/><circle cx="320" cy="320" r="6" fill="#fff6e0" stroke="#141a2e" stroke-width="2"/>
+                  <path d="M 320 298 V 342 M 298 320 H 342" stroke="#fff6e0" stroke-width="2"/>
+                  <circle cx="540" cy="226" r="44" fill="url(#g-glow)"/><circle cx="540" cy="226" r="6" fill="#fff6e0" stroke="#141a2e" stroke-width="2"/>
+                  <path d="M 540 204 V 248 M 518 226 H 562" stroke="#fff6e0" stroke-width="2"/>
+                  <circle cx="700" cy="336" r="44" fill="url(#g-glow)"/><circle cx="700" cy="336" r="6" fill="#fff6e0" stroke="#141a2e" stroke-width="2"/>
+                  <path d="M 700 314 V 358 M 678 336 H 722" stroke="#fff6e0" stroke-width="2"/>
+                </g>
+                <rect width="960" height="540" fill="url(#g-haze)"/>
+              </svg>
+              <div class="ui" style="left:252px;top:356px"><span class="pill">Learning · [Learning 1]</span></div>
+              <div class="ui" style="left:470px;top:168px"><span class="pill">Building · [Building 1]</span></div>
+              <div class="ui" style="left:640px;top:372px"><span class="pill">Learning · [Learning 2]</span></div>
+              <div class="ui card c1" style="left:26px;top:22px;width:300px;--ox:454px;--oy:278px" role="region" aria-labelledby="nowTitle">
+                <div class="tag">/now · updated [2026-12]</div>
+                <h3 id="nowTitle">The nursery</h3>
+                <p style="font-size:13px">What I'm building and learning right now. When one ships, its protostar becomes a planet.</p>
+                <ul class="nl">
+                  <li><b>[Learning 1]</b> <small>learning · since [2026-09]</small></li>
+                  <li><b>[Building 1]</b> <small>building · since [2026-10]</small></li>
+                  <li><b>[Learning 2]</b> <small>learning · since [2026-11]</small></li>
+                </ul>
+                <div class="row" style="align-items:center"><button class="btn ink sm" type="button" data-act="takeoff">Take off · Esc</button><div class="links" style="margin:0"><a tabindex="0" data-act="share">Share</a><a tabindex="0" data-act="plain">Plain view</a></div></div>
+              </div>
+            </section>
+
+            <!-- reticle + printed label (world hover) -->
+            <svg class="hov" viewBox="0 0 960 540" aria-hidden="true"><line id="lead" x1="0" y1="0" x2="0" y2="0" stroke="#f3e6c8" stroke-width="2" visibility="hidden"/></svg>
+            <div class="ret" id="ret"></div>
+            <div class="lbl" id="lbl"></div>
+
+            <!-- 08 TERMINAL (overlay on any scene) -->
+            <div class="tov" id="tov">
+              <div class="dim"></div>
+              <div class="ui" style="right:16px;top:14px;z-index:2"><button class="btn sec sm" type="button" data-act="termclose">exit · Esc</button></div>
+              <div class="t4" role="dialog" aria-label="Terminal">
+                <div class="bz"><div class="scr"><div class="crt" id="crt"><pre id="tout" aria-live="polite"></pre><label class="tl"><span class="p">diegox@space:~$</span><input id="tin" autocomplete="off" spellcheck="false" aria-label="Command"></label></div></div></div>
+                <div class="pnl" aria-hidden="true">
+                  <div class="lr"><b>ADDRESS</b><span class="lr" id="lAddr"></span></div>
+                  <div class="lr"><b>DATA</b><span class="lr" id="lData"></span></div>
+                  <div class="lr"><b>SWITCHES</b><span class="lr" id="lSw"></span></div>
+                </div>
+                <div class="chin" aria-hidden="true"><span class="plate">DIEGOX·1</span><span class="stp"><i style="background:var(--orange)"></i><i style="background:var(--sun)"></i><i style="background:var(--red)"></i><i style="background:var(--teal)"></i></span><span class="vents"></span><span class="led"></span></div>
+              </div>
+            </div>
+
+            <div class="flash" id="flash"></div>
+            <div class="iris" id="iris"><span id="irisText">garbage-collected</span></div>
+            <div class="toast" id="toast" role="status"></div>
+            <div id="cur" aria-hidden="true"><svg width="80" height="60" viewBox="-60 -30 80 60">
+              <circle class="ring" r="12" fill="none" stroke="#ffd27a" stroke-width="2.2" stroke-dasharray="4 3.3"/>
+              <path class="flame" d="M-29 -5 L-46 0 L-29 5 Z" fill="#f08a3c" stroke="#141a2e" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M-21 -7 L-33 -15 L-29 -6 Z M-21 7 L-33 15 L-29 6 Z" fill="#d9483b" stroke="#141a2e" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M0 0 C -5 -8 -18 -9 -30 -7 L -30 7 C -18 9 -5 8 0 0 Z" fill="#f3e6c8" stroke="#141a2e" stroke-width="2.5" stroke-linejoin="round"/>
+              <circle cx="-15" cy="0" r="3.6" fill="#3fb8b0" stroke="#141a2e" stroke-width="1.8"/>
+            </svg></div>
+          </div>
+        </div>
+      </div>
+      <p class="tip">Click through it like the site: Launch, fly, land, take off. Keys: <kbd>`</kbd> terminal · in flight <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows, <kbd>Shift</kbd> boost, <kbd>E</kbd> land, <kbd>F</kbd> autopilot · <kbd>Esc</kbd> takes off, skips or closes.</p>
+    </div>
+    <aside class="notes" id="notes" aria-live="polite"></aside>
+  </div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const screen = $('#screen'), stage = $('#stage');
+const state = { scene: null, token: 0, rm: matchMedia('(prefers-reduced-motion: reduce)').matches, sound: false, ship: true,
+  visitedFlight: false, firstFlight: true, apOpen: false, project: 1, lastDest: null, near: null, term: false, booted: false, hist: [], inside: false };
+
+/* ---------- decorative scatter (the drafts' seeded stars and belt) ---------- */
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const NS = 'http://www.w3.org/2000/svg';
+const mk = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+document.querySelectorAll('[data-stars]').forEach(g => {
+  const r = rng(+g.dataset.seed || 1), n = +g.dataset.stars, w = 960, h = 540, maxY = +(g.dataset.maxy || h);
+  for (let i = 0; i < n; i++) g.appendChild(mk('circle', { cx: (r() * w).toFixed(1), cy: (r() * maxY).toFixed(1), r: (r() < .07 ? 1.7 : .45 + r() * .85).toFixed(2), 'fill-opacity': (.3 + r() * .7).toFixed(2) }));
+});
+document.querySelectorAll('[data-belt]').forEach(g => {
+  const [cx, cy, rx, ry, n] = g.dataset.belt.split(',').map(Number), r = rng(7);
+  for (let i = 0; i < n; i++) { const a = r() * Math.PI * 2, j = .9 + r() * .2; g.appendChild(mk('circle', { cx: (cx + Math.cos(a) * rx * j).toFixed(1), cy: (cy + Math.sin(a) * ry * j).toFixed(1), r: (.6 + r() * 1.5).toFixed(2) })); }
+});
+
+/* ---------- helpers ---------- */
+const ease = { lin: p => p, inOut: p => p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2, in: p => p * p * p, out: p => 1 - Math.pow(1 - p, 3) };
+const tween = (ms, fn, e = ease.lin) => new Promise(res => { const tok = state.token, t0 = performance.now(); const f = now => { if (tok !== state.token) return res(false); const p = Math.max(0, Math.min(1, (now - t0) / ms)); fn(e(p)); p < 1 ? requestAnimationFrame(f) : res(true); }; requestAnimationFrame(f); });
+const wait = ms => new Promise(r => setTimeout(r, ms));
+let toastT;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2800); }
+
+/* ---------- scale the 960 × 540 screen to the column ---------- */
+let S = 1;
+function fit() { S = Math.min(1.45, $('#main').clientWidth / 960); screen.style.transform = `scale(${S})`; stage.style.width = 960 * S + 'px'; stage.style.height = 540 * S + 'px'; }
+new ResizeObserver(fit).observe($('#main')); fit();
+
+/* ---------- notes ---------- */
+const N = (b, t) => ({ b, t });
+const NOTES = {
+  loading: { n: '01', title: 'Loading', path: '/', lead: 'The first second. Something readable before any 3D arrives.', items: [
+    N('up', 'The hero text is <b>plain HTML</b> and stays visible while the universe loads: full name, DIEGO✦ and tagline. The drafts showed the name and an "aka Diegox" line.'),
+    N('', '<b>12-segment ring = rocket stages</b>, lit by real download progress. Never a fake timer.'),
+    N('new', '<b>T–03 → T–00</b> follows the progress. At T–00 the patch stamps and the hero fades in.'),
+    N('new', 'Plain view from the first second. After about 8 s, a "continue in plain view" link appears.'),
+    N('', 'The mission patch is drawn as SVG, so it shows instantly. It is also the favicon, the link preview, the About card header and <code>patch</code> in the terminal.')] },
+  hero: { n: '02', title: 'Hero: the black hole eats the name', path: '/', lead: 'The Observatory, camera tilted up at the black hole. One loop is about 12 s.', items: [
+    N('up', '<b>The name loop:</b> readable for 5 s, then the ✦ is pulled first and the letters stretch into the disk (riso misregistration at the tug). Hawking sparks click them back, ✦ first. This is a still from mid-pull.'),
+    N('up', '<b>Wordmark</b> in cream with the 4 px red offset from the type study. The full name in small caps above it is the page\'s real heading.'),
+    N('up', '<b>Two actions:</b> Launch (primary; the ✦ orbits it on hover, B3) and Terminal, plus a small plain view link. The Launch click also starts sound.'),
+    N('new', '<b>Continue flight</b> for returning visitors. Fly somewhere, come back to the Observatory, and it appears.'),
+    N('new', '<b>Parallax X1:</b> move the pointer and six depth layers shift. Phones use tilt.'),
+    N('new', '<b>Ship cursor:</b> the pointer is the V2 retro rocket. It docks on buttons and stamps a ring when you click. On Launch it flies in and becomes the ship.'),
+    N('', 'Drag to look around the real night sky with the skill constellations (feature 09). Sound shows muted until the first click.'),
+    N('ok', 'The full name sits above DIEGO✦ and is the page heading, as in the renders. The separate kicker line is dropped.'),
+    N('ok', 'No "feed the void" input in the hero. It lives on /dev/null and in the terminal.')] },
+  launch: { n: '03', title: 'Launch transition', path: '/ → /system', lead: 'About 3 seconds between the hero and the solar system.', items: [
+    N('up', '<b>S1 warp:</b> stars stretch into streaks, you sweep past the black hole\'s bent light and come out near the sun. Played in reverse when you go back.'),
+    N('new', 'The ship is the <b>V2 retro rocket</b>, the same rocket as the cursor (D-029).'),
+    N('up', 'Skip with a click, Space or Esc. Reduced motion: a 250 ms crossfade.')] },
+  flight: { n: '04', title: 'Flight: the solar system', path: '/system', lead: 'Top-down, slightly tilted. Newest projects on the inner orbits. You can fly it.', items: [
+    N('up', '<b>Autopilot</b> is a cream paper panel now (the drafts had a dark glass one; the rule is no glass). Open on the first flight, then folded into its button. Press F. Groups open in place: try Projects ▸ 6.'),
+    N('new', '<b>Hover a destination:</b> the reticle locks on, it grows, its orbit lights up and a printed label appears. Click it and the autopilot flies there and lands.'),
+    N('', 'The newest planet pulses. In range, "E to land" appears.'),
+    N('up', '<b>Black hole = /dev/null</b> with its dashed gravity-trap ring. Fly into it and the S2 iris closes: you respawn at the sun. The autopilot never gets trapped.'),
+    N('up', 'Sun = About, satellite ring = Stack, <b>station with 5 modules</b> = Experience (all 5 roles, D-036), red beacon = Contact. Asteroids = 4 experiments, diamonds = 4 extras, nebula = /now.'),
+    N('up', '<b>HUD:</b> ← Observatory (reverse warp); Autopilot, plain view, Terminal, Mute and a menu with the ship cursor and reduced motion.'),
+    N('ok', 'Top left: the small mission patch + "Diegox" is the Observatory button (replaces the drafts\' "← Observatory").'),
+    N('', 'One-time controls hint. Phones get a joystick (screen 09, later).')] },
+  planet: { n: '05', title: 'Planet close-up', path: '/projects/[slug]', lead: 'Landing is a moment, not a level.', items: [
+    N('up', 'The camera swoops into orbit and the card opens with the <b>C1 iris</b> out of the planet.'),
+    N('', 'Poster card: ink outline and hard offset shadow, the same language as the outlines on the 3D models.'),
+    N('up', '<b>Moons = sub-features</b>, now also listed in the card with moon icons. The card shows highlights too.'),
+    N('new', 'Every card has <b>Take off</b> (Esc), <b>Share</b> and a link to the same page in <b>plain view</b>.'),
+    N('', 'Every planet has its own URL. Back and Forward fly between destinations.'),
+    N('ok', '<b>Scope</b>, the <b>screenshot or clip</b> slot and <b>Next planet</b> stay. The content model gets <code>scopeNote</code> and <code>media</code>.'),
+    N('ok', '<b>Take off</b> is a button at the bottom of every card, not a [×] in the corner.')] },
+  devnull: { n: '06', title: '/dev/null: the black hole up close', path: '/dev/null', lead: 'The hero\'s black hole, now a destination.', items: [
+    N('ok', 'The card is titled "Things that fell in" under the kicker /dev/null (and /now is "The nursery").'),
+    N('', 'Commit messages and abandoned project names spiral in, shrink, redden and pass behind the hole.'),
+    N('up', '<b>Graveyard:</b> 2–3 entries with years, the lesson and the last commit.'),
+    N('up', '<b>Feed the void:</b> type something and press Enter. It is eaten, and nothing is sent anywhere. Try it.'),
+    N('up', '<b>Gravity trap:</b> inside the dashed ring, the S2 iris closes and you respawn at the sun ("garbage-collected").')] },
+  now: { n: '07', title: 'Nebula: the nursery', path: '/now', lead: 'Fly in from the outer system.', items: [
+    N('up', '<b>Protostars</b> = about 3 things in progress, each <b>learning</b> or <b>building</b>. "Exploring" is gone: the content has two kinds.'),
+    N('', 'A coloured halftone haze washes over the screen as you enter: cut-paper layers with halftone dots.'),
+    N('up', 'The card lists each item with its start date, under the "updated" date.'),
+    N('', 'When a project ships, its protostar becomes a planet.')] },
+  terminal: { n: '08', title: 'Terminal mode: 70s front-panel console', path: 'any page', lead: 'Same poster world, driven by typing. Opens from the hero, the HUD, or the ` key.', items: [
+    N('up', 'The console rises, the world dims, and the <b>CRT powers on</b>. Esc or <code>exit</code> powers it off.'),
+    N('', 'Amber CRT in VT323. Try <code>help</code>, <code>ls</code>, <code>whoami</code>, <code>open project-1</code>, <code>echo "hi" &gt; /dev/null</code>, <code>plot</code>, <code>sudo ls</code>.'),
+    N('', '<b>Front panel:</b> DATA lamps show the bits of each key, ADDRESS counts commands, switches flick when one runs.'),
+    N('', 'Unknown commands get <code>?SYNTAX ERROR</code>. <code>open</code> and <code>cd</code> fly you to the destination.'),
+    N('ok', '12 ADDRESS lamps, 8 DATA lamps and 12 switches, as in the T4 study.')] }
+};
+const BADGE = { new: '<span class="badge b-new">new</span> ', up: '<span class="badge b-up">updated</span> ', ts: '<span class="badge b-ts">to settle</span> ', ok: '<span class="badge b-ok">settled</span> ', '': '' };
+function renderNotes(key) {
+  const n = NOTES[key];
+  $('#notes').innerHTML = `<h2><span>${n.n}</span>${n.title}<code>${n.path}</code></h2><p class="lead">${n.lead}</p><ol>${n.items.map(i => `<li><span>${BADGE[i.b]}${i.t}</span></li>`).join('')}</ol>
+    <p class="later">Not in this round: the cards for About, Stack, Experience, Contact, experiments and extras; mobile (09); plain view (10); Planet 404.</p>`;
+}
+
+/* ---------- steps ---------- */
+const STEPS = [['loading', '01', 'Loading'], ['hero', '02', 'Hero'], ['launch', '03', 'Launch'], ['flight', '04', 'Flight'], ['planet', '05', 'Planet'], ['devnull', '06', '/dev/null'], ['now', '07', '/now'], ['terminal', '08', 'Terminal']];
+const stepsEl = $('#steps');
+STEPS.forEach(([k, n, t]) => stepsEl.insertAdjacentHTML('beforeend', `<button type="button" data-step="${k}" aria-pressed="false"><b>${n}</b>${t}</button>`));
+stepsEl.appendChild(stepsEl.querySelector('label'));
+function setStep() { const k = state.term ? 'terminal' : state.scene; stepsEl.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.step === k)); }
+stepsEl.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const k = b.dataset.step;
+  if (k !== 'terminal') closeTerm(true);
+  if (k === 'loading') playLoading();
+  else if (k === 'launch') playLaunch();
+  else if (k === 'terminal') { if (!['flight', 'hero', 'planet', 'devnull', 'now'].includes(state.scene)) show('flight'); openTerm(); }
+  else { if (k === 'planet') setProject(1); show(k); }
+});
+
+/* ---------- scenes ---------- */
+const PROJ = { 1: ['[2026-06]', '#3fb8b0', '#2a8f89'], 2: ['[2026-03]', '#f08a3c', '#c8682a'], 3: ['[2025-10]', '#d9483b', '#a3301f'], 4: ['[2025-04]', '#f3e6c8', '#d8c7a0'], 5: ['[2024-11]', '#2a8f89', '#1d6f69'], 6: ['[2024-05]', '#f08a3c', '#c8682a'] };
+function setProject(n) { state.project = n; const [d, c, k] = PROJ[n]; screen.style.setProperty('--pl', c); screen.style.setProperty('--pd', k); $('#pTag').textContent = `Project · ${n === 1 ? 'newest · ' : ''}${d}`; $('#pTitle').textContent = `[Project ${n}]`; }
+function urlFor(s) { return { loading: '/', hero: '/', launch: '/system', flight: '/system', planet: `/projects/project-${state.project}`, devnull: '/dev/null', now: '/now' }[s]; }
+function show(name) {
+  state.token++;
+  stopFlight(); unhover();
+  screen.querySelectorAll('.scene').forEach(s => { s.classList.remove('on'); });
+  void screen.offsetWidth;
+  screen.querySelector(`.scene[data-scene="${name}"]`).classList.add('on');
+  state.scene = name; screen.dataset.s = name;
+  $('#url').textContent = 'your-domain' + urlFor(name);
+  $('#menu').hidden = true; $('[data-act=menu]').setAttribute('aria-expanded', 'false');
+  if (name === 'hero') { $('#contBtn').hidden = !state.visitedFlight; resetParallax(); }
+  if (name === 'flight') startFlight();
+  setStep(); if (!state.term) renderNotes(name);
+}
+
+/* 01 loading */
+async function playLoading() {
+  show('loading');
+  const lit = n => { const d = (n ? Array(n).fill('58 12.2').join(' ') + ' ' : '') + '0 2000'; $('#ringLit').setAttribute('stroke-dasharray', d); $('#ringInk').setAttribute('stroke-dasharray', d); };
+  const setT = (t, pct) => { $('#tm').textContent = $('#tmInk').textContent = t; $('#tmPct').textContent = `LOADING THE UNIVERSE · ${pct}%`; };
+  lit(0); setT('T–03', 0);
+  const ok = await tween(3600, p => { lit(Math.floor(p * 12 + 1e-6)); setT(p >= 1 ? 'T–00' : 'T–0' + (3 - Math.floor(p * 3)), Math.round(p * 100)); });
+  if (!ok) return;
+  const tok = state.token;
+  if (!state.rm) { const g = $('#loadPatch'); g.classList.remove('stamp-it'); void g.getBBox(); g.classList.add('stamp-it'); }
+  await wait(state.rm ? 250 : 550);
+  if (tok === state.token) show('hero');
+}
+
+/* 02 hero: parallax X1 */
+const layers = [...screen.querySelectorAll('.px')];
+function parallax(x, y) { if (state.rm || state.scene !== 'hero') return; const dx = (x - 480) / 480, dy = (y - 270) / 270; layers.forEach(g => { const d = +g.dataset.d; g.style.transform = `translate(${(-dx * d * 16).toFixed(1)}px,${(-dy * d * 9).toFixed(1)}px)`; }); }
+function resetParallax() { layers.forEach(g => g.style.transform = ''); }
+
+/* 03 launch: S1 warp (and in reverse) */
+async function warp(reverse) {
+  show('launch');
+  const cv = $('#warp'), ctx = cv.getContext('2d'), ship = $('#warpShip'), flash = $('#flash');
+  const pts = Array.from({ length: 320 }, () => ({ a: Math.random() * Math.PI * 2, d: 8 + Math.random() * 560, c: ['#f3e6c8', '#ffd27a', '#f08a3c'][Math.random() * 3 | 0] }));
+  const draw = p => {
+    ctx.clearRect(0, 0, 960, 540); ctx.fillStyle = `rgba(10,14,31,${p * .8})`; ctx.fillRect(0, 0, 960, 540); ctx.lineCap = 'round';
+    for (const s of pts) { const d = s.d * (1 + p * 1.4), len = 3 + p * p * 320; ctx.strokeStyle = s.c; ctx.globalAlpha = .3 + .7 * p; ctx.lineWidth = 1 + p * 2.4; ctx.beginPath(); ctx.moveTo(720 + Math.cos(s.a) * d, 170 + Math.sin(s.a) * d * .7); ctx.lineTo(720 + Math.cos(s.a) * (d + len), 170 + Math.sin(s.a) * (d + len) * .7); ctx.stroke(); }
+    ctx.globalAlpha = 1;
+  };
+  const place = p => ship.setAttribute('transform', `translate(${(470 + 250 * p).toFixed(1)} ${(440 - 270 * p).toFixed(1)}) rotate(-50) scale(${(2 - 1.7 * p).toFixed(2)})`);
+  if (state.rm) { draw(0); place(reverse ? 1 : 0); const tok = state.token; await wait(250); if (tok === state.token) show(reverse ? 'hero' : 'flight'); return; }
+  const ok = await tween(reverse ? 1400 : 2400, p => { const q = reverse ? 1 - p : p; draw(q); place(q); flash.style.opacity = p > .85 ? ((p - .85) / .15 * .9).toFixed(2) : 0; }, ease.in);
+  if (!ok) { flash.style.opacity = 0; return; }
+  show(reverse ? 'hero' : 'flight');
+  await tween(450, p => flash.style.opacity = ((1 - p) * .9).toFixed(2));
+  flash.style.opacity = 0;
+}
+async function playLaunch() {
+  state.sound = true; syncMute();
+  if (state.ship && state.inside && state.scene === 'hero' && !state.rm) {   // the cursor rocket flies into the scene (D-029)
+    const c = $('#cur'); c.style.transition = 'transform .4s cubic-bezier(.5,0,.75,0)'; c.style.transform = 'translate(470px,440px) rotate(-50deg) scale(2)'; await wait(400); c.style.transition = '';
+  }
+  warp(false);
+}
+
+/* 04 flight */
+const DEST = {};
+const NAMES = { about: ['About', 'sun'], stack: ['Stack', 'satellite ring'], experience: ['Experience', 'space station · 5 modules'], contact: ['Contact', 'relay beacon'], devnull: ['/dev/null', 'black hole'], now: ['/now', 'nebula'],
+  'extra-1': ['[Talk 1]', 'probe'], 'extra-2': ['[Certification 1]', 'probe'], 'extra-3': ['[Open-source work 1]', 'probe'], 'extra-4': ['[Article 1]', 'probe'] };
+screen.querySelectorAll('.dest').forEach(g => {
+  const id = g.dataset.id; const [name, kind] = NAMES[id] || (id.startsWith('project') ? [`[Project ${id.split('-')[1]}]`, id === 'project-1' ? 'planet · newest' : 'planet'] : [`[Experiment ${id.split('-')[1]}]`, 'asteroid']);
+  DEST[id] = { id, name, kind, el: g, cx: +g.dataset.cx, cy: +g.dataset.cy, r: +g.dataset.r, orbit: g.dataset.orbit != null ? +g.dataset.orbit : null };
+});
+const orbits = [...screen.querySelectorAll('.orb')];
+const ship = { x: 580, y: 302, a: Math.PI, vx: 0, vy: 0 };
+const keys = {}; let raf = 0, busy = false;
+function placeShip() { $('#ship').setAttribute('transform', `translate(${ship.x.toFixed(1)} ${ship.y.toFixed(1)}) rotate(${(ship.a * 180 / Math.PI).toFixed(1)})`); }
+function startFlight() { state.visitedFlight = true; busy = false; $('#apPath').setAttribute('d', ''); setAP(state.firstFlight); placeShip(); proximity(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); }
+function stopFlight() { cancelAnimationFrame(raf); raf = 0; for (const k in keys) keys[k] = false; }
+function loop() {
+  raf = requestAnimationFrame(loop);
+  if (busy || state.term) return;
+  const turn = (keys.a || keys.arrowleft ? -1 : 0) + (keys.d || keys.arrowright ? 1 : 0);
+  ship.a += turn * .06;
+  const thrust = keys.w || keys.arrowup ? (keys.shift ? .24 : .12) : 0;
+  if (keys.s || keys.arrowdown) { ship.vx *= .9; ship.vy *= .9; }
+  ship.vx += Math.cos(ship.a) * thrust; ship.vy += Math.sin(ship.a) * thrust;
+  const gx = 700 - ship.x, gy = 90 - ship.y, gd = Math.hypot(gx, gy);
+  if (gd < 52) { const f = .05 + .2 * (1 - gd / 52); ship.vx += gx / gd * f; ship.vy += gy / gd * f; }
+  if (gd < 16) { trapped(); return; }
+  ship.vx *= .985; ship.vy *= .985;
+  const sp = Math.hypot(ship.vx, ship.vy), max = keys.shift ? 6 : 3.6; if (sp > max) { ship.vx *= max / sp; ship.vy *= max / sp; }
+  ship.x += ship.vx; ship.y += ship.vy;
+  if (ship.x < 24 || ship.x > 936) { ship.x = Math.max(24, Math.min(936, ship.x)); ship.vx *= -.4; }
+  if (ship.y < 24 || ship.y > 516) { ship.y = Math.max(24, Math.min(516, ship.y)); ship.vy *= -.4; }
+  $('#shipFlame').setAttribute('opacity', thrust ? 1 : .35);
+  placeShip(); proximity();
+}
+function nearest() { let best = null, bd = 1e9; for (const d of Object.values(DEST)) { const dd = Math.hypot(ship.x - d.cx, ship.y - d.cy) - d.r; if (dd < bd) { bd = dd; best = d; } } return bd < 30 ? best : null; }
+function proximity() {
+  const n = nearest(); state.near = n; const pill = $('#landPill');
+  if (!n || busy) { pill.hidden = true; return; }
+  pill.hidden = false; pill.querySelector('.pill').textContent = `${n.name} · E to land`;
+  pill.style.left = Math.max(10, Math.min(760, ship.x - 70)) + 'px'; pill.style.top = Math.max(56, ship.y - 58) + 'px';
+}
+async function trapped() {
+  busy = true; $('#landPill').hidden = true;
+  const el = $('#iris'), txt = $('#irisText');
+  const set = ([x, y], r) => el.style.background = `radial-gradient(circle at ${x}px ${y}px, transparent ${r}px, #f3e6c8 ${r}px, #f3e6c8 ${r + 5}px, #0a0e1f ${r + 5}px)`;
+  el.style.display = 'block';
+  if (state.rm) { set([700, 90], 0); txt.style.opacity = 1; await wait(600); }
+  else { await tween(650, p => set([700, 90], 1100 * (1 - p)), ease.in); txt.style.opacity = 1; await wait(700); }
+  txt.style.opacity = 0;
+  Object.assign(ship, { x: 476, y: 296, a: 0, vx: 0, vy: 0 }); placeShip();
+  if (!state.rm) await tween(700, p => set([476, 296], 1100 * p), ease.out);
+  el.style.display = 'none'; busy = false;
+  toast('garbage-collected · You were freed from memory. Try the autopilot.');
+}
+/* autopilot */
+const AP = [['about'], ['now'], ['g', 'Projects', 'project', 6], ['g', 'Experiments', 'experiment', 4], ['experience'], ['stack'], ['g', 'Extras', 'extra', 4], ['devnull'], ['contact']];
+const open = { project: false, experiment: false, extra: false };
+function renderAP() {
+  let h = '<h4>Autopilot <button class="fold" type="button" data-act="apfold">fold</button></h4>';
+  for (const it of AP) {
+    if (it[0] !== 'g') { h += `<button class="it" role="menuitem" type="button" data-go="${it[0]}">${DEST[it[0]].name}</button>`; continue; }
+    const [, label, pre, n] = it;
+    h += `<button class="it" type="button" data-grp="${pre}" aria-expanded="${open[pre]}">${label} <small>${open[pre] ? '▾' : '▸'} ${n}</small></button>`;
+    if (open[pre]) for (let i = 1; i <= n; i++) { const d = DEST[`${pre}-${i}`]; h += `<button class="it sub${pre === 'project' && i === 1 ? ' new' : ''}" role="menuitem" type="button" data-go="${d.id}">${d.name}${pre === 'project' && i === 1 ? ' <small>newest</small>' : ''}</button>`; }
+  }
+  $('#ap').innerHTML = h;
+}
+function setAP(on) { state.apOpen = on; $('#ap').hidden = !on; $('[data-act=autopilot]').setAttribute('aria-expanded', on); if (on) renderAP(); }
+$('#ap').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.grp) { open[b.dataset.grp] = !open[b.dataset.grp]; renderAP(); $(`#ap [data-grp="${b.dataset.grp}"]`).focus(); }
+  else if (b.dataset.go) autopilotTo(b.dataset.go);
+});
+async function autopilotTo(id) {
+  const d = DEST[id]; if (!d || busy) return;
+  if (state.scene !== 'flight') show('flight');
+  setAP(false); state.firstFlight = false; busy = true; unhover(); $('#landPill').hidden = true;
+  const sx = ship.x, sy = ship.y, ang = Math.atan2(d.cy - sy, d.cx - sx), stop = d.r + (id === 'devnull' ? 30 : 20);
+  const tx = d.cx - Math.cos(ang) * stop, ty = d.cy - Math.sin(ang) * stop;
+  $('#apPath').setAttribute('d', `M${sx.toFixed(1)} ${sy.toFixed(1)} L${tx.toFixed(1)} ${ty.toFixed(1)}`);
+  ship.a = ang; placeShip();
+  const tok = state.token;
+  if (state.rm) { await wait(250); ship.x = tx; ship.y = ty; }
+  else { await tween(Math.min(1600, 500 + Math.hypot(tx - sx, ty - sy) * 2.2), p => { ship.x = sx + (tx - sx) * p; ship.y = sy + (ty - sy) * p; placeShip(); }, ease.inOut); }
+  if (tok !== state.token) return;
+  Object.assign(ship, { vx: 0, vy: 0 }); placeShip(); $('#apPath').setAttribute('d', ''); busy = false;
+  land(id);
+}
+function land(id) {
+  state.firstFlight = false; state.lastDest = id;
+  if (id.startsWith('project-')) { setProject(+id.split('-')[1]); show('planet'); }
+  else if (id === 'devnull') show('devnull');
+  else if (id === 'now') show('now');
+  else { proximity(); toast(`${DEST[id].name} · ${DEST[id].kind}: this card isn't drafted yet. It comes in the next round.`); }
+}
+/* hover: reticle + printed label */
+function hover(id) {
+  if (state.scene !== 'flight' || busy) return; const d = DEST[id];
+  d.el.classList.add('hot'); if (d.orbit != null) orbits[d.orbit].classList.add('hot');
+  const ret = $('#ret'), s = 2 * (d.r + 9); Object.assign(ret.style, { left: d.cx - s / 2 + 'px', top: d.cy - s / 2 + 'px', width: s + 'px', height: s + 'px' }); ret.classList.add('on');
+  const lbl = $('#lbl'); lbl.innerHTML = `<b>${d.name}</b> · ${d.kind}`; lbl.classList.add('on');
+  const w = lbl.offsetWidth, up = d.cy > 120; let lx = d.cx + d.r + 16, ly = up ? d.cy - d.r - 44 : d.cy + d.r + 18;
+  if (lx + w > 950) lx = d.cx - d.r - 16 - w; lbl.style.left = lx + 'px'; lbl.style.top = ly + 'px';
+  const lead = $('#lead'), ex = lx < d.cx ? lx + w : lx, ey = up ? ly + lbl.offsetHeight : ly;
+  lead.setAttribute('x1', d.cx + (lx < d.cx ? -1 : 1) * d.r * .7); lead.setAttribute('y1', d.cy + (up ? -1 : 1) * d.r * .7); lead.setAttribute('x2', ex); lead.setAttribute('y2', ey); lead.setAttribute('visibility', 'visible');
+  screen.classList.add('away');
+}
+function unhover() {
+  screen.querySelectorAll('.dest.hot,.orb.hot').forEach(e => e.classList.remove('hot'));
+  $('#ret').classList.remove('on'); $('#lbl').classList.remove('on'); $('#lead').setAttribute('visibility', 'hidden'); screen.classList.remove('away');
+}
+const sys = $('#sys');
+sys.addEventListener('pointerover', e => { const g = e.target.closest('.dest'); if (g) { unhover(); hover(g.dataset.id); } });
+sys.addEventListener('pointerout', e => { const g = e.target.closest('.dest'); if (g && !(e.relatedTarget && g.contains(e.relatedTarget))) unhover(); });
+sys.addEventListener('click', e => { const g = e.target.closest('.dest'); if (g) autopilotTo(g.dataset.id); });
+
+/* 06 /dev/null: feed the void */
+function eat(text) {
+  const s = document.createElement('span'); s.className = 'food'; s.textContent = text;
+  s.style.left = '566px'; s.style.top = '232px';
+  screen.querySelector('[data-scene="devnull"]').appendChild(s);
+  requestAnimationFrame(() => requestAnimationFrame(() => s.classList.add('go')));
+  setTimeout(() => { s.remove(); if (state.scene === 'devnull') toast('Eaten. 0 bytes kept.'); }, 1800);
+}
+$('#feedForm').addEventListener('submit', e => { e.preventDefault(); const i = $('#feed'), v = i.value.trim(); if (!v) return; i.value = ''; eat(v); });
+
+/* 08 terminal */
+const tout = $('#tout'), tin = $('#tin'); let lines = [], booting = false;
+const lamps = (el, n, gs, cls) => { el.innerHTML = Array.from({ length: n }, (_, i) => `<i class="${cls}${gs.includes(i) ? ' g' : ''}"></i>`).join(''); return [...el.children]; };
+const LA = lamps($('#lAddr'), 12, [3, 6, 9], 'lp'), LD = lamps($('#lData'), 8, [2, 5], 'lp'), SW = lamps($('#lSw'), 12, [3, 6, 9], 'tg');
+SW.forEach((s, i) => { if ([0, 1, 2, 6, 7, 8].includes(i)) s.classList.add('r'); });
+const showBits = (arr, v) => arr.forEach((l, i) => l.classList.toggle('on', !!(v >> (arr.length - 1 - i) & 1)));
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function print(t, cls) { for (const l of String(t).split('\n')) lines.push(cls ? `<span class="${cls}">${esc(l)}</span>` : esc(l)); lines = lines.slice(-30); tout.innerHTML = lines.join('\n'); }
+function openTerm() {
+  if (state.term) return; state.term = true; stopKeys();
+  const tov = $('#tov'); tov.classList.remove('on'); void tov.offsetWidth; tov.classList.add('on');
+  setStep(); renderNotes('terminal');
+  if (!state.booted) boot();
+  setTimeout(() => tin.focus(), 60);
+}
+function closeTerm(silent) { if (!state.term) return; state.term = false; $('#tov').classList.remove('on'); setStep(); if (!silent) renderNotes(state.scene); screen.focus(); }
+async function boot() {
+  state.booted = true; booting = true; lines = []; print('');
+  const seq = [['DIEGOX·1 MONITOR · REV 1.0', 'p'], ['MEMORY 64K .................. OK'], ['LOADING UNIVERSE ............ OK'], ['PATCH ....................... OK'], [''], ['TYPE help FOR COMMANDS', 'c']];
+  for (const [t, c] of seq) { if (!booting) break; print(t, c); await wait(state.rm ? 0 : 230); }
+  if (booting) booting = false; else { lines = []; seq.forEach(([t, c]) => print(t, c)); }
+}
+const FS = { about: 'about', stack: 'stack', experience: 'experience', contact: 'contact', now: 'now', 'dev/null': 'devnull', '/dev/null': 'devnull', null: 'devnull' };
+for (let i = 1; i <= 6; i++) FS[`project-${i}`] = FS[`projects/project-${i}`] = `project-${i}`;
+for (let i = 1; i <= 4; i++) { FS[`experiment-${i}`] = FS[`experiments/experiment-${i}`] = `experiment-${i}`; FS[`extra-${i}`] = FS[`extras/extra-${i}`] = `extra-${i}`; }
+const LS = { '': 'about  stack  experience  contact  projects/\nexperiments/  extras/  now  dev/', projects: 'project-1  project-2  project-3\nproject-4  project-5  project-6', experiments: 'experiment-1  experiment-2\nexperiment-3  experiment-4', extras: 'extra-1  extra-2  extra-3  extra-4', dev: 'null' };
+function flick() { const pick = [...SW].sort(() => Math.random() - .5).slice(0, 3); pick.forEach(s => s.classList.toggle('dn')); setTimeout(() => pick.forEach(s => s.classList.toggle('dn')), 180); }
+async function run(raw) {
+  const cmd = raw.trim(); print(`diegox@space:~$ ${raw}`, 'p'); if (!cmd) return;
+  state.hist.push(cmd); showBits(LA, state.hist.length); flick();
+  const [c, ...rest] = cmd.split(/\s+/); const arg = rest.join(' ').replace(/\/$/, '');
+  const echo = cmd.match(/^echo\s+(["'])(.*)\1\s*>\s*\/dev\/null$/);
+  if (echo) { print('› the void accepts your offering.'); print('[ok] 0 bytes kept', 'c'); if (state.scene === 'devnull') eat(echo[2]); return; }
+  switch (c) {
+    case 'help': print('help  ls  cd  open  cat  whoami  plot  patch\ndate  colophon  history  clear  reboot  exit\necho "…" > /dev/null'); break;
+    case 'ls': print(LS[arg] ?? (arg === '-a' ? LS[''] : `ls: ${arg}: no such folder`)); break;
+    case 'cd': case 'open': case 'cat': {
+      if (LS[arg] && arg) { print(LS[arg]); break; }
+      const id = FS[arg]; if (!id) { print(`${c}: ${arg || '?'}: no such destination`); break; }
+      print('› AUTOPILOT ENGAGED …', 'c');
+      if (!id.startsWith('project') && id !== 'devnull' && id !== 'now') { print(`› the ${DEST[id].name} card isn't drafted yet`); break; }
+      await wait(500); print(`› LANDED ON [${arg.replace(/^.*\//, '')}]`); await wait(450); closeTerm(); land(id); break; }
+    case 'whoami': print('Diego Adrian Charca Flores · diegox\n[Software developer · builds systems from cloud to pixels]'); break;
+    case 'plot': print("        .  -~~~~~~-  .\n    ~~~~ (  ######  ) ~~~~\n        '  -~~~~~~-  '", 'c'); break;
+    case 'patch': print("    .-''''''-.\n   / DIEGO  * \\\n   \\ EST.YEAR /\n    '-......-'", 'c'); break;
+    case 'date': print(`${new Date().toISOString().slice(0, 10)} · tonight's sky arrives with feature 09`); break;
+    case 'colophon': print('Next.js · React Three Fiber · GSAP · see /colophon'); break;
+    case 'history': print(state.hist.map((h, i) => `${String(i + 1).padStart(3)}  ${h}`).join('\n')); break;
+    case 'clear': lines = []; tout.innerHTML = ''; break;
+    case 'reboot': state.booted = false; boot(); break;
+    case 'exit': closeTerm(); break;
+    case 'sudo': print('diego is not in the sudoers file. This incident will be reported.'); break;
+    case 'rm': if (/-rf\s+\/$/.test(cmd)) { print('PANIC: unlinking /universe …', 'c'); await wait(600); print('… nice try.'); } else print('?SYNTAX ERROR'); break;
+    default: print('?SYNTAX ERROR');
+  }
+}
+tin.addEventListener('keydown', e => {
+  if (booting) { booting = false; }
+  if (e.key.length === 1) showBits(LD, e.key.charCodeAt(0) & 255);
+  if (e.key === 'Enter') { const v = tin.value; tin.value = ''; run(v); }
+  if (e.key === 'Escape') { e.preventDefault(); closeTerm(); }
+  e.stopPropagation();
+});
+
+/* ---------- buttons inside the screen ---------- */
+function syncMute() { screen.querySelectorAll('.mute').forEach(b => { b.setAttribute('aria-label', state.sound ? 'Mute' : 'Sound off'); b.innerHTML = state.sound
+  ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>'
+  : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></svg>'; }); }
+syncMute();
+screen.addEventListener('click', e => {
+  const a = e.target.closest('[data-act]'); if (!a) return; e.preventDefault();
+  switch (a.dataset.act) {
+    case 'launch': playLaunch(); break;
+    case 'terminal': openTerm(); break;
+    case 'termclose': closeTerm(); break;
+    case 'continue': show('flight'); if (state.lastDest) autopilotTo(state.lastDest); break;
+    case 'plain': toast('Plain view: the S3 poster swap to the plain pages. Drafted in a later round (screen 10).'); break;
+    case 'mute': state.sound = !state.sound; syncMute(); toast(state.sound ? 'Sound on' : 'Muted (remembered)'); break;
+    case 'skip': if (state.scene === 'launch') { $('#flash').style.opacity = 0; show('flight'); } break;
+    case 'observatory': warp(true); break;
+    case 'autopilot': setAP(!state.apOpen); break;
+    case 'apfold': setAP(false); break;
+    case 'menu': { const m = $('#menu'); m.hidden = !m.hidden; a.setAttribute('aria-expanded', !m.hidden); break; }
+    case 'takeoff': show('flight'); break;
+    case 'next': setProject(state.project % 6 + 1); state.lastDest = `project-${state.project}`; show('planet'); break;
+    case 'share': toast(`Link copied: your-domain${urlFor(state.scene)}`); break;
+  }
+});
+screen.querySelectorAll('a[data-act]').forEach(a => a.addEventListener('keydown', e => { if (e.key === 'Enter') a.click(); }));
+
+/* ---------- settings: ship cursor, reduced motion ---------- */
+function setRM(v) { state.rm = v; screen.classList.toggle('rm', v); $('#rmTop').checked = v; $('#optRm').checked = v; if (v) resetParallax(); }
+$('#rmTop').addEventListener('change', e => setRM(e.target.checked));
+$('#optRm').addEventListener('change', e => setRM(e.target.checked));
+$('#optShip').addEventListener('change', e => { state.ship = e.target.checked; screen.classList.toggle('shipcur', state.ship); });
+setRM(state.rm);
+
+/* ---------- keyboard ---------- */
+function stopKeys() { for (const k in keys) keys[k] = false; }
+document.addEventListener('keydown', e => {
+  const typing = e.target.matches('input[type=text], textarea, #tin');
+  if (e.key === '`' && !typing) { e.preventDefault(); state.term ? closeTerm() : openTerm(); return; }
+  if (e.key === 'Escape') {
+    if (state.term) return closeTerm();
+    if (!$('#menu').hidden) { $('#menu').hidden = true; return; }
+    if (state.scene === 'launch') { $('#flash').style.opacity = 0; return show('flight'); }
+    if (['planet', 'devnull', 'now'].includes(state.scene)) return show('flight');
+    if (state.scene === 'flight' && state.apOpen) return setAP(false);
+    return;
+  }
+  if (typing || state.term) return;
+  if (state.scene === 'launch' && e.key === ' ') { e.preventDefault(); $('#flash').style.opacity = 0; show('flight'); return; }
+  if (state.scene !== 'flight') return;
+  const k = e.key.toLowerCase();
+  if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'shift'].includes(k)) { keys[k] = true; if (k.startsWith('arrow') && (state.inside || screen.contains(document.activeElement))) e.preventDefault(); }
+  if (k === 'e' && state.near && !busy) land(state.near.id);
+  if (k === 'f') setAP(!state.apOpen);
+});
+document.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; if (e.key === 'Shift') keys.shift = false; });
+window.addEventListener('blur', stopKeys);
+
+/* ---------- ship cursor: V2 retro rocket ---------- */
+const cur = $('#cur'); let px = 480, py = 270, ang = -125, lastMove = 0;
+function pos(e) { const r = screen.getBoundingClientRect(); return [(e.clientX - r.left) / S, (e.clientY - r.top) / S]; }
+screen.addEventListener('pointerenter', () => { state.inside = true; screen.classList.add('inside'); });
+screen.addEventListener('pointerleave', () => { state.inside = false; screen.classList.remove('inside'); resetParallax(); });
+screen.addEventListener('pointermove', e => {
+  const [x, y] = pos(e), dx = x - px, dy = y - py;
+  if (Math.hypot(dx, dy) > 1.5) { const t = Math.atan2(dy, dx) * 180 / Math.PI; let d = ((t - ang + 540) % 360) - 180; ang += d * .35; lastMove = performance.now(); }
+  px = x; py = y;
+  const el = e.target;
+  cur.classList.toggle('dock', !!el.closest('button, a, label, .ib'));
+  const hide = !!el.closest('input');
+  screen.classList.toggle('away', hide || !!el.closest('.dest'));
+  parallax(x, y);
+});
+screen.addEventListener('pointerdown', () => { if (!state.ship || !state.inside) return; const s = document.createElement('div'); s.className = 'stamp'; s.style.left = px + 'px'; s.style.top = py + 'px'; screen.appendChild(s); setTimeout(() => s.remove(), 500); });
+(function tick() {
+  if (performance.now() - lastMove > 160) { const d = ((-125 - ang + 540) % 360) - 180; ang += d * .12; }
+  if (!cur.style.transition) cur.style.transform = `translate(${px.toFixed(1)}px,${py.toFixed(1)}px) rotate(${ang.toFixed(1)}deg)`;
+  requestAnimationFrame(tick);
+})();
+
+/* B3: the spark's orbit path around Launch */
+(function () { const b = screen.querySelector('.launch'), o = b.querySelector('.orbit'), m = b.querySelector('.moon');
+  requestAnimationFrame(() => { const W = o.offsetWidth, H = o.offsetHeight; m.style.offsetPath = `path('M 0 ${H / 2} A ${W / 2} ${H / 2} 0 1 0 ${W} ${H / 2} A ${W / 2} ${H / 2} 0 1 0 0 ${H / 2}')`; }); })();
+
+setProject(1);
+playLoading();
+</script>
+</body>
+</html>

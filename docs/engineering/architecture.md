@@ -36,6 +36,7 @@ In universe mode the plain content is visually replaced by the canvas and cards 
 | `/now` | Now | Landed in the nebula |
 | `/dev/null` | Graveyard | Landed at the black hole |
 | `/colophon` | How the site is built | None: always a plain page (the terminal prints the same text) |
+| `/projects`, `/experiments`, `/extras` | Forward to that section of the home page | Decided in feature 04 |
 | not found (`404.html`) | Planet 404 poster | Planet 404 |
 
 Dynamic segments are generated at build time (`generateStaticParams`) from the content layer.
@@ -83,7 +84,7 @@ content/*.ts  ──(zod validation at build)──►  typed content
 
 ## Tokens pipeline
 
-`tokens/palette.json` + `tokens/motion.json` → a small build step generates CSS custom properties (and the Tailwind theme, if adopted) and typed TS constants. The same tokens feed the 3D materials and GSAP easings.
+`tokens/palette.json` + `tokens/motion.json` + `tokens/layout.json` (spacing, text sizes, borders, breakpoint) → `pnpm tokens` generates the CSS custom properties, the Tailwind theme and typed TS constants in `tokens/generated/` (committed; a test fails if they are stale). Tailwind's default theme is removed, so only these values exist. The same tokens feed the 3D materials and GSAP easings.
 
 ## Loading strategy
 
@@ -92,7 +93,7 @@ content/*.ts  ──(zod validation at build)──►  typed content
 3. While the hero is showing: prefetch the System scene chunk.
 4. On demand: terminal chunk + VT323 font; ambient audio after the first click; star catalogue with the hero.
 
-## Proposed folder structure
+## Folder structure
 
 ```
 space-portfolio/
@@ -100,11 +101,14 @@ space-portfolio/
 ├── .specify/              Spec Kit: constitution, templates
 ├── specs/                 Spec Kit: NNN-feature/{spec,plan,tasks}.md
 ├── app/                   Next.js routes (plain pages) + root layout
-├── content/               typed content + zod schemas
-├── tokens/                palette.json, motion.json (+ generator)
+├── content/               typed content + zod schemas + site settings
+├── tokens/                palette.json, motion.json, layout.json; generated/
+├── scripts/               tokens, content check, export finalize, size check, local server
 ├── src/
 │   ├── universe/          canvas, scenes, objects, shaders, camera rigs
-│   ├── ui/                DOM components (cards, HUD, buttons, patch)
+│   ├── ui/                DOM pieces shared by plain view and the universe (patch, buttons, cards)
+│   ├── plain/             plain view only: header, footer, home sections, motion switch
+│   ├── lib/               page metadata, JSON-LD, dates
 │   ├── terminal/          parser, file system, console UI
 │   ├── cursor/            ship cursor
 │   ├── sky/               astronomy wrappers, catalogue loader
@@ -114,7 +118,7 @@ space-portfolio/
 └── tests/                 unit, component, e2e
 ```
 
-Final structure is fixed in the feature 01 plan.
+Fixed in the feature 01 plan. `app/`, `content/`, `tokens/`, `scripts/`, `src/ui/`, `src/plain/` and `src/lib/` arrive with feature 01; each other folder arrives with the feature that needs it.
 
 ## Persistence
 

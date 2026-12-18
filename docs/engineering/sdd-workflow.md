@@ -2,7 +2,7 @@
 
 How a feature goes from a doc to working code with **Spec Kit** (GitHub) and the **ECC** agents, and what to do when something changes halfway. SDD means spec-driven development: agree in writing on what to build, then build it and check the result against what was written.
 
-Decisions behind this page: [D-025, D-033, D-035](../decisions.md).
+Decisions behind this page: [D-025, D-033, D-035, D-043](../decisions.md).
 
 ## What each file is for
 
@@ -59,6 +59,21 @@ flowchart TD
 - **Builders:** at most two, and only for `[P]` tasks in separate folders (for example terminal, sky, sound).
 - **Tests:** one agent at a time, and only the tests a change touches. Ask before running the full browser matrix.
 - **Features:** one at a time.
+
+## Effort level
+
+How hard Claude thinks at each step. Diego changes the level with `/effort`.
+
+| Step | Effort |
+|---|---|
+| `/speckit-specify`, `/speckit-clarify`, `/speckit-plan`, `/speckit-analyze` | `xhigh` |
+| `/speckit-tasks`, `/speckit-implement`, `/speckit-converge` | `high` |
+| Small mechanical work (placeholder content, config, doc fixes) | `medium` |
+| Hard tasks: security headers on a static export (01), black hole shaders (02), flight and camera (03) | `xhigh`, for that task only |
+
+- Stay on `xhigh` until Diego approves the plan, then switch to `high`. `/speckit-analyze` is the exception: it goes back to `xhigh`.
+- Go back to `xhigh` if the same task fails twice, or if the fix needs a plan change.
+- Claude reminds Diego at the start of a step when the level should change, and names any hard tasks when `tasks.md` is finished.
 
 ## When something changes halfway
 

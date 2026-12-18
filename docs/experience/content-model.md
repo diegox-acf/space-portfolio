@@ -1,8 +1,10 @@
 # Content model
 
-All content lives in the repo as typed data, validated at build time. Both plain view and the 3D world read from the same source, so they can never drift apart. The file format (TypeScript objects, JSON or MDX) is chosen in the feature 01 plan; the fields below are the contract.
+All content lives in the repo as typed data, validated at build time. Both plain view and the 3D world read from the same source, so they can never drift apart. The format is TypeScript objects with Markdown strings, checked with zod before every build ([D-044](../decisions.md)); the fields below are the contract.
 
 **Placeholders:** until Diego fills in real content from his CV and links, every text field holds a bracketed placeholder such as `[Project 1]`. A build check lists remaining placeholders, and the production build fails on any placeholder once launch mode is on (see [roadmap.md](../roadmap.md)).
+
+Fields that aren't free text use these forms: a month is written `[2025-06]` (shown with its brackets, sorted by the value inside), the career start year is `[YEAR]`, and a link address is `[GitHub URL]` (its label shows as plain text, not as a broken link).
 
 ## Counts (v1)
 
@@ -29,7 +31,6 @@ All content lives in the repo as typed data, validated at build time. Both plain
 | `fullName` | string | `Diego Adrian Charca Flores` |
 | `nickname` | string | `Diegox` |
 | `tagline` | string | `[Software developer · builds systems from cloud to pixels]` |
-| `kicker` | string | `[Observatory · est. YEAR]` |
 | `bio` | markdown | `[Short bio]` |
 | `location` | string? | `[City, Country]` |
 | `careerStartYear` | number | `[YEAR]` (printed on the patch: "EST. YEAR") |
@@ -48,12 +49,14 @@ All content lives in the repo as typed data, validated at build time. Both plain
 | `tagline` | string | one line |
 | `date` | ISO month | drives orbit order (newest closest to the sun) |
 | `scope` | `'S' \| 'M' \| 'L'` | drives planet size |
+| `scopeNote` | string | `[team / size]`, shown as "Scope" in the card's meta row ([D-050](../decisions.md)) |
 | `role` | string | what Diego did |
 | `stack` | string[] | references stack item names |
 | `summary` | markdown | card body |
 | `highlights` | string[] | 2–4 bullets |
 | `moons` | `{ name, description }[]` | 0–2 sub-features |
 | `links` | `{ live?, repo?, writeup? }` | |
+| `media` | `{ src, alt, kind: 'image' \| 'clip' }?` | screenshot or short clip in the card; a placeholder slot until it exists ([D-050](../decisions.md)) |
 | `palette` | token name? | optional accent for the planet (from P1 only) |
 
 ### Experiment (asteroid)

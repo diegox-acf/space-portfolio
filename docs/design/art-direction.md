@@ -8,7 +8,7 @@ References: `explorations/space-mood-study.html` (mood C), `space-type-and-color
 
 ## Rules
 
-1. **Limited palette.** Only P1 tokens. No gradients except the sky (navy → horizon) and the black hole disk bands.
+1. **Limited palette.** Only P1 tokens (15 colours, [D-051](../decisions.md)). No gradients except the sky (navy → horizon) and the black hole disk bands.
 2. **Flat shading in 3 steps.** Shadow, mid, light: no smooth gradients on objects.
 3. **Ink outlines** on every object and card (ink colour, consistent weight).
 4. **Paper, not glass.** No blur, no glassmorphism, no glossy highlights, no neon glow. Bloom only on the high tier and only on the sun and black-hole disk.
@@ -21,19 +21,21 @@ Source of truth: `tokens/palette.json` (feature 01). These values come from the 
 
 | Token | Hex | Use |
 |---|---|---|
-| `sky` | `#141c38` | Page and space background (deep navy) |
+| `sky` | `#141c38` | Space background: hero, universe, terminal surroundings, and the plain view pages ([D-052](../decisions.md)) |
 | `horizon` | `#2f3f6e` | Sky gradient bottom, secondary panels |
 | `hill` | `#0a0e1f` | Observatory hill, deepest shadows |
-| `cream` | `#f3e6c8` | Paper: cards, wordmark, stars, text on dark |
+| `cream` | `#f3e6c8` | Paper: plain view pages, cards, wordmark on navy, stars, text on dark |
 | `ink` | `#141a2e` | Outlines, text on paper |
 | `void` | `#05060c` | Black hole, terminal bezel shadow |
 | `orange` | `#f08a3c` | Primary accent: Launch, autopilot path, skill constellation lines |
 | `sun` | `#ffd27a` | Secondary accent: kicker, focus ring, highlights, sun, protostars |
 | `red` | `#d9483b` | Hot accent: wordmark offset shadow, fins, alerts, riso layer |
-| `teal` | `#3fb8b0` | Cool accent: windows, links on dark, riso layer, nebula |
+| `teal` | `#3fb8b0` | Cool accent: windows, riso layer, nebula, info mark |
 | `orangeInk` | `#9a4310` | Orange for text on cream |
 | `redInk` | `#a3301f` | Red for text on cream |
 | `tealInk` | `#1d6f69` | Teal for text on cream |
+| `paper` | `#fff7e6` | Lighter paper on cream: chips, text fields, tab panels ([D-051](../decisions.md)) |
+| `muted` | `#57545f` | Secondary text on cream and paper: dates, meta, help (6.0:1 on cream, 6.9:1 on paper) |
 
 **Contrast:** text pairs used in the study pass WCAG AA (cream on sky, ink on cream, the `*Ink` colours on cream, sun on sky). Use the plain accents (`orange`, `red`, `teal`) for text only on dark backgrounds at large sizes; use the `*Ink` variants on cream. A token test checks every text pair in CI (see [engineering/quality.md](../engineering/quality.md)).
 
@@ -50,7 +52,21 @@ Source of truth: `tokens/palette.json` (feature 01). These values come from the 
 
 Note: on Mac the system stack becomes SF Pro and on Android Roboto. Accepted for now; a look-alike web font (e.g. Selawik) is in [later.md](../later.md).
 
-Type scale (fluid, clamp-based) is defined with the tokens in feature 01.
+**Text sizes** ([D-051](../decisions.md), from `explorations/ui-kit.html`):
+
+| Role | Size | Style |
+|---|---|---|
+| Wordmark DIEGO✦ | 116 px laptop, 64 px phone | 800, cream, 4 px red offset |
+| Full name (hero `h1`) | 15 px | 600, small caps, `sun`, letter spacing .26em |
+| Page title | 32 px | 800, tight tracking |
+| Card title | 26 px (22 px in the phone sheet) | 800 |
+| Tagline | 21 px | 400 |
+| Body | 16 px | 400 / 700, line height 1.5 |
+| Card body | 15 px | 400 |
+| Small (meta, help, dates) | 14 px | 400, `muted` on paper |
+| Chip | 13 px | 700 |
+| Label caps (kickers, section labels) | 12 px | 800, uppercase, letter spacing .12em, `orangeInk` on paper |
+| Text field | 16 px mono | Never below 16 px, so iPhones don't zoom |
 
 ## Signature elements
 

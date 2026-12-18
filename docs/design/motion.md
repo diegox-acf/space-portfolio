@@ -42,7 +42,7 @@ Source of truth: `tokens/motion.json` (feature 01), exported to CSS custom prope
 
 **Links** — ink-draw underline (draws left to right on hover, `hover` duration).
 
-**Focus** — dashed `sun` ring, offset 3 px; never removed, never animated away.
+**Focus** — dashed `sun` ring on a solid `ink` band, offset 3 px, so it shows on navy and on cream ([D-046](../decisions.md)); never removed, never animated away.
 
 **Cards**
 - **C1 iris** (desktop): the card grows as a circle out of the planet's screen position (`open`, `iris` easing; end radius sized to cover the card).

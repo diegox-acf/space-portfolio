@@ -21,7 +21,7 @@ A working 70s **front-panel console (T4)** that navigates the whole site by comm
 - Works in every mode: hero, flight, landed, and plain view (where it opens over the page).
 
 **The console (T4)** — visual spec in [design/components.md](../design/components.md)
-- Cream poster-style housing, **amber CRT** screen, **orange front panel** with **ADDRESS** (16) and **DATA** (8) lamps and a row of switches.
+- Cream poster-style housing, **amber CRT** screen, **orange front panel** with **ADDRESS** (12) and **DATA** (8) lamps and a row of 12 switches ([D-050](../decisions.md)).
 - DATA lamps show the bits of each key pressed; ADDRESS lamps show the history position; switches flick when a command runs.
 - Screen font **VT323**, loaded only when the terminal first opens.
 
