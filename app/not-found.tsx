@@ -1,9 +1,9 @@
 import type { Metadata } from 'next'
-import { pageTitle } from '../src/lib/metadata.ts'
+import { hiddenPageMetadata } from '../src/lib/metadata.ts'
 import { PageFrame } from '../src/plain/page-frame.tsx'
 import { InkLink } from '../src/ui/ink-link.tsx'
 
-export const metadata: Metadata = { title: pageTitle('404'), robots: { index: false } }
+export const metadata: Metadata = hiddenPageMetadata('404')
 
 export default function NotFound() {
   return (

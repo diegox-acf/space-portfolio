@@ -1,14 +1,15 @@
 import type { Metadata } from 'next'
 import { roles } from '../../content/index.ts'
-import { pageTitle } from '../../src/lib/metadata.ts'
+import { pageMetadata } from '../../src/lib/metadata.ts'
 import { EmptyNote } from '../../src/plain/empty-note.tsx'
 import { PageFrame } from '../../src/plain/page-frame.tsx'
 import { RoleCard } from '../../src/ui/cards/role.tsx'
 
-export const metadata: Metadata = {
-  title: pageTitle('Experience'),
+export const metadata: Metadata = pageMetadata({
+  path: '/experience',
+  title: 'Experience',
   description: 'Every role, newest first: what I did and what I shipped.',
-}
+})
 
 export default function ExperiencePage() {
   return (

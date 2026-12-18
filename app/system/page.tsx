@@ -1,13 +1,14 @@
 import type { Metadata } from 'next'
-import { pageTitle } from '../../src/lib/metadata.ts'
+import { pageMetadata } from '../../src/lib/metadata.ts'
 import { sitePages, type SitePage } from '../../src/lib/site-map.ts'
 import { PageFrame } from '../../src/plain/page-frame.tsx'
 import { InkLink } from '../../src/ui/ink-link.tsx'
 
-export const metadata: Metadata = {
-  title: pageTitle('Map'),
+export const metadata: Metadata = pageMetadata({
+  path: '/system',
+  title: 'Map',
   description: 'Every page on this site.',
-}
+})
 
 const GROUPS: SitePage['group'][] = ['Pages', 'Projects', 'Experiments', 'Extras']
 

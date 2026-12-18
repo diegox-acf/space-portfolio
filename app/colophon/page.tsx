@@ -1,13 +1,14 @@
 import type { Metadata } from 'next'
 import { colophon } from '../../content/index.ts'
-import { pageTitle } from '../../src/lib/metadata.ts'
+import { pageMetadata } from '../../src/lib/metadata.ts'
 import { PageFrame } from '../../src/plain/page-frame.tsx'
 import { ContentLink } from '../../src/ui/cards/parts.tsx'
 
-export const metadata: Metadata = {
-  title: pageTitle('Colophon'),
+export const metadata: Metadata = pageMetadata({
+  path: '/colophon',
+  title: 'Colophon',
   description: 'How this site is built.',
-}
+})
 
 export default function ColophonPage() {
   return (

@@ -271,12 +271,12 @@ description: "Task list for feature 001, plain view + foundation"
 
 ### Tests for User Story 5 ⚠️
 
-- [ ] T076 [P] [US5] Write failing unit tests in `tests/unit/seo.test.ts`:
+- [x] T076 [P] [US5] Write failing unit tests in `tests/unit/seo.test.ts`:
   - Every page gets a title, description, canonical address, and Open Graph and Twitter tags with `/og.png`.
   - `noindex` while `launched` is false; indexable when it is true.
   - JSON-LD `Person` has the name, `alternateName` "Diegox", and `sameAs` without placeholder links.
   - `robots.txt` matches both settings; the sitemap equals the page list.
-- [ ] T077 [P] [US5] Write the failing e2e test `tests/e2e/seo.spec.ts`:
+- [x] T077 [P] [US5] Write the failing e2e test `tests/e2e/seo.spec.ts`:
   - Each page type has its tags.
   - `/og.png` is a 1200 × 630 PNG.
   - `/sitemap.xml`, `/robots.txt` and `/favicon.svg` are served.
@@ -284,11 +284,11 @@ description: "Task list for feature 001, plain view + foundation"
 
 ### Implementation for User Story 5
 
-- [ ] T078 [US5] Finish `src/lib/metadata.ts` (full metadata for each page) and write `src/lib/json-ld.ts`. Add `generateMetadata` to every page, and JSON-LD to the home and About pages. T076 must pass
-- [ ] T079 [P] [US5] Write `app/og.png/route.tsx` with `ImageResponse`: the patch art with the ring text placed letter by letter from `Profile.fullName` and `Profile.careerStartYear`, colours from `tokens/generated/tokens.ts`. Write `app/favicon.svg/route.ts` with the simplified patch. Both are `force-static` (research R7)
-- [ ] T080 [P] [US5] Write `app/sitemap.ts` and `app/robots.ts` (`force-static`) from `src/lib/site-map.ts` and `content/site.ts` (contracts/routes.md › Files)
-- [ ] T081 [US5] Set the production address from T010 in `content/site.ts`
-- [ ] T082 [US5] Build, run `tests/unit/seo.test.ts` and `tests/e2e/seo.spec.ts`, then run the review agents in parallel, `ecc:typescript-reviewer` and `ecc:react-reviewer`, on the changes in `app/` and `src/lib/`, and fix the findings
+- [x] T078 [US5] Finish `src/lib/metadata.ts` (full metadata for each page) and write `src/lib/json-ld.ts`. Add `generateMetadata` to every page, and JSON-LD to the home and About pages. T076 must pass
+- [x] T079 [P] [US5] Write `app/og.png/route.tsx` with `ImageResponse`: the patch art with the ring text placed letter by letter from `Profile.fullName` and `Profile.careerStartYear`, colours from `tokens/generated/tokens.ts`. Write `app/favicon.svg/route.ts` with the simplified patch. Both are `force-static` (research R7)
+- [x] T080 [P] [US5] Write `app/sitemap.ts` and `app/robots.ts` (`force-static`) from `src/lib/site-map.ts` and `content/site.ts` (contracts/routes.md › Files)
+- [x] T081 [US5] Set the production address from T010 in `content/site.ts`
+- [x] T082 [US5] Build, run `tests/unit/seo.test.ts` and `tests/e2e/seo.spec.ts`, then run the review agents in parallel, `ecc:typescript-reviewer` and `ecc:react-reviewer`, on the changes in `app/` and `src/lib/`, and fix the findings
 
 **Checkpoint**: all five stories work.
 

@@ -1,10 +1,10 @@
 import type { Metadata } from 'next'
-import { pageTitle } from '../../src/lib/metadata.ts'
+import { hiddenPageMetadata } from '../../src/lib/metadata.ts'
 import { PageFrame } from '../../src/plain/page-frame.tsx'
 import { InkLink } from '../../src/ui/ink-link.tsx'
 
 // A forward to the home section that works without scripting (research R2, FR-031).
-export const metadata: Metadata = { title: pageTitle('Experiments'), robots: { index: false } }
+export const metadata: Metadata = hiddenPageMetadata('Experiments')
 
 export default function ExperimentsForward() {
   return (

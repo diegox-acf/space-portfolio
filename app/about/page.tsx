@@ -1,15 +1,21 @@
 import type { Metadata } from 'next'
 import { profile } from '../../content/index.ts'
-import { pageTitle } from '../../src/lib/metadata.ts'
+import { pageMetadata } from '../../src/lib/metadata.ts'
 import { PageFrame } from '../../src/plain/page-frame.tsx'
 import { AboutCard } from '../../src/ui/cards/about.tsx'
+import { PersonJsonLd } from '../../src/ui/json-ld.tsx'
 
-export const metadata: Metadata = { title: pageTitle('About'), description: profile.tagline }
+export const metadata: Metadata = pageMetadata({
+  path: '/about',
+  title: 'About',
+  description: profile.tagline,
+})
 
 export default function AboutPage() {
   return (
     <PageFrame title="About">
       <AboutCard profile={profile} form="full" />
+      <PersonJsonLd />
     </PageFrame>
   )
 }

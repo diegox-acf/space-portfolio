@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
-import { profile } from '../content/index.ts'
-import { pageTitle } from '../src/lib/metadata.ts'
+import { profile, site } from '../content/index.ts'
+import { pageTitle, robotsFor } from '../src/lib/metadata.ts'
 import { BOOT_SCRIPT } from '../src/plain/boot-script.ts'
 import { SiteFooter } from '../src/plain/site-footer.tsx'
 import { SiteHeader } from '../src/plain/site-header.tsx'
@@ -10,9 +10,13 @@ import { palette } from '../tokens/generated/tokens.ts'
 import './globals.css'
 
 export const metadata: Metadata = {
+  // Relative addresses in page metadata (canonical, og:image) are resolved against this (FR-023).
+  metadataBase: new URL(site.url),
   title: pageTitle(),
   description: profile.tagline,
   icons: { icon: { url: '/favicon.svg', type: 'image/svg+xml' } },
+  // Pages replace this whole; it catches a page that forgets the helpers (FR-025).
+  robots: robotsFor(true),
 }
 
 export const viewport: Viewport = {

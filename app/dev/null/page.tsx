@@ -1,14 +1,15 @@
 import type { Metadata } from 'next'
 import { devNull } from '../../../content/index.ts'
-import { pageTitle } from '../../../src/lib/metadata.ts'
+import { pageMetadata } from '../../../src/lib/metadata.ts'
 import { EmptyNote } from '../../../src/plain/empty-note.tsx'
 import { PageFrame } from '../../../src/plain/page-frame.tsx'
 import { DevNullCard } from '../../../src/ui/cards/dev-null-entry.tsx'
 
-export const metadata: Metadata = {
-  title: pageTitle('/dev/null'),
+export const metadata: Metadata = pageMetadata({
+  path: '/dev/null',
+  title: '/dev/null',
   description: 'Projects I abandoned, and what they taught me.',
-}
+})
 
 export default function DevNullPage() {
   return (

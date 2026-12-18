@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { nextProject, projectBySlug, projects } from '../../../content/index.ts'
 import { staticParams } from '../../../src/lib/static-params.ts'
-import { pageTitle } from '../../../src/lib/metadata.ts'
+import { pageMetadata } from '../../../src/lib/metadata.ts'
 import { ProjectCard } from '../../../src/ui/cards/project.tsx'
 
 type Props = { params: Promise<{ slug: string }> }
@@ -15,7 +15,13 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const project = projectBySlug((await params).slug)
-  return project ? { title: pageTitle(project.title), description: project.tagline } : {}
+  return project
+    ? pageMetadata({
+        path: `/projects/${project.slug}`,
+        title: project.title,
+        description: project.tagline,
+      })
+    : {}
 }
 
 export default async function ProjectPage({ params }: Props) {

@@ -1,14 +1,15 @@
 import type { Metadata } from 'next'
 import { stack } from '../../content/index.ts'
-import { pageTitle } from '../../src/lib/metadata.ts'
+import { pageMetadata } from '../../src/lib/metadata.ts'
 import { EmptyNote } from '../../src/plain/empty-note.tsx'
 import { PageFrame } from '../../src/plain/page-frame.tsx'
 import { StackGroup } from '../../src/ui/cards/stack-group.tsx'
 
-export const metadata: Metadata = {
-  title: pageTitle('Stack'),
+export const metadata: Metadata = pageMetadata({
+  path: '/stack',
+  title: 'Stack',
   description: 'The technologies I use, from core to occasional.',
-}
+})
 
 const TIERS = [
   ['core', 'Core'],
