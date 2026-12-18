@@ -231,13 +231,13 @@ description: "Task list for feature 001, plain view + foundation"
 
 ### Tests for User Story 4 ⚠️
 
-- [ ] T066 [P] [US4] Write failing unit tests in `tests/unit/csp.test.ts`, on fixture pages, for `contracts/headers.md`:
+- [x] T066 [P] [US4] Write failing unit tests in `tests/unit/csp.test.ts`, on fixture pages, for `contracts/headers.md`:
   - Every inline script is hashed, including JSON-LD.
   - The meta tag comes right after the charset tag and before every script.
   - `'unsafe-inline'` and `'unsafe-eval'` never appear.
   - A page without a charset tag stops the build.
-- [ ] T067 [P] [US4] Write failing unit tests in `tests/unit/check-size.test.ts`, on fixtures: the size is the Brotli total of each page's scripts, `noModule` scripts are skipped, and anything over 150 KB fails
-- [ ] T068 [P] [US4] Write the failing e2e test `tests/e2e/security.spec.ts`:
+- [x] T067 [P] [US4] Write failing unit tests in `tests/unit/check-size.test.ts`, on fixtures: the size is the Brotli total of each page's scripts, `noModule` scripts are skipped, and anything over 150 KB fails
+- [x] T068 [P] [US4] Write the failing e2e test `tests/e2e/security.spec.ts`:
   - The headers from `contracts/headers.md` (through `pnpm start`).
   - No policy violation on any route, or after following links.
   - A script added to a page by hand does not run.
@@ -245,10 +245,10 @@ description: "Task list for feature 001, plain view + foundation"
 
 ### Implementation for User Story 4
 
-- [ ] T069 [US4] Add the CSP step to `scripts/finalize-export.ts`: hash each page's inline scripts and write the meta tag (research R1, D-045). T066 must pass. **Hard task**
-- [ ] T070 [US4] Add the security headers from `contracts/headers.md` to `vercel.json`. T068 must pass through `pnpm start`. **Hard task**
-- [ ] T071 [P] [US4] Write `scripts/check-size.ts` (`pnpm check:size`), so that T067 passes
-- [ ] T072 [US4] Finish `.github/workflows/ci.yml` in the order from `contracts/commands.md`: add `pnpm audit --audit-level high`, `pnpm check:size`, the Chromium install, both Playwright projects, and the report as an artifact when a run fails
+- [x] T069 [US4] Add the CSP step to `scripts/finalize-export.ts`: hash each page's inline scripts and write the meta tag (research R1, D-045). T066 must pass. **Hard task**
+- [x] T070 [US4] Add the security headers from `contracts/headers.md` to `vercel.json`. T068 must pass through `pnpm start`. **Hard task**
+- [x] T071 [P] [US4] Write `scripts/check-size.ts` (`pnpm check:size`), so that T067 passes
+- [x] T072 [US4] Finish `.github/workflows/ci.yml` in the order from `contracts/commands.md`: add `pnpm audit --audit-level high`, `pnpm check:size`, the Chromium install, both Playwright projects, and the report as an artifact when a run fails
 - [ ] T073 [US4] ⛔ Gate: Diego turns on the branch rule for `main` that requires the CI check from `.github/workflows/ci.yml`. Check that it works with a deliberately failing commit on a test branch (quickstart 9); delete that branch afterwards
 - [ ] T074 [US4] Check the preview deploy against `specs/001-plain-view/contracts/headers.md`:
   - `curl -I` shows the headers.
@@ -257,7 +257,7 @@ description: "Task list for feature 001, plain view + foundation"
   - Vercel used the pinned pnpm version (research R9); if not, set `installCommand`.
 
   Write the results in the PR description. **Hard task**
-- [ ] T075 [US4] Run the review agents in parallel, `ecc:typescript-reviewer` and `ecc:react-reviewer`, on the US4 changes in `scripts/`, `vercel.json` and `.github/workflows/ci.yml`, then fix the findings
+- [x] T075 [US4] Run the review agents in parallel, `ecc:typescript-reviewer` and `ecc:react-reviewer`, on the US4 changes in `scripts/`, `vercel.json` and `.github/workflows/ci.yml`, then fix the findings
 
 **Checkpoint**: a broken change can't be merged, and the live site has the security headers.
 

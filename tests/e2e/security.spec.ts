@@ -1,0 +1,207 @@
+import { createHash } from 'node:crypto'
+import { expect, test, type Page } from '@playwright/test'
+import { inlineScripts } from '../../scripts/finalize-export.ts'
+import { sitePages } from '../../src/lib/site-map.ts'
+
+// contracts/headers.md (research R1, D-045) and FR-026: no cookies, nothing from other domains.
+const HOST_HEADERS: Record<string, string> = {
+  'content-security-policy': "frame-ancestors 'none'",
+  'x-content-type-options': 'nosniff',
+  'referrer-policy': 'strict-origin-when-cross-origin',
+  'permissions-policy':
+    'camera=(), microphone=(), payment=(), usb=(), geolocation=(self), gyroscope=(self), accelerometer=(self)',
+}
+
+/** Collects policy violations: the browser's event and its console message. */
+async function watchViolations(page: Page): Promise<string[]> {
+  const found: string[] = []
+  await page.exposeFunction('__reportViolation', (text: string) => found.push(text))
+  await page.addInitScript(() => {
+    document.addEventListener('securitypolicyviolation', (event) => {
+      const report = (window as unknown as { __reportViolation: (t: string) => void })
+        .__reportViolation
+      report(`${event.violatedDirective} ${event.blockedURI}`)
+    })
+  })
+  page.on('console', (message) => {
+    if (/content security policy/i.test(message.text())) found.push(message.text())
+  })
+  return found
+}
+
+/** Records every request to another host. */
+function watchOtherHosts(page: Page, baseURL: string): string[] {
+  const host = new URL(baseURL).host
+  const other: string[] = []
+  page.on('request', (request) => {
+    const url = new URL(request.url())
+    if (url.protocol.startsWith('http') && url.host !== host) other.push(request.url())
+  })
+  return other
+}
+
+test.describe('headers from the host', () => {
+  for (const path of ['/', '/about', '/projects/project-1', '/nope']) {
+    test(`${path} has every header in contracts/headers.md`, async ({ request }) => {
+      const response = await request.get(path)
+      const headers = response.headers()
+      for (const [key, value] of Object.entries(HOST_HEADERS)) expect(headers[key], key).toBe(value)
+    })
+  }
+
+  test('scripts under /_next/static are cached for a year', async ({ page, request }) => {
+    await page.goto('/')
+    const src = await page.locator('script[src^="/_next/static/"]').first().getAttribute('src')
+    const response = await request.get(src ?? '')
+    expect(response.headers()['cache-control']).toBe('public, max-age=31536000, immutable')
+  })
+})
+
+/** Waits for the browser to report a violation of this directive, then returns it. */
+async function blockedBy(
+  page: Page,
+  directive: string,
+  act: () => Promise<unknown>,
+): Promise<string> {
+  const event = page.evaluate(
+    (d) =>
+      new Promise<string>((resolve) => {
+        document.addEventListener('securitypolicyviolation', (e) => {
+          if (e.effectiveDirective.startsWith(d)) resolve(e.effectiveDirective)
+        })
+      }),
+    directive,
+  )
+  await act()
+  return event
+}
+
+// Every exported page, the forwards and the 404 included, as the host sends it.
+const EVERY_PAGE = [
+  ...sitePages.map((p) => p.path),
+  '/projects',
+  '/experiments',
+  '/extras',
+  '/nope',
+]
+
+test.describe('policy tag in the page source', () => {
+  for (const path of EVERY_PAGE) {
+    test(`${path}: comes right after the charset and lists every inline script`, async ({
+      request,
+    }) => {
+      const html = await (await request.get(path, { maxRedirects: 0 })).text()
+      const tag = /<meta http-equiv="Content-Security-Policy" content="([^"]*)"\/>/.exec(html)
+      expect(tag, 'policy tag').not.toBeNull()
+      expect(html.slice(0, tag?.index).endsWith('<meta charSet="utf-8"/>')).toBe(true)
+      const listed = new Set(
+        ((tag?.[1] ?? '').split('; ').find((d) => d.startsWith('script-src ')) ?? '')
+          .split(' ')
+          .slice(2),
+      )
+      const needed = new Set(
+        inlineScripts(html).map(
+          (s) => `'sha256-${createHash('sha256').update(s, 'utf8').digest('base64')}'`,
+        ),
+      )
+      expect(listed).toEqual(needed)
+    })
+  }
+})
+
+test.describe('page policy', () => {
+  for (const { path } of sitePages) {
+    test(`${path}: the policy is the first thing after the charset, and nothing is blocked`, async ({
+      page,
+      baseURL,
+    }) => {
+      const violations = await watchViolations(page)
+      const other = watchOtherHosts(page, baseURL ?? '')
+      await page.goto(path)
+      await page.waitForLoadState('networkidle')
+
+      const head = await page.evaluate(() =>
+        [...document.head.children].slice(0, 2).map((el) => el.outerHTML),
+      )
+      expect(head[0]).toMatch(/<meta charset="utf-8">/i)
+      expect(head[1]).toMatch(/http-equiv="Content-Security-Policy"/)
+      expect(head[1]).not.toMatch(/unsafe-inline|unsafe-eval/)
+      // The page's scripts ran: the boot script marked the page.
+      expect(await page.locator('html').getAttribute('data-js')).not.toBeNull()
+      expect(violations).toEqual([])
+      expect(other).toEqual([])
+    })
+  }
+
+  test('following links between pages logs no violation', async ({ page, baseURL }) => {
+    const violations = await watchViolations(page)
+    const other = watchOtherHosts(page, baseURL ?? '')
+    await page.goto('/')
+    // Map is in the header at every size; the rest is reached from the map.
+    await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Map' }).click()
+    await page.waitForURL(/\/system$/)
+    await page.locator('main').getByRole('link', { name: 'About' }).click()
+    await page.waitForURL(/\/about$/)
+    await page.goto('/system')
+    await page.locator('main a[href^="/projects/"]').first().click()
+    await page.waitForURL(/\/projects\//)
+    await page.getByRole('link', { name: /next project/i }).click()
+    await page.waitForLoadState('networkidle')
+    expect(violations).toEqual([])
+    expect(other).toEqual([])
+  })
+
+  test('a script added to the page by hand is blocked by the policy and does not run', async ({
+    page,
+  }) => {
+    await page.goto('/')
+    const directive = await blockedBy(page, 'script-src', () =>
+      page.evaluate(() => {
+        const script = document.createElement('script')
+        script.textContent = 'window.__injected = true'
+        document.body.append(script)
+      }),
+    )
+    expect(directive).toMatch(/^script-src/)
+    expect(
+      await page.evaluate(() => (window as unknown as { __injected?: boolean }).__injected),
+    ).toBeUndefined()
+  })
+
+  test('a style attribute added by hand is blocked by the policy', async ({ page }) => {
+    await page.goto('/')
+    const directive = await blockedBy(page, 'style-src', () =>
+      page.evaluate(() => {
+        const box = document.createElement('div')
+        box.id = 'injected-style'
+        box.setAttribute('style', 'color: rgb(1, 2, 3)')
+        document.body.append(box)
+      }),
+    )
+    expect(directive).toMatch(/^style-src/)
+    expect(
+      await page.locator('#injected-style').evaluate((el) => getComputedStyle(el).color),
+    ).not.toBe('rgb(1, 2, 3)')
+  })
+})
+
+test.describe('privacy (FR-026)', () => {
+  test('no cookies, no violations and nothing from other sites while using the page', async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    const violations = await watchViolations(page)
+    const other = watchOtherHosts(page, baseURL ?? '')
+    await page.goto('/')
+    await page.getByRole('switch', { name: /always reduce motion/i }).check()
+    await page.getByRole('switch', { name: /always reduce motion/i }).uncheck()
+    await page.goto('/about')
+    await page.goto('/nope')
+    await page.getByRole('link', { name: /map/i }).first().click()
+    await page.waitForURL(/\/system$/)
+    expect(await context.cookies()).toEqual([])
+    expect(violations).toEqual([])
+    expect(other).toEqual([])
+  })
+})

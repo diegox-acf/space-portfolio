@@ -15,3 +15,6 @@ docs/explorations/
 *.md
 .specify/
 .claude/
+
+# Test pages must stay exactly as Next.js writes them
+tests/fixtures/

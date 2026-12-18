@@ -1,7 +1,17 @@
-// Runs after `next build` (pnpm build): fixes what the static export gets wrong (research R8).
-// The page security policy (CSP) is added here in T069.
-import { readdirSync, renameSync, rmSync, rmdirSync, statSync } from 'node:fs'
+// Runs after `next build` (pnpm build): fixes what the static export gets wrong (research R8)
+// and writes each page's security policy (research R1, contracts/headers.md).
+import { createHash } from 'node:crypto'
+import {
+  readFileSync,
+  readdirSync,
+  renameSync,
+  rmSync,
+  rmdirSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs'
 import { join, sep } from 'node:path'
+import { scriptElements, startTags } from './html-tags.ts'
 
 export interface FinalizeResult {
   /** Prefetch files given their flat name. */
@@ -75,7 +85,73 @@ export function finalizeExport(dir: string): FinalizeResult {
   return { renamed, removed }
 }
 
+// --- Page security policy (CSP) -------------------------------------------------------------
+// Next.js writes inline scripts whose content differs on every page, and a static export has no
+// server to send nonces. So each page gets a meta tag that allows its own inline scripts by hash.
+// The header in vercel.json holds only what a meta tag can't set (frame-ancestors).
+
+const POLICY_TAG = '<meta http-equiv="Content-Security-Policy"'
+
+/** The text of every inline script in a page, in order. JSON-LD counts too. */
+export function inlineScripts(html: string): string[] {
+  return scriptElements(html)
+    .filter((script) => !script.attributes.has('src'))
+    .map((script) => script.body)
+}
+
+const hash = (text: string) =>
+  `'sha256-${createHash('sha256').update(text, 'utf8').digest('base64')}'`
+
+/** The policy for a page whose inline scripts have these hashes (contracts/headers.md). */
+function policy(hashes: string[]): string {
+  return [
+    "default-src 'self'",
+    ['script-src', "'self'", ...hashes].join(' '),
+    "style-src 'self'",
+    "img-src 'self'",
+    "font-src 'self'",
+    "connect-src 'self'",
+    "object-src 'none'",
+    "base-uri 'none'",
+    "form-action 'none'",
+  ].join('; ')
+}
+
+/** The page with its policy tag right after the charset tag. Stops the build if it can't be. */
+export function withPolicy(html: string, file: string): string {
+  const metas = startTags(html, 'meta')
+  if (
+    metas.some(
+      (meta) => meta.attributes.get('http-equiv')?.toLowerCase() === 'content-security-policy',
+    )
+  ) {
+    throw new Error(`${file}: already has a policy tag`)
+  }
+  const charset = metas.find((meta) => meta.attributes.get('charset')?.toLowerCase() === 'utf-8')
+  if (!charset) throw new Error(`${file}: no utf-8 charset tag, so the policy has no place`)
+  const scripts = scriptElements(html)
+  if (scripts.some((script) => script.start < charset.start)) {
+    throw new Error(`${file}: a script comes before the charset tag, so the policy would miss it`)
+  }
+  const hashes = [...new Set(inlineScripts(html).map(hash))]
+  return `${html.slice(0, charset.end)}${POLICY_TAG} content="${policy(hashes)}"/>${html.slice(charset.end)}`
+}
+
+/** Writes the policy into every HTML page of the export. Returns the number of pages. */
+export function addPolicies(dir: string): number {
+  const pages = entries(dir).filter((path) => path.endsWith('.html'))
+  for (const page of pages) {
+    const file = join(dir, page)
+    writeFileSync(file, withPolicy(readFileSync(file, 'utf8'), page))
+  }
+  return pages.length
+}
+
 if (import.meta.main) {
   const { renamed, removed } = finalizeExport('out')
-  console.log(`Export: ${renamed} prefetch files renamed, ${removed.length} empty routes removed`)
+  const pages = addPolicies('out')
+  console.log(
+    `Export: ${renamed} prefetch files renamed, ${removed.length} empty routes removed, ` +
+      `policy written into ${pages} pages`,
+  )
 }

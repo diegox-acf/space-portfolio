@@ -13,6 +13,7 @@
     "start": "node scripts/serve-out.ts",
     "tokens": "node scripts/tokens.ts",
     "check:content": "node scripts/check-content.ts",
+    "check:size": "node scripts/check-size.ts",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

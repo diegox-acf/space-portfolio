@@ -48,6 +48,24 @@ export default defineConfig([
       'no-restricted-syntax': ['error', ...rawValues],
       // No style attributes: the page policy blocks inline styles (research R1).
       'react/forbid-dom-props': ['error', { forbid: ['style'] }],
+      // Both write markup the page policy blocks: next/image a style attribute, next/script an
+      // inline script that is not in the page's hash list (research R1).
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: 'next/image',
+              message: 'Use <img> with width and height: next/image writes a style attribute.',
+            },
+            {
+              name: 'next/script',
+              message:
+                'Use a script file or the boot script: next/script inline code is not hashed.',
+            },
+          ],
+        },
+      ],
     },
   },
   {
