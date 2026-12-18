@@ -71,7 +71,7 @@ description: "Task list for feature 001, plain view + foundation"
   - › Placeholders: the forms for months, `Profile.careerStartYear`, `Link.href` and `Project.media`.
 - [x] T017 [P] Create `content/site.ts` with the site address (a local address until T081) and `launched: false` (FR-025)
 - [x] T018 Write the placeholder content: `content/profile.ts`, `projects.ts` (6), `experiments.ts` (4), `roles.ts` (5), `extras.ts` (4), `stack.ts` (the 17 seed items; Go is `occasional`), `now.ts` (3), `dev-null.ts` (3), `colophon.ts`, `void-feed.ts` and `off-cv.ts`. Only the full name, the nickname, the technology names and the number of roles are real (FR-022). Each project gets a `[screenshot]` media (data-model.md › Placeholders, `Project.media`)
-- [ ] T019 ⛔ Gate (not blocking): Diego confirms the tier of each technology in `content/stack.ts`. Needed before T087
+- [x] T019 ⛔ Gate (not blocking): Diego confirms the tier of each technology in `content/stack.ts`. Needed before T087
 - [x] T020 [P] Write failing unit tests in `tests/unit/content-index.test.ts` for data-model.md › Order:
   - `Project.date`, `Extra.date`, `Experiment.year` and `Role.start`: newest first, equal dates by title.
   - Bracketed months sort by the value inside.
@@ -149,7 +149,7 @@ description: "Task list for feature 001, plain view + foundation"
 - [x] T044 [P] [US1] Build the 404 page `app/not-found.tsx`: "404 · lost in space", with links to the home page and the map
 - [x] T045 [US1] Build, then run T028–T032 until they pass: `tests/unit/site-map.test.ts`, `tests/component/cards.test.tsx`, `tests/component/markdown.test.tsx`, `tests/e2e/pages.spec.ts` and `tests/e2e/navigation.spec.ts`. Run each Playwright file on its own
 - [x] T046 [US1] Run the review agents in parallel, `ecc:typescript-reviewer` and `ecc:react-reviewer`, on the US1 changes in `app/`, `src/` and `content/`. They report only; fix the findings here
-- [ ] T047 [US1] ⛔ Gate: Diego reviews the built pages on the preview address (D-052, FR-011). Changes he asks for go into `docs/design/components.md` first, then the code (`docs/engineering/sdd-workflow.md`)
+- [x] T047 [US1] ⛔ Gate: Diego reviews the built pages on the preview address (D-052, FR-011). Changes he asks for go into `docs/design/components.md` first, then the code (`docs/engineering/sdd-workflow.md`)
 
 **Checkpoint**: the whole portfolio can be read in plain pages. This is the MVP.
 
@@ -249,8 +249,8 @@ description: "Task list for feature 001, plain view + foundation"
 - [x] T070 [US4] Add the security headers from `contracts/headers.md` to `vercel.json`. T068 must pass through `pnpm start`. **Hard task**
 - [x] T071 [P] [US4] Write `scripts/check-size.ts` (`pnpm check:size`), so that T067 passes
 - [x] T072 [US4] Finish `.github/workflows/ci.yml` in the order from `contracts/commands.md`: add `pnpm audit --audit-level high`, `pnpm check:size`, the Chromium install, both Playwright projects, and the report as an artifact when a run fails
-- [ ] T073 [US4] ⛔ Gate: Diego turns on the branch rule for `main` that requires the CI check from `.github/workflows/ci.yml`. Check that it works with a deliberately failing commit on a test branch (quickstart 9); delete that branch afterwards
-- [ ] T074 [US4] Check the preview deploy against `specs/001-plain-view/contracts/headers.md`:
+- [x] T073 [US4] ⛔ Gate: Diego turns on the branch rule for `main` that requires the CI check from `.github/workflows/ci.yml`. Check that it works with a deliberately failing commit on a test branch (quickstart 9); delete that branch afterwards
+- [x] T074 [US4] Check the preview deploy against `specs/001-plain-view/contracts/headers.md`:
   - `curl -I` shows the headers.
   - `/about/`, `/dev/null` and `/dev/null/` open the right page.
   - The console is clean on every page type, also on a real phone.
