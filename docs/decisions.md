@@ -269,3 +269,9 @@ Study pages referenced below live in [explorations/](explorations/).
 - **Hero:** the disk is tilted so the camera on the hill sees it from just above its plane, so the hump is always on top.
 - **Same model** in the hero and at /dev/null (plus the gravity-trap ring there).
 - **Rejected:** A open disk, B lensed disk (simple ring), C thick disk, D spiral drain; and the first sample's flat disk, which hid behind the hole.
+
+**D-054 · Feature 01 analysis: Next project, media rules, touch areas** · 2026-12-18 · From `/speckit-analyze` on feature 001
+- **Decided (Diego):** a plain project page ends with **Next project →**, like the card's "Next planet →". "Next" is the next older project; the oldest leads to the newest. Take off stays universe-only.
+- **`Project.media`:** left out when missing, with no gap. `src` is a file on this site under `/media/` (the page policy allows only this site), `alt` is required, and a clip is a short muted video (`.webm` or `.mp4`). Placeholder content uses `[screenshot]`, which draws a dashed slot.
+- **Small and icon buttons:** the element itself is the 44 px touch area and the 36 px shape is drawn inside it. A margin is not clickable, so it can't count as touch area.
+- **Reduced-motion control:** the UI kit's pill switch (D-051), "Always reduce motion": off follows the system, on always reduces. This replaces the two radio buttons in the feature 01 plan.

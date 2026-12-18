@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-17
 
-**Status**: Approved by Diego, 2026-12-17
+**Status**: Approved by Diego, 2026-12-17; updated 2026-12-18 after the analysis (D-054), approved by Diego
 
 **Input**: User description: "Feature 01, plain view + foundation, from docs/features/01-plain-view.md (the source of truth)"
 
@@ -30,7 +30,7 @@ A visitor opens the site on a phone or a laptop and reads who Diego is, what Die
 
 **Acceptance Scenarios**:
 
-1. **Given** a first-time visitor, **When** they open the home page, **Then** they see the DIEGO✦ wordmark, the full name, the tagline, and a section for each of About, Projects, Experiments, Experience, Stack, Extras, Now, /dev/null and Contact, with every item in the short form of FR-032.
+1. **Given** a first-time visitor, **When** they open the home page, **Then** they see the full name above the DIEGO✦ wordmark, then the tagline, and a section for each of About, Projects, Experiments, Experience, Stack, Extras, Now, /dev/null and Contact, with every item in the short form of FR-032.
 2. **Given** the home page, **When** the visitor picks a project, experiment, extra or section, **Then** its own page opens at its own address with the full content.
 3. **Given** a browser with scripting turned off, **When** the visitor opens any page, **Then** all of its content and links are there and work.
 4. **Given** a phone 320 px wide, **When** the visitor reads any page, **Then** the same content appears in one column without sideways scrolling, and every control is at least 44 px.
@@ -109,7 +109,7 @@ Someone pastes a link to a page in a chat, and the preview shows what it is. Aft
 
 ### Edge Cases
 
-- **Optional content is missing** (no link, no moons, no location): that part is left out, with no empty label or gap.
+- **Optional content is missing** (no link, no moons, no screenshot, no location): that part is left out, with no empty label or gap. Placeholder content shows a dashed slot where the screenshot will go.
 - **A content type has no entries:** its section disappears from the home page, the map and the header, its short address opens the top of the home page, and the build still succeeds.
 - **Very long titles, words or lists:** text wraps inside its card at 320 px and at 200% zoom.
 - **The browser blocks local storage:** the reduced-motion switch still works for the current page, with no error.
@@ -126,7 +126,7 @@ Someone pastes a link to a page in a chat, and the preview shows what it is. Aft
 
 - **FR-001**: The site MUST have the pages in the page list of the [feature doc](../../docs/features/01-plain-view.md): home, about, one per project, one per experiment, experience, stack, one per extra, now, /dev/null, contact, system (the map), colophon, and a page for unknown addresses.
 - **FR-002**: Every page MUST show all its content and working links with scripting turned off.
-- **FR-003**: The home page MUST show the wordmark, the full name as the main heading, the tagline, and one section per content type, each linking to its pages.
+- **FR-003**: The home page MUST show the full name as the main heading above the DIEGO✦ wordmark, then the tagline, and one section per content type, each linking to its pages.
 - **FR-032**: The home page MUST list every item in short form, and leave the rest to the item's own page:
   - Projects: title, tagline and date.
   - Experiments: title, summary and year.
@@ -138,6 +138,7 @@ Someone pastes a link to a page in a chat, and the preview shows what it is. Aft
 - **FR-004**: Every page MUST have a header with the mission patch and the nickname, linking to the home page. Next to them, laptops MUST show links to Projects (that section of the home page), Experience, About, Contact and Map; phones MUST show Map only. Every page MUST also have a footer with contact, map and colophon links and the reduced-motion switch.
 - **FR-005**: The map page MUST list every page of the site except the unknown-address page.
 - **FR-031**: `/projects`, `/experiments` and `/extras` MUST forward to the matching section of the home page, also with scripting turned off. They are not pages, so they are not in the map or the sitemap.
+- **FR-033**: A project page MUST end with a link to the next project: the next older one, and the oldest leads to the newest (D-054).
 - **FR-006**: Lists MUST be ordered from the content itself: newest first for projects, experiments, roles and extras; by category, then tier, for the stack.
 - **FR-007**: The site MUST NOT show links to things that don't exist yet, such as "Enter the universe", the terminal or the ship cursor switch.
 
@@ -187,7 +188,7 @@ Someone pastes a link to a page in a chat, and the preview shows what it is. Aft
 Fields and counts are defined in [content-model.md](../../docs/experience/content-model.md).
 
 - **Profile**: who Diego is. Name, nickname, tagline, bio, career start year and links.
-- **Project**: a featured piece of work, with a date, scope, role, highlights, up to two sub-features ("moons") and links. Refers to stack items.
+- **Project**: a featured piece of work, with a date, scope and scope note, role, highlights, up to two sub-features ("moons"), an optional screenshot or short clip, and links. Refers to stack items.
 - **Experiment**: a small project with a short summary, a year and an optional link.
 - **Role**: a job in the mission log, with company, title, dates, what shipped and a patch motto.
 - **Extra**: a certification, talk, open-source work, article or award.

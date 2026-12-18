@@ -26,7 +26,7 @@ pnpm test:e2e tests/e2e/<file>   # only what the change touches; CI runs everyth
 |---|---|---|---|
 | 1 | Open every page in [routes.md](./contracts/routes.md) at 320 px, phone and laptop size, with scripting off | All content and links there, no sideways scrolling | US1, SC-004 |
 | 2 | Open `/projects` with scripting off, then `/nope` | Home page at Projects; "404 · lost in space" with status 404 | US1 |
-| 3 | Go through the home page and a project with Tab only | Skip link first, ring visible on cream **and** on the dark /dev/null card, logical order | US2, SC-006 |
+| 3 | Go through the home page and a project with Tab only | Skip link first, ring visible on the navy page, on cream cards **and** on the dark /dev/null card, logical order | US2, SC-006 |
 | 4 | Choose "Always reduce", reload, open another page | Still on; hover changes colour, nothing moves | US2 |
 | 5 | Read a page with NVDA | One main heading, clear names, the switch is announced | US2 |
 | 6 | Change a project title, rebuild | New title on its page, home, map, page title and link preview | US3, SC-008 |

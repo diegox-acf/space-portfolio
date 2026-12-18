@@ -53,7 +53,9 @@ Ship a complete, fast, accessible content site, with no 3D, that every later fea
 | Now, /dev/null | Names only |
 | Contact | All the links |
 
-**Layout:** retro poster style in DOM: the layout of screen 10 of `space-design-drafts.html` on the site mock's night look, a navy page with grain and cream cards with ink borders and hard shadows, built with the UI kit's components ([D-051](../decisions.md), [D-052](../decisions.md); details in [design/components.md](../design/components.md)). The page colour is settled in the plain view round, after the site mock ([D-049](../decisions.md)). A header with the patch, the nickname and a "**Enter the universe**" link (hidden until feature 02 exists; afterwards it plays the S3 poster swap).
+**Project pages** end with a **Next project →** link: the next older project, and the oldest leads to the newest ([D-054](../decisions.md)).
+
+**Layout:** retro poster style in DOM: the layout of screen 10 of `space-design-drafts.html` on the site mock's night look, a navy page with grain and cream cards with ink borders and hard shadows, built with the UI kit's components ([D-051](../decisions.md), [D-052](../decisions.md); details in [design/components.md](../design/components.md)). A header with the patch, the nickname and a "**Enter the universe**" link (hidden until feature 02 exists; afterwards it plays the S3 poster swap).
 
 **Header links** ([D-042](../decisions.md)): on a laptop, Projects (that section of the home page), Experience, About, Contact and Map. On a phone, Map only. The footer has contact, map and colophon links on both.
 

@@ -65,7 +65,7 @@ Exact values: [contracts/headers.md](./contracts/headers.md).
 
 **Decision**: one Tailwind variant, `calm:`, that is on when the device asks for less motion **or** when `<html data-motion="reduce">`. The footer switch writes `sp:motion`. A short inline script in the head applies the saved choice before the first paint and marks that scripting is on, which is what makes the switch visible.
 
-**Rationale**: tested with both triggers. Two native radio buttons already announce their state and work with the keyboard.
+**Rationale**: tested with both triggers. The control is the UI kit's pill switch (D-051, D-054): one native checkbox with `role="switch"`, labelled "Always reduce motion". Off follows the system; on always reduces. A native checkbox already announces its state and works with the keyboard.
 
 **Not now**: zustand and GSAP. One saved value and CSS hovers don't need them. They arrive with feature 02.
 
@@ -122,4 +122,4 @@ Every text pair planned for this feature passes AA except two, which are limited
 
 **Problem found**: the dashed `sun` focus ring from [motion.md](../../docs/design/motion.md) has a contrast of only **1.15 on cream cards**, where most links are. WCAG asks for 3, so the ring would be almost invisible.
 
-**Decision**: keep the dashed sun ring and draw it on a solid `ink` band. Sun on ink is 12.1 and ink on cream is 13.9, so it is visible on both backgrounds. It is part of the comparison page (FR-011).
+**Decision**: keep the dashed sun ring and draw it on a solid `ink` band. Sun on ink is 12.1 and ink on cream is 13.9, so it is visible on both backgrounds. It is drawn in the UI kit (D-051).

@@ -56,7 +56,7 @@ Fields that aren't free text use these forms: a month is written `[2025-06]` (sh
 | `highlights` | string[] | 2–4 bullets |
 | `moons` | `{ name, description }[]` | 0–2 sub-features |
 | `links` | `{ live?, repo?, writeup? }` | |
-| `media` | `{ src, alt, kind: 'image' \| 'clip' }?` | screenshot or short clip in the card; a placeholder slot until it exists ([D-050](../decisions.md)) |
+| `media` | `{ src, alt, kind: 'image' \| 'clip' }?` | screenshot or short clip in the card ([D-050](../decisions.md)). Left out when missing. `src` is a file on this site under `/media/`, `alt` is required, and a clip is a short muted video (`.webm` or `.mp4`). Placeholder content uses `[screenshot]`, which draws the dashed slot ([D-054](../decisions.md)) |
 | `palette` | token name? | optional accent for the planet (from P1 only) |
 
 ### Experiment (asteroid)

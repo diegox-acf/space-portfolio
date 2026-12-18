@@ -128,10 +128,10 @@ check content  →  next build  →  finalize export
 
 | When | What |
 |---|---|
-| Step 4 | Review the built pages on the preview after US1 (D-052) |
 | Step 2 | Connect the repository to Vercel. Make sure previews open without a login, and turn off the Vercel toolbar (it loads from another domain, so the policy blocks it) |
 | Step 2 | Turn on the branch rule for `main` that requires the CI check |
 | Step 3 | Confirm the tier of each of the 17 technologies. The home page shows only the core ones |
+| Step 4 | Review the built pages on the preview after US1 (D-052) |
 
 ## Docs updated after approval
 
@@ -147,6 +147,7 @@ Done on 2026-12-17, before `/speckit-tasks`.
 | `design/motion.md` | Focus ring: dashed sun on a solid ink band |
 | `experience/content-model.md` | Chosen format; placeholders for dates and links |
 | `features/01-plain-view.md` | Close the open questions |
+| `decisions.md`, `design/`, `experience/content-model.md`, `features/01-plain-view.md`, `later.md` | **D-047 to D-054**, added after the tasks (2026-12-18): the 15 P1 colours, text sizes and component tokens (D-051); the navy page, with the design gate closed (D-052); the hero order, `scopeNote` and `media` (D-050); the media rules, Next project, touch areas and the motion switch (D-054) |
 
 ## Risks
 

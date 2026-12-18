@@ -20,9 +20,9 @@ A surface sets the line colour: `cream` lines on navy, `ink` lines on cream and 
 
 | Component | Spec | Accessibility |
 |---|---|---|
-| **Button** | Pill, 44 px tall, 700 at body size. **Primary:** `orange`, 3 px ink border, 4 px ink shadow straight down. **Secondary:** filled with the surface colour (`sky` on navy, `cream` on paper), 3 px line-colour border, 4 px shadow (`void` on navy, `ink` on paper). **Hover (B4):** lifts 2 px, shadow grows to 6 px, red and teal outlines shift out by 3 px. **Press:** drops 4 px onto its shadow (the stamp). **Small:** drawn 36 px tall, 13 px text, with an invisible 4 px margin so the touch area is 44 px. **Disabled ("unprinted"):** dashed line-colour outline, no fill, no shadow, no hover | Native `<button>`; focus ring; 44 px touch area |
+| **Button** | Pill, 44 px tall, 700 at body size. **Primary:** `orange`, 3 px ink border, 4 px ink shadow straight down. **Secondary:** filled with the surface colour (`sky` on navy, `cream` on paper), 3 px line-colour border, 4 px shadow (`void` on navy, `ink` on paper). **Hover (B4):** lifts 2 px, shadow grows to 6 px, red and teal outlines shift out by 3 px. **Press:** drops 4 px onto its shadow (the stamp). **Small:** the button element is 44 px tall (the touch area) and draws a 36 px pill inside it, 13 px text ([D-054](../decisions.md): a margin is not part of the touch area). **Disabled ("unprinted"):** dashed line-colour outline, no fill, no shadow, no hover | Native `<button>`; focus ring; 44 px touch area |
 | **Launch button** | Primary button + B3 orbiting ✦ on hover and focus | Label "Launch" |
-| **Icon button** | Round, drawn 36 px (44 px touch), 2 px line-colour border, 19 px icon. Hover fill `horizon` on navy, `sun` on paper; press drops 2 px | `aria-label`; the icon is `aria-hidden` |
+| **Icon button** | Round, drawn 36 px inside a 44 px element (the touch area), 2 px line-colour border, 19 px icon. Hover fill `horizon` on navy, `sun` on paper; press drops 2 px | `aria-label`; the icon is `aria-hidden` |
 | **Icons** | Line icons on a 24 px grid, 2–2.3 px round strokes in the text colour: autopilot, terminal, sound, muted, menu, share, external, plain view, back, close, info | Decorative |
 | **Link** | `cream` on navy, `ink` on paper, 700. A 1 px underline at rest, replaced on hover and focus by a 2.5 px line drawn from the left (L1) | Always underlined, so links inside sentences pass WCAG |
 | **Current page** | A 4 px bar under the nav link: `orange` on navy, `orangeInk` on paper | `aria-current="page"` |
@@ -155,6 +155,7 @@ Built from what is approved ([D-052](../decisions.md)): the layout of drafts scr
 - **Footer:** navy, with a 3 px cream line above it; contact, map and colophon links, the reduced-motion switch, and the ship-cursor toggle from feature 08.
 
 - **Grid:** item cards in 3 columns on a laptop (screen 10), one full-width column under 760 px (FR-012).
+- **Item pages:** the full card. A project page ends with **Next project →**: the next older project, and the oldest leads to the newest. Take off is universe-only ([D-054](../decisions.md)).
 
 Same card components as the universe, without the 3D.
 
