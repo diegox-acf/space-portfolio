@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Space portfolio · UI kit v1</title>
+<style>
+  :root{
+    /* P1 palette */
+    --sky:#141c38;--horizon:#2f3f6e;--hill:#0a0e1f;--cream:#f3e6c8;--ink:#141a2e;--void:#05060c;
+    --orange:#f08a3c;--sun:#ffd27a;--red:#d9483b;--teal:#3fb8b0;--orangeInk:#9a4310;--redInk:#a3301f;--tealInk:#1d6f69;
+    --arrive:cubic-bezier(.2,1.25,.35,1);--leave:cubic-bezier(.5,0,.75,0);
+    /* this page's own chrome (not part of the kit) */
+    --page:#e9e4da;--text:#1d1d24;--muted:#57545f;--pin:#e0245e;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--page);color:var(--text);font:15px/1.5 system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+  .wrap{max-width:1480px;margin:0 auto;padding:32px 24px 90px}
+  h1.pt{font-size:30px;margin:0 0 6px;letter-spacing:-.01em}
+  .lead{margin:0 0 6px;color:var(--muted);max-width:1040px}
+  .bar{position:sticky;top:0;z-index:50;background:var(--page);border-bottom:1px solid #d3cbbd;margin:16px -24px 0;padding:10px 24px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .bar a{font:600 13px system-ui;color:var(--text);text-decoration:none;padding:4px 10px;border-radius:999px;border:1.5px solid #cfc6b6;background:#fff}
+  .bar a:hover{border-color:var(--text)}
+  .bar label{font:600 13px system-ui;display:inline-flex;gap:6px;align-items:center;margin-left:8px;cursor:pointer}
+  .bar label:first-of-type{margin-left:auto}
+  section.sec{margin-top:44px;scroll-margin-top:60px}
+  section.sec>h2{font-size:24px;margin:0 0 4px;letter-spacing:-.01em}
+  section.sec>h2 span{color:var(--pin);margin-right:8px;font-variant-numeric:tabular-nums}
+  section.sec>.lead{margin-bottom:16px}
+  .badge{display:inline-block;font:700 11px/18px system-ui,sans-serif;letter-spacing:.04em;padding:0 7px;border-radius:999px;color:#fff;vertical-align:2px}
+  .b-pick{background:var(--pin)} .b-prop{background:#2f3f6e} .b-set{background:#1d6f69} .b-rec{background:#1d6f69}
+  code{font:12.5px ui-monospace,Consolas,monospace;background:rgba(0,0,0,.06);padding:0 4px;border-radius:4px}
+
+  /* summary of picks */
+  .sum{background:#fff;border-radius:14px;padding:16px 18px;margin-top:18px}
+  .sum h2{margin:0 0 4px;font-size:19px}
+  .sum table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+  .sum td,.sum th{padding:6px 8px;border-top:1px solid #eee6d8;text-align:left;vertical-align:middle}
+  .sum th{font-size:12px;color:var(--muted);font-weight:700;border-top:0}
+  .sum td:first-child{font:700 13px ui-monospace,Consolas,monospace;color:var(--pin);width:44px}
+  .seg{display:inline-flex;gap:4px;flex-wrap:wrap}
+  .seg button,.pick{font:600 12.5px system-ui;height:30px;padding:0 11px;border-radius:999px;border:1.5px solid #cfc6b6;background:#fff;color:var(--text);cursor:pointer}
+  .seg button[aria-pressed="true"],.pick[aria-pressed="true"]{background:var(--text);border-color:var(--text);color:#fff}
+  .seg button .r,.pick .r{color:#1d6f69;font-weight:800}
+  .seg button[aria-pressed="true"] .r,.pick[aria-pressed="true"] .r{color:#9ff0e8}
+  .reply{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}
+  .reply output{font:600 13px ui-monospace,Consolas,monospace;background:#f6f1e7;border-radius:8px;padding:7px 10px;flex:1;min-width:280px}
+
+  /* choice blocks */
+  .choice{background:#fff;border-radius:14px;padding:16px 18px;margin-top:18px;scroll-margin-top:60px}
+  .choice>h3{margin:0;font-size:18px}
+  .choice>h3 .kid{font:700 14px ui-monospace,Consolas,monospace;color:var(--pin);margin-right:8px}
+  .choice>p{margin:2px 0 12px;color:var(--muted);font-size:14px;max-width:1000px}
+  .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:14px}
+  .opt{border:1.5px solid #e2d9c8;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px}
+  .opt.chosen{border-color:var(--text);box-shadow:0 0 0 1.5px var(--text)}
+  .opt>header{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .opt>header b{font-size:15px}
+  .opt>header .src{font-size:12px;color:var(--muted)}
+  .opt>header .pick{margin-left:auto}
+  .opt>.on{margin:0;font-size:13px;color:var(--muted)}
+  .opt>.on b{color:var(--text)}
+  .single{background:#fff;border-radius:14px;padding:16px 18px;margin-top:18px}
+  .single>h3{margin:0;font-size:18px}
+  .single>p{margin:2px 0 12px;color:var(--muted);font-size:14px;max-width:1000px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:900px){.row2{grid-template-columns:1fr}}
+
+  /* ============ THE KIT ============ */
+  /* surfaces */
+  .sv,.sc{position:relative;border-radius:10px;padding:18px;overflow:hidden}
+  .sv{background:var(--sky);color:var(--cream)}
+  .sc{background:var(--cream);color:var(--ink)}
+  .sv{--line:var(--cream);--on-line:var(--ink);--sec-bg:var(--sky);--sec-sh:var(--void);--lk-teal:var(--teal);--bar:var(--orange);--ib-hover:var(--horizon);--help:var(--cream);--err-line:var(--red);--err-text:var(--sun)}
+  .sc,.card,.sheet,.menu,.ap{--line:var(--ink);--on-line:var(--cream);--sec-bg:var(--cream);--sec-sh:var(--ink);--lk-teal:var(--tealInk);--bar:var(--orangeInk);--ib-hover:var(--sun);--help:var(--soft);--err-line:var(--redInk);--err-text:var(--redInk)}
+  .sv::after,.sc::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:9;opacity:.14;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .8 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+  .sc::after{opacity:.22;mix-blend-mode:multiply;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .4  0 0 0 0 .3  0 0 0 .35 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+  .sl{font:700 10.5px/1 ui-monospace,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;opacity:.7;margin:0 0 12px}
+  .flex{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  .stack{display:grid;gap:12px;align-content:start}
+
+  /* pick-dependent tokens */
+  .k1-a{--fill:#fff7e6;--soft:#57545f}
+  .k1-b{--fill:var(--cream);--soft:var(--ink)}
+  .k2-a{--fs-body:15px;--fs-card:14px;--fs-small:13px;--fs-chip:12px;--fs-label:11px;--fs-input:13px;--fs-page:30px}
+  .k2-b{--fs-body:16px;--fs-card:15px;--fs-small:14px;--fs-chip:13px;--fs-label:12px;--fs-input:16px;--fs-page:32px}
+  .k3-a{--bw-thin:2px;--bw-ctl:2.5px;--bw-card:3px;--sh-btn:4px;--sh-lbl:5px;--sh-card:6px}
+  .k3-b{--bw-thin:2px;--bw-ctl:3px;--bw-card:3px;--sh-btn:4px;--sh-lbl:4px;--sh-card:6px}
+
+  /* focus: dashed sun ring on an ink band (D-020, D-046) */
+  .kit :focus-visible,.kit .is-focus{outline:3px dashed var(--sun)!important;outline-offset:3px;box-shadow:0 0 0 6px var(--ink)!important}
+
+  /* ---------- buttons (drafts + B4) ---------- */
+  .btn{all:unset;box-sizing:border-box;position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 22px;border-radius:999px;font:700 var(--fs-body) system-ui,sans-serif;cursor:pointer;white-space:nowrap;transition:transform .14s var(--arrive),box-shadow .14s var(--arrive),background .15s}
+  .btn.pri{background:var(--orange);color:var(--ink);border:var(--bw-ctl) solid var(--ink);box-shadow:0 var(--sh-btn) 0 var(--ink)}
+  .k4-a .btn.sec{background:transparent;border:var(--bw-ctl) solid var(--line);color:var(--line)}
+  .k4-b .btn.sec{background:var(--sec-bg);border:var(--bw-ctl) solid var(--line);color:var(--line);box-shadow:0 var(--sh-btn) 0 var(--sec-sh)}
+  /* B4: riso shift on hover, stamp on press (picked) */
+  .btn::before,.btn::after{content:"";position:absolute;inset:calc(-1 * var(--bw-ctl));border-radius:inherit;border:var(--bw-ctl) solid;opacity:0;pointer-events:none;transition:transform .2s var(--arrive),opacity .12s}
+  .btn::before{border-color:var(--red)} .btn::after{border-color:var(--teal)}
+  .btn:hover,.btn.is-hover{transform:translateY(-2px);text-shadow:-1.5px -1px 0 var(--red),1.5px 1px 0 var(--teal)}
+  .btn.pri:hover,.btn.pri.is-hover{box-shadow:0 calc(var(--sh-btn) + 2px) 0 var(--ink)}
+  .k4-b .btn.sec:hover,.k4-b .btn.sec.is-hover{box-shadow:0 calc(var(--sh-btn) + 2px) 0 var(--sec-sh)}
+  .btn:hover::before,.btn.is-hover::before{opacity:1;transform:translate(-3px,-2px)}
+  .btn:hover::after,.btn.is-hover::after{opacity:1;transform:translate(3px,2px)}
+  .btn:active,.btn.is-press{transform:translateY(var(--sh-btn));box-shadow:0 0 0 transparent!important;transition-duration:.05s;text-shadow:none}
+  .btn:active::before,.btn:active::after,.btn.is-press::before,.btn.is-press::after{opacity:0;transform:none}
+  .btn.sm,.k5-a .btn.sm{height:36px;padding:0 14px;font-size:13px}
+  .k5-b .btn.sm{height:44px;padding:0 18px;font-size:14px}
+  .hit{position:absolute;inset:-4px;border-radius:inherit;display:none}
+  .k5-a .hit{display:block}
+  .showhit .k5-a .hit,.opt[data-k="k5"] .k5-a .hit{outline:1.5px dashed var(--pin);outline-offset:0}
+  .opt[data-k="k5"] .k5-b .ib,.opt[data-k="k5"] .k5-b .btn.sm{outline:1.5px dashed var(--pin);outline-offset:0}
+  /* disabled (K12) */
+  .btn:disabled,.ib:disabled{cursor:not-allowed;transform:none!important;text-shadow:none!important}
+  .btn:disabled::before,.btn:disabled::after{display:none}
+  .k12-a .btn:disabled,.k12-a .ib:disabled{opacity:.45;box-shadow:none}
+  .k12-b .btn:disabled,.k12-b .ib:disabled{background:transparent!important;border-style:dashed!important;box-shadow:none!important}
+  .k12-b .btn:disabled{color:var(--line);border-color:var(--line)}
+  /* B3: the spark orbits Launch (picked) */
+  .launch .orbit{position:absolute;left:-16px;right:-16px;top:-13px;bottom:-13px;border:1.5px dashed var(--cream);opacity:0;border-radius:50%;transform:scale(.8);transition:opacity .2s,transform .35s var(--arrive);pointer-events:none}
+  .launch:hover .orbit,.launch:focus-visible .orbit,.launch.is-hover .orbit{opacity:.6;transform:none}
+  .launch .moon{position:absolute;left:0;top:0;width:16px;height:16px;offset-anchor:50% 50%;offset-rotate:0deg;offset-distance:12%}
+  .launch:hover .moon,.launch:focus-visible .moon,.launch.is-hover .moon{animation:orbit 1.8s linear infinite}
+  @keyframes orbit{from{offset-distance:0%}to{offset-distance:100%}}
+  /* icon buttons */
+  .ib{all:unset;box-sizing:border-box;position:relative;border-radius:50%;display:inline-grid;place-items:center;border:var(--bw-thin) solid var(--line);color:inherit;cursor:pointer;transition:background .15s,transform .14s var(--arrive)}
+  .k5-a .ib{width:36px;height:36px} .k5-b .ib{width:44px;height:44px}
+  .ib:hover,.ib.is-hover{background:var(--ib-hover)}
+  .sc .ib:hover,.sc .ib.is-hover,.card .ib:hover{color:var(--ink)}
+  .ib:active,.ib.is-press{transform:translateY(2px)}
+  .ib .ic{width:19px;height:19px}
+
+  /* ---------- links (K6), L1 ink draw (picked) ---------- */
+  .lk{color:inherit;font-weight:700;text-decoration:none;cursor:pointer;background:linear-gradient(currentColor,currentColor) 0 100%/0 2.5px no-repeat;padding-bottom:1px;transition:background-size .25s var(--leave)}
+  .lk:hover,.lk.is-hover,.lk:focus-visible{background-size:100% 2.5px;transition-timing-function:var(--arrive)}
+  .k6-b .lk{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+  .k6-b .lk:hover,.k6-b .lk.is-hover{text-decoration-color:transparent}
+  .k6-c .lk{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+  .k6-c .lk{color:var(--lk-teal)}
+  .prose{font-size:var(--fs-body);max-width:520px;margin:0}
+  .linkrow{display:flex;gap:16px;flex-wrap:wrap;font-size:var(--fs-small)}
+  /* nav, current page (K13) */
+  .nav{display:flex;gap:18px;align-items:center;font-size:var(--fs-small);flex-wrap:wrap}
+  .nav .home{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:17px;margin-right:auto;color:inherit;text-decoration:none}
+  .nav .home svg{width:36px;height:36px}
+  .nav a.lk{padding:4px 0}
+  .k13-a .nav a[aria-current]{box-shadow:inset 0 -4px 0 var(--bar)}
+  .k13-b .nav a[aria-current]{padding:4px 12px;border-radius:999px;text-decoration:none;background-image:none}
+  .k13-b .nav a[aria-current]{background:var(--line);color:var(--on-line)}
+
+  /* ---------- chips (K7), pills and labels (K8), keys ---------- */
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{display:inline-flex;align-items:center;color:var(--ink);background:var(--fill);border:var(--bw-thin) solid var(--ink);white-space:nowrap}
+  .k7-a .chip{font:700 var(--fs-chip)/1.5 system-ui,sans-serif;border-radius:999px;padding:1px 10px}
+  .k7-b .chip{font:600 var(--fs-chip)/1.5 ui-monospace,Consolas,monospace;border-radius:6px;padding:1px 8px}
+  button.chip{cursor:pointer}
+  button.chip:hover{background:var(--sun)}
+  .pill{display:inline-block;padding:5px 12px;border-radius:999px;background:var(--cream);color:var(--ink);font-weight:700;font-size:13px;border:var(--bw-thin) solid var(--ink);white-space:nowrap}
+  .k8-b .pill{border-radius:10px;border-width:var(--bw-ctl);box-shadow:var(--sh-lbl) var(--sh-lbl) 0 var(--ink)}
+  .ptag{display:inline-block;background:var(--cream);color:var(--ink);border:var(--bw-ctl) solid var(--ink);border-radius:10px;box-shadow:var(--sh-lbl) var(--sh-lbl) 0 var(--ink);padding:6px 11px;font-size:12.5px;line-height:1.35;white-space:nowrap}
+  .ptag b{display:block;font-size:15px}
+  kbd{display:inline-block;min-width:24px;text-align:center;border:1.5px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:0 6px;font:700 12px/20px system-ui;color:inherit;margin:0 1px}
+  .space{position:relative;height:190px}
+  .space svg{position:absolute;inset:0;width:100%;height:100%}
+
+  /* ---------- form controls ---------- */
+  .fld{display:grid;gap:5px;max-width:360px}
+  .fld>label{font-weight:800;font-size:var(--fs-small)}
+  .fld input{height:44px;border-radius:10px;border:var(--bw-ctl) solid var(--ink);padding:0 12px;font:var(--fs-input) ui-monospace,Consolas,monospace;background:var(--fill);color:var(--ink);width:100%}
+  .fld input::placeholder{color:var(--soft);opacity:.85}
+  .fld>label{color:inherit}
+  .fld .help{font-size:var(--fs-small);color:var(--help)}
+  .fld.err input{border-color:var(--err-line);border-width:3px}
+  .fld.err .help{color:var(--err-text);font-weight:700}
+  .k12-a .fld input:disabled{opacity:.45}
+  .k12-b .fld input:disabled{border-style:dashed;background:transparent}
+  .k12-b .fld input:disabled{border-color:var(--line);color:var(--line)}
+  .ctl{display:inline-flex;align-items:center;gap:10px;font-size:var(--fs-small);min-height:44px;cursor:pointer}
+  .ctl input{appearance:none;-webkit-appearance:none;margin:0;position:relative;flex:none;cursor:pointer}
+  .ctl .lamp{display:none}
+  /* K9 A: pill switch, box, round */
+  .k9-a .sw input{width:48px;height:28px;border-radius:999px;border:var(--bw-ctl) solid var(--line);background:transparent;transition:background .2s}
+  .k9-a .sw input::before{content:"";position:absolute;top:3px;left:3px;width:17px;height:17px;border-radius:50%;background:var(--line);transition:transform .25s var(--arrive)}
+  .k9-a .sw input:checked{background:var(--orange)}
+  .k9-a .sw input:checked::before{transform:translateX(calc(48px - 2 * var(--bw-ctl) - 23px));background:var(--ink) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'><path d='M0 -42 C 5 -10 10 -5 42 0 C 10 5 5 10 0 42 C -5 10 -10 5 -42 0 C -10 -5 -5 -10 0 -42 Z' fill='%23ffd27a'/></svg>") center/12px no-repeat}
+  .k9-a .cb input{width:24px;height:24px;border-radius:6px;border:var(--bw-ctl) solid var(--line);background:transparent}
+  .k9-a .cb input:checked{background:var(--orange) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%23141a2e' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/></svg>") center/18px no-repeat}
+  .k9-a .rd input{width:24px;height:24px;border-radius:50%;border:var(--bw-ctl) solid var(--line);background:transparent}
+  .k9-a .rd input:checked{background:radial-gradient(circle,var(--ink) 0 4.5px,var(--orange) 5.5px)}
+  /* K9 B: front panel (T4) */
+  .k9-b .ctl .lamp{display:block;width:14px;height:14px;border-radius:50%;border:2.5px solid var(--line);background:var(--orangeInk);flex:none;transition:background .1s,box-shadow .1s}
+  .k9-b .sw input{width:18px;height:28px;border-radius:5px;border:var(--bw-ctl) solid var(--line);background:var(--cream);transform:translateY(3px);transition:transform .08s,box-shadow .08s,background .08s}
+  .k9-b .sw input:checked{background:var(--red);transform:none;box-shadow:0 3px 0 var(--line)}
+  .k9-b .ctl input:checked~.lamp{background:var(--sun);box-shadow:0 0 8px var(--sun)}
+  .k9-b .cb input{width:22px;height:22px;border-radius:5px;border:var(--bw-ctl) solid var(--line);background:var(--orangeInk);transition:background .1s,box-shadow .1s}
+  .k9-b .rd input{width:22px;height:22px;border-radius:50%;border:var(--bw-ctl) solid var(--line);background:var(--orangeInk);transition:background .1s,box-shadow .1s}
+  .k9-b .cb input:checked,.k9-b .rd input:checked{background:var(--sun);box-shadow:0 0 8px var(--sun)}
+  .k9-b .cb .lamp,.k9-b .rd .lamp{display:none}
+  /* K9 C: stamp */
+  .k9-c .sw input{width:78px;height:30px;border-radius:999px;border:var(--bw-ctl) solid var(--line);background:transparent}
+  .k9-c .sw input::before,.k9-c .sw input::after{position:absolute;top:2px;bottom:2px;width:calc(50% - 2px);display:grid;place-items:center;border-radius:999px;font:800 11px/1 system-ui;letter-spacing:.08em;color:var(--line);transition:background .15s,color .15s}
+  .k9-c .sw input::before{content:"OFF";left:2px} .k9-c .sw input::after{content:"ON";right:2px}
+  .k9-c .sw input:not(:checked)::before,.k9-c .sw input:checked::after{background:var(--line);color:var(--on-line)}
+  .k9-c .sw input:checked::after{background:var(--orange)!important;color:var(--ink)!important}
+  .k9-c .cb input{width:24px;height:24px;border-radius:5px;border:var(--bw-ctl) solid var(--line);background:transparent}
+  .k9-c .rd input{width:24px;height:24px;border-radius:50%;border:var(--bw-ctl) solid var(--line);background:transparent}
+  .k9-c .cb input:checked,.k9-c .rd input:checked{background:var(--cream) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'><path d='M0 -44 C 5 -10 10 -5 44 0 C 10 5 5 10 0 44 C -5 10 -10 5 -44 0 C -10 -5 -5 -10 0 -44 Z' fill='%23f08a3c' stroke='%23141a2e' stroke-width='9' stroke-linejoin='round'/></svg>") center/19px no-repeat}
+  .k12-a .ctl input:disabled{opacity:.45;cursor:not-allowed}
+  .k12-b .ctl input:disabled{border-style:dashed;cursor:not-allowed;opacity:.8}
+  .ctl:has(input:disabled){cursor:not-allowed}
+
+  /* ---------- cards ---------- */
+  .card{background:var(--cream);color:var(--ink);border:var(--bw-card) solid var(--ink);border-radius:14px;padding:16px 18px;box-shadow:var(--sh-card) var(--sh-card) 0 var(--ink);position:relative;z-index:1}
+  .card .tag{font-size:var(--fs-label);letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--orangeInk)}
+  .card h3,.card .h3{margin:2px 0 6px;font-size:26px;line-height:1.1;letter-spacing:-.01em;font-weight:800}
+  .card p{margin:0 0 10px;font-size:var(--fs-card)}
+  .card .chips{margin-bottom:10px}
+  .meta{font-size:var(--fs-small);margin-bottom:8px;color:var(--soft)}
+  .meta b{color:var(--ink)}
+  .slot{border:2px dashed var(--ink);border-radius:10px;display:grid;place-items:center;font-size:var(--fs-small);color:var(--soft);background:repeating-linear-gradient(135deg,rgba(20,26,46,.05) 0 8px,transparent 8px 16px);margin-bottom:10px}
+  .hl{list-style:none;padding:0;margin:0 0 8px;font-size:var(--fs-card);display:grid;gap:2px}
+  .hl li{position:relative;padding-left:18px}
+  .hl li::before{content:"";position:absolute;left:0;top:.3em;width:11px;height:11px;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'><path d='M0 -46 C 5 -10 10 -5 46 0 C 10 5 5 10 0 46 C -5 10 -10 5 -46 0 C -10 -5 -5 -10 0 -46 Z' fill='%23ffd27a' stroke='%23141a2e' stroke-width='10'/></svg>") center/contain no-repeat}
+  .mi{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--cream);border:2.5px solid var(--ink);vertical-align:-1px;margin:0 4px 0 2px}
+  .links{display:flex;gap:14px;font-size:var(--fs-small);margin-bottom:12px;flex-wrap:wrap;align-items:center}
+  .links .sep{width:1.5px;height:14px;background:var(--ink);opacity:.35}
+  .crow{display:flex;gap:10px;flex-wrap:wrap}
+  /* tabs and mission log (K11) */
+  .tabs{display:flex;gap:4px;margin:6px 0 0;padding:0 2px}
+  .tabs [role=tab]{all:unset;box-sizing:border-box;flex:1;height:40px;display:grid;place-items:center;font:800 12px ui-monospace,Consolas,monospace;color:var(--ink);background:var(--m);border:var(--bw-ctl) solid var(--ink);border-bottom:0;border-radius:10px 10px 0 0;cursor:pointer;transform:translateY(5px);transition:transform .2s var(--arrive)}
+  .tabs [role=tab][aria-selected=true]{transform:none;height:44px}
+  .tabs [role=tab]:hover{transform:translateY(2px)}
+  .tabs [role=tab][aria-selected=true]:hover{transform:none}
+  .tpanel{border:var(--bw-ctl) solid var(--ink);border-radius:0 0 10px 10px;padding:10px 12px;background:var(--fill);font-size:var(--fs-card)}
+  .tpanel h4,.log h4{margin:0;font-size:16px}
+  .tpanel .d,.log .d{font-size:var(--fs-small);color:var(--soft)}
+  .tpanel ul,.log ul{margin:6px 0 0;padding-left:18px}
+  .log{list-style:none;margin:6px 0 0;padding:0;position:relative}
+  .log::before{content:"";position:absolute;left:10px;top:8px;bottom:8px;width:3px;background:var(--ink)}
+  .log>li{position:relative;padding:0 0 10px 34px}
+  .log>li::before{content:"";position:absolute;left:1px;top:3px;width:21px;height:21px;border-radius:5px;background:var(--m);border:var(--bw-ctl) solid var(--ink)}
+  .log summary{cursor:pointer;list-style:none}
+  .log summary::-webkit-details-marker{display:none}
+  .log summary h4{display:inline}
+  .log summary::after{content:" ▸";font-size:12px}
+  .log details[open] summary::after{content:" ▾"}
+  .log ul{font-size:var(--fs-card)}
+
+  /* ---------- overlays ---------- */
+  .toastbox{position:relative;height:130px}
+  .toast{position:absolute;left:50%;top:14px;transform:translate(-50%,-120px);background:var(--cream);color:var(--ink);border:var(--bw-ctl) solid var(--ink);border-radius:10px;box-shadow:var(--sh-lbl) var(--sh-lbl) 0 var(--ink);padding:8px 14px;font-size:var(--fs-small);font-weight:600;white-space:nowrap;transition:transform .4s var(--arrive);display:flex;gap:8px;align-items:center}
+  .toast.on{transform:translate(-50%,0)}
+  .toast svg{width:16px;height:16px;flex:none}
+  .menu{background:var(--cream);color:var(--ink);border:var(--bw-card) solid var(--ink);border-radius:14px;box-shadow:var(--sh-card) var(--sh-card) 0 var(--ink);padding:6px 14px;display:grid;width:250px;--line:var(--ink)}
+  .menu .mh{font-size:var(--fs-label);letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--orangeInk);padding-top:6px}
+  .menu .ctl{justify-content:space-between;flex-direction:row-reverse}
+  .menu .ctl span.t{margin-right:auto}
+  .ap{width:220px;background:var(--cream);color:var(--ink);border:var(--bw-card) solid var(--ink);border-radius:14px;box-shadow:var(--sh-card) var(--sh-card) 0 var(--ink);padding:9px 8px 8px}
+  .ap h4{margin:0 4px 6px;font-size:var(--fs-label);letter-spacing:.12em;text-transform:uppercase;color:var(--orangeInk);display:flex;justify-content:space-between}
+  .ap h4 a{font:600 12px system-ui;letter-spacing:0;text-transform:none;color:var(--ink)}
+  .ap .it{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;gap:6px;width:100%;padding:3px 7px;border-radius:6px;font-size:var(--fs-small);cursor:pointer}
+  .ap .it:hover,.ap .it.is-hover{background:rgba(240,138,60,.3)}
+  .ap .sub{padding-left:18px}
+  .ap small{color:var(--soft)}
+  .ap .new{color:var(--orangeInk);font-weight:800}
+  .phone{width:300px;height:610px;border-radius:40px;background:#1d1d24;padding:10px;box-shadow:0 12px 30px rgba(20,26,46,.3);flex:none}
+  .pscreen{position:relative;width:280px;height:590px;border-radius:30px;overflow:hidden;background:var(--sky)}
+  .pscreen>svg{position:absolute;inset:0;width:100%;height:100%}
+  .sheet{position:absolute;left:0;right:0;bottom:0;height:400px;background:var(--cream);color:var(--ink);border-top:var(--bw-card) solid var(--ink);border-radius:22px 22px 0 0;padding:10px 16px 16px;z-index:2}
+  .sheet .handle{width:44px;height:5px;border-radius:3px;background:var(--ink);opacity:.4;margin:0 auto 10px}
+  .sheet h3{font-size:22px;margin:2px 0 4px;line-height:1.1}
+  .sheet p{font-size:var(--fs-card);margin:0 0 8px}
+  .sheet .tag{font-size:var(--fs-label);letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--orangeInk)}
+
+  /* foundations */
+  .sw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  .swatch{border-radius:10px;overflow:hidden;border:1.5px solid #d9d0c0;background:#fff;font-size:12.5px}
+  .swatch i{display:block;height:58px}
+  .swatch div{padding:6px 8px}
+  .swatch b{display:block;font-size:13px}
+  .swatch code{background:none;padding:0}
+  .scale{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap}
+  .scale div{display:grid;justify-items:center;gap:4px;font:600 12px ui-monospace,Consolas,monospace}
+  .scale .bx{background:var(--orange);border:2px solid var(--ink)}
+  .rad{width:64px;height:64px;background:var(--cream);border:3px solid var(--ink)}
+  .types{display:grid;gap:8px}
+  .types .r{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:baseline;border-top:1px dashed rgba(20,26,46,.25);padding-top:6px}
+  .types .r>span{font:600 11px ui-monospace,Consolas,monospace;opacity:.75}
+  .wm{font:800 64px/1 system-ui,sans-serif;letter-spacing:.02em;color:var(--cream);text-shadow:4px 4px 0 var(--red)}
+  .fn{font:600 13px/1.3 system-ui;letter-spacing:.26em;text-transform:uppercase;color:var(--sun)}
+  .note{font-size:13px;color:var(--muted);margin:8px 0 0}
+  .ann{font:600 11px ui-monospace,Consolas,monospace;opacity:.7;display:block;margin-top:4px}
+  .matrix{display:grid;grid-template-columns:130px repeat(5,minmax(120px,1fr));gap:10px;align-items:center}
+  .matrix .h{font:700 11px ui-monospace,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase;opacity:.7}
+  .matrix .l{font-size:13px;font-weight:700}
+  .matrix>div{display:flex;align-items:center;min-height:56px}
+  .ic{display:block}
+  .icgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px 6px}
+  .icgrid div{display:grid;justify-items:center;gap:4px;font-size:11px;text-align:center;opacity:.95}
+  .icgrid .ic{width:26px;height:26px}
+
+  /* reduced motion */
+  .rm *,.rm *::before,.rm *::after{animation:none!important;transition-duration:.01s!important}
+  .rm .btn:hover,.rm .btn.is-hover{transform:none;text-shadow:none}
+  .rm .btn:hover::before,.rm .btn:hover::after,.rm .btn.is-hover::before,.rm .btn.is-hover::after{opacity:0}
+  .rm .btn.pri:hover,.rm .btn.pri.is-hover{background:var(--sun)}
+</style>
+</head>
+<body>
+
+<!-- shared art: spark, black hole, patch, icon sets -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="g-disk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d9483b"/><stop offset=".33" stop-color="#f08a3c"/><stop offset=".5" stop-color="#ffd27a"/><stop offset=".67" stop-color="#f08a3c"/><stop offset="1" stop-color="#d9483b"/></linearGradient>
+    <linearGradient id="g-sun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#ef5a3a"/></linearGradient>
+    <symbol id="spark" viewBox="-50 -50 100 100" overflow="visible"><path d="M0 -46 C 5 -10 10 -5 46 0 C 10 5 5 10 0 46 C -5 10 -10 5 -46 0 C -10 -5 -5 -10 0 -46 Z" fill="#ffd27a" stroke="#141a2e" stroke-width="8" stroke-linejoin="round"/></symbol>
+    <symbol id="bh" viewBox="-200 -120 400 240" overflow="visible">
+      <path d="M -170 0 A 170 44 0 0 1 170 0" fill="none" stroke="url(#g-disk)" stroke-width="22"/>
+      <path d="M -96 2 A 96 96 0 0 1 96 2" fill="none" stroke="url(#g-disk)" stroke-width="12"/>
+      <circle r="66" fill="none" stroke="#ffd27a" stroke-width="3"/><circle r="61" fill="#05060c" stroke="#141a2e" stroke-width="4"/>
+      <path d="M -170 0 A 170 44 0 0 0 170 0" fill="none" stroke="url(#g-disk)" stroke-width="22"/>
+    </symbol>
+    <symbol id="patch" viewBox="0 0 240 240" overflow="visible">
+      <path id="patchRing" d="M 120 120 m -91 0 a 91 91 0 1 1 182 0 a 91 91 0 1 1 -182 0" fill="none"/>
+      <circle cx="120" cy="120" r="116" fill="#141a2e"/><circle cx="120" cy="120" r="108" fill="#f3e6c8" stroke="#f08a3c" stroke-width="5"/>
+      <circle cx="120" cy="120" r="76" fill="#141c38" stroke="#141a2e" stroke-width="4"/>
+      <text font-family="system-ui,sans-serif" font-size="12.5" font-weight="800" letter-spacing="2.6" fill="#141a2e"><textPath href="#patchRing">DIEGO ADRIAN CHARCA FLORES · EST. [YEAR] ·</textPath></text>
+      <use href="#bh" x="46" y="62" width="148" height="89"/>
+      <rect x="62" y="146" width="116" height="30" rx="5" fill="#f08a3c" stroke="#141a2e" stroke-width="3"/>
+      <text x="110" y="168" text-anchor="middle" font-family="system-ui,sans-serif" font-size="18" font-weight="900" letter-spacing="1" fill="#141a2e">DIEGO</text>
+      <use href="#spark" x="145" y="150" width="22" height="22"/>
+    </symbol>
+
+    <!-- icons A: line -->
+    <symbol id="i-a-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01" stroke-width="3"/></symbol>
+    <symbol id="i-a-term" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m4 17 6-6-6-6"/><path d="M12 19h8"/></symbol>
+    <symbol id="i-a-sound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></symbol>
+    <symbol id="i-a-mute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m22 9-6 6M16 9l6 6"/></symbol>
+    <symbol id="i-a-menu" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></symbol>
+    <symbol id="i-a-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></symbol>
+    <symbol id="i-a-ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4 10 14"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></symbol>
+    <symbol id="i-a-plain" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 16h6"/></symbol>
+    <symbol id="i-a-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></symbol>
+    <symbol id="i-a-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-a-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></symbol>
+
+    <!-- icons B: ink-cut (filled poster shapes with ink outline) -->
+    <symbol id="i-b-list" viewBox="0 0 24 24" stroke="#141a2e" stroke-width="1.6"><rect x="2.5" y="3" width="19" height="4.6" rx="2.3" fill="#ffd27a"/><rect x="2.5" y="9.7" width="19" height="4.6" rx="2.3" fill="#f08a3c"/><rect x="2.5" y="16.4" width="19" height="4.6" rx="2.3" fill="#ffd27a"/></symbol>
+    <symbol id="i-b-term" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3.5" fill="#f3e6c8" stroke="#141a2e" stroke-width="1.8"/><path d="m6.5 9 3 3-3 3M12 15.5h5" fill="none" stroke="#141a2e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-b-sound" viewBox="0 0 24 24"><path d="M11 4.5 6 8.6H2.5v6.8H6l5 4.1z" fill="#ffd27a" stroke="#141a2e" stroke-width="1.6" stroke-linejoin="round"/><path d="M15 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-b-mute" viewBox="0 0 24 24"><path d="M11 4.5 6 8.6H2.5v6.8H6l5 4.1z" fill="#ffd27a" stroke="#141a2e" stroke-width="1.6" stroke-linejoin="round"/><path d="m21.5 9-6 6M15.5 9l6 6" fill="none" stroke="#d9483b" stroke-width="2.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-b-menu" viewBox="0 0 24 24" fill="#ffd27a" stroke="#141a2e" stroke-width="1.6"><circle cx="4.5" cy="12" r="3"/><circle cx="12" cy="12" r="3"/><circle cx="19.5" cy="12" r="3"/></symbol>
+    <symbol id="i-b-share" viewBox="0 0 24 24"><path d="M4 12.5h4v6h8v-6h4v8.5H4z" fill="#f3e6c8" stroke="#141a2e" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 2.5 17.5 8H14v7h-4V8H6.5z" fill="#f08a3c" stroke="#141a2e" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="i-b-ext" viewBox="0 0 24 24"><rect x="3" y="6" width="15" height="15" rx="2.5" fill="#f3e6c8" stroke="#141a2e" stroke-width="1.6"/><path d="M12.5 2.5h9v9l-3.2-3.2-6 6-2.6-2.6 6-6z" fill="#f08a3c" stroke="#141a2e" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+    <symbol id="i-b-plain" viewBox="0 0 24 24"><path d="M5.5 2.5h9l4.5 4.5v14.5H5.5z" fill="#f3e6c8" stroke="#141a2e" stroke-width="1.6" stroke-linejoin="round"/><path d="M14.5 2.5V7H19" fill="#ffd27a" stroke="#141a2e" stroke-width="1.6" stroke-linejoin="round"/><path d="M8.5 12h7M8.5 16h7" stroke="#141a2e" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-b-back" viewBox="0 0 24 24"><path d="M2.5 12 10.5 4.5v4.6h11v5.8h-11v4.6z" fill="#f08a3c" stroke="#141a2e" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="i-b-close" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="#d9483b" stroke="#141a2e" stroke-width="1.6"/><path d="m8.5 8.5 7 7M15.5 8.5l-7 7" stroke="#f3e6c8" stroke-width="2.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-b-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="#3fb8b0" stroke="#141a2e" stroke-width="1.6"/><path d="M12 11v6M12 7.5h.01" stroke="#141a2e" stroke-width="2.4" stroke-linecap="round"/></symbol>
+
+    <!-- icons C: mono glyphs -->
+    <symbol id="i-c-list" viewBox="0 0 24 24"><text x="12" y="18" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-weight="700" font-size="20" fill="currentColor">≡</text></symbol>
+    <symbol id="i-c-term" viewBox="0 0 24 24"><text x="12" y="17" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-weight="700" font-size="14" fill="currentColor">&gt;_</text></symbol>
+    <symbol id="i-c-sound" viewBox="0 0 24 24"><text x="12" y="18" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-weight="700" font-size="18" fill="currentColor">♪</text></symbol>
+    <symbol id="i-c-mute" viewBox="0 0 24 24"><text x="12" y="18" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-weight="700" font-size="18" fill="currentColor">♪</text><path d="M5 20 19 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-c-menu" viewBox="0 0 24 24"><text x="12" y="15" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-weight="700" font-size="16" fill="currentColor">···</text></symbol>
+    <symbol id="i-c-share" viewBox="0 0 24 24"><text x="12" y="18" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-weight="700" font-size="18" fill="currentColor">⇪</text></symbol>
+    <symbol id="i-c-ext" viewBox="0 0 24 24"><text x="12" y="18" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-weight="700" font-size="18" fill="currentColor">↗</text></symbol>
+    <symbol id="i-c-plain" viewBox="0 0 24 24"><text x="12" y="18" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-weight="700" font-size="18" fill="currentColor">¶</text></symbol>
+    <symbol id="i-c-back" viewBox="0 0 24 24"><text x="12" y="18" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-weight="700" font-size="18" fill="currentColor">←</text></symbol>
+    <symbol id="i-c-close" viewBox="0 0 24 24"><text x="12" y="18" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-weight="700" font-size="19" fill="currentColor">×</text></symbol>
+    <symbol id="i-c-info" viewBox="0 0 24 24"><text x="12" y="17" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-weight="700" font-size="15" fill="currentColor">(i)</text></symbol>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <header>
+    <h1 class="pt">Space portfolio · UI kit v1</h1>
+    <p class="lead">Every DOM component of the site, in every state, on navy (the universe) and on cream (cards and panels). Values come from <b>space-design-drafts.html</b> and the picked studies (D-048). Where the studies disagree, or nothing was ever designed, the options are drawn side by side and you pick one.</p>
+    <p class="lead"><span class="badge b-pick">pick</span> a choice for you (K1–K13) · <span class="badge b-prop">proposal</span> one design, only for things never drawn · <span class="badge b-set">settled</span> already decided. Your picks are saved in this browser and update every live example on the page.</p>
+  </header>
+
+  <nav class="bar" aria-label="Sections">
+    <a href="#picks">Your picks</a><a href="#found">1 Foundations</a><a href="#buttons">2 Buttons</a><a href="#links">3 Links &amp; nav</a><a href="#chips">4 Chips &amp; labels</a><a href="#forms">5 Form controls</a><a href="#icons">6 Icons</a><a href="#cards">7 Cards</a><a href="#overlays">8 Panels &amp; overlays</a>
+    <label><input type="checkbox" id="hitT"> Show touch areas</label>
+    <label><input type="checkbox" id="rmT"> Reduced motion</label>
+  </nav>
+
+  <section class="sum" id="picks" aria-labelledby="sumH">
+    <h2 id="sumH">Your picks</h2>
+    <p class="lead" style="font-size:14px">The recommended option is preselected (<span style="color:#1d6f69;font-weight:800">●</span>). Change any of them here or in its section, then send me the line at the bottom.</p>
+    <table><thead><tr><th>#</th><th>Choice</th><th>Options</th></tr></thead><tbody id="sumBody"></tbody></table>
+    <div class="reply"><output id="replyLine"></output><button class="pick" type="button" id="copyBtn">Copy</button></div>
+  </section>
+
+  <!-- ===================================================== 1 FOUNDATIONS -->
+  <section class="sec kit" id="found">
+    <h2><span>1</span>Foundations</h2>
+    <p class="lead">Colours, text sizes, spacing, corners, ink weights and the focus ring: the tokens everything else is built from.</p>
+
+    <div class="single">
+      <h3>Palette P1 <span class="badge b-set">settled</span></h3>
+      <p>D-013. Plain accents (orange, red, teal) carry text only on navy and only at large sizes; the <code>*Ink</code> versions carry text on cream.</p>
+      <div class="sw-grid" id="swatches"></div>
+    </div>
+
+    <div class="choice" id="k1">
+      <h3><span class="kid">K1</span>Two colours the drafts use that are not in P1</h3>
+      <p>The drafts fill chips, text fields and plain view tiles with a lighter paper (<code>#fff7e6</code>; fields are even white) and print secondary text (dates, meta, help) in a grey (<code>#57545f</code>). Both pass contrast. The rule says "only P1".</p>
+      <div class="opts">
+        <article class="opt" data-k="k1" data-v="a"><header><b>A · Add two tokens</b><span class="src">drafts</span></header>
+          <div class="ob"><div class="sc stack">
+            <div class="card" style="max-width:420px"><div class="tag">Project · [2026-06]</div><div class="h3">[Project 1]</div>
+              <div class="meta"><b>Role</b> [your role] · <b>Scope</b> [team / size]</div>
+              <div class="chips"><span class="chip">[Go]</span><span class="chip">[AWS]</span><span class="chip">[Terraform]</span></div>
+              <div class="fld" style="max-width:none"><input type="text" placeholder="type anything; the void will take it" aria-label="Example field"><span class="help">Nothing is sent anywhere.</span></div></div>
+          </div></div>
+          <p class="on"><code>paper #fff7e6</code> for chips, fields and tiles; <code>muted #57545f</code> for secondary text (6.0:1 on cream). The palette grows to 15.</p></article>
+        <article class="opt" data-k="k1" data-v="b"><header><b>B · P1 only</b><span class="src">art-direction rule</span></header>
+          <div class="ob"><div class="sc stack">
+            <div class="card" style="max-width:420px"><div class="tag">Project · [2026-06]</div><div class="h3">[Project 1]</div>
+              <div class="meta"><b>Role</b> [your role] · <b>Scope</b> [team / size]</div>
+              <div class="chips"><span class="chip">[Go]</span><span class="chip">[AWS]</span><span class="chip">[Terraform]</span></div>
+              <div class="fld" style="max-width:none"><input type="text" placeholder="type anything; the void will take it" aria-label="Example field"><span class="help">Nothing is sent anywhere.</span></div></div>
+          </div></div>
+          <p class="on">Chips and fields are cream with an ink border; secondary text is ink, set apart only by size. Flatter, and the hierarchy is weaker.</p></article>
+      </div>
+    </div>
+
+    <div class="choice" id="k2">
+      <h3><span class="kid">K2</span>Text sizes</h3>
+      <p>"Defined with the tokens in feature 01", but never picked. The display sizes are fixed by the drafts (wordmark 116 px, card title 26 px). The open part is the reading sizes. Note: iPhones zoom the page when you tap a field with text under 16 px.</p>
+      <div class="opts">
+        <article class="opt" data-k="k2" data-v="a"><header><b>A · Drafts exact</b><span class="src">drafts</span></header>
+          <div class="ob"><div class="sc"><div class="types" id="typesA"></div></div></div>
+          <p class="on">Body 15 · card body 14 · small 13 · chip 12 · label 11 · field 13. Compact, as drawn; the feed field zooms on iPhone.</p></article>
+        <article class="opt" data-k="k2" data-v="b"><header><b>B · Drafts + reading sizes</b><span class="src">drafts, one step up</span></header>
+          <div class="ob"><div class="sc"><div class="types" id="typesB"></div></div></div>
+          <p class="on">Body 16 · card body 15 · small 14 · chip 13 · label 12 · field 16. Same display sizes; easier on phones and the plain pages; no iPhone zoom.</p></article>
+      </div>
+    </div>
+
+    <div class="choice" id="k3">
+      <h3><span class="kid">K3</span>Ink weights: borders and hard shadows</h3>
+      <p>The drafts use three border weights (2, 2.5 and 3 px) and three shadow offsets (4, 5 and 6 px); the motion study draws buttons with 3 px. Fewer steps means fewer tokens and a steadier print.</p>
+      <div class="opts">
+        <article class="opt" data-k="k3" data-v="a"><header><b>A · As drafted</b><span class="src">drafts</span></header>
+          <div class="ob"><div class="sc flex" style="align-items:flex-start;gap:22px">
+            <div><span class="chip">[Go]</span><span class="ann">chip 2</span></div>
+            <div><button class="btn pri sm" type="button">Feed →</button><span class="ann">button 2.5 · ↓4</span></div>
+            <div><span class="ptag"><b>[Project 1]</b>planet</span><span class="ann">label 2.5 · 5</span></div>
+            <div class="card" style="width:120px;height:70px;padding:8px"><span class="ann">card 3 · 6</span></div>
+          </div></div>
+          <p class="on">Borders 2 / 2.5 / 3 · shadows 4 / 5 / 6.</p></article>
+        <article class="opt" data-k="k3" data-v="b"><header><b>B · Two of each</b><span class="src">simplified; buttons as in the motion study</span></header>
+          <div class="ob"><div class="sc flex" style="align-items:flex-start;gap:22px">
+            <div><span class="chip">[Go]</span><span class="ann">chip 2</span></div>
+            <div><button class="btn pri sm" type="button">Feed →</button><span class="ann">button 3 · ↓4</span></div>
+            <div><span class="ptag"><b>[Project 1]</b>planet</span><span class="ann">label 3 · 4</span></div>
+            <div class="card" style="width:120px;height:70px;padding:8px"><span class="ann">card 3 · 6</span></div>
+          </div></div>
+          <p class="on">Borders: thin 2 (chips, pills) and thick 3 (everything else) · shadows: 4 (buttons, labels) and 6 (cards, panels).</p></article>
+      </div>
+    </div>
+
+    <div class="single live">
+      <h3>Spacing and corners <span class="badge b-prop">proposal</span></h3>
+      <p>Never set as a scale; these are the steps the drafts already use, rounded to a 4 px grid.</p>
+      <div class="row2">
+        <div class="sc"><p class="sl">Spacing</p><div class="scale" id="spaceScale"></div></div>
+        <div class="sc"><p class="sl">Corners</p><div class="scale">
+          <div><span class="rad" style="border-radius:6px"></span>6 · keys, checkboxes</div>
+          <div><span class="rad" style="border-radius:10px"></span>10 · fields, labels, toasts</div>
+          <div><span class="rad" style="border-radius:14px"></span>14 · cards, panels</div>
+          <div><span class="rad" style="border-radius:22px"></span>22 · sheet, console</div>
+          <div><span class="rad" style="border-radius:999px;width:96px"></span>pill · buttons, chips</div>
+        </div></div>
+      </div>
+    </div>
+
+    <div class="single live">
+      <h3>Focus ring <span class="badge b-set">settled</span></h3>
+      <p>D-046: a dashed sun ring on a solid ink band, so it shows on navy and on cream. Shown here on every kind of control. Press Tab anywhere on this page to see the real one.</p>
+      <div class="row2">
+        <div class="sv flex" style="gap:24px"><button class="btn pri is-focus" type="button">Launch</button><button class="ib is-focus" type="button" aria-label="Terminal"><svg class="ic" data-ic="term"><use/></svg></button><a class="lk is-focus" tabindex="-1">Live ↗</a><label class="ctl sw"><input type="checkbox" role="switch" class="is-focus" checked tabindex="-1"><span class="lamp"></span><span class="t">Sound</span></label></div>
+        <div class="sc flex" style="gap:24px"><button class="btn sec is-focus" type="button">Take off · Esc</button><span class="chip is-focus">[AWS]</span><div class="fld" style="width:200px"><input class="is-focus" type="text" value="hello void" aria-label="Example" tabindex="-1"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================== 2 BUTTONS -->
+  <section class="sec kit" id="buttons">
+    <h2><span>2</span>Buttons</h2>
+    <p class="lead">Primary is orange with an ink border and a hard shadow; hover is the B4 riso shift, press is the stamp (D-020). Launch adds the B3 orbiting spark. Every state below is drawn; hover them to see the real motion.</p>
+
+    <div class="single live">
+      <h3>Every state <span class="badge b-set">settled</span> <span class="badge b-prop">disabled: K12</span></h3>
+      <p>Follows your picks for K3, K4, K5 and K12.</p>
+      <div class="sv" style="margin-bottom:12px"><div class="matrix" id="mxNavy"></div></div>
+      <div class="sc"><div class="matrix" id="mxCream"></div></div>
+    </div>
+
+    <div class="choice" id="k4">
+      <h3><span class="kid">K4</span>Secondary buttons</h3>
+      <p>The drafts draw the secondary button as a plain outline (Terminal, Take off). The B4 study you picked draws it filled, with the same hard shadow as primary, so the press "stamp" has something to press into.</p>
+      <div class="opts">
+        <article class="opt" data-k="k4" data-v="a"><header><b>A · Outline</b><span class="src">drafts</span></header>
+          <div class="ob stack"><div class="sv flex"><button class="btn pri" type="button">▶ Launch</button><button class="btn sec" type="button">&gt;_ Terminal</button><button class="btn sec is-press" type="button">pressed</button></div>
+            <div class="sc flex"><button class="btn sec sm" type="button">Take off · Esc</button><button class="btn pri sm" type="button">Next planet →</button></div></div>
+          <p class="on">Lighter; on press it only moves down.</p></article>
+        <article class="opt" data-k="k4" data-v="b"><header><b>B · Filled + shadow</b><span class="src">B4 motion study</span></header>
+          <div class="ob stack"><div class="sv flex"><button class="btn pri" type="button">▶ Launch</button><button class="btn sec" type="button">&gt;_ Terminal</button><button class="btn sec is-press" type="button">pressed</button></div>
+            <div class="sc flex"><button class="btn sec sm" type="button">Take off · Esc</button><button class="btn pri sm" type="button">Next planet →</button></div></div>
+          <p class="on">Same family as primary; the stamp press reads on every button.</p></article>
+      </div>
+    </div>
+
+    <div class="choice" id="k5">
+      <h3><span class="kid">K5</span>Small and icon buttons</h3>
+      <p>The drafts draw them 36 px; the rule says 44 px on touch. The pink dashes show the area a finger can hit.</p>
+      <div class="opts">
+        <article class="opt" data-k="k5" data-v="a"><header><b>A · Drawn 36, touch 44</b><span class="src">drafts look</span></header>
+          <div class="ob stack"><div class="sv flex" style="gap:14px"><button class="ib" type="button" aria-label="Autopilot"><i class="hit"></i><svg class="ic" data-ic="list"><use/></svg></button><button class="ib" type="button" aria-label="Terminal"><i class="hit"></i><svg class="ic" data-ic="term"><use/></svg></button><button class="ib" type="button" aria-label="Sound"><i class="hit"></i><svg class="ic" data-ic="sound"><use/></svg></button><button class="ib" type="button" aria-label="Menu"><i class="hit"></i><svg class="ic" data-ic="menu"><use/></svg></button><button class="btn sec sm" type="button"><i class="hit"></i>exit · Esc</button></div></div>
+          <p class="on">Keeps the light HUD; an invisible 4 px margin makes each one 44 px to touch.</p></article>
+        <article class="opt" data-k="k5" data-v="b"><header><b>B · 44 everywhere</b><span class="src">touch rule, drawn</span></header>
+          <div class="ob stack"><div class="sv flex" style="gap:14px"><button class="ib" type="button" aria-label="Autopilot"><i class="hit"></i><svg class="ic" data-ic="list"><use/></svg></button><button class="ib" type="button" aria-label="Terminal"><i class="hit"></i><svg class="ic" data-ic="term"><use/></svg></button><button class="ib" type="button" aria-label="Sound"><i class="hit"></i><svg class="ic" data-ic="sound"><use/></svg></button><button class="ib" type="button" aria-label="Menu"><i class="hit"></i><svg class="ic" data-ic="menu"><use/></svg></button><button class="btn sec sm" type="button"><i class="hit"></i>exit · Esc</button></div></div>
+          <p class="on">What you see is what you touch; the HUD gets heavier.</p></article>
+      </div>
+    </div>
+
+    <div class="choice" id="k12">
+      <h3><span class="kid">K12</span>Disabled</h3>
+      <p>Never designed. The site barely needs it (the Feed button before anything is typed, a switch that a setting locks), but every control needs one.</p>
+      <div class="opts">
+        <article class="opt" data-k="k12" data-v="a"><header><b>A · Faded</b><span class="src">common pattern</span></header>
+          <div class="ob stack"><div class="sv flex"><button class="btn pri" type="button" disabled>Feed the void →</button><button class="btn sec" type="button" disabled>&gt;_ Terminal</button><button class="ib" type="button" aria-label="Sound" disabled><svg class="ic" data-ic="sound"><use/></svg></button></div>
+            <div class="sc flex"><button class="btn pri sm" type="button" disabled>Feed →</button><label class="ctl sw"><input type="checkbox" role="switch" disabled><span class="lamp"></span><span class="t">Ship cursor</span></label><div class="fld" style="width:170px"><input type="text" placeholder="locked" aria-label="Disabled field" disabled></div></div></div>
+          <p class="on">45% opacity, no shadow. Murky on navy.</p></article>
+        <article class="opt" data-k="k12" data-v="b"><header><b>B · Unprinted</b><span class="src">poster idea</span></header>
+          <div class="ob stack"><div class="sv flex"><button class="btn pri" type="button" disabled>Feed the void →</button><button class="btn sec" type="button" disabled>&gt;_ Terminal</button><button class="ib" type="button" aria-label="Sound" disabled><svg class="ic" data-ic="sound"><use/></svg></button></div>
+            <div class="sc flex"><button class="btn pri sm" type="button" disabled>Feed →</button><label class="ctl sw"><input type="checkbox" role="switch" disabled><span class="lamp"></span><span class="t">Ship cursor</span></label><div class="fld" style="width:170px"><input type="text" placeholder="locked" aria-label="Disabled field" disabled></div></div></div>
+          <p class="on">No ink yet: a dashed outline, no fill, no shadow. Still readable.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================== 3 LINKS & NAV -->
+  <section class="sec kit" id="links">
+    <h2><span>3</span>Links and navigation</h2>
+    <p class="lead">Hover draws an underline in ink from the left (L1, D-020).</p>
+
+    <div class="choice" id="k6">
+      <h3><span class="kid">K6</span>Link colour and underline</h3>
+      <p>The docs say teal links. The renders use cream on navy and ink on cream, with no underline until hover. A link inside a sentence that is set apart only by weight fails WCAG.</p>
+      <div class="opts">
+        <article class="opt" data-k="k6" data-v="a"><header><b>A · Hover only</b><span class="src">renders</span></header>
+          <div class="ob stack"><div class="sv"><p class="prose">I build systems from cloud to pixels. Read the <a class="lk" tabindex="0">case study</a> or fly to the <a class="lk is-hover" tabindex="0">next planet</a>.</p><div class="linkrow" style="margin-top:10px"><a class="lk" tabindex="0">Live ↗</a><a class="lk" tabindex="0">Repo ↗</a><a class="lk" tabindex="0">Case study</a></div></div>
+            <div class="sc"><p class="prose">Same sentence on paper: the <a class="lk" tabindex="0">case study</a> and the <a class="lk is-hover" tabindex="0">next planet</a>.</p></div></div>
+          <p class="on">Cleanest. <b>Fails inside sentences</b> (fine for standalone link rows).</p></article>
+        <article class="opt" data-k="k6" data-v="b"><header><b>B · Thin line, ink draw on hover</b><span class="src">renders + fix</span></header>
+          <div class="ob stack"><div class="sv"><p class="prose">I build systems from cloud to pixels. Read the <a class="lk" tabindex="0">case study</a> or fly to the <a class="lk is-hover" tabindex="0">next planet</a>.</p><div class="linkrow" style="margin-top:10px"><a class="lk" tabindex="0">Live ↗</a><a class="lk" tabindex="0">Repo ↗</a><a class="lk" tabindex="0">Case study</a></div></div>
+            <div class="sc"><p class="prose">Same sentence on paper: the <a class="lk" tabindex="0">case study</a> and the <a class="lk is-hover" tabindex="0">next planet</a>.</p></div></div>
+          <p class="on">Renders' colours; a 1 px underline always, replaced by the thick drawn line on hover. Passes.</p></article>
+        <article class="opt" data-k="k6" data-v="c"><header><b>C · Teal</b><span class="src">docs</span></header>
+          <div class="ob stack"><div class="sv"><p class="prose">I build systems from cloud to pixels. Read the <a class="lk" tabindex="0">case study</a> or fly to the <a class="lk is-hover" tabindex="0">next planet</a>.</p><div class="linkrow" style="margin-top:10px"><a class="lk" tabindex="0">Live ↗</a><a class="lk" tabindex="0">Repo ↗</a><a class="lk" tabindex="0">Case study</a></div></div>
+            <div class="sc"><p class="prose">Same sentence on paper: the <a class="lk" tabindex="0">case study</a> and the <a class="lk is-hover" tabindex="0">next planet</a>.</p></div></div>
+          <p class="on">Teal on navy, tealInk on cream, always underlined. Classic "this is a link", less poster.</p></article>
+      </div>
+    </div>
+
+    <div class="choice" id="k13">
+      <h3><span class="kid">K13</span>Current page in a navigation bar</h3>
+      <p>The plain view header links (D-042) need a "you are here" mark. Never drawn. The page colour of plain view is still open, so both surfaces are shown.</p>
+      <div class="opts">
+        <article class="opt" data-k="k13" data-v="a"><header><b>A · Ink bar under it</b><span class="src">new</span></header>
+          <div class="ob stack"><div class="sv"><nav class="nav" aria-label="Example A"><a class="home"><svg viewBox="0 0 240 240" aria-hidden="true"><use href="#patch"/></svg>Diegox</a><a class="lk" tabindex="0">Projects</a><a class="lk" tabindex="0" aria-current="page">Experience</a><a class="lk" tabindex="0">About</a><a class="lk" tabindex="0">Contact</a><a class="lk" tabindex="0">Map</a></nav></div>
+            <div class="sc"><nav class="nav" aria-label="Example A, paper"><a class="home"><svg viewBox="0 0 240 240" aria-hidden="true"><use href="#patch"/></svg>Diegox</a><a class="lk" tabindex="0">Projects</a><a class="lk" tabindex="0" aria-current="page">Experience</a><a class="lk" tabindex="0">About</a><a class="lk" tabindex="0">Contact</a><a class="lk" tabindex="0">Map</a></nav></div></div>
+          <p class="on">A 4 px orange bar (orangeInk on cream). Quiet.</p></article>
+        <article class="opt" data-k="k13" data-v="b"><header><b>B · Printed pill</b><span class="src">new</span></header>
+          <div class="ob stack"><div class="sv"><nav class="nav" aria-label="Example B"><a class="home"><svg viewBox="0 0 240 240" aria-hidden="true"><use href="#patch"/></svg>Diegox</a><a class="lk" tabindex="0">Projects</a><a class="lk" tabindex="0" aria-current="page">Experience</a><a class="lk" tabindex="0">About</a><a class="lk" tabindex="0">Contact</a><a class="lk" tabindex="0">Map</a></nav></div>
+            <div class="sc"><nav class="nav" aria-label="Example B, paper"><a class="home"><svg viewBox="0 0 240 240" aria-hidden="true"><use href="#patch"/></svg>Diegox</a><a class="lk" tabindex="0">Projects</a><a class="lk" tabindex="0" aria-current="page">Experience</a><a class="lk" tabindex="0">About</a><a class="lk" tabindex="0">Contact</a><a class="lk" tabindex="0">Map</a></nav></div></div>
+          <p class="on">The current page is printed in reverse: a solid pill. Louder.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================== 4 CHIPS & LABELS -->
+  <section class="sec kit" id="chips">
+    <h2><span>4</span>Chips, labels and keys</h2>
+    <p class="lead">Chips name things (stack items, terminal quick commands). Labels float in space next to destinations. Keys show controls.</p>
+
+    <div class="choice" id="k7">
+      <h3><span class="kid">K7</span>Chips</h3>
+      <p>The docs say a monospace label in a small rounded rectangle. The drafts draw a rounded pill in the normal font.</p>
+      <div class="opts">
+        <article class="opt" data-k="k7" data-v="a"><header><b>A · Pill</b><span class="src">drafts</span></header>
+          <div class="ob stack"><div class="sc stack"><div class="chips"><span class="chip">[Go]</span><span class="chip">[AWS]</span><span class="chip">[Terraform]</span><span class="chip">[Kubernetes]</span><span class="chip">[TypeScript]</span></div>
+            <div class="chips"><button class="chip" type="button">help</button><button class="chip" type="button">ls</button><button class="chip" type="button">open project-1</button><button class="chip is-focus" type="button">whoami</button></div></div></div>
+          <p class="on">Softer; matches the buttons and pills.</p></article>
+        <article class="opt" data-k="k7" data-v="b"><header><b>B · Mono tag</b><span class="src">docs</span></header>
+          <div class="ob stack"><div class="sc stack"><div class="chips"><span class="chip">[Go]</span><span class="chip">[AWS]</span><span class="chip">[Terraform]</span><span class="chip">[Kubernetes]</span><span class="chip">[TypeScript]</span></div>
+            <div class="chips"><button class="chip" type="button">help</button><button class="chip" type="button">ls</button><button class="chip" type="button">open project-1</button><button class="chip is-focus" type="button">whoami</button></div></div></div>
+          <p class="on">Reads as "code"; links the stack to the terminal.</p></article>
+      </div>
+    </div>
+
+    <div class="choice" id="k8">
+      <h3><span class="kid">K8</span>Labels in space</h3>
+      <p>Two jobs: the hover label (name + kind, from the motion study) and the in-range prompt ("E to land", from the drafts). They are drawn in two different styles today.</p>
+      <div class="opts">
+        <article class="opt" data-k="k8" data-v="a"><header><b>A · Two styles</b><span class="src">as drafted and studied</span></header>
+          <div class="ob"><div class="sv space"><svg viewBox="0 0 400 190" aria-hidden="true"><ellipse cx="200" cy="120" rx="190" ry="40" fill="none" stroke="#ffd27a" stroke-opacity=".7" stroke-width="1.5"/><circle cx="120" cy="138" r="20" fill="#3fb8b0" stroke="#141a2e" stroke-width="3"/><circle cx="120" cy="138" r="30" fill="none" stroke="#ffd27a" stroke-width="2" stroke-dasharray="5 4"/><line x1="140" y1="118" x2="170" y2="80" stroke="#f3e6c8" stroke-width="2"/></svg>
+            <span class="ptag" style="position:absolute;left:170px;top:34px"><b>[Project 1]</b>planet · newest</span><span class="pill" style="position:absolute;left:250px;top:140px">[Project 1] · E to land</span></div></div>
+          <p class="on">The label is a printed tag; the prompt is a lighter pill. Each job looks different.</p></article>
+        <article class="opt" data-k="k8" data-v="b"><header><b>B · One style</b><span class="src">simplified</span></header>
+          <div class="ob"><div class="sv space"><svg viewBox="0 0 400 190" aria-hidden="true"><ellipse cx="200" cy="120" rx="190" ry="40" fill="none" stroke="#ffd27a" stroke-opacity=".7" stroke-width="1.5"/><circle cx="120" cy="138" r="20" fill="#3fb8b0" stroke="#141a2e" stroke-width="3"/><circle cx="120" cy="138" r="30" fill="none" stroke="#ffd27a" stroke-width="2" stroke-dasharray="5 4"/><line x1="140" y1="118" x2="170" y2="80" stroke="#f3e6c8" stroke-width="2"/></svg>
+            <span class="ptag" style="position:absolute;left:170px;top:34px"><b>[Project 1]</b>planet · newest</span><span class="pill" style="position:absolute;left:250px;top:140px">[Project 1] · E to land</span></div></div>
+          <p class="on">Both are printed tags. One component, but two tags on screen compete.</p></article>
+      </div>
+    </div>
+
+    <div class="single live">
+      <h3>Keys <span class="badge b-set">settled</span></h3>
+      <p>From the drafts' control hints.</p>
+      <div class="row2"><div class="sv"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> fly · <kbd>Shift</kbd> boost · <kbd>E</kbd> land · <kbd>F</kbd> autopilot · <kbd>Esc</kbd> take off · <kbd>`</kbd> terminal</div>
+        <div class="sc"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> fly · <kbd>Shift</kbd> boost · <kbd>E</kbd> land · <kbd>F</kbd> autopilot · <kbd>Esc</kbd> take off</div></div>
+    </div>
+  </section>
+
+  <!-- ===================================================== 5 FORMS -->
+  <section class="sec kit" id="forms">
+    <h2><span>5</span>Form controls</h2>
+    <p class="lead">The site has one text field (feed the void) and two switches (ship cursor, reduced motion). No radio buttons are needed today; they're drawn so the family is complete.</p>
+
+    <div class="single live">
+      <h3>Text field <span class="badge b-prop">proposal</span></h3>
+      <p>From the drafts' feed-the-void field: 44 px tall, 10 px corners, ink border, monospace. Follows K1 (fill), K2 (size), K3 (border) and K12 (disabled). Error is new.</p>
+      <div class="row2">
+        <div class="sc stack">
+          <div class="fld"><label for="f1">Feed the void</label><input id="f1" type="text" placeholder="type anything; the void will take it"><span class="help">Rest · Nothing is sent anywhere.</span></div>
+          <div class="fld"><label for="f2">Feed the void</label><input id="f2" class="is-focus" type="text" value="my worst variable name" tabindex="-1"><span class="help">Focus</span></div>
+          <div class="fld err"><label for="f3">Feed the void</label><input id="f3" type="text" value="                    " aria-invalid="true" aria-describedby="f3h"><span class="help" id="f3h">Error · Type at least one character.</span></div>
+          <div class="fld"><label for="f4">Feed the void</label><input id="f4" type="text" placeholder="the void is full" disabled><span class="help">Disabled</span></div>
+        </div>
+        <div class="sv stack">
+          <div class="fld"><label for="f5">Feed the void</label><input id="f5" type="text" placeholder="type anything; the void will take it"><span class="help">On navy (the old hero idea; not used now)</span></div>
+          <div class="fld err"><label for="f6">Feed the void</label><input id="f6" type="text" value="" aria-invalid="true" aria-describedby="f6h"><span class="help" id="f6h">Error on navy</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="choice" id="k9">
+      <h3><span class="kid">K9</span>Switches, checkboxes and radio buttons</h3>
+      <p>Never designed: the mock used plain browser checkboxes. Each family shows a switch, a checkbox and a radio, off and on. Click them.</p>
+      <div class="opts">
+        <article class="opt" data-k="k9" data-v="a"><header><b>A · Pill switch</b><span class="src">familiar</span></header>
+          <div class="ob stack"><div class="sc stack" style="gap:0"><label class="ctl sw"><input type="checkbox" role="switch"><span class="lamp"></span><span>Reduced motion</span></label><label class="ctl sw"><input type="checkbox" role="switch" checked><span class="lamp"></span><span>Ship cursor</span></label>
+            <div class="flex"><label class="ctl cb"><input type="checkbox"><span class="lamp"></span><span>Off</span></label><label class="ctl cb"><input type="checkbox" checked><span class="lamp"></span><span>On</span></label><label class="ctl rd"><input type="radio" name="ra"><span class="lamp"></span><span>One</span></label><label class="ctl rd"><input type="radio" name="ra" checked><span class="lamp"></span><span>Two</span></label></div></div>
+            <div class="sv flex" style="gap:18px"><label class="ctl sw"><input type="checkbox" role="switch" checked><span class="lamp"></span><span>Sound</span></label><label class="ctl cb"><input type="checkbox" checked><span class="lamp"></span><span>On</span></label><label class="ctl rd"><input type="radio" name="ra2" checked><span class="lamp"></span><span>One</span></label></div></div>
+          <p class="on">Orange track, ink knob with a ✦ when on. Everyone knows how it works; the knob position shows the state, not just colour.</p></article>
+        <article class="opt" data-k="k9" data-v="b"><header><b>B · Front panel</b><span class="src">T4 terminal</span></header>
+          <div class="ob stack"><div class="sc stack" style="gap:0"><label class="ctl sw"><input type="checkbox" role="switch"><span class="lamp"></span><span>Reduced motion</span></label><label class="ctl sw"><input type="checkbox" role="switch" checked><span class="lamp"></span><span>Ship cursor</span></label>
+            <div class="flex"><label class="ctl cb"><input type="checkbox"><span class="lamp"></span><span>Off</span></label><label class="ctl cb"><input type="checkbox" checked><span class="lamp"></span><span>On</span></label><label class="ctl rd"><input type="radio" name="rb"><span class="lamp"></span><span>One</span></label><label class="ctl rd"><input type="radio" name="rb" checked><span class="lamp"></span><span>Two</span></label></div></div>
+            <div class="sv flex" style="gap:18px"><label class="ctl sw"><input type="checkbox" role="switch" checked><span class="lamp"></span><span>Sound</span></label><label class="ctl cb"><input type="checkbox" checked><span class="lamp"></span><span>On</span></label><label class="ctl rd"><input type="radio" name="rb2" checked><span class="lamp"></span><span>One</span></label></div></div>
+          <p class="on">The console's toggle lever with a lamp that lights. Most on-theme; least familiar.</p></article>
+        <article class="opt" data-k="k9" data-v="c"><header><b>C · Stamp</b><span class="src">poster idea</span></header>
+          <div class="ob stack"><div class="sc stack" style="gap:0"><label class="ctl sw"><input type="checkbox" role="switch"><span class="lamp"></span><span>Reduced motion</span></label><label class="ctl sw"><input type="checkbox" role="switch" checked><span class="lamp"></span><span>Ship cursor</span></label>
+            <div class="flex"><label class="ctl cb"><input type="checkbox"><span class="lamp"></span><span>Off</span></label><label class="ctl cb"><input type="checkbox" checked><span class="lamp"></span><span>On</span></label><label class="ctl rd"><input type="radio" name="rc"><span class="lamp"></span><span>One</span></label><label class="ctl rd"><input type="radio" name="rc" checked><span class="lamp"></span><span>Two</span></label></div></div>
+            <div class="sv flex" style="gap:18px"><label class="ctl sw"><input type="checkbox" role="switch" checked><span class="lamp"></span><span>Sound</span></label><label class="ctl cb"><input type="checkbox" checked><span class="lamp"></span><span>On</span></label><label class="ctl rd"><input type="radio" name="rc2" checked><span class="lamp"></span><span>One</span></label></div></div>
+          <p class="on">The switch spells OFF / ON; checked boxes get a printed ✦. Clearest state, widest.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================== 6 ICONS -->
+  <section class="sec kit" id="icons">
+    <h2><span>6</span>Icons</h2>
+    <p class="lead">The HUD and cards need about ten: autopilot, terminal, sound, muted, menu, share, external link, plain view, back, close, info.</p>
+    <div class="choice" id="k10">
+      <h3><span class="kid">K10</span>Icon style</h3>
+      <p>No style was ever chosen; the mocks used plain line icons.</p>
+      <div class="opts">
+        <article class="opt" data-k="k10" data-v="a"><header><b>A · Line</b><span class="src">mocks</span></header>
+          <div class="ob stack"><div class="sv"><div class="icgrid" data-icgrid></div></div><div class="sc"><div class="icgrid" data-icgrid></div></div></div>
+          <p class="on">2 px strokes in the text colour. Clearest at 18–20 px; the most generic.</p></article>
+        <article class="opt" data-k="k10" data-v="b"><header><b>B · Ink-cut</b><span class="src">poster rule: flat colour + ink outline</span></header>
+          <div class="ob stack"><div class="sv"><div class="icgrid" data-icgrid></div></div><div class="sc"><div class="icgrid" data-icgrid></div></div></div>
+          <p class="on">Small screen-printed shapes in P1 colours. Most on-style; busier at small sizes.</p></article>
+        <article class="opt" data-k="k10" data-v="c"><header><b>C · Mono glyphs</b><span class="src">terminal feel</span></header>
+          <div class="ob stack"><div class="sv"><div class="icgrid" data-icgrid></div></div><div class="sc"><div class="icgrid" data-icgrid></div></div></div>
+          <p class="on">Characters from the monospace font. Zero drawing; some glyphs look different on each system.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================== 7 CARDS -->
+  <section class="sec kit" id="cards">
+    <h2><span>7</span>Cards</h2>
+    <p class="lead">One poster card for every destination: kicker, title, meta, body, chips, links, then Take off at the bottom (D-050). Desktop: a floating panel opened with the C1 iris. Phones: a bottom sheet (C2).</p>
+
+    <div class="single live">
+      <h3>Project card, desktop and phone <span class="badge b-set">settled</span> <span class="badge b-prop">sheet: proposal</span></h3>
+      <p>Desktop from the drafts' screen 05 with D-050 (scope, screenshot, Next planet). The phone sheet from the drafts' screen 09 (handle, 22 px title), never drawn with the full content. Follows all your picks.</p>
+      <div class="sv flex" style="align-items:flex-start;gap:28px;padding:24px">
+        <div class="card" style="width:362px">
+          <div class="tag">Project · newest · [2026-06]</div>
+          <h3>[Project 1]</h3>
+          <p>[One line: what it does and why it matters.]</p>
+          <div class="chips"><span class="chip">[Go]</span><span class="chip">[AWS]</span><span class="chip">[Terraform]</span><span class="chip">[Kubernetes]</span></div>
+          <div class="meta"><b>Role</b> [your role] · <b>Scope</b> [team / size]</div>
+          <div class="slot" style="height:72px">[screenshot or short clip]</div>
+          <ul class="hl"><li>[Highlight 1]</li><li>[Highlight 2]</li></ul>
+          <div class="meta"><b>Moons</b> <span class="mi"></span>[Feature A] · <span class="mi"></span>[Feature B]</div>
+          <div class="links"><a class="lk" tabindex="0">Live ↗</a><a class="lk" tabindex="0">Repo ↗</a><a class="lk" tabindex="0">Case study</a><span class="sep"></span><a class="lk" tabindex="0">Share</a><a class="lk" tabindex="0">Plain view</a></div>
+          <div class="crow"><button class="btn sec sm" type="button"><i class="hit"></i>Take off · Esc</button><button class="btn pri sm" type="button"><i class="hit"></i>Next planet →</button></div>
+        </div>
+        <div class="phone"><div class="pscreen">
+          <svg viewBox="0 0 280 590" aria-hidden="true"><circle cx="140" cy="120" r="92" fill="#3fb8b0" stroke="#141a2e" stroke-width="5"/><ellipse cx="112" cy="92" rx="16" ry="11" fill="#2a8f89"/><ellipse cx="170" cy="150" rx="12" ry="8" fill="#2a8f89"/><circle cx="246" cy="40" r="10" fill="#f3e6c8" stroke="#141a2e" stroke-width="3"/></svg>
+          <div class="sheet"><div class="handle"></div>
+            <div class="tag">Project · newest · [2026-06]</div><h3>[Project 1]</h3><p>[One line: what it does and why it matters.]</p>
+            <div class="chips" style="margin-bottom:8px"><span class="chip">[Go]</span><span class="chip">[AWS]</span><span class="chip">[Terraform]</span></div>
+            <div class="meta"><b>Role</b> [your role] · <b>Scope</b> [team / size]</div>
+            <div class="slot" style="height:56px">[screenshot]</div>
+            <ul class="hl"><li>[Highlight 1]</li><li>[Highlight 2]</li></ul>
+            <div class="links"><a class="lk" tabindex="0">Live ↗</a><a class="lk" tabindex="0">Repo ↗</a><a class="lk" tabindex="0">Share</a></div>
+            <div class="crow"><button class="btn sec sm" type="button"><i class="hit"></i>Take off</button><button class="btn pri sm" type="button"><i class="hit"></i>Next planet →</button></div>
+          </div>
+        </div></div>
+      </div>
+    </div>
+
+    <div class="choice" id="k11">
+      <h3><span class="kid">K11</span>Experience card: tabs or mission log</h3>
+      <p>The docs leave it open: "5 modules as tabs or a stepper". Both are live; tabs move with the arrow keys.</p>
+      <div class="opts">
+        <article class="opt" data-k="k11" data-v="a"><header><b>A · Tabs</b><span class="src">one module at a time</span></header>
+          <div class="ob"><div class="sv"><div class="card" style="max-width:380px">
+            <div class="tag">Experience · space station</div><div class="h3">Mission log</div>
+            <div class="tabs" role="tablist" aria-label="Roles" data-tabs>
+              <button role="tab" type="button" aria-selected="true" style="--m:var(--orange)">01</button><button role="tab" type="button" aria-selected="false" tabindex="-1" style="--m:var(--teal)">02</button><button role="tab" type="button" aria-selected="false" tabindex="-1" style="--m:var(--sun)">03</button><button role="tab" type="button" aria-selected="false" tabindex="-1" style="--m:var(--red)">04</button><button role="tab" type="button" aria-selected="false" tabindex="-1" style="--m:var(--cream)">05</button></div>
+            <div class="tpanel" role="tabpanel" tabindex="0" data-panel><h4>[Role 1] · [Company 1]</h4><div class="d">[2024-01] – now · [City]</div><ul><li>[Shipped 1]</li><li>[Shipped 2]</li></ul></div>
+          </div></div></div>
+          <p class="on">Compact; the card keeps one height. Older roles need a click.</p></article>
+        <article class="opt" data-k="k11" data-v="b"><header><b>B · Mission log</b><span class="src">stepper, newest open</span></header>
+          <div class="ob"><div class="sv"><div class="card" style="max-width:380px">
+            <div class="tag">Experience · space station</div><div class="h3">Mission log</div>
+            <ol class="log">
+              <li style="--m:var(--orange)"><details open><summary><h4>[Role 1] · [Company 1]</h4></summary><div class="d">[2024-01] – now</div><ul><li>[Shipped 1]</li><li>[Shipped 2]</li></ul></details></li>
+              <li style="--m:var(--teal)"><details><summary><h4>[Role 2] · [Company 2]</h4></summary><div class="d">[2022-03] – [2023-12]</div><ul><li>[Shipped 1]</li></ul></details></li>
+              <li style="--m:var(--sun)"><details><summary><h4>[Role 3] · [Company 3]</h4></summary><div class="d">[2020-06] – [2022-02]</div><ul><li>[Shipped 1]</li></ul></details></li>
+              <li style="--m:var(--red)"><details><summary><h4>[Role 4] · [Company 4]</h4></summary><div class="d">[2019-01] – [2020-05]</div><ul><li>[Shipped 1]</li></ul></details></li>
+              <li style="--m:var(--cream)"><details><summary><h4>[Role 5] · [Company 5]</h4></summary><div class="d">[2018-02] – [2018-12]</div><ul><li>[Shipped 1]</li></ul></details></li>
+            </ol>
+          </div></div></div>
+          <p class="on">The whole career at a glance, like the plain page; the card grows when a role opens.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================== 8 OVERLAYS -->
+  <section class="sec kit" id="overlays">
+    <h2><span>8</span>Panels and overlays</h2>
+    <p class="lead">Cream paper panels with ink borders and hard shadows; no glass (D-011).</p>
+    <div class="single live">
+      <h3>Autopilot, settings menu and toast <span class="badge b-prop">proposal</span></h3>
+      <p>The autopilot as in the site mock. The settings menu holds the two switches (K9). The toast prints in from the top; a teal info mark keeps it from relying on text alone.</p>
+      <div class="sv flex" style="align-items:flex-start;gap:28px;padding:24px">
+        <div class="ap" role="menu" aria-label="Autopilot example">
+          <h4>Autopilot <a class="lk" tabindex="0">fold</a></h4>
+          <button class="it" role="menuitem" type="button">About</button><button class="it" role="menuitem" type="button">/now</button>
+          <button class="it is-hover" type="button" aria-expanded="true">Projects <small>▾ 6</small></button>
+          <button class="it sub new" role="menuitem" type="button">[Project 1] <small>newest</small></button><button class="it sub" role="menuitem" type="button">[Project 2]</button><button class="it sub is-focus" role="menuitem" type="button">[Project 3]</button>
+          <button class="it" type="button" aria-expanded="false">Experiments <small>▸ 4</small></button><button class="it" role="menuitem" type="button">Experience</button><button class="it" role="menuitem" type="button">Stack</button><button class="it" type="button" aria-expanded="false">Extras <small>▸ 4</small></button><button class="it" role="menuitem" type="button">/dev/null</button><button class="it" role="menuitem" type="button">Contact</button>
+        </div>
+        <div class="menu" role="group" aria-label="Settings example">
+          <div class="mh">Settings</div>
+          <label class="ctl sw"><input type="checkbox" role="switch" checked><span class="lamp"></span><span class="t">Ship cursor</span></label>
+          <label class="ctl sw"><input type="checkbox" role="switch"><span class="lamp"></span><span class="t">Reduced motion</span></label>
+        </div>
+        <div style="flex:1;min-width:300px">
+          <div class="toastbox"><div class="toast on" id="toast" role="status"><svg class="ic" data-ic="info"><use/></svg><span>You were freed from memory. Try the autopilot.</span></div></div>
+          <button class="btn sec sm" type="button" id="toastBtn"><i class="hit"></i>Show the toast</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <p class="note" style="margin-top:40px">Not in this kit: the HUD layout and loading ring (site mock), the terminal console (T4 study), the mobile joystick (screen 09), and the plain view page (later round). After your picks: the values go into <code>docs/design/components.md</code> and become the tokens in feature 01.</p>
+</div>
+
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+
+/* ---------- the choices ---------- */
+const K = {
+  k1: { t: 'Two off-palette colours', o: { a: 'Add paper + muted', b: 'P1 only' }, rec: 'a' },
+  k2: { t: 'Text sizes', o: { a: 'Drafts exact', b: 'Drafts + reading sizes' }, rec: 'b' },
+  k3: { t: 'Ink weights', o: { a: 'As drafted', b: 'Two of each' }, rec: 'b' },
+  k4: { t: 'Secondary buttons', o: { a: 'Outline', b: 'Filled + shadow' }, rec: 'b' },
+  k5: { t: 'Small and icon buttons', o: { a: 'Drawn 36, touch 44', b: '44 everywhere' }, rec: 'a' },
+  k6: { t: 'Links', o: { a: 'Hover only', b: 'Thin line + ink draw', c: 'Teal' }, rec: 'b' },
+  k7: { t: 'Chips', o: { a: 'Pill', b: 'Mono tag' }, rec: 'a' },
+  k8: { t: 'Labels in space', o: { a: 'Two styles', b: 'One style' }, rec: 'a' },
+  k9: { t: 'Switches, checkboxes, radios', o: { a: 'Pill switch', b: 'Front panel', c: 'Stamp' }, rec: 'a' },
+  k10: { t: 'Icon style', o: { a: 'Line', b: 'Ink-cut', c: 'Mono glyphs' }, rec: 'a' },
+  k11: { t: 'Experience card', o: { a: 'Tabs', b: 'Mission log' }, rec: 'a' },
+  k12: { t: 'Disabled', o: { a: 'Faded', b: 'Unprinted' }, rec: 'b' },
+  k13: { t: 'Current page in nav', o: { a: 'Ink bar', b: 'Printed pill' }, rec: 'a' }
+};
+const KEYS = Object.keys(K);
+const STORE = 'space-uikit-picks-v1';
+let picks = Object.fromEntries(KEYS.map(k => [k, K[k].rec]));
+try { Object.assign(picks, JSON.parse(localStorage.getItem(STORE) || '{}')); } catch (e) {}
+
+function classes(over) { return KEYS.map(k => `${k}-${over && over[0] === k ? over[1] : picks[k]}`).join(' '); }
+function setCls(el, cls) { el.className = (el.dataset.base ?? (el.dataset.base = el.className)) + ' ' + cls; }
+
+/* summary table */
+$('#sumBody').innerHTML = KEYS.map(k => `<tr><td>${k.toUpperCase()}</td><td><a href="#${k}" style="color:inherit">${K[k].t}</a></td><td><span class="seg">${Object.entries(K[k].o).map(([v, n]) => `<button type="button" data-k="${k}" data-v="${v}">${v.toUpperCase()} · ${n}${K[k].rec === v ? ' <span class="r">●</span>' : ''}</button>`).join('')}</span></td></tr>`).join('');
+/* pick buttons in each option */
+$$('.opt').forEach(o => { const k = o.dataset.k, v = o.dataset.v;
+  o.querySelector('header').insertAdjacentHTML('beforeend', `${K[k].rec === v ? '<span class="badge b-rec">recommended</span>' : ''}<button class="pick" type="button" data-k="${k}" data-v="${v}">Pick ${v.toUpperCase()}</button>`); });
+document.addEventListener('click', e => { const b = e.target.closest('button[data-k][data-v]'); if (!b) return; picks[b.dataset.k] = b.dataset.v; try { localStorage.setItem(STORE, JSON.stringify(picks)); } catch (e) {} apply(); });
+
+/* icons */
+const ICONS = [['list', 'autopilot'], ['term', 'terminal'], ['sound', 'sound'], ['mute', 'muted'], ['menu', 'menu'], ['share', 'share'], ['ext', 'external'], ['plain', 'plain view'], ['back', 'back'], ['close', 'close']];
+$$('[data-icgrid]').forEach(g => g.innerHTML = ICONS.map(([i, n]) => `<div><svg class="ic" data-ic="${i}"><use/></svg>${n}</div>`).join(''));
+function paintIcons() { $$('[data-ic]').forEach(s => { const w = s.closest('[class*="k10-"]'); const m = w && w.className.match(/k10-([abc])/); s.querySelector('use').setAttribute('href', `#i-${m ? m[1] : picks.k10}-${s.dataset.ic}`); }); }
+
+function apply() {
+  $$('.kit .live, .kit .single, .kit > .single').forEach(el => setCls(el, classes()));
+  $$('.opt').forEach(o => { setCls(o.querySelector('.ob'), classes([o.dataset.k, o.dataset.v])); o.classList.toggle('chosen', picks[o.dataset.k] === o.dataset.v); });
+  $$('button[data-k][data-v]').forEach(b => b.setAttribute('aria-pressed', picks[b.dataset.k] === b.dataset.v));
+  $('#replyLine').textContent = KEYS.map(k => `${k.toUpperCase()} ${picks[k].toUpperCase()}`).join(' · ');
+  paintIcons(); orbits();
+}
+
+/* palette */
+const PAL = [['sky', '#141c38', 'Space background'], ['horizon', '#2f3f6e', 'Sky bottom, hover on navy'], ['hill', '#0a0e1f', 'Hill, deepest shadow'], ['cream', '#f3e6c8', 'Paper, cards, text on navy'], ['ink', '#141a2e', 'Outlines, text on paper'], ['void', '#05060c', 'Black hole, shadow on navy'], ['orange', '#f08a3c', 'Primary accent'], ['sun', '#ffd27a', 'Kicker, focus ring, spark'], ['red', '#d9483b', 'Wordmark shadow, riso, alerts'], ['teal', '#3fb8b0', 'Riso, nebula, info'], ['orangeInk', '#9a4310', 'Orange text on cream'], ['redInk', '#a3301f', 'Red text, errors on cream'], ['tealInk', '#1d6f69', 'Teal text on cream']];
+$('#swatches').innerHTML = PAL.map(([n, h, u]) => `<div class="swatch"><i style="background:${h}"></i><div><b>${n}</b><code>${h}</code><br>${u}</div></div>`).join('');
+
+/* type specimens */
+function types(el) { el.innerHTML = `
+  <div class="r"><span>wordmark 116 (shown 64)</span><div style="background:var(--sky);border-radius:8px;padding:10px 12px"><div class="fn">Diego Adrian Charca Flores</div><div class="wm">DIEGO✦</div></div></div>
+  <div class="r"><span>page title</span><div style="font:800 var(--fs-page)/1.1 system-ui;letter-spacing:-.01em">Projects</div></div>
+  <div class="r"><span>label caps</span><div style="font:800 var(--fs-label)/1.3 system-ui;letter-spacing:.12em;text-transform:uppercase;color:var(--orangeInk)">Project · newest · [2026-06]</div></div>
+  <div class="r"><span>card title 26</span><div style="font:800 26px/1.1 system-ui;letter-spacing:-.01em">[Project 1]</div></div>
+  <div class="r"><span>body</span><div style="font-size:var(--fs-body)">I build systems from cloud to pixels, mostly Java and Go on AWS.</div></div>
+  <div class="r"><span>card body</span><div style="font-size:var(--fs-card)">[One line: what it does and why it matters.]</div></div>
+  <div class="r"><span>small</span><div style="font-size:var(--fs-small);color:var(--soft)">[2024-01] – now · [City]</div></div>
+  <div class="r"><span>chip</span><div><span class="chip">[TypeScript]</span></div></div>
+  <div class="r"><span>field</span><div class="fld"><input type="text" placeholder="type anything; the void will take it" aria-label="Type example"></div></div>`; }
+types($('#typesA')); types($('#typesB'));
+
+/* spacing */
+$('#spaceScale').innerHTML = [4, 8, 12, 16, 24, 32, 48, 64].map(s => `<div><span class="bx" style="width:${s}px;height:${s}px"></span>${s}</div>`).join('');
+
+/* button state matrix */
+function matrix(el, rows) {
+  const cols = ['', 'is-hover', 'is-press', 'is-focus', 'dis'];
+  let h = '<div class="h"></div><div class="h">Rest</div><div class="h">Hover</div><div class="h">Pressed</div><div class="h">Focus</div><div class="h">Disabled</div>';
+  for (const [label, make] of rows) { h += `<div class="l">${label}</div>`; for (const c of cols) h += `<div>${make(c === 'dis' ? '' : c, c === 'dis')}</div>`; }
+  el.innerHTML = h;
+}
+const B = (cls, txt) => (st, dis) => `<button class="btn ${cls} ${st}" type="button"${dis ? ' disabled' : ''}>${cls.includes('sm') ? '<i class="hit"></i>' : ''}${txt}</button>`;
+const L = () => (st, dis) => `<button class="btn pri launch ${st}" type="button"${dis ? ' disabled' : ''}><span class="orbit"><svg class="moon" viewBox="-50 -50 100 100" aria-hidden="true"><use href="#spark"/></svg></span>▶ Launch</button>`;
+const I = ic => (st, dis) => `<button class="ib ${st}" type="button" aria-label="${ic}"${dis ? ' disabled' : ''}><i class="hit"></i><svg class="ic" data-ic="${ic}"><use/></svg></button>`;
+matrix($('#mxNavy'), [['Launch', L()], ['Secondary', B('sec', '>_ Terminal')], ['Small', B('sec sm', 'exit · Esc')], ['Icon', I('sound')]]);
+matrix($('#mxCream'), [['Primary', B('pri', 'Feed the void →')], ['Secondary', B('sec', 'Take off · Esc')], ['Small primary', B('pri sm', 'Next planet →')], ['Icon', I('share')]]);
+
+/* B3 orbit paths */
+function orbits() { requestAnimationFrame(() => $$('.launch').forEach(b => { const o = b.querySelector('.orbit'), m = b.querySelector('.moon'); const W = o.offsetWidth || b.offsetWidth + 32, H = o.offsetHeight || b.offsetHeight + 26; m.style.offsetPath = `path('M 0 ${H / 2} A ${W / 2} ${H / 2} 0 1 0 ${W} ${H / 2} A ${W / 2} ${H / 2} 0 1 0 0 ${H / 2}')`; })); }
+
+/* tabs (arrow keys) */
+$$('[data-tabs]').forEach(list => {
+  const tabs = [...list.querySelectorAll('[role=tab]')], panel = list.nextElementSibling;
+  const data = [['[Role 1] · [Company 1]', '[2024-01] – now · [City]'], ['[Role 2] · [Company 2]', '[2022-03] – [2023-12]'], ['[Role 3] · [Company 3]', '[2020-06] – [2022-02]'], ['[Role 4] · [Company 4]', '[2019-01] – [2020-05]'], ['[Role 5] · [Company 5]', '[2018-02] – [2018-12]']];
+  const sel = i => { tabs.forEach((t, j) => { t.setAttribute('aria-selected', i === j); t.tabIndex = i === j ? 0 : -1; }); panel.innerHTML = `<h4>${data[i][0]}</h4><div class="d">${data[i][1]}</div><ul><li>[Shipped 1]</li><li>[Shipped 2]</li></ul>`; };
+  tabs.forEach((t, i) => { t.addEventListener('click', () => sel(i)); t.addEventListener('keydown', e => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return; const n = (i + d + tabs.length) % tabs.length; sel(n); tabs[n].focus(); }); });
+});
+
+/* toast */
+let tt; $('#toastBtn').addEventListener('click', () => { const t = $('#toast'); t.classList.remove('on'); void t.offsetWidth; requestAnimationFrame(() => t.classList.add('on')); clearTimeout(tt); tt = setTimeout(() => t.classList.add('on'), 3000); setTimeout(() => t.classList.remove('on'), 2400); });
+
+/* page toggles */
+$('#hitT').addEventListener('change', e => document.body.classList.toggle('showhit', e.target.checked));
+const rmq = matchMedia('(prefers-reduced-motion: reduce)'); $('#rmT').checked = rmq.matches; document.body.classList.toggle('rm', rmq.matches);
+$('#rmT').addEventListener('change', e => document.body.classList.toggle('rm', e.target.checked));
+$('#copyBtn').addEventListener('click', async () => { const t = $('#replyLine').textContent; try { await navigator.clipboard.writeText(t); $('#copyBtn').textContent = 'Copied'; } catch (e) { const r = document.createRange(); r.selectNodeContents($('#replyLine')); getSelection().removeAllRanges(); getSelection().addRange(r); $('#copyBtn').textContent = 'Selected: press Ctrl+C'; } setTimeout(() => $('#copyBtn').textContent = 'Copy', 2200); });
+/* is-focus examples are drawings, not real focus targets */
+$$('a.lk:not([href])').forEach(a => a.addEventListener('click', e => e.preventDefault()));
+addEventListener('resize', orbits);
+apply();
+</script>
+</body>
+</html>

@@ -36,14 +36,14 @@ Turn the world into a portfolio: hovering, approaching and landing on any destin
 |---|---|
 | Sun (`/about`) | Mission patch header, full name, bio, links |
 | Satellites (`/stack`) | Stack by star type (core / regular / occasional) and category |
-| Station (`/experience`) | Mission log: 4 role modules with patches, step through with tabs or arrows |
+| Station (`/experience`) | Mission log: 5 role modules with patches, step through with tabs or arrows |
 | Relay beacon (`/contact`) | Email and social links; clicking email plays the "transmission" animation |
-| Planet (`/projects/<slug>`) | Title, tagline, date, role, stack chips, summary, highlights, moons, links |
+| Planet (`/projects/<slug>`) | Title, tagline, date, role, scope, stack chips, screenshot or clip, summary, highlights, moons, links, **Next planet →** ([D-050](../decisions.md)) |
 | Asteroid (`/experiments/<slug>`) | Small card: title, summary, year, link |
 | Probe (`/extras/<slug>`) | Kind, title, issuer, date, summary, link |
 | `/now`, `/dev/null`, Planet 404 | Defined in features 07, 06, 11 |
 
-Every card has: **Take off** (and Esc), **Share** (copy the URL), and a link to the same content in plain view.
+Every card has: **Take off** (and Esc) as a button at the bottom, **Share** (copy the URL), and a link to the same content in plain view.
 
 **Take off:** reverses the swoop and the card animation; returns to flight near the destination.
 
@@ -86,4 +86,5 @@ The special content of /now, /dev/null and Planet 404 (their own features); the 
 | Question | Default |
 |---|---|
 | Does taking off change the URL to `/system` or keep the last destination? | `/system` |
+| What do `/projects`, `/experiments` and `/extras` do in the universe? | Open `/system` with the autopilot on that group |
 | Station: one URL or one per role? | One URL (`/experience`); roles are sections inside the card |

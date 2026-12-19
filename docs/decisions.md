@@ -148,9 +148,130 @@ Study pages referenced below live in [explorations/](explorations/).
 - **To settle in feature plans:** Content-Security-Policy on a static export, where Next.js inline scripts can't use nonces (feature 01); the font file for the 3D wordmark, chosen from a comparison page (feature 02).
 
 **D-033 · How Spec Kit and ECC work together** · 2026-12-17
-- **Decided:** Spec Kit runs each feature and the main session writes most of the code. ECC subagents review and test: TypeScript + React reviewers after each user story; code, accessibility and 3D performance reviewers, then the e2e runner, at the end of the feature. Full table in [README.md](README.md).
+- **Decided:** Spec Kit runs each feature and the main session writes most of the code. ECC subagents review and test: TypeScript + React reviewers after each user story; code, accessibility and 3D performance reviewers, then the e2e runner, at the end of the feature. Full table in [engineering/sdd-workflow.md](engineering/sdd-workflow.md).
 - **Decided:** Diego approves the spec, the plan and the finished feature.
 - **Decided:** reviewers run in parallel and only report. At most two builders, for `[P]` tasks in separate folders. One agent runs tests at a time.
 - **Decided:** `/speckit-converge` joins the flow, and **@axe-core/playwright** checks accessibility inside the Playwright tests.
 - **Tooling:** Spec Kit 1.5.1, pinned for this repo through `uvx`, with bash scripts and its event handlers off. The older global `specify` is untouched because other projects use it.
 - **Rejected:** building features in parallel (they share the store, tokens and layout, and double the review work); screenshot comparison tests for 3D (they break with moving scenes and different graphics cards).
+
+**D-034 · Plain view JavaScript budget: 150 KB Brotli** · 2026-12-17
+- **Decided:** raise the first-load JavaScript limit for plain view from 120 KB to **150 KB, measured with Brotli**. The loading target (LCP under 2.0 s) does not change.
+- **Why:** an empty Next.js 16.5 static export already uses 114 KB Brotli (134 KB gzip), which left about 6 KB for our code. The HTML shows before the JavaScript runs.
+- **Rejected:** Astro (almost no JavaScript in plain view, but it reopens D-015 and makes the persistent canvas harder).
+
+**D-035 · Changes halfway through a feature** · 2026-12-17
+- **Decided:** fix the highest file that is wrong first (docs → spec → plan → tasks → code), then work down. Diego approves changes to the plan, the behaviour or a project-wide rule. Steps in [engineering/sdd-workflow.md](engineering/sdd-workflow.md).
+- **Decided:** after a merge, the feature's `specs/` folder is a record and is not updated; only `docs/` stays current. Bugs after a merge use a short fix branch with a failing test first, not a full SDD cycle.
+- **Rejected:** Spec Kit's bug-fixing extension (three more commands and report files for what a failing test and a pull request already show).
+
+**D-036 · Content facts from the CV** · 2026-12-17
+- **Decided (Diego):** show **all 5 roles**, so the station has 5 modules (replaces "4 roles" in D-003). Say **8+ years** of experience. **Go** is listed as learned, not used in a job. The 6 projects stay placeholders: most of Diego's work is enterprise backend, so what to show is still open.
+- **Decided (Diego):** the email address may be public. The contact page keeps its email button and social links.
+
+**D-037 · Phones are part of every feature** · 2026-12-17
+- **Decided (Diego asked for it in the constitution):** D-009 becomes a project principle. Every spec describes its phone version and builds it in the same feature. It may be simpler, but it keeps all content, and anything left out is listed with the reason.
+- **Added:** the Playwright tests also run as an emulated Android phone, and pages work from 320 px wide.
+
+**D-038 · No phone number** · 2026-12-17
+- **Decided (Diego):** the phone number never appears in the site, the content files or the repo. The city may be public.
+- **How:** the content check from feature 01 fails the build if it finds one.
+
+**D-039 · The features cover the whole project** · 2026-12-17
+- **Why:** a check of all 11 feature files against the other docs found work that was promised but that no feature built.
+- **Decided (Diego approved):** add **feature 12, real content + launch**. It is a must, always the last one.
+- **Given an owner:** the reduced-motion switch, security headers, full CI checks and a small `/colophon` page go to feature 01. Switching between plain view and the universe, and the fallback when the 3D fails, go to feature 02.
+- **Corrected:** the ship cursor (08) depends on 04, not 03.
+
+**D-040 · Short addresses forward to the home page** · 2026-12-17
+- **Decided (Diego):** `/projects`, `/experiments` and `/extras` forward to that section of the home page in plain view. What they do in the universe is settled in feature 04.
+- **Rejected:** three list pages that repeat the home page; a 404 page.
+
+**D-041 · The home page lists every item in short form** · 2026-12-17
+- **Decided (Diego):** the plain home page shows every project, experiment, role and extra as a short entry, the core technologies, the names of the Now and /dev/null items, the bio and all contact links. The exact fields are in [features/01-plain-view.md](features/01-plain-view.md).
+- **Why:** visitors can scan everything in one scroll, and D-040 leaves no other list page for projects, experiments and extras except the map.
+- **Rejected:** projects first with the rest as bare links (says too little about experience and stack); everything in full (very long on a phone, repeats the other pages).
+
+**D-042 · Header links in plain view** · 2026-12-17
+- **Decided (Diego):** on a laptop the header links to Projects (that section of the home page), Experience, About, Contact and Map. On a phone it links to the Map only. The patch and nickname always lead home.
+- **Why:** the main pages are one click away on a laptop, and the phone header fits 320 px with room for "Enter the universe" (feature 02) and no menu to open.
+- **Rejected:** Map only on both (two clicks to most pages on a laptop); all nine sections with a Menu button on phones (crowded, and one more piece to build and test).
+
+**D-043 · Effort level per step** · 2026-12-17
+- **Decided (Diego):** `xhigh` for specify, clarify, plan and analyze; `high` for tasks, implement and converge; `medium` for small mechanical work. Named hard tasks get `xhigh` for that task only. The table and rules are in [engineering/sdd-workflow.md](engineering/sdd-workflow.md).
+- **How:** Diego changes the level with `/effort`; Claude reminds Diego when it should change.
+
+**D-044 · Feature 01 stack confirmed** · 2026-12-17
+- **Decided (Diego approved the feature 01 plan):** the "proposed" rows of [engineering/stack.md](engineering/stack.md) for feature 01 are confirmed: Tailwind CSS v4 (default theme removed, only our tokens), zod (build only), Vitest + Testing Library + jsdom, Playwright, @axe-core/playwright, ESLint + Prettier.
+- **Content format:** TypeScript objects with Markdown strings, checked by a separate step before `next build`. Markdown is rendered with **react-markdown** (new), in server components only, so it adds nothing to the page scripts.
+- **Held back:** **ESLint 9**, because two plugins inside `eslint-config-next` don't support ESLint 10 yet.
+- **Changed:** our own size check (the Brotli size of the scripts each exported page loads) replaces size-limit, which can't read a page's script list.
+- **Pinned:** Node 26.x and pnpm 12.29.0.
+- **Rejected:** JSON + Markdown files (no types while editing); MDX (content could run code); our own Markdown parser.
+
+**D-045 · Security policy on a static export** · 2026-12-17
+- **Decided (Diego approved the feature 01 plan):** the Content-Security-Policy comes in two parts. `vercel.json` sends `frame-ancestors 'none'` and the other security headers. A step after the build writes a `<meta>` policy into each page, with `script-src 'self'` plus a SHA-256 hash of each of that page's inline scripts. No `'unsafe-inline'`.
+- **Why:** Next.js puts different inline scripts in every exported page. Nonces need a server, and Next.js's integrity option covers only external scripts. Hashes inside the page also work on AWS without changes. Tested in a throwaway export: pages work and an injected script is blocked.
+- **Consequence:** no `style` attributes in components (`style-src 'self'`); a lint rule enforces it.
+- **Rejected:** `'unsafe-inline'` (removes most of the protection); hashes in `vercel.json` (Vercel reads it before the build, so the hashes don't exist yet).
+
+**D-046 · Focus ring on an ink band** · 2026-12-17
+- **Decided (Diego approved the feature 01 plan):** the focus ring stays a dashed `sun` ring and is drawn on a solid `ink` band, so it is visible on navy and on cream.
+- **Why:** sun on cream has a contrast of 1.15; WCAG asks for 3. Sun on ink is 12.1, and ink on cream is 13.9.
+
+**D-047 · Plain view: a paper page, as drafted** · 2026-12-17 · Study: `plain-view-study.html` (removed, see D-048) · **On hold, see D-049; a later option, see D-052**
+- **Decided (Diego):** option A. The plain pages follow screen 10 of `space-design-drafts.html`: a cream paper page with grain, a cream header with an ink line, the home hero on paper (the DIEGO✦ wordmark in ink with the red offset shadow, the patch beside it on laptops), small orange labels over the sections, cream cards with ink outlines and hard shadows, and a cream footer. `space-design-drafts.html` is the base design; the study shows how it applies to every plain page.
+- **Replaces:** the "navy sky background" for plain view in `features/01-plain-view.md` and `design/components.md`. Navy stays for the hero and the universe.
+- **Rejected:** B, a navy page with cream cards (what the docs said); C, a navy header and hero over a paper page.
+
+**D-048 · The explorations are the design base** · 2026-12-17
+- **Decided (Diego):** the options picked in `docs/explorations/` are the design base, not just references. Pages are built from their exact values: sizes, colours, borders, shadows and type. The docs describe them in words. When a doc disagrees with a picked render, the render wins and the doc is fixed, unless a later decision changed that part on purpose (for example D-046, the focus ring on an ink band).
+- **Plain view:** the base is `space-design-drafts.html` (screen 10 for the page, screen 5 for the item card, screen 2 for the hero), with the picks from the type, colour and motion studies. `plain-view-mock.html` applies it to every plain page, and Diego approves it before the pages are built.
+- **Removed:** `plain-view-study.html`, the three-option comparison behind D-047, so the folder holds one plain view design.
+- **Replaces:** "references, not decisions" in `CLAUDE.md`, `docs/README.md` and `explorations/README.md`.
+
+**D-049 · One site mock first, on the drafts' night look** · 2026-12-17 · Mock: `site-mock.html`
+- **Decided (Diego):** the cream plain view mock (`plain-view-mock.html`) is rejected and removed: its page was too pale. The design is settled first in one connected mock of the whole site, `explorations/site-mock.html`, that joins screens 01–08 of `space-design-drafts.html` (loading, hero, launch, flight, planet close-up, /dev/null, /now, terminal) on the drafts' navy night look, updated with every decision made since the drafts.
+- **Later rounds:** mobile (screen 09) and plain view (screen 10). Diego refines the site mock first.
+- **Consequence:** D-047 (cream paper page) is on hold until the plain view round. Feature 01's design gate (T002) waits for those rounds; the plan's other parts stand.
+
+**D-050 · Site mock v1: seven answers** · 2026-12-17 · Mock: `site-mock.html`
+- **Hero:** the full name sits above the wordmark (small caps, `sun`, letter-spaced; it is the `h1`), then DIEGO✦, then the tagline, as in the drafts and the type study. The `kicker` line and its content field are dropped.
+- **HUD top left:** the small mission patch + "Diegox" is the Observatory button (as `components.md` said), not the drafts' "← Observatory".
+- **Project card:** keeps **Scope** in the meta row, a **screenshot or short clip** slot and a **Next planet →** button, as drafted. New content fields: `scopeNote` and `media`.
+- **Take off:** a button at the bottom of every card ("Take off · Esc"), as drafted, not a [×] in the corner.
+- **Card titles:** /dev/null is "Things that fell in" (kicker `/dev/null`) and /now is "The nursery" (kicker `/now · updated …`), as drafted.
+- **Terminal:** 12 ADDRESS lamps, 8 DATA lamps and 12 switches, as in the drafts and the picked T4 study (the docs said 16).
+- **Feed the void:** not in the hero; only on /dev/null and in the terminal (`echo "…" > /dev/null`).
+
+**D-051 · UI kit: the components are defined** · 2026-12-17 · Kit: `ui-kit.html`
+- **Decided (Diego picked K1–K13, all as recommended, and approved the proposals):** `explorations/ui-kit.html` is the design base for every DOM component; `design/components.md` holds its values.
+- **Palette:** P1 grows to 15 colours: `paper` `#fff7e6` (chips, fields, tab panels) and `muted` `#57545f` (secondary text, 6.0:1 on cream) join, as the drafts use them (K1 A).
+- **Tokens:** text sizes one step up for reading: body 16, card body 15, small 14, chip 13, label 12, fields 16 (K2 B; no iPhone zoom). Ink weights: borders 2 and 3, shadows 4 and 6 (K3 B). Spacing 4–64 on a 4 px grid; corners 6, 10, 14, 22 and pill.
+- **Buttons:** secondary buttons are filled with a hard shadow like primary (K4 B); small and icon buttons are drawn at 36 px with a 44 px touch area (K5 A); disabled is "unprinted": dashed outline, no fill, no shadow (K12 B).
+- **Links:** cream on navy and ink on paper, with a thin underline always and the ink-draw line on hover (K6 B). Teal links are dropped. The current page in a nav gets a 4 px bar (K13 A).
+- **Chips** are pills in the body font (K7 A). Hover labels are printed tags and the in-range prompt is a pill (K8 A).
+- **Controls:** pill switch with a ✦ knob, checkbox and radio in the same family (K9 A). **Icons:** line icons (K10 A). **Experience card:** tabs (K11 A).
+- **Proposals approved:** text field with error state, bottom sheet, settings menu, autopilot panel and toast, as drawn in the kit.
+
+**D-052 · Feature 01 is built on the night look; the plain view design round moves to later** · 2026-12-17
+- **Decided (Diego):** the separate plain view design round (a mock of every plain page from drafts screen 10) moves to [later.md](later.md). Plain view itself stays feature 01 and is never cut.
+- **Feature 01 is built from what is approved:** the layout of drafts screen 10, the components of the UI kit (D-051) and the night look of the site mock: a navy `sky` page with grain, cream poster cards, and a navy header and footer with cream lines. One column on phones (FR-012).
+- **Review:** Diego reviews the real pages on the preview at the end of US1, not a mock. Changes found there follow the SDD workflow.
+- **Mobile (screen 09)** covers the universe's phone controls, so it is designed with feature 03.
+- **D-047** (cream paper page) becomes one of the options of the later design round.
+- **Replaces:** the T002 design gate of feature 01 and the "later rounds" of D-049.
+
+**D-053 · Black hole: the edge-on lensed disk (E)** · 2026-12-18 · Study: `space-blackhole-study.html`
+- **Decided (Diego):** option E, the shape of his reference (NASA GSFC / J. Schnittman's edge-on black hole visualisation) in the P1 bands (sun → orange → red → orangeInk) with ink separators.
+- **Shape:** a wide, almost edge-on disk that reaches about 4.7 hole radii to each side; the lensed far side of the disk rises over the hole as a wide hump that blends back into the disk; the underside shows as a smaller arc below; a thin `sun` photon ring circles the `void` shadow. Light streaks flow along the bands.
+- **Built as:** a void sphere, a flat banded disk (band shader) and one camera-facing lensed image (shader) whose hump opens up near edge-on and shrinks to a ring face-on. About 8k triangles and 4 draw calls.
+- **Hero:** the disk is tilted so the camera on the hill sees it from just above its plane, so the hump is always on top.
+- **Same model** in the hero and at /dev/null (plus the gravity-trap ring there).
+- **Rejected:** A open disk, B lensed disk (simple ring), C thick disk, D spiral drain; and the first sample's flat disk, which hid behind the hole.
+
+**D-054 · Feature 01 analysis: Next project, media rules, touch areas** · 2026-12-18 · From `/speckit-analyze` on feature 001
+- **Decided (Diego):** a plain project page ends with **Next project →**, like the card's "Next planet →". "Next" is the next older project; the oldest leads to the newest. Take off stays universe-only.
+- **`Project.media`:** left out when missing, with no gap. `src` is a file on this site under `/media/` (the page policy allows only this site), `alt` is required, and a clip is a short muted video (`.webm` or `.mp4`). Placeholder content uses `[screenshot]`, which draws a dashed slot.
+- **Small and icon buttons:** the element itself is the 44 px touch area and the 36 px shape is drawn inside it. A margin is not clickable, so it can't count as touch area.
+- **Reduced-motion control:** the UI kit's pill switch (D-051), "Always reduce motion": off follows the system, on always reduces. This replaces the two radio buttons in the feature 01 plan.

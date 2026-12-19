@@ -17,7 +17,7 @@ Two more ways in, always available:
 ```
  ☀  Sun ............................ About (Diego at the centre)
  ·  Satellite ring .................. Stack
- ⌂  Space station ................... Experience: 4 docked modules = 4 roles
+ ⌂  Space station ................... Experience: 5 docked modules = 5 roles
  ⟟  Relay beacon (beside station) ... Contact (also always in the HUD)
  ●  Planets 1–3 ..................... featured projects, newest
  ∴  Asteroid belt ................... 4 experiments (small projects)
@@ -34,7 +34,7 @@ Two more ways in, always available:
 |---|---|---|---|
 | Sun | About: full name, bio, the mission patch, links | `/about` | Fly into the light to read about Diego. |
 | Satellite ring | Stack, grouped by "star type": core = bright giants, regular = main sequence, occasional = dwarfs | `/stack` | A nod to Diego's infrastructure work: satellites in formation. |
-| Space station | Experience as a mission log; each of the 4 roles is a docked module with a mission patch (company, dates, what shipped) | `/experience` | One destination; the card lets you step through the modules. |
+| Space station | Experience as a mission log; each of the 5 roles is a docked module with a mission patch (company, dates, what shipped) | `/experience` | One destination; the card lets you step through the modules. |
 | Relay beacon | Contact: email, social links | `/contact` | Clicking email plays a small "transmission" animation. Placed near the start on purpose: the most important action is never far. |
 | Planets 1–6 | Featured projects | `/projects/<slug>` | Size = scope, orbit order = recency (newest closest to the sun), 0–2 moons = sub-features. |
 | Asteroid belt | 4 experiments, each a named rock among plain decorative rocks | `/experiments/<slug>` | Lets the world grow without new planets. |

@@ -12,18 +12,22 @@ Every model is generated in TypeScript from primitives and simple procedural geo
 | Planets (6) | Spheres with band/crater patterns in the toon shader; optional ring | 1–3k each |
 | Moons | Low spheres | 300 each |
 | Asteroids | `InstancedMesh`: 3–4 noise-displaced icosahedron variants | 80–200 each, ~150 instances |
-| Space station | Cylinders, boxes and tori: a core + 4 docked modules with patches | 4k |
+| Space station | Cylinders, boxes and tori: a core + 5 docked modules with patches | 5k |
 | Relay beacon | Mast, dish (lathe), blinking light | 1k |
 | Probes (4) | Box body, dish, solar panels | 600 each |
 | Satellites | Instanced small boxes + panels on a ring | 100 each, ~20 |
 | Ship (V2 rocket) | Lathe body, 3 fin extrusions, window disc, flame cone | 1.5k |
-| Black hole | Sphere (void) + disk ring with band shader + bent-light ring (drawn) | 3k |
+| Black hole ([D-053](../decisions.md)) | Void sphere + wide, almost edge-on disk ring with band shader + one camera-facing lensed image (hump over the hole, arc below, thin `sun` photon ring). Reference: `explorations/space-blackhole-study.html`, option E | 8k |
 | Nebula | 6–10 flat cut-paper shapes (shape geometry) with halftone shader | < 1k |
+| Protostars (~3, /now) | Small `sun` core sphere with an ink outline + a thin dust disk (one ring of instanced specks per star) | 500 each |
 | Observatory | Hill (displaced plane), dome (half sphere + slit), telescope (cylinders) | 6k |
 | Stars | `Points` (one draw call per field) | – |
+| Skill constellations (Observatory) | `Points` for the skill stars (size by tier) + `LineSegments` for the `orange` joins; labels are DOM | – |
+| Orbit lines | One thin line loop per orbit, faint `cream` (one `LineSegments` for all) | – |
+| Gravity-trap ring | Flat dashed ring around the black hole (ring geometry + dash shader), `red` | < 200 |
 | Planet 404 | Lumpy sphere + little flag | 1k |
 
-Total in view stays well under the 150k-triangle budget.
+Total in view stays well under the 150k-triangle budget. Effects (warp streaks, ship exhaust, Hawking sparks, eaten letters) are not models; they live in their feature files.
 
 ## Materials and shading
 

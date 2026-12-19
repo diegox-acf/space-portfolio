@@ -1,8 +1,10 @@
 # Content model
 
-All content lives in the repo as typed data, validated at build time. Both plain view and the 3D world read from the same source, so they can never drift apart. The file format (TypeScript objects, JSON or MDX) is chosen in the feature 01 plan; the fields below are the contract.
+All content lives in the repo as typed data, validated at build time. Both plain view and the 3D world read from the same source, so they can never drift apart. The format is TypeScript objects with Markdown strings, checked with zod before every build ([D-044](../decisions.md)); the fields below are the contract.
 
 **Placeholders:** until Diego fills in real content from his CV and links, every text field holds a bracketed placeholder such as `[Project 1]`. A build check lists remaining placeholders, and the production build fails on any placeholder once launch mode is on (see [roadmap.md](../roadmap.md)).
+
+Fields that aren't free text use these forms: a month is written `[2025-06]` (shown with its brackets, sorted by the value inside), the career start year is `[YEAR]`, and a link address is `[GitHub URL]` (its label shows as plain text, not as a broken link).
 
 ## Counts (v1)
 
@@ -11,13 +13,14 @@ All content lives in the repo as typed data, validated at build time. Both plain
 | Profile | 1 | Sun (`/about`), hero, plain view home |
 | Project | 6 | Planets (`/projects/<slug>`) |
 | Experiment | ~4 | Asteroid belt (`/experiments/<slug>`) |
-| Role | 4 | Space station modules (`/experience`) |
+| Role | 5 | Space station modules (`/experience`) |
 | Extra | ~4 | Deep-space probes (`/extras/<slug>`) |
 | Stack item | ~15–25 | Satellite ring (`/stack`), Observatory constellations |
 | Now item | ~3 | Nebula protostars (`/now`) |
 | Dev/null entry | 2–3 | Black hole (`/dev/null`) |
 | Void feed line | ~10–20 | Strings streaming into the black hole |
 | Off-CV fact | ~4–6 | Planet 404 card |
+| Colophon | 1 | `/colophon` page, terminal `colophon` command |
 
 ## Types
 
@@ -28,13 +31,14 @@ All content lives in the repo as typed data, validated at build time. Both plain
 | `fullName` | string | `Diego Adrian Charca Flores` |
 | `nickname` | string | `Diegox` |
 | `tagline` | string | `[Software developer · builds systems from cloud to pixels]` |
-| `kicker` | string | `[Observatory · est. YEAR]` |
 | `bio` | markdown | `[Short bio]` |
 | `location` | string? | `[City, Country]` |
 | `careerStartYear` | number | `[YEAR]` (printed on the patch: "EST. YEAR") |
 | `links` | Link[] | GitHub, LinkedIn, email… |
 
 `Link`: `{ label, href, kind: 'email' | 'github' | 'linkedin' | 'x' | 'site' | 'other' }`
+
+**No phone number, ever** ([D-038](../decisions.md)). There is no phone field, and the content check fails the build on a `tel:` or WhatsApp link, or on a phone-like number in any text field.
 
 ### Project (planet)
 
@@ -45,12 +49,14 @@ All content lives in the repo as typed data, validated at build time. Both plain
 | `tagline` | string | one line |
 | `date` | ISO month | drives orbit order (newest closest to the sun) |
 | `scope` | `'S' \| 'M' \| 'L'` | drives planet size |
+| `scopeNote` | string | `[team / size]`, shown as "Scope" in the card's meta row ([D-050](../decisions.md)) |
 | `role` | string | what Diego did |
 | `stack` | string[] | references stack item names |
 | `summary` | markdown | card body |
 | `highlights` | string[] | 2–4 bullets |
 | `moons` | `{ name, description }[]` | 0–2 sub-features |
 | `links` | `{ live?, repo?, writeup? }` | |
+| `media` | `{ src, alt, kind: 'image' \| 'clip' }?` | screenshot or short clip in the card ([D-050](../decisions.md)). Left out when missing. `src` is a file on this site under `/media/`, `alt` is required, and a clip is a short muted video (`.webm` or `.mp4`). Placeholder content uses `[screenshot]`, which draws the dashed slot ([D-054](../decisions.md)) |
 | `palette` | token name? | optional accent for the planet (from P1 only) |
 
 ### Experiment (asteroid)
@@ -83,7 +89,7 @@ All content lives in the repo as typed data, validated at build time. Both plain
 | `category` | `'language' \| 'frontend' \| 'backend' \| 'infra' \| 'data' \| 'tool'` | groups constellations and satellite clusters |
 | `tier` | `'core' \| 'regular' \| 'occasional'` | star type: bright giant / main sequence / dwarf |
 
-Default seed from Diego's profile (tiers to confirm): Java, Spring, Node.js, Express, Go, React, Next.js, TypeScript, Tailwind CSS, AWS, Terraform, Terragrunt, Kubernetes, Docker, SQL, NoSQL, Linux.
+Default seed from Diego's profile (tiers to confirm): Java, Spring, Node.js, Express, Go, React, Next.js, TypeScript, Tailwind CSS, AWS, Terraform, Terragrunt, Kubernetes, Docker, SQL, NoSQL, Linux. Go is `occasional`: learned, not used in a job.
 
 ### Now item (protostar)
 
@@ -100,6 +106,10 @@ Plain strings streamed into the black hole: abandoned project names, commit mess
 ### Off-CV fact (Planet 404)
 
 `{ label, text }`, e.g. `[Favourite constellation]`, `[Current hobby]`. Shown only on the Planet 404 card and by the secret terminal command.
+
+### Colophon
+
+A list of sections, each `{ title, items: { label, href?, note? }[] }`: stack, tools, credits, licences.
 
 ## Derived data (computed, never hand-edited)
 

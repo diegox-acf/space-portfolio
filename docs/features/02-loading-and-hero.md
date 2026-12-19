@@ -12,6 +12,8 @@ The first impression: a loading screen with the mission patch, then the Observat
 - As a visitor, I watch the black hole eat the name and the name re-form, and I can still read the name most of the time.
 - As a curious visitor, moving my pointer (or tilting my phone) makes the scene shift in depth, and moving near the black hole speeds up its pull.
 - As a visitor, I can launch, open the terminal or switch to plain view from the hero.
+- As a visitor, I can switch between plain view and the universe at any time, and the site remembers my choice.
+- As a visitor whose browser can't keep the 3D running, I still get all the content.
 
 ## Behaviour
 
@@ -26,7 +28,7 @@ The first impression: a loading screen with the mission patch, then the Observat
 - Takes as long as loading takes; no artificial delay. After ~8 s, a "continue in plain view" link appears.
 
 **The Observatory scene**
-- A dark hill with a small observatory dome and telescope, a navy-to-horizon sky gradient, placeholder stars (feature 09 replaces them with the real sky), and the **black hole** high in the frame: an ink-outlined event horizon, a banded accretion disk in orange/sun/red, and a subtle bent-light ring.
+- A dark hill with a small observatory dome and telescope, a navy-to-horizon sky gradient, placeholder stars (feature 09 replaces them with the real sky), and the **black hole** high in the frame, design E ([D-053](../decisions.md)): a wide, almost edge-on banded disk in sun/orange/red, its far side bent up over the hole as a hump and its underside as a smaller arc below, around a void shadow with a thin sun photon ring. The disk is tilted so the hill sees it from just above, so the hump is always on top.
 - Built in code, poster style (see [design/world-3d.md](../design/world-3d.md)).
 
 **The name loop (≈12 s, repeats)**
@@ -47,10 +49,19 @@ The first impression: a loading screen with the mission patch, then the Observat
 - Phones: device tilt drives the same nudge. iOS asks permission at the first tap (together with sound).
 
 **Hero UI (DOM over the canvas)**
-- Kicker, wordmark DIEGO✦ (accessible name "Diegox"), full name line (`h1`), tagline.
+- Full name line (`h1`, small caps above the wordmark), wordmark DIEGO✦ (accessible name "Diegox"), tagline ([D-050](../decisions.md)).
 - **▶ Launch** (B4 + orbiting spark, B3), **>_ Terminal**, small **plain view** link.
 - **Continue flight** for returning visitors (feature 03 provides the target).
 - Drag to look around the sky (limited range; feature 09 fills the sky).
+
+**Switching between plain view and the universe**
+- From the universe: the **plain view** link. From plain pages: **Enter the universe** in the header. Both play the **S3 poster swap**.
+- The choice is remembered (`sp:view`). A visitor who chose plain view never downloads the universe until they switch back.
+- Until feature 04 exists, entering from any page opens the hero. After that, it opens the matching destination.
+
+**When the 3D fails**
+- If the universe crashes or the browser drops the WebGL context, the visitor sees the plain page for the same URL with a short notice and a "try again" button.
+- A failure does not change the remembered choice.
 
 ## Acceptance criteria
 
@@ -63,6 +74,9 @@ The first impression: a loading screen with the mission patch, then the Observat
 - [ ] 60 fps on a typical laptop, 30+ fps on a mid-range phone, with the device tier applied.
 - [ ] Screen readers announce the full name, the tagline and the three actions; the canvas is hidden from assistive tech.
 - [ ] Launch, Terminal and plain view are reachable by keyboard in that order.
+- [ ] Switching works both ways with S3, the choice survives a reload, and the change is announced to screen readers.
+- [ ] With plain view remembered, no universe code is downloaded (checked in a test).
+- [ ] A crash or a lost WebGL context (forced in a test) shows the plain page, the notice and "try again"; the URL stays the same.
 - [ ] No console errors; the canvas and listeners are cleaned up when leaving the hero.
 
 ## Mobile
@@ -71,7 +85,7 @@ Wordmark scales to the screen width; the black hole sits above the name. Tilt pa
 
 ## Reduced motion
 
-No loop and no parallax: the name stays still with a slow glow on the ✦; the black hole disk turns very slowly or is static. Loading shows the ring filling without the stamp.
+No loop and no parallax: the name stays still with a slow glow on the ✦; the black hole disk turns very slowly or is static. Loading shows the ring filling without the stamp. S3 becomes a 250 ms fade.
 
 ## Out of scope
 
@@ -83,4 +97,4 @@ The real-time sky and constellations (09), the warp and the solar system (03), f
 |---|---|
 | Letters in 3D: SDF text (drei `Text`) per glyph, or a canvas texture per letter? | SDF glyphs, one mesh per letter, stretch in the vertex shader |
 | Bent-light (lensing) effect: shader distortion or drawn ring? | Drawn poster ring on all tiers; screen-space distortion only on the high tier |
-| Does the hero show a small "feed the void" input? | Yes, added by feature 06 |
+| Does the hero show a small "feed the void" input? | **No** ([D-050](../decisions.md)) |

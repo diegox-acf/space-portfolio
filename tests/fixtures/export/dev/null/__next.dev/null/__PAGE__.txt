@@ -1,0 +1,1 @@
+fixture dev/null/__next.dev/null/__PAGE__.txt

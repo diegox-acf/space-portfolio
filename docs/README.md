@@ -8,7 +8,7 @@ The official documentation for Diego's explorable space portfolio: a calm **Obse
 
 - Spec Kit's working files live **outside** `docs/`: `.specify/` (constitution, templates) and `specs/NNN-feature/` (spec, plan, tasks). They are generated from these docs, one feature at a time.
 - If a spec, plan or task disagrees with a doc here, **the doc wins**. To change a decision: update `decisions.md` and the affected doc first, then update or regenerate the spec.
-- `explorations/` holds the interactive study pages from the ideation phase. They are visual references, not decisions; the decisions they led to are written in `decisions.md` and `design/`.
+- `explorations/` holds the interactive study pages and the feature mocks. The options Diego picked are the design base: build from their exact values ([D-048](decisions.md)). `decisions.md` and `design/` describe them in words.
 
 ## Status
 
@@ -17,8 +17,8 @@ The official documentation for Diego's explorable space portfolio: a calm **Obse
 | Exploration (ideas, studies, picks) | Done · 2026-12-16 |
 | Docs (this folder) | v1 written · 2026-12-16 |
 | Setup (folder, git repo, Claude tooling, stack review, Spec Kit init) | Done · 2026-12-17 |
-| Constitution | Next |
-| Build (features 01 → 11, one Spec Kit spec each) | Not started |
+| Constitution (v1.0.0, approved by Diego) | Done · 2026-12-17 |
+| Build (features 01 → 12, one Spec Kit spec each) | Feature 01: approved by Diego, PR #1 ready to merge · 2026-12-19 |
 
 ## Map
 
@@ -44,6 +44,7 @@ The official documentation for Diego's explorable space portfolio: a calm **Obse
 | [09-real-time-sky.md](features/09-real-time-sky.md) | The visitor's real night sky in the Observatory |
 | [10-sound.md](features/10-sound.md) | Ambient drone and sound effects, all made in code |
 | [11-easter-egg.md](features/11-easter-egg.md) | Planet 404 |
+| [12-launch.md](features/12-launch.md) | Real content, final checks, domain, README, public launch |
 | **design/** | |
 | [art-direction.md](design/art-direction.md) | Retro poster look, palette P1 tokens, type, signature elements |
 | [motion.md](design/motion.md) | Print physics, timing and easing tokens, every motion pick |
@@ -54,34 +55,16 @@ The official documentation for Diego's explorable space portfolio: a calm **Obse
 | [stack.md](engineering/stack.md) | Libraries (decided and proposed) and why |
 | [quality.md](engineering/quality.md) | Performance budgets, accessibility, SEO, privacy, testing, definition of done |
 | [deployment.md](engineering/deployment.md) | Vercel now, AWS later |
+| [sdd-workflow.md](engineering/sdd-workflow.md) | How a feature goes from doc to code, and how to handle changes halfway |
 | **explorations/** | Study pages: mood, design drafts, type & colour, terminal, motion |
 
 ## From docs to specs (Spec Kit + ECC)
 
 The process is **Spec Kit** (GitHub) for spec → plan → tasks → implement, with **ECC** agents as helpers for review and testing. We do not use ECC's own planning flows (`prp-*`, `orch-*`) so there is only one planning system.
 
-1. **Constitution** (once): `/speckit-constitution` from the principles in [vision.md](vision.md), the rules in [engineering/quality.md](engineering/quality.md), and the non-negotiables in [design/art-direction.md](design/art-direction.md) and [design/motion.md](design/motion.md). It makes tests mandatory, because Spec Kit only creates test tasks when asked.
-2. **Per feature**, in [roadmap.md](roadmap.md) order, on its own branch (`NNN-feature-name`):
+**[engineering/sdd-workflow.md](engineering/sdd-workflow.md) describes the whole process:** the steps and who does each one, when Diego approves, what runs in parallel, and what to do when something changes halfway through a feature.
 
-| Step | Who | Diego |
-|---|---|---|
-| `/speckit-specify` with the feature file from `features/` | Main session | – |
-| `/speckit-clarify`; answers go back into the feature file and `decisions.md` | Main session | Answers questions, **approves the spec** |
-| `/speckit-plan` with [architecture.md](engineering/architecture.md) and [stack.md](engineering/stack.md) as context | Main session | **Approves the plan** |
-| `/speckit-tasks`, then `/speckit-analyze` to check spec, plan and tasks agree | Main session | – |
-| `/speckit-implement`, tests first for logic | Main session | – |
-| Review after each user story | `typescript-reviewer` + `react-reviewer`, in parallel | – |
-| `/speckit-converge`, repeated with implement until it reports "Converged" | Main session | – |
-| Final review | `code-reviewer`, `a11y-architect` and, for 3D, `performance-optimizer`, in parallel | – |
-| Browser and axe tests | `e2e-runner` (Playwright, Chromium) | **Tries it and approves the commit** |
-
-3. **What runs in parallel** ([D-033](decisions.md)):
-   - **Reviewers:** yes. They only report; the main session makes the fixes.
-   - **Builders:** at most two, and only for `[P]` tasks in separate folders (for example terminal, sky, sound).
-   - **Tests:** one agent at a time, and only the tests a change touches. Ask before running the full browser matrix.
-   - **Features:** one at a time.
-
-Spec Kit 1.5.1 is set up in this repo (Claude skills, bash scripts). Run its command-line tool with `uvx --from specify-cli==1.5.1 specify …`.
+In short: feature doc → spec → plan → tasks → code → converge → review → merge. Diego approves the spec, the plan and the finished feature.
 
 ## Conventions
 

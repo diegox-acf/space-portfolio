@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Space portfolio · 3D model samples</title>
+<style>
+  :root{
+    --sky:#141c38;--horizon:#2f3f6e;--hill:#0a0e1f;--cream:#f3e6c8;--ink:#141a2e;--void:#05060c;
+    --orange:#f08a3c;--sun:#ffd27a;--red:#d9483b;--teal:#3fb8b0;--orangeInk:#9a4310;--tealInk:#1d6f69;
+    --paper:#fff7e6;--muted:#57545f;--arrive:cubic-bezier(.2,.9,.25,1.15)
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--sky);color:var(--cream);font:16px/1.5 system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+  body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.14;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .8 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+  :focus-visible{outline:3px dashed var(--sun)!important;outline-offset:3px;box-shadow:0 0 0 6px var(--ink)!important}
+  header,main,footer{max-width:1240px;margin:0 auto;padding:0 24px}
+  header{padding-top:28px}
+  .kick{font:800 12px/1 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--orange)}
+  h1{font-size:32px;font-weight:800;letter-spacing:-.01em;margin:8px 0 6px}
+  .lead{max-width:780px;margin:0 0 18px}
+  .picker{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 18px}
+  .btn{all:unset;box-sizing:border-box;position:relative;display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 20px;border-radius:999px;font:700 16px system-ui,sans-serif;cursor:pointer;white-space:nowrap;background:var(--sky);color:var(--cream);border:3px solid var(--cream);box-shadow:0 4px 0 var(--void);transition:transform .14s var(--arrive),box-shadow .14s var(--arrive),background .15s}
+  .btn[aria-pressed="true"]{background:var(--orange);color:var(--ink);border-color:var(--ink);box-shadow:0 4px 0 var(--ink)}
+  .btn::before,.btn::after{content:"";position:absolute;inset:-3px;border-radius:inherit;border:3px solid;opacity:0;pointer-events:none;transition:transform .2s var(--arrive),opacity .12s}
+  .btn::before{border-color:var(--red)} .btn::after{border-color:var(--teal)}
+  .btn:hover{transform:translateY(-2px);text-shadow:-1.5px -1px 0 var(--red),1.5px 1px 0 var(--teal)}
+  .btn:hover::before{opacity:1;transform:translate(-3px,-2px)} .btn:hover::after{opacity:1;transform:translate(3px,2px)}
+  .btn:active{transform:translateY(4px);box-shadow:0 0 0 transparent;transition-duration:.05s;text-shadow:none}
+  .btn:active::before,.btn:active::after{opacity:0}
+  main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:22px;align-items:start;padding-bottom:28px}
+  .stage{position:relative;border:3px solid var(--cream);border-radius:22px;overflow:hidden;background:linear-gradient(180deg,var(--sky) 0%,var(--sky) 35%,var(--horizon) 100%);aspect-ratio:16/10;min-height:340px}
+  .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+  .stage canvas:active{cursor:grabbing}
+  .hint{position:absolute;left:14px;bottom:12px;font-size:13px;font-weight:700;background:var(--cream);color:var(--ink);border:2px solid var(--ink);border-radius:999px;padding:3px 12px;pointer-events:none}
+  .nogl{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:24px}
+  .card{background:var(--cream);color:var(--ink);border:3px solid var(--ink);border-radius:14px;box-shadow:6px 6px 0 var(--void);padding:16px 18px}
+  .card .kick{color:var(--orangeInk)}
+  .card h2{font-size:26px;font-weight:800;margin:6px 0 4px;line-height:1.15}
+  .card .meta{font-size:14px;color:var(--muted);margin:0 0 10px}
+  .card p{font-size:15px;margin:0 0 10px}
+  .card ul{margin:0 0 12px;padding:0;list-style:none;font-size:15px}
+  .card li{padding-left:20px;position:relative;margin:3px 0}
+  .card li::before{content:"✦";position:absolute;left:0;color:var(--orangeInk)}
+  .stats{font:600 13px/1.4 ui-monospace,Consolas,"SF Mono",Menlo,monospace;background:var(--paper);border:2px solid var(--ink);border-radius:10px;padding:8px 10px;margin:0 0 12px}
+  .ctl{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;font-size:15px;cursor:pointer}
+  .ctl input{appearance:none;-webkit-appearance:none;margin:0;position:relative;flex:none;cursor:pointer;width:48px;height:28px;border-radius:999px;border:3px solid var(--ink);background:transparent;transition:background .2s}
+  .ctl input::before{content:"";position:absolute;top:3px;left:3px;width:17px;height:17px;border-radius:50%;background:var(--ink);transition:transform .25s var(--arrive)}
+  .ctl input:checked{background:var(--orange)}
+  .ctl input:checked::before{transform:translateX(19px);background:var(--ink) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'><path d='M0 -42 C 5 -10 10 -5 42 0 C 10 5 5 10 0 42 C -5 10 -10 5 -42 0 C -10 -5 -5 -10 0 -42 Z' fill='%23ffd27a'/></svg>") center/11px no-repeat}
+  .notes{border-top:3px solid var(--cream);margin-top:6px;padding:16px 0 36px;font-size:15px}
+  .notes h3{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--orange);margin:0 0 8px}
+  .notes ul{margin:0;padding-left:20px;max-width:900px}
+  .notes li{margin:4px 0}
+  .notes code{font:14px ui-monospace,Consolas,monospace;color:var(--sun)}
+  @media (max-width:900px){main{grid-template-columns:1fr}}
+  @media (prefers-reduced-motion:reduce){.btn,.btn::before,.btn::after,.ctl input,.ctl input::before{transition:none}.btn:hover{transform:none}}
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<header>
+  <div class="kick">Exploration · 3D</div>
+  <h1>3D model samples</h1>
+  <p class="lead">Five models from <code>docs/design/world-3d.md</code>, built only in code (no model files), in the retro poster look: P1 colours, 3-step toon shading, ink outlines by inverted hull, paper grain. Drag to turn them, scroll to zoom.</p>
+  <div class="picker" role="group" aria-label="Model">
+    <button class="btn" type="button" data-model="planet" aria-pressed="true">Planet</button>
+    <button class="btn" type="button" data-model="ship" aria-pressed="false">Ship</button>
+    <button class="btn" type="button" data-model="station" aria-pressed="false">Space station</button>
+    <button class="btn" type="button" data-model="blackhole" aria-pressed="false">Black hole</button>
+    <button class="btn" type="button" data-model="observatory" aria-pressed="false">Observatory</button>
+  </div>
+</header>
+
+<main>
+  <div class="stage" id="stage">
+    <span class="hint" aria-hidden="true">Drag to turn · scroll to zoom</span>
+    <div class="nogl" id="nogl"><p>WebGL is off in this browser, so the models can't be drawn.</p></div>
+  </div>
+  <aside class="card" aria-live="polite">
+    <div class="kick" id="m-kick">Projects</div>
+    <h2 id="m-name">Planet</h2>
+    <p class="meta" id="m-meta"></p>
+    <p id="m-what"></p>
+    <ul id="m-built"></ul>
+    <div class="stats" id="stats">Measuring…</div>
+    <label class="ctl">Ink outlines <input type="checkbox" role="switch" id="t-outline" checked></label>
+    <label class="ctl">Turntable <input type="checkbox" role="switch" id="t-spin" checked></label>
+  </aside>
+</main>
+
+<footer>
+  <div class="notes">
+    <h3>What this sample shows, and what it doesn't</h3>
+    <ul>
+      <li><b>Shading:</b> one <code>MeshToonMaterial</code> family with a 3-step ramp (no blur between steps), one light from the sun plus a low ambient, no real-time shadows.</li>
+      <li><b>Outlines:</b> an ink copy of each mesh, pushed out along smoothed normals and drawn from the back. The planet's ring and the black hole's disk get drawn ink rims instead.</li>
+      <li><b>Grain:</b> here it is the same overlay as the 2D mocks. In the app it becomes one post-processing pass (grain + halftone), as <code>world-3d.md</code> says.</li>
+      <li><b>Not final:</b> shapes, sizes and colours per model are a first pass for you to react to. Bloom (high tier only) is off.</li>
+      <li><b>Black hole:</b> design E, picked in <a href="space-blackhole-study.html" style="color:var(--cream);font-weight:700">space-blackhole-study.html</a> (D-053).</li>
+      <li>three.js is loaded from a CDN here, like the mood study. The real site self-hosts everything.</li>
+    </ul>
+  </div>
+</footer>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+
+const C = { sky:0x141c38, horizon:0x2f3f6e, hill:0x0a0e1f, cream:0xf3e6c8, ink:0x141a2e, void:0x05060c, orange:0xf08a3c, sun:0xffd27a, red:0xd9483b, teal:0x3fb8b0, orangeInk:0x9a4310, tealInk:0x1d6f69, paper:0xfff7e6 };
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const stage = document.getElementById('stage');
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); }
+catch (e) { document.getElementById('nogl').style.display = 'grid'; throw e; }
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.domElement.setAttribute('aria-hidden', 'true');
+stage.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 300);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.enablePan = false;
+controls.minDistance = 5; controls.maxDistance = 22;
+
+scene.add(new THREE.AmbientLight(0xffffff, .55));
+const sunLight = new THREE.DirectionalLight(0xffffff, 2.2);
+sunLight.position.set(6, 8, 7); scene.add(sunLight);
+
+/* ---------- shared look ---------- */
+const ramp = new THREE.DataTexture(new Uint8Array([90,90,90,255, 170,170,170,255, 255,255,255,255]), 3, 1);
+ramp.minFilter = ramp.magFilter = THREE.NearestFilter; ramp.needsUpdate = true;
+
+const mats = new Map();
+const toon = (hex) => { if (!mats.has(hex)) mats.set(hex, new THREE.MeshToonMaterial({ color: hex, gradientMap: ramp })); return mats.get(hex); };
+const col = (hex) => new THREE.Color(hex);
+const flat = (hex, side = THREE.FrontSide) => new THREE.MeshBasicMaterial({ color: hex, side });
+
+const outlineMat = new THREE.ShaderMaterial({
+  uniforms: { color: { value: new THREE.Color(C.ink) }, thickness: { value: .045 } },
+  vertexShader: `uniform float thickness;
+    void main(){
+      vec4 wp = modelMatrix * vec4(position, 1.0);
+      vec3 wn = normalize(mat3(modelMatrix) * normal);
+      wp.xyz += wn * thickness;
+      gl_Position = projectionMatrix * viewMatrix * wp;
+    }`,
+  fragmentShader: `uniform vec3 color; void main(){ gl_FragColor = vec4(color, 1.0);
+    #include <colorspace_fragment>
+  }`,
+  side: THREE.BackSide,
+});
+const hullCache = new Map();
+const hullOf = (geo) => {
+  if (!hullCache.has(geo.uuid)) {
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', geo.getAttribute('position').clone());
+    if (geo.index) g.setIndex(geo.index.clone());
+    const m = mergeVertices(g, 1e-4); m.computeVertexNormals(); hullCache.set(geo.uuid, m);
+  }
+  return hullCache.get(geo.uuid);
+};
+const outlines = [];
+// part(): a toon mesh with an ink hull, unless opts.noOutline
+function part(geo, hex, opts = {}) {
+  const m = new THREE.Mesh(geo, opts.mat ?? toon(hex));
+  if (!opts.noOutline) { const o = new THREE.Mesh(hullOf(geo), outlineMat); m.add(o); outlines.push(o); }
+  return m;
+}
+const inkRing = (r, tube = .025) => new THREE.Mesh(new THREE.TorusGeometry(r, tube, 4, 96), flat(C.ink));
+
+/* ---------- stars ---------- */
+{
+  const n = 520, p = new Float32Array(n * 3), s = new Float32Array(n), v = new THREE.Vector3();
+  for (let i = 0; i < n; i++) { v.randomDirection().multiplyScalar(80 + Math.random() * 40); p.set([v.x, v.y, v.z], i * 3); s[i] = Math.random() < .12 ? 3.2 : 1.6 + Math.random(); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('size', new THREE.BufferAttribute(s, 1));
+  const m = new THREE.ShaderMaterial({
+    uniforms: { color: { value: new THREE.Color(C.cream) }, dpr: { value: renderer.getPixelRatio() } },
+    vertexShader: `attribute float size; uniform float dpr; void main(){ gl_PointSize = size * dpr; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `uniform vec3 color; void main(){ if (length(gl_PointCoord - .5) > .5) discard; gl_FragColor = vec4(color, .85);
+      #include <colorspace_fragment>
+    }`,
+    transparent: true, depthWrite: false,
+  });
+  scene.add(new THREE.Points(g, m));
+}
+
+/* ---------- models ---------- */
+const tickers = [];
+function buildPlanet() {
+  const g = new THREE.Group();
+  const SEG = 40, base = new THREE.SphereGeometry(1.6, 40, SEG);
+  const geo = base.toNonIndexed(), pos = geo.getAttribute('position');
+  // one colour per latitude row, so band edges stay sharp
+  const rows = ['teal','teal','teal','teal','teal','cream','cream','teal','teal','teal','tealInk','tealInk','tealInk','teal','teal','teal','teal','cream','teal','teal',
+                'teal','teal','teal','tealInk','tealInk','teal','teal','teal','cream','cream','cream','teal','teal','teal','tealInk','tealInk','teal','teal','teal','teal'];
+  const col = new Float32Array(pos.count * 3), c = new THREE.Color();
+  for (let t = 0; t < pos.count; t += 3) {
+    const cy = (pos.getY(t) + pos.getY(t + 1) + pos.getY(t + 2)) / 3;
+    const row = Math.min(SEG - 1, Math.floor(Math.acos(THREE.MathUtils.clamp(cy / 1.6, -1, 1)) / (Math.PI / SEG)));
+    c.setHex(C[rows[row]]);
+    for (let k = 0; k < 3; k++) col.set([c.r, c.g, c.b], (t + k) * 3);
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  const body = part(geo, 0, { mat: new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: ramp }) });
+  g.add(body);
+  const tilt = new THREE.Group(); tilt.rotation.set(-Math.PI / 2 + .42, 0, .18); g.add(tilt);
+  const ringA = new THREE.Mesh(new THREE.RingGeometry(2.15, 2.55, 128, 1), new THREE.MeshToonMaterial({ color: C.orange, gradientMap: ramp, side: THREE.DoubleSide }));
+  const ringB = new THREE.Mesh(new THREE.RingGeometry(2.62, 3.0, 128, 1), new THREE.MeshToonMaterial({ color: C.sun, gradientMap: ramp, side: THREE.DoubleSide }));
+  tilt.add(ringA, ringB, inkRing(2.15), inkRing(2.55), inkRing(2.62), inkRing(3.0));
+  const moons = [[.3, 3.7, .55, C.cream, 0], [.2, 4.4, .38, C.sun, 2.4]].map(([r, d, speed, hex, a0]) => {
+    const pivot = new THREE.Group(); pivot.rotation.set(.25, a0, -.12);
+    const moon = part(new THREE.IcosahedronGeometry(r, 2), hex); moon.position.x = d; pivot.add(moon); g.add(pivot);
+    return { pivot, speed };
+  });
+  g.rotation.z = .12;
+  g.userData.tick = (dt) => { body.rotation.y += dt * .15; moons.forEach(m => m.pivot.rotation.y += dt * m.speed); };
+  return { group: g, view: [0, 1.6, 11.5] };
+}
+
+function buildShip() {
+  const g = new THREE.Group(), rocket = new THREE.Group();
+  const prof = [[0,-1.5],[.3,-1.5],[.44,-1.15],[.52,-.45],[.5,.3],[.42,.85],[.27,1.3],[.1,1.62],[0,1.72]].map(([x, y]) => new THREE.Vector2(x, y));
+  rocket.add(part(new THREE.LatheGeometry(prof, 28), C.cream));
+  const fin = new THREE.Shape(); fin.moveTo(.4, -.45); fin.lineTo(1.08, -1.72); fin.lineTo(.98, -1.95); fin.lineTo(.32, -1.42); fin.closePath();
+  const finGeo = new THREE.ExtrudeGeometry(fin, { depth: .1, bevelEnabled: false }); finGeo.translate(0, 0, -.05);
+  for (let i = 0; i < 3; i++) { const f = part(finGeo, C.red); f.rotation.y = i * Math.PI * 2 / 3 + Math.PI / 2; rocket.add(f); }
+  const win = part(new THREE.CylinderGeometry(.17, .17, .08, 24), C.teal); win.rotation.x = Math.PI / 2; win.position.set(0, .55, .47); rocket.add(win);
+  const winRim = part(new THREE.TorusGeometry(.18, .035, 8, 24), C.cream); winRim.position.set(0, .55, .5); rocket.add(winRim);
+  const flame = new THREE.Group(); flame.position.y = -1.5; rocket.add(flame);
+  const outer = part(new THREE.ConeGeometry(.3, 1.0, 18), 0, { mat: flat(C.orange) }); outer.rotation.x = Math.PI; outer.position.y = -.5; flame.add(outer);
+  rocket.rotation.z = -.5; g.add(rocket);
+  let t = 0;
+  g.userData.tick = (dt) => { t += dt; if (!reduce) flame.scale.set(1, 1 + Math.sin(t * 22) * .12 + Math.sin(t * 9) * .08, 1); rocket.position.y = reduce ? 0 : Math.sin(t * 1.3) * .08; };
+  return { group: g, view: [0, 1.2, 10] };
+}
+
+function buildStation() {
+  const g = new THREE.Group();
+  g.add(part(new THREE.CylinderGeometry(.42, .42, 2.4, 24), C.cream));
+  [1.35, -1.35].forEach(y => { const cap = part(new THREE.CylinderGeometry(.26, .42, .3, 24), C.red); cap.position.y = y; if (y < 0) cap.rotation.x = Math.PI; g.add(cap); });
+  const hub = part(new THREE.TorusGeometry(.62, .1, 10, 40), C.horizon); hub.rotation.x = Math.PI / 2; g.add(hub);
+  const colours = [C.orange, C.teal, C.sun, C.red, C.cream];
+  const modGeo = new THREE.CapsuleGeometry(.3, .9, 6, 18), patchGeo = new THREE.CylinderGeometry(.2, .2, .06, 28), portGeo = new THREE.CylinderGeometry(.16, .16, .3, 16);
+  colours.forEach((hex, i) => {
+    const arm = new THREE.Group(); arm.rotation.y = i * Math.PI * 2 / 5; g.add(arm);
+    const port = part(portGeo, C.horizon); port.rotation.z = Math.PI / 2; port.position.x = .62; arm.add(port);
+    const mod = part(modGeo, hex); mod.rotation.z = Math.PI / 2; mod.position.x = 1.4; arm.add(mod);
+    const patch = part(patchGeo, hex === C.cream ? C.orange : C.cream); patch.rotation.z = Math.PI / 2; patch.position.x = 2.17; arm.add(patch);
+  });
+  const mast = part(new THREE.CylinderGeometry(.05, .05, 4.6, 8), C.cream); mast.rotation.z = Math.PI / 2; mast.position.y = 1.05; g.add(mast);
+  [-1, 1].forEach(s => {
+    const panel = part(new THREE.BoxGeometry(1.5, .05, .8), C.horizon); panel.position.set(s * 1.55, 1.05, 0); g.add(panel);
+    const bar = part(new THREE.BoxGeometry(.06, .07, .82), C.sun); bar.position.set(s * 1.55, 1.05, 0); g.add(bar);
+  });
+  g.rotation.x = .18;
+  return { group: g, view: [0, 2.6, 11] };
+}
+
+/* Black hole: design E (D-053), the same code as space-blackhole-study.html.
+   One band shader for every flat disk.
+   w = radius + swirl + Doppler shift; the band comes from w. */
+function diskMat({ inner, outer, edges, swirl = .07, spiral = 0, doppler = 0, speed = .9, streaks = 0 }) {
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      t: { value: 0 }, inner: { value: inner }, outer: { value: outer }, edges: { value: new THREE.Vector3(...edges) },
+      swirl: { value: swirl }, spiral: { value: spiral }, doppler: { value: doppler }, speed: { value: speed }, streaks: { value: streaks },
+      c0: { value: col(C.sun) }, c1: { value: col(C.orange) }, c2: { value: col(C.red) }, c3: { value: col(C.orangeInk) },
+      h0: { value: col(C.paper) }, h1: { value: col(C.sun) }, h2: { value: col(C.orange) }, h3: { value: col(C.red) },
+      ink: { value: col(C.ink) },
+    },
+    vertexShader: `uniform float outer; varying vec2 vP; varying float vX;
+      void main(){ vP = position.xy; vec4 mv = modelViewMatrix * vec4(position, 1.0); vX = (mv.x - modelViewMatrix[3].x) / outer; gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `uniform float t, inner, outer, swirl, spiral, doppler, speed, streaks; uniform vec3 edges, c0, c1, c2, c3, h0, h1, h2, h3, ink;
+      varying vec2 vP; varying float vX;
+      void main(){
+        float r = length(vP), a = atan(vP.y, vP.x);
+        float w = r + swirl * sin(a * 3.0 - t * speed + r * 3.5) + doppler * vX;
+        int b = w < edges.x ? 0 : (w < edges.y ? 1 : (w < edges.z ? 2 : 3));
+        vec3 c = b == 0 ? c0 : (b == 1 ? c1 : (b == 2 ? c2 : c3));
+        if (streaks > 0.0) {
+          float lo = b == 0 ? inner : (b == 1 ? edges.x : (b == 2 ? edges.y : edges.z));
+          float hi = b == 0 ? edges.x : (b == 1 ? edges.y : (b == 2 ? edges.z : outer));
+          float f = (w - lo) / (hi - lo);
+          if (abs(f - .5) < .1 && fract(a / 6.2831853 * 11.0 - t * .14 + float(b) * .37) < .42) c = b == 0 ? h0 : (b == 1 ? h1 : (b == 2 ? h2 : h3));
+        }
+        if (spiral > 0.0) {
+          float s = fract(2.0 * a / 6.2831853 + 1.9 * log(r) + t * .16);
+          if (s < .2) c = b == 0 ? h0 : (b == 1 ? h1 : (b == 2 ? h2 : h3));
+          else if (s < .24) c = ink;
+        }
+        float e = min(min(abs(w - edges.x), abs(w - edges.y)), abs(w - edges.z));
+        if ((spiral == 0.0 && e < .024) || r < inner + .035 || r > outer - .045) c = ink;
+        gl_FragColor = vec4(c, 1.0);
+        #include <colorspace_fragment>
+      }`,
+    side: THREE.DoubleSide,
+  });
+}
+
+function lensMat() {
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      t: { value: 0 }, e: { value: 1 },
+      c0: { value: col(C.sun) }, c1: { value: col(C.orange) }, c2: { value: col(C.red) }, c3: { value: col(C.orangeInk) },
+      h0: { value: col(C.paper) }, h1: { value: col(C.sun) }, h2: { value: col(C.orange) }, h3: { value: col(C.red) },
+      ink: { value: col(C.ink) }, hole: { value: col(C.void) }, sun: { value: col(C.sun) },
+    },
+    vertexShader: `varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `uniform float t, e; uniform vec3 c0, c1, c2, c3, h0, h1, h2, h3, ink, hole, sun; varying vec2 vP;
+      void main(){
+        float r = length(vP), th = atan(vP.y, vP.x);
+        bool top = vP.y >= 0.0;
+        float a = min(abs(th), 3.14159265 - abs(th));            // 0 at the sides, pi/2 straight up or down
+        float hump = 1.95 + .35 * cos(a) * cos(a) + 2.4 * exp(-a / .15);
+        float rin = top ? 1.12 : 1.08;
+        float k = e * e * e;                                      // the hump only opens up near edge-on
+        float rout = top ? mix(1.4, hump, k) : mix(1.4, 1.62, k);
+        if (r > rout) discard;
+        vec3 c;
+        if (r < rin) {
+          c = (r > 1.0 && r < 1.045) ? sun : hole;                // the thin photon ring around the shadow
+        } else {
+          float span = rout - rin;
+          float u = (r - rin) / span + .035 * sin(th * 5.0 - t * 1.1);
+          int b = u < .3 ? 0 : (u < .56 ? 1 : (u < .8 ? 2 : 3));
+          c = b == 0 ? c0 : (b == 1 ? c1 : (b == 2 ? c2 : c3));
+          float lo = b == 0 ? 0.0 : (b == 1 ? .3 : (b == 2 ? .56 : .8));
+          float hi = b == 0 ? .3 : (b == 1 ? .56 : (b == 2 ? .8 : 1.0));
+          float f = (u - lo) / (hi - lo);
+          if (abs(f - .5) < .11 && fract(th / 6.2831853 * 9.0 - t * .14 + float(b) * .37) < .42) c = b == 0 ? h0 : (b == 1 ? h1 : (b == 2 ? h2 : h3));
+          float d = min(min(abs(u - .3), abs(u - .56)), abs(u - .8)) * span;
+          if (d < .02 || r > rout - .05 || r < rin + .03) c = ink;
+        }
+        gl_FragColor = vec4(c, 1.0);
+        #include <colorspace_fragment>
+      }`,
+    side: THREE.DoubleSide,
+  });
+}
+// Turn the lensed image to face the camera, with its "up" along the disk's axis as seen on screen.
+// Seen from below the disk, up flips, so the big hump is always on the side you look at.
+const _n = new THREE.Vector3(), _v = new THREE.Vector3(), _x = new THREE.Vector3(), _y = new THREE.Vector3(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _pq = new THREE.Quaternion();
+function orientLens(lens, disk, parent, camera, mat) {
+  disk.getWorldDirection(_n); parent.getWorldPosition(_v); _v.subVectors(camera.position, _v).normalize();
+  const dot = _n.dot(_v);
+  _y.copy(_n).addScaledVector(_v, -dot);
+  if (_y.lengthSq() < 1e-6) _y.set(0, 1, 0).applyQuaternion(camera.quaternion); else _y.normalize().multiplyScalar(dot < 0 ? -1 : 1);
+  _x.crossVectors(_y, _v).normalize(); _y.crossVectors(_v, _x);
+  _m.makeBasis(_x, _y, _v); _q.setFromRotationMatrix(_m);
+  parent.getWorldQuaternion(_pq); lens.quaternion.copy(_pq).invert().multiply(_q);
+  mat.uniforms.e.value = 1 - Math.pow(Math.min(1, Math.abs(dot)), 1.5);
+}
+
+function buildBlackHole() {
+  const g = new THREE.Group(), body = new THREE.Group(); body.scale.setScalar(.8); g.add(body);
+  body.add(new THREE.Mesh(new THREE.SphereGeometry(1.0, 48, 32), flat(C.void)));
+  const mDisk = diskMat({ inner: 1.1, outer: 4.7, edges: [1.9, 2.8, 3.75], swirl: .06, streaks: 1 });
+  const disk = new THREE.Mesh(new THREE.RingGeometry(1.1, 4.7, 240, 10), mDisk);
+  const tilt = new THREE.Group(); tilt.rotation.set(-Math.PI / 2 - .065, 0, 0); tilt.add(disk); body.add(tilt);
+  const mLens = lensMat(), lens = new THREE.Mesh(new THREE.PlaneGeometry(10, 10), mLens); body.add(lens);
+  // gravity trap (/dev/null only): a dashed red ring on the disk's plane
+  const trapMat = new THREE.ShaderMaterial({
+    uniforms: { color: { value: new THREE.Color(C.red) } },
+    vertexShader: `varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `uniform vec3 color; varying vec2 vP; void main(){ if (fract(atan(vP.y, vP.x) / 6.2831853 * 72.0) > .55) discard; gl_FragColor = vec4(color, 1.0);
+      #include <colorspace_fragment>
+    }`,
+    side: THREE.DoubleSide,
+  });
+  const trap = new THREE.Mesh(new THREE.RingGeometry(5.3, 5.42, 320), trapMat); tilt.add(trap);
+  g.userData.tick = (dt) => {
+    const k = dt * (reduce ? .2 : 1); mDisk.uniforms.t.value += k; mLens.uniforms.t.value += k;
+    orientLens(lens, disk, body, camera, mLens); trap.rotation.z += dt * .05;
+  };
+  return { group: g, view: [0, 1.3, 13] };
+}
+
+function buildObservatory() {
+  const g = new THREE.Group();
+  const hillGeo = new THREE.SphereGeometry(3.4, 56, 20, 0, Math.PI * 2, 0, Math.PI / 2); hillGeo.scale(1, .36, 1);
+  const hill = part(hillGeo, C.hill); hill.position.y = -1.6; g.add(hill);
+  const topY = -1.6 + 3.4 * .36;
+  const base = part(new THREE.CylinderGeometry(.82, .88, .7, 32), C.cream); base.position.y = topY + .3; g.add(base);
+  const door = part(new THREE.BoxGeometry(.3, .44, .08), C.red); door.position.set(0, topY + .2, .86); g.add(door);
+  const slit = .42, domeY = topY + .65;
+  const dome = part(new THREE.SphereGeometry(.84, 40, 16, Math.PI / 2 + slit / 2, Math.PI * 2 - slit, 0, Math.PI / 2), C.paper, { mat: new THREE.MeshToonMaterial({ color: C.paper, gradientMap: ramp, side: THREE.DoubleSide }) });
+  dome.position.y = domeY; g.add(dome);
+  const inside = new THREE.Mesh(new THREE.SphereGeometry(.8, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2), flat(C.ink, THREE.BackSide)); inside.position.y = domeY; g.add(inside);
+  const ring = part(new THREE.TorusGeometry(.86, .05, 8, 48), C.orange); ring.rotation.x = Math.PI / 2; ring.position.y = domeY; g.add(ring);
+  const scope = new THREE.Group(); scope.position.y = domeY + .1; scope.rotation.x = .7; g.add(scope);
+  const tube = part(new THREE.CylinderGeometry(.14, .19, 1.5, 20), C.orange); tube.position.y = .55; scope.add(tube);
+  const band = part(new THREE.CylinderGeometry(.2, .2, .12, 20), C.sun); band.position.y = .1; scope.add(band);
+  const lens = new THREE.Mesh(new THREE.CircleGeometry(.13, 20), flat(C.teal)); lens.rotation.x = -Math.PI / 2; lens.position.y = 1.31; scope.add(lens);
+  const win = [-.5, .5].map(x => { const w = part(new THREE.BoxGeometry(.16, .16, .06), C.teal); w.position.set(x, topY + .38, .74); w.rotation.y = x * .7; return w; }); g.add(...win);
+  let t = 0;
+  g.userData.tick = (dt) => { t += dt; if (!reduce) scope.rotation.z = Math.sin(t * .35) * .1; };
+  return { group: g, view: [0, 1.4, 10.5], floor: true };
+}
+
+const INFO = {
+  planet: { kick: 'Projects', name: 'Planet', meta: '6 of them, one per project', what: 'Each project is a planet. Size comes from its scope, the orbit from its date (newest closest to the sun), and its 0–2 moons are sub-features.', built: ['Sphere printed with bands, one colour per latitude row', 'Two-tone ring with ink rims', 'Two low-poly moons in orbit'], build: buildPlanet },
+  ship: { kick: 'You', name: 'Ship · V2 retro rocket', meta: 'The cursor becomes this on Launch', what: 'The rocket you fly through the system, the same V2 shape as the ship cursor (D-022, D-029).', built: ['Turned (lathe) body', '3 extruded fins in red', 'Teal window with a cream rim', 'Unlit flame cone that flickers'], build: buildShip },
+  station: { kick: 'Experience', name: 'Space station', meta: '/experience · 5 docked modules', what: 'One module per role, in the same colours as the Experience card tabs. Each ends in a mission patch.', built: ['Core cylinder with red docking caps', 'Hub ring and 5 capsule modules', 'Patch discs at the module ends', 'Two solar wings on a mast'], build: buildStation },
+  blackhole: { kick: 'Hero · /dev/null', name: 'Black hole', meta: 'Design E (D-053) · same object in both places', what: 'Eats the name in the hero and abandoned projects at /dev/null. Shaped like NASA\'s edge-on visualisation; the dashed red ring is the /dev/null gravity trap.', built: ['Void sphere with a thin sun photon ring', 'Wide banded disk, almost edge-on, with flowing streaks', 'Lensed image: the hump over the hole and the arc below, facing you', 'Dashed gravity-trap ring'], build: buildBlackHole },
+  observatory: { kick: 'Landing', name: 'Observatory', meta: 'The hero scene', what: 'Where the site starts: you look up from here before the Launch.', built: ['Hill (flattened half sphere)', 'Cream base with a door and windows', 'Dome with an open slit and a dark inside', 'Orange telescope that sweeps slowly'], build: buildObservatory },
+};
+
+/* ---------- switching, stats, loop ---------- */
+let current = null, currentKey = '';
+const $ = (id) => document.getElementById(id);
+function show(key) {
+  if (current) { scene.remove(current.group); }
+  outlines.length = 0;
+  current = INFO[key].build(); currentKey = key;
+  outlines.forEach(o => o.visible = $('t-outline').checked);
+  scene.add(current.group);
+  camera.position.set(...current.view); controls.target.set(0, 0, 0);
+  controls.maxPolarAngle = current.floor ? Math.PI * .5 : Math.PI; controls.update();
+  const i = INFO[key];
+  $('m-kick').textContent = i.kick; $('m-name').textContent = i.name; $('m-meta').textContent = i.meta; $('m-what').textContent = i.what;
+  $('m-built').replaceChildren(...i.built.map(t => Object.assign(document.createElement('li'), { textContent: t })));
+  document.querySelectorAll('[data-model]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.model === key)));
+  statsDue = 2;
+}
+document.querySelectorAll('[data-model]').forEach(b => b.addEventListener('click', () => show(b.dataset.model)));
+$('t-outline').addEventListener('change', e => { outlines.forEach(o => o.visible = e.target.checked); statsDue = 2; });
+const spin = $('t-spin'); if (reduce) spin.checked = false;
+
+function resize() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(stage); resize();
+
+let statsDue = 0, last = performance.now(), visible = true;
+document.addEventListener('visibilitychange', () => { visible = !document.hidden; last = performance.now(); });
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (!visible) return;
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (current) { current.group.userData.tick?.(dt); if (spin.checked) current.group.rotation.y += dt * .3; }
+  controls.update();
+  renderer.render(scene, camera);
+  if (statsDue && --statsDue === 0) {
+    const r = renderer.info.render;
+    $('stats').innerHTML = `Drawn now: <b>${r.triangles.toLocaleString('en')}</b> triangles · <b>${r.calls}</b> draw calls<br>Budget for a whole scene: 150,000 · 100`;
+  }
+}
+show('planet');
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

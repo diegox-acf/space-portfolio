@@ -9,14 +9,16 @@ Owner: Diego Adrian Charca Flores ("Diegox"). Solo project, built with Claude.
 - **`docs/` wins.** If a spec, plan, task, skill or this file disagrees with a doc, the doc is right.
 - **To change a decision:** add a new entry to `docs/decisions.md` (never delete history), update the affected docs, then update or regenerate the spec.
 - Start with `docs/README.md` (index, status, workflow). Most used: `docs/engineering/architecture.md`, `docs/engineering/stack.md`, `docs/engineering/quality.md`, `docs/design/world-3d.md`, `docs/design/motion.md`, and the feature files in `docs/features/`.
-- `docs/explorations/*.html` are visual references from ideation, not decisions.
+- `docs/explorations/*.html` are the design base: build from the options Diego picked, with their exact values. If a doc disagrees with a picked render, the render wins, unless a later decision changed that part (D-048).
 
 ## Process: Spec-driven development (SDD)
 
-- **GitHub Spec Kit** runs each feature: `/speckit-specify` → `-clarify` → `-plan` → `-tasks` → `-analyze` → `-implement` → `-converge`, in `docs/roadmap.md` order (features 01 → 11).
+- **GitHub Spec Kit** runs each feature: `/speckit-specify` → `-clarify` → `-plan` → `-tasks` → `-analyze` → `-implement` → `-converge`, in `docs/roadmap.md` order (features 01 → 12).
 - Spec Kit files live **outside** `docs/`: `.specify/` (constitution, templates) and `specs/NNN-feature/`. Never write Spec Kit output into `docs/`.
 - **Stop for Diego's approval** after the spec (clarify), after the plan, and before the feature's commit.
 - Tests are required in every spec (Spec Kit treats them as optional). One branch per feature: `NNN-feature-name`.
+- **When something changes halfway through a feature,** follow `docs/engineering/sdd-workflow.md`: fix the highest file that is wrong (docs → spec → plan → tasks → code), then work down. Plan, behaviour and project-wide changes need Diego's approval. Never let code drift from the spec.
+- **Effort level:** each step has one; remind Diego at the start of a step when it should change. See "Effort level" in `docs/engineering/sdd-workflow.md`.
 - Answers from `/speckit-clarify` go back into the feature file and `docs/decisions.md`.
 - **ECC is only for helpers:** reviewer agents (code, TypeScript, React, accessibility architect, performance optimizer) and the e2e runner. Don't use ECC's planning flows (`prp-*`, `orch-*`, `plan`); there is one planning system.
 - **Subagents: Diego has approved these uses, no need to ask each time.**
@@ -25,7 +27,7 @@ Owner: Diego Adrian Charca Flores ("Diegox"). Solo project, built with Claude.
   - Reviewers **report only**; the main session makes the fixes. Tell every agent: pnpm only (some ECC prompts say `npx`/`npm`), and `docs/` is the source of truth.
   - At most two builder agents, only for `[P]` tasks in separate folders. Only one agent runs tests at a time. One feature at a time.
 - Spec Kit's CLI for this repo is pinned: `uvx --from specify-cli==1.5.1 specify …`. The global `specify` is an older version used by other projects: don't use or upgrade it here.
-- Status: setup done; next is `/speckit-constitution`, then feature 01. **No app code yet.**
+- Status: feature 01 (plain view and foundation) is approved by Diego (2026-12-19); pull request #1 is ready to merge. Next is feature 02.
 
 ## Stack (details and reasons: `docs/engineering/stack.md`)
 
@@ -39,14 +41,26 @@ Constraints that shape every change:
 
 ## Commands
 
-No app yet. The package scripts (dev, build, test, lint) arrive with the feature 01 scaffold; list them here when they exist.
+| Command | Does |
+|---|---|
+| `pnpm dev` | Content check, then the Next.js dev server. There is no page security policy in dev; it is written by `pnpm build` |
+| `pnpm build` | Content check → `next build` → finalize the export into `out/` (file names, per-page CSP) |
+| `pnpm start` | Serves `out/` on port 4173 with the headers and address rules from `vercel.json` |
+| `pnpm test` | Unit and component tests (Vitest) |
+| `pnpm test:e2e` | Playwright, laptop and phone, against `pnpm start` (`BASE_URL=…` points it at a deploy). Ask Diego before a full run |
+| `pnpm lint`, `pnpm format`, `pnpm format:check`, `pnpm typecheck` | Code quality |
+| `pnpm check:content` | Checks `content/` (rules V1–V11, no phone numbers) and lists the placeholders |
+| `pnpm check:size` | Brotli script size per page type, after a build; fails over 150 KB |
+| `pnpm tokens` | Regenerates `tokens/generated/` from `tokens/*.json` |
+
+Contracts for these commands and their output: `specs/001-plain-view/contracts/commands.md`.
 
 - Package manager: **pnpm** only. Never `npm`, `npx` or `yarn`: use `pnpm dlx` and `pnpm exec`.
 - Shell: prefer **bash** (Git Bash on Windows 11).
 
 ## Rules
 
-- **Budgets are acceptance criteria** (`docs/engineering/quality.md`): LCP < 2.0 s on a mid-range phone, first-load JS for plain view < 120 KB, hero < 1 MB, whole world < 4 MB, < 150k triangles, < 100 draw calls, 60 fps laptop / 30+ fps phone.
+- **Budgets are acceptance criteria** (`docs/engineering/quality.md`): LCP < 2.0 s on a mid-range phone, first-load JS for plain view < 150 KB Brotli, hero < 1 MB, whole world < 4 MB, < 150k triangles, < 100 draw calls, 60 fps laptop / 30+ fps phone.
 - **Content first:** every destination exists as HTML; the canvas is `aria-hidden`; everything works by keyboard; WCAG 2.2 AA for all DOM UI.
 - **Reduced motion:** every animation has its calm version from `docs/design/motion.md`.
 - **Privacy:** no cookies, no trackers, no runtime CDNs (self-host fonts and libraries). Location and "feed the void" text never leave the browser.
@@ -65,11 +79,14 @@ No app yet. The package scripts (dev, build, test, lint) arrive with the feature
 - **New big ideas:** talk them through first. No files or code until Diego says to start.
 - **Visual choices:** build a small comparison page (in `docs/explorations/`) and show it. Don't ask Diego to choose from descriptions.
 - Non-visual choices (stack, scope) can be plain questions.
-- Commit only when asked. Use Conventional Commit messages (`feat:`, `fix:`, `docs:`, `chore:`). Features go on their own branch; no remote yet.
+- Commit only when asked. Use Conventional Commit messages (`feat:`, `fix:`, `docs:`, `chore:`). Features go on their own branch (`NNN-feature-name`), fixes on `fix/short-name`. Push only when asked.
+- **The GitHub repo is public.** Never commit the CV, phone number, employer-confidential details or secrets. Ask before adding personal details.
 - Line endings are LF (`.gitattributes`); Diego's global `core.autocrlf` is on.
 
 ## Claude tooling in this repo
 
 - Project plugins (`.claude/settings.json`): **typescript-lsp** (code intelligence; the project's TypeScript must include `tsserver`, so 6.x or older) and **context7** (current docs for three.js, R3F, drei, GSAP, Next.js). Look APIs up with context7 instead of writing them from memory.
 - Project skill: **r3f-scene** for all 3D work.
+- ECC ships about 290 skills and can't be trimmed, so use only these: `react-performance`, `nextjs-turbopack`, `react-testing`, `tdd-workflow`, `e2e-testing`, `frontend-a11y`, `benchmark`, `seo`, `verification-loop`, plus `save-session` and `resume-session`. For visual work: `frontend-design`. Skip ECC's `motion-*` (we use GSAP) and `taste*`.
+- Turned off for this repo: cloudinary, gopls-lsp.
 - `.claude/settings.local.json` is personal and git-ignored.

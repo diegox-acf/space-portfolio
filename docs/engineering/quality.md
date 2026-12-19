@@ -9,7 +9,7 @@ The rules every feature must meet. They feed the Spec Kit constitution and each 
 | LCP | < 2.0 s on a mid-range phone, 4G | Every route (plain content paints first) |
 | CLS | < 0.05 | Every route |
 | INP | < 200 ms | Every route, including the universe UI |
-| First-load JS (plain view) | < 120 KB compressed | Plain pages, before any 3D |
+| First-load JS (plain view) | < 150 KB Brotli | Plain pages, before any 3D. An empty Next.js 16.5 app already uses 114 KB ([D-034](../decisions.md)) |
 | Hero download | < 1 MB compressed | Observatory: code + star data |
 | Whole world | < 4 MB compressed | Everything the universe can load |
 | Triangles in view | < 150k | Any scene |
@@ -37,11 +37,12 @@ The rules every feature must meet. They feed the Spec Kit constitution and each 
 | `` ` `` | Terminal |
 | M | Mute |
 
-- **Focus:** always visible (dashed sun ring); focus moves into cards and the terminal and returns afterwards.
+- **Focus:** always visible (dashed sun ring on an ink band, [D-046](../decisions.md)); focus moves into cards and the terminal and returns afterwards.
 - **Announcements:** landing, trap and mode changes are announced through a polite live region.
 - **Reduced motion:** honoured from the OS setting and an in-site toggle; every motion has the mapped calm version ([design/motion.md](../design/motion.md)).
 - **Contrast:** token text pairs tested automatically; AA minimum.
 - **Targets:** ≥ 24 px everywhere, ≥ 44 px on touch.
+- **Small screens:** pages work from 320 px wide without sideways scrolling. Nothing depends on hover, a keyboard, a mouse or device tilt.
 - **No flashing** more than 3 times per second.
 - **Sound** never autoplays; nothing is conveyed by sound alone.
 
@@ -59,12 +60,14 @@ The rules every feature must meet. They feed the Spec Kit constitution and each 
 - Location: guessed from the timezone; exact location only after the visitor presses "use my location", used in the browser only, never stored or sent.
 - Feed the void: text stays in the browser, is never stored or sent.
 - `localStorage` keys are listed in [architecture.md](architecture.md); nothing personal is stored.
+- Diego's phone number never appears in the site, the content files or the repo ([D-038](../decisions.md)). The email and city may.
 - Analytics: none in v1. If added later, it must be cookie-less and privacy-friendly (new decision required).
 
 ## Security
 
 - Static site: no server code, no secrets in the repo or the bundle.
-- Security headers through Vercel config: Content-Security-Policy (`script-src 'self'`, no inline scripts beyond what Next.js needs with nonces/hashes), `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` (geolocation only on request, gyroscope for tilt).
+- Security headers through Vercel config: `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` (geolocation only on request, gyroscope for tilt) and a Content-Security-Policy with `frame-ancestors 'none'`.
+- The rest of the Content-Security-Policy is a `<meta>` tag in each page, written after the build: `script-src 'self'` plus a hash of each inline script on that page, `style-src 'self'`, no `'unsafe-inline'` ([D-045](../decisions.md)). Components never use `style` attributes.
 - Dependency audit in CI; pin versions with the lockfile.
 - Fed text and terminal input are rendered as text, never as HTML.
 
@@ -74,9 +77,9 @@ The rules every feature must meet. They feed the Spec Kit constitution and each 
 |---|---|---|
 | Unit | Vitest | Terminal parser and file system, content schemas, layout math (orbit order, sizes), state machine, sky wrappers, token contrast |
 | Component | Vitest + Testing Library | Cards, autopilot menu, terminal UI, buttons, loading screen (a11y roles, focus, keyboard) |
-| End-to-end | Playwright (Chromium) | Plain view journeys on every route; deep link; terminal navigation; a WebGL smoke test (canvas mounts, launch, autopilot landing, URL changes) |
+| End-to-end | Playwright (Chromium), at laptop size and as an emulated Android phone with touch | Plain view journeys on every route; deep link; terminal navigation; a WebGL smoke test (canvas mounts, launch, autopilot landing, URL changes) |
 | Accessibility | @axe-core/playwright, inside the end-to-end tests | WCAG 2.2 AA rules on every plain route, open cards and the terminal. Keyboard tests and the accessibility review still apply: axe finds only part of the problems |
-| Visual / manual | Screenshots on the test devices | Each milestone |
+| Visual / manual | Screenshots on the test devices | Each milestone. Emulation does not show real phone speed, Safari problems or device tilt, so real phones are checked here |
 | Performance | Lighthouse (manual per milestone), bundle-size check in CI, the dev stats overlay while building | Budgets above |
 
 **Keep test runs light** (Diego's machine): run the tests a change touches; ask before running the full browser matrix. CI runs the full suite.

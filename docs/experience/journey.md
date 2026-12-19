@@ -4,7 +4,7 @@ The path from first paint to reading content, with timings. Each step names the 
 
 ## 1 · First paint (0–0.5 s) · feature 01, 02
 
-- The server-rendered HTML paints immediately: kicker, **DIEGO✦** wordmark, the full name **Diego Adrian Charca Flores** (the real `h1`), tagline, and a "plain view" link.
+- The server-rendered HTML paints immediately: the full name **Diego Adrian Charca Flores** (the real `h1`, small caps above the wordmark), the **DIEGO✦** wordmark, the tagline, and a "plain view" link ([D-050](../decisions.md)).
 - Nothing waits for JavaScript or 3D. If the visitor's device cannot run the universe, this page simply stays as plain view.
 
 ## 2 · Loading (≈1–3 s) · feature 02

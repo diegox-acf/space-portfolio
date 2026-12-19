@@ -1,16 +1,36 @@
 # Components
 
-The DOM building blocks (everything that is not the 3D canvas). All of them use P1 tokens ([art-direction.md](art-direction.md)) and motion tokens ([motion.md](motion.md)). Visual references: `explorations/space-design-drafts.html`, `space-terminal-study.html`, `space-motion-study.html`.
+The DOM building blocks (everything that is not the 3D canvas). All of them use P1 tokens ([art-direction.md](art-direction.md)) and motion tokens ([motion.md](motion.md)). **Design base: `explorations/ui-kit.html`** ([D-051](../decisions.md)), with `space-design-drafts.html`, `site-mock.html`, `space-terminal-study.html` and `space-motion-study.html`.
+
+## Component tokens
+
+| Token | Values |
+|---|---|
+| Text sizes | See [art-direction.md](art-direction.md) › Typography |
+| Borders | thin **2 px** (chips, prompt pills, icon buttons); thick **3 px** (buttons, fields, labels, cards, panels) |
+| Hard shadows | **4 px** (buttons: straight down; labels and toasts: diagonal); **6 px** diagonal (cards, panels). Ink on paper; `void` under secondary buttons on navy |
+| Spacing | 4 · 8 · 12 · 16 · 24 · 32 · 48 · 64 px |
+| Corners | **6** keys, checkboxes · **10** fields, labels, toasts · **14** cards, panels · **22** phone sheet, console · **pill** buttons, chips |
+| Touch size | 44 px minimum for every control |
+| Focus ring | 3 px dashed `sun`, 3 px offset, on a 6 px solid `ink` band ([D-046](../decisions.md)) |
+
+A surface sets the line colour: `cream` lines on navy, `ink` lines on cream and paper. A cream card on navy counts as paper.
 
 ## Basics
 
 | Component | Spec | Accessibility |
 |---|---|---|
-| **Button** | Cream paper (or orange for primary) with ink border and a hard offset shadow; B4 hover (riso shift) and press (stamp) | Native `<button>`; dashed sun focus ring; min 44 px on touch |
-| **Launch button** | Primary button + B3 orbiting ✦ | Label "Launch" |
-| **Link** | Teal on dark / tealInk on cream; ink-draw underline on hover | Underline always present on focus |
-| **Chip** | Mono label in a small rounded rectangle (stack items, quick commands) | Buttons when interactive |
-| **Toast** | Small cream paper strip that slides in from the top (e.g. "garbage-collected") | `role="status"` |
+| **Button** | Pill, 44 px tall, 700 at body size. **Primary:** `orange`, 3 px ink border, 4 px ink shadow straight down. **Secondary:** filled with the surface colour (`sky` on navy, `cream` on paper), 3 px line-colour border, 4 px shadow (`void` on navy, `ink` on paper). **Hover (B4):** lifts 2 px, shadow grows to 6 px, red and teal outlines shift out by 3 px. **Press:** drops 4 px onto its shadow (the stamp). **Small:** the button element is 44 px tall (the touch area) and draws a 36 px pill inside it, 13 px text ([D-054](../decisions.md): a margin is not part of the touch area). **Disabled ("unprinted"):** dashed line-colour outline, no fill, no shadow, no hover | Native `<button>`; focus ring; 44 px touch area |
+| **Launch button** | Primary button + B3 orbiting ✦ on hover and focus | Label "Launch" |
+| **Icon button** | Round, drawn 36 px inside a 44 px element (the touch area), 2 px line-colour border, 19 px icon. Hover fill `horizon` on navy, `sun` on paper; press drops 2 px | `aria-label`; the icon is `aria-hidden` |
+| **Icons** | Line icons on a 24 px grid, 2–2.3 px round strokes in the text colour: autopilot, terminal, sound, muted, menu, share, external, plain view, back, close, info | Decorative |
+| **Link** | `cream` on navy, `ink` on paper, 700. A 1 px underline at rest, replaced on hover and focus by a 2.5 px line drawn from the left (L1) | Always underlined, so links inside sentences pass WCAG |
+| **Current page** | A 4 px bar under the nav link: `orange` on navy, `orangeInk` on paper | `aria-current="page"` |
+| **Chip** | Pill in the body font, 700 at chip size, 2 px ink border, `paper` fill. Interactive chips (terminal quick commands) turn `sun` on hover | Buttons when interactive |
+| **Hover label** | Printed tag: `cream`, 3 px ink border, 10 px corners, 4 px diagonal shadow; name (15 px bold) over kind | Mirrors an HTML label |
+| **Prompt pill** | `cream` pill, 2 px ink border, 700 13 px: "[Project 1] · E to land" | Announced with the prompt |
+| **Key** | 1.5 px line-colour border with a 3 px bottom edge, 6 px corners, 700 12 px | `<kbd>` |
+| **Toast** | `cream`, 3 px ink border, 10 px corners, 4 px diagonal shadow, small 600 text after a `teal` info icon. Drops in from the top (`arrive` easing) and stays about 3 s | `role="status"` |
 | **Mission patch** | SVG component with ring text and centre art; sizes: favicon, 48, 160, full | Decorative unless it is the About header (`alt` = full name) |
 | **Paper grain** | Fixed overlay, pointer-events none | Hidden from assistive tech |
 
@@ -24,14 +44,14 @@ The DOM building blocks (everything that is not the 3D canvas). All of them use 
 
 ## Hero block
 
-Kicker (sun, mono), wordmark **DIEGO✦** (cream, 4 px red offset shadow), full-name line (the `h1`), tagline, then **▶ Launch**, **>_ Terminal**, a small **plain view** link, and **Continue flight** for returning visitors.
+Full name (the `h1`: small caps, `sun`, letter-spaced) above the wordmark **DIEGO✦** (cream, 4 px red offset shadow), then the tagline ([D-050](../decisions.md)), then **▶ Launch**, **>_ Terminal**, a small **plain view** link, and **Continue flight** for returning visitors.
 
 ## HUD (in the universe)
 
 | Area | Content |
 |---|---|
 | Top left | Mission patch (small) + "Diegox"; acts as the Observatory button |
-| Top right | Autopilot, Terminal `>_`, Plain view, Mute, Ship-cursor toggle (in a small menu) |
+| Top right | Autopilot, Terminal `>_`, Plain view, Mute, and a small menu with the ship-cursor and reduced-motion switches |
 | Bottom centre | Context prompt ("Press E to land" / Land button), first-flight hints |
 | Screen edge | Optional off-screen indicator for the nearest or chosen destination |
 
@@ -40,7 +60,7 @@ All HUD controls are real buttons in a logical tab order; the canvas itself is `
 ## Autopilot menu
 
 - Grouped list: About · Now · Projects ▸ 6 · Experiments ▸ 4 · Experience · Stack · Extras ▸ 4 · /dev/null · Contact.
-- Opens as a cream paper panel; groups expand in place.
+- Opens as a cream paper panel (3 px ink border, 14 px corners, 6 px shadow); groups expand in place. Rows are small text; hover tints them orange; the newest project is in `orangeInk` with "newest".
 - First flight: open; afterwards folded into the corner button.
 - Keyboard: arrow keys move, Enter selects, Esc closes; announced as a menu with item counts.
 
@@ -55,32 +75,34 @@ Anatomy (all variants):
 
 ```
 ┌──────────────────────────────────────┐
-│ KICKER · kind               [×] Take off │
+│ KICKER · kind                         │
 │ Title                                 │
-│ meta row: date · role · location      │
+│ meta row: date · role · scope         │
 │ ──────────────────────────────────── │
 │ body (markdown)                       │
 │ highlights / modules / list           │
 │ chips (stack)                         │
 │ links ·  Share  ·  Plain view         │
+│ [Take off · Esc]  [Next planet →]     │
 └──────────────────────────────────────┘
 ```
 
 | Variant | Specifics |
 |---|---|
-| Project (planet) | Moons listed as "sub-features" with small moon icons |
+| Project (planet) | Scope in the meta row, a screenshot or clip slot, moons listed as "sub-features" with small moon icons, **Next planet →** ([D-050](../decisions.md)) |
 | Experiment (asteroid) | Compact: title, summary, year, link |
-| Experience (station) | Mission log: 4 modules as tabs or a stepper, each with its mission patch, company, dates, shipped list |
+| Experience (station) | Mission log: 5 module **tabs** coloured like the station modules (orange, teal, sun, red, cream), 3 px ink, 10 px top corners; the selected tab rises; arrow keys move between them. The panel below (`paper` fill) holds the role, company, dates and shipped list ([D-051](../decisions.md)) |
 | About (sun) | Patch as header, full name, bio, links |
 | Stack (satellites) | Groups by star type and category |
 | Extra (probe) | Kind badge, issuer, date |
 | Contact (beacon) | Big email button with the "transmission" animation; social links |
-| Now (nebula) | "Nursery" list with updated date |
-| /dev/null | Graveyard entries + feed the void input |
+| Now (nebula) | "The nursery": list with the updated date in the kicker |
+| /dev/null | "Things that fell in": graveyard entries + feed the void input |
 | Planet 404 | "Lost & found": off-CV facts, downloadable patch, secret command |
 
+- **Look:** `cream`, 3 px ink border, 14 px corners, 6 px diagonal shadow, 16 × 18 px padding. Kicker in label caps (`orangeInk`), title 26 px, meta in `muted`, media slot with a 2 px dashed ink border and 10 px corners, highlights with ✦ bullets, moons with small ring icons, links row, then **Take off · Esc** (small secondary) and, on projects, **Next planet →** (small primary).
 - Desktop: floating panel beside the destination, opened with **C1 iris**.
-- Phones: **bottom sheet** (C2 print run) with a drag handle, ~70% height.
+- Phones: **bottom sheet** (C2 print run): `cream`, 3 px ink top border, 22 px top corners, a 44 × 5 px handle, title 22 px, about 70% of the screen height.
 - Focus moves to the title on open; Tab stays inside; Esc = Take off.
 
 ## Terminal console (T4)
@@ -93,8 +115,9 @@ Anatomy (all variants):
 │ │  [project-1]  [project-2]  …            │ │
 │ │  > _                                    │ │
 │ └─────────────────────────────────────────┘ │
-│ ADDRESS ○○○○○○○○○○○○○○○○   DATA ○○○○○○○○   │  orange front panel
-│ ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┃  switches        ⏻ power   │
+│ ADDRESS ○○○ ○○○ ○○○ ○○○   (12)            │  orange front panel
+│ DATA    ○○ ○○○ ○○○        (8)             │
+│ SWITCHES ┃┃┃ ┃┃┃ ┃┃┃ ┃┃┃  (12)            │
 └─────────────────────────────────────────────┘
 ```
 
@@ -112,9 +135,29 @@ Anatomy (all variants):
 
 Single-line field with a monospace placeholder ("type anything; the void will take it") and the note "nothing is sent anywhere". Enter submits; max ~60 characters.
 
+## Form controls
+
+- **Text field:** 44 px tall, 10 px corners, 3 px ink border, `paper` fill, 16 px mono, 12 px side padding. Label above (800, small); help below (`muted`). **Error:** `redInk` border and bold `redInk` help (`sun` on navy), with `aria-invalid` and `aria-describedby`. **Disabled:** dashed border, no fill.
+- **Switch** (ship cursor, reduced motion, sound): a 48 × 28 px pill track with a 3 px line-colour border. Off: empty track, knob in the line colour on the left. On: `orange` track, `ink` knob on the right with a small `sun` ✦. The knob slides with the `arrive` easing. `role="switch"`.
+- **Checkbox:** 24 px, 6 px corners, 3 px border; checked = `orange` fill with an ink tick. **Radio:** 24 px circle; checked = `orange` with an ink dot (none are needed yet).
+- Every control sits in a label row at least 44 px tall.
+
+## Settings menu
+
+The `···` HUD button opens a cream paper panel (as the autopilot) headed "Settings": one row per switch, text on the left, switch on the right.
+
 ## Plain view layout
 
-Header (patch, Diegox, "Enter the universe"), sections as cream cards on the navy page, footer (contact, colophon link, ship-cursor toggle). Same card components as the universe, without the 3D.
+Built from what is approved ([D-052](../decisions.md)): the layout of drafts screen 10, the components of `explorations/ui-kit.html` ([D-051](../decisions.md)) and the night look of `explorations/site-mock.html`. Screen 5 is the item card and screen 2 the hero. A dedicated design round is in [later.md](../later.md).
+
+- **Page:** the navy `sky` with paper grain, as in the site mock. Content sits on cream paper cards; text directly on navy is `cream` (13.5:1), section labels `orange` label caps (6.7:1).
+- **Header:** the patch and "Diegox" lead home. Page links on the right: Projects, Experience, About, Contact and Map on a laptop; Map only on a phone ([D-042](../decisions.md)). Cream text and a 3 px cream line under it; the current page has the 4 px `orange` bar. "Enter the universe" joins the links in feature 02.
+- **Footer:** navy, with a 3 px cream line above it; contact, map and colophon links, the reduced-motion switch, and the ship-cursor toggle from feature 08.
+
+- **Grid:** item cards in 3 columns on a laptop (screen 10), one full-width column under 760 px (FR-012).
+- **Item pages:** the full card. A project page ends with **Next project →**: the next older project, and the oldest leads to the newest. Take off is universe-only ([D-054](../decisions.md)).
+
+Same card components as the universe, without the 3D.
 
 ## 404 page
 

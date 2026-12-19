@@ -29,6 +29,21 @@ Ideas and tools we postponed, with the reason, so they are not lost. Moving an i
 - **X3 plain-view scroll parallax:** header layers scrolling at different speeds, cards printing in. Rejected to keep plain view calm.
 - **Decided:** 2026-12-16 (only X1 hero depth in v1).
 
+## "My sky": the sky over La Paz
+
+- **What:** a switch in the Observatory between the visitor's sky and Diego's sky over La Paz, Bolivia, at the same moment. If it is daytime there, it follows the same rule as [feature 09](features/09-real-time-sky.md) and shows tonight at 22:00.
+- **Would add:** something personal (Diego loves astronomy), and a southern sky most northern visitors have never seen: the Southern Cross, Alpha Centauri, the Magellanic Clouds.
+- **Needs:** feature 09 first. The sky is already computed for any location, so this adds a fixed location, a switch and a caption. The star file must cover the whole southern sky.
+- **Why not in v1:** it keeps feature 09 small.
+- **Saved:** 2026-12-17.
+
+## Plain view design round
+
+- **What:** a dedicated mock of every plain page from drafts screen 10, at phone and laptop size, to polish the plain view look: the page colour, the item pages, and the About, Stack, Experience, Contact, Map, Colophon and 404 layouts.
+- **Options already seen:** the cream paper page ([D-047](decisions.md)) and the navy page with cream cards that v1 ships with.
+- **Why not now:** feature 01 is built from the approved pieces (drafts screen 10, the UI kit, the site mock's night look) and reviewed on the preview. A separate mock round would only delay the first deploy.
+- **Decided:** 2026-12-17 ([D-052](decisions.md)).
+
 ## Smaller ideas mentioned but not chosen
 
 - **Photo mode:** a button to screenshot your ship.

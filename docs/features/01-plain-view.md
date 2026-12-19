@@ -29,20 +29,41 @@ Ship a complete, fast, accessible content site, with no 3D, that every later fea
 | `/about` | Bio, patch, links |
 | `/projects/<slug>` | Project page: title, tagline, date, role, stack chips, summary, highlights, moons as "sub-features", links |
 | `/experiments/<slug>` | Experiment page |
-| `/experience` | Mission log of the 4 roles |
+| `/experience` | Mission log of the 5 roles |
 | `/stack` | Stack grouped by category and tier |
 | `/extras/<slug>` | Extra page |
 | `/now` | Now items with `updatedAt` |
 | `/dev/null` | Graveyard entries with lessons (feed the void comes in feature 06) |
 | `/contact` | Contact links |
 | `/system` | The map as a list (a human-readable sitemap) |
+| `/colophon` | How the site is built: stack, tools, credits, licences. Linked from the footer |
+| `/projects`, `/experiments`, `/extras` | Not pages: they forward to that section of the home page ([D-040](../decisions.md)) |
 | any unknown | 404 page (plain poster version; Planet 404 art arrives in feature 11) |
 
-**Layout:** retro poster style in DOM: navy sky background, cream paper cards with ink borders, paper grain, P1 accents. A header with the patch, the nickname and a "**Enter the universe**" link (hidden until feature 02 exists; afterwards it plays the S3 poster swap).
+**Home page content:** every item is listed in short form; the rest is on its own page ([D-041](../decisions.md)).
+
+| Section | Shown on the home page |
+|---|---|
+| About | The bio |
+| Projects | Title, tagline, date |
+| Experiments | Title, summary, year |
+| Experience | One line per role: title, company, dates |
+| Stack | Core technologies only |
+| Extras | Title, kind, date |
+| Now, /dev/null | Names only |
+| Contact | All the links |
+
+**Project pages** end with a **Next project →** link: the next older project, and the oldest leads to the newest ([D-054](../decisions.md)).
+
+**Layout:** retro poster style in DOM: the layout of screen 10 of `space-design-drafts.html` on the site mock's night look, a navy page with grain and cream cards with ink borders and hard shadows, built with the UI kit's components ([D-051](../decisions.md), [D-052](../decisions.md); details in [design/components.md](../design/components.md)). A header with the patch, the nickname and a "**Enter the universe**" link (hidden until feature 02 exists; afterwards it plays the S3 poster swap).
+
+**Header links** ([D-042](../decisions.md)): on a laptop, Projects (that section of the home page), Experience, About, Contact and Map. On a phone, Map only. The footer has contact, map and colophon links on both.
+
+**Reduced-motion switch:** in the footer, with two choices: follow the system setting, or always reduce. It is remembered locally (`sp:motion`). Without JavaScript, the system setting still works.
 
 **SEO and sharing:** per-page title and description, canonical URL, Open Graph and Twitter card with the patch image, `sitemap.xml`, `robots.txt`, JSON-LD `Person` (name, alternateName `Diegox`, `sameAs` links).
 
-**Deploy:** Vercel project connected to the repo; preview deploys per branch; production from `main`. CI runs lint, type check, unit tests and build. See [engineering/deployment.md](../engineering/deployment.md).
+**Deploy:** Vercel project connected to the repo; preview deploys per branch; production from `main`. CI runs every step in [engineering/deployment.md](../engineering/deployment.md), including the Playwright tests with axe, the bundle-size check and a dependency audit. The site sends the security headers from [engineering/quality.md](../engineering/quality.md).
 
 ## Acceptance criteria
 
@@ -54,11 +75,15 @@ Ship a complete, fast, accessible content site, with no 3D, that every later fea
 - [ ] Every interactive element is reachable by keyboard with the visible dashed focus ring; headings form a correct outline; colour contrast AA.
 - [ ] Link previews show the patch, title and description (checked with a preview debugger).
 - [ ] A build check lists remaining placeholders.
+- [ ] The build fails if the content holds a phone number, or a `tel:` or WhatsApp link (covered by a unit test).
+- [ ] The reduced-motion switch works on every page, is remembered, and can be used with the keyboard and a screen reader.
+- [ ] The deployed site sends the security headers, and no page breaks or logs an error because of them.
+- [ ] CI runs lint, type check, unit and component tests, the build, the bundle-size check, a dependency audit, and the Playwright tests with axe at laptop and phone size. A failing check blocks merging.
 - [ ] Deployed on Vercel; preview URL per branch.
 
 ## Mobile
 
-Single column, generous tap targets (≥ 44 px), cards full width. Same content.
+Single column, generous tap targets (≥ 44 px), cards full width. Same content. The header shows only the Map link; the map and the footer lead to everything else.
 
 ## Reduced motion
 
@@ -70,8 +95,10 @@ Any 3D, the loading screen, the terminal, feed the void, sound, the ship cursor.
 
 ## Open questions
 
-| Question | Default |
+| Question | Answer |
 |---|---|
-| Content format: TypeScript objects, JSON + Markdown, or MDX? | TypeScript objects + Markdown strings, validated with zod |
-| Tailwind CSS for DOM styling? | Yes (v4), themed from the tokens; confirm in the plan |
+| Content format: TypeScript objects, JSON + Markdown, or MDX? | TypeScript objects + Markdown strings, checked with zod ([D-044](../decisions.md)) |
+| Tailwind CSS for DOM styling? | Yes, v4, with its default theme removed so only the tokens exist ([D-044](../decisions.md)) |
+| How does the security policy work without a server? | Headers in `vercel.json` plus a hashed policy in each page ([D-045](../decisions.md)) |
 | Ship a look-alike web font for font A? | No; system stack |
+| May search engines index the site while it still has placeholders? | No: not until launch mode is on (feature 12) |

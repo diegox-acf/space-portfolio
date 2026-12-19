@@ -1,0 +1,36 @@
+import type { Metadata } from 'next'
+import { nowItems, nowUpdatedAt } from '../../content/index.ts'
+import { pageMetadata } from '../../src/lib/metadata.ts'
+import { EmptyNote } from '../../src/plain/empty-note.tsx'
+import { PageFrame } from '../../src/plain/page-frame.tsx'
+import { NowCard } from '../../src/ui/cards/now-item.tsx'
+import { When } from '../../src/ui/cards/parts.tsx'
+
+export const metadata: Metadata = pageMetadata({
+  path: '/now',
+  title: 'Now',
+  description: 'What I am learning and building right now.',
+})
+
+export default function NowPage() {
+  return (
+    <PageFrame
+      title="Now"
+      lead={
+        <p>
+          The nursery: what I am learning and building. Updated <When value={nowUpdatedAt} />.
+        </p>
+      }
+    >
+      {nowItems.length === 0 ? (
+        <EmptyNote />
+      ) : (
+        <div className="card-stack">
+          {nowItems.map((item) => (
+            <NowCard key={item.slug} item={item} form="full" />
+          ))}
+        </div>
+      )}
+    </PageFrame>
+  )
+}

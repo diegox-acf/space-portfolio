@@ -1,0 +1,91 @@
+{
+  "space": {
+    "1": 4,
+    "2": 8,
+    "3": 12,
+    "4": 16,
+    "6": 24,
+    "8": 32,
+    "12": 48,
+    "16": 64
+  },
+  "text": {
+    "wordmark": 116,
+    "wordmark-phone": 64,
+    "page-title": 32,
+    "card-title": 26,
+    "sheet-title": 22,
+    "tagline": 21,
+    "body": 16,
+    "field": 16,
+    "card-body": 15,
+    "name": 15,
+    "small": 14,
+    "chip": 13,
+    "label": 12
+  },
+  "leading": {
+    "body": 1.5,
+    "tight": 1.1,
+    "none": 1
+  },
+  "tracking": {
+    "name": "0.26em",
+    "label": "0.12em",
+    "tight": "-0.02em",
+    "wordmark": "-0.03em"
+  },
+  "fontWeight": {
+    "regular": 400,
+    "semibold": 600,
+    "bold": 700,
+    "heavy": 800
+  },
+  "font": {
+    "display": "system-ui, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+    "body": "system-ui, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+    "mono": "ui-monospace, Consolas, \"SF Mono\", Menlo, monospace"
+  },
+  "border": {
+    "thin": 2,
+    "thick": 3
+  },
+  "shadow": {
+    "small": 4,
+    "large": 6
+  },
+  "radius": {
+    "key": 6,
+    "field": 10,
+    "card": 14,
+    "sheet": 22,
+    "pill": 9999
+  },
+  "touch": 44,
+  "focus": {
+    "ring": 3,
+    "offset": 3,
+    "band": 6
+  },
+  "underline": {
+    "rest": 1,
+    "hover": 2.5,
+    "offset": 4
+  },
+  "currentBar": 4,
+  "wordmarkShadow": 4,
+  "width": {
+    "page": 1040,
+    "text": 680
+  },
+  "breakpoint": {
+    "laptop": 760
+  },
+  "nudge": {
+    "lift": 2,
+    "riso": 3
+  },
+  "control": {
+    "small": 36
+  }
+}

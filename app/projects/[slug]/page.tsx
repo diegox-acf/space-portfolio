@@ -1,0 +1,36 @@
+import type { Metadata } from 'next'
+import { notFound } from 'next/navigation'
+import { nextProject, projectBySlug, projects } from '../../../content/index.ts'
+import { staticParams } from '../../../src/lib/static-params.ts'
+import { pageMetadata } from '../../../src/lib/metadata.ts'
+import { ProjectCard } from '../../../src/ui/cards/project.tsx'
+
+type Props = { params: Promise<{ slug: string }> }
+
+export const dynamicParams = false
+
+export function generateStaticParams() {
+  return staticParams(projects)
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const project = projectBySlug((await params).slug)
+  return project
+    ? pageMetadata({
+        path: `/projects/${project.slug}`,
+        title: project.title,
+        description: project.tagline,
+      })
+    : {}
+}
+
+export default async function ProjectPage({ params }: Props) {
+  const { slug } = await params
+  const project = projectBySlug(slug)
+  if (!project) notFound()
+  return (
+    <main id="main" tabIndex={-1} className="page page-item">
+      <ProjectCard project={project} form="full" next={nextProject(slug)} />
+    </main>
+  )
+}
