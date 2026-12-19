@@ -1,0 +1,256 @@
+import AxeBuilder from '@axe-core/playwright'
+import { inflateSync } from 'node:zlib'
+import type { Page } from '@playwright/test'
+import { expect, test, waitForUniverse } from './support/universe.ts'
+
+// US2: the Observatory hero and its name loop (FR-008 to FR-019, SC-003; contracts/hero-dom.md).
+const SWITCH = { name: 'Always reduce motion' } as const
+type Phase = 'whole' | 'pull' | 'gone' | 'return'
+
+const phase = (page: Page) => page.locator('.hero').getAttribute('data-phase') as Promise<Phase>
+const hiddenLetters = (page: Page) =>
+  page
+    .locator('.wordmark [data-glyph]')
+    .evaluateAll((glyphs) => glyphs.map((glyph) => getComputedStyle(glyph).visibility === 'hidden'))
+
+/** Loads the hero with the clock running, then pauses it so the test steps time itself. */
+async function openHero(page: Page) {
+  await page.clock.install({ time: 0 })
+  await page.goto('/')
+  await waitForUniverse(page, 'ready')
+  // The scene fades in (a CSS transition, in real time): wait until it is fully shown.
+  await expect(page.locator('.universe-scene')).toHaveCSS('opacity', '1')
+  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 100)
+}
+
+/** Steps until the loop turns from `whole` to `pull`: the loop is then 5.0–5.1 s in. */
+async function syncToPull(page: Page) {
+  for (const target of ['whole', 'pull'] as const) {
+    for (let i = 0; (await phase(page)) !== target; i++) {
+      expect(i, `waiting for ${target}`).toBeLessThan(140)
+      await page.clock.runFor(100)
+    }
+  }
+}
+
+/** The colour on screen at (x, y), read from a 1 × 1 screenshot. */
+async function pixel(page: Page, x: number, y: number): Promise<[number, number, number]> {
+  const png = await page.screenshot({ clip: { x, y, width: 1, height: 1 } })
+  const chunks: Buffer[] = []
+  for (let at = 8; at < png.length;) {
+    const length = png.readUInt32BE(at)
+    if (png.toString('ascii', at + 4, at + 8) === 'IDAT')
+      chunks.push(png.subarray(at + 8, at + 8 + length))
+    at += length + 12
+  }
+  // One pixel in one row: the filter byte, then the colour, whatever the filter.
+  const [, r = 0, g = 0, b = 0] = inflateSync(Buffer.concat(chunks))
+  return [r, g, b]
+}
+
+/**
+ * Whether the black hole's void sits at this fraction of the first screen. The disk's front edge
+ * crosses the hole's lower half, so callers give a point in the visible void, above the centre.
+ */
+async function voidAt(page: Page, fx: number, fy: number) {
+  const { width, height } = page.viewportSize()!
+  const [r, g, b] = await pixel(page, Math.round(fx * width), Math.round(fy * height))
+  return r + g + b < 60
+}
+
+/** Counts WebGL draw calls, to tell whether frames are drawn. */
+function countDraws(page: Page) {
+  return page.addInitScript(() => {
+    const w = window as unknown as { __draws: number }
+    w.__draws = 0
+    for (const name of ['drawElements', 'drawArrays'] as const) {
+      const proto = WebGL2RenderingContext.prototype as unknown as Record<
+        string,
+        (...args: unknown[]) => unknown
+      >
+      const original = proto[name]!
+      proto[name] = function (this: unknown, ...args: unknown[]) {
+        w.__draws++
+        return original.apply(this, args)
+      }
+    }
+  })
+}
+const draws = (page: Page) =>
+  page.evaluate(() => (window as unknown as { __draws: number }).__draws)
+
+test.describe('the name loop', () => {
+  test('data-phase follows the timetable', async ({ page }) => {
+    await openHero(page)
+    await syncToPull(page)
+    const at: [number, Phase][] = [
+      [1700, 'pull'], // 6.7–6.8 s
+      [2300, 'gone'], // 9.0–9.1 s
+      [1700, 'return'], // 10.7–10.8 s
+      [2000, 'whole'], // 0.7–0.8 s of the next loop
+      [4500, 'pull'], // 5.2–5.3 s
+    ]
+    for (const [step, expected] of at) {
+      await page.clock.runFor(step)
+      expect(await phase(page)).toBe(expected)
+    }
+  })
+
+  test('the name is whole at least 4 s of every 12, over three loops (SC-003)', async ({
+    page,
+  }) => {
+    test.slow()
+    await openHero(page)
+    await syncToPull(page)
+    await page.evaluate(() => {
+      const hero = document.querySelector<HTMLElement>('.hero')!
+      const log: [string, number][] = [[hero.dataset.phase!, performance.now()]]
+      ;(window as unknown as { __phases: typeof log }).__phases = log
+      new MutationObserver(() => log.push([hero.dataset.phase!, performance.now()])).observe(hero, {
+        attributeFilter: ['data-phase'],
+      })
+    })
+    await page.clock.runFor(36_000)
+    const log = await page.evaluate(
+      () => (window as unknown as { __phases: [string, number][] }).__phases,
+    )
+    const wholes = log.flatMap(([name, start], i) =>
+      name === 'whole' && log[i + 1] ? [log[i + 1]![1] - start] : [],
+    )
+    expect(wholes.length).toBeGreaterThanOrEqual(2)
+    for (const length of wholes) expect(length).toBeGreaterThanOrEqual(4000)
+  })
+
+  test('an HTML letter hides only while its drawn copy moves', async ({ page }) => {
+    await openHero(page)
+    await syncToPull(page)
+    await page.clock.runFor(400) // 5.4–5.5 s: the ✦ and the O are falling
+    expect(await hiddenLetters(page)).toEqual([false, false, false, false, true, true])
+    await page.clock.runFor(3600) // 9.0–9.1 s: all gone
+    expect(await hiddenLetters(page)).toEqual(Array(6).fill(true))
+    await page.clock.runFor(2000) // 11.0–11.1 s: all landed
+    expect(await hiddenLetters(page)).toEqual(Array(6).fill(false))
+  })
+
+  test('reduced motion: the name stays whole', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await openHero(page)
+    for (let i = 0; i < 4; i++) {
+      await page.clock.runFor(3000)
+      expect(await phase(page)).toBe('whole')
+      expect(await hiddenLetters(page)).toEqual(Array(6).fill(false))
+    }
+  })
+
+  test('reduced motion: a resize still redraws the scene', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'starts at laptop size')
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await openHero(page)
+    expect(await voidAt(page, 0.73, 0.24)).toBe(true)
+    await page.setViewportSize({ width: 412, height: 860 })
+    await expect
+      .poll(async () => {
+        await page.clock.runFor(100)
+        return voidAt(page, 0.5, 0.17)
+      })
+      .toBe(true)
+  })
+
+  test('reduced motion turned on mid-pull makes the name whole; off restarts from whole', async ({
+    page,
+  }) => {
+    await openHero(page)
+    await syncToPull(page)
+    await page.clock.runFor(1000)
+    expect((await hiddenLetters(page)).some(Boolean)).toBe(true)
+    // Clicked in place: scrolling to the footer would take the hero off screen and pause it.
+    await page.getByRole('switch', SWITCH).dispatchEvent('click')
+    await page.clock.runFor(100)
+    expect(await phase(page)).toBe('whole')
+    expect(await hiddenLetters(page)).toEqual(Array(6).fill(false))
+    await page.getByRole('switch', SWITCH).dispatchEvent('click')
+    await page.clock.runFor(4600)
+    expect(await phase(page)).toBe('whole')
+    await page.clock.runFor(800)
+    expect(await phase(page)).toBe('pull')
+  })
+})
+
+test.describe('the hero page', () => {
+  test('passes axe and keeps the keyboard order', async ({ page }) => {
+    await page.goto('/')
+    await waitForUniverse(page, 'ready')
+    const results = await new AxeBuilder({ page }).include('.hero').analyze()
+    expect(results.violations).toEqual([])
+    await page.keyboard.press('Tab')
+    await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused()
+    const actions = page.locator('.hero-actions')
+    for (const control of [
+      actions.getByRole('button', { name: 'Launch' }),
+      actions.getByRole('link', { name: 'Terminal' }),
+      actions.getByRole('button', { name: 'plain view' }),
+    ]) {
+      await page.keyboard.press('Tab')
+      await expect(control).toBeFocused()
+    }
+    await page.keyboard.press('Tab')
+    await expect(page.locator('main .home-section :focus')).toHaveCount(1)
+  })
+
+  test('no frames are drawn while the hero is scrolled away', async ({ page }) => {
+    await countDraws(page)
+    await openHero(page)
+    await page.clock.runFor(500)
+    expect(await draws(page)).toBeGreaterThan(0)
+    await page.locator('#dev-null').scrollIntoViewIfNeeded()
+    await expect
+      .poll(async () => {
+        const before = await draws(page)
+        await page.clock.runFor(300)
+        return (await draws(page)) - before
+      })
+      .toBe(0)
+  })
+
+  test('Launch scrolls to Projects; Terminal opens the map; the hero still opens next time', async ({
+    page,
+  }) => {
+    await page.goto('/')
+    await waitForUniverse(page, 'ready')
+    await page.getByRole('button', { name: 'Launch' }).click()
+    await expect(page.getByRole('heading', { name: 'Projects', level: 2 })).toBeFocused()
+    await expect(page.locator('#projects')).toBeInViewport()
+    await page.getByRole('link', { name: 'Terminal' }).click()
+    await expect(page).toHaveURL(/\/system$/)
+    await page.goto('/')
+    await expect(page.locator('html')).toHaveAttribute('data-view', 'universe')
+    await waitForUniverse(page, 'ready')
+  })
+
+  test('the layout fits the screen: black hole and actions', async ({ page, isMobile }) => {
+    await openHero(page)
+    if (isMobile) {
+      expect(await voidAt(page, 0.5, 0.17)).toBe(true)
+      const name = await page.locator('#hero-name').boundingBox()
+      expect(name!.y).toBeGreaterThan(0.2 * page.viewportSize()!.height)
+      const launch = await page.getByRole('button', { name: 'Launch' }).boundingBox()
+      expect(launch!.width).toBeGreaterThan(0.8 * page.viewportSize()!.width)
+    } else {
+      expect(await voidAt(page, 0.73, 0.24)).toBe(true)
+    }
+  })
+
+  test('resizing from laptop to phone mid-loop switches the layout and keeps the loop going', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'starts at laptop size')
+    await openHero(page)
+    await syncToPull(page)
+    await page.setViewportSize({ width: 412, height: 860 })
+    await page.clock.runFor(500)
+    expect(await voidAt(page, 0.5, 0.17)).toBe(true)
+    await page.clock.runFor(3500) // 9.0–9.1 s
+    expect(await phase(page)).toBe('gone')
+  })
+})

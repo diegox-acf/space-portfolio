@@ -131,15 +131,15 @@ description: "Task list for feature 002, loading + Observatory hero"
 
 ### Tests for User Story 2 ⚠️
 
-- [ ] T031 [P] [US2] Write failing tests in `tests/unit/loop.test.ts` for data-model.md › Name loop:
+- [x] T031 [P] [US2] Write failing tests in `tests/unit/loop.test.ts` for data-model.md › Name loop:
   - `phase` at each boundary from the `heroLoop` tokens;
   - the pull order (✦ first, then the letters nearest the hole);
   - the return middle-out, whole by `wholeBy`;
   - the colour steps;
   - the name whole for ≥ ⅓ of the loop;
   - `t` wrapping with `timeScale`.
-- [ ] T032 [P] [US2] Write failing tests in `tests/unit/observatory-budget.test.ts`. The geometry factories in `src/universe/observatory/` and `src/universe/materials/` return plain three objects; together they stay under 150k triangles and 100 draw calls at every tier, and the toon ramp uses `NearestFilter` with three steps from the palette tokens
-- [ ] T033 [P] [US2] Write failing component tests in `tests/component/hero.test.tsx` against `contracts/hero-dom.md`:
+- [x] T032 [P] [US2] Write failing tests in `tests/unit/observatory-budget.test.ts`. The geometry factories in `src/universe/observatory/` and `src/universe/materials/` return plain three objects; together they stay under 150k triangles and 100 draw calls at every tier, and the toon ramp uses `NearestFilter` with three steps from the palette tokens
+- [x] T033 [P] [US2] Write failing component tests in `tests/component/hero.test.tsx` against `contracts/hero-dom.md`:
   - one `h1` with the full name;
   - the wordmark with accessible name "Diegox" and hidden letters;
   - the tagline;
@@ -149,7 +149,7 @@ description: "Task list for feature 002, loading + Observatory hero"
   - the plain header is hidden in universe mode on `/`;
   - `sp:view` is unchanged by Launch and Terminal (D-056, D-057);
   - there is no Continue flight control (FR-019).
-- [ ] T034 [P] [US2] Write failing end-to-end tests in `tests/e2e/hero.spec.ts`, laptop and phone, with the fake clock:
+- [x] T034 [P] [US2] Write failing end-to-end tests in `tests/e2e/hero.spec.ts`, laptop and phone, with the fake clock:
   - `data-phase` at 0, 5, 8.5, 9.5 and 10.8 s;
   - `data-phase` sampled every 100 ms over three loops: whole ≥ 4 s of every 12 (SC-003);
   - the HTML letters hidden only while their drawn copy moves;
@@ -164,9 +164,9 @@ description: "Task list for feature 002, loading + Observatory hero"
 
 ### Implementation for User Story 2
 
-- [ ] T035 [P] [US2] Port the study's materials to `src/universe/materials/`: `toon.ts` (3-step ramp `DataTexture`, `NearestFilter`), `outline.ts` (inverted hull, one shared `ink` material), `rim.ts` (rim-light shader). Use a module cache with `dispose()`, and colours from `tokens/generated/tokens.ts`
-- [ ] T036 [P] [US2] Port black hole E's shaders to `src/universe/shaders/disk.ts` and `src/universe/shaders/lens.ts` as `/* glsl */` template strings with the `flare` and `e` uniforms, and the lens orientation from the study
-- [ ] T037 [US2] Build the scene objects in `src/universe/observatory/`:
+- [x] T035 [P] [US2] Port the study's materials to `src/universe/materials/`: `toon.ts` (3-step ramp `DataTexture`, `NearestFilter`), `outline.ts` (inverted hull, one shared `ink` material), `rim.ts` (rim-light shader). Use a module cache with `dispose()`, and colours from `tokens/generated/tokens.ts`
+- [x] T036 [P] [US2] Port black hole E's shaders to `src/universe/shaders/disk.ts` and `src/universe/shaders/lens.ts` as `/* glsl */` template strings with the `flare` and `e` uniforms, and the lens orientation from the study
+- [x] T037 [US2] Build the scene objects in `src/universe/observatory/`:
   - `layout.ts`: the study's `LAYOUT.laptop` and `LAYOUT.phone`, switching at the breakpoint without a reload;
   - `sky.tsx`;
   - `stars.tsx`: two `Points` fields, counts from the tier;
@@ -175,27 +175,33 @@ description: "Task list for feature 002, loading + Observatory hero"
   - `rock.tsx`: noise-displaced icosahedron with toon material and outline.
 
   Make T032 pass, and replace the sky-only scene from T022.
-- [ ] T038 [US2] Implement the frame driver `src/universe/driver.ts` (research R6):
+
+  *Built as plain three.js factories (`.ts`, created and disposed by the scene component) rather than one component per object. The sky is the study's CSS gradient (`sky` → `horizon`) behind a transparent canvas, as in the study, so there is no `sky` object.*
+- [x] T038 [US2] Implement the frame driver `src/universe/driver.ts` (research R6):
   - one `requestAnimationFrame` loop calling `advance(timestamp)` inside a `try/catch` that calls the store's `fail()`;
   - pause on `visibilitychange`, on `IntersectionObserver` (stage off screen), off the `/` route, and under reduced motion after one still frame;
   - re-render on resize, tier or motion changes.
 
   No allocations or React state updates per frame.
-- [ ] T039 [P] [US2] Implement `src/universe/logic/loop.ts` (`loopAt(t)`, ported from the study's `at(t)`; data-model.md › Name loop `t`, `phase` and the per-letter state, progress and colour step) until T031 passes
-- [ ] T040 [US2] Implement the 2D overlays in `src/universe/overlay/`:
+- [x] T039 [P] [US2] Implement `src/universe/logic/loop.ts` (`loopAt(t)`, ported from the study's `at(t)`; data-model.md › Name loop `t`, `phase` and the per-letter state, progress and colour step) until T031 passes
+- [x] T040 [US2] Implement the 2D overlays in `src/universe/overlay/`:
   - `ink.ts`: letters while they move (thin ribbons, colour steps, `holeClip` at the event horizon, the print offset at the first tug), plus the impact ring and shards;
   - `trail.ts`: the three-band comet trail, clipped around the rock.
 
   Draw from `loopAt(t)` (data-model.md › Name loop per-letter state and colour step). Read the font and metrics from the HTML wordmark's computed style. Toggle the HTML letters' visibility and the hero's `data-phase` from the driver, by ref, only when they change (`contracts/hero-dom.md` › `data-phase`).
-- [ ] T041 [US2] Compose `src/universe/universe.tsx`: the canvas, the scene, the overlays mounted over the hero by layer (`contracts/hero-dom.md` › Layers), drei `PerformanceMonitor` lowering the tier one step on decline, and the loop driven by the frame driver. Under reduced motion: a still disk and a CSS glow on the ✦ in `app/globals.css`
-- [ ] T042 [US2] Add the hero actions in `src/plain/home/hero-actions.tsx`:
+- [x] T041 [US2] Compose `src/universe/universe.tsx`: the canvas, the scene, the overlays mounted over the hero by layer (`contracts/hero-dom.md` › Layers), drei `PerformanceMonitor` lowering the tier one step on decline, and the loop driven by the frame driver. Under reduced motion: a still disk and a CSS glow on the ✦ in `app/globals.css`
+- [x] T042 [US2] Add the hero actions in `src/plain/home/hero-actions.tsx`:
   - **▶ Launch:** the feature 01 B4 button plus the B3 orbiting spark in CSS, stopped under reduced motion. It scrolls to Projects (smooth; a jump under reduced motion) and focuses its heading.
   - **>_ Terminal:** a link to `/system`; S3 comes in US3.
-  - **plain view:** wired to the store in US3; it writes nothing yet.
+  - **plain view:** wired to the store in US3; it writes nothing yet. *Built: already calls the store's `pickPlain()`, which exists since Phase 2, so the button isn't dead at the T045 review; US3 adds S3 and the announcement.*
 
   The header is already hidden in universe mode on `/` (moved to T028 so the stage is exactly the first screen). Lay the actions full width at the bottom on phones. Make T033 pass.
-- [ ] T043 [US2] Run T031–T034 until they pass at both sizes. Check `gl.info.render` (calls, triangles) in a development overlay, and note the figures in the task
-- [ ] T044 [US2] Run `ecc:typescript-reviewer` and `ecc:react-reviewer` in parallel on US2 (pnpm only, `docs/` is the source of truth). Fix the findings in the main session
+- [x] T043 [US2] Run T031–T034 until they pass at both sizes. Check `gl.info.render` (calls, triangles) in a development overlay, and note the figures in the task
+
+  *Measured 2026-12-19 by counting WebGL draws in Chrome: 15 draw calls and about 17.6k triangles per frame at 1280 × 800 and 412 × 860, 60 fps on a desktop GPU (the study: 17.6k, 15). Hero download 214.0 KB Brotli of 1 MB.*
+- [x] T044 [US2] Run `ecc:typescript-reviewer` and `ecc:react-reviewer` in parallel on US2 (pnpm only, `docs/` is the source of truth). Fix the findings in the main session
+
+  *Fixed: a relayout now redraws (a resize under reduced motion left the canvases blank); a missing 2D context goes to the failure path; a lower tier changes the stars in place instead of rebuilding the scene; drei's `PerformanceMonitor` restarts after every pause (its first sample would span the gap); the phase resets when the hero is found again; per-layout rim materials stay out of the module cache; the visibility observer reads its newest record; a falling letter is replanned when the disk moves. Left for US3: the "Plain view on" announcement (T050). Kept: the slow ✦ glow under reduced motion (motion.md, SC-008).*
 - [ ] T045 ⛔ Gate [US2]: push the branch and ask Diego to review the hero on the preview, on a laptop and a phone, against `docs/explorations/space-hero-study.html` (SC-009). His changes go into the docs first, then the code
 
 ---

@@ -1,0 +1,52 @@
+// Ink outlines by inverted hull (r3f-scene skill): a back-face copy pushed out along its normals,
+// in the ink colour. One material per thickness, one hull per geometry, both shared.
+import { BackSide, BufferGeometry, Color, ShaderMaterial } from 'three'
+import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
+import { palette } from '../../../tokens/generated/tokens.ts'
+import { shared, track } from './toon.ts'
+
+const vertexShader = /* glsl */ `
+  uniform float thickness;
+  void main() {
+    vec4 wp = modelMatrix * vec4(position, 1.0);
+    vec3 wn = normalize(mat3(modelMatrix) * normal);
+    wp.xyz += wn * thickness;
+    gl_Position = projectionMatrix * viewMatrix * wp;
+  }
+`
+const fragmentShader = /* glsl */ `
+  uniform vec3 color;
+  void main() {
+    gl_FragColor = vec4(color, 1.0);
+    #include <colorspace_fragment>
+  }
+`
+
+export const outlineMaterial = (thickness: number) =>
+  shared(
+    `outline:${thickness}`,
+    () =>
+      new ShaderMaterial({
+        uniforms: { color: { value: new Color(palette.ink) }, thickness: { value: thickness } },
+        vertexShader,
+        fragmentShader,
+        side: BackSide,
+      }),
+  )
+
+const hulls = new WeakMap<BufferGeometry, BufferGeometry>()
+
+/** The geometry with shared vertices and smooth normals, so the hull has no cracks. */
+export function hullOf(geometry: BufferGeometry): BufferGeometry {
+  let hull = hulls.get(geometry)
+  if (!hull) {
+    const copy = new BufferGeometry()
+    copy.setAttribute('position', geometry.getAttribute('position').clone())
+    if (geometry.index) copy.setIndex(geometry.index.clone())
+    hull = track(mergeVertices(copy, 1e-4))
+    copy.dispose()
+    hull.computeVertexNormals()
+    hulls.set(geometry, hull)
+  }
+  return hull
+}

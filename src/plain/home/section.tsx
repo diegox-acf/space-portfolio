@@ -15,7 +15,8 @@ export function HomeSection({
 }) {
   return (
     <section id={id} className="home-section" aria-labelledby={`${id}-title`}>
-      <h2 id={`${id}-title`} className="section-label">
+      {/* Focusable from script: the hero's Launch moves focus here (hero-dom.md). */}
+      <h2 id={`${id}-title`} className="section-label" tabIndex={-1}>
         {title}
       </h2>
       {children}

@@ -533,6 +533,38 @@
     width: 0.5em;
     height: 0.5em;
   }
+  /* One span per letter, so the name loop can hide each while its drawn copy moves. */
+  .wordmark-word {
+    white-space: nowrap;
+  }
+  .glyph {
+    display: inline-block;
+  }
+  .glyph-spark {
+    display: inline-flex;
+  }
+  /* In the universe the ✦ is drawn as in the hero study: larger, with the wordmark's red print
+     offset and no outline, so its drawn copy looks the same when it starts to fall. */
+  html[data-view='universe'] .hero .glyph-spark svg {
+    width: 0.72em;
+    height: 0.72em;
+    overflow: visible;
+    filter: drop-shadow(var(--wordmark-shadow) var(--wordmark-shadow) 0 var(--color-red));
+  }
+  html[data-view='universe'] .hero .glyph-spark path {
+    stroke: none;
+  }
+  .glyph-hidden {
+    visibility: hidden;
+  }
+  .glyph-pop {
+    animation: glyph-pop var(--duration-open) var(--ease-arrive);
+  }
+  .wordmark-baseline {
+    display: inline-block;
+    width: 0;
+    height: 0;
+  }
   .tagline {
     max-width: var(--container-text);
     margin: 0;
@@ -582,6 +614,93 @@
     position: absolute;
     inset: 0;
     z-index: 0;
+    background: linear-gradient(
+      180deg,
+      var(--color-sky) 0%,
+      var(--color-sky) 38%,
+      var(--color-horizon) 100%
+    );
+  }
+  /* The 2D layers of the name loop: the trail behind the name, the moving letters above it. */
+  .universe-trail,
+  .universe-ink {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .universe-trail {
+    z-index: 1;
+  }
+  .universe-ink {
+    z-index: 3;
+  }
+
+  /* The hero's actions (hero-dom.md): only once the universe is showing. Where the loading
+     screen's buttons were: full width at the bottom on phones, under the name on laptops. */
+  .hero-actions {
+    display: none;
+  }
+  html[data-view='universe'][data-universe='ready'] .hero-actions {
+    position: absolute;
+    z-index: 4;
+    left: 0;
+    right: 0;
+    bottom: var(--spacing-6);
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-3);
+    @variant laptop {
+      right: auto;
+      bottom: auto;
+      top: 73svh;
+      flex-direction: row;
+      align-items: center;
+    }
+  }
+  .hero-actions .btn,
+  .hero-actions .btn-face {
+    width: 100%;
+    @variant laptop {
+      width: auto;
+    }
+  }
+  .btn-icon {
+    flex: none;
+    width: 1em;
+    height: 1em;
+  }
+  .hero-plain {
+    min-height: var(--touch);
+    padding-inline: var(--spacing-2);
+    border: 0;
+    background: none;
+    color: var(--color-cream);
+    font: inherit;
+    font-weight: var(--font-weight-bold);
+    text-decoration-line: underline;
+    text-underline-offset: var(--offset-small);
+    cursor: pointer;
+  }
+  /* B3: the ✦ orbits the Launch button like a moon, on hover and focus (motion.md). */
+  .launch .btn-face {
+    overflow: visible;
+  }
+  .launch-spark {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--spacing-4);
+    height: var(--spacing-4);
+    offset-path: inset(calc(var(--spacing-2) * -1) round var(--radius-pill));
+    offset-rotate: 0deg;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .launch:is(:hover, :focus-visible) .launch-spark {
+    opacity: 1;
+    animation: launch-orbit var(--duration-warp) var(--ease-linear) infinite;
   }
 
   /* Loading screen (hero-dom.md › Loading screen): the ring sits where the black hole will be,
@@ -851,4 +970,41 @@ html[data-universe='ready'] .universe-scene {
 }
 [data-motion='reduce'] .universe-scene {
   transition: opacity var(--duration-reduced) var(--ease-linear);
+}
+
+/* The name loop's pop when a letter lands (D-055): a quick overshoot with a print offset. */
+@keyframes glyph-pop {
+  0% {
+    scale: 1.22;
+    text-shadow:
+      -0.05em -0.03em 0 var(--color-red),
+      0.05em 0.03em 0 var(--color-teal);
+  }
+  55% {
+    scale: 0.96;
+  }
+  100% {
+    scale: 1;
+  }
+}
+@keyframes launch-orbit {
+  to {
+    offset-distance: 100%;
+  }
+}
+
+/* Reduced motion in the universe: the name stays still and the ✦ glows slowly (motion.md). A
+   colour change moves nothing, so it outranks the rule that stops animations. */
+@keyframes spark-glow {
+  to {
+    fill: var(--color-paper);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-view='universe'] .glyph-spark path {
+    animation: spark-glow var(--duration-warp) var(--ease-linear) infinite alternate;
+  }
+}
+html[data-view='universe'][data-motion='reduce'] .glyph-spark path {
+  animation: spark-glow var(--duration-warp) var(--ease-linear) infinite alternate;
 }

@@ -1,0 +1,110 @@
+// The Observatory scene (world-3d.md, D-053, D-055): sky stars, black hole E, the hill and the
+// observatory, the rock. Plain three objects; the frame driver updates them each frame.
+import {
+  AmbientLight,
+  Color,
+  DirectionalLight,
+  Group,
+  Mesh,
+  Quaternion,
+  Vector3,
+  type PerspectiveCamera,
+} from 'three'
+import type { RunningTier } from '../../state/universe-types.ts'
+import { disposeMaterials } from '../materials/toon.ts'
+import { orientLens } from '../shaders/lens.ts'
+import { createBlackHole, placeBlackHole } from './black-hole.ts'
+import { buildNear, clearNear, type Telescope } from './hill.ts'
+import { DEPTH, LAYOUT, at, halfHeight, layoutFor, type LayoutName } from './layout.ts'
+import { createRock } from './rock.ts'
+import { buildStars, clearPoints } from './stars.ts'
+
+const WHITE = new Color(1, 1, 1)
+/** The telescope's slow sway, in radians and radians per second (the study's). */
+const SWAY = { angle: 0.04, speed: 0.35 }
+
+const _sway = new Quaternion()
+const _axis = new Vector3(0, 0, 1)
+
+export type Observatory = ReturnType<typeof createObservatory>
+
+export function createObservatory(startTier: RunningTier) {
+  let tier = startTier
+  const root = new Group()
+  const key = new DirectionalLight(WHITE, 2.1)
+  const blackHole = createBlackHole()
+  const near = new Group()
+  const stars = new Group()
+  const rock = createRock()
+  root.add(new AmbientLight(WHITE, 0.5), key, key.target, blackHole.group, near, stars, rock)
+  let telescope: Telescope | null = null
+  let layoutName: LayoutName = 'laptop'
+
+  return {
+    root,
+    blackHole,
+    rock,
+    get layoutName() {
+      return layoutName
+    },
+
+    /** A lower tier: fewer stars from the next `layout()`. */
+    setTier(next: RunningTier) {
+      tier = next
+    },
+
+    /** Places everything for this camera and stage size (on mount, resize and tier changes). */
+    layout(camera: PerspectiveCamera, width: number, height: number, dpr = 1) {
+      layoutName = layoutFor(width)
+      const layout = LAYOUT[layoutName]
+      camera.aspect = width / height
+      camera.updateProjectionMatrix()
+      placeBlackHole(blackHole, camera, layout)
+      buildStars(stars, camera, tier, dpr)
+      telescope = buildNear(near, camera, layout, blackHole.group.position, key)
+    },
+
+    /** Per-frame updates: the disk's flow, the lens, the telescope's sway, the flare. */
+    frame(camera: PerspectiveCamera, now: number, spin: number, flare: boolean, sway: boolean) {
+      const { diskShader, lensShader } = blackHole
+      diskShader.uniforms.t!.value += spin
+      lensShader.uniforms.t!.value += spin
+      diskShader.uniforms.flare!.value = lensShader.uniforms.flare!.value = flare ? 1 : 0
+      orientLens(blackHole.lens, blackHole.disk, blackHole.body, camera, lensShader)
+      if (telescope && sway) {
+        const angle = Math.sin((now / 1000) * SWAY.speed) * SWAY.angle
+        telescope.object.quaternion
+          .copy(telescope.rest)
+          .multiply(_sway.setFromAxisAngle(_axis, angle))
+      }
+    },
+
+    /** Shows the rock at screen point (x, y) of a `width` × `height` stage, `radius` px wide. */
+    placeRock(
+      camera: PerspectiveCamera,
+      show: boolean,
+      x: number,
+      y: number,
+      radius: number,
+      width: number,
+      height: number,
+      t: number,
+    ) {
+      rock.visible = show
+      if (!show) return
+      at(camera, DEPTH.name, x / width, y / height, rock.position)
+      rock.scale.setScalar((radius * 2 * halfHeight(camera, DEPTH.name)) / height)
+      rock.rotation.set(t * 2.6, t * 1.9, t * 0.7)
+    },
+
+    dispose() {
+      clearNear(near)
+      clearPoints(stars)
+      root.traverse((object) => {
+        if (object instanceof Mesh) object.geometry.dispose()
+      })
+      root.clear()
+      disposeMaterials()
+    },
+  }
+}
