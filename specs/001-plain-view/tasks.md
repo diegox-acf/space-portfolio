@@ -296,10 +296,10 @@ description: "Task list for feature 001, plain view + foundation"
 
 ## Phase 8: Polish and finishing
 
-- [ ] T083 [P] Add the real scripts to the Commands section of `CLAUDE.md`; update the status in `docs/README.md`
-- [ ] T084 Run the final review agents in parallel, `ecc:code-reviewer` and `ecc:a11y-architect`, on the whole feature, then fix the findings. `ecc:performance-optimizer` is skipped because the feature has no 3D; the budgets are checked in T086
-- [ ] T085 Ask Diego first, then run `ecc:e2e-runner` for the full Playwright suite in `tests/e2e/` at both sizes
-- [ ] T086 Run scenario 13 in `specs/001-plain-view/quickstart.md`: Lighthouse on a mobile profile for each page type, with `launched` set to true locally and not committed. Must meet SC-001, SC-002 and SC-007. Write the results in the PR description
+- [x] T083 [P] Add the real scripts to the Commands section of `CLAUDE.md`; update the status in `docs/README.md`
+- [x] T084 Run the final review agents in parallel, `ecc:code-reviewer` and `ecc:a11y-architect`, on the whole feature, then fix the findings. `ecc:performance-optimizer` is skipped because the feature has no 3D; the budgets are checked in T086
+- [x] T085 Ask Diego first, then run `ecc:e2e-runner` for the full Playwright suite in `tests/e2e/` at both sizes
+- [x] T086 Run scenario 13 in `specs/001-plain-view/quickstart.md`: Lighthouse on a mobile profile for each page type, with `launched` set to true locally and not committed. Must meet SC-001, SC-002 and SC-007. Write the results in the PR description
 - [ ] T087 Run scenarios 3, 4, 10 and 12 in `specs/001-plain-view/quickstart.md` by hand: keyboard, reduced motion and console on a real phone through the preview, plus link previews in a preview debugger (SC-010)
 - [ ] T088 Run `/speckit-converge` and repeat it with `/speckit-implement` until it reports "Converged"
 - [ ] T089 ⛔ Gate: Diego tries the preview and approves the feature against `specs/001-plain-view/spec.md`. Commit and push only when Diego asks

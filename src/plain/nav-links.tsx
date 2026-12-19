@@ -13,7 +13,7 @@ const LINKS = [
 ] as const
 
 /** Which content-backed links to show: a type with no entries loses its link (D-042). */
-export type NavShow = { projects: boolean; experience: boolean }
+type NavShow = { projects: boolean; experience: boolean }
 
 /** The header's page links. The current page is known at build time, so it needs no script. */
 export function NavLinks({ show }: { show: NavShow }) {

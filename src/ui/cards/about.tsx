@@ -9,10 +9,10 @@ export function AboutCard({ profile, form }: { profile: Profile; form: Form }) {
   if (form === 'short') return <Markdown className="about-short">{profile.bio}</Markdown>
   return (
     <article className="card about-card">
-      <MissionPatch size="large" label={profile.fullName} />
+      <MissionPatch size="large" label="Mission patch" />
       <div>
         <p className="kicker">{profile.nickname}</p>
-        <p className="card-title">{profile.fullName}</p>
+        <h2 className="card-title">{profile.fullName}</h2>
         {profile.location ? <p className="card-meta">{profile.location}</p> : null}
         <Markdown>{profile.bio}</Markdown>
         <ContactLinks links={profile.links} />

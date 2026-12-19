@@ -41,16 +41,23 @@ for (const path of routes) {
         expect(levels[i]! - levels[i - 1]!).toBeLessThanOrEqual(1)
     })
 
-    test('200% zoom loses no content (no sideways scrolling at 640 px)', async ({ page }) => {
-      await page.setViewportSize({ width: 640, height: 800 })
+    test('reflows at 320 px, also with WCAG text spacing (1.4.10, 1.4.12)', async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 640 })
       await page.goto(path)
+      const fits = () =>
+        page.evaluate(
+          () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+        )
+      expect(await fits()).toBe(true)
+      // The page policy blocks injected <style> tags, so the spacing goes in through the CSSOM.
       await page.evaluate(() => {
-        document.documentElement.style.zoom = '2'
+        const sheet = new CSSStyleSheet()
+        sheet.replaceSync(
+          '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; } p { margin-bottom: 2em !important; }',
+        )
+        document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet]
       })
-      const overflow = await page.evaluate(
-        () => document.documentElement.scrollWidth > window.innerWidth * 1.01,
-      )
-      expect(overflow).toBe(false)
+      expect(await fits()).toBe(true)
     })
   })
 }

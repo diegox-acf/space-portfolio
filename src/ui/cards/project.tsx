@@ -93,7 +93,8 @@ export function ProjectCard({
       {next ? (
         <p className="card-actions">
           <ButtonLink href={`/projects/${next.slug}`} variant="primary" small>
-            Next project →
+            Next project<span className="sr-only">: {next.title}</span>{' '}
+            <span aria-hidden="true">→</span>
           </ButtonLink>
         </p>
       ) : null}

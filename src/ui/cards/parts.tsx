@@ -23,7 +23,7 @@ export function ContentLink({ href, children }: { href: string | undefined; chil
 }
 
 /** The card kicker: label caps in orangeInk. */
-export function Kicker({ children }: { children: ReactNode }) {
+function Kicker({ children }: { children: ReactNode }) {
   return <p className="kicker">{children}</p>
 }
 

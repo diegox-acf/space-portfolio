@@ -27,7 +27,7 @@ Owner: Diego Adrian Charca Flores ("Diegox"). Solo project, built with Claude.
   - Reviewers **report only**; the main session makes the fixes. Tell every agent: pnpm only (some ECC prompts say `npx`/`npm`), and `docs/` is the source of truth.
   - At most two builder agents, only for `[P]` tasks in separate folders. Only one agent runs tests at a time. One feature at a time.
 - Spec Kit's CLI for this repo is pinned: `uvx --from specify-cli==1.5.1 specify …`. The global `specify` is an older version used by other projects: don't use or upgrade it here.
-- Status: setup done, constitution v1.0.0 approved; next is feature 01 (`/speckit-specify`). **No app code yet.**
+- Status: feature 01 (plain view and foundation) is built on branch `001-plain-view`, pull request #1, in final review. Next is feature 02.
 
 ## Stack (details and reasons: `docs/engineering/stack.md`)
 
@@ -41,7 +41,19 @@ Constraints that shape every change:
 
 ## Commands
 
-No app yet. The package scripts (dev, build, test, lint) arrive with the feature 01 scaffold; list them here when they exist.
+| Command | Does |
+|---|---|
+| `pnpm dev` | Content check, then the Next.js dev server. There is no page security policy in dev; it is written by `pnpm build` |
+| `pnpm build` | Content check → `next build` → finalize the export into `out/` (file names, per-page CSP) |
+| `pnpm start` | Serves `out/` on port 4173 with the headers and address rules from `vercel.json` |
+| `pnpm test` | Unit and component tests (Vitest) |
+| `pnpm test:e2e` | Playwright, laptop and phone, against `pnpm start` (`BASE_URL=…` points it at a deploy). Ask Diego before a full run |
+| `pnpm lint`, `pnpm format`, `pnpm format:check`, `pnpm typecheck` | Code quality |
+| `pnpm check:content` | Checks `content/` (rules V1–V11, no phone numbers) and lists the placeholders |
+| `pnpm check:size` | Brotli script size per page type, after a build; fails over 150 KB |
+| `pnpm tokens` | Regenerates `tokens/generated/` from `tokens/*.json` |
+
+Contracts for these commands and their output: `specs/001-plain-view/contracts/commands.md`.
 
 - Package manager: **pnpm** only. Never `npm`, `npx` or `yarn`: use `pnpm dlx` and `pnpm exec`.
 - Shell: prefer **bash** (Git Bash on Windows 11).

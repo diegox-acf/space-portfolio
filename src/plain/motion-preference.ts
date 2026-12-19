@@ -2,7 +2,7 @@ import { MOTION_KEY } from './boot-script.ts'
 
 // data-model.md › Reduced-motion choice. Storage can be blocked (private modes, strict settings):
 // every access is guarded, and the choice then lasts for the current page only.
-export type MotionChoice = 'system' | 'reduce'
+type MotionChoice = 'system' | 'reduce'
 
 const CHANGE = 'sp:motion-change'
 

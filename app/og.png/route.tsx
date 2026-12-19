@@ -9,6 +9,9 @@ export const dynamic = 'force-static'
 // built-in font has only 400 and 700, so bold is 700.
 const WIDTH = 1200
 const HEIGHT = 630
+// ImageResponse can't read the CSS tokens, so the image's own sizes are named here.
+const SIDE_PADDING = 80
+const WORDMARK_SHADOW = 6
 const PATCH = 480 // the patch art is drawn on a 240 grid (src/ui/mission-patch.tsx), so × 2
 const SCALE = PATCH / 240
 const RING_RADIUS = 91 * SCALE
@@ -134,7 +137,7 @@ export function GET() {
         display: 'flex',
         alignItems: 'center',
         gap: 64,
-        padding: '0 80px',
+        padding: `0 ${SIDE_PADDING}px`,
         background: palette.sky,
       }}
     >
@@ -159,7 +162,7 @@ export function GET() {
             color: palette.cream,
             fontSize: 120,
             fontWeight: 700,
-            textShadow: `6px 6px 0 ${palette.red}`,
+            textShadow: `${WORDMARK_SHADOW}px ${WORDMARK_SHADOW}px 0 ${palette.red}`,
           }}
         >
           DIEGO
