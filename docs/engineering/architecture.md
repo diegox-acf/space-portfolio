@@ -18,13 +18,13 @@ A **static Next.js site** (App Router, `output: 'export'`). Every route is a rea
                  └───────────────────────────────────────────────────────────────────────┘
 ```
 
-In universe mode the plain content is visually replaced by the canvas and cards but stays in the DOM (screen readers and search engines read it). In plain mode the universe is never downloaded.
+On the home page in universe mode, the Observatory hero is the first screen and the plain sections follow below it, visible to everyone ([D-057](../decisions.md)). On destinations (feature 04), the plain content is visually replaced by the canvas and cards but stays in the DOM (screen readers and search engines read it). In plain mode the universe is never downloaded.
 
 ## Routes
 
 | Route | Plain page | Universe |
 |---|---|---|
-| `/` | Home with all sections | Observatory hero |
+| `/` | Home with all sections | Observatory hero, the plain sections below ([D-057](../decisions.md)) |
 | `/system` | Map as a list | Free flight, no card |
 | `/about` | About | Landed on the sun |
 | `/stack` | Stack | Landed on the satellite ring |

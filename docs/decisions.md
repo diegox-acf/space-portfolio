@@ -284,3 +284,29 @@ Study pages referenced below live in [explorations/](explorations/).
 - **Readable:** about half the loop (≈ 6 s of 12), above the ≥ 1/3 rule.
 - **The ✦ first** now applies to the pull only. On the return the letters pop out from the impact.
 - **Rejected:** hills H2 (lit poster) and H3 (layered print); returns R1 (slide in from the left) and R2 (print fade from the left), and the Hawking sparks.
+
+**D-056 · Launch and Terminal lead to plain-view stand-ins until features 03 and 05** · 2026-12-19 · From `/speckit-specify` on feature 002
+- **Decided (Diego):** the hero shows **▶ Launch** (with the orbiting spark) and **>_ Terminal** from feature 02, as designed. Until their features exist, they lead to real plain pages: Launch to the plain home page's Projects section, Terminal to the map page (`/system`). Both play the S3 poster swap.
+- **The remembered choice doesn't change:** a stand-in is a visit to plain content, not a pick of plain view, so the next visit to the home page still opens the hero.
+- **Feature 03** makes Launch play the warp; **feature 05** makes Terminal open the console.
+- **Rejected:** hiding both until their features ship (an emptier hero whose layout changes later); showing them as not available yet (buttons that do nothing break "every object maps to real content or a real action").
+
+**D-057 · The home page in universe mode: the hero first, the sections below** · 2026-12-19 · From `/speckit-clarify` on feature 002
+- **Decided (Diego):** in universe mode the home page's first screen is the Observatory hero, as designed. Scrolling down shows the same plain sections as plain view (cream cards on navy) and the footer, visible to everyone and reachable by keyboard. The scene pauses once it is scrolled away.
+- **Changes D-056 for Launch:** until feature 03, Launch scrolls down to the Projects section below the hero instead of swapping to plain view. Terminal still leads to the map page with the S3 poster swap.
+- **Changes `architecture.md`:** the plain sections are no longer hidden behind the hero on the home page. Feature 03 decides what the page does after the warp; destinations (feature 04) still replace the plain content with the canvas and cards.
+- **Why:** before the solar system exists, a visitor in universe mode can still read everything without an extra click, and sighted, keyboard and screen-reader visitors get the same page.
+- **Rejected:** hero only, with the sections hidden on screen but kept for screen readers and search engines (needs a click to read anything, and screen readers would announce content nobody can see or reach with Tab).
+
+**D-058 · "Continue in plain view" lasts one visit** · 2026-12-19 · From `/speckit-clarify` on feature 002
+- **Decided (Diego):** the "continue in plain view" link that appears when loading takes more than ~8 s switches to plain view for this visit only. The next visit tries the universe again.
+- **The deliberate pick stays the "plain view" link** (on the loading screen from the start, and in the hero): that one is remembered (`sp:view`).
+- **Why:** slowness is often temporary. Only a deliberate pick changes the remembered choice; a failure (the feature 02 fallback) and a stand-in (D-056) don't either.
+- **Rejected:** remembering it like the "plain view" link (one slow visit would turn the universe off until the visitor finds "Enter the universe").
+
+**D-059 · A remembered universe choice wins over data saver and slow connections** · 2026-12-19 · From `/speckit-clarify` on feature 002
+- **Decided (Diego):** data saver (Save-Data) and slow connections only change the default for visitors who haven't chosen: the site stays plain and offers "Enter the universe". A visitor who chose the universe before gets it every time.
+- **Lower tier:** while data saver is on or the connection is slow, the universe runs one device tier lower ([world-3d.md](design/world-3d.md)).
+- **Why:** it respects a deliberate pick, as D-056 and D-058 do, and plain view is always one click away.
+- **Rejected:** data saver always wins (a returning visitor would have to press "Enter the universe" on every visit).
+

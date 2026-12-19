@@ -20,12 +20,13 @@ The first impression: a loading screen with the mission patch, then the Observat
 **Capability check (before loading 3D)**
 - WebGL2 available, device tier (see [design/world-3d.md](../design/world-3d.md)), `prefers-reduced-motion`, `pointer: coarse`, Save-Data. No WebGL → stay in plain view, no loading screen.
 - The visitor's remembered choice of plain view is respected.
+- Save-Data or a slow connection keeps the site plain and offers the universe, unless the visitor chose the universe before; then it starts one device tier lower ([D-059](../decisions.md)).
 
 **Loading screen**
 - The HTML wordmark, full name and tagline stay visible; the loading screen sits around them, it does not replace them.
 - Centre: the **mission patch** inside a **12-segment ring**. Segments light up with real progress of the hero assets (code chunks, star data).
 - **T-minus countdown** (T–03 → T–00) tied to progress. At T–00 the patch "stamps" (print physics) and the hero fades in.
-- Takes as long as loading takes; no artificial delay. After ~8 s, a "continue in plain view" link appears.
+- Takes as long as loading takes; no artificial delay. After ~8 s, a "continue in plain view" link appears. It lasts this visit only; the small "plain view" link is the remembered pick ([D-058](../decisions.md)).
 
 **The Observatory scene**
 - A dark hill with a small observatory dome and telescope, in the silhouette style ([D-055](../decisions.md)): hill and observatory are one `hill`-coloured shape whose upper edge the black hole lights with a thin `orange` rim, the observatory has an `orangeInk` door and `sun` windows, and the `sun` telescope points at the black hole; a navy-to-horizon sky gradient, placeholder stars (feature 09 replaces them with the real sky), and the **black hole** high in the frame, design E ([D-053](../decisions.md)): a wide, almost edge-on banded disk in sun/orange/red, its far side bent up over the hole as a hump and its underside as a smaller arc below, around a void shadow with a thin sun photon ring. The disk is tilted so the hill sees it from just above, so the hump is always on top.
@@ -50,9 +51,10 @@ The first impression: a loading screen with the mission patch, then the Observat
 
 **Hero UI (DOM over the canvas)**
 - Full name line (`h1`, small caps above the wordmark), wordmark DIEGO✦ (accessible name "Diegox"), tagline ([D-050](../decisions.md)).
-- **▶ Launch** (B4 + orbiting spark, B3), **>_ Terminal**, small **plain view** link.
+- **▶ Launch** (B4 + orbiting spark, B3), **>_ Terminal**, small **plain view** link. Until features 03 and 05 exist, Launch scrolls down to the Projects section below the hero ([D-057](../decisions.md)) and Terminal leads to the map page with S3, without changing the remembered choice ([D-056](../decisions.md)).
 - **Continue flight** for returning visitors (feature 03 provides the target).
 - Drag to look around the sky (limited range; feature 09 fills the sky).
+- **The hero is the home page's first screen** ([D-057](../decisions.md)): scrolling down shows the same plain sections as plain view, and the footer, visible to everyone. The scene pauses once it is scrolled away.
 
 **Switching between plain view and the universe**
 - From the universe: the **plain view** link. From plain pages: **Enter the universe** in the header. Both play the **S3 poster swap**.
@@ -68,7 +70,7 @@ The first impression: a loading screen with the mission patch, then the Observat
 - [ ] The name and tagline paint before any 3D code loads; the loading screen never hides them.
 - [ ] Progress ring and countdown reflect real loading progress; no minimum display time.
 - [ ] Hero download (JS + data for this scene) < 1 MB compressed.
-- [ ] The name loop runs as timed above; the name is readable ≥ 1/3 of the loop; the ✦ goes first and comes back first.
+- [ ] The name loop runs as timed above; the name is readable ≥ 1/3 of the loop; the ✦ is pulled first, and the asteroid return pops the letters out from the middle ([D-055](../decisions.md)).
 - [ ] Moving the pointer close to the black hole visibly speeds the pull; moving away returns to normal.
 - [ ] Parallax moves the layers by depth within the limits; it stops when the pointer leaves the window.
 - [ ] 60 fps on a typical laptop, 30+ fps on a mid-range phone, with the device tier applied.
