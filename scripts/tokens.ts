@@ -15,6 +15,34 @@ export interface Tokens {
   motion: {
     duration: Record<string, number>
     easing: Record<string, { css: number[] | string | null; gsap: string | null }>
+    /** The hero's 12 s name loop, in ms (feature 02, D-062). */
+    heroLoop: {
+      total: number
+      readable: number
+      pullStep: number
+      pullDuration: number
+      pullEnd: number
+      goneEnd: number
+      rockStart: number
+      rockRun: number
+      landDelay: number
+      landStep: number
+      impactRing: number
+      trailFade: number
+      wholeBy: number
+    }
+    /** Parallax X1: depth factors, limits in px and the tilt mapping (motion.md). */
+    parallax: {
+      factor: Record<string, number>
+      maxX: number
+      maxY: number
+      tiltDivisor: number
+      betaOffset: number
+    }
+    /** When "continue in plain view" appears on a slow load, in ms (FR-006). */
+    plainOffer: number
+    /** The pull speed-up near the black hole (FR-012). */
+    pull: { maxScale: number; zone: Record<string, number> }
   }
   layout: {
     space: Record<string, number>
@@ -102,6 +130,9 @@ export function buildCss(tokens: Tokens): string {
   const root: string[] = []
   for (const [name, ms] of Object.entries(motion.duration))
     root.push(`--duration-${kebab(name)}: ${ms}ms;`)
+  root.push(`--duration-plain-offer: ${motion.plainOffer}ms;`)
+  root.push(`--parallax-max-x: ${px(motion.parallax.maxX)};`)
+  root.push(`--parallax-max-y: ${px(motion.parallax.maxY)};`)
   root.push('')
   for (const [name, v] of Object.entries(layout.border)) root.push(`--border-${name}: ${px(v)};`)
   for (const [name, v] of Object.entries(layout.shadow)) root.push(`--offset-${name}: ${px(v)};`)
@@ -167,7 +198,17 @@ export function buildTs(tokens: Tokens): string {
     '',
     `export const palette = ${literal(palette.colors, 0)} as const`,
     '',
-    `export const motion = ${literal({ duration: motion.duration, easing }, 0)} as const`,
+    `export const motion = ${literal(
+      {
+        duration: motion.duration,
+        easing,
+        heroLoop: motion.heroLoop,
+        parallax: motion.parallax,
+        plainOffer: motion.plainOffer,
+        pull: motion.pull,
+      },
+      0,
+    )} as const`,
     '',
     `export const layout = ${literal(layout, 0)} as const`,
     '',

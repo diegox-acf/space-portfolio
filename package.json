@@ -8,8 +8,8 @@
     "node": "26.x"
   },
   "scripts": {
-    "dev": "node scripts/check-content.ts && next dev",
-    "build": "node scripts/check-content.ts && next build && node scripts/finalize-export.ts",
+    "dev": "node scripts/check-content.ts && node scripts/copy-gpu-benchmarks.ts && next dev",
+    "build": "node scripts/check-content.ts && node scripts/copy-gpu-benchmarks.ts && next build && node scripts/finalize-export.ts",
     "start": "node scripts/serve-out.ts",
     "tokens": "node scripts/tokens.ts",
     "check:content": "node scripts/check-content.ts",
@@ -22,12 +22,20 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@gsap/react": "2.1.2",
+    "@react-three/drei": "10.7.9",
+    "@react-three/fiber": "9.8.2",
     "@tailwindcss/postcss": "^4.3.5",
+    "detect-gpu": "5.0.70",
+    "gsap": "3.15.1",
+    "maath": "0.10.8",
     "next": "~16.5.2",
     "react": "~19.3.1",
     "react-dom": "~19.3.1",
     "react-markdown": "^10.1.0",
-    "tailwindcss": "^4.3.5"
+    "tailwindcss": "^4.3.5",
+    "three": "0.187.0",
+    "zustand": "5.1.0"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
@@ -39,6 +47,7 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "@types/three": "0.187.0",
     "eslint": "^9.39.5",
     "eslint-config-next": "~16.5.2",
     "jsdom": "^31.3.0",

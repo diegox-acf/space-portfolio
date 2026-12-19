@@ -1,0 +1,184 @@
+import { readFileSync } from 'node:fs'
+import { expect, test as base, type CDPSession, type Page } from '@playwright/test'
+
+// Shared setup for the universe tests (feature 02, research R8). Failures are forced from the
+// test side; the site has no test switches.
+
+/** GPU names detect-gpu can rate. Headless Chromium reports SwiftShader, which it rates tier 0. */
+export const GPU_NAME = {
+  laptop: 'ANGLE (NVIDIA, NVIDIA GeForce GTX 1060 6GB Direct3D11 vs_5_0 ps_5_0, D3D11)',
+  phone: 'Mali-G710',
+} as const
+
+export type UniverseStatus = 'off' | 'checking' | 'loading' | 'ready' | 'failed'
+
+export interface UniverseManifest {
+  files: { path: string; bytes: number }[]
+  totalBytes: number
+}
+
+/** Reports `gpuName` for RENDERER and UNMASKED_RENDERER_WEBGL on both WebGL contexts. */
+function reportGpuName(gpuName: string) {
+  const UNMASKED_RENDERER = 0x9246
+  const RENDERER = 0x1f01
+  for (const Context of [WebGLRenderingContext, WebGL2RenderingContext]) {
+    const original = Context.prototype.getParameter
+    Context.prototype.getParameter = function (this: WebGLRenderingContext, name: number) {
+      if (name === UNMASKED_RENDERER || name === RENDERER) return gpuName
+      return original.call(this, name)
+    } as typeof original
+  }
+}
+
+/** Makes the next WebGL draw call throw once `window.__spCrash` is true (US4, SC-006). */
+function crashOnDraw() {
+  const flag = window as unknown as { __spCrash?: boolean }
+  for (const Context of [WebGLRenderingContext, WebGL2RenderingContext]) {
+    for (const method of ['drawArrays', 'drawElements'] as const) {
+      const original = Context.prototype[method] as (...args: unknown[]) => void
+      ;(Context.prototype as unknown as Record<string, unknown>)[method] = function (
+        this: WebGLRenderingContext,
+        ...args: unknown[]
+      ) {
+        if (flag.__spCrash) throw new Error('Forced crash (test)')
+        return original.apply(this, args)
+      }
+    }
+  }
+}
+
+/** Removes WebGL2, for "the device can't run the universe" (FR-020). */
+function removeWebGL2() {
+  const proto = HTMLCanvasElement.prototype
+  const original = proto.getContext
+  proto.getContext = function (this: HTMLCanvasElement, type: string, ...rest: unknown[]) {
+    if (type === 'webgl2') return null
+    return (original as (...a: unknown[]) => unknown).call(this, type, ...rest)
+  } as typeof original
+}
+
+interface Options {
+  /** The GPU name to report; defaults to a laptop or phone GPU by project. */
+  gpuName: string | undefined
+  /** Install the draw-call crash hook (then set `window.__spCrash = true`). */
+  crashHook: boolean
+  /** Pretend the device has no WebGL2. */
+  noWebGL2: boolean
+  /** Console errors that a test expects; anything else fails the test (FR-030, SC-010). */
+  allowedConsoleErrors: RegExp[]
+}
+
+interface Fixtures {
+  /** Console and page errors seen so far. Checked automatically after every test. */
+  consoleErrors: string[]
+}
+
+// Fixture callbacks name their second argument `provide`, not `use`, so React's hook rule stays quiet.
+export const test = base.extend<Options & Fixtures>({
+  gpuName: [undefined, { option: true }],
+  crashHook: [false, { option: true }],
+  noWebGL2: [false, { option: true }],
+  allowedConsoleErrors: [[], { option: true }],
+
+  page: async ({ page, isMobile, gpuName, crashHook, noWebGL2 }, provide) => {
+    await page.addInitScript(
+      reportGpuName,
+      gpuName ?? (isMobile ? GPU_NAME.phone : GPU_NAME.laptop),
+    )
+    if (crashHook) await page.addInitScript(crashOnDraw)
+    if (noWebGL2) await page.addInitScript(removeWebGL2)
+    await provide(page)
+  },
+
+  consoleErrors: [
+    async ({ page, allowedConsoleErrors }, provide) => {
+      const errors: string[] = []
+      page.on('console', (message) => {
+        if (message.type() === 'error') errors.push(message.text())
+      })
+      page.on('pageerror', (error) => errors.push(error.message))
+      await provide(errors)
+      const unexpected = errors.filter((e) => !allowedConsoleErrors.some((r) => r.test(e)))
+      expect(unexpected, 'console errors (FR-030, SC-010)').toEqual([])
+    },
+    { auto: true },
+  ],
+})
+
+export { expect }
+
+/** Installs Playwright's fake clock before `goto`, paused, so a test steps time itself. */
+export async function installClock(page: Page): Promise<void> {
+  await page.clock.install({ time: 0 })
+  await page.clock.pauseAt(1000)
+}
+
+/** Waits for `<html data-universe>` to reach a status (data-model.md › Universe status). */
+export async function waitForUniverse(page: Page, status: UniverseStatus): Promise<void> {
+  await expect(page.locator('html')).toHaveAttribute('data-universe', status)
+}
+
+/** Drops the hero canvas's WebGL context, as a GPU reset would (US4). */
+export async function loseContext(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const canvas = document.querySelector('canvas')
+    const gl = canvas?.getContext('webgl2') ?? canvas?.getContext('webgl')
+    const ext = gl?.getExtension('WEBGL_lose_context')
+    if (!ext) throw new Error('No WebGL context to lose')
+    ext.loseContext()
+  })
+}
+
+/** The universe's files and sizes, as the build wrote them (contracts/commands.md). */
+export function readManifest(path = 'out/universe/files.json'): UniverseManifest {
+  return JSON.parse(readFileSync(path, 'utf8')) as UniverseManifest
+}
+
+/** URLs the page requests from now on, in order. */
+export function recordRequests(page: Page): string[] {
+  const urls: string[] = []
+  page.on('request', (request) => urls.push(request.url()))
+  return urls
+}
+
+/** Whether a URL is a universe file: scene chunks, the manifest, the device check, benchmark data. */
+export function isUniverseFile(url: string, manifest?: UniverseManifest): boolean {
+  const path = new URL(url).pathname
+  if (path === '/universe/files.json' || path.startsWith('/gpu-benchmarks/')) return true
+  return manifest?.files.some((f) => path === f.path) ?? false
+}
+
+export interface NetworkReport {
+  /** Requests that reached the server, by path. */
+  fromNetwork: Map<string, number>
+  /** Requests answered from the browser's cache, by path. */
+  fromCache: Map<string, number>
+}
+
+/**
+ * Starts a Chromium DevTools Protocol session that counts network and cache hits per path
+ * (research R5: each universe file is fetched once and the import comes from the cache).
+ */
+export async function watchNetwork(
+  page: Page,
+): Promise<{ report: NetworkReport; session: CDPSession }> {
+  const session = await page.context().newCDPSession(page)
+  const report: NetworkReport = { fromNetwork: new Map(), fromCache: new Map() }
+  const urls = new Map<string, string>()
+  const bump = (map: Map<string, number>, path: string) => map.set(path, (map.get(path) ?? 0) + 1)
+  await session.send('Network.enable')
+  session.on('Network.requestWillBeSent', (e) => urls.set(e.requestId, e.request.url))
+  const cached = new Set<string>()
+  session.on('Network.requestServedFromCache', (e) => {
+    cached.add(e.requestId)
+    const url = urls.get(e.requestId)
+    if (url) bump(report.fromCache, new URL(url).pathname)
+  })
+  session.on('Network.responseReceived', (e) => {
+    if (cached.has(e.requestId)) return
+    const path = new URL(e.response.url).pathname
+    if (e.response.fromDiskCache || e.response.fromPrefetchCache) bump(report.fromCache, path)
+    else bump(report.fromNetwork, path)
+  })
+  return { report, session }
+}

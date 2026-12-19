@@ -9,11 +9,66 @@
     "reduced": 250
   },
   "easing": {
-    "arrive": { "css": [0.2, 1.25, 0.35, 1], "gsap": "back.out(1.6)" },
-    "slide": { "css": [0.2, 0.7, 0.2, 1], "gsap": "power3.out" },
-    "iris": { "css": [0.3, 0.7, 0.3, 1], "gsap": null },
-    "leave": { "css": [0.5, 0, 0.75, 0], "gsap": "power2.in" },
-    "travel": { "css": null, "gsap": "power3.inOut" },
-    "linear": { "css": "linear", "gsap": "none" }
+    "arrive": {
+      "css": [0.2, 1.25, 0.35, 1],
+      "gsap": "back.out(1.6)"
+    },
+    "slide": {
+      "css": [0.2, 0.7, 0.2, 1],
+      "gsap": "power3.out"
+    },
+    "iris": {
+      "css": [0.3, 0.7, 0.3, 1],
+      "gsap": null
+    },
+    "leave": {
+      "css": [0.5, 0, 0.75, 0],
+      "gsap": "power2.in"
+    },
+    "travel": {
+      "css": null,
+      "gsap": "power3.inOut"
+    },
+    "linear": {
+      "css": "linear",
+      "gsap": "none"
+    }
+  },
+  "heroLoop": {
+    "total": 12000,
+    "readable": 5000,
+    "pullStep": 350,
+    "pullDuration": 1750,
+    "pullEnd": 8500,
+    "goneEnd": 9500,
+    "rockStart": 9950,
+    "rockRun": 600,
+    "landDelay": 40,
+    "landStep": 80,
+    "impactRing": 800,
+    "trailFade": 180,
+    "wholeBy": 10800
+  },
+  "parallax": {
+    "factor": {
+      "sky": 0,
+      "farStars": 0.08,
+      "nearStars": 0.22,
+      "blackHole": 0.4,
+      "name": 0.6,
+      "hill": 1
+    },
+    "maxX": 28,
+    "maxY": 16,
+    "tiltDivisor": 25,
+    "betaOffset": 40
+  },
+  "plainOffer": 8000,
+  "pull": {
+    "maxScale": 1.6,
+    "zone": {
+      "laptop": 0.3,
+      "phone": 0.5
+    }
   }
 }

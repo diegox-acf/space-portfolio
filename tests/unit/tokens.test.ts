@@ -58,6 +58,67 @@ describe('token generator', () => {
   })
 })
 
+describe('feature 02 motion tokens (data-model.md › New tokens, D-062)', () => {
+  const motion = tokens.motion
+
+  test('heroLoop holds the 12 s timetable from the feature doc and the study', () => {
+    expect(motion.heroLoop).toEqual({
+      total: 12000,
+      readable: 5000,
+      pullStep: 350,
+      pullDuration: 1750,
+      pullEnd: 8500,
+      goneEnd: 9500,
+      rockStart: 9950,
+      rockRun: 600,
+      landDelay: 40,
+      landStep: 80,
+      impactRing: 800,
+      trailFade: 180,
+      wholeBy: 10800,
+    })
+  })
+
+  test('the name is whole for at least a third of the loop (FR-010)', () => {
+    const { total, readable, wholeBy } = motion.heroLoop
+    expect(readable + (total - wholeBy)).toBeGreaterThanOrEqual(total / 3)
+  })
+
+  test('the pull ends before the gone phase, and the rock lands before wholeBy', () => {
+    const l = motion.heroLoop
+    expect(l.readable + 5 * l.pullStep + l.pullDuration).toBeLessThanOrEqual(l.pullEnd)
+    expect(l.rockStart).toBeGreaterThanOrEqual(l.goneEnd)
+    expect(l.rockStart + l.rockRun + l.landDelay + 2 * l.landStep).toBeLessThanOrEqual(l.wholeBy)
+  })
+
+  test('parallax holds the X1 factors, limits and tilt mapping (motion.md)', () => {
+    expect(motion.parallax).toEqual({
+      factor: { sky: 0, farStars: 0.08, nearStars: 0.22, blackHole: 0.4, name: 0.6, hill: 1 },
+      maxX: 28,
+      maxY: 16,
+      tiltDivisor: 25,
+      betaOffset: 40,
+    })
+  })
+
+  test('plainOffer is 8 s and pull caps at 1.6× with a zone per layout', () => {
+    expect(motion.plainOffer).toBe(8000)
+    expect(motion.pull).toEqual({ maxScale: 1.6, zone: { laptop: 0.3, phone: 0.5 } })
+  })
+
+  test('they reach CSS and TypeScript', () => {
+    const css = buildCss(tokens)
+    const ts = buildTs(tokens)
+    expect(css).toContain('--duration-plain-offer: 8000ms;')
+    expect(css).toContain('--parallax-max-x: 28px;')
+    expect(css).toContain('--parallax-max-y: 16px;')
+    expect(ts).toContain('heroLoop: {')
+    expect(ts).toContain('plainOffer: 8000')
+    expect(ts).toContain('maxScale: 1.6')
+    expect(ts).toContain('farStars: 0.08')
+  })
+})
+
 describe('generated files', () => {
   test('are up to date with tokens/*.json (run pnpm tokens)', () => {
     expect(readFileSync(CSS_OUT, 'utf8')).toBe(buildCss(tokens))

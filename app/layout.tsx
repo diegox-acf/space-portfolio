@@ -5,6 +5,7 @@ import { pageTitle, robotsFor } from '../src/lib/metadata.ts'
 import { BOOT_SCRIPT } from '../src/plain/boot-script.ts'
 import { SiteFooter } from '../src/plain/site-footer.tsx'
 import { SiteHeader } from '../src/plain/site-header.tsx'
+import { UniverseGate } from '../src/plain/universe-gate.tsx'
 import { Grain } from '../src/ui/grain.tsx'
 import { palette } from '../tokens/generated/tokens.ts'
 import './globals.css'
@@ -25,7 +26,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    // The boot script sets data-js and data-motion before React loads.
+    // The boot script sets data-js, data-motion and a provisional data-view before React loads.
     <html lang="en" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />
@@ -41,6 +42,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         {children}
         <SiteFooter />
         <Grain />
+        <UniverseGate />
       </body>
     </html>
   )

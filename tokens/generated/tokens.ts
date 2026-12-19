@@ -54,6 +54,43 @@ export const motion = {
       gsap: 'none',
     },
   },
+  heroLoop: {
+    total: 12000,
+    readable: 5000,
+    pullStep: 350,
+    pullDuration: 1750,
+    pullEnd: 8500,
+    goneEnd: 9500,
+    rockStart: 9950,
+    rockRun: 600,
+    landDelay: 40,
+    landStep: 80,
+    impactRing: 800,
+    trailFade: 180,
+    wholeBy: 10800,
+  },
+  parallax: {
+    factor: {
+      sky: 0,
+      farStars: 0.08,
+      nearStars: 0.22,
+      blackHole: 0.4,
+      name: 0.6,
+      hill: 1,
+    },
+    maxX: 28,
+    maxY: 16,
+    tiltDivisor: 25,
+    betaOffset: 40,
+  },
+  plainOffer: 8000,
+  pull: {
+    maxScale: 1.6,
+    zone: {
+      laptop: 0.3,
+      phone: 0.5,
+    },
+  },
 } as const
 
 export const layout = {

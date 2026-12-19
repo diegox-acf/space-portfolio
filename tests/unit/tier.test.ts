@@ -1,0 +1,74 @@
+import { describe, expect, test } from 'vitest'
+import { dropTier, readConnection, startTier, type Capability } from '../../src/state/tier.ts'
+
+// data-model.md › Device tier and › Capability (research R4, D-059).
+const laptop: Capability = {
+  webgl2: true,
+  gpuTier: 2,
+  isMobile: false,
+  saveData: false,
+  slow: false,
+  reducedMotion: false,
+  coarsePointer: false,
+}
+const tier = (change: Partial<Capability>) => startTier({ ...laptop, ...change })
+
+describe('start tier (research R4)', () => {
+  test('no WebGL2, or detect-gpu tier 0 → none', () => {
+    expect(tier({ webgl2: false })).toBe('none')
+    expect(tier({ gpuTier: 0 })).toBe('none')
+    expect(tier({ gpuTier: 0, isMobile: true })).toBe('none')
+  })
+
+  test('phones → low, whatever their GPU tier', () => {
+    expect(tier({ isMobile: true, gpuTier: 3 })).toBe('low')
+    expect(tier({ isMobile: true, gpuTier: 1 })).toBe('low')
+  })
+
+  test('desktop tier 1 / 2 / 3 → low / medium / high', () => {
+    expect(tier({ gpuTier: 1 })).toBe('low')
+    expect(tier({ gpuTier: 2 })).toBe('medium')
+    expect(tier({ gpuTier: 3 })).toBe('high')
+  })
+
+  test('data saver or a slow connection → one step lower, never below low (D-059)', () => {
+    expect(tier({ gpuTier: 3, saveData: true })).toBe('medium')
+    expect(tier({ gpuTier: 2, slow: true })).toBe('low')
+    expect(tier({ gpuTier: 1, slow: true })).toBe('low')
+    expect(tier({ isMobile: true, saveData: true })).toBe('low')
+  })
+
+  test('reduced motion and a coarse pointer leave the tier alone', () => {
+    expect(tier({ reducedMotion: true, coarsePointer: true })).toBe('medium')
+  })
+})
+
+describe('runtime drop (PerformanceMonitor)', () => {
+  test('one step at a time, never below low, never up', () => {
+    expect(dropTier('high')).toBe('medium')
+    expect(dropTier('medium')).toBe('low')
+    expect(dropTier('low')).toBe('low')
+    expect(dropTier('none')).toBe('none')
+  })
+})
+
+describe('Capability.saveData and Capability.slow (research R4)', () => {
+  test('data saver counts as slow', () => {
+    expect(readConnection({ saveData: true, effectiveType: '4g' })).toEqual({
+      saveData: true,
+      slow: true,
+    })
+  })
+
+  test('slow-2g and 2g are slow; 3g and 4g are not', () => {
+    expect(readConnection({ effectiveType: 'slow-2g' }).slow).toBe(true)
+    expect(readConnection({ effectiveType: '2g' }).slow).toBe(true)
+    expect(readConnection({ effectiveType: '3g' }).slow).toBe(false)
+    expect(readConnection({ effectiveType: '4g' }).slow).toBe(false)
+  })
+
+  test('browsers without the Network Information API count as not slow', () => {
+    expect(readConnection(undefined)).toEqual({ saveData: false, slow: false })
+    expect(readConnection({})).toEqual({ saveData: false, slow: false })
+  })
+})

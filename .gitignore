@@ -42,3 +42,6 @@ desktop.ini
 
 # Claude Code local settings
 .claude/settings.local.json
+
+# GPU benchmark data, copied from detect-gpu by the build (feature 02, D-062)
+/public/gpu-benchmarks/

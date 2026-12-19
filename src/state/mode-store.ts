@@ -1,0 +1,124 @@
+// The view and the universe's status (data-model.md › Universe status). A vanilla zustand store,
+// so the frame driver and the loader can read it outside React; html attributes follow it.
+import { useStore } from 'zustand'
+import { createStore, type StoreApi } from 'zustand/vanilla'
+import { dropTier, type Tier } from './tier.ts'
+import { visit, writeViewChoice, type ViewChoice } from './view-choice.ts'
+
+export type UniverseStatus = 'off' | 'checking' | 'loading' | 'ready' | 'failed'
+
+export interface ModeState {
+  view: ViewChoice
+  universe: UniverseStatus
+  tier: Tier | null
+  /** Whether "Enter the universe" is shown; null until the start decision has run (FR-020). */
+  canEnter: boolean | null
+  /** The start decision said "offer" or "unavailable": stay plain (data-model.md › Start decision). */
+  stayPlain: (canEnter: boolean) => void
+  /** off → checking: the start decision said "start". */
+  start: () => void
+  /** checking → loading, or → off when the device can't run it. */
+  checked: (tier: Tier) => void
+  /** loading → ready. */
+  firstFrame: () => void
+  /** loading or ready → failed. Never writes sp:view (FR-024). */
+  fail: () => void
+  /** failed → checking, clearing failedThisVisit. */
+  tryAgain: () => void
+  /** The "plain view" link, from any status: → off, writes sp:view = plain. */
+  pickPlain: () => void
+  /** "continue in plain view": → off for this visit only (D-058). */
+  continueInPlain: () => void
+  /** "Enter the universe": writes sp:view = universe and starts it. */
+  enter: () => void
+  /** PerformanceMonitor: one step lower, never up. */
+  dropTier: () => void
+}
+
+export type ModeStore = StoreApi<ModeState>
+
+/** `initialView` is the head script's provisional `data-view`. */
+export function createModeStore(initialView: ViewChoice): ModeStore {
+  return createStore<ModeState>()((set, get) => ({
+    view: initialView,
+    universe: 'off',
+    tier: null,
+    canEnter: null,
+
+    stayPlain: (canEnter) => {
+      if (get().universe === 'off') set({ view: 'plain', canEnter })
+    },
+    start: () => {
+      if (get().universe === 'off') set({ universe: 'checking', view: 'universe' })
+    },
+    checked: (tier) => {
+      if (get().universe !== 'checking') return
+      if (tier === 'none') set({ universe: 'off', view: 'plain', tier, canEnter: false })
+      else set({ universe: 'loading', tier, canEnter: true })
+    },
+    firstFrame: () => {
+      if (get().universe === 'loading') set({ universe: 'ready' })
+    },
+    fail: () => {
+      const { universe } = get()
+      if (universe !== 'loading' && universe !== 'ready') return
+      visit.markFailed()
+      set({ universe: 'failed', view: 'plain' })
+    },
+    tryAgain: () => {
+      if (get().universe !== 'failed') return
+      visit.clearFailed()
+      set({ universe: 'checking', view: 'universe' })
+    },
+    pickPlain: () => {
+      writeViewChoice('plain')
+      set({ universe: 'off', view: 'plain' })
+    },
+    continueInPlain: () => {
+      visit.markPlainThisVisit()
+      set({ universe: 'off', view: 'plain' })
+    },
+    enter: () => {
+      writeViewChoice('universe')
+      const { universe } = get()
+      if (universe === 'failed') visit.clearFailed()
+      if (universe === 'off' || universe === 'failed') set({ universe: 'checking' })
+      set({ view: 'universe' })
+    },
+    dropTier: () => {
+      const { tier } = get()
+      if (tier) set({ tier: dropTier(tier) })
+    },
+  }))
+}
+
+/** Keeps `data-view` and `data-universe` on `root` in step with the store. Returns a stop function. */
+export function syncHtml(store: ModeStore, root: HTMLElement): () => void {
+  const write = ({ view, universe }: ModeState) => {
+    root.setAttribute('data-view', view)
+    root.setAttribute('data-universe', universe)
+  }
+  write(store.getState())
+  return store.subscribe(write)
+}
+
+// One store per page load, created on first use in the browser from the head script's
+// provisional data-view.
+let shared: ModeStore | undefined
+
+export function modeStore(): ModeStore {
+  shared ??= createModeStore(
+    document.documentElement.getAttribute('data-view') === 'universe' ? 'universe' : 'plain',
+  )
+  return shared
+}
+
+/** For tests: start the next test with a fresh store. */
+export function resetModeStore(): void {
+  shared = undefined
+}
+
+/** React access to the shared store. */
+export function useMode<T>(selector: (state: ModeState) => T): T {
+  return useStore(modeStore(), selector)
+}
