@@ -15,6 +15,8 @@
 
   body {
     min-height: 100dvh;
+    /* A very long title or word wraps inside its card at 320 px (spec edge case, FR-013). */
+    overflow-wrap: anywhere;
   }
 
   /* Links are always underlined, so links inside sentences pass WCAG (D-051). */

@@ -135,3 +135,21 @@ test('forced colours keep every link and control visible', async ({ page }) => {
     .evaluate((el) => getComputedStyle(el).borderStyle)
   expect(tile).toBe('solid')
 })
+
+test.describe('long content (spec edge case, FR-013)', () => {
+  test('a very long title and unbroken word wrap inside the card at 320 px', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 })
+    await page.goto('/projects/project-1')
+    const long = 'Supercalifragilisticexpialidocious'.repeat(4)
+    await page.evaluate((word) => {
+      const title = document.querySelector('h1')
+      if (title) title.textContent = `${word} and a very long project title that keeps going`
+      const text = document.querySelector('main article p')
+      if (text) text.textContent = `See ${word} for details.`
+    }, long)
+    const fits = await page.evaluate(
+      () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+    )
+    expect(fits).toBe(true)
+  })
+})

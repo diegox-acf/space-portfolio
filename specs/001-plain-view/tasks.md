@@ -300,9 +300,9 @@ description: "Task list for feature 001, plain view + foundation"
 - [x] T084 Run the final review agents in parallel, `ecc:code-reviewer` and `ecc:a11y-architect`, on the whole feature, then fix the findings. `ecc:performance-optimizer` is skipped because the feature has no 3D; the budgets are checked in T086
 - [x] T085 Ask Diego first, then run `ecc:e2e-runner` for the full Playwright suite in `tests/e2e/` at both sizes
 - [x] T086 Run scenario 13 in `specs/001-plain-view/quickstart.md`: Lighthouse on a mobile profile for each page type, with `launched` set to true locally and not committed. Must meet SC-001, SC-002 and SC-007. Write the results in the PR description
-- [ ] T087 Run scenarios 3, 4, 10 and 12 in `specs/001-plain-view/quickstart.md` by hand: keyboard, reduced motion and console on a real phone through the preview, plus link previews in a preview debugger (SC-010)
-- [ ] T088 Run `/speckit-converge` and repeat it with `/speckit-implement` until it reports "Converged"
-- [ ] T089 ⛔ Gate: Diego tries the preview and approves the feature against `specs/001-plain-view/spec.md`. Commit and push only when Diego asks
+- [x] T087 Run scenarios 3, 4, 10 and 12 in `specs/001-plain-view/quickstart.md` by hand: keyboard, reduced motion and console on a real phone through the preview, plus link previews in a preview debugger (SC-010)
+- [x] T088 Run `/speckit-converge` and repeat it with `/speckit-implement` until it reports "Converged"
+- [x] T089 ⛔ Gate: Diego tries the preview and approves the feature against `specs/001-plain-view/spec.md`. Commit and push only when Diego asks
 
 ---
 
@@ -365,3 +365,7 @@ From `docs/engineering/sdd-workflow.md`:
 | T069, T070, T074 (security policy on a static export) | `xhigh`, for those tasks only |
 | T004, T008, T017, T018, T081, T083 (config, placeholder content, docs) | `medium` |
 | A task that fails twice, or a fix that needs a plan change | Back to `xhigh` |
+
+## Phase 9: Convergence
+
+- [x] T090 Make long titles and unbroken words wrap inside their card at 320 px: `overflow-wrap: anywhere` for card titles, tile titles, hero text and body text in `app/globals.css`, plus a browser test in `tests/e2e/a11y.spec.ts` that puts a very long title and a very long unbroken word into a project card and checks there is no sideways scrolling at 320 px, per Spec Edge Cases "Very long titles, words or lists" and FR-013 (partial)
