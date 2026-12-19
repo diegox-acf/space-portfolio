@@ -310,3 +310,26 @@ Study pages referenced below live in [explorations/](explorations/).
 - **Why:** it respects a deliberate pick, as D-056 and D-058 do, and plain view is always one click away.
 - **Rejected:** data saver always wins (a returning visitor would have to press "Enter the universe" on every visit).
 
+**D-060 · The hero is drawn like the picked study** · 2026-12-19 · From `/speckit-plan` on feature 002 (research R3)
+- **Decided (Diego):** the name's moving letters and the impact are drawn on a 2D canvas above the HTML name, in the page's own font (the system stack at 900, read from the HTML wordmark). The asteroid's trail is on a second 2D canvas behind the name. The rock itself is a 3D toon mesh with an ink outline.
+- **Grain over 3D:** the page's grain overlay covers the canvas, as in the study. There is no post-processing pass in feature 02.
+- **No bloom and no screen-space lensing in feature 02:** black hole E's drawn hump and arc are the lensing (D-053). Bloom and lensing distortion wait for the feature that needs them (the sun in 03).
+- **Why:** the wordmark's system font can't be loaded as a font file, so SDF text would need another font and the eaten letters wouldn't match the name. The 2D route costs no font download, no troika workers (blocked by the page policy) and about 35 KB less code, and the study already proves it (about 17.6k triangles, 15 draw calls). The render wins (D-048).
+- **Rejected:** drei `Text` with one SDF mesh per letter (the feature doc's open-question default); a grain and halftone post pass now.
+
+**D-061 · The stack for feature 02** · 2026-12-19 · From `/speckit-plan` on feature 002 (research R1, R7)
+- **Pinned:** three 0.187.0, @react-three/fiber 9.8.2, @react-three/drei 10.7.9 (`PerformanceMonitor` only), gsap 3.15.1 + @gsap/react 2.1.2, zustand 5.1.0, maath 0.10.8, detect-gpu 5.0.70.
+- **Measured:** 232 KB Brotli for all of them together. The hero is estimated at about 280 KB of its 1 MB budget.
+- **Not installed yet:** @react-three/postprocessing and drei `Text` (troika); they arrive with the feature that needs them.
+- **Page security policy:** no change. Every library fits inside the feature 01 policy. Any worker, WASM, `blob:` or `data:` URL later needs its own decision.
+- **GSAP stays out of the plain pages' first load:** the S3 swap, the stamp and the fades use CSS and the Web Animations API.
+
+**D-062 · Starting and loading the universe** · 2026-12-19 · From `/speckit-plan` on feature 002 (research R4, R5, R10)
+- **Before first paint,** the head script sets a provisional `data-view` (plain or universe) from `sp:view` and a cheap check, so the hero stage causes no layout shift.
+- **At idle,** a small separate chunk runs the real check: WebGL2, detect-gpu with its benchmark data copied into `public/gpu-benchmarks/<version>/` by the build, and the connection. Tiers: no WebGL2 or GPU tier 0 → none; phones → low; desktop tier 1/2/3 → low/medium/high; one step lower with data saver or a slow connection (D-059).
+- **Slow connection** = data saver on, or `effectiveType` `slow-2g` or `2g`. Browsers without the Network Information API count as not slow.
+- **Real progress:** the finalize step writes `out/universe/files.json` (the universe's chunks and sizes). The loader reads those files as they stream, counting bytes for 11 segments, then imports them from the browser cache. The twelfth segment is the first frame. The build fails if the list can't be found.
+- **One frame driver:** the canvas runs with `frameloop="never"`, and our loop calls `advance()` inside a `try/catch`, so every failure reaches plain view.
+- **New motion tokens:** `heroLoop` (the 12 s timetable), `parallax` (depths, limits, tilt), `plainOffer` (8 s) and `pull` (1.6× and the zone).
+- **`check:size`** now also fails when the hero passes 1 MB or when three.js reaches any page's first load.
+

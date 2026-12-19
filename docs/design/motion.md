@@ -11,7 +11,7 @@ Things behave like ink and paper: they **slide** (paper moving), **stamp** (pres
 
 ## Tokens
 
-Source of truth: `tokens/motion.json` (feature 01), exported to CSS custom properties and TypeScript.
+Source of truth: `tokens/motion.json` (feature 01), exported to CSS custom properties and TypeScript. Feature 02 adds `heroLoop` (the name loop's timetable), `parallax` (the X1 depths, limits and tilt mapping below), `plainOffer` (8 s) and `pull` (1.6× and the zone) ([D-062](../decisions.md)).
 
 **Durations**
 

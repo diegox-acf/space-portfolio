@@ -97,6 +97,6 @@ The real-time sky and constellations (09), the warp and the solar system (03), f
 
 | Question | Default |
 |---|---|
-| Letters in 3D: SDF text (drei `Text`) per glyph, or a canvas texture per letter? | SDF glyphs, one mesh per letter, stretch in the vertex shader |
-| Bent-light (lensing) effect: shader distortion or drawn ring? | Drawn poster ring on all tiers; screen-space distortion only on the high tier |
+| Letters in 3D: SDF text (drei `Text`) per glyph, or a canvas texture per letter? | **Neither: a 2D canvas over the HTML name, in the page font, as in the study** ([D-060](../decisions.md)) |
+| Bent-light (lensing) effect: shader distortion or drawn ring? | **Drawn: black hole E's hump and arc on all tiers; no screen-space distortion in feature 02** ([D-053](../decisions.md), [D-060](../decisions.md)) |
 | Does the hero show a small "feed the void" input? | **No** ([D-050](../decisions.md)) |

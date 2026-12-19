@@ -34,7 +34,7 @@ Total in view stays well under the 150k-triangle budget. Effects (warp streaks, 
 - **One shared toon material** family: `MeshToonMaterial` (or a small custom shader) with a **3-step gradient ramp** built from palette colours. Each object picks base colours from P1 tokens; there are no texture files.
 - **Ink outlines:** inverted hull (a slightly larger back-face copy in `ink`), cheap on every tier. Thickness tuned per object scale.
 - **Lighting:** one directional light from the sun's position plus a low ambient. No real-time shadows (shading comes from the toon ramp).
-- **Post-processing:** one combined pass for **paper grain + halftone**; **bloom** only on the high tier, limited to the sun and the black-hole disk.
+- **Post-processing:** none in feature 02: the page's grain overlay covers the canvas ([D-060](../decisions.md)). When a feature needs halftone or bloom, it adds one combined pass for **paper grain + halftone**, with **bloom** only on the high tier, limited to the sun and the black-hole disk.
 
 ## Scenes
 
@@ -54,7 +54,7 @@ Only one scene is mounted at a time; the other is disposed (geometries, material
 
 ## Text in 3D
 
-- The hero name and eaten text use SDF glyphs (troika via drei `Text`), one mesh per letter so each can stretch and redshift in the vertex shader.
+- The hero name's moving letters are drawn on a 2D canvas above the HTML name, in the page's own font, and the asteroid's trail on a 2D canvas behind it ([D-060](../decisions.md)). No SDF text in feature 02.
 - Labels, cards and HUD are DOM, positioned from projected 3D points; never 3D text.
 
 ## Device tiers
@@ -63,7 +63,7 @@ Detected at start (GPU benchmark with detect-gpu, screen size, `pointer: coarse`
 
 | Tier | DPR cap | Bloom | Stars (hero) | Asteroids | Nebula layers | Notes |
 |---|---|---|---|---|---|---|
-| **High** | 2 | On | all (≈1.6k) | 150 | 10 | Lensing distortion on the hero black hole |
+| **High** | 2 | On, from the feature that adds the post pass | all (≈1.6k) | 150 | 10 | Lensing distortion on the hero black hole later, if wanted: feature 02 draws the lensing as black hole E's hump (D-060) |
 | **Medium** | 1.5 | Off | all | 100 | 8 | Default for laptops without a strong GPU |
 | **Low** | 1 | Off | ≈800 | 50 | 5 | Default for phones |
 | **None** | – | – | – | – | – | Plain view (no WebGL or failed benchmark) |

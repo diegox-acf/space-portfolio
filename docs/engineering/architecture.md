@@ -88,8 +88,8 @@ content/*.ts  ──(zod validation at build)──►  typed content
 
 ## Loading strategy
 
-1. HTML + critical CSS (plain content) paint first.
-2. After first paint (idle callback): capability check → if universe, load the R3F chunk + Observatory assets (loading screen shows real progress).
+1. HTML + critical CSS (plain content) paint first. The head script sets a provisional `data-view` from `sp:view` and a cheap WebGL2 check, so the hero stage causes no layout shift ([D-062](../decisions.md)).
+2. After first paint (idle callback): the capability chunk (WebGL2, detect-gpu with self-hosted data, connection) decides → if universe, the loader streams the files listed in `universe/files.json` (written by the finalize step) for real byte progress, then imports the R3F chunk + Observatory from the browser cache ([D-062](../decisions.md)).
 3. While the hero is showing: prefetch the System scene chunk.
 4. On demand: terminal chunk + VT323 font; ambient audio after the first click; star catalogue with the hero.
 
@@ -126,6 +126,7 @@ Fixed in the feature 01 plan. `app/`, `content/`, `tokens/`, `scripts/`, `src/ui
 
 ## Failure handling
 
+- One frame driver: the canvas runs with `frameloop="never"`, and our `requestAnimationFrame` loop calls `advance()` inside a `try/catch`, so errors thrown in a frame are caught too ([D-062](../decisions.md)).
 - Error boundary around the universe: any crash → plain view with a short notice and "try again" (feature 02).
 - WebGL context lost → same.
 - Content validation errors fail the build (never at runtime).

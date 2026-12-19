@@ -27,9 +27,9 @@ The 3D world is a client-only layer over plain HTML. It must look like a 1970s s
 3. **Ink outlines by inverted hull.** A slightly scaled copy with `side: BackSide` in the `ink` colour, sharing one material. Outlines on instanced meshes cost an extra draw call per batch: count them.
 4. **Colours only from tokens.** Import the generated TS constants from `tokens/`. No hex literals in 3D code.
 5. **Lighting:** one directional light from the sun plus a low ambient. **No real-time shadows**; the ramp does the shading.
-6. **Post-processing:** one combined pass for paper grain + halftone. Bloom **only on the high tier**, and only on the sun and the black-hole disk.
+6. **Post-processing:** none until a feature needs halftone or bloom; the page grain overlay covers the canvas (D-060). Then: one combined pass for paper grain + halftone, bloom **only on the high tier**, and only on the sun and the black-hole disk.
 7. **One scene mounted at a time** (Observatory or System). The other is unmounted and disposed.
-8. **Text:** only the hero name and eaten text are 3D (drei `Text`, one mesh per letter). Labels, cards and HUD are DOM placed from projected points. Always pass a self-hosted `font`; troika otherwise downloads fonts from a CDN. The ✦ is a shape, not a glyph.
+8. **Text:** no 3D text. The hero name's moving letters are drawn on a 2D canvas over the HTML name in the page font, and the asteroid trail on a 2D canvas behind it (D-060). Labels, cards and HUD are DOM placed from projected points. The ✦ is a shape, not a glyph.
 9. **The canvas is `aria-hidden`.** Every destination also exists as HTML.
 
 ## Frame loop rules
@@ -37,7 +37,7 @@ The 3D world is a client-only layer over plain HTML. It must look like a 1970s s
 - **No React state for per-frame data.** Ship transform, pointer and velocities live in refs or are read from the store with `getState()` inside `useFrame`. Never `setState` in `useFrame`.
 - **No allocations in `useFrame`.** Reuse scratch objects declared at module scope.
 - **Use `delta`.** Motion must be frame-rate independent; use maath `easing.damp*` for continuous follow.
-- **Idle means still.** Use `frameloop="demand"` plus `invalidate()` when nothing moves (for example a card open under reduced motion). Pause everything when the tab is hidden.
+- **One frame driver, idle means still.** The canvas runs with `frameloop="never"`; our own `requestAnimationFrame` loop calls `advance(timestamp)` inside a `try/catch` (D-062), so errors in a frame reach the failure path. It stops when the tab is hidden, the scene is off screen, or under reduced motion after one still frame; it renders again only when something changes.
 - **One owner per property.** GSAP and `useFrame` never write the same property at the same time. Hand off explicitly (for example autopilot flight → chase camera).
 
 ```tsx
@@ -92,11 +92,11 @@ Write GLSL as TypeScript template strings (`/* glsl */`). No `.glsl` files or lo
 
 - Geometries and materials shared by many meshes live in a module cache. Their users set `dispose={null}`, and the scene disposes the cache on unmount.
 - After a scene swap, `gl.info.memory` (geometries, textures) should return to its baseline. Check it when adding objects.
-- An error boundary wraps the universe; any crash or `webglcontextlost` switches to plain view with a short notice.
+- An error boundary wraps the universe; it, the frame driver's `catch` and a `webglcontextlost` listener all switch to plain view with a short notice.
 
 ## Static export and loading
 
-- The universe is client-only: load it with `next/dynamic` and `ssr: false` from a client component. Nothing touches `window`, `document` or WebGL at module scope.
+- The universe is client-only: one dynamic `import()` from a client component, started after the start decision (D-062), so plain pages never load it. Nothing touches `window`, `document` or WebGL at module scope. `pnpm check:size` fails if three.js reaches any page's first load.
 - Load order (architecture.md): plain HTML first → capability check at idle → R3F chunk + Observatory → prefetch System while the hero shows → terminal, audio and star data on demand.
 
 ## Testing
