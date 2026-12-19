@@ -3,6 +3,7 @@
 import { useStore } from 'zustand'
 import { createStore, type StoreApi } from 'zustand/vanilla'
 import { dropTier, type Tier } from './tier.ts'
+import { NO_PROGRESS, type LoadProgress } from './universe-types.ts'
 import { visit, writeViewChoice, type ViewChoice } from './view-choice.ts'
 
 export type UniverseStatus = 'off' | 'checking' | 'loading' | 'ready' | 'failed'
@@ -13,6 +14,10 @@ export interface ModeState {
   tier: Tier | null
   /** Whether "Enter the universe" is shown; null until the start decision has run (FR-020). */
   canEnter: boolean | null
+  /** The loader's progress (data-model.md › Loading progress); reset each time loading starts. */
+  progress: LoadProgress
+  /** The loader reports progress; ignored unless loading. */
+  setProgress: (progress: LoadProgress) => void
   /** The start decision said "offer" or "unavailable": stay plain (data-model.md › Start decision). */
   stayPlain: (canEnter: boolean) => void
   /** off → checking: the start decision said "start". */
@@ -44,12 +49,17 @@ export function createModeStore(initialView: ViewChoice): ModeStore {
     universe: 'off',
     tier: null,
     canEnter: null,
+    progress: NO_PROGRESS,
 
+    setProgress: (progress) => {
+      if (get().universe === 'loading') set({ progress })
+    },
     stayPlain: (canEnter) => {
       if (get().universe === 'off') set({ view: 'plain', canEnter })
     },
     start: () => {
-      if (get().universe === 'off') set({ universe: 'checking', view: 'universe' })
+      if (get().universe === 'off')
+        set({ universe: 'checking', view: 'universe', progress: NO_PROGRESS })
     },
     checked: (tier) => {
       if (get().universe !== 'checking') return
@@ -68,7 +78,7 @@ export function createModeStore(initialView: ViewChoice): ModeStore {
     tryAgain: () => {
       if (get().universe !== 'failed') return
       visit.clearFailed()
-      set({ universe: 'checking', view: 'universe' })
+      set({ universe: 'checking', view: 'universe', progress: NO_PROGRESS })
     },
     pickPlain: () => {
       writeViewChoice('plain')
@@ -82,7 +92,8 @@ export function createModeStore(initialView: ViewChoice): ModeStore {
       writeViewChoice('universe')
       const { universe } = get()
       if (universe === 'failed') visit.clearFailed()
-      if (universe === 'off' || universe === 'failed') set({ universe: 'checking' })
+      if (universe === 'off' || universe === 'failed')
+        set({ universe: 'checking', progress: NO_PROGRESS })
       set({ view: 'universe' })
     },
     dropTier: () => {
@@ -105,8 +116,12 @@ export function syncHtml(store: ModeStore, root: HTMLElement): () => void {
 // One store per page load, created on first use in the browser from the head script's
 // provisional data-view.
 let shared: ModeStore | undefined
+let serverStore: ModeStore | undefined
 
 export function modeStore(): ModeStore {
+  // Prerendering has no <html> to read. The server store stays plain and never changes; the
+  // client store starts with the same universe status, tier and progress, so hydration matches.
+  if (typeof document === 'undefined') return (serverStore ??= createModeStore('plain'))
   shared ??= createModeStore(
     document.documentElement.getAttribute('data-view') === 'universe' ? 'universe' : 'plain',
   )

@@ -51,3 +51,12 @@ export function onMotionChange(listener: () => void): () => void {
   window.addEventListener(CHANGE, listener)
   return () => window.removeEventListener(CHANGE, listener)
 }
+
+/** Whether motion is reduced right now: the site's switch, or the system setting (FR-016). */
+export function reducedMotion(): boolean {
+  if (currentMotion() === 'reduce') return true
+  return (
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  )
+}

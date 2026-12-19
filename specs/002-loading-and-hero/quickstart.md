@@ -20,7 +20,7 @@ pnpm check:size                # page sizes, hero < 1 MB, no 3D code in any firs
 pnpm test:e2e tests/e2e/<file> # only what the change touches; CI runs everything
 ```
 
-The universe tests make headless Chromium report a desktop GPU name, so detect-gpu doesn't rate its software renderer as tier 0 ([research.md, R8](./research.md)).
+The universe tests make headless Chromium report a desktop GPU name and allow its software renderer, which the device check otherwise refuses ([research.md, R8](./research.md)). Tests without that setup (feature 01's) see a device that can't run the universe.
 
 ## Scenarios
 

@@ -31,7 +31,7 @@ description: "Task list for feature 002, loading + Observatory hero"
 - [x] T003 [P] Ignore `public/gpu-benchmarks/` in `.gitignore`. Add `Cache-Control: public, max-age=31536000, immutable` for `/gpu-benchmarks/(.*)` to `vercel.json` (the local server already reads its headers from it), with a failing test first in `tests/unit/vercel-config.test.ts` (`specs/002-loading-and-hero/contracts/headers.md`)
 - [x] T004 [P] Add a `no-restricted-imports` rule in `eslint.config.mjs`. Files in `app/`, `src/plain/`, `src/ui/`, `src/state/` and `src/lib/` may not statically import `three`, `@react-three/*`, `gsap`, `@gsap/react`, `maath`, `detect-gpu` or anything under `src/universe/`; dynamic `import()` stays allowed (plan › Structure Decision). Prove it fires on a throwaway file, then delete the file
 - [x] T005 [P] Create the end-to-end support in `tests/e2e/support/universe.ts`:
-  - an init script that makes `WEBGL_debug_renderer_info` report a desktop GPU name, so detect-gpu doesn't rate SwiftShader as tier 0 (research R8);
+  - an init script that makes `WEBGL_debug_renderer_info` report a desktop GPU name, and drops `failIfMajorPerformanceCaveat`, so the device check accepts SwiftShader (research R8);
   - an opt-in init script that makes the next WebGL draw call throw when `window.__spCrash = true`;
   - a console listener that fails the test on any console error or page error (FR-030, SC-010), on by default for every universe test;
   - helpers: install and pause `page.clock` before `goto`, wait for `html[data-universe]`, lose the context with `WEBGL_lose_context`, read `out/universe/files.json`, record requests, and a Chromium DevTools Protocol session that reports cache hits.
@@ -80,21 +80,21 @@ description: "Task list for feature 002, loading + Observatory hero"
 
 ### Tests for User Story 1 ⚠️
 
-- [ ] T017 [P] [US1] Write failing tests in `tests/unit/universe-manifest.test.ts` for the finder: given fixture chunks in `tests/fixtures/universe/`, find the chunk holding the marker `sp:universe-entry`, then the chunk list that includes it, and return paths and raw sizes. A missing marker or list throws the message in `contracts/commands.md`
-- [ ] T018 [P] [US1] Write failing tests in `tests/unit/progress.test.ts` for data-model.md › Loading progress:
+- [x] T017 [P] [US1] Write failing tests in `tests/unit/universe-manifest.test.ts` for the finder: given fixture chunks in `tests/fixtures/universe/`, find the chunk holding the marker `sp:universe-entry`, then the chunk list that includes it, and return paths and raw sizes. A missing marker or list throws the message in `contracts/commands.md`
+- [x] T018 [P] [US1] Write failing tests in `tests/unit/progress.test.ts` for data-model.md › Loading progress:
   - `segments` from `bytesRead`, `bytesTotal` and `firstFrame`;
   - `countdown` thresholds;
   - the milestone fallback without a manifest;
   - `offerShown` after `plainOffer`.
-- [ ] T019 [P] [US1] Extend `tests/unit/check-size.test.ts` with failing cases: a first-load script containing `WebGLRenderer` fails with the message in `contracts/commands.md`; universe chunks plus the largest benchmark over 1 MB fail; the two new report lines are printed
-- [ ] T020 [P] [US1] Write failing component tests in `tests/component/loading-screen.test.tsx` against `contracts/hero-dom.md` › Loading screen:
+- [x] T019 [P] [US1] Extend `tests/unit/check-size.test.ts` with failing cases: a first-load script containing `WebGLRenderer` fails with the message in `contracts/commands.md`; universe chunks plus the largest benchmark over 1 MB fail; the two new report lines are printed
+- [x] T020 [P] [US1] Write failing component tests in `tests/component/loading-screen.test.tsx` against `contracts/hero-dom.md` › Loading screen:
   - progressbar role, label, value and value text;
   - the countdown text;
   - "plain view" from the start;
   - "continue in plain view" hidden until 8 s (fake timers);
   - no stamp under reduced motion;
   - the screen never covers the name.
-- [ ] T021 [P] [US1] Write failing end-to-end tests in `tests/e2e/loading.spec.ts`, laptop and phone:
+- [x] T021 [P] [US1] Write failing end-to-end tests in `tests/e2e/loading.spec.ts`, laptop and phone:
   - first contentful paint happens before the first universe file's response;
   - the ring reaches 12 and T–00, then `data-universe=ready`;
   - each file in `universe/files.json` is fetched from the server once and the import is a cache hit (DevTools Protocol);
@@ -104,11 +104,11 @@ description: "Task list for feature 002, loading + Observatory hero"
 
 ### Implementation for User Story 1
 
-- [ ] T022 [US1] Create the universe entry `src/universe/universe.tsx`. It exports the marker string `sp:universe-entry` and mounts a minimal R3F `<Canvas>` (`frameloop="never"`, `aria-hidden`, DPR from the tier) drawing the sky only, and reports its first frame to the store. US2 replaces the sky with the Observatory
-- [ ] T023 [US1] Add the manifest step to `scripts/finalize-export.ts` until T017 passes. It writes `out/universe/files.json` (`contracts/commands.md`) and fails the build if the chunks aren't found
-- [ ] T024 [US1] Extend `scripts/check-size.ts` with the hero budget and the first-load guard until T019 passes. Run `pnpm build && pnpm check:size` and note the hero size in the task
-- [ ] T025 [P] [US1] Implement `src/universe/logic/progress.ts` (data-model.md › Loading progress `segments`, `countdown`, `offerShown`) until T018 passes
-- [ ] T026 [US1] Implement `src/universe/loader.ts` (its own small dynamic chunk):
+- [x] T022 [US1] Create the universe entry `src/universe/universe.tsx`. It exports the marker string `sp:universe-entry` and mounts a minimal R3F `<Canvas>` (`frameloop="never"`, `aria-hidden`, DPR from the tier) drawing the sky only, and reports its first frame to the store. US2 replaces the sky with the Observatory
+- [x] T023 [US1] Add the manifest step to `scripts/finalize-export.ts` until T017 passes. It writes `out/universe/files.json` (`contracts/commands.md`) and fails the build if the chunks aren't found
+- [x] T024 [US1] Extend `scripts/check-size.ts` with the hero budget and the first-load guard until T019 passes. Run `pnpm build && pnpm check:size` and note the hero size in the task — measured 2026-12-19: hero 205.8 KB Brotli of 1 MB (universe chunks 195.1 KB + largest GPU benchmark 10.7 KB); plain first load 123.4 KB on the home page, 119.7 KB elsewhere
+- [x] T025 [P] [US1] Implement `src/state/progress.ts` (in the plain bundle: the loading screen needs it before the universe chunk exists) (data-model.md › Loading progress `segments`, `countdown`, `offerShown`) until T018 passes
+- [x] T026 [US1] Implement `src/universe/loader.ts` (its own small dynamic chunk):
   - fetch `universe/files.json`;
   - stream every file with an `AbortController`, counting `bytesRead` and `bytesTotal` into the store (data-model.md › Loading progress);
   - then `import('./universe')`;
@@ -116,10 +116,10 @@ description: "Task list for feature 002, loading + Observatory hero"
   - drop the result if the view changed meanwhile (research R5).
 
   `src/plain/universe-gate.tsx` calls it when the decision is "start".
-- [ ] T027 [US1] Build the loading screen `src/plain/home/loading-screen.tsx` with the feature 01 mission patch, the 12-segment ring, the countdown, "plain view" and "continue in plain view" (data-model.md › Visit state `plainThisVisit`). Make T020 pass. Styles go in `app/globals.css`: the stamp with `arrive` and `open`, CSS and Web Animations only, no GSAP. Render it inside the hero in `src/plain/home/hero.tsx` while `data-universe` is `checking` or `loading`
-- [ ] T028 [US1] Make `src/plain/home/hero.tsx` the universe-mode stage: `100svh` from `html[data-view="universe"]` in `app/globals.css`, so it has its height before first paint (moved from T014), the name block unchanged as the page's `h1`, wordmark and tagline (`contracts/hero-dom.md`). Position the universe layer in `app/layout.tsx` and `app/globals.css` over the first screen only (research R9)
-- [ ] T029 [US1] Run T017–T021 until they pass at both sizes, then `pnpm build && pnpm check:size`
-- [ ] T030 [US1] Run `ecc:typescript-reviewer` and `ecc:react-reviewer` in parallel on US1 (tell them: pnpm only, `docs/` is the source of truth). Fix the findings in the main session
+- [x] T027 [US1] Build the loading screen `src/plain/home/loading-screen.tsx` with the feature 01 mission patch, the 12-segment ring, the countdown, "plain view" and "continue in plain view" (data-model.md › Visit state `plainThisVisit`). Make T020 pass. Styles go in `app/globals.css`: the stamp with `arrive` and `open`, CSS and Web Animations only, no GSAP. Render it inside the hero in `src/plain/home/hero.tsx` while `data-universe` is `checking` or `loading`
+- [x] T028 [US1] Make `src/plain/home/hero.tsx` the universe-mode stage: `100svh` from `html[data-view="universe"]` in `app/globals.css`, so it has its height before first paint (moved from T014), the name block unchanged as the page's `h1`, wordmark and tagline (`contracts/hero-dom.md`). Position the universe layer in `app/layout.tsx` and `app/globals.css` over the first screen only (research R9). Hide the plain header in universe mode on `/` (D-057, moved from T042), so the stage is exactly the first screen and the loading screen's buttons are on it
+- [x] T029 [US1] Run T017–T021 until they pass at both sizes, then `pnpm build && pnpm check:size`
+- [x] T030 [US1] Run `ecc:typescript-reviewer` and `ecc:react-reviewer` in parallel on US1 (tell them: pnpm only, `docs/` is the source of truth). Fix the findings in the main session
 
 ---
 
@@ -193,7 +193,7 @@ description: "Task list for feature 002, loading + Observatory hero"
   - **>_ Terminal:** a link to `/system`; S3 comes in US3.
   - **plain view:** wired to the store in US3; it writes nothing yet.
 
-  Also hide the header in universe mode on `/` (`app/globals.css`), and lay the actions full width at the bottom on phones. Make T033 pass.
+  The header is already hidden in universe mode on `/` (moved to T028 so the stage is exactly the first screen). Lay the actions full width at the bottom on phones. Make T033 pass.
 - [ ] T043 [US2] Run T031–T034 until they pass at both sizes. Check `gl.info.render` (calls, triangles) in a development overlay, and note the figures in the task
 - [ ] T044 [US2] Run `ecc:typescript-reviewer` and `ecc:react-reviewer` in parallel on US2 (pnpm only, `docs/` is the source of truth). Fix the findings in the main session
 - [ ] T045 ⛔ Gate [US2]: push the branch and ask Diego to review the hero on the preview, on a laptop and a phone, against `docs/explorations/space-hero-study.html` (SC-009). His changes go into the docs first, then the code

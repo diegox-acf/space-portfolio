@@ -107,3 +107,5 @@ Inside the hero stage, around the name. It never covers it.
 | Switch to the universe | "Universe on" | The hero `h1` |
 | Launch (stand-in) | none | The Projects section heading |
 | Failure | (the notice itself is an alert) | stays |
+| The 8 s offer appears | "Still loading. You can continue in plain view." (polite status) | stays |
+| The loading screen's buttons leave with focus on one (T–00 or a plain pick) | none | The hero `h1` |

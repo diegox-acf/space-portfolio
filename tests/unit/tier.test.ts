@@ -1,5 +1,11 @@
 import { describe, expect, test } from 'vitest'
-import { dropTier, readConnection, startTier, type Capability } from '../../src/state/tier.ts'
+import {
+  dropTier,
+  isSoftwareRenderer,
+  readConnection,
+  startTier,
+  type Capability,
+} from '../../src/state/tier.ts'
 
 // data-model.md › Device tier and › Capability (research R4, D-059).
 const laptop: Capability = {
@@ -70,5 +76,29 @@ describe('Capability.saveData and Capability.slow (research R4)', () => {
   test('browsers without the Network Information API count as not slow', () => {
     expect(readConnection(undefined)).toEqual({ saveData: false, slow: false })
     expect(readConnection({})).toEqual({ saveData: false, slow: false })
+  })
+})
+
+describe('isSoftwareRenderer', () => {
+  test.each([
+    'ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)',
+    'Google SwiftShader',
+    'llvmpipe (LLVM 15.0.7, 256 bits)',
+    'Mesa softpipe',
+    'Microsoft Basic Render Driver',
+    'ANGLE (Microsoft, Microsoft Basic Render Driver Direct3D11 vs_5_0 ps_5_0, D3D11)',
+    'Apple Software Renderer',
+    'Software Rasterizer',
+  ])('%s draws in software', (name) => {
+    expect(isSoftwareRenderer(name)).toBe(true)
+  })
+  test.each([
+    'ANGLE (NVIDIA, NVIDIA GeForce GTX 1060 6GB Direct3D11 vs_5_0 ps_5_0, D3D11)',
+    'Mali-G710',
+    'Apple GPU',
+    'Adreno (TM) 740',
+    '',
+  ])('%s is a real GPU (or unknown)', (name) => {
+    expect(isSoftwareRenderer(name)).toBe(false)
   })
 })

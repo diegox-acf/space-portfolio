@@ -5,9 +5,12 @@ import { dirname, join } from 'node:path'
 import { brotliCompressSync, constants } from 'node:zlib'
 import { afterEach, beforeEach, describe, expect, test } from 'vitest'
 import {
+  HERO_LIMIT,
   LIMIT,
+  firstLoad3d,
   formatSizeReport,
   measureExport,
+  measureHero,
   pageScripts,
   pageType,
 } from '../../scripts/check-size.ts'
@@ -128,5 +131,113 @@ describe('formatSizeReport', () => {
     write('_next/static/chunks/big.js', randomBytes(220 * 1024).toString('base64'))
     write('index.html', html('<script src="/_next/static/chunks/big.js"></script>'))
     expect(formatSizeReport(measureExport(out)).exitCode).toBe(1)
+  })
+})
+
+// Feature 002, contracts/commands.md › pnpm check:size: the hero budget and the first-load guard.
+const universe = (files: Record<string, string>) => {
+  for (const [path, body] of Object.entries(files)) write(path, body)
+  const listed = Object.keys(files).filter((path) => path.startsWith('_next/'))
+  write(
+    'universe/files.json',
+    JSON.stringify({ files: listed.map((path) => ({ path: `/${path}`, bytes: 1 })), bytes: 1 }),
+  )
+}
+
+describe('firstLoad3d', () => {
+  test('finds 3D code in a script a page loads on first paint', () => {
+    write('_next/static/chunks/plain.js', 'export const page = 1')
+    write('_next/static/chunks/three.js', 'class WebGLRenderer {}')
+    write('index.html', html('<script src="/_next/static/chunks/plain.js"></script>'))
+    write(
+      'about.html',
+      html(
+        '<script src="/_next/static/chunks/plain.js"></script><script src="/_next/static/chunks/three.js"></script>',
+      ),
+    )
+    expect(firstLoad3d(out)).toEqual([
+      { page: 'about.html', script: '/_next/static/chunks/three.js' },
+    ])
+  })
+
+  test('3D code that only the universe import loads is fine', () => {
+    write('_next/static/chunks/plain.js', 'import("./three.js")')
+    write('_next/static/chunks/three.js', 'class WebGLRenderer {}')
+    write('index.html', html('<script src="/_next/static/chunks/plain.js"></script>'))
+    expect(firstLoad3d(out)).toEqual([])
+  })
+})
+
+describe('measureHero', () => {
+  test('the Brotli size of the universe chunks plus the largest GPU benchmark file', () => {
+    const scene = 'class WebGLRenderer {}' + 'mesh '.repeat(2000)
+    const scheduler = 'function schedule(){}' + JSON.stringify([...Array(400).keys()])
+    universe({
+      '_next/static/chunks/scene.js': scene,
+      '_next/static/chunks/scheduler.js': scheduler,
+    })
+    const small = JSON.stringify(['gpu', 1])
+    const large = JSON.stringify([...Array(900).keys()].map((n) => ['gpu ' + n, n * 7]))
+    write('gpu-benchmarks/5.0.70/d-small.json', small)
+    write('gpu-benchmarks/5.0.70/m-large.json', large)
+    expect(measureHero(out)).toEqual({
+      bytes: brotli(scene) + brotli(scheduler) + brotli(large),
+      chunks: brotli(scene) + brotli(scheduler),
+      benchmark: brotli(large),
+    })
+  })
+
+  test('stops when the build wrote no universe/files.json', () => {
+    expect(() => measureHero(out)).toThrow(/universe\/files\.json/)
+  })
+
+  test('stops when the file list is empty or not a list, instead of passing at 0 bytes', () => {
+    write('gpu-benchmarks/5.0.70/d-small.json', '[]')
+    write('universe/files.json', JSON.stringify({ files: [], bytes: 0 }))
+    expect(() => measureHero(out)).toThrow(/lists no files/)
+    write('universe/files.json', JSON.stringify({ files: 'nope' }))
+    expect(() => measureHero(out)).toThrow(/not a file list/)
+  })
+
+  test('stops when the GPU benchmark data is missing from the export', () => {
+    universe({ '_next/static/chunks/scene.js': 'class WebGLRenderer {}' })
+    expect(() => measureHero(out)).toThrow(/gpu-benchmarks/)
+  })
+})
+
+describe('formatSizeReport with the hero and the first-load guard', () => {
+  const pages = [{ page: 'index.html', type: 'Home', bytes: 120_000 }]
+
+  test('prints the hero and first-load lines after the page lines', () => {
+    const report = formatSizeReport(pages, {
+      hero: { bytes: 288_154, chunks: 277_197, benchmark: 10_957 },
+      firstLoad3d: [],
+    })
+    expect(report.exitCode).toBe(0)
+    expect(report.text.split('\n').slice(-2)).toEqual([
+      'Hero: 281.4 KB (Brotli) of 1 MB · universe chunks 270.7 KB + largest GPU benchmark 10.7 KB',
+      'First load: no 3D code on any page',
+    ])
+  })
+
+  test('3D code in a first load fails and names the page and script', () => {
+    const report = formatSizeReport(pages, {
+      hero: { bytes: 1000, chunks: 900, benchmark: 100 },
+      firstLoad3d: [{ page: 'about.html', script: '/_next/static/chunks/three.js' }],
+    })
+    expect(report.exitCode).toBe(1)
+    expect(report.text).toContain(
+      'First load: 3D code found in about.html (/_next/static/chunks/three.js)',
+    )
+  })
+
+  test('a hero over 1 MB fails', () => {
+    const bytes = HERO_LIMIT + 50 * 1024
+    const report = formatSizeReport(pages, {
+      hero: { bytes, chunks: bytes - 1024, benchmark: 1024 },
+      firstLoad3d: [],
+    })
+    expect(report.exitCode).toBe(1)
+    expect(report.text).toContain('Hero: 1074.0 KB is over 1 MB')
   })
 })

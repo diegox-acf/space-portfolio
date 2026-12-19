@@ -73,6 +73,9 @@ test('the skip link comes first and moves focus to the content', async ({ page }
 test('Tab follows reading order: header, then main, then footer', async ({ page }, info) => {
   test.skip(info.project.name === 'phone', 'keyboard order is checked on the laptop')
   await page.goto('/')
+  // The head script guesses the universe until the device check refuses headless Chromium's
+  // software renderer (feature 02, D-062); the plain header shows from then on.
+  await expect(page.locator('html')).toHaveAttribute('data-view', 'plain')
   const order: string[] = []
   for (let i = 0; i < 60; i++) {
     await page.keyboard.press('Tab')

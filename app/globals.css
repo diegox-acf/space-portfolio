@@ -539,6 +539,146 @@
     font-size: var(--text-tagline);
     line-height: var(--leading-tight);
   }
+  /* Universe mode: the hero is the stage, the first screen (hero-dom.md, research R9). The name
+     block keeps its markup and sits above the canvas; the plain sections follow below (D-057). */
+  html[data-view='universe'] .page:has(> .hero) {
+    padding-block-start: 0;
+  }
+  /* No plain header over the hero (D-057): the stage is exactly the first screen. */
+  html[data-view='universe'] body:has(> main > .hero) > .site-header {
+    display: none;
+  }
+  html[data-view='universe'] .hero {
+    position: relative;
+    min-height: 100svh;
+    padding-block: 40svh var(--spacing-8);
+    text-align: center;
+    @variant laptop {
+      padding-block-start: 30svh;
+      text-align: start;
+    }
+  }
+  /* The name block shrinks to its text, as in the study, so nothing on the stage sits under it. */
+  html[data-view='universe'] .hero > :is(.hero-name, .wordmark, .tagline) {
+    position: relative;
+    z-index: 2;
+    width: fit-content;
+    margin-inline: auto;
+    @variant laptop {
+      margin-inline: 0;
+    }
+  }
+
+  /* The universe layer: over the first screen only, mounted once in the root layout. It makes
+     no stacking context, so its canvases interleave with the name block (hero-dom.md › Layers). */
+  .universe-layer {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: 100svh;
+    pointer-events: none;
+  }
+  .universe-scene {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+
+  /* Loading screen (hero-dom.md › Loading screen): the ring sits where the black hole will be,
+     clear of the name; its buttons sit where the hero's actions will be. */
+  .loading {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+  }
+  .loading > * {
+    pointer-events: auto;
+  }
+  .loading-ring {
+    position: absolute;
+    left: 50%;
+    top: 4svh;
+    width: min(26svh, 60vw);
+    aspect-ratio: 1;
+    translate: -50% 0;
+    @variant laptop {
+      left: 73%;
+      top: 10svh;
+      width: 34svh;
+    }
+  }
+  .loading-segments {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .loading-segment {
+    fill: none;
+    stroke: var(--color-cream);
+    stroke-opacity: 0.25;
+    stroke-width: 14;
+    transition: stroke var(--duration-hover) var(--ease-linear);
+  }
+  .loading-segment[data-lit] {
+    stroke: var(--color-orange);
+    stroke-opacity: 1;
+  }
+  .loading-ring .loading-patch {
+    position: absolute;
+    inset: 13%;
+    width: 74%;
+    height: 74%;
+  }
+  .loading[data-stamp] .loading-patch {
+    animation: loading-stamp var(--duration-open) var(--ease-arrive);
+  }
+  .loading-countdown {
+    position: absolute;
+    left: 50%;
+    top: calc(4svh + min(26svh, 60vw));
+    translate: -50% 0;
+    margin: 0;
+    color: var(--color-orange);
+    font-size: var(--text-page-title);
+    font-weight: var(--font-weight-heavy);
+    line-height: var(--leading-none);
+    text-shadow: var(--offset-small) var(--offset-small) 0 var(--color-ink);
+    @variant laptop {
+      left: 73%;
+      top: calc(10svh + 34svh + var(--spacing-2));
+      font-size: var(--text-wordmark-phone);
+    }
+  }
+  .loading-plain,
+  .loading-offer {
+    position: absolute;
+    left: 0;
+    right: 0;
+    justify-content: center;
+    @variant laptop {
+      right: auto;
+    }
+  }
+  .loading-plain {
+    bottom: var(--spacing-6);
+    @variant laptop {
+      bottom: auto;
+      top: 73svh;
+    }
+  }
+  .loading-offer {
+    bottom: calc(var(--spacing-6) + var(--touch) + var(--spacing-2));
+    @variant laptop {
+      bottom: auto;
+      top: calc(73svh + var(--touch) + var(--spacing-2));
+    }
+  }
+  .loading-offer[hidden] {
+    display: none;
+  }
+
   .home-section {
     margin-block-start: var(--spacing-12);
     scroll-margin-top: var(--spacing-4);
@@ -686,4 +826,29 @@ main:focus {
 [data-motion='reduce'] .btn:hover .btn-face::before,
 [data-motion='reduce'] .btn:hover .btn-face::after {
   opacity: 0;
+}
+
+/* The patch stamps at T–00 (motion.md: arrive, open). Gone under reduced motion: there is no stamp. */
+@keyframes loading-stamp {
+  35% {
+    scale: 1.12;
+  }
+}
+
+/* The scene fades in once it has drawn its first frame. Reduced motion keeps the fade, at 250 ms
+   (FR-016): a fade moves nothing. Unlayered, so it outranks the reduced-motion rule above. */
+.universe-scene {
+  opacity: 0;
+  transition: opacity var(--duration-open) var(--ease-slide);
+}
+html[data-universe='ready'] .universe-scene {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .universe-scene {
+    transition: opacity var(--duration-reduced) var(--ease-linear);
+  }
+}
+[data-motion='reduce'] .universe-scene {
+  transition: opacity var(--duration-reduced) var(--ease-linear);
 }

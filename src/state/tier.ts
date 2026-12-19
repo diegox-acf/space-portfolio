@@ -50,3 +50,18 @@ export function startTier(capability: Capability): Tier {
   const tier = isMobile ? 'low' : DESKTOP[gpuTier]
   return saveData || slow ? dropTier(tier) : tier
 }
+
+/** Device pixel ratio cap per tier (data-model.md › Device tier). */
+export const DPR_CAP: Record<Exclude<Tier, 'none'>, number> = { high: 2, medium: 1.5, low: 1 }
+
+/**
+ * Whether a WebGL renderer name is a software renderer (SwiftShader, llvmpipe, softpipe,
+ * Microsoft Basic Render, Apple's software renderer, a generic software rasterizer). detect-gpu doesn't know these vendors and falls back to tier 1, but a
+ * software renderer can't run the universe smoothly, so it counts as tier 0 (data-model.md ›
+ * Capability).
+ */
+export function isSoftwareRenderer(name: string): boolean {
+  return /swiftshader|llvmpipe|softpipe|basic render driver|software (renderer|rasterizer)/i.test(
+    name,
+  )
+}

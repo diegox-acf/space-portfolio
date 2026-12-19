@@ -30,8 +30,8 @@ After a failure, the home page doesn't start the universe again by itself during
 
 | Field | From |
 |---|---|
-| `webgl2` | A WebGL2 context can be created |
-| `gpuTier` | detect-gpu, 0–3 (self-hosted benchmarks) |
+| `webgl2` | A WebGL2 context can be created without a major performance caveat (no software rendering) |
+| `gpuTier` | detect-gpu, 0–3 (self-hosted benchmarks); 0 for a known software renderer |
 | `isMobile` | detect-gpu |
 | `saveData`, `slow` | `navigator.connection`: `saveData`, or `effectiveType` is `slow-2g` or `2g` (R4) |
 | `reducedMotion` | The device setting or `sp:motion` = `reduce` |
@@ -91,13 +91,14 @@ off ──(start)──► checking ──(tier ok)──► loading ──(firs
 
 | Field | Meaning |
 |---|---|
+| `manifest` | `universe/files.json` is still being read, listed, or missing (`pnpm dev`) |
 | `bytesRead`, `bytesTotal` | Streaming reads of the files in `universe/files.json` (R5) |
 | `firstFrame` | The scene rendered its first frame |
 | `segments` | `min(11, floor(11 × bytesRead ÷ bytesTotal))`, plus 1 when `firstFrame` → 0–12 |
 | `countdown` | T–03 below ⅓, T–02 below ⅔, T–01 until `firstFrame`, then T–00 |
 | `offerShown` | `plainOffer` (8 s) passed since loading began |
 
-Without a manifest (`pnpm dev`), `segments` steps through milestones: check done = 1, code loaded = 11, first frame = 12.
+While the manifest is being read, nothing is lit. Without a manifest (`pnpm dev`), `segments` steps through milestones: check done = 1, code loaded = 11, first frame = 12. The ring never goes backwards.
 
 ## Name loop
 

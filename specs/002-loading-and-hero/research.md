@@ -180,7 +180,7 @@ The existing browser test that fails on any policy violation is extended to the 
   - the loading ring's `aria-valuenow`.
 
   Readable time is measured by sampling `data-phase` every 100 ms of fake time over three loops.
-- **A GPU in CI:** headless Chromium renders WebGL with SwiftShader, which detect-gpu rates tier 0. An init script in the end-to-end setup makes `WEBGL_debug_renderer_info` report a known desktop GPU name, so the universe starts. Rendering still happens in SwiftShader, which is enough for behaviour. The look and the frame rate are checked by hand on real devices (constitution IX).
+- **A GPU in CI:** headless Chromium renders WebGL with SwiftShader, a software renderer. detect-gpu doesn't know its vendor and falls back to tier 1, so the device check refuses software rendering itself: it asks for a context with `failIfMajorPerformanceCaveat`, and a known software renderer name (SwiftShader, llvmpipe, softpipe, Microsoft Basic Render) counts as tier 0. An init script in the end-to-end setup makes `WEBGL_debug_renderer_info` report a known desktop GPU name and drops `failIfMajorPerformanceCaveat`, so the universe starts. Rendering still happens in SwiftShader, which is enough for behaviour. The look and the frame rate are checked by hand on real devices (constitution IX).
 - **Forcing failures, all from the test side:**
   - **Lost context:** `WEBGL_lose_context.loseContext()` on the canvas.
   - **A crash:** an init script makes the next WebGL draw call throw when the test sets a flag.

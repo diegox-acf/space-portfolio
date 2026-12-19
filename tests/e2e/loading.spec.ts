@@ -1,0 +1,135 @@
+import AxeBuilder from '@axe-core/playwright'
+import { motion } from '../../tokens/generated/tokens.ts'
+import {
+  expect,
+  readManifest,
+  recordLoading,
+  seenLoading,
+  test,
+  waitForUniverse,
+  watchNetwork,
+  type UniverseManifest,
+} from './support/universe.ts'
+
+// US1: the name first, then a short, honest loading screen (FR-003 to FR-006, SC-001, SC-002).
+
+/** Holds the universe's chunks until the test lets them go, so loading stays on screen. */
+async function holdUniverse(page: import('@playwright/test').Page, manifest: UniverseManifest) {
+  const paths = new Set(manifest.files.map((file) => file.path))
+  await page.route(
+    (url) => paths.has(url.pathname),
+    () => {
+      // Never answered: the request stays pending until the loader aborts it.
+    },
+  )
+}
+
+test('the name paints before any universe file arrives', async ({ page, request }) => {
+  const manifest = await readManifest(request)
+  await page.goto('/')
+  await waitForUniverse(page, 'ready')
+  const timing = await page.evaluate(
+    (paths) => {
+      const fcp = performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? Infinity
+      const universe = performance
+        .getEntriesByType('resource')
+        .filter((entry) => {
+          // FR-021: the scene's code, the manifest and the device check's benchmark data.
+          const path = new URL(entry.name).pathname
+          return (
+            paths.includes(path) ||
+            path === '/universe/files.json' ||
+            path.startsWith('/gpu-benchmarks/')
+          )
+        })
+        .map((entry) => (entry as PerformanceResourceTiming).responseStart)
+      return { fcp, firstUniverse: Math.min(...universe), count: universe.length }
+    },
+    manifest.files.map((file) => file.path),
+  )
+  expect(timing.count).toBeGreaterThan(0)
+  expect(timing.fcp).toBeLessThan(timing.firstUniverse)
+})
+
+test('the ring follows the download to 12 and T–00, then the universe is ready', async ({
+  page,
+}) => {
+  await recordLoading(page)
+  await page.goto('/')
+  await waitForUniverse(page, 'ready')
+  const seen = await seenLoading(page)
+  expect(seen.segments.at(-1)).toBe(12)
+  expect(seen.segments).toEqual([...seen.segments].sort((a, b) => a - b))
+  expect(seen.countdown.at(-1)).toBe('T–00')
+  expect(seen.countdown).toEqual(
+    ['T–03', 'T–02', 'T–01', 'T–00'].filter((text) => seen.countdown.includes(text)),
+  )
+})
+
+test('each universe file comes from the server once, and the import from the cache', async ({
+  page,
+  request,
+}) => {
+  const manifest = await readManifest(request)
+  const { report } = await watchNetwork(page)
+  await page.goto('/')
+  await waitForUniverse(page, 'ready')
+  for (const file of manifest.files) {
+    expect(report.fromNetwork.get(file.path), `${file.path} from the server`).toBe(1)
+    expect(report.fromCache.get(file.path) ?? 0, `${file.path} from the cache`).toBeGreaterThan(0)
+  }
+})
+
+test('on a slow download, "continue in plain view" appears after 8 s and lasts one visit', async ({
+  page,
+  request,
+}) => {
+  const manifest = await readManifest(request)
+  await holdUniverse(page, manifest)
+  await page.clock.install()
+  await page.goto('/')
+  await waitForUniverse(page, 'loading')
+  const offer = page.getByRole('button', { name: 'continue in plain view' })
+  await expect(offer).toBeHidden()
+  await page.clock.fastForward(motion.plainOffer)
+  await offer.click()
+  await expect(page.locator('html')).toHaveAttribute('data-view', 'plain')
+  await waitForUniverse(page, 'off')
+  expect(await page.evaluate(() => localStorage.getItem('sp:view'))).toBeNull()
+
+  await page.unrouteAll({ behavior: 'ignoreErrors' })
+  await page.reload()
+  await waitForUniverse(page, 'ready')
+})
+
+test('the loading screen passes axe and never covers the name', async ({ page, request }) => {
+  await holdUniverse(page, await readManifest(request))
+  await page.goto('/')
+  await waitForUniverse(page, 'loading')
+  const name = await page.locator('.hero-name').boundingBox()
+  const wordmark = await page.locator('.wordmark').boundingBox()
+  const ring = await page.locator('.loading-ring').boundingBox()
+  expect(name && wordmark && ring).toBeTruthy()
+  const overlaps = (a: NonNullable<typeof ring>, b: NonNullable<typeof ring>) =>
+    a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height
+  expect(overlaps(ring!, name!)).toBe(false)
+  expect(overlaps(ring!, wordmark!)).toBe(false)
+  const result = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze()
+  expect(
+    result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`),
+  ).toEqual([])
+})
+
+test.describe('without WebGL2', () => {
+  test.use({ noWebGL2: true })
+  test('no loading screen ever shows', async ({ page }) => {
+    await recordLoading(page)
+    await page.goto('/')
+    await waitForUniverse(page, 'off')
+    await page.waitForTimeout(500)
+    expect((await seenLoading(page)).segments).toEqual([])
+    await expect(page.locator('.loading')).toHaveCount(0)
+  })
+})
