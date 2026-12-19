@@ -275,3 +275,12 @@ Study pages referenced below live in [explorations/](explorations/).
 - **`Project.media`:** left out when missing, with no gap. `src` is a file on this site under `/media/` (the page policy allows only this site), `alt` is required, and a clip is a short muted video (`.webm` or `.mp4`). Placeholder content uses `[screenshot]`, which draws a dashed slot.
 - **Small and icon buttons:** the element itself is the 44 px touch area and the 36 px shape is drawn inside it. A margin is not clickable, so it can't count as touch area.
 - **Reduced-motion control:** the UI kit's pill switch (D-051), "Always reduce motion": off follows the system, on always reduces. This replaces the two radio buttons in the feature 01 plan.
+
+**D-055 · Hero: the silhouette hill and the asteroid return** · 2026-12-19 · Study: `space-hero-study.html`
+- **Hill (Diego):** H1, the drafts' silhouette. Hill and observatory are one `hill`-coloured shape, and the black hole lights their upper edge with a thin `orange` rim. This fixes the near-black hill hiding its own ink outline. From H3 the observatory takes an `orangeInk` door and `sun` windows. The telescope is `sun` and points at the black hole as it appears on screen.
+- **The name comes back on an asteroid (Diego):** replaces the Hawking re-form (D-004), which Diego didn't like: the black hole spitting the name out. After the flare (8.5–9.5 s), a small toon-shaded `cream` rock with an ink outline flies in from the upper left on a straight line at constant speed, in about 0.6 s. It trails a comet tail of three tapered bands (`orange` with an ink edge, `sun`, `cream`) that starts behind the rock. It cracks open where the name sits, between E and G. A `cream` ring and ink-edged shards fly out, and the letters pop back from the middle outward with the landing pop and print offset. The name is whole again at about 10.8 s.
+- **Depth:** the rock and its trail sit in the name's parallax layer (0.6), behind the HTML full-name line.
+- **Spaghettification, as rendered:** each letter becomes a thin ribbon (stretched along its path, thinned and shrinking), steps cream → sun → orange → red, and vanishes at the event horizon instead of drawing over the hole.
+- **Readable:** about half the loop (≈ 6 s of 12), above the ≥ 1/3 rule.
+- **The ✦ first** now applies to the pull only. On the return the letters pop out from the impact.
+- **Rejected:** hills H2 (lit poster) and H3 (layered print); returns R1 (slide in from the left) and R2 (print fade from the left), and the Hawking sparks.

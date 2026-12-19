@@ -70,7 +70,7 @@ Note: on Mac the system stack becomes SF Pro and on Android Roboto. Accepted for
 
 ## Signature elements
 
-**Spark X (✦).** The X of "Diegox" is a four-point star. It is the letter the black hole eats first and re-forms first; it appears as a bullet, a loading tick, the Launch button's orbiting moon, and in the favicon.
+**Spark X (✦).** The X of "Diegox" is a four-point star. It is the letter the black hole eats first; it appears as a bullet, a loading tick, the Launch button's orbiting moon, and in the favicon.
 
 **Mission patch.** A round embroidered-style badge: ring text **"DIEGO ADRIAN CHARCA FLORES · EST. [YEAR] ·"**, centre art of the black hole with the rocket and the spark. Uses:
 - centre of the loading screen (inside the 12-segment ring);

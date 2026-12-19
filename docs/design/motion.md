@@ -61,7 +61,7 @@ Source of truth: `tokens/motion.json` (feature 01), exported to CSS custom prope
 
 **Terminal** — the console rises (`slide`), the world dims, the CRT powers on: dot → horizontal line → picture. Power-off reverses it. Switch flicks on Enter.
 
-**Hero name loop** — see [features/02-loading-and-hero.md](../features/02-loading-and-hero.md): 12 s loop, readable ≥ 1/3, spaghettification then Hawking re-form, the ✦ first both ways.
+**Hero name loop** — see [features/02-loading-and-hero.md](../features/02-loading-and-hero.md): 12 s loop, readable ≥ 1/3, spaghettification (the ✦ first), then the asteroid return ([D-055](../decisions.md)).
 
 **Parallax X1 (hero depth)**
 

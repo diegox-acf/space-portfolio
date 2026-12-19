@@ -4,12 +4,12 @@
 
 ## Goal
 
-The first impression: a loading screen with the mission patch, then the Observatory hero where a black hole eats the name **DIEGO✦** and Hawking radiation brings it back. This is also the first 3D scene, so it proves the style pipeline (toon shading, ink outlines, grain).
+The first impression: a loading screen with the mission patch, then the Observatory hero where a black hole eats the name **DIEGO✦** and an asteroid brings it back ([D-055](../decisions.md)). This is also the first 3D scene, so it proves the style pipeline (toon shading, ink outlines, grain).
 
 ## User stories
 
 - As a first-time visitor, I see the name and tagline instantly, then a short, honest loading screen.
-- As a visitor, I watch the black hole eat the name and the name re-form, and I can still read the name most of the time.
+- As a visitor, I watch the black hole eat the name and an asteroid bring it back, and I can still read the name most of the time.
 - As a curious visitor, moving my pointer (or tilting my phone) makes the scene shift in depth, and moving near the black hole speeds up its pull.
 - As a visitor, I can launch, open the terminal or switch to plain view from the hero.
 - As a visitor, I can switch between plain view and the universe at any time, and the site remembers my choice.
@@ -28,7 +28,7 @@ The first impression: a loading screen with the mission patch, then the Observat
 - Takes as long as loading takes; no artificial delay. After ~8 s, a "continue in plain view" link appears.
 
 **The Observatory scene**
-- A dark hill with a small observatory dome and telescope, a navy-to-horizon sky gradient, placeholder stars (feature 09 replaces them with the real sky), and the **black hole** high in the frame, design E ([D-053](../decisions.md)): a wide, almost edge-on banded disk in sun/orange/red, its far side bent up over the hole as a hump and its underside as a smaller arc below, around a void shadow with a thin sun photon ring. The disk is tilted so the hill sees it from just above, so the hump is always on top.
+- A dark hill with a small observatory dome and telescope, in the silhouette style ([D-055](../decisions.md)): hill and observatory are one `hill`-coloured shape whose upper edge the black hole lights with a thin `orange` rim, the observatory has an `orangeInk` door and `sun` windows, and the `sun` telescope points at the black hole; a navy-to-horizon sky gradient, placeholder stars (feature 09 replaces them with the real sky), and the **black hole** high in the frame, design E ([D-053](../decisions.md)): a wide, almost edge-on banded disk in sun/orange/red, its far side bent up over the hole as a hump and its underside as a smaller arc below, around a void shadow with a thin sun photon ring. The disk is tilted so the hill sees it from just above, so the hump is always on top.
 - Built in code, poster style (see [design/world-3d.md](../design/world-3d.md)).
 
 **The name loop (≈12 s, repeats)**
@@ -36,11 +36,11 @@ The first impression: a loading screen with the mission patch, then the Observat
 | Time | What happens |
 |---|---|
 | 0–5 s | Name fully readable. The black hole idles; the disk turns slowly. |
-| 5–8.5 s | **Spaghettification:** the ✦ is pulled first, then the letters nearest the hole. Each stretches along its path, shifts toward red, and spirals into the disk. Riso misregistration on the letter at the moment of the tug. |
+| 5–8.5 s | **Spaghettification:** the ✦ is pulled first, then the letters nearest the hole. Each becomes a thin ribbon along its path (stretched, thinned, shrinking), steps cream → sun → orange → red, and spirals into the disk, vanishing at the event horizon. Riso misregistration on the letter at the moment of the tug. |
 | 8.5–9.5 s | Name gone; the disk flares briefly. |
-| 9.5–12 s | **Hawking radiation:** faint sparks leak from the ring, drift out, gather, and click back into letters, the ✦ first. |
+| 9.5–12 s | **Asteroid return** ([D-055](../decisions.md)): a small toon-shaded cream rock with an ink outline and a comet trail (orange with an ink edge, sun, cream) flies in from the upper left on a straight line in about 0.6 s and cracks open where the name sits. A cream ring and shards fly out, and the letters pop back from the middle outward. The name is whole again at about 10.8 s. |
 
-- Readable time ≥ 1/3 of the loop (here 5 s of 12 s plus the re-forming phase).
+- Readable time ≥ 1/3 of the loop (here about 6 s of 12 s).
 - **Pointer near the black hole** speeds up the pull (time scale up to ~1.6×).
 - The eaten letters are drawn in the canvas over the **real HTML text**, which stays in the DOM for search engines and screen readers (visually hidden only while the canvas copy is showing).
 

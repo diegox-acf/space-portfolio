@@ -27,7 +27,7 @@ Quiet, characterful sound that makes the poster world feel physical: an ambient 
 | Card open / close | Paper slide |
 | Terminal keys and switches | Relay clacks; CRT hum while open |
 | Black hole eats letters | Short descending "zip" per letter |
-| Hawking re-form | Sparkle |
+| Asteroid return (D-055) | Short whoosh, then a crack |
 | Gravity trap | Low rumble + "garbage-collected" blip |
 
 **Mute:** in the hero and the HUD, keyboard shortcut **M**, remembered locally. Muted by default? No: on after the first click, unless the visitor muted before.

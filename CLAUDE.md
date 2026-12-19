@@ -27,7 +27,7 @@ Owner: Diego Adrian Charca Flores ("Diegox"). Solo project, built with Claude.
   - Reviewers **report only**; the main session makes the fixes. Tell every agent: pnpm only (some ECC prompts say `npx`/`npm`), and `docs/` is the source of truth.
   - At most two builder agents, only for `[P]` tasks in separate folders. Only one agent runs tests at a time. One feature at a time.
 - Spec Kit's CLI for this repo is pinned: `uvx --from specify-cli==1.5.1 specify …`. The global `specify` is an older version used by other projects: don't use or upgrade it here.
-- Status: feature 01 (plain view and foundation) is approved by Diego (2026-12-19); pull request #1 is ready to merge. Next is feature 02.
+- Status: feature 01 (plain view and foundation) is approved by Diego and merged into `main` (PR #1, 2026-12-19). Feature 02 is next, on branch `002-loading-and-hero`; its hero design is picked (D-055).
 
 ## Stack (details and reasons: `docs/engineering/stack.md`)
 
