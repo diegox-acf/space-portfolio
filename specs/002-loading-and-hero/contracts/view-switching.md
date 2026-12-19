@@ -6,7 +6,7 @@ Every control that changes the view, and what it does to the remembered choice. 
 
 | Control | Where | Does | `sp:view` | Transition |
 |---|---|---|---|---|
-| **Enter the universe** | Plain header, every page, when the device can run it | Opens the hero on `/` and starts the universe | → `universe` | S3 |
+| **Enter the universe** | Plain header, every page, when the device can run it | Runs the device check if it hasn't run, then opens the hero on `/` and starts the universe. If the tier is `none`, stays plain and hides itself | → `universe` | S3 |
 | **plain view** | Hero; loading screen | Stops the universe, shows the plain page for the same address | → `plain` | S3 |
 | **continue in plain view** | Loading screen, after 8 s | Same as plain view, for this visit only (D-058) | unchanged | S3 |
 | **▶ Launch** | Hero, until feature 03 | Scrolls down to the Projects section below the hero (D-057) | unchanged | Smooth scroll; jump under reduced motion |
@@ -25,7 +25,7 @@ S3 between pages (Terminal, Enter the universe from another page): the current p
 ## Rules
 
 - **Only "Enter the universe" and "plain view" write `sp:view`.**
-- **With `sp:view=plain`,** no universe file is requested on any page until "Enter the universe" is picked. Checked by a test that records every request.
+- **With `sp:view=plain`,** no universe file is requested on any page until "Enter the universe" is picked. Universe files are the scene's chunks (`universe/files.json` and the manifest itself), the device-check chunk and `/gpu-benchmarks/*`. "Enter the universe" shows from the head script's quick WebGL2 check. Checked by a test that records every request.
 - **A failure never writes `sp:view`.** The next reload decides from the table again.
 - **Every switch is announced** and moves focus to the new view's `h1` ([hero-dom.md](./hero-dom.md)).
 - **Switching to plain view during loading** aborts the downloads that haven't finished and mounts nothing.

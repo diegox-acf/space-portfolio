@@ -84,7 +84,7 @@ That is estimated at 5 to 8 KB, so about 125 KB. **GSAP stays out of the first l
    - otherwise `plain`.
 
    CSS lays the home page out from this value, so the hero stage doesn't push the sections down after paint (CLS < 0.05).
-2. **At idle,** a small separate chunk (detect-gpu plus our capability module, about 4 KB) does the real check. It creates a WebGL2 context, asks detect-gpu for the GPU tier with `benchmarksURL` pointing at our own copy, and reads `matchMedia` (reduced motion, coarse pointer) and the connection.
+2. **At idle** (skipped when plain view is remembered: then "Enter the universe" shows from the head script's WebGL2 check and runs the full check when clicked, FR-021, D-062), a small separate chunk (detect-gpu plus our capability module, about 4 KB) does the real check. It creates a WebGL2 context, asks detect-gpu for the GPU tier with `benchmarksURL` pointing at our own copy, and reads `matchMedia` (reduced motion, coarse pointer) and the connection.
 3. **Device tier** (`world-3d.md`):
 
    | Condition | Tier |

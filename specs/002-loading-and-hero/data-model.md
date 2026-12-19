@@ -61,14 +61,14 @@ A pure function. It decides what the site does on a page view.
 | Route | Tier | Remembered | Visit | Data saver or slow | Result |
 |---|---|---|---|---|---|
 | any | `none` | any | any | any | **unavailable**: plain, no "Enter the universe" |
-| any | any | `plain` | any | any | **offer**: plain, "Enter the universe" shown |
+| any | not checked | `plain` | any | any | **offer** if the head script's quick WebGL2 check passes, otherwise **unavailable**. The device check doesn't run, so no universe file is fetched (FR-021) |
 | not `/` | ≥ `low` | not `plain` | any | any | **offer** (until feature 04, FR-003) |
 | `/` | ≥ `low` | not `plain` | `plainThisVisit` or `failedThisVisit` | any | **offer** |
 | `/` | ≥ `low` | `universe` | neither | any | **start** (one tier lower when data saver or slow, D-059) |
 | `/` | ≥ `low` | absent | neither | no | **start** |
 | `/` | ≥ `low` | absent | neither | yes | **offer** |
 
-"Enter the universe" always starts it, whatever the table says, as long as the tier isn't `none`. It also writes `sp:view = universe`.
+"Enter the universe" always starts it, whatever the table says, as long as the tier isn't `none`. It runs the full device check first when it hasn't run yet (plain view remembered); if the tier is `none`, the visitor stays plain and the control disappears. It also writes `sp:view = universe`.
 
 ## Universe status
 

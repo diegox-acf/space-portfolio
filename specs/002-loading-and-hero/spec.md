@@ -180,7 +180,7 @@ Moving the pointer shifts the scene in six depth layers, from the still sky to t
 **Switching and the remembered choice**
 
 - **FR-020**: The hero's "plain view" link and the plain header's "Enter the universe" MUST switch views with the S3 poster swap ([motion.md](../../docs/design/motion.md)). "Enter the universe" MUST appear on every plain page, at phone and laptop size, only when the device can run the universe.
-- **FR-021**: The choice MUST be remembered on the device and survive a reload. With plain view remembered, no universe code or data may be downloaded until the visitor switches back.
+- **FR-021**: The choice MUST be remembered on the device and survive a reload. With plain view remembered, no universe file may be downloaded until the visitor switches back. Universe files are the scene's code, the device-check code and the GPU benchmark data.
 - **FR-022**: Every switch MUST be announced to screen readers and MUST move focus to the new view's main heading.
 - **FR-023**: In universe mode, the home page's first screen MUST be the hero as designed, and the same plain sections as plain view, and the footer, MUST follow below it, visible to everyone and reachable by keyboard ([D-057](../../docs/decisions.md)). The plain header does not appear over the hero, as in the study; its links are reachable in the sections below and on every other page.
 
@@ -219,7 +219,7 @@ Moving the pointer shifts the scene in six depth layers, from the still sky to t
 - **SC-002**: The hero download stays under 1 MB compressed, and the plain pages' first-load script stays under 150 KB.
 - **SC-003**: Over three loops, the name is whole for at least 4 s of every 12 s.
 - **SC-004**: The hero runs at 60 fps on the test laptop and 30+ fps on the mid-range test phone, with under 150,000 triangles and 100 draw calls.
-- **SC-005**: In every test run, a switch is remembered across a reload, and with plain view remembered not a single universe file is requested.
+- **SC-005**: In every test run, a switch is remembered across a reload, and with plain view remembered not a single universe file (scene, device check or benchmark data) is requested.
 - **SC-006**: In every test run, a forced crash or lost 3D context shows the plain page with the notice within 1 s, at the same address.
 - **SC-007**: Automated accessibility checks find no WCAG 2.2 AA violations on the hero and the loading screen at laptop and phone size, and a keyboard reaches every hero action in order.
 - **SC-008**: With reduced motion, nothing moves except fades of at most 250 ms and the slow glow on the ✦.

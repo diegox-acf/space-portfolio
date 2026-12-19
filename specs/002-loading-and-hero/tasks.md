@@ -28,11 +28,12 @@ description: "Task list for feature 002, loading + Observatory hero"
 
 - [ ] T001 Add the pinned dependencies from `specs/002-loading-and-hero/research.md` R1 with `pnpm add` (exact versions): three 0.187.0, @react-three/fiber 9.8.2, @react-three/drei 10.7.9, gsap 3.15.1, @gsap/react 2.1.2, zustand 5.1.0, maath 0.10.8, detect-gpu 5.0.70, plus `@types/three` matching 0.187 as a dev dependency. Check that `pnpm typecheck` and `pnpm build` still pass in `package.json` / `pnpm-lock.yaml`
 - [ ] T002 [P] Write the failing token tests first in `tests/unit/tokens.test.ts`: the `heroLoop`, `parallax`, `plainOffer` and `pull` groups exist with the values in `specs/002-loading-and-hero/data-model.md` › New tokens, and are exported to CSS and TypeScript. Then add them to `tokens/motion.json`, teach `scripts/tokens.ts` the new groups if needed, and run `pnpm tokens` to regenerate `tokens/generated/`
-- [ ] T003 [P] Ignore `public/gpu-benchmarks/` in `.gitignore`. Add `Cache-Control: public, max-age=31536000, immutable` for `/gpu-benchmarks/(.*)` to `vercel.json` and to the local server's header rules in `scripts/serve-out.ts`, with a failing test first in `tests/unit/vercel-config.test.ts` (`specs/002-loading-and-hero/contracts/headers.md`)
+- [ ] T003 [P] Ignore `public/gpu-benchmarks/` in `.gitignore`. Add `Cache-Control: public, max-age=31536000, immutable` for `/gpu-benchmarks/(.*)` to `vercel.json` (the local server already reads its headers from it), with a failing test first in `tests/unit/vercel-config.test.ts` (`specs/002-loading-and-hero/contracts/headers.md`)
 - [ ] T004 [P] Add a `no-restricted-imports` rule in `eslint.config.mjs`. Files in `app/`, `src/plain/`, `src/ui/`, `src/state/` and `src/lib/` may not statically import `three`, `@react-three/*`, `gsap`, `@gsap/react`, `maath`, `detect-gpu` or anything under `src/universe/`; dynamic `import()` stays allowed (plan › Structure Decision). Prove it fires on a throwaway file, then delete the file
 - [ ] T005 [P] Create the end-to-end support in `tests/e2e/support/universe.ts`:
   - an init script that makes `WEBGL_debug_renderer_info` report a desktop GPU name, so detect-gpu doesn't rate SwiftShader as tier 0 (research R8);
   - an opt-in init script that makes the next WebGL draw call throw when `window.__spCrash = true`;
+  - a console listener that fails the test on any console error or page error (FR-030, SC-010), on by default for every universe test;
   - helpers: install and pause `page.clock` before `goto`, wait for `html[data-universe]`, lose the context with `WEBGL_lose_context`, read `out/universe/files.json`, record requests, and a Chromium DevTools Protocol session that reports cache hits.
 
   Export a Playwright `test` with these as fixtures.
@@ -45,7 +46,7 @@ description: "Task list for feature 002, loading + Observatory hero"
 
 ### Tests first ⚠️
 
-- [ ] T006 [P] Write failing tests in `tests/unit/start-decision.test.ts` for every row of `specs/002-loading-and-hero/data-model.md` › Start decision, including "Enter the universe" overriding the table unless the tier is `none`, and D-059 (remembered universe + data saver → start, one tier lower)
+- [ ] T006 [P] Write failing tests in `tests/unit/start-decision.test.ts` for every row of `specs/002-loading-and-hero/data-model.md` › Start decision, including "Enter the universe" overriding the table unless the tier is `none`, D-059 (remembered universe + data saver → start, one tier lower), and plain view remembered with and without WebGL2 from the head script (offer / unavailable, no device check)
 - [ ] T007 [P] Write failing tests in `tests/unit/tier.test.ts` for data-model.md › Device tier: the mapping table in research R4, one step lower for `Capability.saveData` or `Capability.slow`, never below `low`, a runtime drop of one step that never rises. Also cover data-model.md › `Capability.slow` (`saveData`, `effectiveType` `slow-2g` or `2g`, a missing API counts as not slow)
 - [ ] T008 [P] Write failing tests in `tests/unit/view-choice.test.ts` for data-model.md › View choice (`sp:view`):
   - only `plain` and `universe` are stored;
@@ -60,12 +61,12 @@ description: "Task list for feature 002, loading + Observatory hero"
 
 ### Implementation
 
-- [ ] T011 [P] Implement `src/state/start-decision.ts` and `src/state/tier.ts` (pure functions) until T006 and T007 pass
-- [ ] T012 [P] Implement `src/state/view-choice.ts` (read and write `sp:view`, visit state in memory) until T008 passes
-- [ ] T013 Implement the zustand store in `src/state/mode-store.ts`: view, universe status, tier, visit state, and the html attribute sync, until T009 passes
+- [ ] T011 [P] Implement `src/state/start-decision.ts` (data-model.md › Start decision) and `src/state/tier.ts` (data-model.md › Device tier, `Capability.saveData`, `Capability.slow`) as pure functions, until T006 and T007 pass
+- [ ] T012 [P] Implement `src/state/view-choice.ts` (data-model.md › View choice `sp:view`; › Visit state `plainThisVisit`, `failedThisVisit` in memory) until T008 passes
+- [ ] T013 Implement the zustand store in `src/state/mode-store.ts`: view, data-model.md › Universe status (every transition), tier, visit state, and the html attribute sync, until T009 passes
 - [ ] T014 Extend `src/plain/boot-script.ts` with the provisional `data-view` until T010 passes. Keep it small; the build recomputes its policy hash. Add the CSS in `app/globals.css` that lays the home page out from `html[data-view]`, so the hero stage takes its height before first paint (no layout shift)
 - [ ] T015 [P] Write `scripts/copy-gpu-benchmarks.ts`. It copies `node_modules/detect-gpu/dist/benchmarks/*.json` to `public/gpu-benchmarks/<detect-gpu version>/`. Run it before `next build` in `pnpm build` and before `pnpm dev` (`package.json`), with a test in `tests/unit/copy-gpu-benchmarks.test.ts` on a temporary folder (`contracts/commands.md`)
-- [ ] T016 Implement `src/universe/capability.ts` (its own dynamic chunk): WebGL2 context check, `getGPUTier({ benchmarksURL: '/gpu-benchmarks/<version>' })`, `matchMedia` for reduced motion and coarse pointer, and `navigator.connection`. It returns data-model.md › Capability. Add the client component `src/plain/universe-gate.tsx`, mounted once in `app/layout.tsx`. At idle it imports the capability chunk, runs the start decision with the route and the store, and writes the result to the store. Test with a mocked capability in `tests/component/universe-gate.test.tsx`
+- [ ] T016 Implement `src/universe/capability.ts` (its own dynamic chunk): WebGL2 context check, `getGPUTier({ benchmarksURL: '/gpu-benchmarks/<version>' })`, `matchMedia` for reduced motion and coarse pointer, and `navigator.connection`. It returns data-model.md › Capability `webgl2`, `gpuTier`, `isMobile`, `saveData`, `slow`, `reducedMotion` and `coarsePointer`. Add the client component `src/plain/universe-gate.tsx`, mounted once in `app/layout.tsx`. When plain view is remembered it skips the device check and uses the head script's WebGL2 result (data-model.md › Start decision, row 2; FR-021). Otherwise, at idle it imports the capability chunk, runs the start decision with the route and the store, and writes the result to the store. Test with a mocked capability in `tests/component/universe-gate.test.tsx`
 
 **Checkpoint**: run `pnpm test` for the touched files and `pnpm build`. The plain site behaves as before, and `html[data-universe]` reaches `off` or a decision.
 
@@ -106,10 +107,10 @@ description: "Task list for feature 002, loading + Observatory hero"
 - [ ] T022 [US1] Create the universe entry `src/universe/universe.tsx`. It exports the marker string `sp:universe-entry` and mounts a minimal R3F `<Canvas>` (`frameloop="never"`, `aria-hidden`, DPR from the tier) drawing the sky only, and reports its first frame to the store. US2 replaces the sky with the Observatory
 - [ ] T023 [US1] Add the manifest step to `scripts/finalize-export.ts` until T017 passes. It writes `out/universe/files.json` (`contracts/commands.md`) and fails the build if the chunks aren't found
 - [ ] T024 [US1] Extend `scripts/check-size.ts` with the hero budget and the first-load guard until T019 passes. Run `pnpm build && pnpm check:size` and note the hero size in the task
-- [ ] T025 [P] [US1] Implement `src/universe/logic/progress.ts` until T018 passes
+- [ ] T025 [P] [US1] Implement `src/universe/logic/progress.ts` (data-model.md › Loading progress `segments`, `countdown`, `offerShown`) until T018 passes
 - [ ] T026 [US1] Implement `src/universe/loader.ts` (its own small dynamic chunk):
   - fetch `universe/files.json`;
-  - stream every file with an `AbortController`, counting bytes into the store;
+  - stream every file with an `AbortController`, counting `bytesRead` and `bytesTotal` into the store (data-model.md › Loading progress);
   - then `import('./universe')`;
   - fall back to milestones when there is no manifest;
   - drop the result if the view changed meanwhile (research R5).
@@ -146,7 +147,8 @@ description: "Task list for feature 002, loading + Observatory hero"
   - Launch scrolls to `#projects` and focuses its heading;
   - Terminal links to `/system`;
   - the plain header is hidden in universe mode on `/`;
-  - `sp:view` is unchanged by Launch and Terminal (D-056, D-057).
+  - `sp:view` is unchanged by Launch and Terminal (D-056, D-057);
+  - there is no Continue flight control (FR-019).
 - [ ] T034 [P] [US2] Write failing end-to-end tests in `tests/e2e/hero.spec.ts`, laptop and phone, with the fake clock:
   - `data-phase` at 0, 5, 8.5, 9.5 and 10.8 s;
   - `data-phase` sampled every 100 ms over three loops: whole ≥ 4 s of every 12 (SC-003);
@@ -156,7 +158,9 @@ description: "Task list for feature 002, loading + Observatory hero"
   - the sections below reachable by Tab, and no frames drawn while scrolled away;
   - Launch and Terminal stand-ins, with a reload of `/` still opening the hero;
   - the phone layout (black hole above the name, full-width actions);
-  - reduced motion: `data-phase` stays `whole`.
+  - reduced motion: `data-phase` stays `whole`;
+  - resize the viewport from laptop to phone mid-loop: the layout switches and `data-phase` keeps advancing (edge case);
+  - turn reduced motion on during the pull: the name is whole at once; turn it off: the loop restarts from `whole` (edge case).
 
 ### Implementation for User Story 2
 
@@ -177,12 +181,12 @@ description: "Task list for feature 002, loading + Observatory hero"
   - re-render on resize, tier or motion changes.
 
   No allocations or React state updates per frame.
-- [ ] T039 [P] [US2] Implement `src/universe/logic/loop.ts` (`loopAt(t)`, ported from the study's `at(t)`) until T031 passes
+- [ ] T039 [P] [US2] Implement `src/universe/logic/loop.ts` (`loopAt(t)`, ported from the study's `at(t)`; data-model.md › Name loop `t`, `phase` and the per-letter state, progress and colour step) until T031 passes
 - [ ] T040 [US2] Implement the 2D overlays in `src/universe/overlay/`:
   - `ink.ts`: letters while they move (thin ribbons, colour steps, `holeClip` at the event horizon, the print offset at the first tug), plus the impact ring and shards;
   - `trail.ts`: the three-band comet trail, clipped around the rock.
 
-  Read the font and metrics from the HTML wordmark's computed style. Toggle the HTML letters' visibility and the hero's `data-phase` from the driver, by ref, only when they change (`contracts/hero-dom.md` › `data-phase`).
+  Draw from `loopAt(t)` (data-model.md › Name loop per-letter state and colour step). Read the font and metrics from the HTML wordmark's computed style. Toggle the HTML letters' visibility and the hero's `data-phase` from the driver, by ref, only when they change (`contracts/hero-dom.md` › `data-phase`).
 - [ ] T041 [US2] Compose `src/universe/universe.tsx`: the canvas, the scene, the overlays mounted over the hero by layer (`contracts/hero-dom.md` › Layers), drei `PerformanceMonitor` lowering the tier one step on decline, and the loop driven by the frame driver. Under reduced motion: a still disk and a CSS glow on the ✦ in `app/globals.css`
 - [ ] T042 [US2] Add the hero actions in `src/plain/home/hero-actions.tsx`:
   - **▶ Launch:** the feature 01 B4 button plus the B3 orbiting spark in CSS, stopped under reduced motion. It scrolls to Projects (smooth; a jump under reduced motion) and focuses its heading.
@@ -211,7 +215,7 @@ description: "Task list for feature 002, loading + Observatory hero"
 - [ ] T047 [P] [US3] Write failing component tests in `tests/component/announcer.test.tsx` for the live region messages and focus targets in `contracts/hero-dom.md` › Live region announcements
 - [ ] T048 [P] [US3] Write failing end-to-end tests in `tests/e2e/switching.spec.ts`, laptop and phone:
   - plain view from the hero: S3, "Plain view on", focus on the `h1`, remembered after a reload;
-  - with plain view remembered, three pages open with zero universe requests (SC-005);
+  - with plain view remembered, three pages open with zero universe requests, counting the scene chunks, the manifest, the device-check chunk and `/gpu-benchmarks/*` (SC-005), and "Enter the universe" is still shown;
   - "Enter the universe" on `/about` opens the hero on `/`, "Universe on", remembered;
   - Terminal plays S3 to `/system`;
   - switching during loading aborts and mounts nothing;
@@ -223,8 +227,8 @@ description: "Task list for feature 002, loading + Observatory hero"
 
 - [ ] T049 [P] [US3] Implement the S3 swap helper `src/ui/s3-swap.ts` with the Web Animations API: `scene`, `leave` and `slide` tokens, and `reduced` under reduced motion. Include a variant that runs before and after a client-side navigation (`contracts/view-switching.md` › Transitions)
 - [ ] T050 [P] [US3] Implement the live region `src/ui/announcer.tsx`, mounted in `app/layout.tsx`, until T047 passes
-- [ ] T051 [US3] Add "Enter the universe" in `src/plain/enter-universe.tsx` and place it in `src/plain/site-header.tsx` at both sizes. It writes `sp:view = universe`, plays S3, navigates to `/` with the router and starts the universe. Make T046 pass
-- [ ] T052 [US3] Wire "plain view" (hero and loading screen) and Terminal to the store and S3 in `src/plain/home/hero-actions.tsx` and `src/plain/home/loading-screen.tsx`. A plain pick aborts loading, unmounts and frees the scene, writes `sp:view = plain` and moves focus to the page's `h1`. Terminal plays S3, navigates to `/system` and writes nothing
+- [ ] T051 [US3] Add "Enter the universe" in `src/plain/enter-universe.tsx` and place it in `src/plain/site-header.tsx` at both sizes. It runs the device check first if it hasn't run, and hides itself when the tier is `none`. Then it writes data-model.md › View choice `sp:view = universe`, plays S3, navigates to `/` with the router and starts the universe. Make T046 pass
+- [ ] T052 [US3] Wire "plain view" (hero and loading screen) and Terminal to the store and S3 in `src/plain/home/hero-actions.tsx` and `src/plain/home/loading-screen.tsx`. A plain pick aborts loading, unmounts and frees the scene, writes data-model.md › View choice `sp:view = plain` ("continue in plain view" sets › Visit state `plainThisVisit` instead) and moves focus to the page's `h1`. Terminal plays S3, navigates to `/system` and writes nothing
 - [ ] T053 [US3] Run T046–T048 until they pass at both sizes
 - [ ] T054 [US3] Run `ecc:typescript-reviewer` and `ecc:react-reviewer` in parallel on US3. Fix the findings in the main session
 
@@ -254,8 +258,8 @@ description: "Task list for feature 002, loading + Observatory hero"
 
 ### Implementation for User Story 4
 
-- [ ] T058 [US4] Add the three capture points in `src/universe/universe.tsx` and `src/universe/driver.ts`: an error boundary around the universe tree, the driver's `catch`, and a `webglcontextlost` listener on the canvas, all calling `fail()`. `fail()` stops the driver, unmounts the scene, disposes the module cache, calls `renderer.dispose()` and `forceContextLoss()`, and sets `data-universe=failed` (research R6). Check that `gl.info.memory` returns to zero
-- [ ] T059 [US4] Build `src/ui/failure-notice.tsx`, shown in `app/layout.tsx` when `data-universe=failed`, with "try again" calling the store. Make T055 and T056 pass
+- [ ] T058 [US4] Add the three capture points in `src/universe/universe.tsx` and `src/universe/driver.ts`: an error boundary around the universe tree, the driver's `catch`, and a `webglcontextlost` listener on the canvas, all calling `fail()`. `fail()` stops the driver, unmounts the scene, disposes the module cache, calls `renderer.dispose()` and `forceContextLoss()`, and sets data-model.md › Universe status `failed` and › Visit state `failedThisVisit` (research R6). Check that `gl.info.memory` returns to zero
+- [ ] T059 [US4] Build `src/ui/failure-notice.tsx`, shown in `app/layout.tsx` when `data-universe=failed`, with "try again" calling the store, which clears data-model.md › Visit state `failedThisVisit` and goes to `checking`. Make T055 and T056 pass
 - [ ] T060 [US4] Apply data saver and the slow connection to the tier in `src/universe/capability.ts`, through `src/state/tier.ts`. Make sure "offer" shows "Enter the universe" in the header
 - [ ] T061 [US4] Run T055–T057 until they pass at both sizes
 - [ ] T062 [US4] Run `ecc:typescript-reviewer` and `ecc:react-reviewer` in parallel on US4. Fix the findings in the main session
@@ -290,8 +294,8 @@ description: "Task list for feature 002, loading + Observatory hero"
 
 ### Implementation for User Story 5
 
-- [ ] T066 [P] [US5] Implement `src/universe/logic/parallax.ts` and `src/universe/logic/pull.ts` until T063 and T064 pass
-- [ ] T067 [US5] Add the camera nudge in `src/universe/observatory/camera-rig.tsx` with `gsap.quickTo` (`follow`, `slide`) inside `useGSAP`. Move the DOM name layer by its depth factor in the driver, and smooth `timeScale` with `easing.damp` near the black hole (pointers only)
+- [ ] T066 [P] [US5] Implement `src/universe/logic/parallax.ts` (data-model.md › Parallax) and `src/universe/logic/pull.ts` (data-model.md › Name loop `timeScale`) until T063 and T064 pass
+- [ ] T067 [US5] Add the camera nudge in `src/universe/observatory/camera-rig.tsx` with `gsap.quickTo` (`follow`, `slide`) inside `useGSAP`. Move the DOM name layer by its depth factor in the driver, and smooth data-model.md › Name loop `timeScale` with `easing.damp` near the black hole (pointers only). The offsets come from data-model.md › Parallax
 - [ ] T068 [US5] Add `src/universe/input/tilt.ts`:
   - on the first tap on the hero, call `DeviceOrientationEvent.requestPermission()` where it exists;
   - use tilt after permission, and the idle drift without it;
@@ -303,7 +307,7 @@ description: "Task list for feature 002, loading + Observatory hero"
 
 ## Phase 8: Polish and finishing
 
-- [ ] T071 [P] Extend `tests/e2e/security.spec.ts`: no policy violation and no request to another domain with the universe loading and running, after each switch and after a forced failure (`contracts/headers.md` › Must hold)
+- [ ] T071 [P] Extend `tests/e2e/security.spec.ts`: no policy violation and no request to another domain with the universe loading and running, after each switch and after a forced failure (`contracts/headers.md` › Must hold). After those journeys, `localStorage` holds only `sp:view` and `sp:motion` (FR-029)
 - [ ] T072 [P] Extend `tests/e2e/a11y.spec.ts`: forced colours and 200% zoom on the hero, the loading screen and the notice (FR-030)
 - [ ] T073 [P] Update the status in `CLAUDE.md` and `docs/README.md`, and add the benchmark copy step to the Commands section of `CLAUDE.md`
 - [ ] T074 Run `ecc:code-reviewer`, `ecc:a11y-architect` and `ecc:performance-optimizer` in parallel on the whole feature (pnpm only, `docs/` is the source of truth). Fix the findings in the main session
