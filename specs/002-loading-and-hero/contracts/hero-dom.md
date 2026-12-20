@@ -20,7 +20,7 @@ What the hero, the loading screen and the notice expose. CSS, tests and screen r
   <section class="hero" data-phase="whole|pull|gone|return" aria-labelledby="hero-name">
     <h1 id="hero-name">Diego Adrian Charca Flores</h1>       small caps, above the wordmark
     <p role="img" aria-label="Diegox">DIEGO✦</p>             letters aria-hidden
-    <p>[tagline]</p>
+    <p class="tagline">…</p>                    still line, spoken line and board (below, D-065)
     <div class="hero-actions">
       <button>▶ Launch</button>                 scrolls to #projects, focus to its heading (D-057)
       <a href="/system">&gt;_ Terminal</a>      S3 to the map page (D-056)
@@ -38,6 +38,25 @@ live region (root layout): role="status"
 - **One `h1`:** the full name, the same element plain view uses. The wordmark's accessible name is "Diegox"; its letters are `aria-hidden`.
 - **Tab order inside the hero:** Launch, Terminal, plain view. Every control is at least 44 px, and the focus ring is the feature 01 ring.
 - **On phones,** the actions are full width at the bottom of the stage. The black hole sits above the name.
+
+## Tagline (D-065)
+
+```text
+<p class="tagline">
+  <span class="tagline-still">Software developer · [first phrase]</span>
+  <span class="tagline-spoken">Software developer: [phrase], [phrase], ….</span>
+  <span class="tagline-board" aria-hidden="true"></span>      filled by the universe
+</p>
+```
+
+| State | Still line | Spoken line | Board |
+|---|---|---|---|
+| Plain view, or the universe not ready yet | Shown | `display: none` | `display: none` |
+| Universe ready (`data-universe="ready"`) | `display: none` | Visually hidden, read by screen readers | Shown: the lead, then one row of cells |
+
+- **The board** is drawn by the universe chunk into the empty container, so plain pages get no new script. It shows the lead "Software developer ·" and the cells; each cell holds one letter in `data-cell`.
+- **On a 320 px phone** the board stays one row inside the screen: its letters shrink to fit.
+- **Tests read** the board's text (the cells joined, trimmed) to check the current phrase and its centring.
 
 ## Layers (z order, lowest first)
 

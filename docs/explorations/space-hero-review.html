@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Space portfolio · Hero review: observatory, black hole join, tagline</title>
+<style>
+  :root{
+    --sky:#141c38;--horizon:#2f3f6e;--hill:#0a0e1f;--cream:#f3e6c8;--ink:#141a2e;--void:#05060c;
+    --orange:#f08a3c;--sun:#ffd27a;--red:#d9483b;--teal:#3fb8b0;--orangeInk:#9a4310;--tealInk:#1d6f69;
+    --paper:#fff7e6;--muted:#57545f;--arrive:cubic-bezier(.2,.9,.25,1.15)
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--sky);color:var(--cream);font:16px/1.5 system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+  body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.14;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .8 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+  :focus-visible{outline:3px dashed var(--sun)!important;outline-offset:3px;box-shadow:0 0 0 6px var(--ink)!important}
+  header,main,footer{max-width:1280px;margin:0 auto;padding:0 24px}
+  header{padding-top:28px}
+  .kick{font:800 12px/1 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--orange)}
+  h1{font-size:32px;font-weight:800;letter-spacing:-.01em;margin:8px 0 6px}
+  .lead{max-width:820px;margin:0 0 18px}
+  .lead code,.notes code{font:14px ui-monospace,Consolas,monospace;color:var(--sun)}
+
+  .btn{all:unset;box-sizing:border-box;position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border-radius:999px;font:700 16px system-ui,sans-serif;cursor:pointer;white-space:nowrap;background:var(--sky);color:var(--cream);border:3px solid var(--cream);box-shadow:0 4px 0 var(--void);transition:transform .14s var(--arrive),box-shadow .14s var(--arrive),background .15s}
+  .btn.pri{background:var(--orange);color:var(--ink);border-color:var(--ink);box-shadow:0 4px 0 var(--ink)}
+  .btn.sm{height:38px;padding:0 14px;font-size:14px}
+  .btn[aria-pressed="true"]{background:var(--orange);color:var(--ink);border-color:var(--ink);box-shadow:0 4px 0 var(--ink)}
+  .btn::before,.btn::after{content:"";position:absolute;inset:-3px;border-radius:inherit;border:3px solid;opacity:0;pointer-events:none;transition:transform .2s var(--arrive),opacity .12s}
+  .btn::before{border-color:var(--red)} .btn::after{border-color:var(--teal)}
+  .btn:hover{transform:translateY(-2px);text-shadow:-1.5px -1px 0 var(--red),1.5px 1px 0 var(--teal)}
+  .btn:hover::before{opacity:1;transform:translate(-3px,-2px)} .btn:hover::after{opacity:1;transform:translate(3px,2px)}
+  .btn:active{transform:translateY(4px);box-shadow:0 0 0 transparent;transition-duration:.05s;text-shadow:none}
+  .btn:active::before,.btn:active::after{opacity:0}
+  .card .btn{background:var(--paper);color:var(--ink);border-color:var(--ink);box-shadow:0 4px 0 var(--ink)}
+  .card .btn[aria-pressed="true"]{background:var(--orange)}
+
+  main{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:22px;align-items:start;padding-bottom:28px}
+
+  /* ---------- the hero stage ---------- */
+  .stage{position:relative;container-type:size;width:100%;aspect-ratio:16/9;border:3px solid var(--cream);border-radius:22px;overflow:hidden;background:linear-gradient(180deg,var(--sky) 0%,var(--sky) 38%,var(--horizon) 100%)}
+  .stage.phone{aspect-ratio:9/16;max-width:400px;justify-self:center}
+  .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .stage canvas.gl{z-index:0}
+  .stage canvas.ink{z-index:3;pointer-events:none}
+  .stage canvas.trail{z-index:1;pointer-events:none}
+  .name{position:absolute;z-index:2;left:6.8cqw;top:30cqh;will-change:transform}
+  .fn{margin:0;font:600 2.7cqh/1.2 system-ui,sans-serif;letter-spacing:.26em;text-transform:uppercase;color:var(--sun)}
+  .wm{font:800 21cqh/1 system-ui,"Segoe UI",Roboto,sans-serif;letter-spacing:.02em;color:var(--cream);text-shadow:.035em .035em 0 var(--red);margin:.1em 0 .08em;white-space:nowrap}
+  .g{display:inline-block}
+  .g.gone{visibility:hidden}
+  .g.sp svg{width:.72em;height:.72em;vertical-align:-.02em;margin-left:.04em;overflow:visible;filter:drop-shadow(.035em .035em 0 var(--red))}
+  .g.sp path{fill:var(--sun)}
+  .bl{display:inline-block;width:0;height:0}
+  .g.click{animation:clickin .42s var(--arrive)}
+  @keyframes clickin{0%{transform:scale(1.22);text-shadow:-.05em -.03em 0 var(--red),.05em .03em 0 var(--teal)}55%{transform:scale(.96)}100%{transform:scale(1)}}
+  .tg{margin:0;font-size:3.9cqh;line-height:1.3;opacity:.92;max-width:58cqw}
+  .actions{position:absolute;z-index:4;left:6.8cqw;top:73cqh;display:flex;gap:12px}
+  .plain{position:absolute;z-index:4;right:18px;top:14px;color:var(--cream);font-weight:700;font-size:14px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;background:none;border:0;padding:6px 2px;cursor:pointer;font-family:inherit}
+  .hint{position:absolute;z-index:4;left:50%;bottom:12px;transform:translateX(-50%);font-size:13px;font-weight:700;background:var(--cream);color:var(--ink);border:2px solid var(--ink);border-radius:999px;padding:3px 12px;pointer-events:none;white-space:nowrap}
+  .nogl{position:absolute;inset:0;z-index:5;display:none;place-items:center;text-align:center;padding:24px;background:var(--sky)}
+  .stage.phone .name{left:0;right:0;top:40cqh;text-align:center}
+  .stage.phone .fn{font-size:3.3cqw}
+  .stage.phone .wm{font-size:21cqw}
+  .stage.phone .tg{font-size:4.3cqw;max-width:none;padding:0 8cqw}
+  .stage.phone .actions{left:6cqw;right:6cqw;top:auto;bottom:6cqh;flex-direction:column}
+  .stage.phone .actions .btn{width:100%}
+  .stage.phone .hint{display:none}
+  .calm .g.sp path{animation:glow 3.2s ease-in-out infinite alternate}
+  @keyframes glow{from{fill:var(--sun)}to{fill:var(--paper)}}
+
+  /* ---------- the tagline wheel ---------- */
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .wheel{display:inline-block;position:relative;height:1.3em;vertical-align:bottom;overflow:hidden;text-align:left}
+  .wheel .ph{display:block;white-space:nowrap;line-height:1.3em}
+  .wheel.t1{perspective:5em}
+  .wheel .drum{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .6s var(--arrive)}
+  .wheel .drum .ph{position:absolute;left:0;top:0;width:100%;backface-visibility:hidden}
+  .wheel.t2 .ph{position:absolute;left:0;top:0;transition:transform .55s var(--arrive)}
+  .wheel.t2 .ph.in{transform:translateY(115%)}
+  .wheel.t2 .ph.out{transform:translateY(-115%)}
+  .wheel.t2 .ph.settle{animation:register .6s var(--arrive)}
+  @keyframes register{0%{text-shadow:-.07em -.05em 0 var(--red),.07em .05em 0 var(--teal)}100%{text-shadow:0 0 0 transparent,0 0 0 transparent}}
+  .wheel.t3{display:inline-flex;gap:.07em;height:auto;overflow:visible;vertical-align:-.2em}
+  .wheel.t3 .cell{position:relative;display:inline-block;width:.66em;height:1.3em;line-height:1.3em;text-align:center;background:var(--ink);border-radius:.14em;perspective:3em;font-size:.86em;font-weight:700}
+  .wheel.t3 .cell::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:var(--void)}
+  .wheel.t3 .ch{display:block}
+  /* one row on phones too: the letters shrink until the longest phrase fits the width (each cell is about .64em) */
+  .stage.phone .wheel.t3{font-size:min(1em, calc(84cqw / (var(--cells) * .64)))}
+  .stage.close .name,.stage.close .actions,.stage.close .plain,.stage.close .hint,.stage.close canvas.ink,.stage.close canvas.trail{visibility:hidden}
+
+  /* ---------- side panel ---------- */
+  .card{background:var(--cream);color:var(--ink);border:3px solid var(--ink);border-radius:14px;box-shadow:6px 6px 0 var(--void);padding:16px 18px}
+  .card .kick{color:var(--orangeInk)}
+  .card h2{font-size:24px;font-weight:800;margin:6px 0 8px;line-height:1.15}
+  .card h3{font:800 12px/1 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--orangeInk);margin:14px 0 8px}
+  .card p{font-size:14px;margin:0 0 8px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px}
+  .desc{font-size:14px;min-height:3em}
+  .stats{font:600 12.5px/1.45 ui-monospace,Consolas,"SF Mono",Menlo,monospace;background:var(--paper);border:2px solid var(--ink);border-radius:10px;padding:8px 10px;margin:8px 0 4px}
+  .ctl{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;font-size:15px;cursor:pointer}
+  .ctl input{appearance:none;-webkit-appearance:none;margin:0;position:relative;flex:none;cursor:pointer;width:48px;height:28px;border-radius:999px;border:3px solid var(--ink);background:transparent;transition:background .2s}
+  .ctl input::before{content:"";position:absolute;top:3px;left:3px;width:17px;height:17px;border-radius:50%;background:var(--ink);transition:transform .25s var(--arrive)}
+  .ctl input:checked{background:var(--orange)}
+  .ctl input:checked::before{transform:translateX(19px)}
+  .timeline{position:relative;display:flex;height:26px;border:2px solid var(--ink);border-radius:8px;overflow:hidden;font:700 11px/22px system-ui,sans-serif;margin:4px 0 6px}
+  .seg{padding-left:5px;white-space:nowrap;overflow:hidden;color:var(--ink)}
+  .s1{background:var(--paper)} .s2{background:var(--orange)} .s3{background:var(--red)} .s4{background:var(--sun)}
+  .mark{position:absolute;top:0;bottom:0;width:3px;margin-left:-1px;background:var(--ink);left:0}
+  .phase{font:600 13px/1.4 ui-monospace,Consolas,monospace;margin:0 0 8px}
+  .say{font-size:13px;color:var(--muted);min-height:1.4em;margin:6px 0 0}
+
+  .notes{border-top:3px solid var(--cream);margin-top:6px;padding:16px 0 40px;font-size:15px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:8px 32px}
+  .notes h3{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--orange);margin:0 0 8px}
+  .notes ul{margin:0 0 12px;padding-left:20px}
+  .notes li{margin:4px 0}
+  @media (max-width:980px){main{grid-template-columns:1fr}}
+  @media (prefers-reduced-motion:reduce){.btn,.btn::before,.btn::after,.ctl input,.ctl input::before{transition:none}.btn:hover{transform:none}}
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<header>
+  <div class="kick">Exploration · feature 02 · hero review (T045)</div>
+  <h1>Hero review: observatory, black hole join, tagline</h1>
+  <p class="lead">Diego's review of the built hero raised three design points. This page is the hero study with the picked options (hill H1, asteroid R3) and a row of choices for each point: how much detail the observatory gets, how the arc over the black hole joins the disk, and how the tagline turns through several phrases. Pick one of each; the picks become decisions, then docs, then code.</p>
+</header>
+
+<main>
+  <div class="stage" id="stage">
+    <canvas class="trail" id="trailInk" aria-hidden="true"></canvas>
+    <canvas class="ink" id="ink" aria-hidden="true"></canvas>
+    <div class="name" id="nameLayer">
+      <p class="fn">Diego Adrian Charca Flores</p>
+      <div class="wm" id="wm" role="img" aria-label="Diegox"><span class="g" aria-hidden="true">D</span><span class="g" aria-hidden="true">I</span><span class="g" aria-hidden="true">E</span><span class="g" aria-hidden="true">G</span><span class="g" aria-hidden="true">O</span><span class="g sp" aria-hidden="true"><svg viewBox="-50 -50 100 100"><path d="M0 -46 C 5 -10 10 -5 46 0 C 10 5 5 10 0 46 C -5 10 -10 5 -46 0 C -10 -5 -5 -10 0 -46 Z"/></svg></span><span class="bl" id="bl"></span></div>
+      <p class="tg"><span class="sr" id="tgSr"></span><span aria-hidden="true">Software developer · <span class="wheel" id="wheel"></span></span></p>
+    </div>
+    <div class="actions">
+      <button class="btn pri" type="button" data-demo><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg>Launch</button>
+      <button class="btn" type="button" data-demo><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 17 6-6-6-6"/><path d="M12 19h8"/></svg>Terminal</button>
+    </div>
+    <button class="plain" type="button" data-demo>plain view</button>
+    <span class="hint" aria-hidden="true">Move the pointer · near the black hole the pull speeds up</span>
+    <div class="nogl" id="nogl"><p>WebGL is off in this browser, so the scene can't be drawn.</p></div>
+  </div>
+
+  <aside class="card">
+    <div class="kick">Hero review · pick one of each</div>
+    <h2>Three changes to compare</h2>
+    <h3>1 · Observatory</h3>
+    <div class="row" role="group" aria-label="Observatory">
+      <button class="btn sm" type="button" data-obs="o1">O1 As built</button>
+      <button class="btn sm" type="button" data-obs="o2">O2 More detail</button>
+      <button class="btn sm" type="button" data-obs="o3">O3 Antennas</button>
+    </div>
+    <p class="desc" id="obsDesc"></p>
+    <h3>2 · Where the arc meets the disk</h3>
+    <div class="row" role="group" aria-label="Black hole join">
+      <button class="btn sm" type="button" data-join="j0">J0 As built</button>
+      <button class="btn sm" type="button" data-join="j1">J1 One bent disk</button>
+      <button class="btn sm" type="button" data-join="j2">J2 Ring behind</button>
+    </div>
+    <p class="desc" id="joinDesc"></p>
+    <h3>3 · Tagline</h3>
+    <div class="row" role="group" aria-label="Tagline">
+      <button class="btn sm" type="button" data-tag="t0">T0 Still</button>
+      <button class="btn sm" type="button" data-tag="t1">T1 Drum</button>
+      <button class="btn sm" type="button" data-tag="t2">T2 Roll</button>
+      <button class="btn sm" type="button" data-tag="t3">T3 Split-flap</button>
+    </div>
+    <p class="desc" id="tagDesc"></p>
+    <h3>Close-up</h3>
+    <div class="row" role="group" aria-label="Close-up">
+      <button class="btn sm" type="button" data-close="off">Off</button>
+      <button class="btn sm" type="button" data-close="bh">Black hole</button>
+      <button class="btn sm" type="button" data-close="obs">Observatory</button>
+    </div>
+    <label class="ctl">Tagline changes only while the name is whole <input type="checkbox" role="switch" id="t-sync"></label>
+
+    <h3>Screen</h3>
+    <div class="row" role="group" aria-label="Screen">
+      <button class="btn sm" type="button" data-layout="laptop" aria-pressed="true">Laptop</button>
+      <button class="btn sm" type="button" data-layout="phone" aria-pressed="false">Phone</button>
+    </div>
+
+    <h3>Name loop · 12 s</h3>
+    <div class="timeline" aria-hidden="true"><div class="seg s1" style="flex:5">Readable</div><div class="seg s2" style="flex:3.5">Pull</div><div class="seg s3" style="flex:1">Gone</div><div class="seg s4" style="flex:2.5">Return</div><span class="mark" id="mark"></span></div>
+    <p class="phase" id="phase">Readable · 0.0 s · pull ×1.00</p>
+    <div class="row">
+      <button class="btn sm" type="button" id="play" aria-pressed="false">Pause</button>
+      <button class="btn sm" type="button" id="jump">Watch the pull</button>
+      <button class="btn sm" type="button" id="jumpBack">Watch the return</button>
+    </div>
+
+    <label class="ctl">Name loop <input type="checkbox" role="switch" id="t-loop" checked></label>
+    <label class="ctl">Parallax <input type="checkbox" role="switch" id="t-px" checked></label>
+    <label class="ctl">Reduced motion <input type="checkbox" role="switch" id="t-calm"></label>
+    <label class="ctl">Ink outlines <input type="checkbox" role="switch" id="t-outline" checked></label>
+    <label class="ctl">Show the pull zone <input type="checkbox" role="switch" id="t-zone"></label>
+    <div class="stats" id="stats">Measuring…</div>
+    <p class="say" id="say" aria-live="polite"></p>
+  </aside>
+</main>
+
+<footer>
+  <div class="notes">
+    <div>
+      <h3>What to compare</h3>
+      <ul>
+        <li><b>Observatory:</b> O1 is the study's building as picked. O2 keeps the same silhouette and adds detail that reads against the sky: a lit slit, a catwalk with a railing, a porthole and a lamp, a radio mast with a red light. O3 adds a radio dish aimed at the black hole. All are built in code from simple shapes; the triangle count is in the panel.</li>
+        <li><b>Black hole join:</b> use the <b>Black hole</b> close-up. J0 shows the seam: the arc's bands are spaced by its own width, which grows to the disk's full radius at the sides, so they land at different radii from the disk's. J1 makes the arc from the disk itself, so the bands can't miss. J2 keeps a separate ring but lays the whole disk over it.</li>
+        <li><b>Tagline:</b> "Software developer ·" stays; the rest turns every 3 s. Phrases in brackets are samples until Diego writes the real ones. The switch tries a calmer timing: changes only while the name is whole (twice a loop), never while it's being pulled in or coming back.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Rules the tagline would follow</h3>
+      <ul>
+        <li><b>Reduced motion:</b> one phrase, no changes. The "Always reduce motion" switch is the way to stop it (WCAG 2.2.2).</li>
+        <li><b>Screen readers</b> hear the whole tagline once, as one sentence: "Software developer: phrase, phrase, phrase." The turning text is hidden from them, so nothing is announced every 3 s.</li>
+        <li><b>Open:</b> whether plain view turns the tagline too, or shows one line.</li>
+      </ul>
+      <h3>Not in this page</h3>
+      <ul>
+        <li>The loading screen lingering at T–00: a bug in the app, already fixed there.</li>
+        <li>three.js loads from a CDN here, like the other 3D studies. The real site self-hosts everything.</li>
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<script type="module">
+import * as THREE from 'three';
+import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+
+const C = { sky:0x141c38, horizon:0x2f3f6e, hill:0x0a0e1f, cream:0xf3e6c8, ink:0x141a2e, void:0x05060c, orange:0xf08a3c, sun:0xffd27a, red:0xd9483b, teal:0x3fb8b0, orangeInk:0x9a4310, tealInk:0x1d6f69, paper:0xfff7e6 };
+const CSS = { cream:'#f3e6c8', sun:'#ffd27a', orange:'#f08a3c', red:'#d9483b', teal:'#3fb8b0', paper:'#fff7e6', ink:'#141a2e' };
+const $ = (id) => document.getElementById(id);
+const S = {
+  ret: 'r3', obs: 'o3', join: 'j1', tag: 't3', tagSync: false, close: 'off', layout: 'laptop', loop: true, parallax: true, calm: matchMedia('(prefers-reduced-motion: reduce)').matches,
+  outlines: true, zone: false, playing: true, t: 0, prevT: 0, speed: 1,
+};
+
+const stage = $('stage'), ink = $('ink'), ctx = ink.getContext('2d'), nameLayer = $('nameLayer');
+const tink = $('trailInk'), tctx = tink.getContext('2d');      // the trail sits behind the HTML name, like the rock
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); }
+catch (e) { $('nogl').style.display = 'grid'; throw e; }
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.domElement.classList.add('gl');
+renderer.domElement.setAttribute('aria-hidden', 'true');
+stage.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, 16 / 9, 0.1, 400);
+scene.add(new THREE.AmbientLight(0xffffff, .5));
+const key = new THREE.DirectionalLight(0xffffff, 2.1);
+scene.add(key, key.target);
+
+/* ---------- shared look (as space-model-samples.html) ---------- */
+const ramp = new THREE.DataTexture(new Uint8Array([90,90,90,255, 170,170,170,255, 255,255,255,255]), 3, 1);
+ramp.minFilter = ramp.magFilter = THREE.NearestFilter; ramp.needsUpdate = true;
+const col = (hex) => new THREE.Color(hex);
+const toon = (hex, side = THREE.FrontSide) => new THREE.MeshToonMaterial({ color: hex, gradientMap: ramp, side });
+const flat = (hex, side = THREE.FrontSide) => new THREE.MeshBasicMaterial({ color: hex, side });
+const outlineMat = new THREE.ShaderMaterial({
+  uniforms: { color: { value: col(C.ink) }, thickness: { value: .045 } },
+  vertexShader: `uniform float thickness; void main(){ vec4 wp = modelMatrix * vec4(position, 1.0); vec3 wn = normalize(mat3(modelMatrix) * normal); wp.xyz += wn * thickness; gl_Position = projectionMatrix * viewMatrix * wp; }`,
+  fragmentShader: `uniform vec3 color; void main(){ gl_FragColor = vec4(color, 1.0);
+    #include <colorspace_fragment>
+  }`,
+  side: THREE.BackSide,
+});
+const hullCache = new Map();
+const hullOf = (geo) => {
+  if (!hullCache.has(geo.uuid)) {
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', geo.getAttribute('position').clone());
+    if (geo.index) g.setIndex(geo.index.clone());
+    const m = mergeVertices(g, 1e-4); m.computeVertexNormals(); hullCache.set(geo.uuid, m);
+  }
+  return hullCache.get(geo.uuid);
+};
+let outlines = [];
+function part(geo, mat, outline = true) {
+  const m = new THREE.Mesh(geo, mat);
+  if (outline) { const o = new THREE.Mesh(hullOf(geo), outlineMat); o.visible = S.outlines; m.add(o); outlines.push(o); }
+  return m;
+}
+// Rim light: a dark shape whose edge facing the black hole is printed in a light ink.
+let rims = [];
+function rimMat(base, rim, edge = .34) {
+  const m = new THREE.ShaderMaterial({
+    uniforms: { base: { value: col(base) }, rim: { value: col(rim) }, edge: { value: edge }, L: { value: new THREE.Vector3(.4, .4, -.8).normalize() } },
+    vertexShader: `varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `uniform vec3 base, rim, L; uniform float edge; varying vec3 vN; varying vec3 vV;
+      void main(){ vec3 n = normalize(vN); float ndl = dot(n, L); float ndv = dot(n, normalize(vV));
+        gl_FragColor = vec4((ndl > .18 && ndv < edge) ? rim : base, 1.0);
+        #include <colorspace_fragment>
+      }`,
+  });
+  rims.push(m); return m;
+}
+
+/* ---------- black hole E (same shaders as space-blackhole-study.html, plus a flare switch) ---------- */
+function diskMat({ inner, outer, edges, swirl = .06, speed = .9 }) {
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      t: { value: 0 }, flare: { value: 0 }, bend: { value: 0 }, far: { value: new THREE.Vector2(0, 1) }, inner: { value: inner }, outer: { value: outer }, edges: { value: new THREE.Vector3(...edges) },
+      swirl: { value: swirl }, speed: { value: speed },
+      c0: { value: col(C.sun) }, c1: { value: col(C.orange) }, c2: { value: col(C.red) }, c3: { value: col(C.orangeInk) },
+      h0: { value: col(C.paper) }, h1: { value: col(C.sun) }, h2: { value: col(C.orange) }, h3: { value: col(C.red) }, ink: { value: col(C.ink) },
+    },
+    vertexShader: `uniform float bend, inner, outer; uniform vec2 far; varying vec2 vP; varying float vK;
+      void main(){
+        vP = position.xy;                       // the bands are drawn from the flat position: no seam
+        vK = 1.0;
+        vec3 p = position;
+        float r = length(p.xy);
+        vec2 d = p.xy / max(r, 1e-4), side = vec2(-far.y, far.x);
+        float fa = dot(d, far);                 // > 0: the half away from the camera
+        if (bend > 0.0 && fa > 0.0) {
+          float a = asin(min(fa, 1.0));         // its angle above the side once it stands up
+          float edgeR = 1.86 + .35 * cos(a) * cos(a) + 2.49 * exp(-a / .15);  // E's arc as seen (1.86 on top), meeting the disk's edge (4.7) at the sides
+          vK = mix(1.0, clamp((edgeR - inner) / (outer - inner), 0.0, 1.0), bend);
+          float rc = inner + (r - inner) * vK;
+          float ang = 1.5707963 * smoothstep(0.0, .3, fa) * bend;            // stands up over the hole
+          p = vec3(side * (dot(d, side) * rc) + far * (fa * rc * cos(ang)), fa * rc * sin(ang));
+        }
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+      }`,
+    fragmentShader: `uniform float t, flare, inner, outer, swirl, speed; uniform vec3 edges, c0, c1, c2, c3, h0, h1, h2, h3, ink; varying vec2 vP; varying float vK;
+      void main(){
+        float r = length(vP), a = atan(vP.y, vP.x);
+        float w = r + swirl * sin(a * 3.0 - t * speed + r * 3.5);
+        int b = w < edges.x ? 0 : (w < edges.y ? 1 : (w < edges.z ? 2 : 3));
+        vec3 c = b == 0 ? c0 : (b == 1 ? c1 : (b == 2 ? c2 : c3));
+        vec3 h = b == 0 ? h0 : (b == 1 ? h1 : (b == 2 ? h2 : h3));
+        float lo = b == 0 ? inner : (b == 1 ? edges.x : (b == 2 ? edges.y : edges.z));
+        float hi = b == 0 ? edges.x : (b == 1 ? edges.y : (b == 2 ? edges.z : outer));
+        float f = (w - lo) / (hi - lo);
+        if (abs(f - .5) < .1 && fract(a / 6.2831853 * 11.0 - t * .14 + float(b) * .37) < .42) c = h;
+        if (flare > .5) c = h;
+        float e = min(min(abs(w - edges.x), abs(w - edges.y)), abs(w - edges.z));
+        if (e < .024 / vK || r < inner + .035 / vK || r > outer - .045 / vK) c = ink;   // same width where the arc is narrowed
+        gl_FragColor = vec4(c, 1.0);
+        #include <colorspace_fragment>
+      }`,
+    side: THREE.DoubleSide,
+  });
+}
+function lensMat() {
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      t: { value: 0 }, e: { value: 1 }, flare: { value: 0 }, mode: { value: 0 },
+      c0: { value: col(C.sun) }, c1: { value: col(C.orange) }, c2: { value: col(C.red) }, c3: { value: col(C.orangeInk) },
+      h0: { value: col(C.paper) }, h1: { value: col(C.sun) }, h2: { value: col(C.orange) }, h3: { value: col(C.red) },
+      ink: { value: col(C.ink) }, hole: { value: col(C.void) }, sun: { value: col(C.sun) },
+    },
+    vertexShader: `varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `uniform float t, e, flare, mode; uniform vec3 c0, c1, c2, c3, h0, h1, h2, h3, ink, hole, sun; varying vec2 vP;
+      void main(){
+        float r = length(vP), th = atan(vP.y, vP.x);
+        bool top = vP.y >= 0.0;
+        float a = min(abs(th), 3.14159265 - abs(th));
+        float hump = 1.95 + .35 * cos(a) * cos(a) + 2.4 * exp(-a / .15);
+        float rin = top ? 1.12 : 1.08;
+        float k = e * e * e;
+        float rout = top ? (mode > 1.5 ? 2.05 : (mode > .5 ? rin : mix(1.4, hump, k))) : mix(1.4, 1.62, k);
+        if (r > rout) discard;
+        vec3 c;
+        if (r < rin) {
+          c = (r > 1.0 && r < 1.045) ? sun : hole;
+        } else {
+          float span = rout - rin;
+          float u = (r - rin) / span + .035 * sin(th * 5.0 - t * 1.1);
+          int b = u < .3 ? 0 : (u < .56 ? 1 : (u < .8 ? 2 : 3));
+          c = b == 0 ? c0 : (b == 1 ? c1 : (b == 2 ? c2 : c3));
+          vec3 h = b == 0 ? h0 : (b == 1 ? h1 : (b == 2 ? h2 : h3));
+          float lo = b == 0 ? 0.0 : (b == 1 ? .3 : (b == 2 ? .56 : .8));
+          float hi = b == 0 ? .3 : (b == 1 ? .56 : (b == 2 ? .8 : 1.0));
+          float f = (u - lo) / (hi - lo);
+          if (abs(f - .5) < .11 && fract(th / 6.2831853 * 9.0 - t * .14 + float(b) * .37) < .42) c = h;
+          if (flare > .5) c = h;
+          float d = min(min(abs(u - .3), abs(u - .56)), abs(u - .8)) * span;
+          if (d < .02 || r > rout - .05 || r < rin + .03) c = ink;
+        }
+        gl_FragColor = vec4(c, 1.0);
+        #include <colorspace_fragment>
+      }`,
+    side: THREE.DoubleSide,
+  });
+}
+const _n = new THREE.Vector3(), _v = new THREE.Vector3(), _x = new THREE.Vector3(), _y = new THREE.Vector3(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _pq = new THREE.Quaternion();
+function orientLens(lens, disk, parent, mat) {
+  disk.getWorldDirection(_n); parent.getWorldPosition(_v); _v.subVectors(camera.position, _v).normalize();
+  const dot = _n.dot(_v);
+  _y.copy(_n).addScaledVector(_v, -dot);
+  if (_y.lengthSq() < 1e-6) _y.set(0, 1, 0).applyQuaternion(camera.quaternion); else _y.normalize().multiplyScalar(dot < 0 ? -1 : 1);
+  _x.crossVectors(_y, _v).normalize(); _y.crossVectors(_v, _x);
+  _m.makeBasis(_x, _y, _v); _q.setFromRotationMatrix(_m);
+  parent.getWorldQuaternion(_pq); lens.quaternion.copy(_pq).invert().multiply(_q);
+  mat.uniforms.e.value = 1 - Math.pow(Math.min(1, Math.abs(dot)), 1.5);
+}
+const BH = (() => {
+  const group = new THREE.Group(), body = new THREE.Group(); body.scale.setScalar(.8); group.add(body);
+  body.add(new THREE.Mesh(new THREE.SphereGeometry(1.0, 48, 32), flat(C.void)));
+  const mDisk = diskMat({ inner: 1.1, outer: 4.7, edges: [1.9, 2.8, 3.75] });
+  const disk = new THREE.Mesh(new THREE.RingGeometry(1.1, 4.7, 240, 10), mDisk);
+  const tilt = new THREE.Group(); tilt.add(disk); body.add(tilt);
+  const mLens = lensMat(), lens = new THREE.Mesh(new THREE.PlaneGeometry(10, 10), mLens); body.add(lens);
+  scene.add(group);
+  return { group, body, disk, tilt, lens, mDisk, mLens, OUTER: 4.7 * .8, HOLE: 1.0 * .8 };
+})();
+// J0: E as built. J1: no top arc on the lens; the disk bends into it. J2: an even ring, printed first.
+function setJoin() {
+  BH.mDisk.uniforms.bend.value = S.join === 'j1' ? 1 : 0;
+  BH.mLens.uniforms.mode.value = { j0: 0, j1: 1, j2: 2 }[S.join];
+  BH.lens.renderOrder = S.join === 'j2' ? -1 : 0;
+  BH.mLens.depthWrite = S.join !== 'j2';
+}
+setJoin();
+
+/* ---------- layout: everything is placed by where it should land on screen ---------- */
+const rad = THREE.MathUtils.degToRad;
+const halfH = (D) => D * Math.tan(rad(camera.fov / 2));
+const halfW = (D) => halfH(D) * camera.aspect;
+const at = (D, sx, sy) => new THREE.Vector3((sx - .5) * 2 * halfW(D), (.5 - sy) * 2 * halfH(D), -D);
+// Depths chosen so a camera nudge gives the parallax factors of motion.md: factor = D_hill / D.
+const D_HILL = 12, D_BH = 30, D_NEAR = 54, D_FAR = 150;
+const LAYOUT = {
+  laptop: { bh: [.73, .27], disk: .41, obs: [.86], ridge: .86, dome: .075, zone: .3 },
+  phone: { bh: [.5, .2], disk: .94, obs: [.8], ridge: .73, dome: .15, zone: .5 },
+};
+const near = new THREE.Group(), stars = new THREE.Group();
+scene.add(near, stars);
+let obsWorld = new THREE.Vector3(), scope = null;
+
+function buildStars() {
+  stars.clear();
+  const layer = (D, n, min, max) => {
+    const p = new Float32Array(n * 3), s = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      const v = at(D, -.12 + Math.random() * 1.24, -.08 + Math.random() * 1.0);
+      p.set([v.x, v.y, v.z], i * 3); s[i] = min + Math.random() * (max - min);
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('size', new THREE.BufferAttribute(s, 1));
+    const m = new THREE.ShaderMaterial({
+      uniforms: { color: { value: col(C.cream) }, dpr: { value: renderer.getPixelRatio() } },
+      vertexShader: `attribute float size; uniform float dpr; void main(){ gl_PointSize = size * dpr; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      fragmentShader: `uniform vec3 color; void main(){ if (length(gl_PointCoord - .5) > .5) discard; gl_FragColor = vec4(color, .85);
+        #include <colorspace_fragment>
+      }`,
+      transparent: true, depthWrite: false,
+    });
+    stars.add(new THREE.Points(g, m));
+  };
+  layer(D_FAR, 380, 1.2, 2.4);
+  layer(D_NEAR, 60, 2.6, 4.2);
+}
+
+function hill(D, cx, ridge, widthK, mat, outline) {
+  const hh = halfH(D), hw = halfW(D);
+  const yTop = (.5 - ridge) * 2 * hh, Ry = Math.max(1.6, yTop + hh * 1.15 + .4), Rx = widthK * hw, Rz = Math.max(2.5, D * .2);
+  const geo = new THREE.SphereGeometry(1, 96, 20, 0, Math.PI * 2, 0, Math.PI / 2); geo.scale(Rx, Ry, Rz);
+  const m = part(geo, mat, outline);
+  m.position.set((cx - .5) * 2 * hw, yTop - Ry, -D); near.add(m);
+  return (x) => yTop - Ry + Ry * Math.sqrt(Math.max(0, 1 - ((x - m.position.x) / Rx) ** 2));
+}
+
+function observatory(kind) {
+  const g = new THREE.Group();
+  const body = rimMat(C.hill, C.orange), dark = flat(C.hill), more = kind === 'o2', mast = kind !== 'o1';
+  const base = part(new THREE.CylinderGeometry(.82, .88, .7, 32), body, false); base.position.y = .3; g.add(base);
+  const domeY = .65, slit = .42;
+  const dome = part(new THREE.SphereGeometry(.84, 40, 16, Math.PI / 2 + slit / 2, Math.PI * 2 - slit, 0, Math.PI / 2), body, false);
+  dome.position.y = domeY; g.add(dome);
+  // O2/O3: the slit shows a warm, lit inside
+  const inside = new THREE.Mesh(new THREE.SphereGeometry(.8, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2), flat(more ? C.orangeInk : C.hill, THREE.BackSide)); inside.position.y = domeY; g.add(inside);
+  // H3's door and windows
+  const door = new THREE.Mesh(new THREE.BoxGeometry(.3, .44, .08), flat(C.orangeInk)); door.position.set(0, .2, .86); g.add(door);
+  [-.5, .5].forEach(x => { const w = new THREE.Mesh(new THREE.BoxGeometry(.16, .16, .06), flat(C.sun)); w.position.set(x, .38, .74); w.rotation.y = x * .7; g.add(w); });
+  const sc = new THREE.Group(); sc.position.y = domeY + .1; g.add(sc);
+  const tube = part(new THREE.CylinderGeometry(.14, .19, 1.5, 20), flat(C.sun), false); tube.position.y = .55; sc.add(tube);
+  const band = part(new THREE.CylinderGeometry(.2, .2, .12, 20), flat(C.sun), false); band.position.y = .1; sc.add(band);
+  if (more) {
+    // a catwalk round the dome: deck, posts and rail, dark against the sky
+    const deck = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.0, .04, 48), dark); deck.position.y = .66; g.add(deck);
+    const rail = new THREE.Mesh(new THREE.TorusGeometry(1.0, .02, 4, 64), dark); rail.rotation.x = Math.PI / 2; rail.position.y = .88; g.add(rail);
+    for (let i = 0; i < 20; i++) { const a = i / 20 * Math.PI * 2, p = new THREE.Mesh(new THREE.BoxGeometry(.03, .22, .03), dark); p.position.set(Math.cos(a), .77, Math.sin(a)); g.add(p); }
+    // a porthole over the door and a lamp beside it
+    const port = new THREE.Mesh(new THREE.CylinderGeometry(.075, .075, .04, 16), flat(C.sun)); port.rotation.x = Math.PI / 2; port.position.set(0, .53, .87); g.add(port);
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(.018, .022, .6, 8), dark); post.position.set(.5, .25, 1.0); g.add(post);
+    const lamp = new THREE.Mesh(new THREE.SphereGeometry(.06, 12, 8), flat(C.sun)); lamp.position.set(.5, .58, 1.0); g.add(lamp);
+  }
+  if (mast) {
+    // a radio mast with cross-arms and a red light on top
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(.022, .03, 1.75, 8), dark); pole.position.set(-1.2, .82, -.1); g.add(pole);
+    [1.25, 1.5].forEach((y, i) => { const arm = new THREE.Mesh(new THREE.BoxGeometry(.36 - i * .12, .025, .025), dark); arm.position.set(-1.2, y, -.1); g.add(arm); });
+    const red = new THREE.Mesh(new THREE.SphereGeometry(.05, 10, 8), flat(C.red)); red.position.set(-1.2, 1.72, -.1); g.add(red);
+  }
+  return { g, dome, scope: sc };
+}
+
+// O3: a radio dish on the hill, aimed at the black hole
+function dish() {
+  const g = new THREE.Group(), dark = flat(C.hill);
+  const ped = new THREE.Mesh(new THREE.CylinderGeometry(.07, .14, .9, 12), dark); ped.position.y = .4; g.add(ped);
+  const head = new THREE.Group(); head.position.y = .9; g.add(head);
+  const bowl = part(new THREE.SphereGeometry(.78, 36, 8, 0, Math.PI * 2, 0, .62), toon(C.cream, THREE.DoubleSide), true);
+  bowl.rotation.x = Math.PI; bowl.position.y = .78; head.add(bowl);      // opens toward +y
+  const rim = .78 * Math.sin(.62), lip = .78 - .78 * Math.cos(.62), focus = .5;
+  for (let i = 0; i < 3; i++) {
+    const a = i / 3 * Math.PI * 2, from = new THREE.Vector3(Math.cos(a) * rim * .9, lip, Math.sin(a) * rim * .9), to = new THREE.Vector3(0, focus, 0);
+    const len = from.distanceTo(to), leg = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, len, 6), dark);
+    leg.position.copy(from).add(to).multiplyScalar(.5); leg.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), to.clone().sub(from).normalize()); head.add(leg);
+  }
+  const feed = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, .12, 10), flat(C.sun)); feed.position.y = focus; head.add(feed);
+  return { g, head };
+}
+
+function buildNear() {
+  near.clear(); outlines = []; rims = [];
+  const L = LAYOUT[S.layout];
+  const hw = halfW(D_HILL);
+  const obsX = (L.obs[0] - .5) * 2 * hw;
+  const m = rimMat(C.hill, C.orange, .2);
+  hill(D_HILL, .16, L.ridge + .04, .85, m, false);
+  const surf = hill(D_HILL, L.obs[0] - .1, L.ridge, 1.3, m, false);
+  const o = observatory(S.obs);
+  const k = L.dome * 2 * hw / 1.68;
+  o.g.scale.setScalar(k);
+  o.g.position.set(obsX, surf(obsX) - .06 * k, -D_HILL + .4);
+  near.add(o.g);
+  obsWorld.copy(o.g.position);
+  // the telescope looks at the black hole; the dome's slit turns to it
+  const onScreen = BH.group.position.clone().multiplyScalar(-o.g.position.z / -BH.group.position.z);
+  const dir = onScreen.sub(o.g.position).normalize();
+  o.scope.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+  o.dome.rotation.y = Math.atan2(dir.x, dir.z);
+  scope = { q0: o.scope.quaternion.clone(), obj: o.scope, dir };
+  if (S.obs === 'o3') {
+    const d = dish(); d.g.scale.setScalar(k * .95);
+    const dx = obsX - 2.3 * k; d.g.position.set(dx, surf(dx) - .1 * k, -D_HILL + .7); near.add(d.g);
+    const aim = BH.group.position.clone().multiplyScalar(-d.g.position.z / -BH.group.position.z);
+    d.head.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), aim.sub(d.g.position).normalize());
+  }
+  key.position.copy(o.g.position).addScaledVector(dir, 10).add(new THREE.Vector3(0, 0, 9)); key.target.position.copy(o.g.position);
+  rims.forEach(m => m.uniforms.L.value.copy(dir));
+}
+
+function layout() {
+  const L = LAYOUT[S.layout];
+  const p = at(D_BH, L.bh[0], L.bh[1]);
+  BH.group.position.copy(p);
+  BH.group.scale.setScalar(L.disk * halfW(D_BH) / BH.OUTER);
+  // tilt the disk so the camera sees it from just above: the hump stays on top
+  const v = p.clone().negate().normalize(), up = new THREE.Vector3(0, 1, 0);
+  const u = up.clone().addScaledVector(v, -up.dot(v)).normalize();
+  const nrm = u.addScaledVector(v, .15).normalize();
+  BH.tilt.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), nrm);
+  buildStars(); buildNear();
+}
+
+/* ---------- controls ---------- */
+const RET_TEXT = {
+  r1: 'From the left: the name slides back in from the left edge like a train, the ✦ leading, each letter landing with a small overshoot.',
+  r2: 'Fade in from the left: the letters are printed back in from left to right, each drifting in from its left. The red pass slides into register, then the cream fades in.',
+  r3: 'Asteroid from the left: a small rock with a comet trail flies in on a straight line from the upper left and cracks open where the name sits; the letters pop out from the middle.',
+};
+const say = (t) => { $('say').textContent = t; };
+const OBS_TEXT = {
+  o1: 'As built: hill H1 with H3\'s door and windows, as the study picked them (D-055). Simple on purpose: a dark silhouette lit only on its edge.',
+  o2: 'More detail, same silhouette: a lit slit in the dome, a catwalk with a railing, a porthole and a lamp by the door, and a radio mast with a red light.',
+  o3: 'Picked: the building as built, plus the antennas: a radio mast with a red light beside it and a radio dish on the hill, aimed at the black hole like the telescope.',
+};
+const JOIN_TEXT = {
+  j0: 'As built (black hole E): the arc is a separate flat ring whose bands are spaced by its own width. At the sides that width grows to the disk\'s radius, so its bands land at other radii than the disk\'s: the seam.',
+  j1: 'Picked: one bent disk with E\'s thin arc. There is no separate arc: the far half of the disk bends up over the hole and narrows to E\'s outline, so every band runs from the disk into the arc without a break.',
+  j2: 'Ring behind the disk: the arc becomes a ring of even width, printed first; the whole disk is printed over it, and the disk\'s ink edge is the join.',
+};
+const TAG_TEXT = {
+  t0: 'Still: one tagline, as built.',
+  t1: 'Drum: the phrases sit on a turning drum. Each change rolls the next one up from below, with a small mechanical overshoot.',
+  t2: 'Roll: the phrase slides up and out; the next slides up into place and lands with a print offset that settles into register.',
+  t3: 'Picked: split-flap, like an old departures board, with each phrase centred on the board. Each letter flips through a couple of others before it settles.',
+};
+function pick(attr, texts, desc, after) {
+  const all = [...document.querySelectorAll(`[data-${attr}]`)];
+  const show = () => { all.forEach(x => x.setAttribute('aria-pressed', String(x.dataset[attr] === S[attr]))); $(desc).textContent = texts[S[attr]]; };
+  all.forEach(b => b.addEventListener('click', () => { S[attr] = b.dataset[attr]; show(); after(); }));
+  show();
+}
+pick('obs', OBS_TEXT, 'obsDesc', () => { buildNear(); statsDue = 3; });
+pick('join', JOIN_TEXT, 'joinDesc', setJoin);
+pick('tag', TAG_TEXT, 'tagDesc', () => buildWheel());
+document.querySelectorAll('[data-layout]').forEach(b => b.addEventListener('click', () => {
+  S.layout = b.dataset.layout; stage.classList.toggle('phone', S.layout === 'phone');
+  document.querySelectorAll('[data-layout]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+}));
+document.querySelectorAll('[data-demo]').forEach(b => b.addEventListener('click', () => say('The buttons are only for the layout in this study.')));
+const sw = (id, keyName, after) => { const el = $(id); el.checked = S[keyName]; el.addEventListener('change', () => { S[keyName] = el.checked; after?.(); }); };
+sw('t-loop', 'loop', resetGlyphs);
+sw('t-px', 'parallax');
+sw('t-calm', 'calm', () => { stage.classList.toggle('calm', S.calm); resetGlyphs(); buildWheel(); });
+sw('t-sync', 'tagSync');
+document.querySelectorAll('[data-close]').forEach(b => {
+  b.setAttribute('aria-pressed', String(b.dataset.close === S.close));
+  b.addEventListener('click', () => {
+    S.close = b.dataset.close; stage.classList.toggle('close', S.close !== 'off'); resize();
+    document.querySelectorAll('[data-close]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  });
+});
+sw('t-outline', 'outlines', () => { outlines.forEach(o => o.visible = S.outlines); statsDue = 3; });
+sw('t-zone', 'zone');
+stage.classList.toggle('calm', S.calm);
+$('play').addEventListener('click', () => { S.playing = !S.playing; $('play').textContent = S.playing ? 'Pause' : 'Play'; $('play').setAttribute('aria-pressed', String(!S.playing)); });
+function jumpTo(t) { S.t = t; S.prevT = t; S.loop = true; $('t-loop').checked = true; resetGlyphs(); }
+$('jump').addEventListener('click', () => jumpTo(4.4));
+$('jumpBack').addEventListener('click', () => jumpTo(9.2));
+
+const pointer = { inside: false, x: 0, y: 0, nx: 0, ny: 0 };
+stage.addEventListener('pointermove', (e) => {
+  const r = stage.getBoundingClientRect();
+  pointer.x = e.clientX - r.left; pointer.y = e.clientY - r.top;
+  pointer.nx = THREE.MathUtils.clamp(pointer.x / r.width * 2 - 1, -1, 1); pointer.ny = THREE.MathUtils.clamp(pointer.y / r.height * 2 - 1, -1, 1);
+  pointer.inside = true;
+});
+stage.addEventListener('pointerleave', () => { pointer.inside = false; });
+
+/* ---------- the name loop ---------- */
+const LOOP = 12, PULL0 = 5.0, PULL_STEP = .35, PULL_DUR = 1.75;
+// The return, per option: when each glyph lands back in the HTML, and whether it lands with a pop.
+const SLIDE = .95, PRINT = .8, ROCK0 = 9.95, IMPACT = 10.55;
+const NEAR = [2, 1, 0, 0, 1, 2];                                 // R3: distance from the impact, between E and G
+const RETURN = {
+  r1: { land: g => 9.55 + g.k * .2 + SLIDE, pop: true },
+  r2: { land: g => 9.6 + g.i * .28 + PRINT, pop: false },
+  r3: { land: g => IMPACT + .04 + NEAR[g.i] * .08, pop: true },
+};
+const els = [...document.querySelectorAll('#wm .g')];          // D I E G O ✦
+const ORDER = [5, 4, 3, 2, 1, 0];                               // the ✦ first, then the letters nearest the hole
+const glyphs = els.map((el, i) => {
+  const k = ORDER.indexOf(i), spark = el.classList.contains('sp');
+  return {
+    el, spark, ch: el.textContent, i, k, pull: PULL0 + k * PULL_STEP,
+  };
+});
+const SHARDS = Array.from({ length: 16 }, (_, j) => {
+  const a = j / 16 * Math.PI * 2 + (Math.random() - .5) * .4, sp = 140 + Math.random() * 220, n = 5 + (j % 2);
+  return { vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * .7, spin: (Math.random() - .5) * 9, size: 7 + Math.random() * 10, sun: j % 4 === 0,
+    pts: Array.from({ length: n }, (_, q) => { const t = q / n * Math.PI * 2; return [Math.cos(t) * (.6 + Math.random() * .5), Math.sin(t) * (.6 + Math.random() * .5)]; }) };
+});
+function resetGlyphs() { glyphs.forEach(g => g.el.classList.remove('gone', 'click')); }
+const SPARK = new Path2D('M0 -46 C 5 -10 10 -5 46 0 C 10 5 5 10 0 46 C -5 10 -10 5 -46 0 C -10 -5 -5 -10 0 -46 Z');
+const smooth = (a, b, x) => { const t = THREE.MathUtils.clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const crossed = (c, a, b) => (a <= b) ? (a < c && c <= b) : (c > a || c <= b);
+const _p = new THREE.Vector3();
+function project(v) { _p.copy(v).project(camera); return { x: (_p.x + 1) / 2 * stage.clientWidth, y: (1 - _p.y) / 2 * stage.clientHeight }; }
+
+function measure() {
+  const sr = stage.getBoundingClientRect(), base = $('bl').getBoundingClientRect().top - sr.top;
+  const fam = getComputedStyle($('wm')).fontFamily;
+  return glyphs.map(g => {
+    const fs = parseFloat(getComputedStyle(g.el).fontSize);
+    if (g.spark) { const r = g.el.querySelector('svg').getBoundingClientRect(); return { x: r.left - sr.left + r.width / 2, y: r.top - sr.top + r.height / 2, w: r.width, h: r.height, fs, k: r.width / 100 }; }
+    const r = g.el.getBoundingClientRect(), capH = fs * .71;
+    return { x: r.left - sr.left + r.width / 2 - fs * .01, y: base - capH / 2, w: r.width, h: capH, fs, capH, font: `800 ${fs}px ${fam}` };
+  });
+}
+function diskFrame() {
+  const c = BH.group.position, s = BH.group.scale.x;
+  const ax = new THREE.Vector3(1, 0, 0).applyQuaternion(BH.tilt.quaternion).multiplyScalar(BH.OUTER * s);
+  const ay = new THREE.Vector3(0, 1, 0).applyQuaternion(BH.tilt.quaternion).multiplyScalar(BH.OUTER * s);
+  const C0 = project(c), A = project(c.clone().add(ax)), B = project(c.clone().add(ay)), H = project(c.clone().add(new THREE.Vector3(BH.HOLE * s, 0, 0)));
+  return { c: C0, a: { x: A.x - C0.x, y: A.y - C0.y }, b: { x: B.x - C0.x, y: B.y - C0.y }, hole: Math.hypot(H.x - C0.x, H.y - C0.y) };
+}
+const ell = (E, th, r) => ({ x: E.c.x + r * (E.a.x * Math.cos(th) + E.b.x * Math.sin(th)), y: E.c.y + r * (E.a.y * Math.cos(th) + E.b.y * Math.sin(th)) });
+function plan(m, E) {
+  let best = 0, bd = Infinity;
+  for (let i = 0; i < 48; i++) { const th = i / 48 * Math.PI * 2, p = ell(E, th, .95), d = (p.x - m.x) ** 2 + (p.y - m.y) ** 2; if (d < bd) { bd = d; best = th; } }
+  const E0 = ell(E, best, .95), len = Math.hypot(E0.x - m.x, E0.y - m.y);
+  const Q = { x: (m.x + E0.x) / 2, y: (m.y + E0.y) / 2 - .22 * len };
+  const tx = -E.a.x * Math.sin(best) + E.b.x * Math.cos(best), ty = -E.a.y * Math.sin(best) + E.b.y * Math.cos(best);
+  return { S: { x: m.x, y: m.y }, Q, E0, th0: best, dir: (tx * (E0.x - Q.x) + ty * (E0.y - Q.y)) >= 0 ? 1 : -1 };
+}
+function pathAt(P, E, u) {
+  if (u < .5) { const w = u / .5, a = (1 - w) ** 2, b = 2 * (1 - w) * w, c = w * w; return { x: a * P.S.x + b * P.Q.x + c * P.E0.x, y: a * P.S.y + b * P.Q.y + c * P.E0.y }; }
+  const v = (u - .5) / .5; return ell(E, P.th0 + P.dir * v * 1.7 * Math.PI, .95 - .8 * v);
+}
+function paintGlyph(g, m, x, y, ang, sx, sy, color, alpha, riso, shadow) {
+  ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y); ctx.rotate(ang); ctx.scale(sx, sy);
+  const paint = (dx, dy, c) => {
+    ctx.fillStyle = c;
+    if (g.spark) { ctx.save(); ctx.translate(dx, dy); ctx.scale(m.k, m.k); ctx.fill(SPARK); ctx.restore(); }
+    else { ctx.font = m.font; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillText(g.ch, dx, dy + m.capH / 2); }
+  };
+  if (riso > 0) { paint(-riso, -riso * .6, CSS.red); paint(riso, riso * .6, CSS.teal); }
+  if (shadow) paint(m.fs * .035, m.fs * .035, CSS.red);
+  paint(0, 0, color);
+  ctx.restore();
+}
+// R2: a screen-print pass: the red layer slides into register, then the cream layer fades in.
+function printGlyph(g, m, a1, a2, off, dx = 0) {
+  const paint = (dx, dy, c) => {
+    ctx.fillStyle = c;
+    if (g.spark) { ctx.save(); ctx.translate(dx, dy); ctx.scale(m.k, m.k); ctx.fill(SPARK); ctx.restore(); }
+    else { ctx.font = m.font; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillText(g.ch, dx, dy + m.capH / 2); }
+  };
+  ctx.save(); ctx.translate(m.x + dx, m.y);
+  ctx.globalAlpha = a1; paint(off, off, CSS.red);
+  ctx.globalAlpha = a2; paint(0, 0, g.spark ? CSS.sun : CSS.cream);
+  ctx.restore();
+}
+const backOut = (u) => 1 + 1.6 * (u - 1) ** 3 + .6 * (u - 1) ** 2;
+// Whatever falls in vanishes at the event horizon: clip out the hole's circle.
+function holeClip(E, w, h) {
+  ctx.save(); ctx.beginPath(); ctx.rect(0, 0, w, h); ctx.arc(E.c.x, E.c.y, E.hole * 1.04, 0, Math.PI * 2); ctx.clip('evenodd');
+}
+
+function drawInk(t, active) {
+  const w = stage.clientWidth, h = stage.clientHeight, dpr = renderer.getPixelRatio();
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+  const E = diskFrame();
+  drawTrail(w, h);
+  if (S.zone) {
+    ctx.save(); ctx.setLineDash([6, 6]); ctx.lineWidth = 2; ctx.strokeStyle = CSS.sun;
+    ctx.beginPath(); ctx.arc(E.c.x, E.c.y, LAYOUT[S.layout].zone * w, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+  }
+  BH.mDisk.uniforms.flare.value = BH.mLens.uniforms.flare.value = (active && ((t >= 8.5 && t < 8.7) || (t >= 8.78 && t < 9.0))) ? 1 : 0;
+  if (!active) return E;
+  const M = measure(), scaleK = w / 900;
+  glyphs.forEach((g, i) => {
+    const m = M[i];
+    const R = RETURN[S.ret], land = R.land(g);
+    const hidden = t >= g.pull && t < land;
+    g.el.classList.toggle('gone', hidden);
+    if (R.pop && crossed(land, S.prevT, t)) { g.el.classList.remove('click'); void g.el.offsetWidth; g.el.classList.add('click'); }
+    // spaghettification
+    const tl = (t - g.pull) / PULL_DUR;
+    if (tl >= 0 && tl < 1) {
+      const P = plan(m, E), u = Math.pow(tl, 1.7);
+      let p = pathAt(P, E, u); const p2 = pathAt(P, E, Math.min(1, u + .01));
+      let ang = Math.atan2(p2.y - p.y, p2.x - p.x); if (ang > Math.PI / 2) ang -= Math.PI; if (ang < -Math.PI / 2) ang += Math.PI;
+      if (tl < .16) { const d = Math.hypot(E.c.x - m.x, E.c.y - m.y) || 1, lean = Math.sin(Math.PI * tl / .16) * m.fs * .06; p = { x: p.x + (E.c.x - m.x) / d * lean, y: p.y + (E.c.y - m.y) / d * lean }; }
+      const stretch = 1 + 1.6 * smooth(.12, .75, u), size = 1 - .8 * smooth(.22, .95, u);
+      const color = u < .22 ? CSS.cream : u < .45 ? CSS.sun : u < .7 ? CSS.orange : CSS.red;
+      if (u > .5) holeClip(E, w, h);
+      paintGlyph(g, m, p.x, p.y, ang * smooth(0, .3, u), stretch * size, size / stretch, g.spark && u < .22 ? CSS.sun : color, 1 - smooth(.9, 1, u), tl < .16 ? m.fs * .045 * (1 - tl / .16) : 0, u < .4);
+      if (u > .5) ctx.restore();
+    }
+    // the return
+    if (S.ret === 'r1' && t >= land - SLIDE && t < land) {
+      // every letter travels the ✦'s distance, so they move like a train and never cross
+      const u = (t - (land - SLIDE)) / SLIDE, dist = M[5].x + M[5].w, v = (1 - u) ** 2;
+      paintGlyph(g, m, m.x - dist * (1 - backOut(u)), m.y, 0, 1 + .3 * v, 1 - .12 * v, g.spark ? CSS.sun : CSS.cream, 1, m.fs * .07 * v, true);
+    }
+    if (S.ret === 'r2' && t >= land - PRINT && t < land) {
+      const u = (t - (land - PRINT)) / PRINT, a1 = smooth(0, .5, u);
+      printGlyph(g, m, a1, smooth(.35, 1, u), m.fs * (.035 + .14 * (1 - a1)), -m.fs * .4 * (1 - smooth(0, 1, u)));
+    }
+  });
+  // R3: the asteroid cracks open where the name sits
+  if (S.ret === 'r3' && t >= IMPACT && t < IMPACT + .8) {
+    const I = { x: (M[2].x + M[3].x) / 2, y: (M[2].y + M[3].y) / 2 }, tt = t - IMPACT, k = M[2].fs / 113;
+    ctx.save(); ctx.globalAlpha = 1 - smooth(.1, .45, tt); ctx.lineWidth = 3 * k; ctx.strokeStyle = CSS.cream;
+    ctx.beginPath(); ctx.ellipse(I.x, I.y, (30 + 260 * tt) * k, (20 + 140 * tt) * k, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+    SHARDS.forEach(sd => {
+      ctx.save(); ctx.globalAlpha = 1 - smooth(.35, .8, tt);
+      ctx.translate(I.x + sd.vx * tt * k, I.y + (sd.vy * tt + 160 * tt * tt) * k); ctx.rotate(sd.spin * tt); ctx.scale(sd.size * k, sd.size * k);
+      ctx.beginPath(); sd.pts.forEach(([x, y], q) => q ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath();
+      ctx.fillStyle = sd.sun ? CSS.sun : CSS.cream; ctx.fill(); ctx.lineWidth = 2 / (sd.size * k); ctx.strokeStyle = CSS.ink; ctx.stroke();
+      ctx.restore();
+    });
+  }
+  // the flare: a ring bursts out across the disk
+  if (t >= 8.5 && t < 9.3) {
+    const pr = (t - 8.5) / .8;
+    holeClip(E, w, h); ctx.globalAlpha = 1 - pr; ctx.lineWidth = Math.max(1, 5 * (1 - pr) * scaleK); ctx.strokeStyle = CSS.sun; ctx.beginPath();
+    for (let i = 0; i <= 64; i++) { const q = ell(E, i / 64 * Math.PI * 2, .3 + 1.0 * pr); i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y); }
+    ctx.stroke(); ctx.restore();
+  }
+  return E;
+}
+
+/* ---------- R3: the asteroid, a toon-shaded rock in the name's layer ---------- */
+const D_NAME = D_HILL / .6;                                       // parallax 0.6, like the HTML name
+const rock = (() => {
+  const geo = new THREE.IcosahedronGeometry(1, 1), pos = geo.getAttribute('position'), v = new THREE.Vector3();
+  for (let i = 0; i < pos.count; i++) {
+    v.fromBufferAttribute(pos, i).normalize();
+    const n = 1 + .2 * Math.sin(v.x * 4.1 + 1.3) * Math.cos(v.y * 3.7) + .12 * Math.sin(v.z * 5.3 + v.x * 2.1);
+    pos.setXYZ(i, v.x * n * 1.15, v.y * n * .9, v.z * n);
+  }
+  geo.computeVertexNormals();
+  const m = new THREE.Mesh(geo, toon(C.cream));
+  const om = outlineMat.clone(); om.uniforms.thickness.value = .09;
+  const o = new THREE.Mesh(hullOf(geo), om); m.add(o);
+  m.visible = false; scene.add(m);
+  return m;
+})();
+const nameOff = { x: 0, y: 0 };
+const trail = { on: false, x: 0, y: 0, dx: 1, dy: 0, r: 0, run: 0 };
+function updateRock(t, active) {
+  rock.visible = active && S.ret === 'r3' && t >= ROCK0 && t < IMPACT;
+  trail.on = active && S.ret === 'r3' && t >= ROCK0 && t < IMPACT + .18;
+  if (!trail.on) return;
+  const w = stage.clientWidth, h = stage.clientHeight, M = measure();
+  const I = { x: (M[2].x + M[3].x) / 2 - nameOff.x, y: (M[2].y + M[3].y) / 2 - nameOff.y };
+  const S0 = { x: -w * .14, y: h * .1 };
+  // a straight line at constant speed
+  const e = Math.min(1, (t - ROCK0) / (IMPACT - ROCK0));
+  const sx = S0.x + (I.x - S0.x) * e, sy = S0.y + (I.y - S0.y) * e;
+  const rPx = M[2].capH * .42, len = Math.hypot(I.x - S0.x, I.y - S0.y);
+  rock.position.copy(at(D_NAME, sx / w, sy / h));
+  rock.scale.setScalar(rPx * 2 * halfH(D_NAME) / h);
+  rock.rotation.set(t * 2.6, t * 1.9, t * .7);
+  // the trail is drawn on the 2D canvas, where the camera nudge doesn't apply: add the name's offset back
+  Object.assign(trail, { x: sx + nameOff.x, y: sy + nameOff.y, dx: (I.x - S0.x) / len, dy: (I.y - S0.y) / len, r: rPx,
+    run: e * len * (t < IMPACT ? 1 : 1 - (t - IMPACT) / .18) });
+}
+// R3: a comet trail in three tapered bands, cut away where the rock is so it starts behind it
+function drawTrail(w, h) {
+  const dpr = renderer.getPixelRatio();
+  tctx.setTransform(dpr, 0, 0, dpr, 0, 0); tctx.clearRect(0, 0, w, h);
+  if (!trail.on) return;
+  const { x, y, dx, dy, r } = trail, nx = -dy, ny = dx, L = Math.min(trail.run, r * 7);
+  if (L <= 0) return;
+  tctx.save(); tctx.beginPath(); tctx.rect(0, 0, w, h); tctx.arc(x, y, r * .9, 0, Math.PI * 2); tctx.clip('evenodd');
+  [[.95, 1, CSS.orange, true], [.62, .78, CSS.sun, false], [.3, .55, CSS.cream, false]].forEach(([hw, lk, c, edge]) => {
+    tctx.beginPath(); tctx.moveTo(x + nx * r * hw, y + ny * r * hw); tctx.lineTo(x - dx * L * lk, y - dy * L * lk); tctx.lineTo(x - nx * r * hw, y - ny * r * hw); tctx.closePath();
+    tctx.fillStyle = c; tctx.fill();
+    if (edge) { tctx.lineWidth = Math.max(1.5, r * .07); tctx.strokeStyle = CSS.ink; tctx.lineJoin = 'round'; tctx.stroke(); }
+  });
+  tctx.restore();
+}
+
+/* ---------- the tagline wheel ---------- */
+const PHRASES = ['builds systems from cloud to pixels', '[Java & Spring backends]', '[React & Next.js frontends]', '[AWS infrastructure as code]'];
+const HOLD = 3000, FACES = 8, STEP = 360 / FACES, RADIUS = .65 / Math.tan(Math.PI / FACES);   // em
+const wheel = $('wheel');
+const W = { k: 0, faces: [], cells: [], drum: null, cur: null, last: 0 };
+$('tgSr').textContent = 'Software developer: ' + PHRASES.map(p => p.replace(/[\[\]]/g, '')).join(', ') + '.';
+function widthEm(text) {
+  const m = document.createElement('span'); m.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap'; m.textContent = text;
+  wheel.parentElement.append(m); const w = m.getBoundingClientRect().width / parseFloat(getComputedStyle(m).fontSize); m.remove(); return w;
+}
+// T3: the phrase in the middle of the board, blank flaps on both sides
+const centred = (p) => { const pad = W.board - p.length, left = Math.floor(pad / 2); return [...'\u00a0'.repeat(left) + p.replace(/ /g, '\u00a0') + '\u00a0'.repeat(pad - left)]; };
+const drumAt = (k) => `translateZ(${-RADIUS}em) rotateX(${k * STEP}deg)`;
+function buildWheel() {
+  W.k = 0; W.last = performance.now(); wheel.className = 'wheel ' + S.tag; wheel.replaceChildren(); wheel.style.width = '';
+  const tag = S.calm ? 't0' : S.tag;
+  if (tag === 't0') { wheel.className = 'wheel'; wheel.style.overflow = 'visible'; wheel.textContent = PHRASES[0]; return; }
+  wheel.style.overflow = '';
+  if (tag === 't3') {
+    W.board = Math.max(...PHRASES.map(p => p.length));
+    wheel.style.setProperty('--cells', W.board);
+    const first = centred(PHRASES[0]);
+    W.cells = Array.from({ length: W.board }, (_, i) => {
+      const c = document.createElement('span'), ch = document.createElement('span');
+      c.className = 'cell'; ch.className = 'ch'; ch.textContent = first[i]; c.append(ch); wheel.append(c); return ch;
+    });
+    return;
+  }
+  wheel.style.width = (Math.max(...PHRASES.map(widthEm)) + .1) + 'em';
+  if (tag === 't1') {
+    W.drum = document.createElement('span'); W.drum.className = 'drum'; W.drum.style.transform = drumAt(0);
+    W.faces = Array.from({ length: FACES }, (_, i) => {
+      const f = document.createElement('span'); f.className = 'ph'; f.style.transform = `rotateX(${-i * STEP}deg) translateZ(${RADIUS}em)`;
+      f.textContent = PHRASES[i % PHRASES.length]; W.drum.append(f); return f;
+    });
+    wheel.append(W.drum); return;
+  }
+  W.cur = document.createElement('span'); W.cur.className = 'ph'; W.cur.textContent = PHRASES[0]; wheel.append(W.cur);
+}
+const LETTERS = 'ABCDEFGHIJKLMNOPRSTUVWXYZ&';
+function flipTo(ch, target, delay) {
+  if (ch.textContent === target) return;
+  const seq = [LETTERS[Math.random() * LETTERS.length | 0], LETTERS[Math.random() * LETTERS.length | 0], target];
+  setTimeout(async () => {
+    for (const c of seq) {
+      await ch.animate([{ transform: 'rotateX(0deg)' }, { transform: 'rotateX(-90deg)' }], { duration: 55, easing: 'ease-in' }).finished;
+      ch.textContent = c;
+      await ch.animate([{ transform: 'rotateX(90deg)' }, { transform: 'rotateX(0deg)' }], { duration: 55, easing: 'ease-out' }).finished;
+    }
+  }, delay);
+}
+function stepWheel() {
+  if (S.calm || S.tag === 't0') return;
+  W.k++;
+  const next = PHRASES[W.k % PHRASES.length];
+  if (S.tag === 't1') { W.faces[W.k % FACES].textContent = next; W.drum.style.transform = drumAt(W.k); }
+  if (S.tag === 't2') {
+    const out = W.cur, inn = document.createElement('span');
+    inn.className = 'ph in'; inn.textContent = next; wheel.append(inn); void inn.offsetWidth;
+    out.classList.add('out'); inn.classList.remove('in'); inn.classList.add('settle');
+    setTimeout(() => out.remove(), 700); W.cur = inn;
+  }
+  if (S.tag === 't3') { const target = centred(next); W.cells.forEach((ch, i) => flipTo(ch, target[i], i * 24)); }
+}
+
+/* ---------- resize, loop, stats ---------- */
+function resize() {
+  const w = stage.clientWidth, h = stage.clientHeight, dpr = renderer.getPixelRatio();
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+  // the close-up: the same camera, cropped round the black hole
+  if (S.close !== 'off') {
+    const L = LAYOUT[S.layout], phone = S.layout === 'phone', bh = S.close === 'bh';
+    const Z = bh ? (phone ? 1.25 : 2.1) : (phone ? 2.4 : 4), cw = w / Z, ch = h / Z;
+    const [fx, fy] = bh ? L.bh : [L.obs[0], L.ridge - (phone ? .02 : .05)];
+    camera.setViewOffset(w, h, THREE.MathUtils.clamp(fx * w - cw / 2, 0, w - cw), THREE.MathUtils.clamp(fy * h - ch / 2, 0, h - ch), cw, ch);
+  } else camera.clearViewOffset();
+  ink.width = tink.width = Math.round(w * dpr); ink.height = tink.height = Math.round(h * dpr);
+  layout(); statsDue = 3;
+}
+new ResizeObserver(resize).observe(stage);
+
+let statsDue = 3, last = performance.now(), visible = true, frames = 0, fpsT = 0, fps = 0;
+const px = { x: 0, y: 0 };
+document.addEventListener('visibilitychange', () => { visible = !document.hidden; last = performance.now(); });
+const PHASES = [[5, 'Readable'], [8.5, 'Pull'], [9.5, 'Gone'], [12, 'Return']];
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (!visible) return;
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  // parallax: a small camera nudge; the HTML name follows with its own factor
+  const on = S.parallax && !S.calm && pointer.inside;
+  const k = 1 - Math.exp(-dt * 4.5);
+  px.x += ((on ? pointer.nx : 0) - px.x) * k; px.y += ((on ? pointer.ny : 0) - px.y) * k;
+  const unitPerPx = 2 * halfH(D_HILL) / stage.clientHeight;
+  camera.position.set(px.x * 28 * unitPerPx, -px.y * 16 * unitPerPx, 0);
+  nameOff.x = -px.x * .6 * 28; nameOff.y = -px.y * .6 * 16;
+  nameLayer.style.transform = `translate(${nameOff.x.toFixed(2)}px, ${nameOff.y.toFixed(2)}px)`;
+  // black hole
+  const spin = dt * (S.calm ? .12 : 1);
+  BH.mDisk.uniforms.t.value += spin; BH.mLens.uniforms.t.value += spin;
+  orientLens(BH.lens, BH.disk, BH.body, BH.mLens);
+  // J1: which way is "away from the camera" in the disk's own plane
+  if (S.join === 'j1') { const c = BH.disk.worldToLocal(camera.position.clone()); BH.mDisk.uniforms.far.value.set(-c.x, -c.y).normalize(); }
+  if (scope && !S.calm) { const a = Math.sin(now / 1000 * .35) * .04; scope.obj.quaternion.copy(scope.q0).multiply(_q.setFromAxisAngle(_x.set(0, 0, 1), a)); }
+  updateRock(S.t, S.loop && !S.calm);
+  renderer.render(scene, camera);
+  // the loop
+  const active = S.loop && !S.calm;
+  const E = drawInk(S.t, active);
+  let target = 1;
+  if (active && pointer.inside) { const d = Math.hypot(pointer.x - E.c.x, pointer.y - E.c.y), R = LAYOUT[S.layout].zone * stage.clientWidth; target = 1 + .6 * smooth(0, 1, 1 - d / R); }
+  S.speed += (target - S.speed) * (1 - Math.exp(-dt * 4));
+  S.prevT = S.t;
+  if (active && S.playing) { S.t += dt * S.speed; if (S.t >= LOOP) S.t -= LOOP; }
+  if (!active) S.t = 0;
+  // the tagline turns every few seconds, or only while the name is whole
+  if (S.tag !== 't0' && !S.calm) {
+    if (S.tagSync) { if (active && S.playing && (crossed(1.0, S.prevT, S.t) || crossed(3.5, S.prevT, S.t))) stepWheel(); }
+    else if (now - W.last > HOLD) { W.last = now; stepWheel(); }
+  }
+  // read-outs
+  $('mark').style.left = (S.t / LOOP * 100) + '%';
+  frames++; fpsT += dt;
+  if (fpsT >= .5) {
+    fps = Math.round(frames / fpsT); frames = 0; fpsT = 0;
+    const phase = PHASES.find(p => S.t < p[0])[1];
+    $('phase').textContent = active ? `${phase} · ${S.t.toFixed(1)} s · pull ×${S.speed.toFixed(2)}` : (S.calm ? 'Reduced motion: the name stays still' : 'Loop off');
+    const r = renderer.info.render;
+    $('stats').innerHTML = `${fps} fps · <b>${r.triangles.toLocaleString('en')}</b> triangles · <b>${r.calls}</b> draw calls<br>Budget: 60 fps laptop, 30+ phone · whole scene &lt; 150,000 triangles, &lt; 100 calls`;
+  }
+}
+resize();
+buildWheel();
+requestAnimationFrame(frame);
+// For screenshots: jump to a moment of the loop and hold it.
+window.heroReview = { at(t) { S.t = t; S.prevT = t; S.playing = false; resetGlyphs(); }, play() { S.playing = true; }, step: stepWheel, hold(on) { W.last = on ? Infinity : performance.now(); } };
+</script>
+</body>
+</html>

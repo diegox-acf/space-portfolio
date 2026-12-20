@@ -2,7 +2,7 @@
 
 **Branch**: `002-loading-and-hero` | **Date**: 2026-12-19 | **Spec**: [spec.md](./spec.md) (approved 2026-12-19, after clarify D-056 to D-059)
 
-**Status**: Approved by Diego, 2026-12-19. Docs updated with D-060 to D-062
+**Status**: Approved by Diego, 2026-12-19. Docs updated with D-060 to D-062. Extended after Diego's hero review (D-063 to D-065; see "Changes after the hero review") and approved by Diego, 2026-12-20
 
 ## Summary
 
@@ -178,6 +178,19 @@ Before `/speckit-tasks`, as for feature 01.
 | `design/motion.md` | Point to the new `heroLoop`, `parallax`, `plainOffer` and `pull` tokens |
 | `features/02-loading-and-hero.md` | Close the open questions (letters: 2D canvas; lensing: drawn hump, no distortion) |
 | `.claude/skills/r3f-scene/SKILL.md` | Rules 6 and 8, and the frame-driver pattern (after the docs, since the docs win) |
+
+## Changes after the hero review (D-063 to D-065)
+
+Diego reviewed the built hero on the preview (T045) and picked three changes in `docs/explorations/space-hero-review.html`. They extend US2 (Phase 9 in tasks.md); the approach above doesn't change, and no new library or policy change is needed.
+
+| Change | How |
+|---|---|
+| **Antennas** (D-063) | `src/universe/observatory/hill.ts`: the review page's radio mast (pole, two arms, `red` light) and dish (pedestal, `cream` bowl with an ink outline, tripod, `sun` feed), the dish aimed at the black hole like the telescope. Parts are merged by material so they add only a few draw calls (the review page's 26 calls drop to about 20). |
+| **The bent disk** (D-064) | `src/universe/shaders/disk.ts`: the review page's vertex bend (the far half, measured along the camera's direction, rises over the hole and narrows to E's arc outline) and the fragment fix that keeps the ink lines' width. `src/universe/observatory/black-hole.ts` updates that direction each frame, since parallax moves the camera. `src/universe/shaders/lens.ts` drops the top arc; it draws the bottom arc and the photon ring only. |
+| **The tagline board** (D-065) | Plain markup in `src/plain/home/hero.tsx`: still line, spoken line and an empty board container ([hero-dom.md](contracts/hero-dom.md) › Tagline). The board lives in the universe chunk (`src/universe/overlay/tagline-board.tsx`), rendered into that container with a React portal. It flips with the Web Animations API (no GSAP in plain code), times from the new `taglineFlap` tokens, pauses with the scene and holds the first phrase under reduced motion. Centring and the flip sequence are pure helpers with unit tests. |
+| **Content** (D-065) | `profile.tagline` becomes `{ lead, phrases }` with rule V12 in the content check. `content/index.ts` adds `taglineLine()` (the still line) and `taglineSpoken()`. Page descriptions and the plain hero use the still line. |
+
+**Budget:** the board adds about 2 KB to the hero chunk; the plain first load gains only two spans of HTML. The antennas add about 1.4k triangles (about 19k in all, of 150k).
 
 ## Risks
 

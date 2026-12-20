@@ -30,7 +30,7 @@ Fields that aren't free text use these forms: a month is written `[2025-06]` (sh
 |---|---|---|
 | `fullName` | string | `Diego Adrian Charca Flores` |
 | `nickname` | string | `Diegox` |
-| `tagline` | string | `[Software developer · builds systems from cloud to pixels]` |
+| `tagline` | `{ lead: string, phrases: string[] }` | `lead`: `Software developer`; `phrases`: 1 to 6 one-line phrases of at most 36 characters, the first `[builds systems from cloud to pixels]`. The hero's split-flap board turns through the phrases; everywhere else (plain view, page descriptions, link previews, `whoami`) uses the still line "lead · first phrase" ([D-065](../decisions.md)) |
 | `bio` | markdown | `[Short bio]` |
 | `location` | string? | `[City, Country]` |
 | `careerStartYear` | number | `[YEAR]` (printed on the patch: "EST. YEAR") |

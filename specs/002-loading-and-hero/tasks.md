@@ -325,6 +325,24 @@ description: "Task list for feature 002, loading + Observatory hero"
 
 ---
 
+## Phase 9: Hero review changes (D-063 to D-065)
+
+**Goal**: Diego's picks from his review of the hero (T045): antennas beside the observatory, the disk bent up into E's thin arc, and the tagline turning on a split-flap board. **Runs right after US2, before T045 closes.**
+
+**Independent Test**: the hero matches `docs/explorations/space-hero-review.html` (O3, J1, T3) at laptop and phone size; the tagline flips every 3 s, centred, still with reduced motion and in plain view, read once by screen readers.
+
+- [ ] T080 [P] [US2] Add the `taglineFlap` tokens to `tokens/motion.json`, run `pnpm tokens`, and extend `tests/unit/tokens.test.ts` (data-model.md › New tokens `taglineFlap`)
+- [ ] T081 [P] [US2] Test first in `tests/unit/content-schema.test.ts`, `tests/unit/content-check.test.ts` and `tests/unit/content-index.test.ts`, then change the tagline to `{ lead, phrases }` with rule V12 in `content/schema.ts` and the content check, update `content/profile.ts`, add `taglineLine()` and `taglineSpoken()` to `content/index.ts`, and use the still line in `app/layout.tsx`, `app/page.tsx` and `app/about/page.tsx` (data-model.md › Tagline `Profile.tagline.lead`, `Profile.tagline.phrases`)
+- [ ] T082 [P] [US2] Unit tests first in `tests/unit/tagline-board.test.ts` for the board helpers: the width, centring with blank cells on both sides, the next phrase wrapping, and the flip sequence (random letters then the target, unchanged cells skipped) with a seeded random (data-model.md › Tagline board)
+- [ ] T083 [US2] Failing browser tests in `tests/e2e/hero.spec.ts` for FR-032: the centred first phrase on the board, the next phrase after 3 s on the controllable clock, the board hidden from assistive tech with the spoken line holding every phrase, no flips with reduced motion, the still line and no board in plain view, and one row inside a 320 px phone (contracts/hero-dom.md › Tagline)
+- [ ] T084 [US2] The tagline markup in `src/plain/home/hero.tsx` (still line, spoken line, empty board container) and its CSS in `app/globals.css`: which part shows in each state, the cells, the hinge line and letters that shrink to fit (contracts/hero-dom.md › Tagline)
+- [ ] T085 [US2] The split-flap board in `src/universe/overlay/tagline-board.tsx` with the helpers from T082: a portal into the board container, Web Animations flips from the `taglineFlap` tokens, paused with the scene, still under reduced motion; mount it in `src/universe/universe.tsx` (data-model.md › Tagline board)
+- [ ] T086 [P] [US2] The bent disk (D-064): the vertex bend and the ink-width fix in `src/universe/shaders/disk.ts`, the camera direction each frame in `src/universe/observatory/black-hole.ts`, and the top arc removed from `src/universe/shaders/lens.ts`; compare with the review page (J1) at laptop and phone size, close up
+- [ ] T087 [P] [US2] The antennas (D-063): the radio mast with its red light and the radio dish aimed at the black hole in `src/universe/observatory/hill.ts`, merged by material; compare with the review page (O3) and check triangles and draw calls in the dev overlay
+- [ ] T088 [US2] Run the hero and loading browser tests at both sizes and `pnpm check:size`, then `ecc:typescript-reviewer` and `ecc:react-reviewer` in parallel (report only; fixes here), then push so Diego can finish T045 on the preview
+
+---
+
 ## Dependencies and execution order
 
 ### Phases
@@ -337,6 +355,7 @@ description: "Task list for feature 002, loading + Observatory hero"
 - **US4 (6)**: needs US2's driver and universe (T038, T041). It can run beside US3 when they touch different files; T058 and T052 both change universe teardown, so finish T052 first.
 - **US5 (7)**: needs US2's driver and camera (T038, T041).
 - **Polish (8)**: needs every story.
+- **Hero review changes (9)**: needs US2 (T031–T044). Runs before T045 closes and before US3. T080–T082, T086 and T087 can run together; T083 → T084 → T085 in order.
 
 ### Inside each story
 
@@ -346,7 +365,7 @@ Tests first, and they must fail. Then pure logic, then the parts, then a test ru
 
 | Gate | Blocks |
 |---|---|
-| T045, Diego reviews the hero on the preview | US3 and later, if he asks for changes |
+| T045, Diego reviews the hero on the preview | US3 and later, if he asks for changes. His first review added Phase 9 (D-063 to D-065) |
 | T077, real-device checks | T079 |
 | T079, Diego approves | The commit |
 
@@ -368,7 +387,7 @@ Builder agents: at most two, only for [P] tasks in different folders (for exampl
 ## Implementation strategy
 
 1. **MVP = Phases 1–3.** After T029, the home page loads the universe honestly with real progress (a sky-only scene) and every plain page is unchanged.
-2. **Then US2**, the signature moment. Stop at T045 and show Diego the hero on the preview.
+2. **Then US2**, the signature moment. Stop at T045 and show Diego the hero on the preview. His review added Phase 9, which comes next, then T045 again.
 3. **Then US3 and US4** (both P1): switching and failure. Plain view must be reliable before depth is added.
 4. **Then US5** (P2), then the polish.
 5. Each phase ends with its tests passing and its reviews done, so the work can stop safely after any of them.
@@ -383,5 +402,6 @@ From `docs/engineering/sdd-workflow.md`:
 | **T023, T026** (manifest finder and streaming loader: real progress that depends on Turbopack's output and the browser cache) | `xhigh`, for those tasks only |
 | **T037, T040** (porting black hole E, the hill and the rock; the ink and trail overlays with the spaghettification and the asteroid) | `xhigh`, for those tasks only |
 | **T038, T058** (frame driver and failure capture: every error path, cleanup, GPU memory) | `xhigh`, for those tasks only |
+| **T086** (the bent disk: black hole shader work) | `xhigh`, for that task only |
 | T001, T003, T073 (dependencies, config, docs) | `medium` |
 | A task that fails twice, or a fix that needs a plan change | Back to `xhigh` |

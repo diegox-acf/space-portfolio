@@ -40,12 +40,13 @@ The universe tests make headless Chromium report a desktop GPU name and allow it
 | 12 | Phone size: dispatch tilt events; drag sideways on the sky; scroll vertically | Tilt moves the layers; the drag turns the view a little; vertical scroll still works | US5 |
 | 13 | Turn on reduced motion (device setting, then the footer switch mid-loop) | Name whole at once, ✦ glows, no parallax, still disk; switches are 250 ms fades | FR-025, SC-008 |
 | 14 | `pnpm check:size` after a build | Hero under 1 MB (about 280 KB expected), first load under 150 KB, no 3D code in any first load | SC-002 |
+| 15 | Watch the tagline in the hero for 10 s, then turn on reduced motion, then switch to plain view; repeat at 320 px | Flips every 3 s, centred on the board; stops on the first phrase; plain view shows the still line; one row inside the screen at 320 px (FR-032) |
 
 ## By hand, on real devices
 
 | Check | Where |
 |---|---|
-| The hero looks like the picked study (D-053, D-055): hill, observatory, black hole E, loop, asteroid | Laptop and phone (SC-009) |
+| The hero looks like the picked study and the review picks (D-053, D-055, D-063 to D-065): hill, observatory with its antennas, black hole E with the arc joining the disk without a seam, loop, asteroid, the split-flap tagline | Laptop and phone (SC-009) |
 | Frame rate: 60 fps on the laptop, 30+ fps on the mid-range phone, with the tier shown in the dev overlay | Laptop and Android phone (SC-004) |
 | iPhone: the first tap on the hero asks for tilt permission; allowed → tilt parallax; refused → idle drift | iPhone, Safari |
 | Lost context on a real GPU: in the browser console, call `loseContext()` from the `WEBGL_lose_context` extension on the hero canvas | Laptop: the plain page, the notice and "try again" appear; "try again" brings the hero back |

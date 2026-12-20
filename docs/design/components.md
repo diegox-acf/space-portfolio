@@ -46,6 +46,8 @@ A surface sets the line colour: `cream` lines on navy, `ink` lines on cream and 
 
 Full name (the `h1`: small caps, `sun`, letter-spaced) above the wordmark **DIEGO✦** (cream, 4 px red offset shadow), then the tagline ([D-050](../decisions.md)), then **▶ Launch**, **>_ Terminal**, a small **plain view** link, and **Continue flight** for returning visitors.
 
+**Tagline board** ([D-065](../decisions.md)): in the universe hero, the lead "Software developer ·" is followed by a split-flap board: one row of `ink` cells (0.66 em × 1.3 em, 0.14 em corners, a 1 px `void` hinge line across the middle) with `cream` letters at 700, as wide as the longest phrase, the phrase centred with blank cells on both sides. On narrow screens the letters shrink until the board fits. The board is `aria-hidden`; a visually hidden line gives screen readers the lead and every phrase once. Plain view shows the still line.
+
 ## HUD (in the universe)
 
 | Area | Content |

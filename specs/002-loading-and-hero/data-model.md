@@ -125,6 +125,23 @@ While the manifest is being read, nothing is lit. Without a manifest (`pnpm dev`
 
 Offset per layer = −input × depth factor × max (28 px horizontal, 16 px vertical). The factors are sky 0, far stars 0.08, near stars 0.22, black hole 0.40, name 0.60, hill 1.00. The name layer is DOM; the others drive the camera nudge. Under reduced motion, every offset is 0.
 
+## Tagline (content, D-065)
+
+| Field | Rule |
+|---|---|
+| `Profile.tagline.lead` | One line, not empty (`Software developer`) |
+| `Profile.tagline.phrases` | 1 to 6 items; each one line, not empty, at most 36 characters. **V12** in the content check |
+
+- **Still line:** `lead · phrases[0]`. Plain view, page descriptions, link previews and the JSON-LD use it.
+- **Spoken line:** `lead: phrase, phrase, ….` Screen readers hear it in the universe hero instead of the board.
+
+## Tagline board (universe hero, D-065)
+
+- **Width:** as many cells as the longest phrase. A phrase is centred: `floor((width − length) / 2)` blank cells on the left, the rest on the right. A space is a blank cell.
+- **Turning:** every `taglineFlap.hold` ms the board moves to the next phrase, wrapping after the last. A cell whose letter changes shows `taglineFlap.flips` random letters, then the target; each shown letter takes two halves of `taglineFlap.half` ms. Cell `i` starts `i × taglineFlap.stagger` ms after the turn. A cell whose letter stays the same doesn't flip.
+- **Paused** with the scene (hidden tab, hero off screen); it resumes on the phrase it showed.
+- **Reduced motion:** the first phrase, no turning. A change applies at once.
+
 ## New tokens (`tokens/motion.json`)
 
 | Group | Values |
@@ -133,5 +150,6 @@ Offset per layer = −input × depth factor × max (28 px horizontal, 16 px vert
 | `parallax` | factors sky 0, farStars 0.08, nearStars 0.22, blackHole 0.40, name 0.60, hill 1.00; maxX 28, maxY 16; tilt divisor 25, beta offset 40 |
 | `plainOffer` | 8000 |
 | `pull` | maxScale 1.6 and the zone size per layout (laptop 0.3, phone 0.5 of the stage width) |
+| `taglineFlap` | hold 3000, half 55, stagger 24, flips 2 (D-065) |
 
 `pnpm tokens` regenerates the CSS and TypeScript. The existing test that fails on stale generated files covers them.

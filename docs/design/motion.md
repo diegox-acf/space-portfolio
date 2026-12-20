@@ -63,6 +63,8 @@ Source of truth: `tokens/motion.json` (feature 01), exported to CSS custom prope
 
 **Hero name loop** — see [features/02-loading-and-hero.md](../features/02-loading-and-hero.md): 12 s loop, readable ≥ 1/3, spaghettification (the ✦ first), then the asteroid return ([D-055](../decisions.md)).
 
+**Tagline split-flap** ([D-065](../decisions.md)) — every 3 s the board flips to the next phrase: each letter flips through two random letters before it settles, 55 ms per half flap, 24 ms between neighbouring cells. The phrase is centred on the board.
+
 **Parallax X1 (hero depth)**
 
 | Layer | Depth factor |
@@ -89,6 +91,7 @@ Offset = −pointer (−1…1) × factor × max, with max **28 px** horizontal a
 | S1–S4, camera swoops, autopilot flights | 250 ms crossfade or cut |
 | C1 / C2 cards | 250 ms fade |
 | Hero name loop | Still name, slow glow on the ✦ |
+| Tagline split-flap | First phrase, still |
 | Parallax, ship trail, stretch effects | Off |
 | Hover scale, stamps | Off; colour and outline changes stay |
 | Terminal power-on | Fade |

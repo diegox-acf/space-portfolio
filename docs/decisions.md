@@ -334,3 +334,28 @@ Study pages referenced below live in [explorations/](explorations/).
 - **New motion tokens:** `heroLoop` (the 12 s timetable), `parallax` (depths, limits, tilt), `plainOffer` (8 s) and `pull` (1.6× and the zone).
 - **`check:size`** now also fails when the hero passes 1 MB or when three.js reaches any page's first load.
 
+**D-063 · The observatory gets antennas (O3)** · 2026-12-20 · From Diego's review of the built hero (T045), [space-hero-review.html](explorations/space-hero-review.html)
+- **Decided (Diego):** the observatory stays as built (D-055). Beside it stand a radio mast with two cross-arms and a `red` light on top, and a radio dish on the hill: a `cream` toon bowl with an ink outline on a `hill` pedestal, with a tripod and a `sun` feed, aimed at the black hole like the telescope.
+- **Nothing else changes on the building:** no lit slit, catwalk, railing, porthole or lamp.
+- **Budget:** about 1.4k more triangles. The antenna parts are merged by material, so they add only a few draw calls.
+- **Rejected:** O1 (as built: too plain); O2 (more detail on the building itself: too small to read at hero size); a 3D model file (no model files in v1, [world-3d.md](design/world-3d.md)).
+
+**D-064 · Black hole E: the disk bends up into the arc (J1)** · 2026-12-20 · From Diego's review of the built hero (T045)
+- **Decided (Diego):** the arc over the hole is no longer a separate image. The far half of the disk bends up over the hole and narrows to E's arc outline as the study draws it (its lowest point over the top of the hole, meeting the disk's outer edge at the sides), so every band runs from the disk into the arc without a break. The ink lines keep their width where the arc narrows.
+- **The camera-facing image** now draws only the arc below the hole and the thin `sun` photon ring.
+- **Thin, like E:** Diego asked for the arc as thin as the original design, not the wider first version of J1.
+- **Why:** the separate arc spaced its bands by its own width, so at the sides they met the disk's bands at different radii and the join showed a seam.
+- **Rejected:** J0 (as built, with the seam); J2 (an even ring with the disk laid over it: reads as a ringed planet).
+- **Amends** D-053: the hump is now part of the disk.
+
+**D-065 · The tagline turns on a split-flap board (T3)** · 2026-12-20 · From Diego's review of the built hero (T045)
+- **Decided (Diego):** in the universe hero, the tagline is a fixed lead, "Software developer ·", and a phrase on a split-flap board, like an old departures board. Every 3 s the board flips to the next phrase: each letter flips through two random letters before it settles, 55 ms per half flap and 24 ms between neighbouring cells. Each phrase is centred on the board, with blank flaps on both sides.
+- **The board:** one row of `ink` cells (0.66 em × 1.3 em, a `void` hinge line across the middle) with `cream` letters, as wide as the longest phrase. On narrow screens the letters shrink until the board fits the width; it never wraps.
+- **Timing:** every 3 s, independent of the name loop (Diego's pick over flipping only while the name is whole).
+- **Content:** the profile's tagline becomes a lead and a list of 1 to 6 phrases of at most 36 characters each ([content-model.md](experience/content-model.md)). Diego writes the phrases later; until then they are placeholders in brackets.
+- **Plain view** shows one still line: the lead and the first phrase. Page descriptions, link previews and the terminal's `whoami` use the same still line.
+- **Reduced motion** (the device setting or the site's switch): the board shows the first phrase and doesn't flip. The switch is also how a visitor stops the turning (WCAG 2.2.2), as it stops the name loop.
+- **Screen readers** hear the lead and every phrase once, as one line ("Software developer: builds systems from cloud to pixels, …"). The board is hidden from them, so flips are never announced.
+- **Rejected:** T0 (still), T1 (drum), T2 (roll); turning the tagline in plain view.
+- **Amends** D-050: the hero block's tagline.
+
