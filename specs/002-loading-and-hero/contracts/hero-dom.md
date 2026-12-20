@@ -79,7 +79,7 @@ Inside the hero stage, around the name. It never covers it.
 ```
 
 - It shows while `data-universe` is `checking` or `loading`.
-- At T–00 the patch stamps (`arrive`, `open`) and the hero fades in. Under reduced motion there's no stamp, and the hero arrives with the 250 ms fade.
+- At T–00 the patch stamps (`arrive`, `open`) and the hero fades in. The loading screen fades out over the same 550 ms, after the stamp's press, so none of it stays over the scene. Under reduced motion there's no stamp, and the hero arrives with the 250 ms fade.
 
 ## Plain pages (every route, including the home page in plain mode)
 

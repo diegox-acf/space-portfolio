@@ -66,6 +66,56 @@ test('the ring follows the download to 12 and T–00, then the universe is ready
   )
 })
 
+test('at T–00 the loading screen fades out with the stamp, leaving nothing on the scene', async ({
+  page,
+}) => {
+  // When the stamp starts, jump every loading animation to its last frame and read how much of the
+  // ring, countdown and patch still shows (the scene fades in under them at the same time).
+  await page.addInitScript(() => {
+    const seen = { stampEnd: null as Record<string, number> | null }
+    ;(window as unknown as { __spStamp: typeof seen }).__spStamp = seen
+    const shown = (element: Element | null) => {
+      let opacity = 1
+      for (let node = element; node; node = node.parentElement)
+        opacity *= Number(getComputedStyle(node).opacity)
+      return opacity
+    }
+    new MutationObserver(() => {
+      const box = document.querySelector('.loading[data-stamp]')
+      if (!box || seen.stampEnd) return
+      const animations = box.getAnimations({ subtree: true })
+      const end = Math.max(
+        0,
+        ...animations.map((a) => Number(a.effect?.getComputedTiming().endTime ?? 0)),
+      )
+      for (const animation of animations) {
+        animation.pause()
+        animation.currentTime = end - 1
+      }
+      seen.stampEnd = {
+        ring: shown(box.querySelector('.loading-segments')),
+        countdown: shown(box.querySelector('.loading-countdown')),
+        patch: shown(box.querySelector('.loading-patch')),
+      }
+      for (const animation of animations) animation.play()
+    }).observe(document, {
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['data-stamp'],
+      childList: true,
+    })
+  })
+  await page.goto('/')
+  await waitForUniverse(page, 'ready')
+  await expect(page.locator('.loading')).toHaveCount(0)
+  const stamp = await page.evaluate(
+    () =>
+      (window as unknown as { __spStamp: { stampEnd: Record<string, number> | null } }).__spStamp,
+  )
+  expect(stamp.stampEnd).not.toBeNull()
+  for (const opacity of Object.values(stamp.stampEnd!)) expect(opacity).toBeLessThan(0.05)
+})
+
 test('each universe file comes from the server once, and the import from the cache', async ({
   page,
   request,

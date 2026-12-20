@@ -25,7 +25,7 @@ The first impression: a loading screen with the mission patch, then the Observat
 **Loading screen**
 - The HTML wordmark, full name and tagline stay visible; the loading screen sits around them, it does not replace them.
 - Centre: the **mission patch** inside a **12-segment ring**. Segments light up with real progress of the hero assets (code chunks, star data).
-- **T-minus countdown** (T–03 → T–00) tied to progress. At T–00 the patch "stamps" (print physics) and the hero fades in.
+- **T-minus countdown** (T–03 → T–00) tied to progress. At T–00 the patch "stamps" (print physics) and the hero fades in, while the loading screen fades out: none of it stays over the scene.
 - Takes as long as loading takes; no artificial delay. After ~8 s, a "continue in plain view" link appears. It lasts this visit only; the small "plain view" link is the remembered pick ([D-058](../decisions.md)).
 
 **The Observatory scene**

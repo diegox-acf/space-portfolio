@@ -750,6 +750,11 @@
     width: 74%;
     height: 74%;
   }
+  /* At T–00 the patch stamps while the whole screen fades out under it, so none of it is left
+     over the scene, which fades in at the same time. */
+  .loading[data-stamp] {
+    animation: loading-leave var(--duration-open) var(--ease-slide) forwards;
+  }
   .loading[data-stamp] .loading-patch {
     animation: loading-stamp var(--duration-open) var(--ease-arrive);
   }
@@ -951,6 +956,15 @@ main:focus {
 @keyframes loading-stamp {
   35% {
     scale: 1.12;
+  }
+}
+/* The stamp is pressed (the first third) before the screen fades. */
+@keyframes loading-leave {
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
   }
 }
 
