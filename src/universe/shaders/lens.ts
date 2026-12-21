@@ -1,6 +1,7 @@
-// Black hole E's lensed image (D-053), from the study: a camera-facing card that draws the far
-// side of the disk bent over the hole (the hump), the underside below it, the shadow and its thin
-// sun ring. `e` opens the hump as the disk turns edge-on to the camera.
+// Black hole E's lensed image (D-053), from the study: a camera-facing card that draws the
+// underside of the disk below the hole, the shadow and its thin sun ring. The arc over the hole is
+// the disk itself, bent up (D-064), so the card draws nothing above the ring. `e` opens the
+// underside as the disk turns edge-on to the camera.
 import {
   Color,
   DoubleSide,
@@ -22,11 +23,9 @@ const fragmentShader = /* glsl */ `
   void main() {
     float r = length(vP), th = atan(vP.y, vP.x);
     bool top = vP.y >= 0.0;
-    float a = min(abs(th), 3.14159265 - abs(th));
-    float hump = 1.95 + .35 * cos(a) * cos(a) + 2.4 * exp(-a / .15);
     float rin = top ? 1.12 : 1.08;
     float k = e * e * e;
-    float rout = top ? mix(1.4, hump, k) : mix(1.4, 1.62, k);
+    float rout = top ? rin : mix(1.4, 1.62, k);
     if (r > rout) discard;
     vec3 c;
     if (r < rin) {

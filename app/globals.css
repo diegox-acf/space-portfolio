@@ -571,6 +571,67 @@
     font-size: var(--text-tagline);
     line-height: var(--leading-tight);
   }
+  /* The tagline's parts (hero-dom.md › Tagline): the still line until the universe is ready, then
+     the split-flap board, with the spoken line for screen readers (D-065). */
+  .tagline-spoken,
+  .tagline-board {
+    display: none;
+  }
+  html[data-view='universe'][data-universe='ready'] .hero .tagline-still {
+    display: none;
+  }
+  html[data-view='universe'][data-universe='ready'] .hero .tagline-spoken {
+    display: inline;
+  }
+  html[data-view='universe'][data-universe='ready'] .hero .tagline-board {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.15em 0.3em;
+    @variant laptop {
+      justify-content: flex-start;
+    }
+  }
+  .tagline-cells {
+    display: inline-flex;
+    gap: 0.07em;
+    /* The letters shrink until the one row fits the hero's width (--cells is set by the board). */
+    font-size: min(0.86em, calc(92cqi / (var(--cells, 1) * 0.73)));
+    font-weight: var(--font-weight-bold);
+    perspective: 3em;
+  }
+  .tagline-cell {
+    position: relative;
+    display: inline-block;
+    width: 0.66em;
+    height: 1.3em;
+    line-height: 1.3em;
+    text-align: center;
+    white-space: pre;
+    background: var(--color-ink);
+    color: var(--color-cream);
+    border-radius: 0.14em;
+  }
+  /* The hinge across the middle of each flap. */
+  .tagline-cell::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    top: 50%;
+    height: calc(var(--border-thin) / 2);
+    background: var(--color-void);
+  }
+
+  /* The About line (D-066): the lead and every tagline phrase, under the bio. */
+  .about-tagline {
+    max-width: var(--container-text);
+    margin: var(--spacing-4) 0 0;
+    font-weight: var(--font-weight-bold);
+  }
+  .about-tagline-lead {
+    color: var(--color-sun);
+  }
   /* Universe mode: the hero is the stage, the first screen (hero-dom.md, research R9). The name
      block keeps its markup and sits above the canvas; the plain sections follow below (D-057). */
   html[data-view='universe'] .page:has(> .hero) {
@@ -598,6 +659,20 @@
     margin-inline: auto;
     @variant laptop {
       margin-inline: 0;
+    }
+  }
+  /* One box from first paint (hero-dom.md › Tagline): as wide as the hero and as tall as the board
+     (the lead's line, then a row of cells, on a phone; one row on a laptop), so the swap from the
+     still line to the board moves nothing. */
+  html[data-view='universe'] .hero {
+    container-type: inline-size;
+  }
+  html[data-view='universe'] .hero > .tagline {
+    width: auto;
+    max-width: none;
+    height: calc(var(--leading-tight) * 1em + 0.15em + 1.118em);
+    @variant laptop {
+      height: max(var(--leading-tight) * 1em, 1.118em);
     }
   }
 

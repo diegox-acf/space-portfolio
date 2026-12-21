@@ -46,6 +46,8 @@ export function hullOf(geometry: BufferGeometry): BufferGeometry {
     hull = track(mergeVertices(copy, 1e-4))
     copy.dispose()
     hull.computeVertexNormals()
+    // Freed with the scene (disposeMaterials), not when a layout rebuilds its meshes.
+    hull.userData.shared = true
     hulls.set(geometry, hull)
   }
   return hull

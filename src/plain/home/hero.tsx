@@ -1,4 +1,4 @@
-import { profile } from '../../../content/index.ts'
+import { profile, taglineLine, taglineSpoken } from '../../../content/index.ts'
 import { Spark } from '../../ui/spark.tsx'
 import { HeroActions } from './hero-actions.tsx'
 import { LoadingScreen } from './loading-screen.tsx'
@@ -30,7 +30,14 @@ export function Hero() {
           <Spark />
         </span>
       </p>
-      <p className="tagline">{profile.tagline}</p>
+      {/* The tagline (D-065, hero-dom.md › Tagline): the still line here, in plain view and until
+          the universe is ready; then the universe fills the board and screen readers get the
+          spoken line instead. */}
+      <p className="tagline">
+        <span className="tagline-still">{taglineLine()}</span>
+        <span className="tagline-spoken sr-only">{taglineSpoken()}</span>
+        <span className="tagline-board" aria-hidden="true" />
+      </p>
       <HeroActions />
       <LoadingScreen />
     </section>

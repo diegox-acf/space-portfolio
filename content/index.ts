@@ -8,7 +8,7 @@ import { now } from './now.ts'
 import { profile } from './profile.ts'
 import { projects as allProjects } from './projects.ts'
 import { roles as allRoles } from './roles.ts'
-import type { NowItem, Project, StackItem } from './schema.ts'
+import type { NowItem, Profile, Project, StackItem } from './schema.ts'
 import { site } from './site.ts'
 import { stack as allStack } from './stack.ts'
 
@@ -73,6 +73,23 @@ export const nowItems = visibleNow(now.items)
 export const nowUpdatedAt = now.updatedAt
 
 export { colophon, devNull, profile, site }
+
+type Tagline = Profile['tagline']
+
+/** The still line, `lead · first phrase`: the plain hero, page descriptions, link previews (D-065). */
+export function taglineLine(tagline: Tagline = profile.tagline): string {
+  return `${tagline.lead} · ${tagline.phrases[0]}`
+}
+
+/** The full line, `lead · every phrase`: the About section (D-066). */
+export function taglineFull(tagline: Tagline = profile.tagline): string {
+  return [tagline.lead, ...tagline.phrases].join(' · ')
+}
+
+/** What screen readers hear in the universe hero: the lead and every phrase, once. */
+export function taglineSpoken(tagline: Tagline = profile.tagline): string {
+  return `${tagline.lead}: ${tagline.phrases.join(', ')}.`
+}
 
 const bySlug = <T extends { slug: string }>(items: readonly T[]) => {
   const map = new Map(items.map((item) => [item.slug, item]))

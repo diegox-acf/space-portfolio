@@ -21,11 +21,16 @@ const code = (path: string) =>
 const c = realContent() as unknown as Record<string, unknown>
 type Named = { title?: string; tagline?: string; name?: string; company?: string }
 const list = (file: string) => (c[file] as Named[]) ?? []
-const profile = c['profile.ts'] as { fullName: string; nickname: string; tagline: string }
+const profile = c['profile.ts'] as {
+  fullName: string
+  nickname: string
+  tagline: { lead: string; phrases: string[] }
+}
 const facts = [
   profile.fullName,
   profile.nickname,
-  profile.tagline,
+  profile.tagline.lead,
+  ...profile.tagline.phrases,
   ...list('projects.ts').flatMap((p) => [p.title, p.tagline]),
   ...list('experiments.ts').map((e) => e.title),
   ...list('roles.ts').map((r) => r.company),

@@ -91,6 +91,14 @@ export const motion = {
       phone: 0.5,
     },
   },
+  taglineFlap: {
+    hold: 3000,
+    half: 55,
+    stagger: 24,
+    flips: 2,
+    fold: 'leave',
+    unfold: 'slide',
+  },
 } as const
 
 export const layout = {

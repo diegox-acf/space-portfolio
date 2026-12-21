@@ -13,7 +13,7 @@ import {
 import type { RunningTier } from '../../state/universe-types.ts'
 import { disposeMaterials } from '../materials/toon.ts'
 import { orientLens } from '../shaders/lens.ts'
-import { createBlackHole, placeBlackHole } from './black-hole.ts'
+import { aimDisk, createBlackHole, placeBlackHole } from './black-hole.ts'
 import { buildNear, clearNear, type Telescope } from './hill.ts'
 import { DEPTH, LAYOUT, at, halfHeight, layoutFor, type LayoutName } from './layout.ts'
 import { createRock } from './rock.ts'
@@ -71,6 +71,7 @@ export function createObservatory(startTier: RunningTier) {
       lensShader.uniforms.t!.value += spin
       diskShader.uniforms.flare!.value = lensShader.uniforms.flare!.value = flare ? 1 : 0
       orientLens(blackHole.lens, blackHole.disk, blackHole.body, camera, lensShader)
+      aimDisk(blackHole, camera)
       if (telescope && sway) {
         const angle = Math.sin((now / 1000) * SWAY.speed) * SWAY.angle
         telescope.object.quaternion

@@ -1,6 +1,31 @@
 import { describe, expect, test } from 'vitest'
-import { newestFirst, nextIn, sortStack, visibleNow } from '../../content/index.ts'
+import {
+  newestFirst,
+  nextIn,
+  sortStack,
+  taglineFull,
+  taglineLine,
+  taglineSpoken,
+  visibleNow,
+} from '../../content/index.ts'
 import type { NowItem, StackItem } from '../../content/schema.ts'
+
+// 002 data-model.md › Tagline (D-065, D-066)
+describe('tagline lines', () => {
+  const tagline = { lead: 'Software developer', phrases: ['builds things', '[Java backends]'] }
+  test('the still line is the lead and the first phrase', () => {
+    expect(taglineLine(tagline)).toBe('Software developer · builds things')
+  })
+  test('the full line is the lead and every phrase', () => {
+    expect(taglineFull(tagline)).toBe('Software developer · builds things · [Java backends]')
+  })
+  test('the spoken line reads the lead and every phrase once', () => {
+    expect(taglineSpoken(tagline)).toBe('Software developer: builds things, [Java backends].')
+  })
+  test('they default to the profile', () => {
+    expect(taglineLine()).toMatch(/^Software developer · /)
+  })
+})
 
 // data-model.md › Order
 describe('newest first', () => {

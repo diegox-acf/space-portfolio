@@ -1,7 +1,7 @@
 import { act, cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
-import { profile } from '../../content/index.ts'
+import { profile, taglineLine } from '../../content/index.ts'
 import { Hero } from '../../src/plain/home/hero.tsx'
 import { modeStore, resetModeStore } from '../../src/state/mode-store.ts'
 import { VIEW_KEY, resetViewChoiceMemory, visit } from '../../src/state/view-choice.ts'
@@ -47,7 +47,7 @@ describe('Hero', () => {
     const letters = wordmark.querySelectorAll('[data-glyph]')
     expect(letters).toHaveLength(6)
     for (const letter of letters) expect(letter).toHaveAttribute('aria-hidden', 'true')
-    expect(screen.getByText(profile.tagline)).toBeInTheDocument()
+    expect(screen.getByText(taglineLine())).toBeInTheDocument()
   })
 
   test('the actions come in the order Launch, Terminal, plain view, all drawn as buttons', () => {

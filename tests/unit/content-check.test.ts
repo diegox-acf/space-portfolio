@@ -15,8 +15,16 @@ describe('checkContent', () => {
     const result = checkContent(realContent())
     expect(result.problems).toEqual([])
     expect(result.placeholders.length).toBeGreaterThan(0)
-    expect(result.placeholders.some((p) => p.file === 'profile.ts' && p.field === 'tagline')).toBe(
-      true,
+    expect(
+      result.placeholders.some((p) => p.file === 'profile.ts' && p.field === 'tagline.phrases[0]'),
+    ).toBe(true)
+  })
+
+  test('V12: a tagline phrase over 36 characters names the phrase', () => {
+    const profile = realContent()['profile.ts'] as Record<string, unknown>
+    const tagline = { lead: 'Software developer', phrases: ['x'.repeat(37)] }
+    expect(lines('profile.ts', { ...profile, tagline })).toContainEqual(
+      expect.stringMatching(/^profile\.ts › tagline\.phrases\[0\]: /),
     )
   })
 
@@ -120,7 +128,7 @@ describe('the report (SC-009)', () => {
     expect(report.text).toMatch(
       new RegExp(`^Content: OK · ${result.placeholders.length} placeholders`),
     )
-    expect(report.text).toContain('  profile.ts › tagline: [')
+    expect(report.text).toContain('  profile.ts › tagline.phrases[0]: [')
   })
 
   test('problems: "Content: N problems", one line each, exit code 1', () => {

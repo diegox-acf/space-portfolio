@@ -1,5 +1,6 @@
-// Black hole E (D-053): the void, the disk tilted so the camera sees it from just above (the
-// hump stays on top), and the lensed card. Sizes are the study's, in disk units.
+// Black hole E (D-053): the void, the disk tilted so the camera sees it from just above, its far
+// half bent up into the arc over the hole (D-064), and the lensed card below. Sizes are the
+// study's, in disk units.
 import {
   Group,
   Mesh,
@@ -8,6 +9,7 @@ import {
   SphereGeometry,
   Vector3,
   type PerspectiveCamera,
+  type Vector2,
 } from 'three'
 import { palette } from '../../../tokens/generated/tokens.ts'
 import { flat, track } from '../materials/toon.ts'
@@ -49,6 +51,18 @@ export function createBlackHole() {
   }
 }
 
+const _camera = new Vector3()
+
+/** Every frame: tells the disk which way is away from the camera, in its own plane (D-064). */
+export function aimDisk(bh: BlackHole, camera: PerspectiveCamera) {
+  bh.disk.updateWorldMatrix(true, false)
+  bh.disk.worldToLocal(_camera.copy(camera.position))
+  const far = bh.diskShader.uniforms.far!.value as Vector2
+  far.set(-_camera.x, -_camera.y)
+  if (far.lengthSq() < 1e-8) far.set(0, 1)
+  else far.normalize()
+}
+
 const _up = new Vector3()
 const _toCamera = new Vector3()
 const _normal = new Vector3()
@@ -58,7 +72,7 @@ const Z = new Vector3(0, 0, 1)
 export function placeBlackHole(bh: BlackHole, camera: PerspectiveCamera, layout: Layout) {
   const p = at(camera, DEPTH.blackHole, layout.blackHole[0], layout.blackHole[1], bh.group.position)
   bh.group.scale.setScalar((layout.disk * halfWidth(camera, DEPTH.blackHole)) / bh.outer)
-  // The camera sees the disk from just above, so the hump stays on top.
+  // The camera sees the disk from just above, so the bent half stands over the hole.
   _toCamera.copy(p).negate().normalize()
   _up.set(0, 1, 0)
   _normal

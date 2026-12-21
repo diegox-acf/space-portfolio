@@ -1,6 +1,9 @@
 import AxeBuilder from '@axe-core/playwright'
 import { inflateSync } from 'node:zlib'
 import type { Page } from '@playwright/test'
+import { profile, taglineFull, taglineLine, taglineSpoken } from '../../content/index.ts'
+import { centred } from '../../src/universe/logic/tagline-board.ts'
+import { motion } from '../../tokens/generated/tokens.ts'
 import { expect, test, waitForUniverse } from './support/universe.ts'
 
 // US2: the Observatory hero and its name loop (FR-008 to FR-019, SC-003; contracts/hero-dom.md).
@@ -81,6 +84,8 @@ const draws = (page: Page) =>
 
 test.describe('the name loop', () => {
   test('data-phase follows the timetable', async ({ page }) => {
+    // Steps the clock through more than a whole loop, frame by frame.
+    test.slow()
     await openHero(page)
     await syncToPull(page)
     const at: [number, Phase][] = [
@@ -159,6 +164,7 @@ test.describe('the name loop', () => {
   test('reduced motion turned on mid-pull makes the name whole; off restarts from whole', async ({
     page,
   }) => {
+    test.slow()
     await openHero(page)
     await syncToPull(page)
     await page.clock.runFor(1000)
@@ -252,5 +258,112 @@ test.describe('the hero page', () => {
     expect(await voidAt(page, 0.5, 0.17)).toBe(true)
     await page.clock.runFor(3500) // 9.0–9.1 s
     expect(await phase(page)).toBe('gone')
+  })
+})
+
+// FR-032, D-065, D-066: contracts/hero-dom.md › Tagline, › About line.
+test.describe('the tagline', () => {
+  const { phrases } = profile.tagline
+  const width = Math.max(...phrases.map((p) => [...p].length))
+  const F = motion.taglineFlap
+  /** A whole turn: the hold, then the last cell's flips. */
+  const TURN = F.hold + width * F.stagger + (F.flips + 1) * 2 * F.half + 200
+  const board = (page: Page) => page.locator('.tagline-board')
+  /** The board's cells joined, as the contract says tests read it. */
+  const cells = (page: Page) =>
+    board(page)
+      .locator('[data-cell]')
+      .evaluateAll((all) => all.map((cell) => cell.getAttribute('data-cell') ?? '').join(''))
+
+  test('the board shows the first phrase centred, then the next one after 3 s', async ({
+    page,
+  }) => {
+    await openHero(page)
+    expect(await cells(page)).toBe(centred(phrases[0]!, width).join(''))
+    await expect(page.locator('.tagline-still')).toBeHidden()
+    await expect(board(page)).toContainText(profile.tagline.lead)
+    await page.clock.runFor(TURN)
+    expect(await cells(page)).toBe(centred(phrases[1]!, width).join(''))
+  })
+
+  test('screen readers get the spoken line once; the board is hidden from them', async ({
+    page,
+  }) => {
+    await openHero(page)
+    await expect(board(page)).toHaveAttribute('aria-hidden', 'true')
+    await expect(page.locator('.tagline-spoken')).toHaveText(taglineSpoken())
+    await expect(page.locator('.hero .tagline')).toMatchAriaSnapshot(
+      `- paragraph: ${JSON.stringify(taglineSpoken())}`,
+    )
+  })
+
+  test('reduced motion: the first phrase, still', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await openHero(page)
+    for (let i = 0; i < 3; i++) {
+      await page.clock.runFor(TURN)
+      expect(await cells(page)).toBe(centred(phrases[0]!, width).join(''))
+    }
+  })
+
+  test('one row inside a 320 px phone', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 680 })
+    await openHero(page)
+    const rows = await board(page)
+      .locator('[data-cell]')
+      .evaluateAll(
+        (all) => new Set(all.map((cell) => Math.round(cell.getBoundingClientRect().top))).size,
+      )
+    expect(rows).toBe(1)
+    const box = (await board(page).boundingBox())!
+    expect(box.x).toBeGreaterThanOrEqual(0)
+    expect(box.x + box.width).toBeLessThanOrEqual(320)
+  })
+
+  test('nothing moves when the board replaces the still line', async ({ page }) => {
+    await page.goto('/')
+    await waitForUniverse(page, 'loading')
+    const before = (await page.locator('.hero .tagline').boundingBox())!
+    await waitForUniverse(page, 'ready')
+    const after = (await page.locator('.hero .tagline').boundingBox())!
+    expect(after.y).toBeCloseTo(before.y, 0)
+    expect(after.height).toBeCloseTo(before.height, 0)
+    const shift = await page.evaluate(
+      () =>
+        new Promise<number>((resolve) => {
+          let total = 0
+          new PerformanceObserver((list) => {
+            for (const entry of list.getEntries() as (PerformanceEntry & {
+              value: number
+              hadRecentInput: boolean
+            })[])
+              if (!entry.hadRecentInput) total += entry.value
+          }).observe({ type: 'layout-shift', buffered: true })
+          setTimeout(() => resolve(total), 500)
+        }),
+    )
+    expect(shift).toBeLessThan(0.05)
+  })
+
+  test('plain view: the still line in the hero, every phrase in About (D-066)', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => localStorage.setItem('sp:view', 'plain'))
+    await page.goto('/')
+    await expect(page.locator('.hero .tagline-still')).toHaveText(taglineLine())
+    await expect(board(page)).toBeHidden()
+    await expect(page.locator('#about .about-tagline')).toHaveText(taglineFull())
+  })
+
+  test('JavaScript off: the still line in the hero, every phrase in About', async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false })
+    const page = await context.newPage()
+    for (const path of ['/', '/about']) {
+      await page.goto(path)
+      await expect(page.locator('.about-tagline')).toHaveText(taglineFull())
+    }
+    await page.goto('/')
+    await expect(page.locator('.hero .tagline-still')).toHaveText(taglineLine())
+    await context.close()
   })
 })

@@ -106,6 +106,19 @@ describe('feature 02 motion tokens (data-model.md › New tokens, D-062)', () =>
     expect(motion.pull).toEqual({ maxScale: 1.6, zone: { laptop: 0.3, phone: 0.5 } })
   })
 
+  test('taglineFlap holds the split-flap timings and names existing easings (D-065)', () => {
+    expect(motion.taglineFlap).toEqual({
+      hold: 3000,
+      half: 55,
+      stagger: 24,
+      flips: 2,
+      fold: 'leave',
+      unfold: 'slide',
+    })
+    expect(Object.keys(motion.easing)).toContain(motion.taglineFlap.fold)
+    expect(Object.keys(motion.easing)).toContain(motion.taglineFlap.unfold)
+  })
+
   test('they reach CSS and TypeScript', () => {
     const css = buildCss(tokens)
     const ts = buildTs(tokens)
@@ -116,6 +129,7 @@ describe('feature 02 motion tokens (data-model.md › New tokens, D-062)', () =>
     expect(ts).toContain('plainOffer: 8000')
     expect(ts).toContain('maxScale: 1.6')
     expect(ts).toContain('farStars: 0.08')
+    expect(ts).toContain('taglineFlap: {')
   })
 })
 

@@ -8,6 +8,7 @@ import {
   profileSchema,
   projectSchema,
   roleSchema,
+  unbracket,
 } from '../../content/schema.ts'
 
 // A valid project; each test breaks one thing (data-model.md › Rules).
@@ -193,11 +194,47 @@ describe('V11: Project.media', () => {
   })
 })
 
+describe('Profile.tagline (002 data-model.md › Tagline, V12, D-065)', () => {
+  const base = {
+    fullName: 'Diego Adrian Charca Flores',
+    nickname: 'Diegox',
+    bio: '[Short bio]',
+    careerStartYear: '[YEAR]',
+    links: [],
+  }
+  const withTagline = (tagline: unknown) => accepts(profileSchema, { ...base, tagline })
+  const phrase = (n: number) => 'x'.repeat(n)
+
+  test('a lead and 1 to 6 one-line phrases are accepted', () => {
+    expect(withTagline({ lead: 'Software developer', phrases: ['builds things'] })).toBe(true)
+    expect(withTagline({ lead: 'Software developer', phrases: Array(6).fill('a b') })).toBe(true)
+  })
+  test('a plain string, no phrases or more than 6 are rejected', () => {
+    expect(withTagline('Software developer · builds things')).toBe(false)
+    expect(withTagline({ lead: 'Software developer', phrases: [] })).toBe(false)
+    expect(withTagline({ lead: 'Software developer', phrases: Array(7).fill('a b') })).toBe(false)
+  })
+  test('an empty or two-line lead is rejected', () => {
+    expect(withTagline({ lead: ' ', phrases: ['a b'] })).toBe(false)
+    expect(withTagline({ lead: 'Software\ndeveloper', phrases: ['a b'] })).toBe(false)
+  })
+  test('a phrase is one line, not empty, at most 36 characters', () => {
+    expect(withTagline({ lead: 'Dev', phrases: [phrase(36)] })).toBe(true)
+    expect(withTagline({ lead: 'Dev', phrases: [phrase(37)] })).toBe(false)
+    expect(withTagline({ lead: 'Dev', phrases: [''] })).toBe(false)
+    expect(withTagline({ lead: 'Dev', phrases: ['two\nlines'] })).toBe(false)
+  })
+  test('the brackets of a placeholder do not count towards the 36', () => {
+    expect(withTagline({ lead: 'Dev', phrases: [`[${phrase(36)}]`] })).toBe(true)
+    expect(withTagline({ lead: 'Dev', phrases: [`[${phrase(37)}]`] })).toBe(false)
+  })
+})
+
 describe('Placeholders (data-model.md › Placeholders)', () => {
   const profile = {
     fullName: 'Diego Adrian Charca Flores',
     nickname: 'Diegox',
-    tagline: '[Tagline]',
+    tagline: { lead: 'Software developer', phrases: ['[builds systems from cloud to pixels]'] },
     bio: '[Short bio]',
     careerStartYear: '[YEAR]',
     links: [{ label: 'GitHub', href: '[GitHub URL]', kind: 'github' }],
@@ -213,6 +250,15 @@ describe('Placeholders (data-model.md › Placeholders)', () => {
       expect(isPlaceholder(text)).toBe(true)
     },
   )
+  test('unbracket drops every placeholder bracket but keeps Markdown links', () => {
+    expect(unbracket('Software developer · [builds things]')).toBe(
+      'Software developer · builds things',
+    )
+    expect(unbracket('[2025-06]')).toBe('2025-06')
+    expect(unbracket('See [the docs](https://example.com)')).toBe(
+      'See [the docs](https://example.com)',
+    )
+  })
   test.each(['Billing API', 'See [the docs](https://example.com)', 'no brackets'])(
     '"%s" is not a placeholder',
     (text) => {
