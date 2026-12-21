@@ -18,7 +18,7 @@ The official documentation for Diego's explorable space portfolio: a calm **Obse
 | Docs (this folder) | v1 written · 2026-12-16 |
 | Setup (folder, git repo, Claude tooling, stack review, Spec Kit init) | Done · 2026-12-17 |
 | Constitution (v1.0.0, approved by Diego) | Done · 2026-12-17 |
-| Build (features 01 → 12, one Spec Kit spec each) | Feature 01: approved and merged (PR #1) · 2026-12-19. Feature 02: spec and plan approved (D-055 to D-062), tasks next |
+| Build (features 01 → 12, one Spec Kit spec each) | Feature 01: approved and merged (PR #1) · 2026-12-19. Feature 02: spec and plan approved (D-055 to D-062); loading and hero built (US1, US2) with the hero review changes (D-063 to D-066); Diego's second look (D-067, D-068) is next |
 
 ## Map
 

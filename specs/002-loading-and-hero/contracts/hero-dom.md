@@ -52,9 +52,9 @@ live region (root layout): role="status"
 | State | Still line | Spoken line | Board |
 |---|---|---|---|
 | Plain view, or the universe not ready yet | Shown | `display: none` | `display: none` |
-| Universe ready (`data-universe="ready"`) | `display: none` | Visually hidden, read by screen readers | Shown: the lead, then one row of cells |
+| Universe ready (`data-universe="ready"`) | `display: none` | Visually hidden, read by screen readers | Shown: the lead, then one row of cells on its own line |
 
-- **The board** is drawn by the universe chunk into the empty container, so plain pages get no new script. It shows the lead "Software developer ·" and the cells; each cell holds one letter in `data-cell`.
+- **The board** is drawn by the universe chunk into the empty container, so plain pages get no new script. It shows the lead "Software developer" (no "·") on one line and the row of cells on the next, left-aligned on a laptop and centred on a phone (D-067); each cell holds one letter in `data-cell`.
 - **On a 320 px phone** the board stays one row inside the screen: its letters shrink to fit.
 - **Tests read** the board's text (the cells joined, trimmed) to check the current phrase and its centring.
 - **One box:** in universe mode `.tagline` keeps the board's height from first paint, whichever part shows, so the swap at `ready` moves nothing.

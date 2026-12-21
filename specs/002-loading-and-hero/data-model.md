@@ -138,11 +138,12 @@ Offset per layer = −input × depth factor × max (28 px horizontal, 16 px vert
 
 ## Tagline board (universe hero, D-065)
 
+- **Place:** on its own line under the lead, which shows without the "·" (D-067): left-aligned on a laptop, centred on a phone.
 - **Width:** as many cells as the longest phrase. A phrase is centred: `floor((width − length) / 2)` blank cells on the left, the rest on the right. A space is a blank cell.
 - **Turning:** every `taglineFlap.hold` ms the board moves to the next phrase, wrapping after the last. A cell whose letter changes shows `taglineFlap.flips` random letters, then the target; each shown letter takes two halves of `taglineFlap.half` ms: the fold eases with `taglineFlap.fold`, the unfold with `taglineFlap.unfold`. Cell `i` starts `i × taglineFlap.stagger` ms after the turn. A cell whose letter stays the same doesn't flip.
 - **Paused** with the scene (hidden tab, hero off screen); it resumes on the phrase it showed.
 - **Reduced motion:** the first phrase, no turning. A change applies at once.
-- **One box:** in universe mode the tagline is sized to the board's row from first paint, so the still line (while it shows) and the board take the same height, and the swap at `ready` moves nothing (quality.md: layout shift under 0.05).
+- **One box:** in universe mode the tagline is sized to the lead's line plus the board's row from first paint, so the still line (while it shows) and the board take the same height, and the swap at `ready` moves nothing (quality.md: layout shift under 0.05).
 
 ## New tokens (`tokens/motion.json`)
 

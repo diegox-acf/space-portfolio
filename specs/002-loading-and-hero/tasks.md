@@ -341,6 +341,17 @@ description: "Task list for feature 002, loading + Observatory hero"
 - [x] T087 [P] [US2] The antennas (D-063): the radio mast with its red light and the radio dish aimed at the black hole in `src/universe/observatory/hill.ts`, merged by material; compare with the review page (O3) and check triangles and draw calls in the dev overlay
 - [x] T088 [US2] Run the hero and loading browser tests at both sizes and `pnpm check:size`, then `ecc:typescript-reviewer` and `ecc:react-reviewer` in parallel (report only; fixes here), then push so Diego can finish T045 on the preview
 
+## Phase 10: Second hero review changes (D-067, D-068)
+
+**Goal**: Diego's picks from his second look at the hero (T045): the split-flap board on its own line under "Software developer", and the telescope as a refractor. **Runs before T045 closes.**
+
+**Independent Test**: the hero matches `docs/explorations/space-hero-review-2.html` (S1 without the finder, L1) at laptop and phone size; the swap from the still line to the board still moves nothing.
+
+- [ ] T089 [US2] Failing browser tests first in `tests/e2e/hero.spec.ts` (D-067; contracts/hero-dom.md › Tagline): the lead reads "Software developer" without the "·"; the row of cells sits below the lead on a laptop and a phone; on a laptop the row starts at the lead's left edge, on a phone both are centred; the box test still passes
+- [ ] T090 [US2] The board's own line: the lead without the "·" in `src/universe/overlay/tagline-board.ts`, and in `app/globals.css` the lead and the row stacked (left-aligned on a laptop, centred on a phone) with the tagline's minimum height the lead's line plus the row on both sizes (data-model.md › Tagline board)
+- [ ] T091 [P] [US2] The refractor (D-068) in `src/universe/observatory/hill.ts`: tube and dew shield in `sun`, lips and cradle rings in `orangeInk`, focuser in `ink`, eyepiece in `orangeInk`, moved further out of the dome, merged by material; compare with the review page (S1 without the finder) in close-up and at hero size, and check triangles and draw calls
+- [ ] T092 [US2] Run the hero and loading browser tests at both sizes and `pnpm check:size`, then `ecc:typescript-reviewer` and `ecc:react-reviewer` in parallel (report only; fixes here), then push so Diego can finish T045 on the preview
+
 ---
 
 ## Dependencies and execution order
@@ -365,7 +376,7 @@ Tests first, and they must fail. Then pure logic, then the parts, then a test ru
 
 | Gate | Blocks |
 |---|---|
-| T045, Diego reviews the hero on the preview | US3 and later, if he asks for changes. His first review added Phase 9 (D-063 to D-065) |
+| T045, Diego reviews the hero on the preview | US3 and later, if he asks for changes. His first review added Phase 9 (D-063 to D-065); his second added Phase 10 (D-067, D-068) |
 | T077, real-device checks | T079 |
 | T079, Diego approves | The commit |
 
@@ -387,7 +398,7 @@ Builder agents: at most two, only for [P] tasks in different folders (for exampl
 ## Implementation strategy
 
 1. **MVP = Phases 1–3.** After T029, the home page loads the universe honestly with real progress (a sky-only scene) and every plain page is unchanged.
-2. **Then US2**, the signature moment. Stop at T045 and show Diego the hero on the preview. His review added Phase 9, which comes next, then T045 again.
+2. **Then US2**, the signature moment. Stop at T045 and show Diego the hero on the preview. His first review added Phase 9, his second Phase 10; then T045 again.
 3. **Then US3 and US4** (both P1): switching and failure. Plain view must be reliable before depth is added.
 4. **Then US5** (P2), then the polish.
 5. Each phase ends with its tests passing and its reviews done, so the work can stop safely after any of them.

@@ -2,7 +2,7 @@
 
 **Branch**: `002-loading-and-hero` | **Date**: 2026-12-19 | **Spec**: [spec.md](./spec.md) (approved 2026-12-19, after clarify D-056 to D-059)
 
-**Status**: Approved by Diego, 2026-12-19. Docs updated with D-060 to D-062. Extended after Diego's hero review (D-063 to D-065; see "Changes after the hero review") and approved by Diego, 2026-12-20; analysis fixes and D-066 approved, 2026-12-20
+**Status**: Approved by Diego, 2026-12-19. Docs updated with D-060 to D-062. Extended after Diego's hero review (D-063 to D-065; see "Changes after the hero review") and approved by Diego, 2026-12-20; analysis fixes and D-066 approved, 2026-12-20; extended after Diego's second look (D-067, D-068; see "Changes after the second hero review")
 
 ## Summary
 
@@ -191,6 +191,17 @@ Diego reviewed the built hero on the preview (T045) and picked three changes in 
 | **Content** (D-065) | `profile.tagline` becomes `{ lead, phrases }` with rule V12 in the content check. `content/index.ts` adds `taglineLine()` (the still line), `taglineFull()` (the About line, D-066) and `taglineSpoken()`. Page descriptions and the plain hero use the still line; the About card (`src/ui/cards/about.tsx`) shows the full line in both forms. |
 
 **Budget:** the board adds about 2 KB to the hero chunk; the plain first load gains only two spans of HTML. The antennas add about 1.4k triangles (about 19k in all, of 150k).
+
+## Changes after the second hero review (D-067, D-068)
+
+Diego's second look at the built hero (T045) picked two changes in `docs/explorations/space-hero-review-2.html`. They extend US2 (Phase 10 in tasks.md); the approach doesn't change.
+
+| Change | How |
+|---|---|
+| **The board's own line** (D-067) | `src/universe/overlay/tagline-board.ts` writes the lead without the "·". `app/globals.css`: in universe mode the board container stacks the lead and the row of cells, left-aligned on a laptop and centred on a phone, and the tagline's minimum height is the lead's line plus the row on both sizes, so the swap still moves nothing. The still line, the spoken line and the About line don't change. |
+| **The refractor** (D-068) | `src/universe/observatory/hill.ts`: the review page's S1 without its finder replaces the tube and band: a `sun` tube and dew shield, `orangeInk` lips and cradle rings, an `ink` focuser and an `orangeInk` eyepiece, moved a little further out of the dome. The scope group stays, so the aim and the sway don't change. Parts are merged by material. |
+
+**Budget:** a few hundred more triangles and about two draw calls; no new script on plain pages.
 
 ## Risks
 

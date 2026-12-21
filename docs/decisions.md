@@ -367,3 +367,19 @@ Study pages referenced below live in [explorations/](explorations/).
 - **Rejected:** B, every phrase in the plain hero line (2 lines on a laptop, 4 on a phone); C, treating the phrases as restatements of the Stack and Experience content.
 - **Compared in** [space-tagline-plain.html](explorations/space-tagline-plain.html).
 - **Amends** D-065: plain view.
+
+**D-067 · The tagline board sits on its own line (L1)** · 2026-12-21 · From Diego's second look at the built hero (T045)
+- **Decided (Diego):** in the universe hero the split-flap board sits on its own line under "Software developer": left-aligned on a laptop, centred on a phone. The lead drops its "·", since nothing is left on its line to separate.
+- **One box:** from first paint the tagline is as tall as the lead's line plus a row of cells, on phones and laptops, so the swap from the still line to the board still moves nothing.
+- **Unchanged:** the still line ("Software developer · first phrase", in plain view and until the universe is ready), the About line (D-066), what screen readers hear, and the timing.
+- **Rejected:** L0 (as built: on a laptop the board on the lead's line); L2 (its own line, keeping the "·").
+- **Compared in** [space-hero-review-2.html](explorations/space-hero-review-2.html).
+- **Amends** D-065: where the board sits.
+
+**D-068 · The telescope becomes a refractor (S1)** · 2026-12-21 · From Diego's second look at the built hero (T045)
+- **Decided (Diego):** the telescope becomes a refractor: a `sun` tube with a wider dew shield at the front, `orangeInk` lips on the dew shield, two `orangeInk` cradle rings, and an `ink` focuser with an `orangeInk` eyepiece at the back. It sits a little further out of the dome so its front half shows, and it still points at the black hole and sways. No finder scope (Diego's pick).
+- **Why:** the plain tube read as a stick at hero size.
+- **Budget:** a few hundred more triangles; the parts are merged by material, so they add about two draw calls.
+- **Rejected:** S0 (as built); S2 (a big, short tube); S3 (a spyglass in three sections); a finder scope on S1.
+- **Compared in** [space-hero-review-2.html](explorations/space-hero-review-2.html).
+- **Amends** D-055 (the telescope) and D-063 ("the building stays as it is": the telescope is the one change Diego asked for).

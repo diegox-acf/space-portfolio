@@ -20,7 +20,7 @@ Every model is generated in TypeScript from primitives and simple procedural geo
 | Black hole ([D-053](../decisions.md)) | Void sphere + wide, almost edge-on disk ring with band shader, its far half bent up over the hole as the hump and narrowing to E's arc outline ([D-064](../decisions.md)) + one camera-facing lensed image (arc below, thin `sun` photon ring). Reference: `explorations/space-blackhole-study.html`, option E | 8k |
 | Nebula | 6–10 flat cut-paper shapes (shape geometry) with halftone shader | < 1k |
 | Protostars (~3, /now) | Small `sun` core sphere with an ink outline + a thin dust disk (one ring of instanced specks per star) | 500 each |
-| Observatory | Hill (flattened half ellipsoids with a rim-lit edge), dome (half sphere + slit), door and windows, telescope (cylinders) ([D-055](../decisions.md)); radio mast with a `red` light and radio dish aimed at the black hole, merged by material ([D-063](../decisions.md)) | 7.5k |
+| Observatory | Hill (flattened half ellipsoids with a rim-lit edge), dome (half sphere + slit), door and windows, telescope (a refractor of cylinders: tube, dew shield, rings, focuser and eyepiece, merged by material) ([D-055](../decisions.md), [D-068](../decisions.md)); radio mast with a `red` light and radio dish aimed at the black hole, merged by material ([D-063](../decisions.md)) | 7.5k |
 | Stars | `Points` (one draw call per field) | – |
 | Skill constellations (Observatory) | `Points` for the skill stars (size by tier) + `LineSegments` for the `orange` joins; labels are DOM | – |
 | Orbit lines | One thin line loop per orbit, faint `cream` (one `LineSegments` for all) | – |

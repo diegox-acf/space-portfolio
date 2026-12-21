@@ -26,6 +26,11 @@
 - Q: Should the tagline change, and how? → A: The phrase after "Software developer ·" flips to the next every 3 s on a split-flap board, centred on the board. Plain view and reduced motion keep the first phrase still; screen readers hear every phrase once (D-065).
 - Q: Where does plain view show the tagline's other phrases, since content may not be reachable only through 3D? → A: The About section, on the home page and on /about, shows the lead and every phrase in one line; the plain hero keeps the still line (D-066).
 
+### Session 2026-12-21 (Diego's second look at the hero, T045)
+
+- Q: Where does the split-flap board sit? → A: On its own line under "Software developer", left-aligned on a laptop and centred on a phone; the lead drops its "·" (D-067).
+- Q: The telescope reads as a stick: what shape should it take? → A: A refractor: a tube with a wider dew shield at the front, two rings and an eyepiece, without a finder scope (D-068).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See the name at once, then a short, honest loading screen (Priority: P1)
@@ -58,7 +63,7 @@ The visitor looks at the Observatory: a dark hill with a small observatory whose
 
 **Acceptance Scenarios**:
 
-1. **Given** the hero, **When** the visitor looks at it, **Then** they see the scene of D-053 and D-055: the navy-to-horizon sky with stars, black hole E high in the frame with its hump on top, and the silhouette hill and observatory with an orange rim, an orange-ink door, sun windows and a sun telescope pointing at the black hole, with a radio mast and a radio dish beside it (D-063). The arc over the hole is the disk bent up, so its bands run from the disk without a seam (D-064).
+1. **Given** the hero, **When** the visitor looks at it, **Then** they see the scene of D-053 and D-055: the navy-to-horizon sky with stars, black hole E high in the frame with its hump on top, and the silhouette hill and observatory with an orange rim, an orange-ink door, sun windows and a sun telescope (a refractor with a dew shield, rings and an eyepiece, D-068) pointing at the black hole, with a radio mast and a radio dish beside it (D-063). The arc over the hole is the disk bent up, so its bands run from the disk without a seam (D-064).
 2. **Given** the name loop, **When** 0–5 s pass, **Then** the name is whole and the disk turns slowly.
 3. **Given** 5–8.5 s of the loop, **When** the pull runs, **Then** the ✦ goes first, then the letters nearest the hole; each becomes a thin ribbon, steps from cream to sun to orange to red, spirals into the disk and vanishes at the event horizon, with a print offset at the first tug.
 4. **Given** 8.5–9.5 s, **When** the name is gone, **Then** the disk flares briefly.
@@ -70,7 +75,7 @@ The visitor looks at the Observatory: a dark hill with a small observatory whose
 10. **Given** reduced motion, **When** the hero shows, **Then** there is no loop: the name stays whole with a slow glow on the ✦, and the disk turns very slowly or stays still.
 11. **Given** the hero before features 03 and 05 exist, **When** the visitor picks Launch, **Then** the page scrolls down to the Projects section below the hero (D-057); **When** they pick Terminal, **Then** the poster swap plays and the map page opens. Neither changes the remembered choice, so the next visit to the home page still opens the hero (D-056).
 12. **Given** universe mode on the home page, **When** the visitor scrolls down past the hero, **Then** they see the same sections as plain view, can reach every link by keyboard, and the scene pauses (D-057).
-13. **Given** the hero, **When** 3 s pass, **Then** the tagline's phrase flips to the next on the split-flap board, each letter flipping through two others before it settles, and the new phrase is centred on the board (D-065).
+13. **Given** the hero, **When** 3 s pass, **Then** the tagline's phrase flips to the next on the split-flap board, each letter flipping through two others before it settles, and the new phrase is centred on the board, on its own line under "Software developer" (D-065, D-067).
 14. **Given** a screen reader, **When** it reads the tagline in the hero, **Then** it hears "Software developer" and every phrase once, and never a flip; with reduced motion or in plain view, the hero shows the first phrase only, still (D-065).
 15. **Given** plain view, or any page with JavaScript off, **When** the visitor reads the About section on the home page or on /about, **Then** it shows the lead and every phrase in one line (D-066).
 
@@ -166,7 +171,7 @@ Moving the pointer shifts the scene in six depth layers, from the still sky to t
 
 **The Observatory scene**
 
-- **FR-007**: The scene MUST match the picked study ([space-hero-study.html](../../docs/explorations/space-hero-study.html)): a navy-to-horizon sky, placeholder stars in two depth layers (feature 09 replaces them), black hole E high in the frame, tilted so the hump is always on top ([D-053](../../docs/decisions.md)), and the silhouette hill and observatory of [D-055](../../docs/decisions.md): one hill-coloured shape with a thin orange rim on its upper edge, an orange-ink door, sun windows, and a sun telescope pointing at the black hole; beside it, a radio mast with a red light and a radio dish aimed at the black hole ([D-063](../../docs/decisions.md)). The arc over the hole MUST be the disk's far half bent up, as thin as E's arc, so the bands run from the disk into it without a seam ([D-064](../../docs/decisions.md)).
+- **FR-007**: The scene MUST match the picked study ([space-hero-study.html](../../docs/explorations/space-hero-study.html)): a navy-to-horizon sky, placeholder stars in two depth layers (feature 09 replaces them), black hole E high in the frame, tilted so the hump is always on top ([D-053](../../docs/decisions.md)), and the silhouette hill and observatory of [D-055](../../docs/decisions.md): one hill-coloured shape with a thin orange rim on its upper edge, an orange-ink door, sun windows, and a sun telescope, a refractor with a dew shield, two rings and an eyepiece (D-068), pointing at the black hole; beside it, a radio mast with a red light and a radio dish aimed at the black hole ([D-063](../../docs/decisions.md)). The arc over the hole MUST be the disk's far half bent up, as thin as E's arc, so the bands run from the disk into it without a seam ([D-064](../../docs/decisions.md)).
 - **FR-008**: The scene MUST use the poster look of [art-direction.md](../../docs/design/art-direction.md) and [world-3d.md](../../docs/design/world-3d.md): the P1 palette only, 3-step shading, ink outlines and paper grain, with every model built in code and every colour and timing taken from the shared values.
 
 **The name loop**
@@ -188,7 +193,7 @@ Moving the pointer shifts the scene in six depth layers, from the still sky to t
 - **FR-017**: The laptop layout MUST follow the study: the name block on the left, the black hole upper right, the hill and observatory along the bottom, and the actions under the name. On phones the wordmark MUST scale to the width, the black hole MUST sit above the name, and the actions MUST be full width at the bottom, with every control at least 44 px.
 - **FR-018**: The hero MUST offer **▶ Launch** (with the orbiting spark, B3), **>_ Terminal** and a small **plain view** link, reachable by keyboard in that order. Until features 03 and 05 exist, Launch MUST scroll down to the Projects section below the hero and move focus to its heading ([D-057](../../docs/decisions.md)), and Terminal MUST lead to the map page with the S3 poster swap; neither may change the remembered choice ([D-056](../../docs/decisions.md)).
 - **FR-019**: **Continue flight** MUST NOT be shown in this feature; feature 03 brings the destinations it returns to.
-- **FR-032**: In the universe hero, the tagline MUST show the fixed lead "Software developer ·" and a phrase on a split-flap board that flips to the next phrase every 3 s, each letter flipping through two random letters before it settles, with each phrase centred on the board. The board MUST stay one row and fit the screen width down to a 320 px phone. Plain view MUST show the still line (the lead and the first phrase) in the hero, and the About section, on the home page and on /about, MUST show the lead and every phrase in one line, also with JavaScript off ([D-066](../../docs/decisions.md)). Replacing the still line with the board MUST NOT move anything around it. Screen readers MUST hear the lead and every phrase once and never a flip ([D-065](../../docs/decisions.md)).
+- **FR-032**: In the universe hero, the tagline MUST show the fixed lead "Software developer" with a split-flap board on its own line under it, left-aligned on a laptop and centred on a phone ([D-067](../../docs/decisions.md)); the board flips to the next phrase every 3 s, each letter flipping through two random letters before it settles, with each phrase centred on the board. The board MUST stay one row and fit the screen width down to a 320 px phone. Plain view MUST show the still line (the lead and the first phrase) in the hero, and the About section, on the home page and on /about, MUST show the lead and every phrase in one line, also with JavaScript off ([D-066](../../docs/decisions.md)). Replacing the still line with the board MUST NOT move anything around it. Screen readers MUST hear the lead and every phrase once and never a flip ([D-065](../../docs/decisions.md)).
 
 **Switching and the remembered choice**
 
@@ -255,7 +260,7 @@ Moving the pointer shifts the scene in six depth layers, from the still sky to t
 ## Dependencies
 
 - **Feature 01:** the plain pages, the shared values (tokens), the mission patch, the spark, the paper grain, the reduced-motion switch and the page security policy.
-- **Decisions:** D-050 (hero text), D-053 (black hole E), D-055 (hill, observatory and asteroid return), D-056 (Launch and Terminal stand-ins), D-063 to D-066 (antennas, the bent disk, the turning tagline).
+- **Decisions:** D-050 (hero text), D-053 (black hole E), D-055 (hill, observatory and asteroid return), D-056 (Launch and Terminal stand-ins), D-063 to D-068 (antennas, the bent disk, the turning tagline, the About line, the board's own line, the refractor).
 - **Docs:** parallax X1, S3 and the reduced-motion table in [motion.md](../../docs/design/motion.md); the device tiers and the 3D pipeline in [world-3d.md](../../docs/design/world-3d.md); the budgets in [quality.md](../../docs/engineering/quality.md); the hero layer in [architecture.md](../../docs/engineering/architecture.md).
 
 ## Out of Scope
