@@ -18,7 +18,16 @@ import { onMotionChange, reducedMotion } from '../plain/motion-preference.ts'
 import { modeStore } from '../state/mode-store.ts'
 import { DPR_CAP } from '../state/tier.ts'
 import type { RunningTier, UniverseProps } from '../state/universe-types.ts'
+import { damp } from 'maath/easing'
+import { motion } from '../../tokens/generated/tokens.ts'
 import { createDriver, type Driver } from './driver.ts'
+import { createDrag } from './input/drag.ts'
+import { createPointer } from './input/pointer.ts'
+import { createTilt } from './input/tilt.ts'
+import { driftAt, pointerInput, usedInput, type Input, type InputChoice } from './logic/parallax.ts'
+import { pullDistance, pullScale } from './logic/pull.ts'
+import { createCameraRig } from './observatory/camera-rig.ts'
+import { LAYOUT } from './observatory/layout.ts'
 import { GLYPHS, advanceLoop, loopAt, type Phase } from './logic/loop.ts'
 import { createObservatory, type Observatory } from './observatory/scene.ts'
 import { createDiskFrame, diskFrame, measureGlyphs, type Glyph } from './overlay/geometry.ts'
@@ -82,12 +91,17 @@ function subscribeMotion(listener: () => void) {
   }
 }
 
-/** Puts the HTML name back whole: on reduced motion, on unmount. */
+/** Puts the HTML name back whole and at rest: on reduced motion, on unmount. */
 function restore(mark: Wordmark | null) {
   if (!mark) return
   for (const glyph of mark.glyphs) glyph.classList.remove('glyph-hidden', 'glyph-pop')
   mark.hero.dataset.phase = 'whole'
+  delete mark.hero.dataset.look
+  mark.wordmark.style.removeProperty('--name-x')
+  mark.wordmark.style.removeProperty('--name-y')
 }
+
+const COARSE = '(pointer: coarse)'
 
 interface SceneProps {
   tier: RunningTier
@@ -140,17 +154,72 @@ function ObservatoryScene({ tier, trail, ink, onFirstFrame, onFail }: SceneProps
     const disk = createDiskFrame()
     const tagline = createTaglineType()
     const wasHidden: boolean[] = Array.from({ length: GLYPHS }, () => false)
+    // Depth (US5): the camera nudge, the inputs that aim it, the name layer and the pull.
+    const rig = createCameraRig()
+    const pointer = createPointer()
+    const tilt = createTilt(reducedMotion)
+    const drag = createDrag()
+    const coarse = window.matchMedia(COARSE)
+    const pointerIn: Input = { x: 0, y: 0 }
+    const driftIn: Input = { x: 0, y: 0 }
+    const nameOff: Input = { x: 0, y: 0 }
+    const choice: InputChoice = { reduced: false, pointer: null, tilt: null, drift: null }
+    /** The offset now written on the wordmark (rounded), and the yaw on the hero's data-look. */
+    const applied: Input = { x: 0, y: 0 }
+    /** The yaw last written on the hero's `data-look`: a hook for the browser tests (FR-015). */
+    let look = 0
+    /** The stage's top left in page px, so the pull reads no layout per frame (scroll moves it). */
+    const stageAt = { left: 0, top: 0 }
+    const pull = { scale: 1 }
     let driver: Driver | null = null
     let mark: Wordmark | null = null
+    /** Where the letters sit at rest, and where they are drawn this frame (moved with the name). */
     let glyphs: Glyph[] = []
+    let shown: Glyph[] = []
     let phase: Phase = 'whole'
     let width = 1
     let height = 1
 
     const measure = () => {
-      glyphs = mark
-        ? measureGlyphs(mark.glyphs, mark.wordmark, mark.baseline, layer.getBoundingClientRect())
-        : []
+      const stage = layer.getBoundingClientRect()
+      stageAt.left = stage.left + window.scrollX
+      stageAt.top = stage.top + window.scrollY
+      glyphs = mark ? measureGlyphs(mark.glyphs, mark.wordmark, mark.baseline, stage) : []
+      // The measure includes the name layer's offset on the wordmark: take it out. The offset only
+      // applies in the universe view (globals.css), so in the swap to plain there is none.
+      if (document.documentElement.dataset.view === 'universe') {
+        for (const glyph of glyphs) {
+          glyph.x -= applied.x
+          glyph.y -= applied.y
+        }
+      }
+      shown = glyphs.map((glyph) => ({ ...glyph }))
+    }
+
+    /** Writes the name layer's offset on the wordmark, when it moved by a tenth of a px or more. */
+    const placeName = (x: number, y: number) => {
+      const rx = Math.round(x * 10) / 10
+      const ry = Math.round(y * 10) / 10
+      if (!mark || (rx === applied.x && ry === applied.y)) return
+      applied.x = rx
+      applied.y = ry
+      mark.wordmark.style.setProperty('--name-x', `${rx}px`)
+      mark.wordmark.style.setProperty('--name-y', `${ry}px`)
+    }
+
+    /** The loop's time scale for the pointer's place: faster near the black hole (FR-012). The
+     *  black hole's own nudge (at most 0.4 × 28 px) is left out: the zone is a third of the width. */
+    const pullTarget = (active: boolean) => {
+      if (!active || !pointer.state.inside) return 1
+      const hole = LAYOUT[observatory.layoutName].blackHole
+      const distance = pullDistance(
+        pointer.state.x + window.scrollX - stageAt.left,
+        pointer.state.y + window.scrollY - stageAt.top,
+        hole[0] * width,
+        hole[1] * height,
+        width,
+      )
+      return pullScale(distance, observatory.layoutName)
     }
     const watch = new ResizeObserver(() => {
       measure()
@@ -161,6 +230,9 @@ function ObservatoryScene({ tier, trail, ink, onFirstFrame, onFail }: SceneProps
       if (mark?.wordmark.isConnected) return
       watch.disconnect()
       mark = findWordmark()
+      applied.x = applied.y = 0
+      look = 0
+      drag.reset()
       wasHidden.fill(false)
       // A new hero renders whole: the next frame writes the current phase.
       phase = 'whole'
@@ -218,17 +290,51 @@ function ObservatoryScene({ tier, trail, ink, onFirstFrame, onFail }: SceneProps
       onResume: () => setResumes((count) => count + 1),
       frame: (now, delta) => {
         const active = !reducedMotion()
-        const t = (loopTime.current = active ? advanceLoop(loopTime.current, delta, 1) : 0)
-        loopAt(t, loop)
         ensureWordmark()
+
+        // Depth: pick the input, follow it, move the camera and the name layer (data-model.md ›
+        // Parallax). Under reduced motion everything rests.
+        const phone = coarse.matches
+        const tilted = phone ? tilt.read() : null
+        choice.reduced = !active
+        choice.pointer = pointer.state.inside
+          ? pointerInput(
+              pointer.state.x,
+              pointer.state.y,
+              window.innerWidth,
+              window.innerHeight,
+              pointerIn,
+            )
+          : null
+        choice.tilt = tilted
+        choice.drift = phone && !tilted ? driftAt(now / 1000, driftIn) : null
+        if (active) rig.aim(usedInput(choice))
+        else rig.rest()
+        const yaw = active ? drag.state.yaw : 0
+        rig.apply(camera, height, yaw)
+        rig.nameOffset(nameOff)
+        placeName(active ? nameOff.x : 0, active ? nameOff.y : 0)
+        if (mark && yaw !== look) {
+          look = yaw
+          mark.hero.dataset.look = yaw.toFixed(3)
+        }
+        for (let i = 0; i < shown.length; i++) {
+          shown[i]!.x = glyphs[i]!.x + applied.x
+          shown[i]!.y = glyphs[i]!.y + applied.y
+        }
+
+        // The pull runs faster while the pointer is near the black hole, eased in and out.
+        damp(pull, 'scale', pullTarget(active), motion.duration.follow / 1000, delta)
+        const t = (loopTime.current = active ? advanceLoop(loopTime.current, delta, pull.scale) : 0)
+        loopAt(t, loop)
         syncWordmark(active)
         observatory.frame(camera, now, active ? delta : 0, active && flaring(t), active)
-        flightAt(t, active, glyphs, width, height, flight)
+        flightAt(t, active, shown, width, height, flight)
         observatory.placeRock(camera, flight.rock, flight.x, flight.y, flight.r, width, height, t)
         advance(now)
         diskFrame(observatory.blackHole, camera, width, height, disk)
         drawTrail(tctx, width, height, flight)
-        drawInk(ictx, width, height, active ? loop : null, glyphs, disk)
+        drawInk(ictx, width, height, active ? loop : null, shown, disk)
         tagline.frame(delta, active)
         if (!drawn.current) {
           drawn.current = true
@@ -259,6 +365,10 @@ function ObservatoryScene({ tier, trail, ink, onFirstFrame, onFail }: SceneProps
 
     return () => {
       gl.domElement.removeEventListener('webglcontextlost', onContextLost)
+      rig.dispose()
+      pointer.dispose()
+      tilt.dispose()
+      drag.dispose()
       driver?.dispose()
       tagline.dispose()
       watch.disconnect()

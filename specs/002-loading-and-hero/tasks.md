@@ -280,14 +280,14 @@ description: "Task list for feature 002, loading + Observatory hero"
 
 ### Tests for User Story 5 ⚠️
 
-- [ ] T063 [P] [US5] Write failing tests in `tests/unit/parallax.test.ts` for data-model.md › Parallax:
+- [x] T063 [P] [US5] Write failing tests in `tests/unit/parallax.test.ts` for data-model.md › Parallax:
   - offset = −input × factor × max per layer;
   - the tilt mapping and clamp;
   - 0 when the pointer leaves;
   - all 0 under reduced motion;
   - the idle drift inside the range.
-- [ ] T064 [P] [US5] Write failing tests in `tests/unit/pull.test.ts` for data-model.md › Name loop `timeScale`: 1 outside the pull zone, rising to the `pull` token's 1.6 at the black hole, using the zone size per layout
-- [ ] T065 [P] [US5] Write failing end-to-end tests in `tests/e2e/depth.spec.ts`:
+- [x] T064 [P] [US5] Write failing tests in `tests/unit/pull.test.ts` for data-model.md › Name loop `timeScale`: 1 outside the pull zone, rising to the `pull` token's 1.6 at the black hole, using the zone size per layout
+- [x] T065 [P] [US5] Write failing end-to-end tests in `tests/e2e/depth.spec.ts`:
   - laptop:
     - the name layer moves at most 16.8 px across and 9.6 px down;
     - it returns to rest when the pointer leaves the window;
@@ -300,22 +300,22 @@ description: "Task list for feature 002, loading + Observatory hero"
 
 ### Implementation for User Story 5
 
-- [ ] T066 [P] [US5] Implement `src/universe/logic/parallax.ts` (data-model.md › Parallax) and `src/universe/logic/pull.ts` (data-model.md › Name loop `timeScale`) until T063 and T064 pass
-- [ ] T067 [US5] Add the camera nudge in `src/universe/observatory/camera-rig.tsx` with `gsap.quickTo` (`follow`, `slide`) inside `useGSAP`. Move the DOM name layer by its depth factor in the driver, and smooth data-model.md › Name loop `timeScale` with `easing.damp` near the black hole (pointers only). The offsets come from data-model.md › Parallax
-- [ ] T068 [US5] Add `src/universe/input/tilt.ts`:
+- [x] T066 [P] [US5] Implement `src/universe/logic/parallax.ts` (data-model.md › Parallax) and `src/universe/logic/pull.ts` (data-model.md › Name loop `timeScale`) until T063 and T064 pass
+- [x] T067 [US5] Add the camera nudge in `src/universe/observatory/camera-rig.ts` with `gsap.quickTo` (`follow`, `slide`), created and disposed in the scene's one effect (research R6: one frame driver, so no separate React component or `useGSAP`). Move the DOM name layer by its depth factor in the driver, and smooth data-model.md › Name loop `timeScale` with `easing.damp` near the black hole (pointers only). The offsets come from data-model.md › Parallax
+- [x] T068 [US5] Add `src/universe/input/tilt.ts`:
   - on the first tap on the hero, call `DeviceOrientationEvent.requestPermission()` where it exists;
   - use tilt after permission, and the idle drift without it;
   - keep tilt readings in memory only.
-- [ ] T069 [US5] Add the drag on the sky in `src/universe/input/drag.ts`: horizontal only, limited yaw, the stage set to `touch-action: pan-y` in `app/globals.css`, never starting on a control. Then run T063–T065 until they pass
-- [ ] T070 [US5] Run `ecc:typescript-reviewer` and `ecc:react-reviewer` in parallel on US5. Fix the findings in the main session
+- [x] T069 [US5] Add the drag on the sky in `src/universe/input/drag.ts`: horizontal only, limited yaw, the sky set to `touch-action: pan-y pinch-zoom` in `app/globals.css` (left to the browser while the page is zoomed), never starting on text or a control. Then run T063–T065 until they pass
+- [x] T070 [US5] Run `ecc:typescript-reviewer` and `ecc:react-reviewer` in parallel on US5. Fix the findings in the main session
 
 ---
 
 ## Phase 8: Polish and finishing
 
-- [ ] T071 [P] Extend `tests/e2e/security.spec.ts`: no policy violation and no request to another domain with the universe loading and running, after each switch and after a forced failure (`contracts/headers.md` › Must hold). After those journeys, `localStorage` holds only `sp:view` and `sp:motion` (FR-029)
-- [ ] T072 [P] Extend `tests/e2e/a11y.spec.ts`: forced colours and 200% zoom on the hero, the loading screen and the notice (FR-030)
-- [ ] T073 [P] Update the status in `CLAUDE.md` and `docs/README.md`, and add the benchmark copy step to the Commands section of `CLAUDE.md`
+- [x] T071 [P] Extend `tests/e2e/security.spec.ts`: no policy violation and no request to another domain with the universe loading and running, after each switch and after a forced failure (`contracts/headers.md` › Must hold). After those journeys, `localStorage` holds only `sp:view` and `sp:motion` (FR-029)
+- [x] T072 [P] Extend `tests/e2e/a11y.spec.ts`: forced colours and 200% zoom on the hero, the loading screen and the notice (FR-030)
+- [x] T073 [P] Update the status in `CLAUDE.md` and `docs/README.md`, and add the benchmark copy step to the Commands section of `CLAUDE.md`
 - [ ] T074 Run `ecc:code-reviewer`, `ecc:a11y-architect` and `ecc:performance-optimizer` in parallel on the whole feature (pnpm only, `docs/` is the source of truth). Fix the findings in the main session
 - [ ] T075 Run quickstart scenario 14 and Lighthouse (mobile profile) on the preview for `/` in universe mode and for a plain page: LCP under 2.0 s, CLS under 0.05, the hero under 1 MB, the first load under 150 KB. Write the results in the PR description
 - [ ] T076 Ask Diego first, then run `ecc:e2e-runner` for the full Playwright suite in `tests/e2e/` at both sizes

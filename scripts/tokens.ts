@@ -38,6 +38,10 @@ export interface Tokens {
       maxY: number
       tiltDivisor: number
       betaOffset: number
+      /** Phones without tilt: a slow loop of `amount` (of the −1…1 input), periods in ms. */
+      drift: { amount: number; periodX: number; periodY: number }
+      /** The drag's yaw limit each way, in radians (FR-015). */
+      dragYaw: number
     }
     /** When "continue in plain view" appears on a slow load, in ms (FR-006). */
     plainOffer: number

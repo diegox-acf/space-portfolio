@@ -82,6 +82,12 @@ export const motion = {
     maxY: 16,
     tiltDivisor: 25,
     betaOffset: 40,
+    drift: {
+      amount: 0.3,
+      periodX: 14000,
+      periodY: 9000,
+    },
+    dragYaw: 0.06,
   },
   plainOffer: 8000,
   pull: {

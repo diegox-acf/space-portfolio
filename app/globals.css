@@ -589,6 +589,17 @@
   .glyph-hidden {
     visibility: hidden;
   }
+  /* The name layer's parallax (motion.md › Parallax X1): set from the frame driver. */
+  html[data-view='universe'] .hero .wordmark {
+    translate: var(--name-x, 0) var(--name-y, 0);
+  }
+  /* A vertical swipe scrolls the page and pinch zoom works; a sideways swipe drags the sky (FR-015).
+     R3F's canvas takes pointer events, so it gets the same rule. */
+  html[data-view='universe']:not([data-zoomed]) .hero,
+  html:not([data-zoomed]) .universe-layer,
+  html:not([data-zoomed]) .universe-layer * {
+    touch-action: pan-y pinch-zoom;
+  }
   .glyph-pop {
     animation: glyph-pop var(--duration-open) var(--ease-arrive);
   }
@@ -1059,6 +1070,13 @@ main:focus {
   }
   :focus-visible {
     outline-color: Highlight;
+  }
+  /* The loading ring: lit segments in the system highlight, so progress shows by colour too. */
+  .loading-segment {
+    stroke: GrayText;
+  }
+  .loading-segment[data-lit] {
+    stroke: Highlight;
   }
 }
 

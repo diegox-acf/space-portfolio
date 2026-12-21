@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import { sitePages } from '../../src/lib/site-map.ts'
+import { settled, test as universeTest, waitForUniverse } from './support/universe.ts'
 
 // FR-014, SC-006. Every route at both sizes.
 const routes = [...sitePages.map((p) => p.path), '/nope']
@@ -155,4 +156,80 @@ test.describe('long content (spec edge case, FR-013)', () => {
     )
     expect(fits).toBe(true)
   })
+})
+
+// Feature 02 (FR-030): the hero, the loading screen and the failure notice in forced colours and
+// at 200 % zoom. Zoom is a halved laptop viewport (1280 × 800 at 200 % is 640 × 400 CSS px).
+universeTest.describe('the universe screens', () => {
+  universeTest.use({ crashHook: true })
+
+  /** Counts shown links and controls with no size: in forced colours they would be invisible. */
+  const sizeless = (page: Page) =>
+    page.locator('a, button').evaluateAll(
+      (els) =>
+        els.filter((el) => {
+          const r = (el as HTMLElement).getBoundingClientRect()
+          return (el as HTMLElement).offsetParent !== null && (r.width === 0 || r.height === 0)
+        }).length,
+    )
+  const fits = (page: Page) =>
+    page.evaluate(
+      () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+    )
+  /** Slows the scene's files so the loading screen stays up. */
+  const slowScene = (page: Page) =>
+    page.route('**/_next/static/chunks/**', async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 2500))
+      await route.continue()
+    })
+
+  for (const zoom of [false, true]) {
+    const label = zoom ? 'at 200 % zoom' : 'in forced colours'
+    universeTest.describe(label, () => {
+      universeTest.beforeEach(async ({ page, isMobile }) => {
+        universeTest.skip(isMobile && zoom, 'zoom is checked on the laptop')
+        if (zoom) await page.setViewportSize({ width: 640, height: 400 })
+        else await page.emulateMedia({ forcedColors: 'active' })
+      })
+
+      universeTest('the loading screen', async ({ page }) => {
+        await slowScene(page)
+        await page.goto('/')
+        await waitForUniverse(page, 'loading')
+        await expect(page.getByRole('progressbar', { name: 'Loading the universe' })).toBeVisible()
+        await expect(page.locator('.loading-plain')).toBeVisible()
+        expect(await sizeless(page)).toBe(0)
+        expect(await fits(page)).toBe(true)
+      })
+
+      universeTest('the hero', async ({ page }) => {
+        await page.goto('/')
+        await waitForUniverse(page, 'ready')
+        await settled(page)
+        for (const name of ['Launch', 'plain view'])
+          await expect(page.getByRole('button', { name })).toBeVisible()
+        await expect(page.getByRole('link', { name: 'Terminal' })).toBeVisible()
+        expect(await sizeless(page)).toBe(0)
+        expect(await fits(page)).toBe(true)
+        // In forced colours the visitor's theme sets the contrast, and axe reads Chromium's unforced
+        // text fill (cream) instead of the forced colour it paints, so it checks contrast only at zoom.
+        const axe = new AxeBuilder({ page }).include('.hero')
+        const results = await (zoom ? axe : axe.disableRules(['color-contrast'])).analyze()
+        expect(results.violations).toEqual([])
+      })
+
+      universeTest('the failure notice', async ({ page }) => {
+        await page.goto('/')
+        await waitForUniverse(page, 'ready')
+        await page.evaluate(() => Object.assign(window, { __spCrash: true }))
+        // Next.js adds its own empty alert (the route announcer), so the notice is found by class.
+        const notice = page.locator('.failure-notice[role="alert"]')
+        await expect(notice).toBeVisible()
+        await expect(page.getByRole('button', { name: 'try again' })).toBeInViewport()
+        expect(await notice.evaluate((el) => getComputedStyle(el).borderStyle)).toBe('solid')
+        expect(await sizeless(page)).toBe(0)
+        expect(await fits(page)).toBe(true)
+      })
+    })
+  }
 })

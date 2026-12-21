@@ -78,7 +78,7 @@ Source of truth: `tokens/motion.json` (feature 01), exported to CSS custom prope
 | Name | 0.60 |
 | Hill | 1.00 |
 
-Offset = −pointer (−1…1) × factor × max, with max **28 px** horizontal and **16 px** vertical, followed with `gsap.quickTo` (`follow`, `slide`). Phones: device tilt (gamma ÷ 25, (beta − 40) ÷ 25, clamped). Pointer leaving the window returns everything to 0. In 3D the same numbers drive a small camera nudge.
+Offset = −pointer (−1…1) × factor × max, with max **28 px** horizontal and **16 px** vertical, followed with `gsap.quickTo` (`follow`, `slide`). Phones: device tilt (gamma ÷ 25, (beta − 40) ÷ 25, clamped). Pointer leaving the window returns everything to 0. In 3D the same numbers drive a small camera nudge. Phones without tilt permission get an **idle drift**: a slow loop of 0.3 of the input range, 14 s across and 9 s up and down (`parallax.drift`). **Drag** on the sky turns the view at most 0.06 rad (about 3.4°) each way (`parallax.dragYaw`).
 
 **Ship cursor** — faces its direction of travel, halftone dot trail, settles to −125° (arrow angle) when still, docks on buttons. See [features/08-ship-cursor.md](../features/08-ship-cursor.md).
 

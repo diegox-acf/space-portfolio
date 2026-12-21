@@ -97,7 +97,9 @@ export function createObservatory(startTier: RunningTier) {
     ) {
       rock.visible = show
       if (!show) return
-      at(camera, DEPTH.name, x / width, y / height, rock.position)
+      // In camera space: the rock stays on its screen point whatever the nudge and the yaw, so it
+      // lands on the letters, which the name layer moves itself.
+      at(camera, DEPTH.name, x / width, y / height, rock.position).applyMatrix4(camera.matrixWorld)
       rock.scale.setScalar((radius * 2 * halfHeight(camera, DEPTH.name)) / height)
       rock.rotation.set(t * 2.6, t * 1.9, t * 0.7)
     },

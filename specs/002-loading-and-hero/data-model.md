@@ -123,9 +123,9 @@ While the manifest is being read, nothing is lit. Without a manifest (`pnpm dev`
 |---|---|
 | Pointer | x, y in −1…1 across the window; 0 when it leaves |
 | Tilt (phones, after permission) | gamma ÷ 25, (beta − 40) ÷ 25, clamped to −1…1 ([motion.md](../../docs/design/motion.md)) |
-| Idle drift (phones without permission) | A slow, small loop inside the same range |
+| Idle drift (phones without a tilt reading, and in landscape) | A slow, small loop inside the same range: 0.3 of it, 14 s across and 9 s up and down (`parallax.drift`) |
 
-Offset per layer = −input × depth factor × max (28 px horizontal, 16 px vertical). The factors are sky 0, far stars 0.08, near stars 0.22, black hole 0.40, name 0.60, hill 1.00. The name layer is DOM; the others drive the camera nudge. Under reduced motion, every offset is 0.
+Offset per layer = −input × depth factor × max (28 px horizontal, 16 px vertical). The factors are sky 0, far stars 0.08, near stars 0.22, black hole 0.40, name 0.60, hill 1.00. The name layer is DOM; the others drive the camera nudge. Under reduced motion, every offset is 0. The drag turns the camera at most `parallax.dragYaw` (0.06 rad) each way. It starts only on open sky (the canvas or the hero's own box, never on text or a control), and not while the page is pinch-zoomed, so a zoomed page pans as usual. On iOS the tilt permission is asked on the first tap on the sky, and not under reduced motion.
 
 ## Tagline (content, D-065)
 

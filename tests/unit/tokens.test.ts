@@ -91,13 +91,15 @@ describe('feature 02 motion tokens (data-model.md › New tokens, D-062)', () =>
     expect(l.rockStart + l.rockRun + l.landDelay + 2 * l.landStep).toBeLessThanOrEqual(l.wholeBy)
   })
 
-  test('parallax holds the X1 factors, limits and tilt mapping (motion.md)', () => {
+  test('parallax holds the X1 factors, limits, tilt mapping, idle drift and drag limit (motion.md)', () => {
     expect(motion.parallax).toEqual({
       factor: { sky: 0, farStars: 0.08, nearStars: 0.22, blackHole: 0.4, name: 0.6, hill: 1 },
       maxX: 28,
       maxY: 16,
       tiltDivisor: 25,
       betaOffset: 40,
+      drift: { amount: 0.3, periodX: 14000, periodY: 9000 },
+      dragYaw: 0.06,
     })
   })
 
