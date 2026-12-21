@@ -51,7 +51,7 @@ The first impression: a loading screen with the mission patch, then the Observat
 
 **Hero UI (DOM over the canvas)**
 - Full name line (`h1`, small caps above the wordmark), wordmark DIEGO✦ (accessible name "Diegox"), tagline ([D-050](../decisions.md)).
-- **The tagline turns** ([D-065](../decisions.md)): the lead "Software developer ·" stays, and the phrase after it flips to the next every 3 s on a split-flap board, centred on the board. Screen readers hear the lead and every phrase once; the board is hidden from them. Plain view shows the still line (the lead and the first phrase).
+- **The tagline turns** ([D-065](../decisions.md)): the lead "Software developer ·" stays, and the phrase after it flips to the next every 3 s on a split-flap board, centred on the board. Screen readers hear the lead and every phrase once; the board is hidden from them. Plain view shows the still line (the lead and the first phrase) in the hero, and the About section lists the lead and every phrase ([D-066](../decisions.md)).
 - **▶ Launch** (B4 + orbiting spark, B3), **>_ Terminal**, small **plain view** link. Until features 03 and 05 exist, Launch scrolls down to the Projects section below the hero ([D-057](../decisions.md)) and Terminal leads to the map page with S3, without changing the remembered choice ([D-056](../decisions.md)).
 - **Continue flight** for returning visitors (feature 03 provides the target).
 - Drag to look around the sky (limited range; feature 09 fills the sky).
@@ -76,7 +76,7 @@ The first impression: a loading screen with the mission patch, then the Observat
 - [ ] Parallax moves the layers by depth within the limits; it stops when the pointer leaves the window.
 - [ ] 60 fps on a typical laptop, 30+ fps on a mid-range phone, with the device tier applied.
 - [ ] Screen readers announce the full name, the tagline and the three actions; the canvas is hidden from assistive tech.
-- [ ] The tagline's phrase flips every 3 s on the split-flap board, centred; it stays on the first phrase with reduced motion and in plain view; screen readers hear every phrase once and never a flip ([D-065](../decisions.md)).
+- [ ] The tagline's phrase flips every 3 s on the split-flap board, centred; it stays on the first phrase with reduced motion and in plain view; screen readers hear every phrase once and never a flip ([D-065](../decisions.md)). The About section shows every phrase, also with JavaScript off ([D-066](../decisions.md)), and the swap from the still line to the board moves nothing.
 - [ ] Launch, Terminal and plain view are reachable by keyboard in that order.
 - [ ] Switching works both ways with S3, the choice survives a reload, and the change is announced to screen readers.
 - [ ] With plain view remembered, no universe code is downloaded (checked in a test).

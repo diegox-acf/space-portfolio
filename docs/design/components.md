@@ -46,7 +46,9 @@ A surface sets the line colour: `cream` lines on navy, `ink` lines on cream and 
 
 Full name (the `h1`: small caps, `sun`, letter-spaced) above the wordmark **DIEGO✦** (cream, 4 px red offset shadow), then the tagline ([D-050](../decisions.md)), then **▶ Launch**, **>_ Terminal**, a small **plain view** link, and **Continue flight** for returning visitors.
 
-**Tagline board** ([D-065](../decisions.md)): in the universe hero, the lead "Software developer ·" is followed by a split-flap board: one row of `ink` cells (0.66 em × 1.3 em, 0.14 em corners, a 1 px `void` hinge line across the middle) with `cream` letters at 700, as wide as the longest phrase, the phrase centred with blank cells on both sides. On narrow screens the letters shrink until the board fits. The board is `aria-hidden`; a visually hidden line gives screen readers the lead and every phrase once. Plain view shows the still line.
+**Tagline board** ([D-065](../decisions.md)): in the universe hero, the lead "Software developer ·" is followed by a split-flap board: one row of `ink` cells (0.66 em × 1.3 em, 0.14 em corners, a thin `void` hinge line across the middle, the thin border token) with `cream` letters at 700, as wide as the longest phrase, the phrase centred with blank cells on both sides. On narrow screens the letters shrink until the board fits. The board is `aria-hidden`; a visually hidden line gives screen readers the lead and every phrase once. Plain view shows the still line in the hero. The tagline keeps the board's height from first paint, so the swap moves nothing.
+
+**About line** ([D-066](../decisions.md)): under the bio in the About section, on the home page and on `/about`, one bold line with the lead in `sun` and every phrase in `cream`, "·" between them. Page text: it shows in every mode and with JavaScript off.
 
 ## HUD (in the universe)
 
@@ -94,7 +96,7 @@ Anatomy (all variants):
 | Project (planet) | Scope in the meta row, a screenshot or clip slot, moons listed as "sub-features" with small moon icons, **Next planet →** ([D-050](../decisions.md)) |
 | Experiment (asteroid) | Compact: title, summary, year, link |
 | Experience (station) | Mission log: 5 module **tabs** coloured like the station modules (orange, teal, sun, red, cream), 3 px ink, 10 px top corners; the selected tab rises; arrow keys move between them. The panel below (`paper` fill) holds the role, company, dates and shipped list ([D-051](../decisions.md)) |
-| About (sun) | Patch as header, full name, bio, links |
+| About (sun) | Patch as header, full name, bio, the About line (the lead and every phrase, [D-066](../decisions.md)), links |
 | Stack (satellites) | Groups by star type and category |
 | Extra (probe) | Kind badge, issuer, date |
 | Contact (beacon) | Big email button with the "transmission" animation; social links |

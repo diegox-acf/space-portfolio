@@ -63,7 +63,7 @@ Source of truth: `tokens/motion.json` (feature 01), exported to CSS custom prope
 
 **Hero name loop** — see [features/02-loading-and-hero.md](../features/02-loading-and-hero.md): 12 s loop, readable ≥ 1/3, spaghettification (the ✦ first), then the asteroid return ([D-055](../decisions.md)).
 
-**Tagline split-flap** ([D-065](../decisions.md)) — every 3 s the board flips to the next phrase: each letter flips through two random letters before it settles, 55 ms per half flap, 24 ms between neighbouring cells. The phrase is centred on the board.
+**Tagline split-flap** ([D-065](../decisions.md)) — every 3 s the board flips to the next phrase: each letter flips through two random letters before it settles, 55 ms per half flap, 24 ms between neighbouring cells. The fold eases with `leave` and the unfold with `slide`. The phrase is centred on the board.
 
 **Parallax X1 (hero depth)**
 

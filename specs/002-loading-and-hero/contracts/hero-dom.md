@@ -57,6 +57,16 @@ live region (root layout): role="status"
 - **The board** is drawn by the universe chunk into the empty container, so plain pages get no new script. It shows the lead "Software developer ·" and the cells; each cell holds one letter in `data-cell`.
 - **On a 320 px phone** the board stays one row inside the screen: its letters shrink to fit.
 - **Tests read** the board's text (the cells joined, trimmed) to check the current phrase and its centring.
+- **One box:** in universe mode `.tagline` keeps the board's height from first paint, whichever part shows, so the swap at `ready` moves nothing.
+
+## About line (D-066)
+
+```text
+<p class="about-tagline"><span class="about-tagline-lead">Software developer</span> · [phrase] · [phrase] · …</p>
+```
+
+- Under the bio in the About section: the home page's short form and the `/about` page's full form.
+- Page text in every mode, with JavaScript off too; screen readers read it as written.
 
 ## Layers (z order, lowest first)
 

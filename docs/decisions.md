@@ -359,3 +359,11 @@ Study pages referenced below live in [explorations/](explorations/).
 - **Rejected:** T0 (still), T1 (drum), T2 (roll); turning the tagline in plain view.
 - **Amends** D-050: the hero block's tagline.
 
+**D-066 · Plain view lists every tagline phrase in About (A)** · 2026-12-20 · From the analysis of the hero review changes
+- **Decided (Diego):** the About section, on the home page and on `/about`, shows one line under the bio with the lead and every phrase: "Software developer · phrase · phrase · …". The plain hero keeps the still line (the lead and the first phrase).
+- **Why:** with only the still line, phrases 2 to 6 could be read only in the universe, and the constitution says no content may be reachable only through 3D. The line is page text, so it shows with JavaScript off and screen readers read it.
+- **Look:** bold, the lead in `sun` and the phrases in `cream`, with "·" between them.
+- **In universe mode** the About section sits below the hero (D-057), so the line is there too.
+- **Rejected:** B, every phrase in the plain hero line (2 lines on a laptop, 4 on a phone); C, treating the phrases as restatements of the Stack and Experience content.
+- **Compared in** [space-tagline-plain.html](explorations/space-tagline-plain.html).
+- **Amends** D-065: plain view.

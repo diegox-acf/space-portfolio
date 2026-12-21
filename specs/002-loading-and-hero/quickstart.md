@@ -40,7 +40,7 @@ The universe tests make headless Chromium report a desktop GPU name and allow it
 | 12 | Phone size: dispatch tilt events; drag sideways on the sky; scroll vertically | Tilt moves the layers; the drag turns the view a little; vertical scroll still works | US5 |
 | 13 | Turn on reduced motion (device setting, then the footer switch mid-loop) | Name whole at once, ✦ glows, no parallax, still disk; switches are 250 ms fades | FR-025, SC-008 |
 | 14 | `pnpm check:size` after a build | Hero under 1 MB (about 280 KB expected), first load under 150 KB, no 3D code in any first load | SC-002 |
-| 15 | Watch the tagline in the hero for 10 s, then turn on reduced motion, then switch to plain view; repeat at 320 px | Flips every 3 s, centred on the board; stops on the first phrase; plain view shows the still line; one row inside the screen at 320 px (FR-032) |
+| 15 | Watch the tagline in the hero for 10 s, then turn on reduced motion, then switch to plain view; repeat at 320 px | Flips every 3 s, centred on the board; stops on the first phrase; plain view shows the still line, and its About section every phrase (also with JavaScript off, D-066); nothing moves when the board appears; one row inside the screen at 320 px (FR-032) |
 
 ## By hand, on real devices
 
