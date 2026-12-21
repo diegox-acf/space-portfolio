@@ -109,13 +109,18 @@ describe('LoadingScreen', () => {
     vi.useFakeTimers()
     const { container } = renderInHero()
     loading(1000)
-    act(() => store().firstFrame())
+    // The gate passes the stamp's length: the store waits that long before ready (D-072).
+    act(() => store().firstFrame(motion.duration.open))
+    expect(store().universe).toBe('loading')
     const box = container.querySelector('.loading')
     expect(box).toHaveAttribute('data-countdown', 'T–00')
     expect(box).toHaveAttribute('data-stamp')
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '12')
+    // The buttons leave with the stamp: it plays alone.
+    expect(screen.queryByRole('button', { name: 'plain view' })).toBeNull()
     act(() => vi.advanceTimersByTime(motion.duration.open))
     expect(container.querySelector('.loading')).toBeNull()
+    expect(store().universe).toBe('ready')
   })
 
   test('under reduced motion there is no stamp: the screen leaves at once', () => {

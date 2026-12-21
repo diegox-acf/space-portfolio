@@ -22,9 +22,9 @@ const vertexShader = /* glsl */ `
     float fa = dot(d, far);
     if (fa > 0.0) {
       // Its angle above the side once it stands up, and E's arc as seen there: 1.86 on top,
-      // meeting the disk's outer edge (4.7) at the sides.
+      // meeting the disk's outer edge at the sides (D-069).
       float a = asin(min(fa, 1.0));
-      float edgeR = 1.86 + .35 * cos(a) * cos(a) + 2.49 * exp(-a / .15);
+      float edgeR = 1.86 + .35 * cos(a) * cos(a) + (outer - 2.21) * exp(-a / .15);
       vK = clamp((edgeR - inner) / (outer - inner), 0.0, 1.0);
       float rc = inner + (r - inner) * vK;
       float ang = 1.5707963 * smoothstep(0.0, .3, fa);

@@ -19,7 +19,13 @@ import { DEPTH, at, halfWidth, type Layout } from './layout.ts'
 
 const BODY = 0.8
 const INNER = 1.1
-const OUTER = 4.7
+// The disk's outer edge (D-069): 15% narrower than E's 4.7. The bands keep their share of it.
+const OUTER = 4.2
+// E's outer edge, the reference the black hole is sized by, so the hole keeps its size on screen.
+const REFERENCE = 4.7
+const BANDS = [1.9, 2.8, 3.75].map(
+  (edge) => INNER + ((edge - INNER) * (OUTER - INNER)) / (REFERENCE - INNER),
+) as [number, number, number]
 
 export type BlackHole = ReturnType<typeof createBlackHole>
 
@@ -29,7 +35,7 @@ export function createBlackHole() {
   body.scale.setScalar(BODY)
   group.add(body)
   body.add(new Mesh(track(new SphereGeometry(1, 48, 32)), flat(palette.void)))
-  const diskShader = diskMaterial({ inner: INNER, outer: OUTER, edges: [1.9, 2.8, 3.75] })
+  const diskShader = diskMaterial({ inner: INNER, outer: OUTER, edges: BANDS })
   const disk = new Mesh(track(new RingGeometry(INNER, OUTER, 240, 10)), diskShader)
   const tilt = new Group()
   tilt.add(disk)
@@ -47,6 +53,8 @@ export function createBlackHole() {
     lensShader,
     /** The disk's outer radius and the hole's radius, in group units. */
     outer: OUTER * BODY,
+    /** E's outer radius in group units: the size the layout's disk width refers to. */
+    reference: REFERENCE * BODY,
     hole: BODY,
   }
 }
@@ -71,7 +79,7 @@ const Z = new Vector3(0, 0, 1)
 /** Puts the black hole where the layout wants it on screen, sized and tilted. */
 export function placeBlackHole(bh: BlackHole, camera: PerspectiveCamera, layout: Layout) {
   const p = at(camera, DEPTH.blackHole, layout.blackHole[0], layout.blackHole[1], bh.group.position)
-  bh.group.scale.setScalar((layout.disk * halfWidth(camera, DEPTH.blackHole)) / bh.outer)
+  bh.group.scale.setScalar((layout.disk * halfWidth(camera, DEPTH.blackHole)) / bh.reference)
   // The camera sees the disk from just above, so the bent half stands over the hole.
   _toCamera.copy(p).negate().normalize()
   _up.set(0, 1, 0)

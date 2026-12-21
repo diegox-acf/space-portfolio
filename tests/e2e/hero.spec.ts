@@ -2,7 +2,6 @@ import AxeBuilder from '@axe-core/playwright'
 import { inflateSync } from 'node:zlib'
 import type { Page } from '@playwright/test'
 import { profile, taglineFull, taglineLine, taglineSpoken } from '../../content/index.ts'
-import { centred } from '../../src/universe/logic/tagline-board.ts'
 import { layout, motion } from '../../tokens/generated/tokens.ts'
 import { expect, test, waitForUniverse } from './support/universe.ts'
 
@@ -274,65 +273,91 @@ test.describe('the hero page', () => {
   })
 })
 
-// FR-032, D-065, D-066: contracts/hero-dom.md › Tagline, › About line.
+// FR-032, D-065, D-066, D-070: contracts/hero-dom.md › Tagline, › About line.
 test.describe('the tagline', () => {
   const { phrases } = profile.tagline
-  const width = Math.max(...phrases.map((p) => [...p].length))
-  const F = motion.taglineFlap
-  /** A whole turn: the hold, then the last cell's flips. */
-  const TURN = F.hold + width * F.stagger + (F.flips + 1) * 2 * F.half + 200
-  const board = (page: Page) => page.locator('.tagline-board')
-  /** The board's cells joined, as the contract says tests read it. */
-  const cells = (page: Page) =>
-    board(page)
-      .locator('[data-cell]')
-      .evaluateAll((all) => all.map((cell) => cell.getAttribute('data-cell') ?? '').join(''))
+  const T = motion.taglineType
+  /** The longest a turn can take: erase, pause, then type with the most jitter. */
+  const longest = Math.max(...phrases.map((p) => [...p].length))
+  const TURN = T.hold + longest * T.erase + T.pause + longest * (T.type + T.jitter) + 200
+  const typed = (page: Page) => page.locator('.tagline-type')
+  const text = (page: Page) => page.locator('.tagline-type-text').textContent()
 
-  test('the board shows the first phrase centred, then the next one after 3 s', async ({
-    page,
-  }) => {
+  test('the first phrase, then erased and the next one typed after 3 s whole', async ({ page }) => {
     await openHero(page)
-    expect(await cells(page)).toBe(centred(phrases[0]!, width).join(''))
+    expect(await text(page)).toBe(phrases[0])
     await expect(page.locator('.tagline-still')).toBeHidden()
-    await expect(board(page)).toContainText(profile.tagline.lead)
-    await page.clock.runFor(TURN)
-    expect(await cells(page)).toBe(centred(phrases[1]!, width).join(''))
+    await expect(typed(page)).toContainText(profile.tagline.lead)
+    // The hold started while the scene faded in, so step until the erasing begins.
+    const STEP = 50
+    let shown = phrases[0]!
+    for (let waited = 0; shown === phrases[0] && waited < T.hold + STEP; waited += STEP) {
+      await page.clock.runFor(STEP)
+      shown = (await text(page)) ?? ''
+    }
+    // Erasing: a shorter start of the old phrase.
+    expect([...shown].length).toBeLessThan([...phrases[0]!].length)
+    expect(phrases[0]!.startsWith(shown)).toBe(true)
+    // Then the next phrase, typed in, letter by letter.
+    const seen = new Set<string>()
+    for (let waited = 0; shown !== phrases[1] && waited < TURN; waited += STEP) {
+      await page.clock.runFor(STEP)
+      shown = (await text(page)) ?? ''
+      if (shown && phrases[1]!.startsWith(shown)) seen.add(shown)
+    }
+    expect(shown).toBe(phrases[1])
+    expect(seen.size).toBeGreaterThan(1)
   })
 
-  test('screen readers get the spoken line once; the board is hidden from them', async ({
+  test('the cursor follows the text and blinks', async ({ page }) => {
+    await openHero(page)
+    const cursor = page.locator('.tagline-type-cursor')
+    // Shown (it may be in its dark half of a blink right now).
+    await expect(cursor).not.toHaveCSS('display', 'none')
+    // Over a whole turn, the cursor is lit and dark (it blinks while the phrase is whole).
+    const seen = new Set<string | null>()
+    for (let waited = 0; waited < TURN; waited += T.blink / 4) {
+      seen.add(await cursor.getAttribute('data-on'))
+      await page.clock.runFor(T.blink / 4)
+    }
+    expect(seen).toEqual(new Set(['true', 'false']))
+  })
+
+  test('screen readers get the spoken line once; the typed line is hidden from them', async ({
     page,
   }) => {
     await openHero(page)
-    await expect(board(page)).toHaveAttribute('aria-hidden', 'true')
+    await expect(typed(page)).toHaveAttribute('aria-hidden', 'true')
     await expect(page.locator('.tagline-spoken')).toHaveText(taglineSpoken())
     await expect(page.locator('.hero .tagline')).toMatchAriaSnapshot(
       `- paragraph: ${JSON.stringify(taglineSpoken())}`,
     )
   })
 
-  test('reduced motion: the first phrase, still', async ({ page }) => {
+  test('reduced motion: the first phrase, still, with no cursor', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await openHero(page)
+    await expect(page.locator('.tagline-type-cursor')).toBeHidden()
     for (let i = 0; i < 3; i++) {
       await page.clock.runFor(TURN)
-      expect(await cells(page)).toBe(centred(phrases[0]!, width).join(''))
+      expect(await text(page)).toBe(phrases[0])
     }
   })
 
-  // D-067: the board sits on its own line under the lead, which has no "·".
-  test('the board has its own line under "Software developer"', async ({ page }) => {
+  // D-067: the typed line sits on its own line under the lead, which has no "·".
+  test('the typed line has its own line under "Software developer"', async ({ page }) => {
     await openHero(page)
-    const lead = board(page).locator('.tagline-board-lead')
-    const row = board(page).locator('.tagline-cells')
+    const lead = typed(page).locator('.tagline-type-lead')
+    const line = typed(page).locator('.tagline-type-line')
     await expect(lead).toHaveText(profile.tagline.lead)
     const l = await lead.boundingBox()
-    const r = await row.boundingBox()
+    const r = await line.boundingBox()
     const hero = await page.locator('.hero').boundingBox()
     expect(l).not.toBeNull()
     expect(r).not.toBeNull()
     expect(hero).not.toBeNull()
     if (!l || !r || !hero) return
-    // The row starts right under the lead's line: below it, with less than a line's gap.
+    // The line starts right under the lead's line: below it, with less than a line's gap.
     expect(r.y).toBeGreaterThanOrEqual(l.y + l.height - 1)
     expect(r.y - (l.y + l.height)).toBeLessThan(l.height)
     if ((page.viewportSize()?.width ?? 0) < layout.breakpoint.laptop) {
@@ -341,26 +366,27 @@ test.describe('the tagline', () => {
       expect(Math.abs(l.x + l.width / 2 - middle)).toBeLessThan(3)
       expect(Math.abs(r.x + r.width / 2 - middle)).toBeLessThan(3)
     } else {
-      // The row starts at the lead's left edge.
+      // The line starts at the lead's left edge.
       expect(Math.abs(r.x - l.x)).toBeLessThan(2)
     }
   })
 
-  test('one row inside a 320 px phone', async ({ page }) => {
+  test('the longest phrase stays one line inside a 320 px phone', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 680 })
     await openHero(page)
-    const rows = await board(page)
-      .locator('[data-cell]')
-      .evaluateAll(
-        (all) => new Set(all.map((cell) => Math.round(cell.getBoundingClientRect().top))).size,
-      )
-    expect(rows).toBe(1)
-    const box = (await board(page).boundingBox())!
+    const line = page.locator('.tagline-type-line')
+    // Wait for the longest phrase to be typed out.
+    const index = phrases.findIndex((p) => [...p].length === longest)
+    for (let i = 0; i < index; i++) await page.clock.runFor(TURN)
+    expect(await text(page)).toBe(phrases[index])
+    const box = (await line.boundingBox())!
+    const lineHeight = await line.evaluate((el) => parseFloat(getComputedStyle(el).fontSize) * 1.6)
+    expect(box.height).toBeLessThan(lineHeight)
     expect(box.x).toBeGreaterThanOrEqual(0)
     expect(box.x + box.width).toBeLessThanOrEqual(320)
   })
 
-  test('nothing moves when the board replaces the still line', async ({ page }) => {
+  test('nothing moves when the typed line replaces the still line', async ({ page }) => {
     await page.goto('/')
     await waitForUniverse(page, 'loading')
     const before = (await page.locator('.hero .tagline').boundingBox())!
@@ -391,7 +417,7 @@ test.describe('the tagline', () => {
     await page.addInitScript(() => localStorage.setItem('sp:view', 'plain'))
     await page.goto('/')
     await expect(page.locator('.hero .tagline-still')).toHaveText(taglineLine())
-    await expect(board(page)).toBeHidden()
+    await expect(typed(page)).toBeHidden()
     await expect(page.locator('#about .about-tagline')).toHaveText(taglineFull())
   })
 

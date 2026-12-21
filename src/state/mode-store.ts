@@ -16,6 +16,8 @@ export interface ModeState {
   canEnter: boolean | null
   /** The loader's progress (data-model.md › Loading progress); reset each time loading starts. */
   progress: LoadProgress
+  /** The scene drew its first frame while still loading: T–00, the stamp is playing (D-072). */
+  drawn: boolean
   /** The loader reports progress; ignored unless loading. */
   setProgress: (progress: LoadProgress) => void
   /** The start decision said "offer" or "unavailable": stay plain (data-model.md › Start decision). */
@@ -24,8 +26,11 @@ export interface ModeState {
   start: () => void
   /** checking → loading, or → off when the device can't run it. */
   checked: (tier: Tier) => void
-  /** loading → ready. */
-  firstFrame: () => void
+  /**
+   * The scene drew its first frame. With `wait` > 0 (the loading screen's stamp, D-072) the status
+   * stays loading with `drawn` set, and becomes ready after `wait` ms; otherwise ready at once.
+   */
+  firstFrame: (wait?: number) => void
   /** loading or ready → failed. Never writes sp:view (FR-024). */
   fail: () => void
   /** failed → checking, clearing failedThisVisit. */
@@ -44,12 +49,19 @@ export type ModeStore = StoreApi<ModeState>
 
 /** `initialView` is the head script's provisional `data-view`. */
 export function createModeStore(initialView: ViewChoice): ModeStore {
+  // The wait between the first frame and ready (D-072); any other change of status cancels it.
+  let stamp: ReturnType<typeof setTimeout> | undefined
+  const cancelStamp = () => {
+    clearTimeout(stamp)
+    stamp = undefined
+  }
   return createStore<ModeState>()((set, get) => ({
     view: initialView,
     universe: 'off',
     tier: null,
     canEnter: null,
     progress: NO_PROGRESS,
+    drawn: false,
 
     setProgress: (progress) => {
       if (get().universe === 'loading') set({ progress })
@@ -58,42 +70,59 @@ export function createModeStore(initialView: ViewChoice): ModeStore {
       if (get().universe === 'off') set({ view: 'plain', canEnter })
     },
     start: () => {
-      if (get().universe === 'off')
-        set({ universe: 'checking', view: 'universe', progress: NO_PROGRESS })
+      if (get().universe !== 'off') return
+      cancelStamp()
+      set({ universe: 'checking', view: 'universe', progress: NO_PROGRESS, drawn: false })
     },
     checked: (tier) => {
       if (get().universe !== 'checking') return
       if (tier === 'none') set({ universe: 'off', view: 'plain', tier, canEnter: false })
       else set({ universe: 'loading', tier, canEnter: true })
     },
-    firstFrame: () => {
-      if (get().universe === 'loading') set({ universe: 'ready' })
+    firstFrame: (wait = 0) => {
+      const { universe, drawn } = get()
+      if (universe !== 'loading' || drawn) return
+      if (wait <= 0) {
+        set({ universe: 'ready' })
+        return
+      }
+      set({ drawn: true })
+      // A plain pick or a failure during the wait cancels it, and wins.
+      cancelStamp()
+      stamp = setTimeout(() => {
+        stamp = undefined
+        if (get().universe === 'loading' && get().drawn) set({ universe: 'ready', drawn: false })
+      }, wait)
     },
     fail: () => {
       const { universe } = get()
       if (universe !== 'loading' && universe !== 'ready') return
+      cancelStamp()
       visit.markFailed()
-      set({ universe: 'failed', view: 'plain' })
+      set({ universe: 'failed', view: 'plain', drawn: false })
     },
     tryAgain: () => {
       if (get().universe !== 'failed') return
+      cancelStamp()
       visit.clearFailed()
-      set({ universe: 'checking', view: 'universe', progress: NO_PROGRESS })
+      set({ universe: 'checking', view: 'universe', progress: NO_PROGRESS, drawn: false })
     },
     pickPlain: () => {
+      cancelStamp()
       writeViewChoice('plain')
-      set({ universe: 'off', view: 'plain' })
+      set({ universe: 'off', view: 'plain', drawn: false })
     },
     continueInPlain: () => {
+      cancelStamp()
       visit.markPlainThisVisit()
-      set({ universe: 'off', view: 'plain' })
+      set({ universe: 'off', view: 'plain', drawn: false })
     },
     enter: () => {
       writeViewChoice('universe')
       const { universe } = get()
       if (universe === 'failed') visit.clearFailed()
       if (universe === 'off' || universe === 'failed')
-        set({ universe: 'checking', progress: NO_PROGRESS })
+        set({ universe: 'checking', progress: NO_PROGRESS, drawn: false })
       set({ view: 'universe' })
     },
     dropTier: () => {

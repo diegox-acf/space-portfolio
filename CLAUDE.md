@@ -27,7 +27,7 @@ Owner: Diego Adrian Charca Flores ("Diegox"). Solo project, built with Claude.
   - Reviewers **report only**; the main session makes the fixes. Tell every agent: pnpm only (some ECC prompts say `npx`/`npm`), and `docs/` is the source of truth.
   - At most two builder agents, only for `[P]` tasks in separate folders. Only one agent runs tests at a time. One feature at a time.
 - Spec Kit's CLI for this repo is pinned: `uvx --from specify-cli==1.5.1 specify …`. The global `specify` is an older version used by other projects: don't use or upgrade it here.
-- Status: feature 01 (plain view and foundation) is approved by Diego and merged into `main` (PR #1, 2026-12-19). Feature 02 is in progress on branch `002-loading-and-hero`: hero picked (D-055), spec and plan approved (D-056 to D-062), loading and hero built (US1, US2); Diego's hero review added D-063 to D-066 and Phase 9 (T080–T088, built and pushed); his second look added D-067, D-068 and Phase 10 (T089–T092, built and pushed); his third and fourth looks added D-069 to D-072 and Phase 11 (T093–T100), which is next.
+- Status: feature 01 (plain view and foundation) is approved by Diego and merged into `main` (PR #1, 2026-12-19). Feature 02 is in progress on branch `002-loading-and-hero`: hero picked (D-055), spec and plan approved (D-056 to D-062), loading and hero built (US1, US2); Diego's hero review added D-063 to D-066 and Phase 9 (T080–T088, built and pushed); his second look added D-067, D-068 and Phase 10 (T089–T092, built and pushed); his third and fourth looks added D-069 to D-072 and Phase 11 (T093–T100, built and pushed); T045, his review on the preview, is next.
 
 ## Stack (details and reasons: `docs/engineering/stack.md`)
 

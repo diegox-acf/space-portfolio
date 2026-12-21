@@ -23,7 +23,7 @@ import { GLYPHS, advanceLoop, loopAt, type Phase } from './logic/loop.ts'
 import { createObservatory, type Observatory } from './observatory/scene.ts'
 import { createDiskFrame, diskFrame, measureGlyphs, type Glyph } from './overlay/geometry.ts'
 import { drawInk, flaring } from './overlay/ink.ts'
-import { createTaglineBoard } from './overlay/tagline-board.ts'
+import { createTaglineType } from './overlay/tagline-type.ts'
 import { createFlight, drawTrail, flightAt } from './overlay/trail.ts'
 
 /** The finalize step finds the universe's chunks by this string (contracts/commands.md). */
@@ -135,7 +135,7 @@ function ObservatoryScene({ tier, trail, ink, onFirstFrame, onFail }: SceneProps
     const loop = loopAt(0)
     const flight = createFlight()
     const disk = createDiskFrame()
-    const board = createTaglineBoard()
+    const tagline = createTaglineType()
     const wasHidden: boolean[] = Array.from({ length: GLYPHS }, () => false)
     let driver: Driver | null = null
     let mark: Wordmark | null = null
@@ -226,7 +226,7 @@ function ObservatoryScene({ tier, trail, ink, onFirstFrame, onFail }: SceneProps
         diskFrame(observatory.blackHole, camera, width, height, disk)
         drawTrail(tctx, width, height, flight)
         drawInk(ictx, width, height, active ? loop : null, glyphs, disk)
-        board.frame(delta, active)
+        tagline.frame(delta, active)
         if (!drawn.current) {
           drawn.current = true
           callbacks.current.onFirstFrame()
@@ -237,7 +237,7 @@ function ObservatoryScene({ tier, trail, ink, onFirstFrame, onFail }: SceneProps
     // Reduced motion changed: the name is whole at once; turning it off starts from `whole`.
     const stopMotion = subscribeMotion(() => {
       loopTime.current = 0
-      board.reset()
+      tagline.reset()
       restore(mark)
       wasHidden.fill(false)
       phase = 'whole'
@@ -246,7 +246,7 @@ function ObservatoryScene({ tier, trail, ink, onFirstFrame, onFail }: SceneProps
 
     return () => {
       driver?.dispose()
-      board.dispose()
+      tagline.dispose()
       watch.disconnect()
       stopMotion()
       restore(mark)

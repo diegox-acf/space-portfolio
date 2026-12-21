@@ -1,5 +1,6 @@
-// The Observatory scene (world-3d.md, D-053, D-055): sky stars, black hole E, the hill and the
-// observatory, the rock. Plain three objects; the frame driver updates them each frame.
+// The Observatory scene (world-3d.md, D-053, D-055, D-071): sky stars and placeholders, black
+// hole E, the hill and the observatory, the rock. Plain three objects; the frame driver updates
+// them each frame.
 import {
   AmbientLight,
   Color,
@@ -17,6 +18,7 @@ import { aimDisk, createBlackHole, placeBlackHole } from './black-hole.ts'
 import { buildNear, clearNear, type Telescope } from './hill.ts'
 import { DEPTH, LAYOUT, at, halfHeight, layoutFor, type LayoutName } from './layout.ts'
 import { createRock } from './rock.ts'
+import { buildSky, clearSky } from './sky.ts'
 import { buildStars, clearPoints } from './stars.ts'
 
 const WHITE = new Color(1, 1, 1)
@@ -35,8 +37,9 @@ export function createObservatory(startTier: RunningTier) {
   const blackHole = createBlackHole()
   const near = new Group()
   const stars = new Group()
+  const sky = new Group()
   const rock = createRock()
-  root.add(new AmbientLight(WHITE, 0.5), key, key.target, blackHole.group, near, stars, rock)
+  root.add(new AmbientLight(WHITE, 0.5), key, key.target, blackHole.group, near, stars, sky, rock)
   let telescope: Telescope | null = null
   let layoutName: LayoutName = 'laptop'
 
@@ -61,6 +64,7 @@ export function createObservatory(startTier: RunningTier) {
       camera.updateProjectionMatrix()
       placeBlackHole(blackHole, camera, layout)
       buildStars(stars, camera, tier, dpr)
+      buildSky(sky, camera, layoutName, width, height)
       telescope = buildNear(near, camera, layout, blackHole.group.position, key)
     },
 
@@ -101,6 +105,7 @@ export function createObservatory(startTier: RunningTier) {
     dispose() {
       clearNear(near)
       clearPoints(stars)
+      clearSky(sky)
       root.traverse((object) => {
         if (object instanceof Mesh) object.geometry.dispose()
       })

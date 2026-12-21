@@ -43,14 +43,14 @@ export interface Tokens {
     plainOffer: number
     /** The pull speed-up near the black hole (FR-012). */
     pull: { maxScale: number; zone: Record<string, number> }
-    /** The tagline's split-flap board (D-065): times in ms; fold and unfold name easings. */
-    taglineFlap: {
+    /** The tagline's typewriter (D-070): times in ms. */
+    taglineType: {
       hold: number
-      half: number
-      stagger: number
-      flips: number
-      fold: string
-      unfold: string
+      erase: number
+      pause: number
+      type: number
+      jitter: number
+      blink: number
     }
   }
   layout: {
@@ -215,7 +215,7 @@ export function buildTs(tokens: Tokens): string {
         parallax: motion.parallax,
         plainOffer: motion.plainOffer,
         pull: motion.pull,
-        taglineFlap: motion.taglineFlap,
+        taglineType: motion.taglineType,
       },
       0,
     )} as const`,

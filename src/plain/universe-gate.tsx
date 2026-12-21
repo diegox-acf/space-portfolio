@@ -21,6 +21,8 @@ import { decideStart } from '../state/start-decision.ts'
 import { startTier, type Capability } from '../state/tier.ts'
 import type { UniverseModule, UniverseProps } from '../state/universe-types.ts'
 import { readViewChoice, visit } from '../state/view-choice.ts'
+import { motion } from '../../tokens/generated/tokens.ts'
+import { reducedMotion } from './motion-preference.ts'
 
 export type CheckCapability = () => Promise<Capability>
 export type LoadScene = (options: {
@@ -73,7 +75,12 @@ function afterFirstPaint(run: () => void): () => void {
   }
 }
 
-const onFirstFrame = () => modeStore().getState().firstFrame()
+// At T–00 the loading screen stamps and leaves before the hero shows (D-072); reduced motion has
+// no stamp, so the hero shows at once.
+const onFirstFrame = () =>
+  modeStore()
+    .getState()
+    .firstFrame(reducedMotion() ? 0 : motion.duration.open)
 const onFail = () => modeStore().getState().fail()
 
 export function UniverseGate({

@@ -1,14 +1,14 @@
 'use client'
 
 // The loading screen around the name (contracts/hero-dom.md › Loading screen, FR-004 to FR-006).
-// It shows while the universe is checking or loading, and leaves with the patch's stamp at T–00.
+// It shows while the universe is checking or loading, and leaves with the patch's stamp at T–00,
+// before the hero shows (D-072).
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { modeStore, useMode, type ModeState, type UniverseStatus } from '../../state/mode-store.ts'
 import { SEGMENTS, countdown, offerShown, segments } from '../../state/progress.ts'
 import { motion } from '../../../tokens/generated/tokens.ts'
 import { Button } from '../../ui/button.tsx'
 import { MissionPatch } from '../../ui/mission-patch.tsx'
-import { reducedMotion } from '../motion-preference.ts'
 
 // The ring: 12 arcs around the patch, each 30° with a 4° gap, starting at the top.
 const CENTER = 150
@@ -26,7 +26,7 @@ const showing = (status: UniverseStatus) => status === 'checking' || status === 
 /** The ring's inputs from the store: the first frame is the twelfth segment. */
 const ringInput = (state: ModeState) => ({
   ...state.progress,
-  firstFrame: state.universe === 'ready',
+  firstFrame: state.drawn || state.universe === 'ready',
 })
 
 export function LoadingScreen() {
@@ -35,17 +35,18 @@ export function LoadingScreen() {
   const lit = useMode((state) => segments(ringInput(state)))
   const text = useMode((state) => countdown(ringInput(state)))
   const active = showing(universe)
+  // T–00: the first frame is drawn and the stamp plays while the store waits (D-072).
+  const stamping = useMode((state) => state.drawn) && active
+  // The stamp plays alone: the buttons belong to loading (FR-006).
+  const buttons = active && !stamping
   // Whether focus was inside the screen, kept through the buttons' removal (no blur fires then).
   const hadFocus = useRef(false)
   const [previous, setPrevious] = useState(universe)
-  const [stamping, setStamping] = useState(false)
   const [offer, setOffer] = useState(false)
 
   // Adjust state when the status changes (React's "storing information from previous renders").
   if (previous !== universe) {
     setPrevious(universe)
-    // The stamp plays only when this screen was showing; reduced motion has no stamp (FR-016).
-    setStamping(universe === 'ready' && showing(previous) && !reducedMotion())
     if (!showing(previous) && active) setOffer(false)
   }
 
@@ -61,19 +62,13 @@ export function LoadingScreen() {
   // The buttons leave when loading ends or a plain pick is made; focus goes to the hero heading
   // instead of the page body (WCAG 2.4.3; contracts/hero-dom.md › Live region announcements).
   useLayoutEffect(() => {
-    if (active || !hadFocus.current) return
+    if (buttons || !hadFocus.current) return
     hadFocus.current = false
     const lost = !document.activeElement || document.activeElement === document.body
     if (lost) document.getElementById('hero-name')?.focus()
-  }, [active])
+  }, [buttons])
 
-  useEffect(() => {
-    if (!stamping) return
-    const id = setTimeout(() => setStamping(false), motion.duration.open)
-    return () => clearTimeout(id)
-  }, [stamping])
-
-  if (!active && !stamping) return null
+  if (!active) return null
   const { pickPlain, continueInPlain } = modeStore().getState()
 
   return (
@@ -114,8 +109,7 @@ export function LoadingScreen() {
       <p className="loading-countdown" aria-hidden="true">
         {text}
       </p>
-      {/* The stamp plays alone: the buttons belong to loading (FR-006). */}
-      {active && (
+      {buttons && (
         <>
           <Button small className="loading-plain" onClick={pickPlain}>
             plain view
@@ -123,11 +117,12 @@ export function LoadingScreen() {
           <Button small className="loading-offer" hidden={!offer} onClick={continueInPlain}>
             continue in plain view
           </Button>
-          <p className="sr-only" role="status">
-            {offer ? 'Still loading. You can continue in plain view.' : ''}
-          </p>
         </>
       )}
+      {/* Kept while the screen shows, so a pending announcement isn't dropped with the buttons. */}
+      <p className="sr-only" role="status">
+        {offer && buttons ? 'Still loading. You can continue in plain view.' : ''}
+      </p>
     </div>
   )
 }

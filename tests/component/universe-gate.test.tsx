@@ -130,7 +130,8 @@ describe('UniverseGate loading', () => {
     const scene = await screen.findByText('scene high')
     expect(modeStore().getState().progress).toMatchObject({ bytesRead: 40, bytesTotal: 100 })
     act(() => scene.click())
-    expect(html.dataset.universe).toBe('ready')
+    // Ready follows the loading screen's stamp (D-072).
+    await waitFor(() => expect(html.dataset.universe).toBe('ready'))
   })
 
   test('a switch to plain view while loading aborts the download and mounts nothing', async () => {
@@ -193,6 +194,7 @@ describe('UniverseGate loading', () => {
     window.history.replaceState({}, '', '/')
     rerender(<UniverseGate check={device()} load={async () => ({ Universe: Scene })} />)
     act(() => screen.getByText('scene').click())
+    await waitFor(() => expect(html.dataset.universe).toBe('ready'))
     window.history.replaceState({}, '', '/about')
     rerender(<UniverseGate check={device()} load={async () => ({ Universe: Scene })} />)
     expect(container.querySelector('.universe-layer')).toHaveAttribute('hidden')

@@ -31,12 +31,12 @@ export function Hero() {
         </span>
       </p>
       {/* The tagline (D-065, hero-dom.md › Tagline): the still line here, in plain view and until
-          the universe is ready; then the universe fills the board and screen readers get the
+          the universe is ready; then the universe types the line (D-070) and screen readers get the
           spoken line instead. */}
       <p className="tagline">
         <span className="tagline-still">{taglineLine()}</span>
         <span className="tagline-spoken sr-only">{taglineSpoken()}</span>
-        <span className="tagline-board" aria-hidden="true" />
+        <span className="tagline-type" aria-hidden="true" />
       </p>
       <HeroActions />
       <LoadingScreen />

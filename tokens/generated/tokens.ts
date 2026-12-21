@@ -91,13 +91,13 @@ export const motion = {
       phone: 0.5,
     },
   },
-  taglineFlap: {
+  taglineType: {
     hold: 3000,
-    half: 55,
-    stagger: 24,
-    flips: 2,
-    fold: 'leave',
-    unfold: 'slide',
+    erase: 28,
+    pause: 180,
+    type: 42,
+    jitter: 30,
+    blink: 1000,
   },
 } as const
 

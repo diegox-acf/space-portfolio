@@ -116,6 +116,57 @@ test('at T–00 the loading screen fades out with the stamp, leaving nothing on 
   for (const opacity of Object.values(stamp.stampEnd!)) expect(opacity).toBeLessThan(0.05)
 })
 
+// D-072: the hero waits until the loading screen has left; no frame shows both.
+test('the hero fades in only after the loading screen has gone', async ({ page }) => {
+  await page.addInitScript(() => {
+    const seen = { both: 0, frames: 0, stamped: false }
+    ;(window as unknown as { __spBoth: typeof seen }).__spBoth = seen
+    const shown = (element: Element | null) => {
+      if (!element) return 0
+      let opacity = 1
+      for (let node: Element | null = element; node; node = node.parentElement) {
+        const style = getComputedStyle(node)
+        if (style.display === 'none' || style.visibility === 'hidden') return 0
+        opacity *= Number(style.opacity)
+      }
+      return opacity
+    }
+    const sample = () => {
+      const loading = shown(document.querySelector('.loading'))
+      if (document.querySelector('.loading[data-stamp]')) seen.stamped = true
+      const hero = Math.max(
+        shown(document.querySelector('.universe-scene')),
+        shown(document.querySelector('.hero-actions')),
+        shown(document.querySelector('.tagline-type-line')),
+      )
+      if (seen.stamped || hero > 0) seen.frames++
+      if (loading > 0 && hero > 0) seen.both++
+      requestAnimationFrame(sample)
+    }
+    requestAnimationFrame(sample)
+  })
+  await page.goto('/')
+  await waitForUniverse(page, 'ready')
+  await expect(page.locator('.loading')).toHaveCount(0)
+  await page.waitForTimeout(800)
+  const seen = await page.evaluate(
+    () =>
+      (window as unknown as { __spBoth: { both: number; frames: number; stamped: boolean } })
+        .__spBoth,
+  )
+  expect(seen.stamped).toBe(true)
+  expect(seen.frames).toBeGreaterThan(0)
+  expect(seen.both).toBe(0)
+})
+
+test('reduced motion: no stamp, and the hero shows at its first frame', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  await waitForUniverse(page, 'ready')
+  await expect(page.locator('.loading')).toHaveCount(0)
+  await expect(page.locator('.hero-actions')).toBeVisible()
+})
+
 test('each universe file comes from the server once, and the import from the cache', async ({
   page,
   request,

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, test } from 'vitest'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { createModeStore, syncHtml, type ModeStore } from '../../src/state/mode-store.ts'
 import { VIEW_KEY, resetViewChoiceMemory, visit } from '../../src/state/view-choice.ts'
 
@@ -27,6 +27,57 @@ describe('Universe status transitions', () => {
     expect(state()).toMatchObject({ universe: 'loading', tier: 'high', view: 'universe' })
     state().firstFrame()
     expect(state().universe).toBe('ready')
+  })
+
+  // D-072: with the loading screen's stamp, ready waits until it has left.
+  test('first frame with a wait: drawn while still loading, then ready after the wait', () => {
+    vi.useFakeTimers()
+    try {
+      state().start()
+      state().checked('high')
+      state().firstFrame(550)
+      expect(state()).toMatchObject({ universe: 'loading', drawn: true })
+      vi.advanceTimersByTime(549)
+      expect(state().universe).toBe('loading')
+      vi.advanceTimersByTime(1)
+      expect(state()).toMatchObject({ universe: 'ready', drawn: false })
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  test('a plain pick during the wait wins: the universe never becomes ready', () => {
+    vi.useFakeTimers()
+    try {
+      state().start()
+      state().checked('high')
+      state().firstFrame(550)
+      state().pickPlain()
+      vi.advanceTimersByTime(600)
+      expect(state()).toMatchObject({ universe: 'off', view: 'plain', drawn: false })
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  test('a failure during the wait cancels it: a retry gets its own full stamp', () => {
+    vi.useFakeTimers()
+    try {
+      state().start()
+      state().checked('high')
+      state().firstFrame(550)
+      vi.advanceTimersByTime(300)
+      state().fail()
+      state().tryAgain()
+      state().checked('high')
+      state().firstFrame(550)
+      vi.advanceTimersByTime(300)
+      expect(state()).toMatchObject({ universe: 'loading', drawn: true })
+      vi.advanceTimersByTime(250)
+      expect(state().universe).toBe('ready')
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   test('checking with tier none → off, plain', () => {
