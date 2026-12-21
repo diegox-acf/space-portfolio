@@ -202,7 +202,7 @@ description: "Task list for feature 002, loading + Observatory hero"
 - [x] T044 [US2] Run `ecc:typescript-reviewer` and `ecc:react-reviewer` in parallel on US2 (pnpm only, `docs/` is the source of truth). Fix the findings in the main session
 
   *Fixed: a relayout now redraws (a resize under reduced motion left the canvases blank); a missing 2D context goes to the failure path; a lower tier changes the stars in place instead of rebuilding the scene; drei's `PerformanceMonitor` restarts after every pause (its first sample would span the gap); the phase resets when the hero is found again; per-layout rim materials stay out of the module cache; the visibility observer reads its newest record; a falling letter is replanned when the disk moves. Left for US3: the "Plain view on" announcement (T050). Kept: the slow ✦ glow under reduced motion (motion.md, SC-008).*
-- [ ] T045 ⛔ Gate [US2]: push the branch and ask Diego to review the hero on the preview, on a laptop and a phone, against `docs/explorations/space-hero-study.html` and the picks in `docs/explorations/space-hero-review.html` (SC-009). His changes go into the docs first, then the code
+- [x] T045 ⛔ Gate [US2]: push the branch and ask Diego to review the hero on the preview, on a laptop and a phone, against `docs/explorations/space-hero-study.html` and the picks in `docs/explorations/space-hero-review.html` (SC-009). His changes go into the docs first, then the code
 
 ---
 
