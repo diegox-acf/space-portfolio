@@ -383,3 +383,34 @@ Study pages referenced below live in [explorations/](explorations/).
 - **Rejected:** S0 (as built); S2 (a big, short tube); S3 (a spyglass in three sections); a finder scope on S1.
 - **Compared in** [space-hero-review-2.html](explorations/space-hero-review-2.html).
 - **Amends** D-055 (the telescope) and D-063 ("the building stays as it is": the telescope is the one change Diego asked for).
+
+**D-069 · A narrower black hole disk (D1)** · 2026-12-21 · From Diego's third look at the built hero (T045)
+- **Decided (Diego):** the disk's outer edge comes in from 4.7 to 4.2 times the hole's radius, about 15% narrower rings. The hole, the thin arc over it (D-064) and the black hole's place and size on screen stay as they are; the four bands keep their share of the disk, and the arc still meets the disk's edge at the sides.
+- **Why:** the rings read too wide for the hole.
+- **Rejected:** D0 (as built); D2 (about 30% narrower); D3 (about 40% narrower, the outer bands get thin).
+- **Compared in** [space-hero-review-3.html](explorations/space-hero-review-3.html).
+- **Amends** D-053 (black hole E's proportions).
+
+**D-070 · The tagline is typed, not flipped (E1)** · 2026-12-21 · From Diego's third and fourth looks at the built hero (T045)
+- **Decided (Diego):** the phrase under "Software developer" changes like a typewriter: it is erased back to nothing, then the next phrase is typed in, letter by letter, with a `sun` block cursor blinking after it. Each phrase stays whole for 3 s before it is erased. The letters are the site's monospace font at 700, so every letter has the same width. The line stays on its own line under the lead (D-067): left-aligned on a laptop, centred on a phone; on a narrow phone the letters shrink so the longest phrase fits one line.
+- **Timing:** erase 28 ms a letter, a 180 ms pause, then type 42 ms a letter plus up to 30 ms of random unevenness.
+- **Reduced motion:** the first phrase, still, and no cursor.
+- **Unchanged:** what screen readers hear (the lead and every phrase once, never a letter), the still line in plain view and the About line (D-066).
+- **Why:** on the split-flap board the hinge line crossed the letters, and wide letters such as W and m didn't fit their flap; Diego preferred another effect after comparing five.
+- **Rejected:** E0 (the split-flap with fixed-width letters and the hinge behind them); E2 (decode); E3 (ticker); E4 (print stamp). The hinge options F0 to F3 of review 3 lapse with the board.
+- **Compared in** [space-hero-review-3.html](explorations/space-hero-review-3.html) and [space-hero-review-4.html](explorations/space-hero-review-4.html).
+- **Replaces** the split-flap effect of D-065 (its 3 s rhythm and the rest of D-065 stay) and the board of D-067 (the own line stays).
+
+**D-071 · Constellations and three planets in the hero sky (B4)** · 2026-12-21 · From Diego's fourth look at the built hero (T045)
+- **Decided (Diego):** the hero sky gets two placeholder constellations (a dipper and a W, faint `cream` lines between brighter stars) and three small planets in the style of the solar system's: a `teal` banded planet with `orange` and `sun` rings (the model samples' planet), a `red` planet with `orangeInk` craters, and a small `orange` planet with `sun` bands. Toon shaded with ink outlines, far away (they move like the far stars). The planets are spread across the sky (one high in the middle, one low in the middle, one on the right on a laptop), not grouped near the black hole (Diego), and everything stays clear of the name, the tagline, the black hole and "plain view" on a laptop and on a phone.
+- **Why:** with stars only, the sky felt empty.
+- **Placeholders:** feature 09 replaces them with the visitor's real sky: real constellations, and the real moon and planets.
+- **Rejected:** B0 (stars only); B1 (constellations only); B2 (planets only); B3 (skill constellations, which stay planned for feature 09); a moon (Diego's pick).
+- **Compared in** [space-hero-review-4.html](explorations/space-hero-review-4.html).
+
+**D-072 · The hero waits for the loading screen to leave** · 2026-12-21 · From Diego's look at the built loading screen (T045)
+- **Decided (Diego):** at T–00 the patch stamps and the whole loading screen (ring, countdown) fades out over 550 ms (`duration.open`). Only then do the black hole, the hero's buttons and the tagline fade in, together, over the same 550 ms. Nothing of the loading screen shows over the hero, and nothing of the hero shows under the loading screen.
+- **Why:** before, the hero appeared at T–00 in one frame while the ring and "T–00" still sat over the black hole for half a second.
+- **Reduced motion:** no stamp, so the hero arrives with the 250 ms fade as soon as its first frame is drawn, as before.
+- **Cost:** the hero shows about half a second later than before.
+- **Amends** the T–00 moment of feature 02 (FR-006).

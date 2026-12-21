@@ -31,6 +31,13 @@
 - Q: Where does the split-flap board sit? → A: On its own line under "Software developer", left-aligned on a laptop and centred on a phone; the lead drops its "·" (D-067).
 - Q: The telescope reads as a stick: what shape should it take? → A: A refractor: a tube with a wider dew shield at the front, two rings and an eyepiece, without a finder scope (D-068).
 
+### Session 2026-12-21 (Diego's third and fourth looks at the hero, T045)
+
+- Q: The rings read too wide: how much narrower? → A: About 15%: the disk's outer edge at 4.2 times the hole's radius; the hole, the arc and the black hole's place stay (D-069).
+- Q: The flap letters W and m don't fit, and the hinge line crosses the letters: which effect instead? → A: A typewriter: erase, then type the next phrase with a sun block cursor; each phrase stays whole for 3 s (D-070).
+- Q: The sky feels empty: what goes in it? → A: Two placeholder constellations and three small planets in the solar system's style, no moon; feature 09 replaces them with the real sky (D-071).
+- Q: The loading screen still shows over the hero: what order? → A: At T–00 the patch stamps and the loading screen fades out; only then does the hero fade in (D-072).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See the name at once, then a short, honest loading screen (Priority: P1)
@@ -45,7 +52,7 @@ A first-time visitor opens the home page. Diego's full name, the DIEGO✦ wordma
 
 1. **Given** a first-time visitor on a device that can run the universe, **When** they open the home page, **Then** the full name, the wordmark and the tagline show before any 3D code is downloaded, and they stay visible during loading.
 2. **Given** the loading screen, **When** the hero downloads, **Then** the 12 segments light up in step with the real progress, and the countdown moves from T–03 to T–00 with it, with no minimum display time.
-3. **Given** loading reaches T–00, **When** the hero is ready, **Then** the patch stamps and the hero fades in.
+3. **Given** loading reaches T–00, **When** the hero is ready, **Then** the patch stamps and the loading screen fades out, and only after it has gone does the hero fade in (D-072).
 4. **Given** loading has taken more than 8 seconds, **When** the visitor looks at the loading screen, **Then** a "continue in plain view" link has appeared; the "plain view" link is there from the start.
 5. **Given** a device without 3D support, **When** the visitor opens the home page, **Then** there is no loading screen and the plain home page stays as it is.
 6. **Given** reduced motion, **When** the loading screen runs, **Then** the ring fills without the stamp and the hero appears with a 250 ms fade.
@@ -75,7 +82,7 @@ The visitor looks at the Observatory: a dark hill with a small observatory whose
 10. **Given** reduced motion, **When** the hero shows, **Then** there is no loop: the name stays whole with a slow glow on the ✦, and the disk turns very slowly or stays still.
 11. **Given** the hero before features 03 and 05 exist, **When** the visitor picks Launch, **Then** the page scrolls down to the Projects section below the hero (D-057); **When** they pick Terminal, **Then** the poster swap plays and the map page opens. Neither changes the remembered choice, so the next visit to the home page still opens the hero (D-056).
 12. **Given** universe mode on the home page, **When** the visitor scrolls down past the hero, **Then** they see the same sections as plain view, can reach every link by keyboard, and the scene pauses (D-057).
-13. **Given** the hero, **When** 3 s pass, **Then** the tagline's phrase flips to the next on the split-flap board, each letter flipping through two others before it settles, and the new phrase is centred on the board, on its own line under "Software developer" (D-065, D-067).
+13. **Given** the hero, **When** a phrase has been whole for 3 s, **Then** it is erased and the next phrase is typed in letter by letter on its own line under "Software developer", with a sun block cursor after it (D-065, D-067, D-070).
 14. **Given** a screen reader, **When** it reads the tagline in the hero, **Then** it hears "Software developer" and every phrase once, and never a flip; with reduced motion or in plain view, the hero shows the first phrase only, still (D-065).
 15. **Given** plain view, or any page with JavaScript off, **When** the visitor reads the About section on the home page or on /about, **Then** it shows the lead and every phrase in one line (D-066).
 
@@ -151,7 +158,7 @@ Moving the pointer shifts the scene in six depth layers, from the still sky to t
 - **200% zoom and forced colours:** the hero text and actions stay readable and usable; the scene may be cropped.
 - **A plain page with the universe remembered:** before feature 04, it stays plain (as above); the remembered choice is kept for the home page.
 - **JavaScript off:** the hero shows the still line and the About section the lead and every phrase, so no phrase can be read only in the universe (D-066).
-- **The longest phrase on a 320 px phone:** the board's letters shrink so it stays one row inside the screen, with no sideways scrolling.
+- **The longest phrase on a 320 px phone:** the typed line's letters shrink so it stays one line inside the screen, with no sideways scrolling.
 
 ## Requirements *(mandatory)*
 
@@ -167,11 +174,11 @@ Moving the pointer shifts the scene in six depth layers, from the still sky to t
 
 - **FR-004**: The full name, the wordmark and the tagline MUST paint as text before any 3D code is downloaded, and MUST stay visible during loading; the loading screen sits around them and never covers them.
 - **FR-005**: The loading screen MUST show the mission patch inside a 12-segment ring whose segments light up with the real download progress of the hero, and a countdown from T–03 to T–00 tied to that progress. There MUST be no minimum display time.
-- **FR-006**: At T–00 the patch MUST stamp and the hero fade in. A "plain view" link MUST be there from the start, and a "continue in plain view" link MUST appear if loading takes more than 8 seconds. The "plain view" link is remembered; "continue in plain view" lasts this visit only ([D-058](../../docs/decisions.md)).
+- **FR-006**: At T–00 the patch MUST stamp and the loading screen fade out; the hero (scene, buttons and tagline) MUST fade in only after the loading screen has gone, so neither shows over the other ([D-072](../../docs/decisions.md)). A "plain view" link MUST be there from the start, and a "continue in plain view" link MUST appear if loading takes more than 8 seconds. The "plain view" link is remembered; "continue in plain view" lasts this visit only ([D-058](../../docs/decisions.md)).
 
 **The Observatory scene**
 
-- **FR-007**: The scene MUST match the picked study ([space-hero-study.html](../../docs/explorations/space-hero-study.html)): a navy-to-horizon sky, placeholder stars in two depth layers (feature 09 replaces them), black hole E high in the frame, tilted so the hump is always on top ([D-053](../../docs/decisions.md)), and the silhouette hill and observatory of [D-055](../../docs/decisions.md): one hill-coloured shape with a thin orange rim on its upper edge, an orange-ink door, sun windows, and a sun telescope, a refractor with a dew shield, two rings and an eyepiece (D-068), pointing at the black hole; beside it, a radio mast with a red light and a radio dish aimed at the black hole ([D-063](../../docs/decisions.md)). The arc over the hole MUST be the disk's far half bent up, as thin as E's arc, so the bands run from the disk into it without a seam ([D-064](../../docs/decisions.md)).
+- **FR-007**: The scene MUST match the picked study ([space-hero-study.html](../../docs/explorations/space-hero-study.html)): a navy-to-horizon sky, placeholder stars in two depth layers with two placeholder constellations and three small planets ([D-071](../../docs/decisions.md); feature 09 replaces them), black hole E high in the frame, tilted so the hump is always on top ([D-053](../../docs/decisions.md)), its disk reaching 4.2 times the hole's radius ([D-069](../../docs/decisions.md)), and the silhouette hill and observatory of [D-055](../../docs/decisions.md): one hill-coloured shape with a thin orange rim on its upper edge, an orange-ink door, sun windows, and a sun telescope, a refractor with a dew shield, two rings and an eyepiece (D-068), pointing at the black hole; beside it, a radio mast with a red light and a radio dish aimed at the black hole ([D-063](../../docs/decisions.md)). The arc over the hole MUST be the disk's far half bent up, as thin as E's arc, so the bands run from the disk into it without a seam ([D-064](../../docs/decisions.md)).
 - **FR-008**: The scene MUST use the poster look of [art-direction.md](../../docs/design/art-direction.md) and [world-3d.md](../../docs/design/world-3d.md): the P1 palette only, 3-step shading, ink outlines and paper grain, with every model built in code and every colour and timing taken from the shared values.
 
 **The name loop**
@@ -193,7 +200,7 @@ Moving the pointer shifts the scene in six depth layers, from the still sky to t
 - **FR-017**: The laptop layout MUST follow the study: the name block on the left, the black hole upper right, the hill and observatory along the bottom, and the actions under the name. On phones the wordmark MUST scale to the width, the black hole MUST sit above the name, and the actions MUST be full width at the bottom, with every control at least 44 px.
 - **FR-018**: The hero MUST offer **▶ Launch** (with the orbiting spark, B3), **>_ Terminal** and a small **plain view** link, reachable by keyboard in that order. Until features 03 and 05 exist, Launch MUST scroll down to the Projects section below the hero and move focus to its heading ([D-057](../../docs/decisions.md)), and Terminal MUST lead to the map page with the S3 poster swap; neither may change the remembered choice ([D-056](../../docs/decisions.md)).
 - **FR-019**: **Continue flight** MUST NOT be shown in this feature; feature 03 brings the destinations it returns to.
-- **FR-032**: In the universe hero, the tagline MUST show the fixed lead "Software developer" with a split-flap board on its own line under it, left-aligned on a laptop and centred on a phone ([D-067](../../docs/decisions.md)); the board flips to the next phrase every 3 s, each letter flipping through two random letters before it settles, with each phrase centred on the board. The board MUST stay one row and fit the screen width down to a 320 px phone. Plain view MUST show the still line (the lead and the first phrase) in the hero, and the About section, on the home page and on /about, MUST show the lead and every phrase in one line, also with JavaScript off ([D-066](../../docs/decisions.md)). Replacing the still line with the board MUST NOT move anything around it. Screen readers MUST hear the lead and every phrase once and never a flip ([D-065](../../docs/decisions.md)).
+- **FR-032**: In the universe hero, the tagline MUST show the fixed lead "Software developer" with the typed line on its own line under it, left-aligned on a laptop and centred on a phone ([D-067](../../docs/decisions.md)): each phrase stays whole for 3 s, then is erased and the next one typed in, with a blinking block cursor after the last letter ([D-070](../../docs/decisions.md)). The typed line MUST stay one line and fit the screen width down to a 320 px phone. Plain view MUST show the still line (the lead and the first phrase) in the hero, and the About section, on the home page and on /about, MUST show the lead and every phrase in one line, also with JavaScript off ([D-066](../../docs/decisions.md)). Replacing the still line with the typed line MUST NOT move anything around it. Screen readers MUST hear the lead and every phrase once and never a letter being typed ([D-065](../../docs/decisions.md)).
 
 **Switching and the remembered choice**
 
@@ -220,7 +227,7 @@ Moving the pointer shifts the scene in six depth layers, from the still sky to t
 
 **Tests**
 
-- **FR-031**: Automated browser tests, at laptop size and as a phone with touch, MUST cover: the name painting before any 3D code; the loading progress, countdown and the 8-second link, which is not remembered after a reload; each phase of the loop with a controllable clock and the readable time; the tagline flipping every 3 s, centred, one row on a 320 px phone, read once, still with reduced motion and in plain view, every phrase in About in plain view and with JavaScript off, and no layout shift when the board replaces the still line; the pull speed-up; the parallax limits and return to rest; switching both ways, remembered across a reload and announced; the Launch and Terminal stand-ins leaving the remembered choice unchanged; the plain sections below the hero, readable and reachable by keyboard; no universe downloads with plain view remembered; a forced crash and a forced lost context; data-saver, with and without a remembered universe choice; reduced motion; the keyboard order; accessibility checks on the hero and the loading screen; and no console errors. How the 3D looks and its frame rate are checked by hand on real devices.
+- **FR-031**: Automated browser tests, at laptop size and as a phone with touch, MUST cover: the name painting before any 3D code; the loading progress, countdown and the 8-second link, which is not remembered after a reload; the loading screen gone before the hero fades in; each phase of the loop with a controllable clock and the readable time; the tagline typed after each phrase has been whole for 3 s, one line on a 320 px phone, read once, still with reduced motion and in plain view, every phrase in About in plain view and with JavaScript off, and no layout shift when the typed line replaces the still line; the pull speed-up; the parallax limits and return to rest; switching both ways, remembered across a reload and announced; the Launch and Terminal stand-ins leaving the remembered choice unchanged; the plain sections below the hero, readable and reachable by keyboard; no universe downloads with plain view remembered; a forced crash and a forced lost context; data-saver, with and without a remembered universe choice; reduced motion; the keyboard order; accessibility checks on the hero and the loading screen; and no console errors. How the 3D looks and its frame rate are checked by hand on real devices.
 
 ### Key Entities
 
@@ -260,7 +267,7 @@ Moving the pointer shifts the scene in six depth layers, from the still sky to t
 ## Dependencies
 
 - **Feature 01:** the plain pages, the shared values (tokens), the mission patch, the spark, the paper grain, the reduced-motion switch and the page security policy.
-- **Decisions:** D-050 (hero text), D-053 (black hole E), D-055 (hill, observatory and asteroid return), D-056 (Launch and Terminal stand-ins), D-063 to D-068 (antennas, the bent disk, the turning tagline, the About line, the board's own line, the refractor).
+- **Decisions:** D-050 (hero text), D-053 (black hole E), D-055 (hill, observatory and asteroid return), D-056 (Launch and Terminal stand-ins), D-063 to D-072 (antennas, the bent disk, the turning tagline, the About line, the tagline's own line, the refractor, the narrower disk, the typewriter, the sky placeholders, the loading-to-hero order).
 - **Docs:** parallax X1, S3 and the reduced-motion table in [motion.md](../../docs/design/motion.md); the device tiers and the 3D pipeline in [world-3d.md](../../docs/design/world-3d.md); the budgets in [quality.md](../../docs/engineering/quality.md); the hero layer in [architecture.md](../../docs/engineering/architecture.md).
 
 ## Out of Scope

@@ -2,7 +2,7 @@
 
 **Branch**: `002-loading-and-hero` | **Date**: 2026-12-19 | **Spec**: [spec.md](./spec.md) (approved 2026-12-19, after clarify D-056 to D-059)
 
-**Status**: Approved by Diego, 2026-12-19. Docs updated with D-060 to D-062. Extended after Diego's hero review (D-063 to D-065; see "Changes after the hero review") and approved by Diego, 2026-12-20; analysis fixes and D-066 approved, 2026-12-20; extended after Diego's second look (D-067, D-068; see "Changes after the second hero review")
+**Status**: Approved by Diego, 2026-12-19. Docs updated with D-060 to D-062. Extended after Diego's hero review (D-063 to D-065; see "Changes after the hero review") and approved by Diego, 2026-12-20; analysis fixes and D-066 approved, 2026-12-20; extended after Diego's third and fourth looks (D-069 to D-072; see "Changes after the third and fourth looks") and approved by Diego, 2026-12-21; extended after Diego's second look (D-067, D-068; see "Changes after the second hero review")
 
 ## Summary
 
@@ -202,6 +202,19 @@ Diego's second look at the built hero (T045) picked two changes in `docs/explora
 | **The refractor** (D-068) | `src/universe/observatory/hill.ts`: the review page's S1 without its finder replaces the tube and band: a `sun` tube and dew shield, `orangeInk` lips and cradle rings, an `ink` focuser and an `orangeInk` eyepiece, moved a little further out of the dome. The scope group stays, so the aim and the sway don't change. Parts are merged by material. |
 
 **Budget:** a few hundred more triangles and about two draw calls; no new script on plain pages.
+
+## Changes after the third and fourth looks (D-069 to D-072)
+
+Diego's third and fourth looks at the built hero (T045) picked four changes in `docs/explorations/space-hero-review-3.html` and `space-hero-review-4.html`. They extend US1 and US2 (Phase 11 in tasks.md).
+
+| Change | How |
+|---|---|
+| **Narrower disk** (D-069) | `src/universe/observatory/black-hole.ts`: the ring's outer radius 4.2 instead of 4.7, the band edges moved so they keep their share; the group's scale keeps using 4.7 as its reference, so the hole stays the same size on screen. `src/universe/shaders/disk.ts`: the bent arc's side term becomes `(outer − 2.21)` so it meets the new edge. `bh.outer` (used by the ink overlay's disk frame) follows the new radius. |
+| **Typewriter** (D-070) | Replaces the split-flap: `src/universe/logic/tagline-type.ts` (pure: the schedule of erase, pause and type steps for a phrase change, the widest phrase in letters) and `src/universe/overlay/tagline-type.ts` (builds `.tagline-type-text` and `.tagline-type-cursor` into the hero's empty container, steps on the frame driver, pauses with the scene). `src/plain/home/hero.tsx`: the container becomes `.tagline-type`. Tokens: `taglineType` replaces `taglineFlap`. CSS: the monospace line, its width in `ch`, the shrink on narrow screens, the cursor's `steps` blink; the split-flap rules and files go. |
+| **Sky placeholders** (D-071) | `src/universe/observatory/sky.ts`: the two constellations (`LineSegments` and small star discs) and the three planets (toon spheres with vertex-colour bands or crater discs, ink hulls, the ringed one's rings with ink rims), placed per layout in screen fractions at the far stars' depth so they take the far stars' parallax; rebuilt on relayout, freed with the scene. About 3k triangles and 10 draw calls. |
+| **Loading → hero** (D-072) | `src/state/mode-store.ts`: the first frame sets T–00 and, when the loading screen is showing and motion is allowed, `ready` follows after `duration.open`; otherwise at once. `src/plain/home/loading-screen.tsx`: the stamp starts at T–00 instead of at `ready`. `app/globals.css`: the hero's buttons and tagline fade in with the scene at `ready`. |
+
+**Budget:** about 3k more triangles and 10 more draw calls for the sky; the typewriter is smaller than the split-flap. No new library, no change to the page security policy, no new script on plain pages.
 
 ## Risks
 

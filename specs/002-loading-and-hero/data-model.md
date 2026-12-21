@@ -74,8 +74,10 @@ A pure function. It decides what the site does on a page view.
 
 On `<html data-universe>`; CSS and tests read it.
 
+**The T–00 moment (D-072):** at the first frame the countdown shows T–00 and the loading screen stamps and fades out over `duration.open`, still in `loading`; `ready` follows when it has gone, and only `ready` shows the hero (the scene, the hero's buttons and the tagline fade in together over `duration.open`). With reduced motion, or when the loading screen wasn't showing, `ready` follows the first frame at once.
+
 ```text
-off ──(start)──► checking ──(tier ok)──► loading ──(first frame)──► ready
+off ──(start)──► checking ──(tier ok)──► loading ──(first frame, then the stamp)──► ready
  ▲                  │                       │                         │
  │             (tier none)        (fail / abort / plain pick)  (fail / context lost)
  │                  ▼                       ▼                         ▼
@@ -136,14 +138,14 @@ Offset per layer = −input × depth factor × max (28 px horizontal, 16 px vert
 - **Full line:** `lead · phrase · phrase · …`, every phrase. The About section shows it, on the home page and on `/about` (D-066).
 - **Spoken line:** `lead: phrase, phrase, ….` Screen readers hear it in the universe hero instead of the board.
 
-## Tagline board (universe hero, D-065)
+## Typed line (universe hero, D-065, D-070)
 
-- **Place:** on its own line under the lead, which shows without the "·" (D-067): left-aligned on a laptop, centred on a phone.
-- **Width:** as many cells as the longest phrase. A phrase is centred: `floor((width − length) / 2)` blank cells on the left, the rest on the right. A space is a blank cell.
-- **Turning:** every `taglineFlap.hold` ms the board moves to the next phrase, wrapping after the last. A cell whose letter changes shows `taglineFlap.flips` random letters, then the target; each shown letter takes two halves of `taglineFlap.half` ms: the fold eases with `taglineFlap.fold`, the unfold with `taglineFlap.unfold`. Cell `i` starts `i × taglineFlap.stagger` ms after the turn. A cell whose letter stays the same doesn't flip.
-- **Paused** with the scene (hidden tab, hero off screen); it resumes on the phrase it showed.
-- **Reduced motion:** the first phrase, no turning. A change applies at once.
-- **One box:** in universe mode the tagline is sized to the lead's line plus the board's row from first paint, so the still line (while it shows) and the board take the same height, and the swap at `ready` moves nothing (quality.md: layout shift under 0.05).
+- **Place:** on its own line under the lead, which shows without the "·" (D-067): left-aligned on a laptop, centred on a phone. As wide as the longest phrase in the monospace font, so the line doesn't change width while typing; the letters shrink on narrow screens until it fits one line.
+- **Turning:** a phrase stays whole for `taglineType.hold` ms; then its letters are erased from the end, `taglineType.erase` ms each; after `taglineType.pause` ms the next phrase (wrapping after the last) is typed, `taglineType.type` ms a letter plus a random 0 to `taglineType.jitter` ms. Then the next hold starts.
+- **Cursor:** a `sun` block after the last letter, blinking every `taglineType.blink` ms (on, then off, no fade).
+- **Paused** with the scene (hidden tab, hero off screen); it resumes where it stopped.
+- **Reduced motion:** the first phrase, whole, and no cursor. A change applies at once.
+- **One box:** in universe mode the tagline is sized to the lead's line plus the typed line from first paint, so the still line (while it shows) and the typed line take the same height, and the swap at `ready` moves nothing (quality.md: layout shift under 0.05).
 
 ## New tokens (`tokens/motion.json`)
 
@@ -153,6 +155,6 @@ Offset per layer = −input × depth factor × max (28 px horizontal, 16 px vert
 | `parallax` | factors sky 0, farStars 0.08, nearStars 0.22, blackHole 0.40, name 0.60, hill 1.00; maxX 28, maxY 16; tilt divisor 25, beta offset 40 |
 | `plainOffer` | 8000 |
 | `pull` | maxScale 1.6 and the zone size per layout (laptop 0.3, phone 0.5 of the stage width) |
-| `taglineFlap` | hold 3000, half 55, stagger 24, flips 2; fold `leave`, unfold `slide` (existing easings) (D-065) |
+| `taglineType` | hold 3000, erase 28, pause 180, type 42, jitter 30, blink 1000 (ms) (D-070; replaces `taglineFlap` of D-065) |
 
 `pnpm tokens` regenerates the CSS and TypeScript. The existing test that fails on stale generated files covers them.

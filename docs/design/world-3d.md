@@ -17,11 +17,12 @@ Every model is generated in TypeScript from primitives and simple procedural geo
 | Probes (4) | Box body, dish, solar panels | 600 each |
 | Satellites | Instanced small boxes + panels on a ring | 100 each, ~20 |
 | Ship (V2 rocket) | Lathe body, 3 fin extrusions, window disc, flame cone | 1.5k |
-| Black hole ([D-053](../decisions.md)) | Void sphere + wide, almost edge-on disk ring with band shader, its far half bent up over the hole as the hump and narrowing to E's arc outline ([D-064](../decisions.md)) + one camera-facing lensed image (arc below, thin `sun` photon ring). Reference: `explorations/space-blackhole-study.html`, option E | 8k |
+| Black hole ([D-053](../decisions.md)) | Void sphere + wide, almost edge-on disk ring with band shader, its far half bent up over the hole as the hump and narrowing to E's arc outline ([D-064](../decisions.md)); outer edge at 4.2 times the hole's radius ([D-069](../decisions.md)) + one camera-facing lensed image (arc below, thin `sun` photon ring). Reference: `explorations/space-blackhole-study.html`, option E | 8k |
 | Nebula | 6–10 flat cut-paper shapes (shape geometry) with halftone shader | < 1k |
 | Protostars (~3, /now) | Small `sun` core sphere with an ink outline + a thin dust disk (one ring of instanced specks per star) | 500 each |
 | Observatory | Hill (flattened half ellipsoids with a rim-lit edge), dome (half sphere + slit), door and windows, telescope (a refractor of cylinders: tube, dew shield, rings, focuser and eyepiece, merged by material) ([D-055](../decisions.md), [D-068](../decisions.md)); radio mast with a `red` light and radio dish aimed at the black hole, merged by material ([D-063](../decisions.md)) | 7.5k |
 | Stars | `Points` (one draw call per field) | – |
+| Hero sky placeholders ([D-071](../decisions.md)) | Two constellations (`LineSegments` + small star discs) and three small planets (toon spheres with latitude bands or craters, ink hulls; one with two rings), far away. Feature 09 replaces them with the real sky | ~3k |
 | Skill constellations (Observatory) | `Points` for the skill stars (size by tier) + `LineSegments` for the `orange` joins; labels are DOM | – |
 | Orbit lines | One thin line loop per orbit, faint `cream` (one `LineSegments` for all) | – |
 | Gravity-trap ring | Flat dashed ring around the black hole (ring geometry + dash shader), `red` | < 200 |

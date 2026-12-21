@@ -20,7 +20,7 @@ What the hero, the loading screen and the notice expose. CSS, tests and screen r
   <section class="hero" data-phase="whole|pull|gone|return" aria-labelledby="hero-name">
     <h1 id="hero-name">Diego Adrian Charca Flores</h1>       small caps, above the wordmark
     <p role="img" aria-label="Diegox">DIEGO✦</p>             letters aria-hidden
-    <p class="tagline">…</p>                    still line, spoken line and board (below, D-065)
+    <p class="tagline">…</p>                    still line, spoken line and typed line (below, D-065, D-070)
     <div class="hero-actions">
       <button>▶ Launch</button>                 scrolls to #projects, focus to its heading (D-057)
       <a href="/system">&gt;_ Terminal</a>      S3 to the map page (D-056)
@@ -39,25 +39,25 @@ live region (root layout): role="status"
 - **Tab order inside the hero:** Launch, Terminal, plain view. Every control is at least 44 px, and the focus ring is the feature 01 ring.
 - **On phones,** the actions are full width at the bottom of the stage. The black hole sits above the name.
 
-## Tagline (D-065)
+## Tagline (D-065, D-070)
 
 ```text
 <p class="tagline">
   <span class="tagline-still">Software developer · [first phrase]</span>
   <span class="tagline-spoken">Software developer: [phrase], [phrase], ….</span>
-  <span class="tagline-board" aria-hidden="true"></span>      filled by the universe
+  <span class="tagline-type" aria-hidden="true"></span>       filled by the universe
 </p>
 ```
 
-| State | Still line | Spoken line | Board |
+| State | Still line | Spoken line | Typed line |
 |---|---|---|---|
 | Plain view, or the universe not ready yet | Shown | `display: none` | `display: none` |
-| Universe ready (`data-universe="ready"`) | `display: none` | Visually hidden, read by screen readers | Shown: the lead, then one row of cells on its own line |
+| Universe ready (`data-universe="ready"`) | `display: none` | Visually hidden, read by screen readers | Shown: the lead, then the typed phrase and cursor on its own line |
 
-- **The board** is drawn by the universe chunk into the empty container, so plain pages get no new script. It shows the lead "Software developer" (no "·") on one line and the row of cells on the next, left-aligned on a laptop and centred on a phone (D-067); each cell holds one letter in `data-cell`.
-- **On a 320 px phone** the board stays one row inside the screen: its letters shrink to fit.
-- **Tests read** the board's text (the cells joined, trimmed) to check the current phrase and its centring.
-- **One box:** in universe mode `.tagline` keeps the board's height from first paint, whichever part shows, so the swap at `ready` moves nothing.
+- **The typed line** is drawn by the universe chunk into the empty container, so plain pages get no new script. It shows the lead "Software developer" (no "·") on one line and the typed phrase with its cursor on the next, left-aligned on a laptop and centred on a phone (D-067, D-070). The phrase is in `.tagline-type-text`, the cursor in `.tagline-type-cursor`.
+- **On a 320 px phone** the typed line stays one line inside the screen: its letters shrink to fit.
+- **Tests read** `.tagline-type-text` to check the current phrase.
+- **One box:** in universe mode `.tagline` keeps the height of the lead's line plus the typed line from first paint, whichever part shows, so the swap at `ready` moves nothing.
 
 ## About line (D-066)
 
@@ -108,7 +108,7 @@ Inside the hero stage, around the name. It never covers it.
 ```
 
 - It shows while `data-universe` is `checking` or `loading`.
-- At T–00 the patch stamps (`arrive`, `open`) and the hero fades in. The loading screen fades out over the same 550 ms, after the stamp's press, so none of it stays over the scene. Under reduced motion there's no stamp, and the hero arrives with the 250 ms fade.
+- At T–00 the patch stamps (`arrive`, `open`) and the loading screen fades out over 550 ms, while `data-universe` is still `loading`. Then `data-universe` becomes `ready` and the scene, the hero's buttons and the tagline fade in together over 550 ms (D-072). Neither shows over the other. Under reduced motion there's no stamp: `ready` follows the first frame and the hero arrives with the 250 ms fade.
 
 ## Plain pages (every route, including the home page in plain mode)
 

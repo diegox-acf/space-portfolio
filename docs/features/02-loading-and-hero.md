@@ -25,12 +25,13 @@ The first impression: a loading screen with the mission patch, then the Observat
 **Loading screen**
 - The HTML wordmark, full name and tagline stay visible; the loading screen sits around them, it does not replace them.
 - Centre: the **mission patch** inside a **12-segment ring**. Segments light up with real progress of the hero assets (code chunks, star data).
-- **T-minus countdown** (T–03 → T–00) tied to progress. At T–00 the patch "stamps" (print physics) and the hero fades in, while the loading screen fades out: none of it stays over the scene.
+- **T-minus countdown** (T–03 → T–00) tied to progress. At T–00 the patch "stamps" (print physics) and the loading screen fades out; only then does the hero fade in ([D-072](../decisions.md)). The two never overlap.
 - Takes as long as loading takes; no artificial delay. After ~8 s, a "continue in plain view" link appears. It lasts this visit only; the small "plain view" link is the remembered pick ([D-058](../decisions.md)).
 
 **The Observatory scene**
 - A dark hill with a small observatory dome and telescope, in the silhouette style ([D-055](../decisions.md)): hill and observatory are one `hill`-coloured shape whose upper edge the black hole lights with a thin `orange` rim, the observatory has an `orangeInk` door and `sun` windows, and the `sun` telescope, a refractor with a wider dew shield, `orangeInk` rings and an eyepiece ([D-068](../decisions.md)), points at the black hole. Beside it stand a radio mast with a `red` light and a radio dish aimed at the black hole; the building itself stays as it is ([D-063](../decisions.md)). A navy-to-horizon sky gradient, placeholder stars (feature 09 replaces them with the real sky), and the **black hole** high in the frame, design E ([D-053](../decisions.md)): a wide, almost edge-on banded disk in sun/orange/red, its far half bent up over the hole as a thin hump, one shape with the disk so the bands run into it without a seam ([D-064](../decisions.md)), and its underside as a smaller arc below, around a void shadow with a thin sun photon ring. The disk is tilted so the hill sees it from just above, so the hump is always on top.
 - Built in code, poster style (see [design/world-3d.md](../design/world-3d.md)).
+- The sky: stars, two placeholder constellations and three small planets ([D-071](../decisions.md)), until feature 09 draws the visitor's real sky. The black hole's disk reaches 4.2 times the hole's radius ([D-069](../decisions.md)).
 
 **The name loop (≈12 s, repeats)**
 
@@ -51,7 +52,7 @@ The first impression: a loading screen with the mission patch, then the Observat
 
 **Hero UI (DOM over the canvas)**
 - Full name line (`h1`, small caps above the wordmark), wordmark DIEGO✦ (accessible name "Diegox"), tagline ([D-050](../decisions.md)).
-- **The tagline turns** ([D-065](../decisions.md)): the lead "Software developer" stays, and the phrase on its own line under it ([D-067](../decisions.md)) flips to the next every 3 s on a split-flap board, centred on the board. Screen readers hear the lead and every phrase once; the board is hidden from them. Plain view shows the still line (the lead and the first phrase) in the hero, and the About section lists the lead and every phrase ([D-066](../decisions.md)).
+- **The tagline turns** ([D-065](../decisions.md)): the lead "Software developer" stays, and the phrase on its own line under it ([D-067](../decisions.md)) is typed: each phrase stays whole for 3 s, then is erased and the next one typed in, with a `sun` block cursor ([D-070](../decisions.md)). Screen readers hear the lead and every phrase once; the board is hidden from them. Plain view shows the still line (the lead and the first phrase) in the hero, and the About section lists the lead and every phrase ([D-066](../decisions.md)).
 - **▶ Launch** (B4 + orbiting spark, B3), **>_ Terminal**, small **plain view** link. Until features 03 and 05 exist, Launch scrolls down to the Projects section below the hero ([D-057](../decisions.md)) and Terminal leads to the map page with S3, without changing the remembered choice ([D-056](../decisions.md)).
 - **Continue flight** for returning visitors (feature 03 provides the target).
 - Drag to look around the sky (limited range; feature 09 fills the sky).
@@ -69,6 +70,7 @@ The first impression: a loading screen with the mission patch, then the Observat
 ## Acceptance criteria
 
 - [ ] The name and tagline paint before any 3D code loads; the loading screen never hides them.
+- [ ] At T–00 the loading screen has gone before the hero fades in; nothing of one shows over the other ([D-072](../decisions.md)).
 - [ ] Progress ring and countdown reflect real loading progress; no minimum display time.
 - [ ] Hero download (JS + data for this scene) < 1 MB compressed.
 - [ ] The name loop runs as timed above; the name is readable ≥ 1/3 of the loop; the ✦ is pulled first, and the asteroid return pops the letters out from the middle ([D-055](../decisions.md)).
@@ -76,7 +78,7 @@ The first impression: a loading screen with the mission patch, then the Observat
 - [ ] Parallax moves the layers by depth within the limits; it stops when the pointer leaves the window.
 - [ ] 60 fps on a typical laptop, 30+ fps on a mid-range phone, with the device tier applied.
 - [ ] Screen readers announce the full name, the tagline and the three actions; the canvas is hidden from assistive tech.
-- [ ] The tagline's phrase flips every 3 s on the split-flap board, centred, on its own line under "Software developer"; it stays on the first phrase with reduced motion and in plain view; screen readers hear every phrase once and never a flip ([D-065](../decisions.md)). The About section shows every phrase, also with JavaScript off ([D-066](../decisions.md)), and the swap from the still line to the board moves nothing.
+- [ ] The tagline's phrase is erased and the next one typed after 3 s whole, on its own line under "Software developer" ([D-070](../decisions.md)); it stays on the first phrase with reduced motion and in plain view; screen readers hear every phrase once and never a flip ([D-065](../decisions.md)). The About section shows every phrase, also with JavaScript off ([D-066](../decisions.md)), and the swap from the still line to the board moves nothing.
 - [ ] Launch, Terminal and plain view are reachable by keyboard in that order.
 - [ ] Switching works both ways with S3, the choice survives a reload, and the change is announced to screen readers.
 - [ ] With plain view remembered, no universe code is downloaded (checked in a test).
@@ -85,11 +87,11 @@ The first impression: a loading screen with the mission patch, then the Observat
 
 ## Mobile
 
-Wordmark scales to the screen width; the black hole sits above the name. The tagline's split-flap board stays one row; its letters shrink to fit the width. Tilt parallax after permission; without permission, a gentle idle drift. Buttons full width at the bottom (thumb zone).
+Wordmark scales to the screen width; the black hole sits above the name. The typed tagline stays one line; its letters shrink to fit the width. Tilt parallax after permission; without permission, a gentle idle drift. Buttons full width at the bottom (thumb zone).
 
 ## Reduced motion
 
-No loop and no parallax: the name stays still with a slow glow on the ✦; the tagline board shows its first phrase and doesn't flip; the black hole disk turns very slowly or is static. Loading shows the ring filling without the stamp. S3 becomes a 250 ms fade.
+No loop and no parallax: the name stays still with a slow glow on the ✦; the tagline shows its first phrase, still, with no cursor; the black hole disk turns very slowly or is static. Loading shows the ring filling without the stamp. S3 becomes a 250 ms fade.
 
 ## Out of scope
 

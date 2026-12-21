@@ -352,6 +352,21 @@ description: "Task list for feature 002, loading + Observatory hero"
 - [x] T091 [P] [US2] The refractor (D-068) in `src/universe/observatory/hill.ts`: tube and dew shield in `sun`, lips and cradle rings in `orangeInk`, focuser in `ink`, eyepiece in `orangeInk`, moved further out of the dome, merged by material; compare with the review page (S1 without the finder) in close-up and at hero size, and check triangles and draw calls
 - [x] T092 [US2] Run the hero and loading browser tests at both sizes and `pnpm check:size`, then `ecc:typescript-reviewer` and `ecc:react-reviewer` in parallel (report only; fixes here), then push so Diego can finish T045 on the preview
 
+## Phase 11: Third and fourth hero review changes (D-069 to D-072)
+
+**Goal**: Diego's picks from his third and fourth looks at the hero (T045): a narrower disk, the typewriter tagline, the sky placeholders, and the hero waiting for the loading screen to leave. **Runs before T045 closes.**
+
+**Independent Test**: the hero matches `docs/explorations/space-hero-review-4.html` (D1, E1, B4) at laptop and phone size; at T–00 no frame shows the loading screen and the hero together.
+
+- [ ] T093 [US2] Replace the `taglineFlap` tokens with `taglineType` in `tokens/motion.json` (data-model.md › New tokens `taglineType`), run `pnpm tokens`, and update `tests/unit/tokens.test.ts` first so it fails until the tokens change
+- [ ] T094 [P] [US2] Failing tests first: `tests/unit/tagline-type.test.ts` for the schedule (erase, pause, type with jitter in range, the widest phrase) per data-model.md › Typed line; and in `tests/e2e/hero.spec.ts` replace the split-flap tests: after 3 s whole the phrase is erased and the next typed; the cursor shows and blinks; reduced motion shows the first phrase with no cursor; one line at 320 px; the box test still passes (contracts/hero-dom.md › Tagline)
+- [ ] T095 [US2] The typewriter: `src/universe/logic/tagline-type.ts`, `src/universe/overlay/tagline-type.ts`, the container in `src/plain/home/hero.tsx`, and the CSS in `app/globals.css`; remove the split-flap files and rules (`src/universe/logic/tagline-board.ts`, `src/universe/overlay/tagline-board.ts`) and their tests
+- [ ] T096 [P] [US2] The narrower disk (D-069) in `src/universe/observatory/black-hole.ts` and `src/universe/shaders/disk.ts`: outer radius 4.2, band edges rescaled, the scale reference kept at 4.7, the arc's side term from the outer radius; compare with the review page (D1) at laptop and phone size, close up too
+- [ ] T097 [P] [US2] The sky placeholders (D-071) in `src/universe/observatory/sky.ts`, built from `src/universe/observatory/scene.ts`: two constellations and three planets placed per layout, spread across the sky, clear of the name, tagline, black hole and "plain view"; freed on relayout and unmount; compare with the review page (B4) and check triangles and draw calls
+- [ ] T098 [US1] Failing browser test first in `tests/e2e/loading.spec.ts` (D-072; contracts/hero-dom.md › Loading screen): sampled every frame from T–00, no frame shows the loading screen (opacity above 0) together with the scene, the hero's buttons or the typed tagline (opacity above 0); with reduced motion the hero shows at the first frame
+- [ ] T099 [US1] The loading order (D-072; data-model.md › The T–00 moment): `src/state/mode-store.ts`, `src/plain/home/loading-screen.tsx` and `app/globals.css`, with the store's unit tests in `tests/unit/mode-store.test.ts`
+- [ ] T100 [US2] Run the hero and loading browser tests at both sizes, the unit tests and `pnpm check:size`, then `ecc:typescript-reviewer` and `ecc:react-reviewer` in parallel (report only; fixes here), then push so Diego can finish T045 on the preview
+
 ---
 
 ## Dependencies and execution order
@@ -376,7 +391,7 @@ Tests first, and they must fail. Then pure logic, then the parts, then a test ru
 
 | Gate | Blocks |
 |---|---|
-| T045, Diego reviews the hero on the preview | US3 and later, if he asks for changes. His first review added Phase 9 (D-063 to D-065); his second added Phase 10 (D-067, D-068) |
+| T045, Diego reviews the hero on the preview | US3 and later, if he asks for changes. His first review added Phase 9 (D-063 to D-065); his second added Phase 10 (D-067, D-068); his third and fourth added Phase 11 (D-069 to D-072) |
 | T077, real-device checks | T079 |
 | T079, Diego approves | The commit |
 
@@ -398,7 +413,7 @@ Builder agents: at most two, only for [P] tasks in different folders (for exampl
 ## Implementation strategy
 
 1. **MVP = Phases 1–3.** After T029, the home page loads the universe honestly with real progress (a sky-only scene) and every plain page is unchanged.
-2. **Then US2**, the signature moment. Stop at T045 and show Diego the hero on the preview. His first review added Phase 9, his second Phase 10; then T045 again.
+2. **Then US2**, the signature moment. Stop at T045 and show Diego the hero on the preview. His first review added Phase 9, his second Phase 10, his third and fourth Phase 11; then T045 again.
 3. **Then US3 and US4** (both P1): switching and failure. Plain view must be reliable before depth is added.
 4. **Then US5** (P2), then the polish.
 5. Each phase ends with its tests passing and its reviews done, so the work can stop safely after any of them.

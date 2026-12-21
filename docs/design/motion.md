@@ -63,7 +63,9 @@ Source of truth: `tokens/motion.json` (feature 01), exported to CSS custom prope
 
 **Hero name loop** — see [features/02-loading-and-hero.md](../features/02-loading-and-hero.md): 12 s loop, readable ≥ 1/3, spaghettification (the ✦ first), then the asteroid return ([D-055](../decisions.md)).
 
-**Tagline split-flap** ([D-065](../decisions.md)) — every 3 s the board flips to the next phrase: each letter flips through two random letters before it settles, 55 ms per half flap, 24 ms between neighbouring cells. The fold eases with `leave` and the unfold with `slide`. The phrase is centred on the board.
+**Tagline typewriter** ([D-065](../decisions.md), [D-070](../decisions.md)) — each phrase stays whole for 3 s, then is erased (28 ms a letter), a 180 ms pause, and the next one is typed (42 ms a letter plus up to 30 ms of random unevenness). The `sun` block cursor blinks once a second (`steps`, no fade).
+
+**Loading → hero** ([D-072](../decisions.md)) — at T–00 the patch stamps (`arrive`, `open`) and the loading screen fades out (`slide`, `open`); then the scene, the hero's buttons and the tagline fade in together (`slide`, `open`). The two never overlap.
 
 **Parallax X1 (hero depth)**
 
@@ -91,7 +93,7 @@ Offset = −pointer (−1…1) × factor × max, with max **28 px** horizontal a
 | S1–S4, camera swoops, autopilot flights | 250 ms crossfade or cut |
 | C1 / C2 cards | 250 ms fade |
 | Hero name loop | Still name, slow glow on the ✦ |
-| Tagline split-flap | First phrase, still |
+| Tagline typewriter | First phrase, still, no cursor |
 | Parallax, ship trail, stretch effects | Off |
 | Hover scale, stamps | Off; colour and outline changes stay |
 | Terminal power-on | Fade |
