@@ -320,8 +320,8 @@ description: "Task list for feature 002, loading + Observatory hero"
 - [ ] T075 Run quickstart scenario 14 and Lighthouse (mobile profile) on the preview for `/` in universe mode and for a plain page: LCP under 2.0 s, CLS under 0.05, the hero under 1 MB, the first load under 150 KB. Write the results in the PR description
 - [ ] T076 Ask Diego first, then run `ecc:e2e-runner` for the full Playwright suite in `tests/e2e/` at both sizes
 - [ ] T077 ⛔ Gate: Diego runs the by-hand checks in `specs/002-loading-and-hero/quickstart.md` on real devices: the look against the study, 60 fps on the laptop and 30+ fps on the mid-range Android phone, the tilt permission on an iPhone (SC-004, SC-009)
-- [ ] T078 Run `/speckit-converge` and repeat it with `/speckit-implement` until it reports "Converged"
-- [ ] T079 ⛔ Gate: Diego approves the feature against `specs/002-loading-and-hero/spec.md`. Commit and push only when Diego asks
+- [x] T078 Run `/speckit-converge` and repeat it with `/speckit-implement` until it reports "Converged" — 2026-12-21: converged, no tasks added (every FR and SC maps to built code and tests; what remains are T075 on the preview, T076 and T077)
+- [x] T079 ⛔ Gate: Diego approves the feature against `specs/002-loading-and-hero/spec.md`. Commit and push only when Diego asks — approved by Diego, 2026-12-21
 
 ---
 
