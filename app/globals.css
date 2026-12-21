@@ -632,6 +632,10 @@
   .about-tagline-lead {
     color: var(--color-sun);
   }
+  /* On a cream card (/about) accents use their ink colour (art-direction.md › Contrast). */
+  .card .about-tagline-lead {
+    color: var(--color-orange-ink);
+  }
   /* Universe mode: the hero is the stage, the first screen (hero-dom.md, research R9). The name
      block keeps its markup and sits above the canvas; the plain sections follow below (D-057). */
   html[data-view='universe'] .page:has(> .hero) {
@@ -661,18 +665,18 @@
       margin-inline: 0;
     }
   }
-  /* One box from first paint (hero-dom.md › Tagline): as wide as the hero and as tall as the board
-     (the lead's line, then a row of cells, on a phone; one row on a laptop), so the swap from the
-     still line to the board moves nothing. */
-  html[data-view='universe'] .hero {
-    container-type: inline-size;
-  }
+  /* One box from first paint (hero-dom.md › Tagline): as wide as the hero and at least as tall as
+     the board (the lead's line, then a row of cells, on a phone; one row on a laptop), so the swap
+     from the still line to the board moves nothing. Nothing in the hero's flow sits below it, so a
+     longer line may grow it. The tagline is the board's size container: it is already its own
+     layer (z-index above), so the hero makes no stacking context (hero-dom.md › Layers). */
   html[data-view='universe'] .hero > .tagline {
+    container-type: inline-size;
     width: auto;
     max-width: none;
-    height: calc(var(--leading-tight) * 1em + 0.15em + 1.118em);
+    min-height: calc(var(--leading-tight) * 1em + 0.15em + 1.118em);
     @variant laptop {
-      height: max(var(--leading-tight) * 1em, 1.118em);
+      min-height: max(var(--leading-tight) * 1em, 1.118em);
     }
   }
 

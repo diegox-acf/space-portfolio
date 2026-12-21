@@ -227,6 +227,12 @@ describe('Profile.tagline (002 data-model.md › Tagline, V12, D-065)', () => {
   test('the brackets of a placeholder do not count towards the 36', () => {
     expect(withTagline({ lead: 'Dev', phrases: [`[${phrase(36)}]`] })).toBe(true)
     expect(withTagline({ lead: 'Dev', phrases: [`[${phrase(37)}]`] })).toBe(false)
+    // Every bracket pair is dropped, wherever it sits (the same rule as link previews).
+    expect(withTagline({ lead: 'Dev', phrases: [`[${phrase(17)}] and [${phrase(14)}]`] })).toBe(
+      true,
+    )
+    expect(withTagline({ lead: 'Dev', phrases: [`Builds [${phrase(29)}]`] })).toBe(true)
+    expect(withTagline({ lead: 'Dev', phrases: [`Builds [${phrase(30)}]`] })).toBe(false)
   })
 })
 

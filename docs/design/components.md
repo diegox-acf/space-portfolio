@@ -48,7 +48,7 @@ Full name (the `h1`: small caps, `sun`, letter-spaced) above the wordmark **DIEG
 
 **Tagline board** ([D-065](../decisions.md)): in the universe hero, the lead "Software developer ·" is followed by a split-flap board: one row of `ink` cells (0.66 em × 1.3 em, 0.14 em corners, a thin `void` hinge line across the middle, the thin border token) with `cream` letters at 700, as wide as the longest phrase, the phrase centred with blank cells on both sides. On narrow screens the letters shrink until the board fits. The board is `aria-hidden`; a visually hidden line gives screen readers the lead and every phrase once. Plain view shows the still line in the hero. The tagline keeps the board's height from first paint, so the swap moves nothing.
 
-**About line** ([D-066](../decisions.md)): under the bio in the About section, on the home page and on `/about`, one bold line with the lead in `sun` and every phrase in `cream`, "·" between them. Page text: it shows in every mode and with JavaScript off.
+**About line** ([D-066](../decisions.md)): under the bio in the About section, on the home page and on `/about`, one bold line with the lead in `sun` and every phrase in `cream`, "·" between them. On a cream card (`/about`) the lead is `orangeInk` and the phrases `ink`, for contrast. Page text: it shows in every mode and with JavaScript off.
 
 ## HUD (in the universe)
 

@@ -23,16 +23,17 @@ const fragmentShader = /* glsl */ `
 `
 
 export const outlineMaterial = (thickness: number) =>
-  shared(
-    `outline:${thickness}`,
-    () =>
-      new ShaderMaterial({
-        uniforms: { color: { value: new Color(palette.ink) }, thickness: { value: thickness } },
-        vertexShader,
-        fragmentShader,
-        side: BackSide,
-      }),
-  )
+  shared(`outline:${thickness}`, () => {
+    const material = new ShaderMaterial({
+      uniforms: { color: { value: new Color(palette.ink) }, thickness: { value: thickness } },
+      vertexShader,
+      fragmentShader,
+      side: BackSide,
+    })
+    // Freed with the scene (disposeMaterials), not when a layout rebuilds its meshes.
+    material.userData.shared = true
+    return material
+  })
 
 const hulls = new WeakMap<BufferGeometry, BufferGeometry>()
 

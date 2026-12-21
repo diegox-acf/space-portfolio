@@ -8,7 +8,8 @@ import { boardWidth, centred, flipPlan, nextPhrase, type FlipStep } from '../log
 
 const F = motion.taglineFlap
 const easing = (name: string) => motion.easing[name as keyof typeof motion.easing]?.css ?? 'linear'
-const FOLD = { duration: F.half, easing: easing(F.fold) }
+// The fold holds its last frame until the unfold starts, so the old letter never flashes back.
+const FOLD = { duration: F.half, easing: easing(F.fold), fill: 'forwards' as const }
 const UNFOLD = { duration: F.half, easing: easing(F.unfold) }
 const FOLD_KEYS = [{ transform: 'rotateX(0deg)' }, { transform: 'rotateX(-90deg)' }]
 const UNFOLD_KEYS = [{ transform: 'rotateX(90deg)' }, { transform: 'rotateX(0deg)' }]
@@ -38,6 +39,16 @@ export function createTaglineBoard(
   let turn = 0
   let turnAt = 0
   let flips: Flip[] = []
+  // Each cell's fold, held until its unfold starts or the flip settles.
+  const holding = new Map<number, Animation>()
+  const unfold = (cell: number) => {
+    holding.get(cell)?.cancel()
+    holding.delete(cell)
+  }
+  const settle = () => {
+    for (const fold of holding.values()) fold.cancel()
+    holding.clear()
+  }
 
   const write = (cell: number, letter: string) => {
     const element = cells[cell]
@@ -46,11 +57,17 @@ export function createTaglineBoard(
     element.dataset.cell = letter
   }
 
-  /** Builds the lead and one row of cells in the hero's board container, if it is new. */
+  /**
+   * Builds the lead and one row of cells in the hero's board container, if it is new. React
+   * renders that container empty and never updates it, so the cells are the board's own. The
+   * universe loads after hydration, so React never sees them. While no hero is on the page (other
+   * routes) this is one selector lookup per frame, and the driver pauses with the stage hidden.
+   */
   const ensure = () => {
     if (container?.isConnected) return
     container = document.querySelector<HTMLElement>('.hero .tagline-board')
     cells = []
+    holding.clear()
     if (!container) return
     const leadElement = document.createElement('span')
     leadElement.className = 'tagline-board-lead'
@@ -74,6 +91,7 @@ export function createTaglineBoard(
 
   /** Shows `phrase` at once, with no flips. */
   const showStill = (phrase: number) => {
+    settle()
     flips = []
     shown = centred(phrases[phrase] ?? '', width)
     shown.forEach((letter, cell) => write(cell, letter))
@@ -88,10 +106,14 @@ export function createTaglineBoard(
       flip.letters.length,
       Math.max(0, Math.floor((into - F.half) / (2 * F.half)) + 1),
     )
-    if (into >= 0 && folds > flip.folds && folds > letters) element?.animate(FOLD_KEYS, FOLD)
+    if (into >= 0 && folds > flip.folds && folds > letters && element) {
+      unfold(flip.cell)
+      holding.set(flip.cell, element.animate(FOLD_KEYS, FOLD))
+    }
     flip.folds = folds
     if (letters > flip.shown) {
       write(flip.cell, flip.letters[letters - 1]!)
+      unfold(flip.cell)
       element?.animate(UNFOLD_KEYS, UNFOLD)
       flip.shown = letters
     }
@@ -111,6 +133,7 @@ export function createTaglineBoard(
       if (phrases.length > 1 && time - turnAt >= F.hold) {
         turnAt += F.hold * Math.floor((time - turnAt) / F.hold)
         // Flips still running settle on their targets before the next turn starts.
+        settle()
         for (const flip of flips) write(flip.cell, flip.letters.at(-1)!)
         turn = nextPhrase(turn, phrases.length)
         const target = centred(phrases[turn]!, width)
@@ -126,6 +149,7 @@ export function createTaglineBoard(
       showStill(0)
     },
     dispose: () => {
+      settle()
       container?.replaceChildren()
       container = null
       cells = []

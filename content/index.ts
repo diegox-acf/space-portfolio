@@ -78,7 +78,7 @@ type Tagline = Profile['tagline']
 
 /** The still line, `lead · first phrase`: the plain hero, page descriptions, link previews (D-065). */
 export function taglineLine(tagline: Tagline = profile.tagline): string {
-  return `${tagline.lead} · ${tagline.phrases[0]}`
+  return `${tagline.lead} · ${tagline.phrases[0] ?? ''}`
 }
 
 /** The full line, `lead · every phrase`: the About section (D-066). */

@@ -214,11 +214,14 @@ export function clearNear(group: Group) {
   const materials = new Set<Material>()
   group.traverse((object) => {
     if (object instanceof Mesh) {
-      // The dish's bowl and its hull are shared across layouts; the scene's unmount frees them.
+      // The dish's bowl, its hull and the ink outline are shared across layouts; the scene's
+      // unmount frees them.
       const geometry = object.geometry as BufferGeometry
       if (!geometry.userData.shared) geometry.dispose()
       const material = object.material as Material
-      if ((material as ShaderMaterial).isShaderMaterial) materials.add(material)
+      if ((material as ShaderMaterial).isShaderMaterial && !material.userData.shared) {
+        materials.add(material)
+      }
     }
   })
   for (const material of materials) material.dispose()

@@ -52,14 +52,15 @@ export const linkSchema = z.strictObject({
 })
 
 // V12: the tagline is a lead and 1 to 6 phrases for the split-flap board (D-065). Each is one
-// line; a phrase holds at most 36 characters, not counting a placeholder's brackets.
+// line; a phrase holds at most 36 characters, not counting placeholder brackets (every pair,
+// wherever it sits: the same rule as link previews).
 const oneLine = text.refine((v) => !/[\r\n]/.test(v), { error: 'one line only' })
 export const TAGLINE_PHRASE_MAX = 36
 export const taglineSchema = z.strictObject({
   lead: oneLine,
   phrases: z
     .array(
-      oneLine.refine((v) => unwrap(v).length <= TAGLINE_PHRASE_MAX, {
+      oneLine.refine((v) => unbracket(v).length <= TAGLINE_PHRASE_MAX, {
         error: `at most ${TAGLINE_PHRASE_MAX} characters (V12)`,
       }),
     )

@@ -23,7 +23,20 @@ async function openHero(page: Page) {
   await waitForUniverse(page, 'ready')
   // The scene fades in (a CSS transition, in real time): wait until it is fully shown.
   await expect(page.locator('.universe-scene')).toHaveCSS('opacity', '1')
-  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 100)
+  await pauseSoon(page)
+}
+
+/** Pauses the fake clock just ahead of now. Under load "now" can pass before the call lands, so
+ *  it reads the time again and retries. */
+async function pauseSoon(page: Page) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 100 * attempt)
+      return
+    } catch (error) {
+      if (attempt >= 5 || !String(error).includes('fast-forward to the past')) throw error
+    }
+  }
 }
 
 /** Steps until the loop turns from `whole` to `pull`: the loop is then 5.0–5.1 s in. */

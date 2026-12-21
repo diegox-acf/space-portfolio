@@ -339,7 +339,7 @@ description: "Task list for feature 002, loading + Observatory hero"
 - [x] T085 [US2] The split-flap board in `src/universe/overlay/tagline-board.ts` with the helpers in `src/universe/logic/tagline-board.ts` (T082): built into the board container, advanced by the frame driver, Web Animations flips with the `taglineFlap` times and easings, paused with the scene, still under reduced motion; mount it in `src/universe/universe.tsx` (data-model.md › Tagline board)
 - [x] T086 [P] [US2] The bent disk (D-064): the vertex bend and the ink-width fix in `src/universe/shaders/disk.ts`, the camera direction each frame in `src/universe/observatory/black-hole.ts`, and the top arc removed from `src/universe/shaders/lens.ts`; compare with the review page (J1) at laptop and phone size, close up
 - [x] T087 [P] [US2] The antennas (D-063): the radio mast with its red light and the radio dish aimed at the black hole in `src/universe/observatory/hill.ts`, merged by material; compare with the review page (O3) and check triangles and draw calls in the dev overlay
-- [ ] T088 [US2] Run the hero and loading browser tests at both sizes and `pnpm check:size`, then `ecc:typescript-reviewer` and `ecc:react-reviewer` in parallel (report only; fixes here), then push so Diego can finish T045 on the preview
+- [x] T088 [US2] Run the hero and loading browser tests at both sizes and `pnpm check:size`, then `ecc:typescript-reviewer` and `ecc:react-reviewer` in parallel (report only; fixes here), then push so Diego can finish T045 on the preview
 
 ---
 
