@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import type { ButtonHTMLAttributes, MouseEventHandler, ReactNode } from 'react'
 
 type Look = { variant?: 'primary' | 'secondary'; small?: boolean }
 
@@ -32,9 +32,20 @@ export function ButtonLink({
   small,
   className,
   children,
-}: Look & { href: string; className?: string; children: ReactNode }) {
+  onClick,
+}: Look & {
+  href: string
+  className?: string
+  children: ReactNode
+  onClick?: MouseEventHandler<HTMLAnchorElement>
+}) {
   return (
-    <Link href={href} prefetch={false} className={classes({ variant, small }, className)}>
+    <Link
+      href={href}
+      prefetch={false}
+      className={classes({ variant, small }, className)}
+      onClick={onClick}
+    >
       <span className="btn-face">{children}</span>
     </Link>
   )

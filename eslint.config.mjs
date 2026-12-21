@@ -100,6 +100,9 @@ export default defineConfig([
     'next-env.d.ts',
     'tokens/generated/**',
     'coverage/**',
+    // Playwright output (git-ignored); traces hold copies of the built scripts.
+    'test-results/**',
+    'playwright-report/**',
     // Copies of minified build output, shaped like a real export for the build-script tests.
     'tests/fixtures/**/*.js',
   ]),

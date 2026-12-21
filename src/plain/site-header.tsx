@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { profile, projects, roles } from '../../content/index.ts'
 import { MissionPatch } from '../ui/mission-patch.tsx'
+import { EnterUniverse } from './enter-universe.tsx'
 import { NavLinks } from './nav-links.tsx'
 
 /** The plain view header (docs/design/components.md › Plain view layout). */
@@ -13,6 +14,7 @@ export function SiteHeader() {
           <span>{profile.nickname}</span>
         </Link>
         <NavLinks show={{ projects: projects.length > 0, experience: roles.length > 0 }} />
+        <EnterUniverse />
       </nav>
     </header>
   )

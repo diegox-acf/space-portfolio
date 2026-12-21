@@ -1,4 +1,4 @@
-import { act, cleanup, render, screen } from '@testing-library/react'
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { profile, taglineLine } from '../../content/index.ts'
@@ -7,7 +7,7 @@ import { modeStore, resetModeStore } from '../../src/state/mode-store.ts'
 import { VIEW_KEY, resetViewChoiceMemory, visit } from '../../src/state/view-choice.ts'
 
 // contracts/hero-dom.md › Home page, universe mode; D-056, D-057, FR-018, FR-019.
-vi.mock('next/navigation', () => ({ usePathname: () => '/' }))
+vi.mock('next/navigation', () => ({ usePathname: () => '/', useRouter: () => ({ push: vi.fn() }) }))
 
 const html = document.documentElement
 
@@ -85,6 +85,8 @@ describe('Hero', () => {
       modeStore().getState().firstFrame()
     })
     await userEvent.click(screen.getByRole('button', { name: 'plain view' }))
+    // The switch plays S3 first (contracts/view-switching.md), then focuses the h1.
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveFocus())
     expect(localStorage.getItem(VIEW_KEY)).toBe('plain')
     expect(modeStore().getState().view).toBe('plain')
     expect(screen.getByRole('heading', { level: 1 })).toHaveFocus()

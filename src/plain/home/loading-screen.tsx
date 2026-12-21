@@ -4,11 +4,12 @@
 // It shows while the universe is checking or loading, and leaves with the patch's stamp at T–00,
 // before the hero shows (D-072).
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { modeStore, useMode, type ModeState, type UniverseStatus } from '../../state/mode-store.ts'
+import { useMode, type ModeState, type UniverseStatus } from '../../state/mode-store.ts'
 import { SEGMENTS, countdown, offerShown, segments } from '../../state/progress.ts'
 import { motion } from '../../../tokens/generated/tokens.ts'
 import { Button } from '../../ui/button.tsx'
 import { MissionPatch } from '../../ui/mission-patch.tsx'
+import { switchToPlain } from '../switch-view.ts'
 
 // The ring: 12 arcs around the patch, each 30° with a 4° gap, starting at the top.
 const CENTER = 150
@@ -69,7 +70,6 @@ export function LoadingScreen() {
   }, [buttons])
 
   if (!active) return null
-  const { pickPlain, continueInPlain } = modeStore().getState()
 
   return (
     <div
@@ -111,10 +111,15 @@ export function LoadingScreen() {
       </p>
       {buttons && (
         <>
-          <Button small className="loading-plain" onClick={pickPlain}>
+          <Button small className="loading-plain" onClick={() => void switchToPlain()}>
             plain view
           </Button>
-          <Button small className="loading-offer" hidden={!offer} onClick={continueInPlain}>
+          <Button
+            small
+            className="loading-offer"
+            hidden={!offer}
+            onClick={() => void switchToPlain({ thisVisit: true })}
+          >
             continue in plain view
           </Button>
         </>

@@ -91,7 +91,7 @@ describe('LoadingScreen', () => {
     expect(localStorage.getItem(VIEW_KEY)).toBe('plain')
   })
 
-  test('"continue in plain view" appears after 8 s and lasts for this visit only', () => {
+  test('"continue in plain view" appears after 8 s and lasts for this visit only', async () => {
     vi.useFakeTimers()
     renderInHero()
     loading()
@@ -100,6 +100,8 @@ describe('LoadingScreen', () => {
     expect(screen.queryByRole('button', { name: 'continue in plain view' })).toBeNull()
     act(() => vi.advanceTimersByTime(1))
     act(() => screen.getByRole('button', { name: 'continue in plain view' }).click())
+    // The switch plays S3 before it changes the view (contracts/view-switching.md).
+    await act(() => vi.runAllTimersAsync())
     expect(store().universe).toBe('off')
     expect(visit.get().plainThisVisit).toBe(true)
     expect(localStorage.getItem(VIEW_KEY)).toBeNull()

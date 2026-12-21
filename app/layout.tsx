@@ -6,6 +6,7 @@ import { BOOT_SCRIPT } from '../src/plain/boot-script.ts'
 import { SiteFooter } from '../src/plain/site-footer.tsx'
 import { SiteHeader } from '../src/plain/site-header.tsx'
 import { UniverseGate } from '../src/plain/universe-gate.tsx'
+import { Announcer } from '../src/ui/announcer.tsx'
 import { Grain } from '../src/ui/grain.tsx'
 import { palette } from '../tokens/generated/tokens.ts'
 import './globals.css'
@@ -42,6 +43,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         {children}
         <SiteFooter />
         <Grain />
+        <Announcer />
         <UniverseGate />
       </body>
     </html>

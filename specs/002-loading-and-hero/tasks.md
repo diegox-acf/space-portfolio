@@ -214,12 +214,12 @@ description: "Task list for feature 002, loading + Observatory hero"
 
 ### Tests for User Story 3 ⚠️
 
-- [ ] T046 [P] [US3] Write failing component tests in `tests/component/enter-universe.test.tsx`:
+- [x] T046 [P] [US3] Write failing component tests in `tests/component/enter-universe.test.tsx`:
   - the header control is absent while checking and for "unavailable";
   - shown for "offer" at both sizes;
   - it writes data-model.md › View choice `sp:view = universe`.
-- [ ] T047 [P] [US3] Write failing component tests in `tests/component/announcer.test.tsx` for the live region messages and focus targets in `contracts/hero-dom.md` › Live region announcements
-- [ ] T048 [P] [US3] Write failing end-to-end tests in `tests/e2e/switching.spec.ts`, laptop and phone:
+- [x] T047 [P] [US3] Write failing component tests in `tests/component/announcer.test.tsx` for the live region messages and focus targets in `contracts/hero-dom.md` › Live region announcements
+- [x] T048 [P] [US3] Write failing end-to-end tests in `tests/e2e/switching.spec.ts`, laptop and phone:
   - plain view from the hero: S3, "Plain view on", focus on the `h1`, remembered after a reload;
   - with plain view remembered, three pages open with zero universe requests, counting the scene chunks, the manifest, the device-check chunk and `/gpu-benchmarks/*` (SC-005), and "Enter the universe" is still shown;
   - "Enter the universe" on `/about` opens the hero on `/`, "Universe on", remembered;
@@ -231,12 +231,12 @@ description: "Task list for feature 002, loading + Observatory hero"
 
 ### Implementation for User Story 3
 
-- [ ] T049 [P] [US3] Implement the S3 swap helper `src/ui/s3-swap.ts` with the Web Animations API: `scene`, `leave` and `slide` tokens, and `reduced` under reduced motion. Include a variant that runs before and after a client-side navigation (`contracts/view-switching.md` › Transitions)
-- [ ] T050 [P] [US3] Implement the live region `src/ui/announcer.tsx`, mounted in `app/layout.tsx`, until T047 passes
-- [ ] T051 [US3] Add "Enter the universe" in `src/plain/enter-universe.tsx` and place it in `src/plain/site-header.tsx` at both sizes. It runs the device check first if it hasn't run, and hides itself when the tier is `none`. Then it writes data-model.md › View choice `sp:view = universe`, plays S3, navigates to `/` with the router and starts the universe. Make T046 pass
-- [ ] T052 [US3] Wire "plain view" (hero and loading screen) and Terminal to the store and S3 in `src/plain/home/hero-actions.tsx` and `src/plain/home/loading-screen.tsx`. A plain pick aborts loading, unmounts and frees the scene, writes data-model.md › View choice `sp:view = plain` ("continue in plain view" sets › Visit state `plainThisVisit` instead) and moves focus to the page's `h1`. Terminal plays S3, navigates to `/system` and writes nothing
-- [ ] T053 [US3] Run T046–T048 until they pass at both sizes
-- [ ] T054 [US3] Run `ecc:typescript-reviewer` and `ecc:react-reviewer` in parallel on US3. Fix the findings in the main session
+- [x] T049 [P] [US3] Implement the S3 swap helper `src/ui/s3-swap.ts` with the Web Animations API: `scene`, `leave` and `slide` tokens, and `reduced` under reduced motion. Include a variant that runs before and after a client-side navigation (`contracts/view-switching.md` › Transitions)
+- [x] T050 [P] [US3] Implement the live region `src/ui/announcer.tsx`, mounted in `app/layout.tsx`, until T047 passes
+- [x] T051 [US3] Add "Enter the universe" in `src/plain/enter-universe.tsx` and place it in `src/plain/site-header.tsx` at both sizes. It runs the device check first if it hasn't run, and hides itself when the tier is `none`. Then it writes data-model.md › View choice `sp:view = universe`, plays S3, navigates to `/` with the router and starts the universe. Make T046 pass
+- [x] T052 [US3] Wire "plain view" (hero and loading screen) and Terminal to the store and S3 in `src/plain/home/hero-actions.tsx` and `src/plain/home/loading-screen.tsx`. A plain pick aborts loading, unmounts and frees the scene, writes data-model.md › View choice `sp:view = plain` ("continue in plain view" sets › Visit state `plainThisVisit` instead) and moves focus to the page's `h1`. Terminal plays S3, navigates to `/system` and writes nothing
+- [x] T053 [US3] Run T046–T048 until they pass at both sizes
+- [x] T054 [US3] Run `ecc:typescript-reviewer` and `ecc:react-reviewer` in parallel on US3. Fix the findings in the main session
 
 ---
 
