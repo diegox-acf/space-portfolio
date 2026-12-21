@@ -233,3 +233,44 @@ universeTest.describe('the universe screens', () => {
     })
   }
 })
+
+// Short screens (a laptop at 200 % zoom, a phone on its side): the buttons and the loading links
+// come after the tagline, never over the name (1.4.4, 1.4.10; app/globals.css › short).
+universeTest.describe('short screens', () => {
+  universeTest.skip(({ isMobile }) => isMobile, 'sizes are set by hand')
+  const bottomOf = (page: Page, selector: string) =>
+    page.locator(selector).evaluate((el) => el.getBoundingClientRect().bottom)
+  const topOf = (page: Page, selector: string) =>
+    page.locator(selector).evaluate((el) => el.getBoundingClientRect().top)
+
+  for (const [width, height] of [
+    [640, 400],
+    [844, 390],
+  ] as const) {
+    universeTest(
+      `${width} × ${height}: the hero's buttons sit below the tagline`,
+      async ({ page }) => {
+        await page.setViewportSize({ width, height })
+        await page.goto('/')
+        await waitForUniverse(page, 'ready')
+        await settled(page)
+        expect(await topOf(page, '.hero-actions')).toBeGreaterThanOrEqual(
+          await bottomOf(page, '.tagline'),
+        )
+      },
+    )
+  }
+
+  universeTest('640 × 400: the loading links sit below the tagline', async ({ page }) => {
+    await page.setViewportSize({ width: 640, height: 400 })
+    await page.route('**/_next/static/chunks/**', async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 2500))
+      await route.continue()
+    })
+    await page.goto('/')
+    await waitForUniverse(page, 'loading')
+    expect(await topOf(page, '.loading-plain')).toBeGreaterThanOrEqual(
+      await bottomOf(page, '.tagline'),
+    )
+  })
+})

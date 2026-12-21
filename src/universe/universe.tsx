@@ -97,8 +97,7 @@ function restore(mark: Wordmark | null) {
   for (const glyph of mark.glyphs) glyph.classList.remove('glyph-hidden', 'glyph-pop')
   mark.hero.dataset.phase = 'whole'
   delete mark.hero.dataset.look
-  mark.wordmark.style.removeProperty('--name-x')
-  mark.wordmark.style.removeProperty('--name-y')
+  mark.wordmark.style.removeProperty('translate')
 }
 
 const COARSE = '(pointer: coarse)'
@@ -170,6 +169,22 @@ function ObservatoryScene({ tier, trail, ink, onFirstFrame, onFail }: SceneProps
     let look = 0
     /** The stage's top left in page px, so the pull reads no layout per frame (scroll moves it). */
     const stageAt = { left: 0, top: 0 }
+    /** The window's size and scroll, kept by listeners: reading them in a frame forces layout. */
+    const view = { width: 1, height: 1, scrollX: 0, scrollY: 0 }
+    const onScroll = () => {
+      view.scrollX = window.scrollX
+      view.scrollY = window.scrollY
+    }
+    const onResize = () => {
+      view.width = window.innerWidth
+      view.height = window.innerHeight
+      onScroll()
+    }
+    onResize()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onResize)
+    /** Whether the trail and the ink drew last frame: an empty canvas isn't cleared again. */
+    const painted = { trail: true, ink: true }
     const pull = { scale: 1 }
     let driver: Driver | null = null
     let mark: Wordmark | null = null
@@ -185,26 +200,23 @@ function ObservatoryScene({ tier, trail, ink, onFirstFrame, onFail }: SceneProps
       stageAt.left = stage.left + window.scrollX
       stageAt.top = stage.top + window.scrollY
       glyphs = mark ? measureGlyphs(mark.glyphs, mark.wordmark, mark.baseline, stage) : []
-      // The measure includes the name layer's offset on the wordmark: take it out. The offset only
-      // applies in the universe view (globals.css), so in the swap to plain there is none.
-      if (document.documentElement.dataset.view === 'universe') {
-        for (const glyph of glyphs) {
-          glyph.x -= applied.x
-          glyph.y -= applied.y
-        }
+      // The measure includes the name layer's offset on the wordmark: take it out.
+      for (const glyph of glyphs) {
+        glyph.x -= applied.x
+        glyph.y -= applied.y
       }
       shown = glyphs.map((glyph) => ({ ...glyph }))
     }
 
-    /** Writes the name layer's offset on the wordmark, when it moved by a tenth of a px or more. */
+    /** Moves the name layer, when it moved by a tenth of a px or more. `translate` on the wordmark
+     *  alone (not an inherited variable), so the letters' styles aren't recomputed each time. */
     const placeName = (x: number, y: number) => {
       const rx = Math.round(x * 10) / 10
       const ry = Math.round(y * 10) / 10
       if (!mark || (rx === applied.x && ry === applied.y)) return
       applied.x = rx
       applied.y = ry
-      mark.wordmark.style.setProperty('--name-x', `${rx}px`)
-      mark.wordmark.style.setProperty('--name-y', `${ry}px`)
+      mark.wordmark.style.translate = `${rx}px ${ry}px`
     }
 
     /** The loop's time scale for the pointer's place: faster near the black hole (FR-012). The
@@ -213,8 +225,8 @@ function ObservatoryScene({ tier, trail, ink, onFirstFrame, onFail }: SceneProps
       if (!active || !pointer.state.inside) return 1
       const hole = LAYOUT[observatory.layoutName].blackHole
       const distance = pullDistance(
-        pointer.state.x + window.scrollX - stageAt.left,
-        pointer.state.y + window.scrollY - stageAt.top,
+        pointer.state.x + view.scrollX - stageAt.left,
+        pointer.state.y + view.scrollY - stageAt.top,
         hole[0] * width,
         hole[1] * height,
         width,
@@ -247,8 +259,11 @@ function ObservatoryScene({ tier, trail, ink, onFirstFrame, onFail }: SceneProps
       height = Math.max(1, stage.height)
       observatory.layout(camera, width, height, viewport.dpr)
       for (const canvas of [trailCanvas, inkCanvas]) {
-        canvas.width = Math.round(width * viewport.dpr)
-        canvas.height = Math.round(height * viewport.dpr)
+        const w = Math.round(width * viewport.dpr)
+        const h = Math.round(height * viewport.dpr)
+        // Setting a canvas's size clears and reallocates it, even when it is the same.
+        if (canvas.width !== w) canvas.width = w
+        if (canvas.height !== h) canvas.height = h
       }
       tctx.setTransform(viewport.dpr, 0, 0, viewport.dpr, 0, 0)
       ictx.setTransform(viewport.dpr, 0, 0, viewport.dpr, 0, 0)
@@ -258,9 +273,10 @@ function ObservatoryScene({ tier, trail, ink, onFirstFrame, onFail }: SceneProps
     }
     controls.current = {
       relayout,
+      // The pixel ratio a tier brings is laid out by the [size, dpr] effect below.
       setTier: (next) => {
-        observatory.setTier(next)
-        relayout()
+        observatory.setTier(next, camera)
+        driver?.invalidate()
       },
     }
 
@@ -298,13 +314,7 @@ function ObservatoryScene({ tier, trail, ink, onFirstFrame, onFail }: SceneProps
         const tilted = phone ? tilt.read() : null
         choice.reduced = !active
         choice.pointer = pointer.state.inside
-          ? pointerInput(
-              pointer.state.x,
-              pointer.state.y,
-              window.innerWidth,
-              window.innerHeight,
-              pointerIn,
-            )
+          ? pointerInput(pointer.state.x, pointer.state.y, view.width, view.height, pointerIn)
           : null
         choice.tilt = tilted
         choice.drift = phone && !tilted ? driftAt(now / 1000, driftIn) : null
@@ -333,8 +343,8 @@ function ObservatoryScene({ tier, trail, ink, onFirstFrame, onFail }: SceneProps
         observatory.placeRock(camera, flight.rock, flight.x, flight.y, flight.r, width, height, t)
         advance(now)
         diskFrame(observatory.blackHole, camera, width, height, disk)
-        drawTrail(tctx, width, height, flight)
-        drawInk(ictx, width, height, active ? loop : null, shown, disk)
+        painted.trail = drawTrail(tctx, width, height, flight, painted.trail)
+        painted.ink = drawInk(ictx, width, height, active ? loop : null, shown, disk, painted.ink)
         tagline.frame(delta, active)
         if (!drawn.current) {
           drawn.current = true
@@ -365,6 +375,8 @@ function ObservatoryScene({ tier, trail, ink, onFirstFrame, onFail }: SceneProps
 
     return () => {
       gl.domElement.removeEventListener('webglcontextlost', onContextLost)
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onResize)
       rig.dispose()
       pointer.dispose()
       tilt.dispose()

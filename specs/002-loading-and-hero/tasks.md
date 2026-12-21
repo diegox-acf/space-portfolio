@@ -316,7 +316,7 @@ description: "Task list for feature 002, loading + Observatory hero"
 - [x] T071 [P] Extend `tests/e2e/security.spec.ts`: no policy violation and no request to another domain with the universe loading and running, after each switch and after a forced failure (`contracts/headers.md` › Must hold). After those journeys, `localStorage` holds only `sp:view` and `sp:motion` (FR-029)
 - [x] T072 [P] Extend `tests/e2e/a11y.spec.ts`: forced colours and 200% zoom on the hero, the loading screen and the notice (FR-030)
 - [x] T073 [P] Update the status in `CLAUDE.md` and `docs/README.md`, and add the benchmark copy step to the Commands section of `CLAUDE.md`
-- [ ] T074 Run `ecc:code-reviewer`, `ecc:a11y-architect` and `ecc:performance-optimizer` in parallel on the whole feature (pnpm only, `docs/` is the source of truth). Fix the findings in the main session
+- [x] T074 Run `ecc:code-reviewer`, `ecc:a11y-architect` and `ecc:performance-optimizer` in parallel on the whole feature (pnpm only, `docs/` is the source of truth). Fix the findings in the main session
 - [ ] T075 Run quickstart scenario 14 and Lighthouse (mobile profile) on the preview for `/` in universe mode and for a plain page: LCP under 2.0 s, CLS under 0.05, the hero under 1 MB, the first load under 150 KB. Write the results in the PR description
 - [ ] T076 Ask Diego first, then run `ecc:e2e-runner` for the full Playwright suite in `tests/e2e/` at both sizes
 - [ ] T077 ⛔ Gate: Diego runs the by-hand checks in `specs/002-loading-and-hero/quickstart.md` on real devices: the look against the study, 60 fps on the laptop and 30+ fps on the mid-range Android phone, the tilt permission on an iPhone (SC-004, SC-009)

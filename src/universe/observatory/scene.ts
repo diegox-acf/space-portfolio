@@ -43,6 +43,9 @@ export function createObservatory(startTier: RunningTier) {
   let telescope: Telescope | null = null
   let layoutName: LayoutName = 'laptop'
 
+  /** The size and pixel ratio of the last layout. */
+  const laid = { width: 0, height: 0, dpr: 0 }
+
   return {
     root,
     blackHole,
@@ -52,18 +55,29 @@ export function createObservatory(startTier: RunningTier) {
     },
 
     /** A lower tier: fewer stars from the next `layout()`. */
-    setTier(next: RunningTier) {
+    /** A lower tier: only the stars change (fewer of them), in place. */
+    setTier(next: RunningTier, camera: PerspectiveCamera) {
       tier = next
+      buildStars(stars, camera, tier, laid.dpr || 1)
     },
 
-    /** Places everything for this camera and stage size (on mount, resize and tier changes). */
+    /** Places everything for this camera and stage size (on mount and resize). The same size with a
+     *  new pixel ratio only rebuilds the stars, whose point size follows it. */
     layout(camera: PerspectiveCamera, width: number, height: number, dpr = 1) {
-      layoutName = layoutFor(width)
-      const layout = LAYOUT[layoutName]
-      camera.aspect = width / height
-      camera.updateProjectionMatrix()
-      placeBlackHole(blackHole, camera, layout)
+      const resized = width !== laid.width || height !== laid.height
+      if (!resized && dpr === laid.dpr) return
+      laid.width = width
+      laid.height = height
+      laid.dpr = dpr
+      if (resized) {
+        layoutName = layoutFor(width)
+        camera.aspect = width / height
+        camera.updateProjectionMatrix()
+      }
       buildStars(stars, camera, tier, dpr)
+      if (!resized) return
+      const layout = LAYOUT[layoutName]
+      placeBlackHole(blackHole, camera, layout)
       buildSky(sky, camera, layoutName, width, height)
       telescope = buildNear(near, camera, layout, blackHole.group.position, key)
     },

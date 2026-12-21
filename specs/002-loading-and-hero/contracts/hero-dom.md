@@ -38,6 +38,7 @@ live region (root layout): role="status"
 - **One `h1`:** the full name, the same element plain view uses. The wordmark's accessible name is "Diegox"; its letters are `aria-hidden`.
 - **Tab order inside the hero:** Launch, Terminal, plain view. Every control is at least 44 px, and the focus ring is the feature 01 ring.
 - **On phones,** the actions are full width at the bottom of the stage. The black hole sits above the name.
+- **On short screens** (under 37.5 rem tall: a laptop at 200 % zoom, a phone on its side), the actions and the loading screen's links follow the tagline in the page flow instead of sitting at a fixed height, so nothing covers the name (WCAG 1.4.4, 1.4.10). The hero grows past the screen if it must.
 
 ## Tagline (D-065, D-070)
 

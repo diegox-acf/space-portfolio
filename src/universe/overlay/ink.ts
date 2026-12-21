@@ -134,6 +134,7 @@ function drawFall(
 ) {
   const linear = (t - pullStart(i)) / PULL_DURATION
   if (linear < 0 || linear >= 1) return
+  drew = true
   const fall = falls[i]!
   const moved = fall.from.x !== g.x || fall.from.y !== g.y
   if (moved || fall.disk.x !== E.c.x || fall.disk.y !== E.c.y) planFall(g, E, fall)
@@ -213,6 +214,7 @@ function drawImpact(ctx: CanvasRenderingContext2D, M: readonly Glyph[], t: numbe
   const e = M[2]
   const g = M[3]
   if (tt < 0 || tt >= IMPACT_RING || !e || !g) return
+  drew = true
   const x = (e.x + g.x) / 2
   const y = (e.y + g.y) / 2
   const k = e.fontSize / 113
@@ -252,6 +254,7 @@ function drawFlare(
 ) {
   const progress = (t - PULL_END) / IMPACT_RING
   if (progress < 0 || progress >= 1) return
+  drew = true
   clipHole(ctx, E, width, height)
   ctx.globalAlpha = 1 - progress
   ctx.lineWidth = Math.max(1, 5 * (1 - progress) * (width / 900))
@@ -270,6 +273,13 @@ function drawFlare(
 export const flaring = (t: number) =>
   (t >= PULL_END && t < PULL_END + 0.2) || (t >= PULL_END + 0.28 && t < PULL_END + 0.5)
 
+/** Set by each drawing step that puts ink down this frame. */
+let drew = false
+
+/**
+ * Draws this frame's ink and says whether anything was drawn. The canvas is cleared only when the
+ * last frame drew (`wasDrawn`): an empty canvas left alone costs the compositor nothing.
+ */
 export function drawInk(
   ctx: CanvasRenderingContext2D,
   width: number,
@@ -277,13 +287,16 @@ export function drawInk(
   loop: LoopAt | null,
   M: readonly Glyph[],
   E: DiskFrame,
-) {
-  ctx.clearRect(0, 0, width, height)
-  if (!loop) return
+  wasDrawn = true,
+): boolean {
+  if (wasDrawn) ctx.clearRect(0, 0, width, height)
+  drew = false
+  if (!loop) return false
   for (let i = 0; i < GLYPHS; i++) {
     const g = M[i]
     if (g && loop.letters[i]?.state === 'pulled') drawFall(ctx, i, g, E, loop.t, width, height)
   }
   drawImpact(ctx, M, loop.t)
   drawFlare(ctx, E, loop.t, width, height)
+  return drew
 }

@@ -75,19 +75,21 @@ const BANDS = [
   { half: 0.3, length: 0.55, color: palette.cream, edge: false },
 ] as const
 
+/** Draws the trail and says whether it drew; cleared only when the last frame drew (`wasDrawn`). */
 export function drawTrail(
   ctx: CanvasRenderingContext2D,
   width: number,
   height: number,
   flight: Flight,
-) {
-  ctx.clearRect(0, 0, width, height)
-  if (!flight.trail) return
+  wasDrawn = true,
+): boolean {
+  if (wasDrawn) ctx.clearRect(0, 0, width, height)
+  if (!flight.trail) return false
   const { x, y, dx, dy, r } = flight
   const nx = -dy
   const ny = dx
   const length = Math.min(flight.run, r * 7)
-  if (length <= 0) return
+  if (length <= 0) return false
   ctx.save()
   ctx.beginPath()
   ctx.rect(0, 0, width, height)
@@ -109,4 +111,5 @@ export function drawTrail(
     }
   }
   ctx.restore()
+  return true
 }

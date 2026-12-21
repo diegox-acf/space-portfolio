@@ -22,8 +22,10 @@ export function createTilt(reduced: () => boolean) {
     if (event.gamma === null || event.beta === null) return
     reading = tiltInput(event.gamma, event.beta, reading ?? undefined)
   }
+  // Only phones and tablets use tilt; elsewhere the sensor isn't asked for at all.
+  const touch = window.matchMedia('(pointer: coarse)').matches
   const Ctor =
-    typeof DeviceOrientationEvent === 'undefined'
+    typeof DeviceOrientationEvent === 'undefined' || !touch
       ? undefined
       : (DeviceOrientationEvent as PermissionCtor)
   if (Ctor) window.addEventListener('deviceorientation', onOrientation)

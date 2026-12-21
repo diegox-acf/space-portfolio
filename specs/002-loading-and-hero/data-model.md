@@ -86,6 +86,7 @@ off ──(start)──► checking ──(tier ok)──► loading ──(firs
                              (try again) ──► checking
 ```
 
+- `checking` also goes to `failed` when the device-check file fails to download (a failed download, FR-024). When that happens before anything started (the start decision), the page stays plain and offers "Enter the universe" where WebGL2 exists, which checks again.
 - `failed` shows the notice and "try again". The page underneath is the plain page for the same address.
 - A plain-view pick from any status goes to `off`, writes `sp:view = plain`, aborts downloads and frees the scene.
 

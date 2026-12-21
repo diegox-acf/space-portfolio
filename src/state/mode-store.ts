@@ -95,8 +95,9 @@ export function createModeStore(initialView: ViewChoice): ModeStore {
       }, wait)
     },
     fail: () => {
+      // From checking: the device-check file failed to download.
       const { universe } = get()
-      if (universe !== 'loading' && universe !== 'ready') return
+      if (universe !== 'checking' && universe !== 'loading' && universe !== 'ready') return
       cancelStamp()
       visit.markFailed()
       set({ universe: 'failed', view: 'plain', drawn: false })

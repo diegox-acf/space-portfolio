@@ -11,11 +11,14 @@ let memory: ViewChoice | null = null
 const isChoice = (value: unknown): value is ViewChoice => value === 'plain' || value === 'universe'
 
 export function readViewChoice(): ViewChoice | null {
+  // A pick made this visit wins: storage can read but refuse the write (quota), and then holds the
+  // older choice.
+  if (memory) return memory
   try {
     const stored = localStorage.getItem(VIEW_KEY)
     return isChoice(stored) ? stored : null
   } catch {
-    return memory
+    return null
   }
 }
 

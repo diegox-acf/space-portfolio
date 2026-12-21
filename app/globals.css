@@ -2,6 +2,11 @@
 @import 'tailwindcss';
 @import '../tokens/generated/tokens.css';
 
+/* Short screens (a laptop at 200 % zoom, a phone on its side): the hero's buttons and the loading
+   screen's links follow the tagline in the page flow instead of sitting at a fixed height, so they
+   never cover the name (WCAG 1.4.4, 1.4.10). The hero grows past the screen if it must. */
+@custom-variant short (@media (max-height: 37.5rem));
+
 @layer base {
   html {
     background-color: var(--color-sky);
@@ -589,10 +594,6 @@
   .glyph-hidden {
     visibility: hidden;
   }
-  /* The name layer's parallax (motion.md › Parallax X1): set from the frame driver. */
-  html[data-view='universe'] .hero .wordmark {
-    translate: var(--name-x, 0) var(--name-y, 0);
-  }
   /* A vertical swipe scrolls the page and pinch zoom works; a sideways swipe drags the sky (FR-015).
      R3F's canvas takes pointer events, so it gets the same rule. */
   html[data-view='universe']:not([data-zoomed]) .hero,
@@ -791,6 +792,11 @@
       flex-direction: row;
       align-items: center;
     }
+    @variant short {
+      position: relative;
+      inset: auto;
+      margin-top: var(--spacing-6);
+    }
   }
   .hero-actions .btn,
   .hero-actions .btn-face {
@@ -843,9 +849,17 @@
     inset: 0;
     z-index: 4;
     pointer-events: none;
+    /* On short screens the links flow after the tagline; the ring and countdown stay placed on the
+       hero, which is their positioned box either way. */
+    @variant short {
+      position: static;
+    }
   }
   .loading > * {
     pointer-events: auto;
+    @variant short {
+      z-index: 4;
+    }
   }
   .loading-ring {
     position: absolute;
@@ -930,6 +944,19 @@
     @variant laptop {
       bottom: auto;
       top: calc(73svh + var(--touch) + var(--spacing-2));
+    }
+  }
+  .loading-plain,
+  .loading-offer {
+    @variant short {
+      position: relative;
+      inset: auto;
+      margin-top: var(--spacing-3);
+    }
+  }
+  .loading-plain {
+    @variant short {
+      margin-top: var(--spacing-6);
     }
   }
   .loading-offer[hidden] {

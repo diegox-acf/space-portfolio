@@ -49,10 +49,6 @@ export function layerOffset(input: Input, factor: number, out: Input = { x: 0, y
   return out
 }
 
-/**
- * The input in force: nothing under reduced motion; tilt where it reads, else the drift (phones);
- * else the pointer while it is in the window; else rest.
- */
 /** The inputs on offer this frame; the driver reuses one object (no allocation per frame). */
 export interface InputChoice {
   reduced: boolean
@@ -61,6 +57,10 @@ export interface InputChoice {
   drift: Input | null
 }
 
+/**
+ * The input in force: nothing under reduced motion; tilt where it reads, else the drift (phones);
+ * else the pointer while it is in the window; else rest.
+ */
 export function usedInput({ reduced, pointer, tilt, drift: drifting }: InputChoice): Input {
   if (reduced) return REST
   return tilt ?? drifting ?? pointer ?? REST

@@ -101,12 +101,34 @@ describe('UniverseGate', () => {
     expect(modeStore().getState().tier).toBe('medium')
   })
 
-  test('a device check that throws → plain, no offer, no error', async () => {
+  // The device-check file failing to download is a failed download, not a device without WebGL2.
+  test('a device check that throws → plain, offered again where WebGL2 exists', async () => {
+    at('/')
+    render(
+      <UniverseGate check={vi.fn(async () => Promise.reject(new Error('boom')))} load={hold} />,
+    )
+    await waitFor(() => expect(modeStore().getState().canEnter).toBe(true))
+    expect(modeStore().getState()).toMatchObject({ view: 'plain', universe: 'off' })
+  })
+
+  test('a device check that throws without WebGL2 → plain, no offer', async () => {
+    delete win.WebGL2RenderingContext
     at('/')
     render(
       <UniverseGate check={vi.fn(async () => Promise.reject(new Error('boom')))} load={hold} />,
     )
     await waitFor(() => expect(modeStore().getState().canEnter).toBe(false))
+  })
+
+  test('a device check that throws after "Enter the universe" → failed, with try again', async () => {
+    at('/')
+    const check = vi.fn(async (): Promise<Capability> => Promise.reject(new Error('boom')))
+    render(<UniverseGate check={check} load={hold} />)
+    await waitFor(() => expect(modeStore().getState().canEnter).toBe(true))
+    act(() => modeStore().getState().enter())
+    await waitFor(() => expect(modeStore().getState().universe).toBe('failed'))
+    // The failed check isn't kept: it runs again.
+    expect(check).toHaveBeenCalledTimes(2)
   })
 })
 

@@ -36,17 +36,6 @@ const checkDevice: CheckCapability = () =>
 const loadScene: LoadScene = (options) =>
   import('../universe/loader.ts').then((module) => module.loadUniverse(options))
 
-/** What a failed device check counts as: the universe isn't offered. */
-const NO_DEVICE: Capability = {
-  webgl2: false,
-  gpuTier: 0,
-  isMobile: false,
-  saveData: false,
-  slow: false,
-  reducedMotion: false,
-  coarsePointer: false,
-}
-
 function whenIdle(run: () => void): () => void {
   // Safari has no requestIdleCallback; a zero timeout runs after the current task.
   if (typeof window.requestIdleCallback === 'function') {
@@ -102,11 +91,12 @@ export function UniverseGate({
     let capability: Promise<Capability> | null = null
     let controller: AbortController | null = null
 
-    // Only a finished check is kept: a chunk that failed to load is tried again next time.
+    // Only a finished check is kept: a file that failed to download is tried again next time, and
+    // the failure is passed on (it is a failed download, not a device that can't run the universe).
     const deviceCheck = () =>
-      (capability ??= check().catch(() => {
+      (capability ??= check().catch((error: unknown) => {
         capability = null
-        return NO_DEVICE
+        throw error
       }))
 
     const startLoading = () => {
@@ -135,13 +125,16 @@ export function UniverseGate({
 
     const follow = (universe: UniverseStatus) => {
       if (universe === 'checking') {
-        void deviceCheck()
-          .then((found) => startTier(found))
-          .catch((): 'none' => 'none')
-          .then((tier) => {
+        void deviceCheck().then(
+          (found) => {
             if (!disposed && store.getState().universe === 'checking')
-              store.getState().checked(tier)
-          })
+              store.getState().checked(startTier(found))
+          },
+          () => {
+            // The notice offers "try again", which checks again (FR-024).
+            if (!disposed && store.getState().universe === 'checking') store.getState().fail()
+          },
+        )
       } else if (universe === 'loading') {
         startLoading()
       } else if (universe === 'off' || universe === 'failed') {
@@ -181,10 +174,11 @@ export function UniverseGate({
       else getState().stayPlain(result === 'offer')
     }
 
-    // A failure in the decision itself leaves the page plain, with no offer.
+    // A failure in the decision (the device-check file didn't download) leaves the page plain, and
+    // offers "Enter the universe" where WebGL2 exists: it checks again.
     const cancelStart = afterFirstPaint(() =>
       decide().catch(() => {
-        if (!disposed) store.getState().stayPlain(false)
+        if (!disposed) store.getState().stayPlain('WebGL2RenderingContext' in window)
       }),
     )
     return () => {

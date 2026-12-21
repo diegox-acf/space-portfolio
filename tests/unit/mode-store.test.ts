@@ -156,10 +156,18 @@ describe('Universe status transitions', () => {
   test('"try again" and a failure do nothing outside their statuses', () => {
     state().tryAgain()
     expect(state().universe).toBe('off')
+    state().fail()
+    expect(state().universe).toBe('off')
+    expect(visit.get().failedThisVisit).toBe(false)
+  })
+
+  test('a device-check file that fails to download fails the universe, with try again', () => {
     state().start()
     state().fail()
+    expect(state()).toMatchObject({ universe: 'failed', view: 'plain' })
+    expect(visit.get().failedThisVisit).toBe(true)
+    state().tryAgain()
     expect(state().universe).toBe('checking')
-    expect(visit.get().failedThisVisit).toBe(false)
   })
 
   test('events that do not fit the current status are ignored', () => {
