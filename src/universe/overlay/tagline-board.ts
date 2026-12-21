@@ -71,7 +71,8 @@ export function createTaglineBoard(
     if (!container) return
     const leadElement = document.createElement('span')
     leadElement.className = 'tagline-board-lead'
-    leadElement.textContent = `${lead} ·`
+    // On its own line above the board, so no "·" (D-067).
+    leadElement.textContent = lead
     const row = document.createElement('span')
     row.className = 'tagline-cells'
     // The letters' size depends on how many cells share the row (globals.css › .tagline-cells).

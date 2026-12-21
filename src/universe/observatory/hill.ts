@@ -1,7 +1,8 @@
 // H1 (D-055): the dark silhouette hill lit along its edge by the disk, and the observatory with
-// H3's orange door and sun windows, its telescope aimed at the black hole on screen. Beside it the
-// antennas (D-063): a radio mast with a red light, and a radio dish aimed at the black hole. The
-// building itself stays as built. Parts that share a material are merged into one mesh.
+// H3's orange door and sun windows, its telescope (a refractor, D-068) aimed at the black hole on
+// screen. Beside it the antennas (D-063): a radio mast with a red light, and a radio dish aimed at
+// the black hole. The building itself stays as built. Parts that share a material are merged into
+// one mesh.
 import {
   BackSide,
   BoxGeometry,
@@ -89,11 +90,7 @@ function observatory(body: ShaderMaterial) {
   const scope = new Group()
   scope.position.y = domeY + 0.1
   g.add(scope)
-  const tube = new Mesh(new CylinderGeometry(0.14, 0.19, 1.5, 20), flat(palette.sun))
-  tube.position.y = 0.55
-  const band = new Mesh(new CylinderGeometry(0.2, 0.2, 0.12, 20), flat(palette.sun))
-  band.position.y = 0.1
-  scope.add(tube, band)
+  scope.add(...refractor())
   g.add(mast())
   return { g, dome, scope }
 }
@@ -103,6 +100,31 @@ function merged(parts: BufferGeometry[]): BufferGeometry {
   const geometry = mergeGeometries(parts.map((part) => part.toNonIndexed()))
   for (const part of parts) part.dispose()
   return geometry
+}
+
+/**
+ * D-068: the telescope as a refractor, along the scope group's +y (it points at the black hole): a
+ * `sun` tube with a wider dew shield at the front, `orangeInk` lips and cradle rings, an `ink`
+ * focuser and an `orangeInk` eyepiece at the back. It sits a little out of the dome so its front
+ * half shows. One mesh per colour.
+ */
+function refractor() {
+  const OUT = 0.25
+  const part = (r0: number, r1: number, length: number, y: number) =>
+    new CylinderGeometry(r0, r1, length, 20).translate(0, y + OUT, 0)
+  const body = merged([part(0.13, 0.13, 1.2, 0.5), part(0.175, 0.175, 0.34, 1.25)])
+  const trim = merged([
+    part(0.182, 0.182, 0.05, 1.08),
+    part(0.182, 0.182, 0.05, 1.42),
+    part(0.15, 0.15, 0.07, 0.2),
+    part(0.15, 0.15, 0.07, 0.72),
+    part(0.045, 0.045, 0.16, -0.34),
+  ])
+  return [
+    new Mesh(body, flat(palette.sun)),
+    new Mesh(trim, flat(palette.orangeInk)),
+    new Mesh(part(0.07, 0.09, 0.2, -0.18), flat(palette.ink)),
+  ]
 }
 
 /** D-063: a radio mast beside the dome, two cross-arms, a red light on top (observatory space). */

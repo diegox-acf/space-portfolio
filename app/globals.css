@@ -583,21 +583,27 @@
   html[data-view='universe'][data-universe='ready'] .hero .tagline-spoken {
     display: inline;
   }
+  /* The lead, then the board on its own line under it (D-067): centred on a phone, left-aligned
+     on a laptop. */
   html[data-view='universe'][data-universe='ready'] .hero .tagline-board {
     display: flex;
-    flex-wrap: wrap;
+    flex-direction: column;
     align-items: center;
-    justify-content: center;
-    gap: 0.15em 0.3em;
+    gap: 0.15em;
     @variant laptop {
-      justify-content: flex-start;
+      align-items: flex-start;
     }
+  }
+  /* The board's sizes, shared with the tagline's box below so it always covers the row. */
+  .tagline {
+    --cell-scale: 0.86;
+    --cell-height: 1.3em;
   }
   .tagline-cells {
     display: inline-flex;
     gap: 0.07em;
     /* The letters shrink until the one row fits the hero's width (--cells is set by the board). */
-    font-size: min(0.86em, calc(92cqi / (var(--cells, 1) * 0.73)));
+    font-size: min(var(--cell-scale) * 1em, calc(92cqi / (var(--cells, 1) * 0.73)));
     font-weight: var(--font-weight-bold);
     perspective: 3em;
   }
@@ -605,8 +611,8 @@
     position: relative;
     display: inline-block;
     width: 0.66em;
-    height: 1.3em;
-    line-height: 1.3em;
+    height: var(--cell-height);
+    line-height: var(--cell-height);
     text-align: center;
     white-space: pre;
     background: var(--color-ink);
@@ -666,7 +672,7 @@
     }
   }
   /* One box from first paint (hero-dom.md › Tagline): as wide as the hero and at least as tall as
-     the board (the lead's line, then a row of cells, on a phone; one row on a laptop), so the swap
+     the board (the lead's line, then a row of cells, D-067), so the swap
      from the still line to the board moves nothing. Nothing in the hero's flow sits below it, so a
      longer line may grow it. The tagline is the board's size container: it is already its own
      layer (z-index above), so the hero makes no stacking context (hero-dom.md › Layers). */
@@ -674,10 +680,7 @@
     container-type: inline-size;
     width: auto;
     max-width: none;
-    min-height: calc(var(--leading-tight) * 1em + 0.15em + 1.118em);
-    @variant laptop {
-      min-height: max(var(--leading-tight) * 1em, 1.118em);
-    }
+    min-height: calc(var(--leading-tight) * 1em + 0.15em + var(--cell-height) * var(--cell-scale));
   }
 
   /* The universe layer: over the first screen only, mounted once in the root layout. It makes

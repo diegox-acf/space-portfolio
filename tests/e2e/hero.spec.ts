@@ -3,7 +3,7 @@ import { inflateSync } from 'node:zlib'
 import type { Page } from '@playwright/test'
 import { profile, taglineFull, taglineLine, taglineSpoken } from '../../content/index.ts'
 import { centred } from '../../src/universe/logic/tagline-board.ts'
-import { motion } from '../../tokens/generated/tokens.ts'
+import { layout, motion } from '../../tokens/generated/tokens.ts'
 import { expect, test, waitForUniverse } from './support/universe.ts'
 
 // US2: the Observatory hero and its name loop (FR-008 to FR-019, SC-003; contracts/hero-dom.md).
@@ -316,6 +316,33 @@ test.describe('the tagline', () => {
     for (let i = 0; i < 3; i++) {
       await page.clock.runFor(TURN)
       expect(await cells(page)).toBe(centred(phrases[0]!, width).join(''))
+    }
+  })
+
+  // D-067: the board sits on its own line under the lead, which has no "·".
+  test('the board has its own line under "Software developer"', async ({ page }) => {
+    await openHero(page)
+    const lead = board(page).locator('.tagline-board-lead')
+    const row = board(page).locator('.tagline-cells')
+    await expect(lead).toHaveText(profile.tagline.lead)
+    const l = await lead.boundingBox()
+    const r = await row.boundingBox()
+    const hero = await page.locator('.hero').boundingBox()
+    expect(l).not.toBeNull()
+    expect(r).not.toBeNull()
+    expect(hero).not.toBeNull()
+    if (!l || !r || !hero) return
+    // The row starts right under the lead's line: below it, with less than a line's gap.
+    expect(r.y).toBeGreaterThanOrEqual(l.y + l.height - 1)
+    expect(r.y - (l.y + l.height)).toBeLessThan(l.height)
+    if ((page.viewportSize()?.width ?? 0) < layout.breakpoint.laptop) {
+      // Below the laptop breakpoint: both centred in the hero.
+      const middle = hero.x + hero.width / 2
+      expect(Math.abs(l.x + l.width / 2 - middle)).toBeLessThan(3)
+      expect(Math.abs(r.x + r.width / 2 - middle)).toBeLessThan(3)
+    } else {
+      // The row starts at the lead's left edge.
+      expect(Math.abs(r.x - l.x)).toBeLessThan(2)
     }
   })
 

@@ -347,10 +347,10 @@ description: "Task list for feature 002, loading + Observatory hero"
 
 **Independent Test**: the hero matches `docs/explorations/space-hero-review-2.html` (S1 without the finder, L1) at laptop and phone size; the swap from the still line to the board still moves nothing.
 
-- [ ] T089 [US2] Failing browser tests first in `tests/e2e/hero.spec.ts` (D-067; contracts/hero-dom.md › Tagline): the lead reads "Software developer" without the "·"; the row of cells sits below the lead on a laptop and a phone; on a laptop the row starts at the lead's left edge, on a phone both are centred; the box test still passes
-- [ ] T090 [US2] The board's own line: the lead without the "·" in `src/universe/overlay/tagline-board.ts`, and in `app/globals.css` the lead and the row stacked (left-aligned on a laptop, centred on a phone) with the tagline's minimum height the lead's line plus the row on both sizes (data-model.md › Tagline board)
-- [ ] T091 [P] [US2] The refractor (D-068) in `src/universe/observatory/hill.ts`: tube and dew shield in `sun`, lips and cradle rings in `orangeInk`, focuser in `ink`, eyepiece in `orangeInk`, moved further out of the dome, merged by material; compare with the review page (S1 without the finder) in close-up and at hero size, and check triangles and draw calls
-- [ ] T092 [US2] Run the hero and loading browser tests at both sizes and `pnpm check:size`, then `ecc:typescript-reviewer` and `ecc:react-reviewer` in parallel (report only; fixes here), then push so Diego can finish T045 on the preview
+- [x] T089 [US2] Failing browser tests first in `tests/e2e/hero.spec.ts` (D-067; contracts/hero-dom.md › Tagline): the lead reads "Software developer" without the "·"; the row of cells sits below the lead on a laptop and a phone; on a laptop the row starts at the lead's left edge, on a phone both are centred; the box test still passes
+- [x] T090 [US2] The board's own line: the lead without the "·" in `src/universe/overlay/tagline-board.ts`, and in `app/globals.css` the lead and the row stacked (left-aligned on a laptop, centred on a phone) with the tagline's minimum height the lead's line plus the row on both sizes (data-model.md › Tagline board)
+- [x] T091 [P] [US2] The refractor (D-068) in `src/universe/observatory/hill.ts`: tube and dew shield in `sun`, lips and cradle rings in `orangeInk`, focuser in `ink`, eyepiece in `orangeInk`, moved further out of the dome, merged by material; compare with the review page (S1 without the finder) in close-up and at hero size, and check triangles and draw calls
+- [x] T092 [US2] Run the hero and loading browser tests at both sizes and `pnpm check:size`, then `ecc:typescript-reviewer` and `ecc:react-reviewer` in parallel (report only; fixes here), then push so Diego can finish T045 on the preview
 
 ---
 
