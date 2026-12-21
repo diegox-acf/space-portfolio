@@ -1,0 +1,198 @@
+import AxeBuilder from '@axe-core/playwright'
+import type { Page } from '@playwright/test'
+import { expect, loseContext, readManifest, test, waitForUniverse } from './support/universe.ts'
+
+// US4: contracts/hero-dom.md › Failure notice, contracts/view-switching.md › Rules (FR-024, FR-028,
+// SC-006, SC-010, D-059).
+
+const notice = (page: Page) => page.getByRole('alert').filter({ hasText: /universe stopped/i })
+const tryAgain = (page: Page) => page.getByRole('button', { name: 'try again' })
+const enter = (page: Page) => page.getByRole('button', { name: 'Enter the universe' })
+
+/**
+ * Captures every WebGL renderer three.js makes, through its devtools hook (three.js dispatches
+ * "observe" for each renderer when `__THREE_DEVTOOLS__` exists), so a test can read its memory
+ * counts and context after a failure. The site itself has no test switch.
+ */
+async function watchRenderers(page: Page) {
+  await page.addInitScript(() => {
+    const hook = new EventTarget()
+    const seen: unknown[] = []
+    hook.addEventListener('observe', (event) => {
+      const detail = (event as CustomEvent<{ isWebGLRenderer?: boolean }>).detail
+      if (detail?.isWebGLRenderer) seen.push(detail)
+    })
+    Object.assign(window, { __THREE_DEVTOOLS__: hook, __spRenderers: seen })
+  })
+}
+
+interface RendererReport {
+  count: number
+  geometries: number
+  textures: number
+  contextLost: boolean
+}
+
+const renderers = (page: Page) =>
+  page.evaluate((): RendererReport => {
+    const list = (
+      window as unknown as {
+        __spRenderers: {
+          info: { memory: { geometries: number; textures: number } }
+          getContext: () => WebGLRenderingContext
+        }[]
+      }
+    ).__spRenderers
+    const last = list.at(-1)
+    return {
+      count: list.length,
+      geometries: last?.info.memory.geometries ?? -1,
+      textures: last?.info.memory.textures ?? -1,
+      contextLost: last?.getContext().isContextLost() ?? false,
+    }
+  })
+
+/** After a failure: the plain page for the same address, the notice, nothing 3D left. */
+async function expectFallback(page: Page, path: string, startedAt?: number) {
+  await expect(notice(page)).toBeVisible()
+  if (startedAt !== undefined)
+    expect(Date.now() - startedAt, 'plain page within 1 s (SC-006)').toBeLessThan(1000)
+  await expect(page.locator('html')).toHaveAttribute('data-view', 'plain')
+  await expect(page.locator('html')).toHaveAttribute('data-universe', 'failed')
+  expect(new URL(page.url()).pathname).toBe(path)
+  await expect(page.locator('canvas')).toHaveCount(0)
+  await expect(page.locator('#hero-name')).toBeVisible()
+  // A failure never writes the remembered choice (contracts/view-switching.md › Rules).
+  expect(await page.evaluate(() => localStorage.getItem('sp:view'))).toBeNull()
+}
+
+test.describe('a lost WebGL context', () => {
+  test('falls back to plain view with the notice, and frees the GPU', async ({ page }) => {
+    await watchRenderers(page)
+    await page.goto('/')
+    await waitForUniverse(page, 'ready')
+    const started = Date.now()
+    await loseContext(page)
+    await expectFallback(page, '/', started)
+    // The renderer released its memory and its context (FR-028; research R6).
+    await expect
+      .poll(() => renderers(page))
+      .toMatchObject({ count: 1, geometries: 0, textures: 0, contextLost: true })
+    const results = await new AxeBuilder({ page }).include('[role="alert"]').analyze()
+    expect(results.violations).toEqual([])
+  })
+})
+
+test.describe('a crash in a frame', () => {
+  test.use({ crashHook: true })
+
+  test('falls back, and "try again" starts the universe again', async ({ page }) => {
+    await watchRenderers(page)
+    await page.goto('/')
+    await waitForUniverse(page, 'ready')
+    const started = Date.now()
+    await page.evaluate(() => Object.assign(window, { __spCrash: true }))
+    await expectFallback(page, '/', started)
+    // Nothing else lost the context here: the teardown released it and the memory (FR-028).
+    await expect
+      .poll(() => renderers(page))
+      .toMatchObject({ count: 1, geometries: 0, textures: 0, contextLost: true })
+
+    await page.evaluate(() => Object.assign(window, { __spCrash: false }))
+    const button = tryAgain(page)
+    const box = await button.boundingBox()
+    expect(box?.height ?? 0).toBeGreaterThanOrEqual(44)
+    await button.click()
+    await expect(notice(page)).toHaveCount(0)
+    // Focus doesn't fall to the body when the button leaves: it goes to the hero heading.
+    await expect(page.locator('#hero-name')).toBeFocused()
+    await waitForUniverse(page, 'ready')
+    await expect(page.locator('html')).toHaveAttribute('data-view', 'universe')
+  })
+
+  test('a reload after a failure starts the universe again', async ({ page }) => {
+    await page.goto('/')
+    await waitForUniverse(page, 'ready')
+    await page.evaluate(() => Object.assign(window, { __spCrash: true }))
+    await expect(notice(page)).toBeVisible()
+    await page.reload()
+    await waitForUniverse(page, 'ready')
+    await expect(notice(page)).toHaveCount(0)
+  })
+})
+
+test.describe('a universe file that fails to download', () => {
+  // One pattern: a two-item list whose second item is an object (a RegExp) would be read as
+  // Playwright's [value, options] pair.
+  test.use({ allowedConsoleErrors: [/Failed to load resource|net::ERR_FAILED/i] })
+
+  test('falls back to plain view with the notice', async ({ page, request }) => {
+    const manifest = await readManifest(request)
+    const paths = new Set(manifest.files.map((file) => file.path))
+    await page.route(
+      (url) => paths.has(url.pathname),
+      (route) => route.abort('failed'),
+    )
+    await page.goto('/')
+    await expectFallback(page, '/')
+  })
+})
+
+/** Reports `connection` as the browser would with data saver on, or on a 2G connection. */
+async function emulateConnection(
+  page: Page,
+  connection: { saveData: boolean; effectiveType: string },
+) {
+  await page.addInitScript((value) => {
+    Object.defineProperty(Navigator.prototype, 'connection', {
+      configurable: true,
+      get: () => ({ ...value, addEventListener() {}, removeEventListener() {} }),
+    })
+  }, connection)
+}
+
+for (const connection of [
+  { name: 'data saver', saveData: true, effectiveType: '4g' },
+  { name: 'a 2G connection', saveData: false, effectiveType: '2g' },
+]) {
+  test(`${connection.name} with no choice yet: plain, with "Enter the universe"`, async ({
+    page,
+  }) => {
+    await emulateConnection(page, connection)
+    await page.goto('/')
+    await expect(enter(page)).toBeVisible()
+    await expect(page.locator('html')).toHaveAttribute('data-view', 'plain')
+    await expect(page.locator('html')).toHaveAttribute('data-universe', 'off')
+    await expect(page.locator('canvas')).toHaveCount(0)
+  })
+}
+
+test.describe('data saver with the universe remembered', () => {
+  // A pixel ratio of 2 shows the tier: high draws at 2, medium at 1.5 and low at 1 (DPR_CAP).
+  test.use({ deviceScaleFactor: 2 })
+
+  test('the universe starts, one tier lower (D-059)', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('sp:view', 'universe'))
+    await emulateConnection(page, { saveData: true, effectiveType: '4g' })
+    await page.goto('/')
+    await waitForUniverse(page, 'ready')
+    const ratio = await page.evaluate(() => {
+      const canvas = document.querySelector<HTMLCanvasElement>('.universe-scene canvas')
+      return canvas ? canvas.width / canvas.clientWidth : 0
+    })
+    // The test laptop's GPU starts on medium (1.5); one step lower is low (1). A phone starts on
+    // low already, which can't drop further.
+    expect(ratio).toBeCloseTo(1, 1)
+  })
+
+  test('without data saver the same laptop starts on medium', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'a phone starts on low')
+    await page.goto('/')
+    await waitForUniverse(page, 'ready')
+    const ratio = await page.evaluate(() => {
+      const canvas = document.querySelector<HTMLCanvasElement>('.universe-scene canvas')
+      return canvas ? canvas.width / canvas.clientWidth : 0
+    })
+    expect(ratio).toBeCloseTo(1.5, 1)
+  })
+})

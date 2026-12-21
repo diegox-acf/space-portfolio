@@ -144,6 +144,24 @@ describe('Universe status transitions', () => {
     expect(localStorage.getItem(VIEW_KEY)).toBe('universe')
   })
 
+  test('"Enter the universe" after a failure clears failedThisVisit and starts again', () => {
+    state().start()
+    state().checked('medium')
+    state().fail()
+    state().enter()
+    expect(state()).toMatchObject({ universe: 'checking', view: 'universe' })
+    expect(visit.get().failedThisVisit).toBe(false)
+  })
+
+  test('"try again" and a failure do nothing outside their statuses', () => {
+    state().tryAgain()
+    expect(state().universe).toBe('off')
+    state().start()
+    state().fail()
+    expect(state().universe).toBe('checking')
+    expect(visit.get().failedThisVisit).toBe(false)
+  })
+
   test('events that do not fit the current status are ignored', () => {
     state().firstFrame()
     state().fail()

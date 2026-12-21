@@ -31,7 +31,10 @@ export const UNIVERSE_MARKER = 'sp:universe-entry'
 
 /**
  * Catches errors from the 3D tree, such as a WebGL context that can't be created, and hands them
- * to `onFail` (FR-024). The driver catches errors thrown in a frame; T058 adds lost context.
+ * to `onFail` (FR-024). It is one of three capture points (research R6): the driver catches errors
+ * thrown in a frame, and a `webglcontextlost` listener catches a lost context. The failure unmounts
+ * the scene: its cleanup frees the scene's geometries and materials, and R3F disposes the renderer
+ * it owns and releases the WebGL context (FR-028).
  */
 class UniverseBoundary extends Component<
   { onFail: () => void; children: ReactNode },
@@ -234,6 +237,16 @@ function ObservatoryScene({ tier, trail, ink, onFirstFrame, onFail }: SceneProps
       },
     })
 
+    // A lost context (a GPU reset, a driver crash, the browser reclaiming memory) can't be drawn
+    // through: the failure path takes over (FR-024).
+    const onContextLost = () => {
+      driver?.dispose()
+      callbacks.current.onFail()
+    }
+    gl.domElement.addEventListener('webglcontextlost', onContextLost)
+    // Lost before the listener was added: no event will come.
+    if (gl.getContext().isContextLost()) onContextLost()
+
     // Reduced motion changed: the name is whole at once; turning it off starts from `whole`.
     const stopMotion = subscribeMotion(() => {
       loopTime.current = 0
@@ -245,6 +258,7 @@ function ObservatoryScene({ tier, trail, ink, onFirstFrame, onFail }: SceneProps
     })
 
     return () => {
+      gl.domElement.removeEventListener('webglcontextlost', onContextLost)
       driver?.dispose()
       tagline.dispose()
       watch.disconnect()

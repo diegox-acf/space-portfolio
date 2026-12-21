@@ -96,6 +96,22 @@ export function swapTo(href: string, navigate: (href: string) => void) {
   )
 }
 
+/**
+ * "try again" on the failure notice (hero-dom.md › Failure notice): clears the failure and runs the
+ * loading screen again. The loading screen lives in the home page's hero, so from another page it
+ * opens `/` first. Focus goes to the hero h1, which also brings the loading screen into view.
+ */
+export function retryUniverse({ navigate }: { navigate?: (href: string) => void } = {}) {
+  return once(async () => {
+    modeStore().getState().tryAgain()
+    if (window.location.pathname !== '/' && navigate) {
+      navigate('/')
+      await arrived('/')
+    }
+    focusHeading(document.getElementById('hero-name'))
+  })
+}
+
 /** Test helper: forget a switch left running by a test that stopped mid-swap. */
 export function resetSwitching(): void {
   running = false

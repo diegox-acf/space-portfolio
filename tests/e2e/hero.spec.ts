@@ -3,7 +3,7 @@ import { inflateSync } from 'node:zlib'
 import type { Page } from '@playwright/test'
 import { profile, taglineFull, taglineLine, taglineSpoken } from '../../content/index.ts'
 import { layout, motion } from '../../tokens/generated/tokens.ts'
-import { expect, test, waitForUniverse } from './support/universe.ts'
+import { expect, settled, test, waitForUniverse } from './support/universe.ts'
 
 // US2: the Observatory hero and its name loop (FR-008 to FR-019, SC-003; contracts/hero-dom.md).
 const SWITCH = { name: 'Always reduce motion' } as const
@@ -198,6 +198,7 @@ test.describe('the hero page', () => {
   test('passes axe and keeps the keyboard order', async ({ page }) => {
     await page.goto('/')
     await waitForUniverse(page, 'ready')
+    await settled(page)
     const results = await new AxeBuilder({ page }).include('.hero').analyze()
     expect(results.violations).toEqual([])
     await page.keyboard.press('Tab')

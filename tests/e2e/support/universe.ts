@@ -137,6 +137,23 @@ export async function waitForUniverse(page: Page, status: UniverseStatus): Promi
   await expect(page.locator('html')).toHaveAttribute('data-universe', status)
 }
 
+/**
+ * Waits until every finite animation on the page has ended (the hero's fade-in after T–00, D-072),
+ * so checks such as axe's contrast rule don't read half-faded text. Endless loops (the ✦ glow, the
+ * cursor blink) don't count.
+ */
+export async function settled(page: Page): Promise<void> {
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .every(
+        (animation) =>
+          animation.playState !== 'running' ||
+          animation.effect?.getComputedTiming().iterations === Infinity,
+      ),
+  )
+}
+
 /** Drops the hero canvas's WebGL context, as a GPU reset would (US4). */
 export async function loseContext(page: Page): Promise<void> {
   await page.evaluate(() => {

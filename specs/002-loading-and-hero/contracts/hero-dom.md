@@ -126,7 +126,8 @@ Inside the hero stage, around the name. It never covers it.
 ```
 
 - It shows when `data-universe=failed`. The address stays the same, and the plain page for that address is underneath.
-- "Try again" sets `data-universe=checking` and runs the loading screen again.
+- "Try again" sets `data-universe=checking` and runs the loading screen again. The loading screen lives in the home page's hero, so on another page "try again" opens `/` first. Focus moves to the hero `h1`.
+- It is drawn as a toast (components.md › Toast) but sits in the page flow at the top, before the header, so it never covers a control (WCAG 2.4.11).
 
 ## Live region announcements
 
@@ -136,5 +137,6 @@ Inside the hero stage, around the name. It never covers it.
 | Switch to the universe | "Universe on" | The hero `h1` |
 | Launch (stand-in) | none | The Projects section heading |
 | Failure | (the notice itself is an alert) | stays |
+| "Try again" | none (the loading screen's progressbar takes over) | The hero `h1` |
 | The 8 s offer appears | "Still loading. You can continue in plain view." (polite status) | stays |
 | The loading screen's buttons leave with focus on one (T–00 or a plain pick) | none | The hero `h1` |

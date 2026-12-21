@@ -248,12 +248,12 @@ description: "Task list for feature 002, loading + Observatory hero"
 
 ### Tests for User Story 4 ⚠️
 
-- [ ] T055 [P] [US4] Add failing tests to `tests/unit/mode-store.test.ts`:
+- [x] T055 [P] [US4] Add failing tests to `tests/unit/mode-store.test.ts`:
   - `fail()` from `loading` and from `ready` sets data-model.md › Visit state `failedThisVisit` and never writes `sp:view`;
   - "try again" clears it and goes to `checking`;
   - the start decision returns "offer" on `/` while `failedThisVisit` is set.
-- [ ] T056 [P] [US4] Write failing component tests in `tests/component/failure-notice.test.tsx` against `contracts/hero-dom.md` › Failure notice: `role="alert"`, the message, and a focusable "try again" of at least 44 px
-- [ ] T057 [P] [US4] Write failing end-to-end tests in `tests/e2e/failure.spec.ts`, laptop and phone:
+- [x] T056 [P] [US4] Write failing component tests in `tests/component/failure-notice.test.tsx` against `contracts/hero-dom.md` › Failure notice: `role="alert"`, the message, and a focusable "try again" of at least 44 px
+- [x] T057 [P] [US4] Write failing end-to-end tests in `tests/e2e/failure.spec.ts`, laptop and phone:
   - lost context, a crash (`window.__spCrash`) and an aborted universe download each show the plain page within 1 s at the same address, with the notice (SC-006);
   - no canvas is left in the DOM (SC-010);
   - "try again" starts the universe again;
@@ -264,11 +264,11 @@ description: "Task list for feature 002, loading + Observatory hero"
 
 ### Implementation for User Story 4
 
-- [ ] T058 [US4] Add the three capture points in `src/universe/universe.tsx` and `src/universe/driver.ts`: an error boundary around the universe tree, the driver's `catch`, and a `webglcontextlost` listener on the canvas, all calling `fail()`. `fail()` stops the driver, unmounts the scene, disposes the module cache, calls `renderer.dispose()` and `forceContextLoss()`, and sets data-model.md › Universe status `failed` and › Visit state `failedThisVisit` (research R6). Check that `gl.info.memory` returns to zero
-- [ ] T059 [US4] Build `src/ui/failure-notice.tsx`, shown in `app/layout.tsx` when `data-universe=failed`, with "try again" calling the store, which clears data-model.md › Visit state `failedThisVisit` and goes to `checking`. Make T055 and T056 pass
-- [ ] T060 [US4] Apply data saver and the slow connection to the tier in `src/universe/capability.ts`, through `src/state/tier.ts`. Make sure "offer" shows "Enter the universe" in the header
-- [ ] T061 [US4] Run T055–T057 until they pass at both sizes
-- [ ] T062 [US4] Run `ecc:typescript-reviewer` and `ecc:react-reviewer` in parallel on US4. Fix the findings in the main session
+- [x] T058 [US4] Add the three capture points in `src/universe/universe.tsx` and `src/universe/driver.ts`: an error boundary around the universe tree, the driver's `catch`, and a `webglcontextlost` listener on the canvas, all calling `fail()`. `fail()` stops the driver, unmounts the scene, disposes the module cache, calls `renderer.dispose()` and `forceContextLoss()`, and sets data-model.md › Universe status `failed` and › Visit state `failedThisVisit` (research R6). Check that `gl.info.memory` returns to zero
+- [x] T059 [US4] Build `src/ui/failure-notice.tsx`, shown in `app/layout.tsx` when `data-universe=failed`, with "try again" calling the store, which clears data-model.md › Visit state `failedThisVisit` and goes to `checking`. Make T055 and T056 pass
+- [x] T060 [US4] Apply data saver and the slow connection to the tier in `src/universe/capability.ts`, through `src/state/tier.ts`. Make sure "offer" shows "Enter the universe" in the header
+- [x] T061 [US4] Run T055–T057 until they pass at both sizes
+- [x] T062 [US4] Run `ecc:typescript-reviewer` and `ecc:react-reviewer` in parallel on US4. Fix the findings in the main session
 
 ---
 

@@ -157,6 +157,38 @@
     margin: var(--spacing-2) 0 0;
   }
 
+  /* Failure notice (hero-dom.md › Failure notice): drawn as a toast (components.md › Toast), but in
+     the page flow at the top, so it never covers the header */
+  .failure-notice {
+    position: relative;
+    margin: var(--spacing-3) auto 0;
+    width: calc(100% - var(--spacing-3) * 2);
+    max-width: var(--container-text);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-2) var(--spacing-3);
+    padding: var(--spacing-2) var(--spacing-3);
+    background-color: var(--color-cream);
+    color: var(--color-ink);
+    border: var(--border-thick) solid var(--color-ink);
+    border-radius: var(--radius-field);
+    box-shadow: var(--offset-small) var(--offset-small) 0 var(--color-ink);
+    font-size: var(--text-small);
+    font-weight: var(--font-weight-semibold);
+    animation: notice-drop var(--duration-open) var(--ease-arrive);
+  }
+  .failure-icon {
+    flex: none;
+    width: 1.25em;
+    height: 1.25em;
+    color: var(--color-tealInk);
+  }
+  .failure-text {
+    flex: 1 1 auto;
+    margin: 0;
+  }
+
   /* Link (L1): always underlined; the 2.5 px line is drawn in on hover and focus */
   .ink-link {
     background: linear-gradient(currentColor, currentColor) 0 100% / 0 var(--underline-hover)
@@ -1074,6 +1106,12 @@ html[data-universe='ready'] .universe-scene {
 }
 [data-motion='reduce'] .universe-scene {
   transition: opacity var(--duration-reduced) var(--ease-linear);
+}
+
+@keyframes notice-drop {
+  from {
+    transform: translateY(-150%);
+  }
 }
 
 @keyframes hero-arrive {
