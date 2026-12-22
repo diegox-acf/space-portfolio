@@ -84,10 +84,20 @@ describe('FailureNotice', () => {
   test('on another page, "try again" opens the home page, where the loading screen runs', async () => {
     window.history.replaceState({}, '', '/about')
     push.mockImplementation((href: string) => window.history.replaceState({}, '', href))
-    render(<FailureNotice />)
+    // The home page's heading is there once "/" opens, so the switch finishes inside the test (a
+    // switch still waiting when the test ends would touch a torn-down document).
+    render(
+      <>
+        <main>
+          <h1 id="hero-name">Diego Adrian Charca Flores</h1>
+        </main>
+        <FailureNotice />
+      </>,
+    )
     failed()
     await userEvent.click(screen.getByRole('button', { name: 'try again' }))
     await waitFor(() => expect(push).toHaveBeenCalledWith('/'))
     expect(store().universe).toBe('checking')
+    await waitFor(() => expect(document.getElementById('hero-name')).toHaveFocus())
   })
 })
