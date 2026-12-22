@@ -463,3 +463,34 @@ Study pages referenced below live in [explorations/](explorations/).
 - **Decided (Diego):** the ship flies only across the plane the planets orbit on: thrust, brake, turn and boost, banking into turns. Its height never changes, and the cameras look down at the plane. The models stay fully 3D.
 - **Why:** the feature doc's default; touch steering (D-074) aims at a point on that plane, and the three cameras (D-073) were picked for it.
 - **Rejected:** full 3D flight with climb and dive; planar flight that rises over obstacles by itself.
+
+**D-080 · How flight is built** · 2026-12-22 · From `/speckit-plan` on feature 003
+- **Decided (Diego approved the plan):**
+  - The System scene is its own chunk (marker `sp:system-entry`), reached only by a dynamic `import()` from the universe entry. The entry imports it while the browser is idle once the hero is ready, keeps the promise, and Launch awaits it. The build lists its files as a `system` group in `universe/files.json`; `pnpm check:size` adds a whole-world line (hero + System, 4 MB) and fails if a System chunk lands in the hero's list.
+  - One frame driver for the canvas (feature 02's driver moved up into the universe component). Scenes register their frame with it; it also draws the warp. One scene is mounted at a time, swapped early in the warp behind its wash; the reveal waits for the new scene's first frame.
+  - A journey store (`src/state/journey-store.ts`, vanilla zustand) holds the rare values: scene, phase, camera view, autopilot, in range, last destination, hints. Per-frame flight state lives in plain objects owned by the System scene, never in React state.
+  - Flight, steering, the autopilot path, the cameras, orbits, the world layout and the warp timetable are pure functions, unit-tested. The frame driver steps them; GSAP supplies the token easings (`parseEase`).
+  - A destination's id is its plain page's path (`/about`, `/projects/<slug>`, `/dev/null`, …).
+- **Why:** keeps the hero chunk small, keeps "one frame driver" (D-062) across the warp, makes flight deterministic under the test clock, and carries ids straight into feature 04.
+- **Rejected:** the System inside the hero chunk; a second animation loop for the warp; GSAP tweens chasing moving planets; slug-style ids.
+- **Changes** architecture.md (loading step 3, state, stage driver), stack.md (GSAP row), world-3d.md (autopilot paths) and the r3f-scene skill.
+
+**D-081 · Flight and the address** · 2026-12-22 · From `/speckit-plan` on feature 003
+- **Decided (Diego approved the plan):** the journey decides the scene and the address follows it (all rules in `specs/003-launch-and-flight/contracts/flight-routes.md`):
+  - Launch and Continue flight push `/system` at the warp's swap point.
+  - The address becoming `/` while the System shows (Back, the Observatory button, a link) plays the return. The Observatory button goes back in history when this visit launched from the hero, otherwise it pushes `/`.
+  - Land (until feature 04) and Terminal in the HUD (until feature 05) **park** the flight: the layer hides and pauses, nothing unmounts, and Back to `/system` resumes it. Arriving at `/` while parked swaps the scenes while hidden.
+  - Arriving at `/system` while the Observatory is the scene (a first load, Forward after a return, the hero's Terminal stand-in, a link) shows the plain map page, as feature 02.
+- **Why:** one source of truth avoids loops between the router and the world, Back always means "back", and stand-in pages stay real HTML.
+- **Rejected:** launching whenever the address becomes `/system` (surprise warps from links and Forward); a `#map` hash for the Terminal stand-in.
+
+**D-082 · The flight's DOM, controls and tokens** · 2026-12-22 · From `/speckit-plan` on feature 003
+- **Decided (Diego approved the plan):**
+  - The HUD, the autopilot and the flight area render outside the `aria-hidden` universe layer; the canvases and the on-screen labels stay hidden (the autopilot is their accessible list).
+  - While flying, the plain page under the flight (header, `main`, footer) is `inert`, and the skip link targets the flight area.
+  - Flight keys act only while the focusable flight area has focus (WCAG 2.1.4).
+  - One pointer path for mouse and touch: a press shorter than 180 ms that moves less than 8 px is a tap (on a destination it starts the autopilot); anything else steers. A finger steers from touch-down, a mouse after 180 ms. Destination tap areas are at least 22 px in radius.
+  - The warp is the flight study's drawing on a 2D canvas, 3 s in all, with the camera tilting up while the wash rises; the return takes 1.4 s.
+  - New motion tokens: `warp`, `flight`, `autopilot`, `cameras`, `orbits` (inner period 120 s, reduced-motion factor), `touch`, `ambient`, `duration.warpReturn`, `duration.warpFlash`. World distances stay in code.
+- **Why:** WCAG 2.2 AA with a scene in front of the page, the study's tuning kept as tokens, and taps that never jerk the ship.
+- **Rejected:** keys listening on the whole page; a joystick (D-074); hard-coded flight numbers.

@@ -17,7 +17,7 @@ The playable layer: warp from the Observatory into a small retro-poster solar sy
 ## Behaviour
 
 **S1 warp launch (≈3 s)**
-- Camera tilts up, stars stretch into streaks, the black hole's bent light sweeps past, arrive near the sun with the ship ready.
+- Camera tilts up, stars stretch into streaks, the black hole's bent light sweeps past, arrive near the sun with the ship ready. Drawn as in the flight study ([D-082](../decisions.md)).
 - Skip: click, Space or Esc jumps to the end.
 - The Observatory scene is unmounted after the warp (one scene at a time); the system scene was prefetched while the hero was showing.
 - **Address ([D-075](../decisions.md)):** after the warp the address is `/system` (free flight without a card) and the system fills the screen; the autopilot is everyone's list of destinations. Back or the Observatory button returns to `/` with the hero and the sections below. Opening `/system` directly stays the plain map page until feature 04.
@@ -61,7 +61,8 @@ The playable layer: warp from the Observatory into a small retro-poster solar sy
 - Optional "nearest destination" indicator at the screen edge for off-screen targets.
 
 **Getting back and continuing**
-- **Observatory** button: reverse warp to the hero (the hero scene re-mounts).
+- **Observatory** button: reverse warp to the hero (the hero scene re-mounts). It goes back in history when the visit launched from the hero, so Back doesn't relaunch ([D-081](../decisions.md)).
+- **Terminal** (until feature 05) and **Land** (until feature 04) park the flight and open the plain page; Back returns to the flight where it was ([D-081](../decisions.md)).
 - The last destination (or position) is stored locally; the hero's **Continue flight** skips the warp and flies there.
 
 **Cursor ship hand-off ([D-029](../decisions.md)):** on Launch, the cursor rocket flies into the scene and becomes the ship you pilot. If feature 08 isn't built yet, the ship simply appears.
