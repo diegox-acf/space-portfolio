@@ -35,6 +35,7 @@ First load: no 3D code on any page
 |---|---|
 | Hero + System > 4 MB Brotli | `Whole world: <size> is over 4 MB` |
 | A System chunk is in the hero's list (the split broke) | `Hero: the system chunk <path> is in the hero's files` |
+| A System chunk is in any page's first-load scripts | `First load: system chunk <path> in <page>` |
 | As feature 002 | as before |
 
 ## `pnpm tokens`

@@ -119,7 +119,7 @@ A returning visitor sees **Continue flight** on the hero. It skips the warp, ope
 - **Content changes:** with fewer projects, experiments or extras than D-003's counts, the system leaves no empty slots, and the autopilot lists only what exists.
 - **The 3D fails mid-flight** (crash, lost context, a failed download of the system's files): the visitor sees the plain page for the current address with the notice and "try again", as in feature 02.
 - **A destination owned by a later feature** (the nebula 07, the black hole 06): it shows as a simple placeholder, the autopilot still reaches it, and Land still works.
-- **Planet 404:** it sits beyond the edge and is never listed; the soft edge keeps the ship out until feature 11.
+- **Planet 404:** not drawn until feature 11; it is never listed, and the soft edge keeps the ship inside the system.
 - **200% zoom and forced colours:** the HUD, the autopilot, the land prompt and the phone buttons stay readable and usable; the scene may be cropped.
 
 ## Requirements *(mandatory)*
@@ -174,7 +174,7 @@ A returning visitor sees **Continue flight** on the hero. It skips the warp, ope
 
 **HUD**
 
-- **FR-029**: The HUD MUST be page controls over the scene: the mission patch as the **Observatory** button (top-left, with "Diegox" on a laptop), and top-right the **Autopilot** button, the **camera** button, **>_ Terminal** and the **plain view** link. On a phone the Autopilot button sits top-left beside the patch. Every control MUST be reachable by keyboard and at least 44 px on touch screens.
+- **FR-029**: The HUD MUST be page controls over the scene: the mission patch as the **Observatory** button (top-left, with "Diegox" on a laptop), and top-right the **Autopilot** button, the **camera** button, **>_ Terminal** and the **plain view** button. On a phone the Autopilot button sits top-left beside the patch. Every control MUST be reachable by keyboard and at least 44 px on touch screens.
 - **FR-030**: Until feature 05 exists, Terminal MUST lead to the map page with the S3 poster swap without changing the remembered choice ([D-056](../../docs/decisions.md)); the plain view link MUST switch to plain view for the current address with S3 and remember it, as the hero's link does.
 - **FR-031**: A one-time controls hint MUST show on the first flight: the keys and the mouse on a laptop ("W A S D fly · Shift boost · F autopilot · E land · C camera"), holding a finger on the sky on a phone.
 

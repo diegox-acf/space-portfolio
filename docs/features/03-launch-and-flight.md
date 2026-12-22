@@ -19,7 +19,7 @@ The playable layer: warp from the Observatory into a small retro-poster solar sy
 **S1 warp launch (≈3 s)**
 - Camera tilts up, stars stretch into streaks, the black hole's bent light sweeps past, arrive near the sun with the ship ready. Drawn as in the flight study ([D-082](../decisions.md)).
 - Skip: click, Space or Esc jumps to the end.
-- The Observatory scene is unmounted after the warp (one scene at a time); the system scene was prefetched while the hero was showing.
+- The Observatory scene is released by the time the warp ends: it unmounts behind the warp's wash, and the system scene mounts in its place ([D-080](../decisions.md)). One scene at a time; the system scene was fetched while the hero was showing.
 - **Address ([D-075](../decisions.md)):** after the warp the address is `/system` (free flight without a card) and the system fills the screen; the autopilot is everyone's list of destinations. Back or the Observatory button returns to `/` with the hero and the sections below. Opening `/system` directly stays the plain map page until feature 04.
 
 **The solar system**
@@ -56,8 +56,8 @@ The playable layer: warp from the Observatory into a small retro-poster solar sy
 - Open the first time (with the controls hint), then folds into a corner button. Fully keyboard-operable (arrow keys, Enter, Esc).
 
 **HUD (DOM)**
-- Top: Observatory, Autopilot, Camera view ([D-073](../decisions.md)), Terminal (`>_`), Plain view, Mute (feature 10 wires sound).
-- First-flight hint for controls; the newest planet pulses until the visitor lands somewhere.
+- Top: Observatory, Autopilot, Camera view ([D-073](../decisions.md)), Terminal (`>_`), Plain view. Mute arrives with feature 10, with sound.
+- First-flight hint for controls; the newest planet pulses until the visitor's first Land in this visit (not stored).
 - Optional "nearest destination" indicator at the screen edge for off-screen targets.
 
 **Getting back and continuing**

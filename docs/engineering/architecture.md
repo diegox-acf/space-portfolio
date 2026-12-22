@@ -60,9 +60,9 @@ terminal is an overlay flag, not a state
 | `mode` | plain / universe, device tier, reduced motion, pointer type |
 | `journey` | state machine value, current scene, current and previous destination. Feature 03: `src/state/journey-store.ts` holds scene, phase (`hero`, `warping`, `flying`, `approaching`, `returning`, `parked`), camera view, autopilot, in range and last destination ([D-080](../decisions.md)) |
 | `flight` | ship position/velocity (kept outside React renders; read in `useFrame`) |
-| `ui` | autopilot open, card open, terminal open, hints shown |
+| `ui` | card open, terminal open. From feature 03, the autopilot and the first-flight hint live in the journey store ([D-080](../decisions.md)) |
 | `prefs` | muted, ship cursor on, plain view chosen, reduced motion chosen (persisted) |
-| `progress` | last destination, Planet 404 found (persisted) |
+| `progress` | Planet 404 found (persisted). From feature 03, the last destination lives in the journey store (`sp:last`) |
 
 Hot per-frame data (ship transform, pointer) lives in refs or transient store reads, never in React state.
 

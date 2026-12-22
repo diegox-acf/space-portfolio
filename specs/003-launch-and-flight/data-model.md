@@ -4,7 +4,7 @@ What feature 003 stores, keeps per visit and computes. Pure shapes and rules; th
 
 ## Destination (computed from the content)
 
-Built by `buildWorld()` in `src/universe/logic/world.ts` ([research R7](./research.md)). One per thing on the map; Planet 404 is never one.
+Built by `buildWorld()` in `src/universe/logic/world.ts` ([research R7](./research.md)), with ids from `src/lib/destinations.ts`. One per thing on the map; Planet 404 is never one and isn't drawn until feature 11.
 
 | Field | Type | Rule |
 |---|---|---|
@@ -130,11 +130,12 @@ Values from the flight study unless marked; `pnpm tokens` generates the TS const
 | `duration.warpReturn` | 1400 ms |
 | `duration.warpFlash` | 450 ms |
 | `warp` | `swap` 0.12, `flash` 0.85, `flashOpacity` 0.9, `wash` 0.9, `tilt` 0.35 rad (new: the study covers at once) |
-| `flight` | `accel` 15, `brake` 20, `max` 13, `boostMax` 24, `boostAccel` 1.6, `turn` 2.5, `drag` 0.55, `reverse` −3, `bank` 0.5, `edgeSlow` 2.2, `edgeTurn` 1.6 |
+| `flight` | `accel` 15, `brake` 20, `max` 13, `boostMax` 24, `boostAccel` 1.6, `turn` 2.5, `drag` 0.55, `reverse` −3, `bank` 0.5, `edgeSlow` 2.2, `edgeTurn` 1.6, `maxStep` 0.1 s (new: no jump after a pause) |
 | `autopilot` | `speed` 22 units/s, `min` 2 s, `max` 3 s, `arriveScale` 1.5, `arrivePad` 1.6, `sunClear` 9 |
 | `cameras` | `top` (height 30, +14 at full speed, back 0.36), `chase` (distance 7.5, +5, up 0.42, look ahead 5), `high` (distance 14, +7, up 1.2, look ahead 3), `follow` 4.5, `look` 7, `yaw` 3.2, `fov` 50, `fovWiden` 9 |
 | `orbits` | `innerPeriod` 120 s, `reduced` 0.15 (new: "very slowly", motion.md) |
 | `touch` | `tapMs` 180, `moveP` 8, `hitPx` 22 (new: at least 44 px across) |
 | `ambient` | Spin, tumble, blink and pulse rates from the study |
+| `hud` | `hint` 8000 ms (the hint's longest stay), `cameraNote` 1600 ms (new) |
 
 World distances (orbit radii, sizes, the edge at 60) are layout and stay in `src/universe/system/layout.ts`.

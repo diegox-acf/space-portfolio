@@ -117,6 +117,8 @@ src/
 │       │   orbit-lines.ts, ship.ts, exhaust.ts, path-line.ts      (from the study; merged by material)
 │       └── hud/             HUD bar, flight area, autopilot menu, land prompt, phone controls,
 │                            labels, hint, camera note (React DOM)
+├── lib/
+│   └── destinations.ts      NEW: destination paths from the content (pure; used by world.ts and the hero)
 ├── plain/
 │   ├── universe-gate.tsx    shows the layer on / and /system per the journey; parks on other routes
 │   └── home/hero-actions.tsx  Launch starts the warp; Continue flight (destination paths as a prop)

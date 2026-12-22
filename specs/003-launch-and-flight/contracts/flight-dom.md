@@ -109,8 +109,8 @@ Both take their own pointer, so a second finger can steer at the same time ([con
 
 ## Hint and camera note
 
-- **Hint** (first flight only, `sp:hints`): laptop "W A S D fly · Shift boost · F autopilot · E land · C camera"; phone "Hold a finger on the sky to steer · Boost · Land". It fades after the first flight input or 8 s, and is not a live region (the flight area's description already carries it).
-- **Camera note:** "Camera: top-down" (or chase, high chase) for 1.6 s after a switch, `aria-hidden` (the announcement below says it).
+- **Hint** (first flight only, `sp:hints`): laptop "W A S D fly · Shift boost · F autopilot · E land · C camera"; phone "Hold a finger on the sky to steer · Boost · Land". It fades after the first flight input or `hud.hint`, and is not a live region (the flight area's description already carries it).
+- **Camera note:** "Camera: top-down" (or chase, high chase) for `hud.cameraNote` after a switch, `aria-hidden` (the announcement below says it).
 
 ## Announcements (the live region)
 
