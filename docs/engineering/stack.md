@@ -14,7 +14,7 @@ Versions are pinned when the project is set up (latest stable at that time), exc
 | Post-processing | **@react-three/postprocessing**, when a feature needs it | Not in feature 02: the page grain overlay covers the canvas ([D-060](../decisions.md)). Later: a grain + halftone pass and bloom on the high tier |
 | State | **zustand** 5.1 | Small, works inside and outside React (frame loop) |
 | Animation | **GSAP** 3.15 | Timelines, camera flights, `quickTo` pointer follow (D-018). Free for commercial use, plugins included. **@gsap/react** 2.1 (`useGSAP`) reverts animations on unmount. Only inside the universe chunk, never in the plain first load ([D-061](../decisions.md)) |
-| Continuous 3D motion | **maath** 0.10 (damping) | Smooth chase camera and hovering without timelines |
+| Continuous 3D motion | **maath** 0.10 (damping) | Smooth flight cameras and hovering without timelines |
 | Astronomy | **astronomy-engine** | Accurate sun, moon, planet positions and sidereal time in the browser (D-019) |
 | Device tiers | **detect-gpu** 5.0 + drei `PerformanceMonitor` | Start tier + runtime adjustment. Benchmark data copied into `public/gpu-benchmarks/<version>/` by the build and passed as `benchmarksURL` (the default is unpkg.com) ([D-062](../decisions.md)) |
 | 3D text | None in feature 02: the hero's letters are drawn on a 2D canvas in the page font ([D-060](../decisions.md)) | If a later feature needs 3D text: drei `Text` (troika) with our own font file, fallback fonts off (the default is cdn.jsdelivr.net), and a decision for its workers |

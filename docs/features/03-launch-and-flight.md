@@ -9,7 +9,7 @@ The playable layer: warp from the Observatory into a small retro-poster solar sy
 ## User stories
 
 - As a visitor, I click Launch and warp into space; I can skip the warp.
-- As a player, I fly the ship with the keyboard (or a joystick on my phone) and it feels responsive and fun.
+- As a player, I fly the ship with the keyboard (or by touch on my phone) and it feels responsive and fun.
 - As an impatient visitor, I pick a destination from the autopilot and the ship flies there for me.
 - As a returning visitor, I continue from my last destination.
 - As a visitor, I can always get back to the Observatory.
@@ -31,16 +31,17 @@ The playable layer: warp from the Observatory into a small retro-poster solar sy
 - The **V2 retro rocket** (cream body, red fins, teal window), the same design as the ship cursor (feature 08).
 - **Arcade flight on the ecliptic plane** (2.5D): thrust, brake, turn, boost; slight banking and a halftone exhaust. No physics engine.
 - Soft boundaries: flying past the outer edge slows the ship and turns it back gently (Planet 404 sits just beyond the visible edge; feature 11 adds the way through).
-- Chase camera behind and above, damped (maath), widening with speed.
+- **Three camera views ([D-073](../decisions.md)):** C1 top-down (tilted about 20°, north up), C2 chase (close behind and above, turning with the ship) and C3 high chase (behind and turning, about 50° up). All damped (maath) and widening with speed. The HUD camera button or `C` switches top-down → chase → high chase; the switch glides, or cuts with reduced motion. A first visit starts in C3; the last view picked is remembered on the device.
 
 **Controls**
 
 | Action | Desktop | Phone |
 |---|---|---|
-| Thrust / brake | W / S or ↑ / ↓ | Joystick up / down |
-| Turn | A / D or ← / → | Joystick left / right |
-| Boost | Shift | Boost button |
+| Thrust / brake | W / S or ↑ / ↓ | Hold a finger on the sky: fly toward it; let go to coast ([D-074](../decisions.md)) |
+| Turn | A / D or ← / → | (the same: the ship turns toward the finger) |
+| Boost | Shift | Boost button (held) |
 | Steer by pointer (optional) | Hold the mouse button: fly toward the pointer | – |
+| Camera view | `C` or the HUD camera button | HUD camera button |
 | Autopilot | Tab to the corner button, or `F` | Autopilot button |
 | Land (feature 04) | E | Land button |
 | Observatory | HUD button | HUD button |
@@ -51,7 +52,7 @@ The playable layer: warp from the Observatory into a small retro-poster solar sy
 - Open the first time (with the controls hint), then folds into a corner button. Fully keyboard-operable (arrow keys, Enter, Esc).
 
 **HUD (DOM)**
-- Top: Observatory, Autopilot, Terminal (`>_`), Plain view, Mute (feature 10 wires sound).
+- Top: Observatory, Autopilot, Camera view ([D-073](../decisions.md)), Terminal (`>_`), Plain view, Mute (feature 10 wires sound).
 - First-flight hint for controls; the newest planet pulses until the visitor lands somewhere.
 - Optional "nearest destination" indicator at the screen edge for off-screen targets.
 
@@ -74,7 +75,7 @@ The playable layer: warp from the Observatory into a small retro-poster solar sy
 
 ## Mobile
 
-Virtual joystick bottom-left, Boost and Land bottom-right; autopilot is the primary way to travel and opens first. Lower device tier by default.
+Touch to steer ([D-074](../decisions.md)): hold a finger on the sky to fly toward it. **Boost** bottom-left, **Land** bottom-right (only in range), the Autopilot button top-left; the autopilot is the primary way to travel and opens first as a bottom sheet. The camera button stays in the HUD. Lower device tier by default.
 
 ## Reduced motion
 
@@ -90,4 +91,4 @@ Landing, cards and URLs (04); the black hole's gravity trap (06); nebula visuals
 |---|---|
 | Planar (2.5D) or full 3D flight? | Planar on the ecliptic; easier to control, still looks 3D |
 | Do planets move along their orbits during flight? | Yes, slowly; the autopilot targets the moving position |
-| How do the phone controls look? | Designed in this feature from drafts screen 09 ([D-052](../decisions.md)) |
+| What does a short tap on a destination do on a phone? | Open for clarify: the journey says a first tap shows its label and a second lands (feature 04); the flight study starts the autopilot |

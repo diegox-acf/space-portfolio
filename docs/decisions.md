@@ -414,3 +414,24 @@ Study pages referenced below live in [explorations/](explorations/).
 - **Reduced motion:** no stamp, so the hero arrives with the 250 ms fade as soon as its first frame is drawn, as before.
 - **Cost:** the hero shows about half a second later than before.
 - **Amends** the T–00 moment of feature 02 (FR-006).
+
+**D-073 · Three flight cameras, switchable; a first visit starts in the high chase** · 2026-12-22 · From Diego's look at the flight study (feature 03)
+- **Decided (Diego):** the flight has three camera views, and the visitor switches between them with a camera button in the HUD or the `C` key, in the order top-down → chase → high chase:
+  - **C1 top-down:** high above the ship, tilted about 20°, north always up (the site mock's view);
+  - **C2 chase:** close behind and above the ship, turning with it (the feature doc's camera);
+  - **C3 high chase:** behind the ship and turning with it, but high up (about 50°), so the orbits and the next destinations stay in view.
+- All three follow the ship with damping and pull back as it speeds up. A switch glides to the new view; with reduced motion it cuts. A short note names the new view, and the button's label says which view is on.
+- **First visit:** C3. **Remembered:** the last view the visitor picked, on their device only (`localStorage`, `sp:camera`); it never leaves the browser.
+- **Why:** Diego wanted all three after flying them. C3 shows the map and turns with the ship, so the keys feel natural from the first flight.
+- **Rejected:** one fixed camera (C1, C2 or C3 alone).
+- **Compared in** [space-flight-study.html](explorations/space-flight-study.html).
+- **Amends** feature 03's "chase camera behind and above".
+
+**D-074 · Phone flight: touch to steer (P4)** · 2026-12-22 · From Diego's look at the flight study (feature 03)
+- **Decided (Diego):** on phones there is no joystick. Holding a finger on the sky turns the ship toward that point and flies there; letting go makes it coast and slow down. **Boost** (bottom-left, held) and **Land** (bottom-right, shown only in range of a destination) are round buttons of at least 44 px. The Autopilot button sits top-left, and the autopilot opens as a bottom sheet the first time.
+- Steering aims at the point under the finger on the system's plane, so it works the same in all three camera views (D-073).
+- **Why:** it is the simplest to learn on a touch screen and needs no fixed control on the scene.
+- **Rejected:** P1 (the drafts' joystick and Land, boost at the stick's rim); P2 (the feature doc's joystick, Boost and Land); P3 (a strip of destinations with a small joystick and Land).
+- **Still open (feature 03 clarify):** what a short tap on a destination does on a phone (the journey says a first tap shows its label and a second lands).
+- **Compared in** [space-flight-study.html](explorations/space-flight-study.html).
+- **Settles** D-052's open phone controls (drafts screen 09) and **replaces** the joystick in the feature doc, `design/components.md` and `experience/journey.md`.

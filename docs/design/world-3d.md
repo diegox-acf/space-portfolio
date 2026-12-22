@@ -44,7 +44,7 @@ Only one scene is mounted at a time; the other is disposed (geometries, material
 | Scene | Contents | Camera |
 |---|---|---|
 | **Observatory** | Hill, dome, sky gradient, stars (real-time sky, feature 09), skill constellations, black hole, name letters | Fixed, looking up; parallax nudge; limited drag to look around |
-| **System** | All destinations, asteroid belt, satellites, nebula, black hole, static star field, ship | Chase camera (flight), orbit camera (landed), GSAP paths (autopilot, swoops) |
+| **System** | All destinations, asteroid belt, satellites, nebula, black hole, static star field, ship | Three flight cameras: top-down, chase, high chase ([D-073](../decisions.md)); orbit camera (landed); GSAP paths (autopilot, swoops) |
 
 ## Layout
 

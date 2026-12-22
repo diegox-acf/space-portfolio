@@ -90,7 +90,7 @@ Offset = −pointer (−1…1) × factor × max, with max **28 px** horizontal a
 
 | Motion | Reduced version |
 |---|---|
-| S1–S4, camera swoops, autopilot flights | 250 ms crossfade or cut |
+| S1–S4, camera swoops, autopilot flights, camera view switches ([D-073](../decisions.md)) | 250 ms crossfade or cut |
 | C1 / C2 cards | 250 ms fade |
 | Hero name loop | Still name, slow glow on the ✦ |
 | Tagline typewriter | First phrase, still, no cursor |
