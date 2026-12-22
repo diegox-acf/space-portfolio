@@ -101,7 +101,8 @@ test.describe('a crash in a frame', () => {
     await page.evaluate(() => Object.assign(window, { __spCrash: false }))
     const button = tryAgain(page)
     const box = await button.boundingBox()
-    expect(box?.height ?? 0).toBeGreaterThanOrEqual(44)
+    // Layout can land a hair under a whole pixel (43.999996): round before comparing.
+    expect(Math.round(box?.height ?? 0)).toBeGreaterThanOrEqual(44)
     await button.click()
     await expect(notice(page)).toHaveCount(0)
     // Focus doesn't fall to the body when the button leaves: it goes to the hero heading.

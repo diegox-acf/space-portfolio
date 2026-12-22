@@ -132,9 +132,13 @@ export async function installClock(page: Page): Promise<void> {
   await page.clock.pauseAt(1000)
 }
 
-/** Waits for `<html data-universe>` to reach a status (data-model.md › Universe status). */
+/**
+ * Waits for `<html data-universe>` to reach a status (data-model.md › Universe status). 15 s, not the
+ * default 5: with many workers, software-rendered scenes load slowly. Timing requirements (SC-006's
+ * 1 s, the 8 s offer) are measured by their own checks, not by this wait.
+ */
 export async function waitForUniverse(page: Page, status: UniverseStatus): Promise<void> {
-  await expect(page.locator('html')).toHaveAttribute('data-universe', status)
+  await expect(page.locator('html')).toHaveAttribute('data-universe', status, { timeout: 15_000 })
 }
 
 /**
