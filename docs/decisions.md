@@ -275,3 +275,142 @@ Study pages referenced below live in [explorations/](explorations/).
 - **`Project.media`:** left out when missing, with no gap. `src` is a file on this site under `/media/` (the page policy allows only this site), `alt` is required, and a clip is a short muted video (`.webm` or `.mp4`). Placeholder content uses `[screenshot]`, which draws a dashed slot.
 - **Small and icon buttons:** the element itself is the 44 px touch area and the 36 px shape is drawn inside it. A margin is not clickable, so it can't count as touch area.
 - **Reduced-motion control:** the UI kit's pill switch (D-051), "Always reduce motion": off follows the system, on always reduces. This replaces the two radio buttons in the feature 01 plan.
+
+**D-055 · Hero: the silhouette hill and the asteroid return** · 2026-12-19 · Study: `space-hero-study.html`
+- **Hill (Diego):** H1, the drafts' silhouette. Hill and observatory are one `hill`-coloured shape, and the black hole lights their upper edge with a thin `orange` rim. This fixes the near-black hill hiding its own ink outline. From H3 the observatory takes an `orangeInk` door and `sun` windows. The telescope is `sun` and points at the black hole as it appears on screen.
+- **The name comes back on an asteroid (Diego):** replaces the Hawking re-form (D-004), which Diego didn't like: the black hole spitting the name out. After the flare (8.5–9.5 s), a small toon-shaded `cream` rock with an ink outline flies in from the upper left on a straight line at constant speed, in about 0.6 s. It trails a comet tail of three tapered bands (`orange` with an ink edge, `sun`, `cream`) that starts behind the rock. It cracks open where the name sits, between E and G. A `cream` ring and ink-edged shards fly out, and the letters pop back from the middle outward with the landing pop and print offset. The name is whole again at about 10.8 s.
+- **Depth:** the rock and its trail sit in the name's parallax layer (0.6), behind the HTML full-name line.
+- **Spaghettification, as rendered:** each letter becomes a thin ribbon (stretched along its path, thinned and shrinking), steps cream → sun → orange → red, and vanishes at the event horizon instead of drawing over the hole.
+- **Readable:** about half the loop (≈ 6 s of 12), above the ≥ 1/3 rule.
+- **The ✦ first** now applies to the pull only. On the return the letters pop out from the impact.
+- **Rejected:** hills H2 (lit poster) and H3 (layered print); returns R1 (slide in from the left) and R2 (print fade from the left), and the Hawking sparks.
+
+**D-056 · Launch and Terminal lead to plain-view stand-ins until features 03 and 05** · 2026-12-19 · From `/speckit-specify` on feature 002
+- **Decided (Diego):** the hero shows **▶ Launch** (with the orbiting spark) and **>_ Terminal** from feature 02, as designed. Until their features exist, they lead to real plain pages: Launch to the plain home page's Projects section, Terminal to the map page (`/system`). Both play the S3 poster swap.
+- **The remembered choice doesn't change:** a stand-in is a visit to plain content, not a pick of plain view, so the next visit to the home page still opens the hero.
+- **Feature 03** makes Launch play the warp; **feature 05** makes Terminal open the console.
+- **Rejected:** hiding both until their features ship (an emptier hero whose layout changes later); showing them as not available yet (buttons that do nothing break "every object maps to real content or a real action").
+
+**D-057 · The home page in universe mode: the hero first, the sections below** · 2026-12-19 · From `/speckit-clarify` on feature 002
+- **Decided (Diego):** in universe mode the home page's first screen is the Observatory hero, as designed. Scrolling down shows the same plain sections as plain view (cream cards on navy) and the footer, visible to everyone and reachable by keyboard. The scene pauses once it is scrolled away.
+- **Changes D-056 for Launch:** until feature 03, Launch scrolls down to the Projects section below the hero instead of swapping to plain view. Terminal still leads to the map page with the S3 poster swap.
+- **Changes `architecture.md`:** the plain sections are no longer hidden behind the hero on the home page. Feature 03 decides what the page does after the warp; destinations (feature 04) still replace the plain content with the canvas and cards.
+- **Why:** before the solar system exists, a visitor in universe mode can still read everything without an extra click, and sighted, keyboard and screen-reader visitors get the same page.
+- **Rejected:** hero only, with the sections hidden on screen but kept for screen readers and search engines (needs a click to read anything, and screen readers would announce content nobody can see or reach with Tab).
+
+**D-058 · "Continue in plain view" lasts one visit** · 2026-12-19 · From `/speckit-clarify` on feature 002
+- **Decided (Diego):** the "continue in plain view" link that appears when loading takes more than ~8 s switches to plain view for this visit only. The next visit tries the universe again.
+- **The deliberate pick stays the "plain view" link** (on the loading screen from the start, and in the hero): that one is remembered (`sp:view`).
+- **Why:** slowness is often temporary. Only a deliberate pick changes the remembered choice; a failure (the feature 02 fallback) and a stand-in (D-056) don't either.
+- **Rejected:** remembering it like the "plain view" link (one slow visit would turn the universe off until the visitor finds "Enter the universe").
+
+**D-059 · A remembered universe choice wins over data saver and slow connections** · 2026-12-19 · From `/speckit-clarify` on feature 002
+- **Decided (Diego):** data saver (Save-Data) and slow connections only change the default for visitors who haven't chosen: the site stays plain and offers "Enter the universe". A visitor who chose the universe before gets it every time.
+- **Lower tier:** while data saver is on or the connection is slow, the universe runs one device tier lower ([world-3d.md](design/world-3d.md)).
+- **Why:** it respects a deliberate pick, as D-056 and D-058 do, and plain view is always one click away.
+- **Rejected:** data saver always wins (a returning visitor would have to press "Enter the universe" on every visit).
+
+**D-060 · The hero is drawn like the picked study** · 2026-12-19 · From `/speckit-plan` on feature 002 (research R3)
+- **Decided (Diego):** the name's moving letters and the impact are drawn on a 2D canvas above the HTML name, in the page's own font (the system stack at 900, read from the HTML wordmark). The asteroid's trail is on a second 2D canvas behind the name. The rock itself is a 3D toon mesh with an ink outline.
+- **Grain over 3D:** the page's grain overlay covers the canvas, as in the study. There is no post-processing pass in feature 02.
+- **No bloom and no screen-space lensing in feature 02:** black hole E's drawn hump and arc are the lensing (D-053). Bloom and lensing distortion wait for the feature that needs them (the sun in 03).
+- **Why:** the wordmark's system font can't be loaded as a font file, so SDF text would need another font and the eaten letters wouldn't match the name. The 2D route costs no font download, no troika workers (blocked by the page policy) and about 35 KB less code, and the study already proves it (about 17.6k triangles, 15 draw calls). The render wins (D-048).
+- **Rejected:** drei `Text` with one SDF mesh per letter (the feature doc's open-question default); a grain and halftone post pass now.
+
+**D-061 · The stack for feature 02** · 2026-12-19 · From `/speckit-plan` on feature 002 (research R1, R7)
+- **Pinned:** three 0.187.0, @react-three/fiber 9.8.2, @react-three/drei 10.7.9 (`PerformanceMonitor` only), gsap 3.15.1 + @gsap/react 2.1.2, zustand 5.1.0, maath 0.10.8, detect-gpu 5.0.70.
+- **Measured:** 232 KB Brotli for all of them together. The hero is estimated at about 280 KB of its 1 MB budget.
+- **Not installed yet:** @react-three/postprocessing and drei `Text` (troika); they arrive with the feature that needs them.
+- **Page security policy:** no change. Every library fits inside the feature 01 policy. Any worker, WASM, `blob:` or `data:` URL later needs its own decision.
+- **GSAP stays out of the plain pages' first load:** the S3 swap, the stamp and the fades use CSS and the Web Animations API.
+
+**D-062 · Starting and loading the universe** · 2026-12-19 · From `/speckit-plan` on feature 002 (research R4, R5, R10)
+- **Before first paint,** the head script sets a provisional `data-view` (plain or universe) from `sp:view` and a cheap check, so the hero stage causes no layout shift.
+- **At idle,** a small separate chunk runs the real check: WebGL2, detect-gpu with its benchmark data copied into `public/gpu-benchmarks/<version>/` by the build, and the connection. Tiers: no WebGL2 or GPU tier 0 → none; phones → low; desktop tier 1/2/3 → low/medium/high; one step lower with data saver or a slow connection (D-059).
+- **With plain view remembered,** the device check doesn't run, so no universe file (scene, device check or benchmark data) is fetched (FR-021). "Enter the universe" shows from the head script's quick WebGL2 check, and runs the full check when it's clicked; if the tier is `none`, the visitor stays plain. Added after `/speckit-analyze` (I1).
+- **Slow connection** = data saver on, or `effectiveType` `slow-2g` or `2g`. Browsers without the Network Information API count as not slow.
+- **Real progress:** the finalize step writes `out/universe/files.json` (the universe's chunks and sizes). The loader reads those files as they stream, counting bytes for 11 segments, then imports them from the browser cache. The twelfth segment is the first frame. The build fails if the list can't be found.
+- **One frame driver:** the canvas runs with `frameloop="never"`, and our loop calls `advance()` inside a `try/catch`, so every failure reaches plain view.
+- **New motion tokens:** `heroLoop` (the 12 s timetable), `parallax` (depths, limits, tilt), `plainOffer` (8 s) and `pull` (1.6× and the zone).
+- **`check:size`** now also fails when the hero passes 1 MB or when three.js reaches any page's first load.
+
+**D-063 · The observatory gets antennas (O3)** · 2026-12-20 · From Diego's review of the built hero (T045), [space-hero-review.html](explorations/space-hero-review.html)
+- **Decided (Diego):** the observatory stays as built (D-055). Beside it stand a radio mast with two cross-arms and a `red` light on top, and a radio dish on the hill: a `cream` toon bowl with an ink outline on a `hill` pedestal, with a tripod and a `sun` feed, aimed at the black hole like the telescope.
+- **Nothing else changes on the building:** no lit slit, catwalk, railing, porthole or lamp.
+- **Budget:** about 1.4k more triangles. The antenna parts are merged by material, so they add only a few draw calls.
+- **Rejected:** O1 (as built: too plain); O2 (more detail on the building itself: too small to read at hero size); a 3D model file (no model files in v1, [world-3d.md](design/world-3d.md)).
+
+**D-064 · Black hole E: the disk bends up into the arc (J1)** · 2026-12-20 · From Diego's review of the built hero (T045)
+- **Decided (Diego):** the arc over the hole is no longer a separate image. The far half of the disk bends up over the hole and narrows to E's arc outline as the study draws it (its lowest point over the top of the hole, meeting the disk's outer edge at the sides), so every band runs from the disk into the arc without a break. The ink lines keep their width where the arc narrows.
+- **The camera-facing image** now draws only the arc below the hole and the thin `sun` photon ring.
+- **Thin, like E:** Diego asked for the arc as thin as the original design, not the wider first version of J1.
+- **Why:** the separate arc spaced its bands by its own width, so at the sides they met the disk's bands at different radii and the join showed a seam.
+- **Rejected:** J0 (as built, with the seam); J2 (an even ring with the disk laid over it: reads as a ringed planet).
+- **Amends** D-053: the hump is now part of the disk.
+
+**D-065 · The tagline turns on a split-flap board (T3)** · 2026-12-20 · From Diego's review of the built hero (T045)
+- **Decided (Diego):** in the universe hero, the tagline is a fixed lead, "Software developer ·", and a phrase on a split-flap board, like an old departures board. Every 3 s the board flips to the next phrase: each letter flips through two random letters before it settles, 55 ms per half flap and 24 ms between neighbouring cells. Each phrase is centred on the board, with blank flaps on both sides.
+- **The board:** one row of `ink` cells (0.66 em × 1.3 em, a `void` hinge line across the middle) with `cream` letters, as wide as the longest phrase. On narrow screens the letters shrink until the board fits the width; it never wraps.
+- **Timing:** every 3 s, independent of the name loop (Diego's pick over flipping only while the name is whole).
+- **Content:** the profile's tagline becomes a lead and a list of 1 to 6 phrases of at most 36 characters each ([content-model.md](experience/content-model.md)). Diego writes the phrases later; until then they are placeholders in brackets.
+- **Plain view** shows one still line: the lead and the first phrase. Page descriptions, link previews and the terminal's `whoami` use the same still line.
+- **Reduced motion** (the device setting or the site's switch): the board shows the first phrase and doesn't flip. The switch is also how a visitor stops the turning (WCAG 2.2.2), as it stops the name loop.
+- **Screen readers** hear the lead and every phrase once, as one line ("Software developer: builds systems from cloud to pixels, …"). The board is hidden from them, so flips are never announced.
+- **Rejected:** T0 (still), T1 (drum), T2 (roll); turning the tagline in plain view.
+- **Amends** D-050: the hero block's tagline.
+
+**D-066 · Plain view lists every tagline phrase in About (A)** · 2026-12-20 · From the analysis of the hero review changes
+- **Decided (Diego):** the About section, on the home page and on `/about`, shows one line under the bio with the lead and every phrase: "Software developer · phrase · phrase · …". The plain hero keeps the still line (the lead and the first phrase).
+- **Why:** with only the still line, phrases 2 to 6 could be read only in the universe, and the constitution says no content may be reachable only through 3D. The line is page text, so it shows with JavaScript off and screen readers read it.
+- **Look:** bold, the lead in `sun` and the phrases in `cream`, with "·" between them. On a cream card (`/about`) the lead is `orangeInk` and the phrases `ink`: `sun` on cream fails contrast, and the art direction's contrast rule gives accents on cream their ink colour (found by the accessibility check, 2026-12-20).
+- **In universe mode** the About section sits below the hero (D-057), so the line is there too.
+- **Rejected:** B, every phrase in the plain hero line (2 lines on a laptop, 4 on a phone); C, treating the phrases as restatements of the Stack and Experience content.
+- **Compared in** [space-tagline-plain.html](explorations/space-tagline-plain.html).
+- **Amends** D-065: plain view.
+
+**D-067 · The tagline board sits on its own line (L1)** · 2026-12-21 · From Diego's second look at the built hero (T045)
+- **Decided (Diego):** in the universe hero the split-flap board sits on its own line under "Software developer": left-aligned on a laptop, centred on a phone. The lead drops its "·", since nothing is left on its line to separate.
+- **One box:** from first paint the tagline is as tall as the lead's line plus a row of cells, on phones and laptops, so the swap from the still line to the board still moves nothing.
+- **Unchanged:** the still line ("Software developer · first phrase", in plain view and until the universe is ready), the About line (D-066), what screen readers hear, and the timing.
+- **Rejected:** L0 (as built: on a laptop the board on the lead's line); L2 (its own line, keeping the "·").
+- **Compared in** [space-hero-review-2.html](explorations/space-hero-review-2.html).
+- **Amends** D-065: where the board sits.
+
+**D-068 · The telescope becomes a refractor (S1)** · 2026-12-21 · From Diego's second look at the built hero (T045)
+- **Decided (Diego):** the telescope becomes a refractor: a `sun` tube with a wider dew shield at the front, `orangeInk` lips on the dew shield, two `orangeInk` cradle rings, and an `ink` focuser with an `orangeInk` eyepiece at the back. It sits a little further out of the dome so its front half shows, and it still points at the black hole and sways. No finder scope (Diego's pick).
+- **Why:** the plain tube read as a stick at hero size.
+- **Budget:** a few hundred more triangles; the parts are merged by material, so they add about two draw calls.
+- **Rejected:** S0 (as built); S2 (a big, short tube); S3 (a spyglass in three sections); a finder scope on S1.
+- **Compared in** [space-hero-review-2.html](explorations/space-hero-review-2.html).
+- **Amends** D-055 (the telescope) and D-063 ("the building stays as it is": the telescope is the one change Diego asked for).
+
+**D-069 · A narrower black hole disk (D1)** · 2026-12-21 · From Diego's third look at the built hero (T045)
+- **Decided (Diego):** the disk's outer edge comes in from 4.7 to 4.2 times the hole's radius, about 15% narrower rings. The hole, the thin arc over it (D-064) and the black hole's place and size on screen stay as they are; the four bands keep their share of the disk, and the arc still meets the disk's edge at the sides.
+- **Why:** the rings read too wide for the hole.
+- **Rejected:** D0 (as built); D2 (about 30% narrower); D3 (about 40% narrower, the outer bands get thin).
+- **Compared in** [space-hero-review-3.html](explorations/space-hero-review-3.html).
+- **Amends** D-053 (black hole E's proportions).
+
+**D-070 · The tagline is typed, not flipped (E1)** · 2026-12-21 · From Diego's third and fourth looks at the built hero (T045)
+- **Decided (Diego):** the phrase under "Software developer" changes like a typewriter: it is erased back to nothing, then the next phrase is typed in, letter by letter, with a `sun` block cursor blinking after it. Each phrase stays whole for 3 s before it is erased. The letters are the site's monospace font at 700, so every letter has the same width. The line stays on its own line under the lead (D-067): left-aligned on a laptop, centred on a phone; on a narrow phone the letters shrink so the longest phrase fits one line.
+- **Timing:** erase 28 ms a letter, a 180 ms pause, then type 42 ms a letter plus up to 30 ms of random unevenness.
+- **Reduced motion:** the first phrase, still, and no cursor.
+- **Unchanged:** what screen readers hear (the lead and every phrase once, never a letter), the still line in plain view and the About line (D-066).
+- **Why:** on the split-flap board the hinge line crossed the letters, and wide letters such as W and m didn't fit their flap; Diego preferred another effect after comparing five.
+- **Rejected:** E0 (the split-flap with fixed-width letters and the hinge behind them); E2 (decode); E3 (ticker); E4 (print stamp). The hinge options F0 to F3 of review 3 lapse with the board.
+- **Compared in** [space-hero-review-3.html](explorations/space-hero-review-3.html) and [space-hero-review-4.html](explorations/space-hero-review-4.html).
+- **Replaces** the split-flap effect of D-065 (its 3 s rhythm and the rest of D-065 stay) and the board of D-067 (the own line stays).
+
+**D-071 · Constellations and three planets in the hero sky (B4)** · 2026-12-21 · From Diego's fourth look at the built hero (T045)
+- **Decided (Diego):** the hero sky gets two placeholder constellations (a dipper and a W, faint `cream` lines between brighter stars) and three small planets in the style of the solar system's: a `teal` banded planet with `orange` and `sun` rings (the model samples' planet), a `red` planet with `orangeInk` craters, and a small `orange` planet with `sun` bands. Toon shaded with ink outlines, far away (they move like the far stars). The planets are spread across the sky (one high in the middle, one low in the middle, one on the right on a laptop), not grouped near the black hole (Diego), and everything stays clear of the name, the tagline, the black hole and "plain view" on a laptop and on a phone.
+- **Why:** with stars only, the sky felt empty.
+- **Placeholders:** feature 09 replaces them with the visitor's real sky: real constellations, and the real moon and planets.
+- **Rejected:** B0 (stars only); B1 (constellations only); B2 (planets only); B3 (skill constellations, which stay planned for feature 09); a moon (Diego's pick).
+- **Compared in** [space-hero-review-4.html](explorations/space-hero-review-4.html).
+
+**D-072 · The hero waits for the loading screen to leave** · 2026-12-21 · From Diego's look at the built loading screen (T045)
+- **Decided (Diego):** at T–00 the patch stamps and the whole loading screen (ring, countdown) fades out over 550 ms (`duration.open`). Only then do the black hole, the hero's buttons and the tagline fade in, together, over the same 550 ms. Nothing of the loading screen shows over the hero, and nothing of the hero shows under the loading screen.
+- **Why:** before, the hero appeared at T–00 in one frame while the ring and "T–00" still sat over the black hole for half a second.
+- **Reduced motion:** no stamp, so the hero arrives with the 250 ms fade as soon as its first frame is drawn, as before.
+- **Cost:** the hero shows about half a second later than before.
+- **Amends** the T–00 moment of feature 02 (FR-006).

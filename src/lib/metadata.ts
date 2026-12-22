@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { profile } from '../../content/index.ts'
-import { unwrap } from '../../content/placeholder.ts'
+import { unbracket } from '../../content/placeholder.ts'
 import { site } from '../../content/site.ts'
 
 /** "About · Diegox"; the home page is "Diegox · Diego Adrian Charca Flores" (contracts/routes.md). */
@@ -35,7 +35,7 @@ type PageInput = {
  */
 export function pageMetadata({ path, title, description }: PageInput): Metadata {
   const fullTitle = pageTitle(title)
-  const text = unwrap(description)
+  const text = unbracket(description)
   return {
     title: fullTitle,
     description: text,

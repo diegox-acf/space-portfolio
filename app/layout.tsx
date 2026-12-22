@@ -1,10 +1,13 @@
 import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
-import { profile, site } from '../content/index.ts'
+import { site, taglineLine } from '../content/index.ts'
 import { pageTitle, robotsFor } from '../src/lib/metadata.ts'
 import { BOOT_SCRIPT } from '../src/plain/boot-script.ts'
 import { SiteFooter } from '../src/plain/site-footer.tsx'
 import { SiteHeader } from '../src/plain/site-header.tsx'
+import { UniverseGate } from '../src/plain/universe-gate.tsx'
+import { Announcer } from '../src/ui/announcer.tsx'
+import { FailureNotice } from '../src/ui/failure-notice.tsx'
 import { Grain } from '../src/ui/grain.tsx'
 import { palette } from '../tokens/generated/tokens.ts'
 import './globals.css'
@@ -13,7 +16,7 @@ export const metadata: Metadata = {
   // Relative addresses in page metadata (canonical, og:image) are resolved against this (FR-023).
   metadataBase: new URL(site.url),
   title: pageTitle(),
-  description: profile.tagline,
+  description: taglineLine(),
   icons: { icon: { url: '/favicon.svg', type: 'image/svg+xml' } },
   // Pages replace this whole; it catches a page that forgets the helpers (FR-025).
   robots: robotsFor(true),
@@ -25,7 +28,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    // The boot script sets data-js and data-motion before React loads.
+    // The boot script sets data-js, data-motion and a provisional data-view before React loads.
     <html lang="en" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />
@@ -37,10 +40,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         >
           Skip to content
         </a>
+        <FailureNotice />
         <SiteHeader />
         {children}
         <SiteFooter />
         <Grain />
+        <Announcer />
+        <UniverseGate />
       </body>
     </html>
   )

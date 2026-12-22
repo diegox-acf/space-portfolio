@@ -1,12 +1,16 @@
 // pnpm check:size: the Brotli size of the scripts each exported page loads (contracts/commands.md).
 // Budget from docs/engineering/quality.md: under 150 KB for the plain view. Runs after `pnpm build`.
-import { readFileSync, readdirSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join, sep } from 'node:path'
 import { brotliCompressSync, constants } from 'node:zlib'
 import { scriptElements, startTags } from './html-tags.ts'
 
 /** 150 KB, in bytes. */
 export const LIMIT = 150 * 1024
+/** The hero's budget (quality.md): 1 MB Brotli for the universe and the device's benchmark data. */
+export const HERO_LIMIT = 1024 * 1024
+/** A string only three.js's renderer carries: in a first-load script, it means 3D leaked in. */
+const THREE_SIGN = 'WebGLRenderer'
 
 export type PageSize = { page: string; type: string; bytes: number }
 
@@ -44,31 +48,38 @@ export function pageType(page: string): (typeof TYPES)[number] {
   return 'Page'
 }
 
-/** Measures every HTML page of the export. Each script file is compressed once. */
-export function measureExport(dir: string): PageSize[] {
-  const cache = new Map<string, number>()
-  const size = (src: string, page: string) => {
+const brotli = (body: Buffer) =>
+  brotliCompressSync(body, { params: { [constants.BROTLI_PARAM_QUALITY]: 11 } }).length
+
+const posixFiles = (dir: string) =>
+  (readdirSync(dir, { recursive: true }) as string[]).map((path) => path.split(sep).join('/'))
+
+/** Reads the export's own scripts by their URL, once each. Other sites' scripts stop the check. */
+function scriptReader(dir: string) {
+  const cache = new Map<string, Buffer>()
+  return (src: string, page: string): { path: string; body: Buffer } => {
     if (!src.startsWith('/') || src.startsWith('//')) {
       throw new Error(
         `${page} loads ${src} from another site; only this site's scripts are allowed`,
       )
     }
     const path = new URL(src, 'https://site.invalid/').pathname
-    let bytes = cache.get(path)
-    if (bytes === undefined) {
-      let body: Buffer
+    let body = cache.get(path)
+    if (body === undefined) {
       try {
         body = readFileSync(join(dir, ...path.split('/').filter(Boolean)))
       } catch {
         throw new Error(`${page} loads ${src}, which is not in the export`)
       }
-      bytes = brotliCompressSync(body, { params: { [constants.BROTLI_PARAM_QUALITY]: 11 } }).length
-      cache.set(path, bytes)
+      cache.set(path, body)
     }
-    return bytes
+    return { path, body }
   }
-  return (readdirSync(dir, { recursive: true }) as string[])
-    .map((path) => path.split(sep).join('/'))
+}
+
+/** The export's HTML pages with the scripts each one loads on first paint. */
+function pagesWithScripts(dir: string): { page: string; scripts: string[] }[] {
+  return posixFiles(dir)
     .filter((page) => page.endsWith('.html'))
     .sort()
     .map((page) => {
@@ -76,30 +87,115 @@ export function measureExport(dir: string): PageSize[] {
       // No scripts at all means the markup changed and the check would measure nothing.
       if (scripts.length === 0)
         throw new Error(`${page} loads no scripts that the size check can see`)
-      return {
-        page,
-        type: pageType(page),
-        bytes: scripts.reduce((sum, src) => sum + size(src, page), 0),
-      }
+      return { page, scripts }
     })
+}
+
+/** Measures every HTML page of the export. Each script file is compressed once. */
+export function measureExport(dir: string): PageSize[] {
+  const read = scriptReader(dir)
+  const sizes = new Map<string, number>()
+  const size = (src: string, page: string) => {
+    const { path, body } = read(src, page)
+    let bytes = sizes.get(path)
+    if (bytes === undefined) {
+      bytes = brotli(body)
+      sizes.set(path, bytes)
+    }
+    return bytes
+  }
+  return pagesWithScripts(dir).map(({ page, scripts }) => ({
+    page,
+    type: pageType(page),
+    bytes: scripts.reduce((sum, src) => sum + size(src, page), 0),
+  }))
+}
+
+export type Found3d = { page: string; script: string }
+
+/** First-load scripts that carry three.js: none may (FR-021, contracts/commands.md). */
+export function firstLoad3d(dir: string): Found3d[] {
+  const read = scriptReader(dir)
+  return pagesWithScripts(dir).flatMap(({ page, scripts }) =>
+    scripts
+      .filter((src) => read(src, page).body.includes(THREE_SIGN))
+      .map((script) => ({ page, script })),
+  )
+}
+
+export type HeroSize = { bytes: number; chunks: number; benchmark: number }
+
+/** The hero's download: the universe chunks plus the largest GPU benchmark file, in Brotli. */
+export function measureHero(dir: string): HeroSize {
+  let listed: unknown
+  try {
+    listed = JSON.parse(readFileSync(join(dir, 'universe', 'files.json'), 'utf8'))
+  } catch {
+    throw new Error('Hero: universe/files.json is missing from the export; run pnpm build')
+  }
+  const files = (listed as { files?: unknown }).files
+  if (!Array.isArray(files) || !files.every((file) => typeof file?.path === 'string'))
+    throw new Error('Hero: universe/files.json is not a file list')
+  if (files.length === 0) throw new Error('Hero: universe/files.json lists no files')
+  const read = scriptReader(dir)
+  const chunks = (files as { path: string }[]).reduce(
+    (sum, file) => sum + brotli(read(file.path, 'universe/files.json').body),
+    0,
+  )
+  // The build copies the benchmark data (pnpm build runs copy-gpu-benchmarks); missing is a bug.
+  const benchmarks = join(dir, 'gpu-benchmarks')
+  if (!existsSync(benchmarks))
+    throw new Error('Hero: gpu-benchmarks is missing from the export; run pnpm build')
+  let benchmark = 0
+  for (const file of posixFiles(benchmarks)) {
+    if (file.endsWith('.json'))
+      benchmark = Math.max(benchmark, brotli(readFileSync(join(benchmarks, file))))
+  }
+  return { bytes: chunks + benchmark, chunks, benchmark }
 }
 
 const kb = (bytes: number) => (bytes / 1024).toFixed(1)
 
-/** One line per page type, with its largest page. Exit code 1 if any page is over the limit. */
-export function formatSizeReport(pages: PageSize[]): { text: string; exitCode: 0 | 1 } {
+/**
+ * One line per page type, with its largest page, then the hero and first-load lines when given.
+ * Exit code 1 if any page is over the limit, the hero is over 1 MB, or 3D code is in a first load.
+ */
+export function formatSizeReport(
+  pages: PageSize[],
+  universe?: { hero: HeroSize; firstLoad3d: Found3d[] },
+): { text: string; exitCode: 0 | 1 } {
   const lines = [`Scripts (Brotli), limit ${kb(LIMIT).replace(/\.0$/, '')} KB:`]
+  let failed = pages.some((p) => p.bytes > LIMIT)
   for (const type of TYPES) {
     const largest = pages.filter((p) => p.type === type).sort((a, b) => b.bytes - a.bytes)[0]
     if (!largest) continue
     const over = largest.bytes > LIMIT ? '  over the limit' : ''
     lines.push(`  ${type.padEnd(12)}${kb(largest.bytes).padStart(5)} KB  ${largest.page}${over}`)
   }
-  return { text: lines.join('\n'), exitCode: pages.some((p) => p.bytes > LIMIT) ? 1 : 0 }
+  if (universe) {
+    const { hero, firstLoad3d: found } = universe
+    if (hero.bytes > HERO_LIMIT) {
+      failed = true
+      lines.push(`Hero: ${kb(hero.bytes)} KB is over 1 MB`)
+    } else {
+      lines.push(
+        `Hero: ${kb(hero.bytes)} KB (Brotli) of 1 MB · universe chunks ${kb(hero.chunks)} KB + ` +
+          `largest GPU benchmark ${kb(hero.benchmark)} KB`,
+      )
+    }
+    if (found.length > 0) failed = true
+    for (const { page, script } of found)
+      lines.push(`First load: 3D code found in ${page} (${script})`)
+    if (found.length === 0) lines.push('First load: no 3D code on any page')
+  }
+  return { text: lines.join('\n'), exitCode: failed ? 1 : 0 }
 }
 
 if (import.meta.main) {
-  const { text, exitCode } = formatSizeReport(measureExport('out'))
+  const { text, exitCode } = formatSizeReport(measureExport('out'), {
+    hero: measureHero('out'),
+    firstLoad3d: firstLoad3d('out'),
+  })
   if (exitCode === 0) console.log(text)
   else console.error(text)
   process.exitCode = exitCode

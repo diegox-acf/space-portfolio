@@ -1,0 +1,169 @@
+// The view and the universe's status (data-model.md › Universe status). A vanilla zustand store,
+// so the frame driver and the loader can read it outside React; html attributes follow it.
+import { useStore } from 'zustand'
+import { createStore, type StoreApi } from 'zustand/vanilla'
+import { dropTier, type Tier } from './tier.ts'
+import { NO_PROGRESS, type LoadProgress } from './universe-types.ts'
+import { visit, writeViewChoice, type ViewChoice } from './view-choice.ts'
+
+export type UniverseStatus = 'off' | 'checking' | 'loading' | 'ready' | 'failed'
+
+export interface ModeState {
+  view: ViewChoice
+  universe: UniverseStatus
+  tier: Tier | null
+  /** Whether "Enter the universe" is shown; null until the start decision has run (FR-020). */
+  canEnter: boolean | null
+  /** The loader's progress (data-model.md › Loading progress); reset each time loading starts. */
+  progress: LoadProgress
+  /** The scene drew its first frame while still loading: T–00, the stamp is playing (D-072). */
+  drawn: boolean
+  /** The loader reports progress; ignored unless loading. */
+  setProgress: (progress: LoadProgress) => void
+  /** The start decision said "offer" or "unavailable": stay plain (data-model.md › Start decision). */
+  stayPlain: (canEnter: boolean) => void
+  /** off → checking: the start decision said "start". */
+  start: () => void
+  /** checking → loading, or → off when the device can't run it. */
+  checked: (tier: Tier) => void
+  /**
+   * The scene drew its first frame. With `wait` > 0 (the loading screen's stamp, D-072) the status
+   * stays loading with `drawn` set, and becomes ready after `wait` ms; otherwise ready at once.
+   */
+  firstFrame: (wait?: number) => void
+  /** loading or ready → failed. Never writes sp:view (FR-024). */
+  fail: () => void
+  /** failed → checking, clearing failedThisVisit. */
+  tryAgain: () => void
+  /** The "plain view" link, from any status: → off, writes sp:view = plain. */
+  pickPlain: () => void
+  /** "continue in plain view": → off for this visit only (D-058). */
+  continueInPlain: () => void
+  /** "Enter the universe": writes sp:view = universe and starts it. */
+  enter: () => void
+  /** PerformanceMonitor: one step lower, never up. */
+  dropTier: () => void
+}
+
+export type ModeStore = StoreApi<ModeState>
+
+/** `initialView` is the head script's provisional `data-view`. */
+export function createModeStore(initialView: ViewChoice): ModeStore {
+  // The wait between the first frame and ready (D-072); any other change of status cancels it.
+  let stamp: ReturnType<typeof setTimeout> | undefined
+  const cancelStamp = () => {
+    clearTimeout(stamp)
+    stamp = undefined
+  }
+  return createStore<ModeState>()((set, get) => ({
+    view: initialView,
+    universe: 'off',
+    tier: null,
+    canEnter: null,
+    progress: NO_PROGRESS,
+    drawn: false,
+
+    setProgress: (progress) => {
+      if (get().universe === 'loading') set({ progress })
+    },
+    stayPlain: (canEnter) => {
+      if (get().universe === 'off') set({ view: 'plain', canEnter })
+    },
+    start: () => {
+      if (get().universe !== 'off') return
+      cancelStamp()
+      set({ universe: 'checking', view: 'universe', progress: NO_PROGRESS, drawn: false })
+    },
+    checked: (tier) => {
+      if (get().universe !== 'checking') return
+      if (tier === 'none') set({ universe: 'off', view: 'plain', tier, canEnter: false })
+      else set({ universe: 'loading', tier, canEnter: true })
+    },
+    firstFrame: (wait = 0) => {
+      const { universe, drawn } = get()
+      if (universe !== 'loading' || drawn) return
+      if (wait <= 0) {
+        set({ universe: 'ready' })
+        return
+      }
+      set({ drawn: true })
+      // A plain pick or a failure during the wait cancels it, and wins.
+      cancelStamp()
+      stamp = setTimeout(() => {
+        stamp = undefined
+        if (get().universe === 'loading' && get().drawn) set({ universe: 'ready', drawn: false })
+      }, wait)
+    },
+    fail: () => {
+      // From checking: the device-check file failed to download.
+      const { universe } = get()
+      if (universe !== 'checking' && universe !== 'loading' && universe !== 'ready') return
+      cancelStamp()
+      visit.markFailed()
+      set({ universe: 'failed', view: 'plain', drawn: false })
+    },
+    tryAgain: () => {
+      if (get().universe !== 'failed') return
+      cancelStamp()
+      visit.clearFailed()
+      set({ universe: 'checking', view: 'universe', progress: NO_PROGRESS, drawn: false })
+    },
+    pickPlain: () => {
+      cancelStamp()
+      writeViewChoice('plain')
+      set({ universe: 'off', view: 'plain', drawn: false })
+    },
+    continueInPlain: () => {
+      cancelStamp()
+      visit.markPlainThisVisit()
+      set({ universe: 'off', view: 'plain', drawn: false })
+    },
+    enter: () => {
+      writeViewChoice('universe')
+      const { universe } = get()
+      if (universe === 'failed') visit.clearFailed()
+      if (universe === 'off' || universe === 'failed')
+        set({ universe: 'checking', progress: NO_PROGRESS, drawn: false })
+      set({ view: 'universe' })
+    },
+    dropTier: () => {
+      const { tier } = get()
+      if (tier) set({ tier: dropTier(tier) })
+    },
+  }))
+}
+
+/** Keeps `data-view` and `data-universe` on `root` in step with the store. Returns a stop function. */
+export function syncHtml(store: ModeStore, root: HTMLElement): () => void {
+  const write = ({ view, universe }: ModeState) => {
+    root.setAttribute('data-view', view)
+    root.setAttribute('data-universe', universe)
+  }
+  write(store.getState())
+  return store.subscribe(write)
+}
+
+// One store per page load, created on first use in the browser from the head script's
+// provisional data-view.
+let shared: ModeStore | undefined
+let serverStore: ModeStore | undefined
+
+export function modeStore(): ModeStore {
+  // Prerendering has no <html> to read. The server store stays plain and never changes; the
+  // client store starts with the same universe status, tier and progress, so hydration matches.
+  if (typeof document === 'undefined') return (serverStore ??= createModeStore('plain'))
+  shared ??= createModeStore(
+    document.documentElement.getAttribute('data-view') === 'universe' ? 'universe' : 'plain',
+  )
+  return shared
+}
+
+/** For tests: start the next test with a fresh store. */
+export function resetModeStore(): void {
+  shared = undefined
+}
+
+/** React access to the shared store. */
+export function useMode<T>(selector: (state: ModeState) => T): T {
+  return useStore(modeStore(), selector)
+}

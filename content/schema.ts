@@ -1,12 +1,13 @@
 // Content schemas, checked before every build (FR-019). Fields: docs/experience/content-model.md.
-// Rules: specs/001-plain-view/data-model.md › Rules (V1–V3, V5–V7, V11) and › Placeholders.
+// Rules: specs/001-plain-view/data-model.md › Rules (V1–V3, V5–V7, V11) and › Placeholders;
+// V12 (the tagline): specs/002-loading-and-hero/data-model.md › Tagline.
 // The TypeScript types come from these schemas. Only scripts and tests import this file;
 // pages import types with `import type`, so zod never reaches the browser.
 import { z } from 'zod'
 import { palette } from '../tokens/generated/tokens.ts'
-import { isPlaceholder, unwrap } from './placeholder.ts'
+import { isPlaceholder, unbracket, unwrap } from './placeholder.ts'
 
-export { isPlaceholder, unwrap }
+export { isPlaceholder, unbracket, unwrap }
 
 const text = z.string().trim().min(1)
 const markdown = text
@@ -50,10 +51,27 @@ export const linkSchema = z.strictObject({
   kind: z.enum(['email', 'github', 'linkedin', 'x', 'site', 'other']),
 })
 
+// V12: the tagline is a lead and 1 to 6 phrases for the split-flap board (D-065). Each is one
+// line; a phrase holds at most 36 characters, not counting placeholder brackets (every pair,
+// wherever it sits: the same rule as link previews).
+const oneLine = text.refine((v) => !/[\r\n]/.test(v), { error: 'one line only' })
+export const TAGLINE_PHRASE_MAX = 36
+export const taglineSchema = z.strictObject({
+  lead: oneLine,
+  phrases: z
+    .array(
+      oneLine.refine((v) => unbracket(v).length <= TAGLINE_PHRASE_MAX, {
+        error: `at most ${TAGLINE_PHRASE_MAX} characters (V12)`,
+      }),
+    )
+    .min(1, { error: 'at least one phrase (V12)' })
+    .max(6, { error: 'at most 6 phrases (V12)' }),
+})
+
 export const profileSchema = z.strictObject({
   fullName: text,
   nickname: text,
-  tagline: text,
+  tagline: taglineSchema,
   bio: markdown,
   location: text.optional(),
   careerStartYear: year,

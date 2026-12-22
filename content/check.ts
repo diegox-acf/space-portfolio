@@ -1,4 +1,5 @@
-// The content check (FR-019 to FR-021): specs/001-plain-view/data-model.md › Rules V1–V11.
+// The content check (FR-019 to FR-021): specs/001-plain-view/data-model.md › Rules V1–V11, and
+// V12 (the tagline) in specs/002-loading-and-hero/data-model.md › Tagline.
 // It returns every problem, not only the first, and the list of placeholders.
 // Output format: contracts/commands.md › Content check output. Scripts and tests only.
 import { colophon } from './colophon.ts'
@@ -134,7 +135,7 @@ export function checkContent(input: ContentInput): CheckResult {
     }
   }
 
-  // V1, V2, V5, V6, V7, V11: the schemas. A field already reported as a phone is not repeated.
+  // V1, V2, V5, V6, V7, V11, V12: the schemas. A field already reported as a phone is not repeated.
   for (const file of files) {
     const result = contentFiles[file].safeParse(input[file])
     if (result.success) continue

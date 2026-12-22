@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import { sitePages } from '../../src/lib/site-map.ts'
+import { settled, test as universeTest, waitForUniverse } from './support/universe.ts'
 
 // FR-014, SC-006. Every route at both sizes.
 const routes = [...sitePages.map((p) => p.path), '/nope']
@@ -58,6 +59,17 @@ for (const path of routes) {
         document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet]
       })
       expect(await fits()).toBe(true)
+      // The fonts are the system's (tokens/typography): Linux falls back to DejaVu Sans, which is
+      // wider than Segoe UI or San Francisco. Verdana has about its width, so the check also holds
+      // with Linux metrics on Windows and macOS.
+      await page.evaluate(() => {
+        const sheet = new CSSStyleSheet()
+        sheet.replaceSync(
+          ':root { --font-body: Verdana, "DejaVu Sans", sans-serif; --font-display: Verdana, "DejaVu Sans", sans-serif; }',
+        )
+        document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet]
+      })
+      expect(await fits()).toBe(true)
     })
   })
 }
@@ -73,6 +85,9 @@ test('the skip link comes first and moves focus to the content', async ({ page }
 test('Tab follows reading order: header, then main, then footer', async ({ page }, info) => {
   test.skip(info.project.name === 'phone', 'keyboard order is checked on the laptop')
   await page.goto('/')
+  // The head script guesses the universe until the device check refuses headless Chromium's
+  // software renderer (feature 02, D-062); the plain header shows from then on.
+  await expect(page.locator('html')).toHaveAttribute('data-view', 'plain')
   const order: string[] = []
   for (let i = 0; i < 60; i++) {
     await page.keyboard.press('Tab')
@@ -151,5 +166,122 @@ test.describe('long content (spec edge case, FR-013)', () => {
       () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
     )
     expect(fits).toBe(true)
+  })
+})
+
+// Feature 02 (FR-030): the hero, the loading screen and the failure notice in forced colours and
+// at 200 % zoom. Zoom is a halved laptop viewport (1280 × 800 at 200 % is 640 × 400 CSS px).
+universeTest.describe('the universe screens', () => {
+  universeTest.use({ crashHook: true })
+
+  /** Counts shown links and controls with no size: in forced colours they would be invisible. */
+  const sizeless = (page: Page) =>
+    page.locator('a, button').evaluateAll(
+      (els) =>
+        els.filter((el) => {
+          const r = (el as HTMLElement).getBoundingClientRect()
+          return (el as HTMLElement).offsetParent !== null && (r.width === 0 || r.height === 0)
+        }).length,
+    )
+  const fits = (page: Page) =>
+    page.evaluate(
+      () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+    )
+  /** Slows the scene's files so the loading screen stays up. */
+  const slowScene = (page: Page) =>
+    page.route('**/_next/static/chunks/**', async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 2500))
+      await route.continue()
+    })
+
+  for (const zoom of [false, true]) {
+    const label = zoom ? 'at 200 % zoom' : 'in forced colours'
+    universeTest.describe(label, () => {
+      universeTest.beforeEach(async ({ page, isMobile }) => {
+        universeTest.skip(isMobile && zoom, 'zoom is checked on the laptop')
+        if (zoom) await page.setViewportSize({ width: 640, height: 400 })
+        else await page.emulateMedia({ forcedColors: 'active' })
+      })
+
+      universeTest('the loading screen', async ({ page }) => {
+        await slowScene(page)
+        await page.goto('/')
+        await waitForUniverse(page, 'loading')
+        await expect(page.getByRole('progressbar', { name: 'Loading the universe' })).toBeVisible()
+        await expect(page.locator('.loading-plain')).toBeVisible()
+        expect(await sizeless(page)).toBe(0)
+        expect(await fits(page)).toBe(true)
+      })
+
+      universeTest('the hero', async ({ page }) => {
+        await page.goto('/')
+        await waitForUniverse(page, 'ready')
+        await settled(page)
+        for (const name of ['Launch', 'plain view'])
+          await expect(page.getByRole('button', { name })).toBeVisible()
+        await expect(page.getByRole('link', { name: 'Terminal' })).toBeVisible()
+        expect(await sizeless(page)).toBe(0)
+        expect(await fits(page)).toBe(true)
+        // In forced colours the visitor's theme sets the contrast, and axe reads Chromium's unforced
+        // text fill (cream) instead of the forced colour it paints, so it checks contrast only at zoom.
+        const axe = new AxeBuilder({ page }).include('.hero')
+        const results = await (zoom ? axe : axe.disableRules(['color-contrast'])).analyze()
+        expect(results.violations).toEqual([])
+      })
+
+      universeTest('the failure notice', async ({ page }) => {
+        await page.goto('/')
+        await waitForUniverse(page, 'ready')
+        await page.evaluate(() => Object.assign(window, { __spCrash: true }))
+        // Next.js adds its own empty alert (the route announcer), so the notice is found by class.
+        const notice = page.locator('.failure-notice[role="alert"]')
+        await expect(notice).toBeVisible()
+        await expect(page.getByRole('button', { name: 'try again' })).toBeInViewport()
+        expect(await notice.evaluate((el) => getComputedStyle(el).borderStyle)).toBe('solid')
+        expect(await sizeless(page)).toBe(0)
+        expect(await fits(page)).toBe(true)
+      })
+    })
+  }
+})
+
+// Short screens (a laptop at 200 % zoom, a phone on its side): the buttons and the loading links
+// come after the tagline, never over the name (1.4.4, 1.4.10; app/globals.css › short).
+universeTest.describe('short screens', () => {
+  universeTest.skip(({ isMobile }) => isMobile, 'sizes are set by hand')
+  const bottomOf = (page: Page, selector: string) =>
+    page.locator(selector).evaluate((el) => el.getBoundingClientRect().bottom)
+  const topOf = (page: Page, selector: string) =>
+    page.locator(selector).evaluate((el) => el.getBoundingClientRect().top)
+
+  for (const [width, height] of [
+    [640, 400],
+    [844, 390],
+  ] as const) {
+    universeTest(
+      `${width} × ${height}: the hero's buttons sit below the tagline`,
+      async ({ page }) => {
+        await page.setViewportSize({ width, height })
+        await page.goto('/')
+        await waitForUniverse(page, 'ready')
+        await settled(page)
+        expect(await topOf(page, '.hero-actions')).toBeGreaterThanOrEqual(
+          await bottomOf(page, '.tagline'),
+        )
+      },
+    )
+  }
+
+  universeTest('640 × 400: the loading links sit below the tagline', async ({ page }) => {
+    await page.setViewportSize({ width: 640, height: 400 })
+    await page.route('**/_next/static/chunks/**', async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 2500))
+      await route.continue()
+    })
+    await page.goto('/')
+    await waitForUniverse(page, 'loading')
+    expect(await topOf(page, '.loading-plain')).toBeGreaterThanOrEqual(
+      await bottomOf(page, '.tagline'),
+    )
   })
 })

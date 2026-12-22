@@ -2,6 +2,7 @@
 // and writes each page's security policy (research R1, contracts/headers.md).
 import { createHash } from 'node:crypto'
 import {
+  mkdirSync,
   readFileSync,
   readdirSync,
   renameSync,
@@ -11,6 +12,7 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { join, sep } from 'node:path'
+import { pageScripts } from './check-size.ts'
 import { scriptElements, startTags } from './html-tags.ts'
 
 export interface FinalizeResult {
@@ -147,11 +149,92 @@ export function addPolicies(dir: string): number {
   return pages.length
 }
 
+// --- Universe manifest (research R5, contracts/commands.md) ------------------------------------
+// The loading ring counts the universe's bytes as they stream, so the build lists the files the
+// universe import loads. Turbopack writes that list into the loader's chunk as
+// `Promise.all(["static/chunks/a.js","static/chunks/b.js"].map(…))`; the universe entry's chunk is
+// the one holding the marker string. Chunks the home page already loads on first paint (shared
+// code such as the tokens) are not universe files: they are left out (FR-003, FR-021).
+
+export const UNIVERSE_MARKER = 'sp:universe-entry'
+const CHUNKS = '_next/static/chunks'
+const NOT_FOUND =
+  `Finalize: universe chunks not found (marker "${UNIVERSE_MARKER}"). ` +
+  'The loading ring would have no real progress.'
+
+export interface UniverseManifest {
+  files: { path: string; bytes: number }[]
+  /** Total raw bytes: streaming reads count decoded bytes. */
+  bytes: number
+}
+
+/** Every chunk list in a chunk's code: arrays made only of "static/chunks/…" strings. */
+function chunkLists(code: string): string[][] {
+  const lists: string[][] = []
+  for (const match of code.matchAll(/\[((?:"static\/chunks\/[^"]+"\s*,?\s*)+)\]/g)) {
+    lists.push([...(match[1] ?? '').matchAll(/"(static\/chunks\/[^"]+)"/g)].map((m) => m[1] ?? ''))
+  }
+  return lists
+}
+
+/** Script paths the home page loads on first paint, if the export has a home page. */
+function homeScripts(dir: string): Set<string> {
+  try {
+    return new Set(pageScripts(readFileSync(join(dir, 'index.html'), 'utf8')))
+  } catch (error) {
+    // Only a missing home page means "nothing loads at first paint"; anything else is a bug.
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return new Set()
+    throw error
+  }
+}
+
+/** The files the universe import loads, with their raw sizes. Throws if they can't be found. */
+export function findUniverseFiles(dir: string): UniverseManifest {
+  const root = join(dir, ...CHUNKS.split('/'))
+  let names: string[]
+  try {
+    names = entries(root).filter((name) => name.endsWith('.js'))
+  } catch {
+    throw new Error(NOT_FOUND)
+  }
+  const code = new Map(names.map((name) => [name, readFileSync(join(root, name), 'utf8')]))
+  const entryChunks = names.filter((name) => code.get(name)?.includes(UNIVERSE_MARKER))
+  if (entryChunks.length === 0) throw new Error(NOT_FOUND)
+  const wanted = new Set(entryChunks.map((name) => `static/chunks/${name}`))
+  const listed = new Set<string>()
+  for (const source of code.values()) {
+    for (const list of chunkLists(source)) {
+      if (list.some((chunk) => wanted.has(chunk))) list.forEach((chunk) => listed.add(chunk))
+    }
+  }
+  if (![...wanted].every((chunk) => listed.has(chunk))) throw new Error(NOT_FOUND)
+  const firstPaint = homeScripts(dir)
+  const own = [...listed].filter((chunk) => !firstPaint.has(`/_next/${chunk}`))
+  const files = own.map((chunk) => {
+    const path = `/_next/${chunk}`
+    try {
+      return { path, bytes: statSync(join(dir, '_next', ...chunk.split('/'))).size }
+    } catch {
+      throw new Error(`Finalize: the universe chunk ${path} is listed but not in the export`)
+    }
+  })
+  return { files, bytes: files.reduce((sum, file) => sum + file.bytes, 0) }
+}
+
+/** Writes universe/files.json into the export and returns it. */
+export function writeUniverseManifest(dir: string): UniverseManifest {
+  const manifest = findUniverseFiles(dir)
+  mkdirSync(join(dir, 'universe'), { recursive: true })
+  writeFileSync(join(dir, 'universe', 'files.json'), JSON.stringify(manifest))
+  return manifest
+}
+
 if (import.meta.main) {
   const { renamed, removed } = finalizeExport('out')
   const pages = addPolicies('out')
+  const universe = writeUniverseManifest('out')
   console.log(
     `Export: ${renamed} prefetch files renamed, ${removed.length} empty routes removed, ` +
-      `policy written into ${pages} pages`,
+      `policy written into ${pages} pages, ${universe.files.length} universe files listed`,
   )
 }

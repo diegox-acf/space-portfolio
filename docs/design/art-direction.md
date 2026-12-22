@@ -70,7 +70,7 @@ Note: on Mac the system stack becomes SF Pro and on Android Roboto. Accepted for
 
 ## Signature elements
 
-**Spark X (✦).** The X of "Diegox" is a four-point star. It is the letter the black hole eats first and re-forms first; it appears as a bullet, a loading tick, the Launch button's orbiting moon, and in the favicon.
+**Spark X (✦).** The X of "Diegox" is a four-point star. It is the letter the black hole eats first; it appears as a bullet, a loading tick, the Launch button's orbiting moon, and in the favicon.
 
 **Mission patch.** A round embroidered-style badge: ring text **"DIEGO ADRIAN CHARCA FLORES · EST. [YEAR] ·"**, centre art of the black hole with the rocket and the spark. Uses:
 - centre of the loading screen (inside the 12-segment ring);
@@ -79,7 +79,7 @@ Note: on Mac the system stack becomes SF Pro and on Android Roboto. Accepted for
 - the terminal `patch` command (ASCII);
 - a "Planet 404 · Lost & Found" variant as the easter-egg collectible.
 
-**Paper grain.** A fine noise overlay on every screen (DOM: an SVG/PNG noise layer with `mix-blend-mode`; 3D: part of the single post-processing pass). Subtle: it should be felt, not seen.
+**Paper grain.** A fine noise overlay on every screen (DOM: an SVG/PNG noise layer with `mix-blend-mode`; 3D: the same page overlay covers the canvas until a feature adds the post-processing pass, [D-060](../decisions.md)). Subtle: it should be felt, not seen.
 
 **Halftone.** Dots for 3D shading transitions, the nebula, the ship exhaust, the S4 print-in transition.
 
@@ -87,7 +87,7 @@ Note: on Mac the system stack becomes SF Pro and on Android Roboto. Accepted for
 
 ## 3D look (summary)
 
-Toon material with a 3-step ramp from palette colours, inverted-hull ink outlines, flat lighting from the sun, one grain + halftone post pass. Details in [world-3d.md](world-3d.md).
+Toon material with a 3-step ramp from palette colours, inverted-hull ink outlines, flat lighting from the sun, paper grain over everything (the page overlay in feature 02; one grain + halftone post pass once a feature needs halftone). Details in [world-3d.md](world-3d.md).
 
 ## Don'ts
 

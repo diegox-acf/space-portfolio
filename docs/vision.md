@@ -16,7 +16,7 @@ An explorable, retro-poster solar system where Diego's work lives: start at a ca
 
 ## Goals
 
-1. **A memorable first 10 seconds:** the black hole eating "DIEGO✦" and the name re-forming from Hawking radiation.
+1. **A memorable first 10 seconds:** the black hole eating "DIEGO✦" and the name coming back on an asteroid.
 2. **Content is never far:** any destination is two interactions away (autopilot or terminal), and every destination has its own URL.
 3. **Craft that devs notice:** code-built 3D, print-physics motion, a working 70s console, the real night sky.
 4. **Fast and fair on phones:** a simpler mobile experience that keeps almost every feature.

@@ -45,4 +45,10 @@ describe('vercel.json', () => {
       'Cache-Control': 'public, max-age=31536000, immutable',
     })
   })
+
+  test('GPU benchmark data is cached for a year; its path carries the detect-gpu version (feature 02, contracts/headers.md)', () => {
+    expect(asMap(rule('/gpu-benchmarks/(.*)'))).toEqual({
+      'Cache-Control': 'public, max-age=31536000, immutable',
+    })
+  })
 })

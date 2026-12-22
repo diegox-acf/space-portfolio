@@ -11,7 +11,7 @@ Things behave like ink and paper: they **slide** (paper moving), **stamp** (pres
 
 ## Tokens
 
-Source of truth: `tokens/motion.json` (feature 01), exported to CSS custom properties and TypeScript.
+Source of truth: `tokens/motion.json` (feature 01), exported to CSS custom properties and TypeScript. Feature 02 adds `heroLoop` (the name loop's timetable), `parallax` (the X1 depths, limits and tilt mapping below), `plainOffer` (8 s) and `pull` (1.6× and the zone) ([D-062](../decisions.md)).
 
 **Durations**
 
@@ -61,7 +61,11 @@ Source of truth: `tokens/motion.json` (feature 01), exported to CSS custom prope
 
 **Terminal** — the console rises (`slide`), the world dims, the CRT powers on: dot → horizontal line → picture. Power-off reverses it. Switch flicks on Enter.
 
-**Hero name loop** — see [features/02-loading-and-hero.md](../features/02-loading-and-hero.md): 12 s loop, readable ≥ 1/3, spaghettification then Hawking re-form, the ✦ first both ways.
+**Hero name loop** — see [features/02-loading-and-hero.md](../features/02-loading-and-hero.md): 12 s loop, readable ≥ 1/3, spaghettification (the ✦ first), then the asteroid return ([D-055](../decisions.md)).
+
+**Tagline typewriter** ([D-065](../decisions.md), [D-070](../decisions.md)) — each phrase stays whole for 3 s, then is erased (28 ms a letter), a 180 ms pause, and the next one is typed (42 ms a letter plus up to 30 ms of random unevenness). The `sun` block cursor blinks once a second (`steps`, no fade).
+
+**Loading → hero** ([D-072](../decisions.md)) — at T–00 the patch stamps (`arrive`, `open`) and the loading screen fades out (`slide`, `open`); then the scene, the hero's buttons and the tagline fade in together (`slide`, `open`). The two never overlap.
 
 **Parallax X1 (hero depth)**
 
@@ -74,7 +78,7 @@ Source of truth: `tokens/motion.json` (feature 01), exported to CSS custom prope
 | Name | 0.60 |
 | Hill | 1.00 |
 
-Offset = −pointer (−1…1) × factor × max, with max **28 px** horizontal and **16 px** vertical, followed with `gsap.quickTo` (`follow`, `slide`). Phones: device tilt (gamma ÷ 25, (beta − 40) ÷ 25, clamped). Pointer leaving the window returns everything to 0. In 3D the same numbers drive a small camera nudge.
+Offset = −pointer (−1…1) × factor × max, with max **28 px** horizontal and **16 px** vertical, followed with `gsap.quickTo` (`follow`, `slide`). Phones: device tilt (gamma ÷ 25, (beta − 40) ÷ 25, clamped). Pointer leaving the window returns everything to 0. In 3D the same numbers drive a small camera nudge. Phones without tilt permission get an **idle drift**: a slow loop of 0.3 of the input range, 14 s across and 9 s up and down (`parallax.drift`). **Drag** on the sky turns the view at most 0.06 rad (about 3.4°) each way (`parallax.dragYaw`).
 
 **Ship cursor** — faces its direction of travel, halftone dot trail, settles to −125° (arrow angle) when still, docks on buttons. See [features/08-ship-cursor.md](../features/08-ship-cursor.md).
 
@@ -89,6 +93,7 @@ Offset = −pointer (−1…1) × factor × max, with max **28 px** horizontal a
 | S1–S4, camera swoops, autopilot flights | 250 ms crossfade or cut |
 | C1 / C2 cards | 250 ms fade |
 | Hero name loop | Still name, slow glow on the ✦ |
+| Tagline typewriter | First phrase, still, no cursor |
 | Parallax, ship trail, stretch effects | Off |
 | Hover scale, stamps | Off; colour and outline changes stay |
 | Terminal power-on | Fade |

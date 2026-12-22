@@ -213,7 +213,7 @@ describe('about and contact', () => {
   const profile: Profile = {
     fullName: 'Diego Adrian Charca Flores',
     nickname: 'Diegox',
-    tagline: 'Tagline',
+    tagline: { lead: 'Software developer', phrases: ['builds things', '[Java backends]'] },
     bio: 'I build *systems*.',
     careerStartYear: '[YEAR]',
     links: [
@@ -226,6 +226,16 @@ describe('about and contact', () => {
     render(<AboutCard profile={profile} form="short" />)
     expect(screen.getByText('systems').tagName).toBe('EM')
   })
+
+  test.each(['short', 'full'] as const)(
+    'about (%s) shows the lead and every tagline phrase in one line (D-066)',
+    (form) => {
+      const { container } = render(<AboutCard profile={profile} form={form} />)
+      const line = container.querySelector('.about-tagline')
+      expect(line).toHaveTextContent('Software developer · builds things · [Java backends]')
+      expect(line?.querySelector('.about-tagline-lead')).toHaveTextContent('Software developer')
+    },
+  )
 
   test('contact lists every link; a placeholder address is text', () => {
     render(<ContactLinks links={profile.links} />)

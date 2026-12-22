@@ -30,6 +30,31 @@ const rawValues = [
   },
 ]
 
+// Both write markup the page policy blocks: next/image a style attribute, next/script an
+// inline script that is not in the page's hash list (research R1).
+const policyPaths = [
+  {
+    name: 'next/image',
+    message: 'Use <img> with width and height: next/image writes a style attribute.',
+  },
+  {
+    name: 'next/script',
+    message: 'Use a script file or the boot script: next/script inline code is not hashed.',
+  },
+]
+
+// 3D code stays out of every plain page's first load (feature 02, plan › Structure Decision).
+// A dynamic import() is allowed: that is how the device-check chunk and the loader arrive.
+const universeMessage =
+  'Universe code loads only through a dynamic import() of src/universe/ (feature 02, D-062).'
+const universePatterns = [
+  { group: ['three', 'three/*'], message: universeMessage },
+  { group: ['@react-three/*'], message: universeMessage },
+  { group: ['gsap', 'gsap/*', '@gsap/react'], message: universeMessage },
+  { group: ['maath', 'maath/*', 'detect-gpu'], message: universeMessage },
+  { regex: '(^|/)universe(/|$)', message: universeMessage },
+]
+
 export default defineConfig([
   ...nextVitals,
   ...nextTs,
@@ -48,24 +73,19 @@ export default defineConfig([
       'no-restricted-syntax': ['error', ...rawValues],
       // No style attributes: the page policy blocks inline styles (research R1).
       'react/forbid-dom-props': ['error', { forbid: ['style'] }],
-      // Both write markup the page policy blocks: next/image a style attribute, next/script an
-      // inline script that is not in the page's hash list (research R1).
-      'no-restricted-imports': [
-        'error',
-        {
-          paths: [
-            {
-              name: 'next/image',
-              message: 'Use <img> with width and height: next/image writes a style attribute.',
-            },
-            {
-              name: 'next/script',
-              message:
-                'Use a script file or the boot script: next/script inline code is not hashed.',
-            },
-          ],
-        },
-      ],
+      'no-restricted-imports': ['error', { paths: policyPaths }],
+    },
+  },
+  {
+    files: [
+      'app/**/*.{ts,tsx}',
+      'src/plain/**/*.{ts,tsx}',
+      'src/ui/**/*.{ts,tsx}',
+      'src/state/**/*.{ts,tsx}',
+      'src/lib/**/*.{ts,tsx}',
+    ],
+    rules: {
+      'no-restricted-imports': ['error', { paths: policyPaths, patterns: universePatterns }],
     },
   },
   {
@@ -80,5 +100,10 @@ export default defineConfig([
     'next-env.d.ts',
     'tokens/generated/**',
     'coverage/**',
+    // Playwright output (git-ignored); traces hold copies of the built scripts.
+    'test-results/**',
+    'playwright-report/**',
+    // Copies of minified build output, shaped like a real export for the build-script tests.
+    'tests/fixtures/**/*.js',
   ]),
 ])

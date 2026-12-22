@@ -27,7 +27,7 @@ Owner: Diego Adrian Charca Flores ("Diegox"). Solo project, built with Claude.
   - Reviewers **report only**; the main session makes the fixes. Tell every agent: pnpm only (some ECC prompts say `npx`/`npm`), and `docs/` is the source of truth.
   - At most two builder agents, only for `[P]` tasks in separate folders. Only one agent runs tests at a time. One feature at a time.
 - Spec Kit's CLI for this repo is pinned: `uvx --from specify-cli==1.5.1 specify …`. The global `specify` is an older version used by other projects: don't use or upgrade it here.
-- Status: feature 01 (plain view and foundation) is approved by Diego (2026-12-19); pull request #1 is ready to merge. Next is feature 02.
+- Status: feature 01 (plain view and foundation) is approved by Diego and merged into `main` (PR #1, 2026-12-19). Feature 02 is in progress on branch `002-loading-and-hero`: hero picked (D-055), spec and plan approved (D-056 to D-062), loading and hero built (US1, US2); Diego's hero review added D-063 to D-066 and Phase 9 (T080–T088, built and pushed); his second look added D-067, D-068 and Phase 10 (T089–T092, built and pushed); his third and fourth looks added D-069 to D-072 and Phase 11 (T093–T100, built and pushed); he approved the hero (T045, 2026-12-21); US3 to US5 (switching, failure, depth) are built and the final reviews applied (T074); Diego approved the feature (T079, 2026-12-21). Lighthouse on the preview (T075), the full Playwright run (T076) and Diego's device checks (T077) are done: every task is complete, and the pull request into `main` is next.
 
 ## Stack (details and reasons: `docs/engineering/stack.md`)
 
@@ -43,14 +43,14 @@ Constraints that shape every change:
 
 | Command | Does |
 |---|---|
-| `pnpm dev` | Content check, then the Next.js dev server. There is no page security policy in dev; it is written by `pnpm build` |
-| `pnpm build` | Content check → `next build` → finalize the export into `out/` (file names, per-page CSP) |
+| `pnpm dev` | Content check, GPU benchmark copy, then the Next.js dev server. There is no page security policy in dev; it is written by `pnpm build` |
+| `pnpm build` | Content check → copy detect-gpu's benchmark data into `public/gpu-benchmarks/` (self-hosted, git-ignored) → `next build` → finalize the export into `out/` (file names, per-page CSP, the universe file list) |
 | `pnpm start` | Serves `out/` on port 4173 with the headers and address rules from `vercel.json` |
 | `pnpm test` | Unit and component tests (Vitest) |
 | `pnpm test:e2e` | Playwright, laptop and phone, against `pnpm start` (`BASE_URL=…` points it at a deploy). Ask Diego before a full run |
 | `pnpm lint`, `pnpm format`, `pnpm format:check`, `pnpm typecheck` | Code quality |
-| `pnpm check:content` | Checks `content/` (rules V1–V11, no phone numbers) and lists the placeholders |
-| `pnpm check:size` | Brotli script size per page type, after a build; fails over 150 KB |
+| `pnpm check:content` | Checks `content/` (rules V1–V12, no phone numbers) and lists the placeholders |
+| `pnpm check:size` | Brotli size after a build: fails if a plain page's first load is over 150 KB, the hero over 1 MB, or a plain page loads 3D code |
 | `pnpm tokens` | Regenerates `tokens/generated/` from `tokens/*.json` |
 
 Contracts for these commands and their output: `specs/001-plain-view/contracts/commands.md`.

@@ -9,3 +9,8 @@ export function isPlaceholder(text: string): boolean {
 export function unwrap(value: string): string {
   return value.replace(/^\[(.*)\]$/, '$1')
 }
+
+/** Every placeholder without its brackets, for link previews: `Dev · [builds]` → `Dev · builds`. */
+export function unbracket(text: string): string {
+  return text.replace(/\[([^\]]+)\](?!\()/g, '$1')
+}

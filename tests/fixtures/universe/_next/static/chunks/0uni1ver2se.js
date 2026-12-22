@@ -1,0 +1,1 @@
+(globalThis.TURBOPACK||(globalThis.TURBOPACK=[])).push(["object"==typeof document?document.currentScript:void 0,55568,a=>{"use strict";let b="sp:universe-entry";class WebGLRenderer{}a.s(["UNIVERSE_MARKER",0,b,"Universe",0,function(){return b}])}]);

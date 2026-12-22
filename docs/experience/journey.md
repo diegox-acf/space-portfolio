@@ -11,15 +11,16 @@ The path from first paint to reading content, with timings. Each step names the 
 
 - The **mission patch** sits in the centre inside a **12-segment progress ring**. Segments light up with real download progress.
 - A **T-minus countdown** (T–03, T–02, T–01) runs underneath. It follows progress; it never fakes time.
-- If loading takes longer than ~8 s, a "continue in plain view" link appears.
+- If loading takes longer than ~8 s, a "continue in plain view" link appears. It lasts this visit only ([D-058](../decisions.md)).
 
 ## 3 · Observatory hero · feature 02, 09
 
 - The camera looks up at the **black hole** above the hill. The name sits beside it.
-- The black hole eats the name (spaghettification, the ✦ first), then **Hawking radiation** sparks leak from the ring and click the letters back. The name is readable at least a third of the loop.
+- The black hole eats the name (spaghettification, the ✦ first), then a small **asteroid** with a comet trail flies in from the upper left and cracks open into the letters ([D-055](../decisions.md)). The name is readable about half of the loop.
 - Pointer movement shifts 6 depth layers (**parallax X1**). On phones, device tilt does the same.
 - Drag to look around the **real night sky** with Diego's skill constellations.
 - Buttons: **▶ Launch** (with an orbiting spark), **>_ Terminal**, and a small **plain view** link. Returning visitors also see **Continue flight**.
+- Below the hero, the home page's plain sections follow, so scrolling down reads everything ([D-057](../decisions.md)).
 
 ## 4 · Launch (≈3 s, skippable) · feature 03
 
@@ -68,7 +69,7 @@ The path from first paint to reading content, with timings. Each step names the 
 | `prefers-reduced-motion` | Camera swoops and transitions become 250 ms fades and cuts; no parallax; still hero name with a slow glow. |
 | Visitor picks plain view | **S3 poster swap** to plain pages; the choice is remembered. A "back to the universe" link swaps back. |
 | Sound | Never before the first click. Mute is always visible and remembered. |
-| Slow network or Save-Data on | Lower device tier; the universe is offered, not forced. |
+| Slow network or Save-Data on | Lower device tier; the universe is offered, not forced. A visitor who already chose the universe gets it, one tier lower ([D-059](../decisions.md)). |
 
 ## Mobile summary
 

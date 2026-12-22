@@ -46,6 +46,10 @@ A surface sets the line colour: `cream` lines on navy, `ink` lines on cream and 
 
 Full name (the `h1`: small caps, `sun`, letter-spaced) above the wordmark **DIEGO✦** (cream, 4 px red offset shadow), then the tagline ([D-050](../decisions.md)), then **▶ Launch**, **>_ Terminal**, a small **plain view** link, and **Continue flight** for returning visitors.
 
+**Tagline line** ([D-065](../decisions.md), [D-070](../decisions.md)): in the universe hero, the lead "Software developer" sits on its own line with the typed line under it ([D-067](../decisions.md)), left-aligned on a laptop and centred on a phone: `cream` letters in the monospace font at 700 (0.92 em), as wide as the longest phrase, with a `sun` block cursor (0.55 em × 1 em) blinking after the last letter. On narrow screens the letters shrink until the longest phrase fits one line. The typed line is `aria-hidden`; a visually hidden line gives screen readers the lead and every phrase once. Plain view shows the still line in the hero. The tagline keeps the height of the lead's line plus the typed line from first paint, so the swap moves nothing.
+
+**About line** ([D-066](../decisions.md)): under the bio in the About section, on the home page and on `/about`, one bold line with the lead in `sun` and every phrase in `cream`, "·" between them. On a cream card (`/about`) the lead is `orangeInk` and the phrases `ink`, for contrast. Page text: it shows in every mode and with JavaScript off.
+
 ## HUD (in the universe)
 
 | Area | Content |
@@ -92,7 +96,7 @@ Anatomy (all variants):
 | Project (planet) | Scope in the meta row, a screenshot or clip slot, moons listed as "sub-features" with small moon icons, **Next planet →** ([D-050](../decisions.md)) |
 | Experiment (asteroid) | Compact: title, summary, year, link |
 | Experience (station) | Mission log: 5 module **tabs** coloured like the station modules (orange, teal, sun, red, cream), 3 px ink, 10 px top corners; the selected tab rises; arrow keys move between them. The panel below (`paper` fill) holds the role, company, dates and shipped list ([D-051](../decisions.md)) |
-| About (sun) | Patch as header, full name, bio, links |
+| About (sun) | Patch as header, full name, bio, the About line (the lead and every phrase, [D-066](../decisions.md)), links |
 | Stack (satellites) | Groups by star type and category |
 | Extra (probe) | Kind badge, issuer, date |
 | Contact (beacon) | Big email button with the "transmission" animation; social links |

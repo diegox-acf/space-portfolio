@@ -1,0 +1,203 @@
+'use client'
+
+// Starts, loads and stops the universe (FR-001, data-model.md › Start decision, › Universe status).
+// Mounted once in the root layout, it:
+// - runs the start decision once the page's own text has painted, at idle. With plain view
+//   remembered it never loads the device check (FR-021); otherwise it imports that small chunk;
+// - follows the mode store: checking → device tier, loading → the loader (real progress), off or
+//   failed → abort the downloads and unmount the scene;
+// - renders the universe layer over the home page's first screen (research R9).
+// Plain code reaches src/universe/ only through these dynamic imports (plan › Structure Decision).
+import { usePathname } from 'next/navigation'
+import { useEffect, useState, type ComponentType } from 'react'
+import {
+  modeStore,
+  syncHtml,
+  useMode,
+  type ModeState,
+  type UniverseStatus,
+} from '../state/mode-store.ts'
+import { decideStart } from '../state/start-decision.ts'
+import { startTier, type Capability } from '../state/tier.ts'
+import type { UniverseModule, UniverseProps } from '../state/universe-types.ts'
+import { readViewChoice, visit } from '../state/view-choice.ts'
+import { motion } from '../../tokens/generated/tokens.ts'
+import { reducedMotion } from './motion-preference.ts'
+
+export type CheckCapability = () => Promise<Capability>
+export type LoadScene = (options: {
+  signal: AbortSignal
+  onProgress: ModeState['setProgress']
+}) => Promise<UniverseModule>
+
+const checkDevice: CheckCapability = () =>
+  import('../universe/capability.ts').then((module) => module.checkCapability())
+
+const loadScene: LoadScene = (options) =>
+  import('../universe/loader.ts').then((module) => module.loadUniverse(options))
+
+function whenIdle(run: () => void): () => void {
+  // Safari has no requestIdleCallback; a zero timeout runs after the current task.
+  if (typeof window.requestIdleCallback === 'function') {
+    const id = window.requestIdleCallback(run)
+    return () => window.cancelIdleCallback(id)
+  }
+  const id = setTimeout(run, 0)
+  return () => clearTimeout(id)
+}
+
+/**
+ * Runs `run` once the page has painted, then at idle (FR-003: the name paints before any universe
+ * file). An idle callback alone can fire before the first paint; the second animation frame
+ * starts only after a frame has been drawn.
+ */
+function afterFirstPaint(run: () => void): () => void {
+  let cancelIdle = () => {}
+  let frame = requestAnimationFrame(() => {
+    frame = requestAnimationFrame(() => {
+      cancelIdle = whenIdle(run)
+    })
+  })
+  return () => {
+    cancelAnimationFrame(frame)
+    cancelIdle()
+  }
+}
+
+// At T–00 the loading screen stamps and leaves before the hero shows (D-072); reduced motion has
+// no stamp, so the hero shows at once.
+const onFirstFrame = () =>
+  modeStore()
+    .getState()
+    .firstFrame(reducedMotion() ? 0 : motion.duration.open)
+const onFail = () => modeStore().getState().fail()
+
+export function UniverseGate({
+  check = checkDevice,
+  load = loadScene,
+}: {
+  check?: CheckCapability
+  load?: LoadScene
+}) {
+  const [Scene, setScene] = useState<ComponentType<UniverseProps> | null>(null)
+  const tier = useMode((state) => state.tier)
+  const universe = useMode((state) => state.universe)
+  const pathname = usePathname()
+
+  useEffect(() => {
+    const store = modeStore()
+    const stopSync = syncHtml(store, document.documentElement)
+    let disposed = false
+    let capability: Promise<Capability> | null = null
+    let controller: AbortController | null = null
+
+    // Only a finished check is kept: a file that failed to download is tried again next time, and
+    // the failure is passed on (it is a failed download, not a device that can't run the universe).
+    const deviceCheck = () =>
+      (capability ??= check().catch((error: unknown) => {
+        capability = null
+        throw error
+      }))
+
+    const startLoading = () => {
+      controller?.abort()
+      const current = new AbortController()
+      controller = current
+      // A read that lands after an abort must not count toward the next loading session.
+      const onProgress: ModeState['setProgress'] = (progress) => {
+        if (!current.signal.aborted) store.getState().setProgress(progress)
+      }
+      load({ signal: current.signal, onProgress })
+        .then((module) => {
+          if (!current.signal.aborted && !disposed) setScene(() => module.Universe)
+        })
+        .catch(() => {
+          // An abort is a switch to plain view; anything else is a failed download (FR-024).
+          if (!current.signal.aborted && !disposed) store.getState().fail()
+        })
+    }
+
+    const stopUniverse = () => {
+      controller?.abort()
+      controller = null
+      setScene(null)
+    }
+
+    const follow = (universe: UniverseStatus) => {
+      if (universe === 'checking') {
+        void deviceCheck().then(
+          (found) => {
+            if (!disposed && store.getState().universe === 'checking')
+              store.getState().checked(startTier(found))
+          },
+          () => {
+            // The notice offers "try again", which checks again (FR-024).
+            if (!disposed && store.getState().universe === 'checking') store.getState().fail()
+          },
+        )
+      } else if (universe === 'loading') {
+        startLoading()
+      } else if (universe === 'off' || universe === 'failed') {
+        stopUniverse()
+      }
+    }
+    const unsubscribe = store.subscribe((state, previous) => {
+      if (state.universe !== previous.universe) follow(state.universe)
+    })
+    // A re-run (Fast Refresh, new props) can find the universe already checking or loading.
+    const now = store.getState().universe
+    if (now === 'checking' || now === 'loading') follow(now)
+
+    const decide = async () => {
+      const remembered = readViewChoice()
+      const input = {
+        route: window.location.pathname,
+        quickWebGL2: 'WebGL2RenderingContext' in window,
+        remembered,
+        ...visit.get(),
+      }
+      const { getState } = store
+      if (remembered === 'plain') {
+        const result = decideStart({ ...input, tier: null, constrained: false })
+        getState().stayPlain(result === 'offer')
+        return
+      }
+      const found = await deviceCheck()
+      if (disposed) return
+      const tierFound = startTier(found)
+      const result = decideStart({
+        ...input,
+        tier: tierFound,
+        constrained: found.saveData || found.slow,
+      })
+      if (result === 'start') getState().start()
+      else getState().stayPlain(result === 'offer')
+    }
+
+    // A failure in the decision (the device-check file didn't download) leaves the page plain, and
+    // offers "Enter the universe" where WebGL2 exists: it checks again.
+    const cancelStart = afterFirstPaint(() =>
+      decide().catch(() => {
+        if (!disposed) store.getState().stayPlain('WebGL2RenderingContext' in window)
+      }),
+    )
+    return () => {
+      disposed = true
+      cancelStart()
+      unsubscribe()
+      controller?.abort()
+      stopSync()
+    }
+  }, [check, load])
+
+  if (!Scene || !tier || tier === 'none') return null
+  // A hidden canvas has no size and never draws its first frame, so the scene mounts on the home
+  // page; once it has drawn, it stays mounted (hidden) on other routes.
+  if (pathname !== '/' && universe !== 'ready') return null
+  return (
+    // Hidden, not unmounted, on other routes: coming back doesn't reload it (research R9).
+    <div className="universe-layer" aria-hidden="true" hidden={pathname !== '/'}>
+      <Scene tier={tier} onFirstFrame={onFirstFrame} onFail={onFail} />
+    </div>
+  )
+}

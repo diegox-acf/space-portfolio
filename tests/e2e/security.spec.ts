@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import { expect, test, type Page } from '@playwright/test'
 import { inlineScripts } from '../../scripts/finalize-export.ts'
 import { sitePages } from '../../src/lib/site-map.ts'
+import { test as universeTest, waitForUniverse } from './support/universe.ts'
 
 // contracts/headers.md (research R1, D-045) and FR-026: no cookies, nothing from other domains.
 const HOST_HEADERS: Record<string, string> = {
@@ -204,4 +205,36 @@ test.describe('privacy (FR-026)', () => {
     expect(violations).toEqual([])
     expect(other).toEqual([])
   })
+})
+
+// Feature 02 (contracts/headers.md › Must hold; FR-029): the universe loading and running, both
+// switches and a forced failure log no violation and reach no other host, and leave only the two
+// remembered settings in localStorage.
+universeTest.describe('the universe journeys', () => {
+  universeTest.use({ crashHook: true })
+
+  universeTest(
+    'no violation and no other host while it loads, runs, switches and fails',
+    async ({ page, baseURL }) => {
+      const violations = await watchViolations(page)
+      const other = watchOtherHosts(page, baseURL ?? '')
+      await page.goto('/')
+      await waitForUniverse(page, 'ready')
+
+      await page.locator('.hero-plain').click()
+      await expect(page.locator('html')).toHaveAttribute('data-view', 'plain')
+      await page.getByRole('button', { name: 'Enter the universe' }).click()
+      await waitForUniverse(page, 'ready')
+
+      await page.evaluate(() => Object.assign(window, { __spCrash: true }))
+      await waitForUniverse(page, 'failed')
+      await expect(page.locator('.failure-notice[role="alert"]')).toBeVisible()
+
+      expect(violations).toEqual([])
+      expect(other).toEqual([])
+      const keys = await page.evaluate(() => Object.keys(localStorage).sort())
+      expect(keys.every((key) => ['sp:motion', 'sp:view'].includes(key))).toBe(true)
+      expect(keys).toContain('sp:view')
+    },
+  )
 })

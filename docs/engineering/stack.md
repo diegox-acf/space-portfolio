@@ -10,14 +10,14 @@ Versions are pinned when the project is set up (latest stable at that time), exc
 | Language | **TypeScript 6.0.x** (strict) | Type safety across content, world and UI. Not 7.0: it ships without `tsserver` and the JS API our tools use (D-032) |
 | Framework | **Next.js** (App Router, static export) | Diego knows it; a real HTML page per route for SEO and link previews; persistent layout for the canvas (D-015) |
 | UI library | **React 19.3.x** | Comes with Next.js and R3F. R3F 9.8 supports React below 19.4: upgrade React only after R3F does |
-| 3D | **three.js** + **React Three Fiber** + **drei** | Declarative scenes in React; drei helpers (`Text`, `PerformanceMonitor`, `Html`, instancing) |
-| Post-processing | **@react-three/postprocessing** | One combined grain + halftone pass; bloom on high tier |
-| State | **zustand** | Small, works inside and outside React (frame loop) |
-| Animation | **GSAP** | Timelines, camera flights, `quickTo` pointer follow (D-018). Free for commercial use, plugins included. **@gsap/react** (`useGSAP`) reverts animations on unmount |
-| Continuous 3D motion | **maath** (damping) | Smooth chase camera and hovering without timelines |
+| 3D | **three.js** 0.187 + **React Three Fiber** 9.8 + **drei** 10.7 | Declarative scenes in React. drei: `PerformanceMonitor` from feature 02; other helpers when a feature needs them ([D-061](../decisions.md)) |
+| Post-processing | **@react-three/postprocessing**, when a feature needs it | Not in feature 02: the page grain overlay covers the canvas ([D-060](../decisions.md)). Later: a grain + halftone pass and bloom on the high tier |
+| State | **zustand** 5.1 | Small, works inside and outside React (frame loop) |
+| Animation | **GSAP** 3.15 | Timelines, camera flights, `quickTo` pointer follow (D-018). Free for commercial use, plugins included. **@gsap/react** 2.1 (`useGSAP`) reverts animations on unmount. Only inside the universe chunk, never in the plain first load ([D-061](../decisions.md)) |
+| Continuous 3D motion | **maath** 0.10 (damping) | Smooth chase camera and hovering without timelines |
 | Astronomy | **astronomy-engine** | Accurate sun, moon, planet positions and sidereal time in the browser (D-019) |
-| Device tiers | **detect-gpu** + drei `PerformanceMonitor` | Start tier + runtime adjustment. Benchmark data self-hosted through `benchmarksURL` (the default is unpkg.com) |
-| 3D text | drei `Text` (troika) with our own font file | Always pass `font`; self-host or turn off the fallback fonts (the default is cdn.jsdelivr.net); the ✦ is a shape, not a glyph |
+| Device tiers | **detect-gpu** 5.0 + drei `PerformanceMonitor` | Start tier + runtime adjustment. Benchmark data copied into `public/gpu-benchmarks/<version>/` by the build and passed as `benchmarksURL` (the default is unpkg.com) ([D-062](../decisions.md)) |
+| 3D text | None in feature 02: the hero's letters are drawn on a 2D canvas in the page font ([D-060](../decisions.md)) | If a later feature needs 3D text: drei `Text` (troika) with our own font file, fallback fonts off (the default is cdn.jsdelivr.net), and a decision for its workers |
 | Shaders | GLSL in TypeScript template strings | No loader needed with Turbopack |
 | Terminal font | **VT323** (SIL OFL, self-hosted) | 70s CRT look (D-014) |
 | Hosting | **Vercel** | Fast start; static output moves to AWS later (D-024) |

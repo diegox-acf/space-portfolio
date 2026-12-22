@@ -2,6 +2,11 @@
 @import 'tailwindcss';
 @import '../tokens/generated/tokens.css';
 
+/* Short screens (a laptop at 200 % zoom, a phone on its side): the hero's buttons and the loading
+   screen's links follow the tagline in the page flow instead of sitting at a fixed height, so they
+   never cover the name (WCAG 1.4.4, 1.4.10). The hero grows past the screen if it must. */
+@custom-variant short (@media (max-height: 37.5rem));
+
 @layer base {
   html {
     background-color: var(--color-sky);
@@ -155,6 +160,38 @@
   .footer-note {
     font-size: var(--text-small);
     margin: var(--spacing-2) 0 0;
+  }
+
+  /* Failure notice (hero-dom.md › Failure notice): drawn as a toast (components.md › Toast), but in
+     the page flow at the top, so it never covers the header */
+  .failure-notice {
+    position: relative;
+    margin: var(--spacing-3) auto 0;
+    width: calc(100% - var(--spacing-3) * 2);
+    max-width: var(--container-text);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-2) var(--spacing-3);
+    padding: var(--spacing-2) var(--spacing-3);
+    background-color: var(--color-cream);
+    color: var(--color-ink);
+    border: var(--border-thick) solid var(--color-ink);
+    border-radius: var(--radius-field);
+    box-shadow: var(--offset-small) var(--offset-small) 0 var(--color-ink);
+    font-size: var(--text-small);
+    font-weight: var(--font-weight-semibold);
+    animation: notice-drop var(--duration-open) var(--ease-arrive);
+  }
+  .failure-icon {
+    flex: none;
+    width: 1.25em;
+    height: 1.25em;
+    color: var(--color-tealInk);
+  }
+  .failure-text {
+    flex: 1 1 auto;
+    margin: 0;
   }
 
   /* Link (L1): always underlined; the 2.5 px line is drawn in on hover and focus */
@@ -516,6 +553,9 @@
   }
   .wordmark {
     display: flex;
+    /* The ✦ drops under DIEGO only when the line can't hold both: wide system fonts with WCAG text
+       spacing at 320 px (1.4.10, 1.4.12). */
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--spacing-2);
     margin: var(--spacing-2) 0;
@@ -533,12 +573,399 @@
     width: 0.5em;
     height: 0.5em;
   }
+  /* One span per letter, so the name loop can hide each while its drawn copy moves. */
+  .wordmark-word {
+    white-space: nowrap;
+  }
+  .glyph {
+    display: inline-block;
+  }
+  .glyph-spark {
+    display: inline-flex;
+  }
+  /* In the universe the ✦ is drawn as in the hero study: larger, with the wordmark's red print
+     offset and no outline, so its drawn copy looks the same when it starts to fall. */
+  html[data-view='universe'] .hero .glyph-spark svg {
+    width: 0.72em;
+    height: 0.72em;
+    overflow: visible;
+    filter: drop-shadow(var(--wordmark-shadow) var(--wordmark-shadow) 0 var(--color-red));
+  }
+  html[data-view='universe'] .hero .glyph-spark path {
+    stroke: none;
+  }
+  .glyph-hidden {
+    visibility: hidden;
+  }
+  /* A vertical swipe scrolls the page and pinch zoom works; a sideways swipe drags the sky (FR-015).
+     R3F's canvas takes pointer events, so it gets the same rule. */
+  html[data-view='universe']:not([data-zoomed]) .hero,
+  html:not([data-zoomed]) .universe-layer,
+  html:not([data-zoomed]) .universe-layer * {
+    touch-action: pan-y pinch-zoom;
+  }
+  .glyph-pop {
+    animation: glyph-pop var(--duration-open) var(--ease-arrive);
+  }
+  .wordmark-baseline {
+    display: inline-block;
+    width: 0;
+    height: 0;
+  }
   .tagline {
     max-width: var(--container-text);
     margin: 0;
     font-size: var(--text-tagline);
     line-height: var(--leading-tight);
   }
+  /* The tagline's parts (hero-dom.md › Tagline): the still line until the universe is ready, then
+     the typed line (D-070), with the spoken line for screen readers (D-065). */
+  .tagline-spoken,
+  .tagline-type {
+    display: none;
+  }
+  html[data-view='universe'][data-universe='ready'] .hero .tagline-still {
+    display: none;
+  }
+  html[data-view='universe'][data-universe='ready'] .hero .tagline-spoken {
+    display: inline;
+  }
+  /* The lead, then the typed line on its own line under it (D-067): centred on a phone,
+     left-aligned on a laptop. */
+  html[data-view='universe'][data-universe='ready'] .hero .tagline-type {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.15em;
+    @variant laptop {
+      align-items: flex-start;
+    }
+  }
+  /* The typed line's sizes, shared with the tagline's box below so it always covers the line. */
+  .tagline {
+    --type-scale: 0.92;
+    --type-height: 1.25em;
+  }
+  /* As wide as the longest phrase, so typing never changes its width; the monospace letters shrink
+     until that width fits the hero (--chars is set by the typewriter). */
+  .tagline-type-line {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: calc((var(--chars, 1) + 1) * 1ch);
+    height: var(--type-height);
+    font-family: var(--font-mono);
+    font-size: min(var(--type-scale) * 1em, calc(96cqi / ((var(--chars, 1) + 1) * 0.6)));
+    font-weight: var(--font-weight-bold);
+    white-space: pre;
+    @variant laptop {
+      justify-content: flex-start;
+    }
+  }
+  /* The block cursor (D-070): sun, blinking on and off with no fade; hidden with reduced motion. */
+  .tagline-type-cursor {
+    display: inline-block;
+    width: 0.55em;
+    height: 1em;
+    margin-inline-start: 0.08em;
+    background: var(--color-sun);
+  }
+  .tagline-type-cursor[data-on='false'] {
+    visibility: hidden;
+  }
+  .tagline-type-cursor[data-on='hidden'] {
+    display: none;
+  }
+
+  /* The About line (D-066): the lead and every tagline phrase, under the bio. */
+  .about-tagline {
+    max-width: var(--container-text);
+    margin: var(--spacing-4) 0 0;
+    font-weight: var(--font-weight-bold);
+  }
+  .about-tagline-lead {
+    color: var(--color-sun);
+  }
+  /* On a cream card (/about) accents use their ink colour (art-direction.md › Contrast). */
+  .card .about-tagline-lead {
+    color: var(--color-orange-ink);
+  }
+  /* Universe mode: the hero is the stage, the first screen (hero-dom.md, research R9). The name
+     block keeps its markup and sits above the canvas; the plain sections follow below (D-057). */
+  html[data-view='universe'] .page:has(> .hero) {
+    padding-block-start: 0;
+  }
+  /* No plain header over the hero (D-057): the stage is exactly the first screen. */
+  html[data-view='universe'] body:has(> main > .hero) > .site-header {
+    display: none;
+  }
+  html[data-view='universe'] .hero {
+    position: relative;
+    min-height: 100svh;
+    padding-block: 40svh var(--spacing-8);
+    text-align: center;
+    @variant laptop {
+      padding-block-start: 30svh;
+      text-align: start;
+    }
+  }
+  /* The name block shrinks to its text, as in the study, so nothing on the stage sits under it. */
+  html[data-view='universe'] .hero > :is(.hero-name, .wordmark, .tagline) {
+    position: relative;
+    z-index: 2;
+    width: fit-content;
+    margin-inline: auto;
+    @variant laptop {
+      margin-inline: 0;
+    }
+  }
+  /* One box from first paint (hero-dom.md › Tagline): as wide as the hero and at least as tall as
+     the lead's line plus the typed line (D-067, D-070), so the swap from the still line to the
+     typed line moves nothing. Nothing in the hero's flow sits below it, so a longer line may grow
+     it. The tagline is the typed line's size container: it is already its own layer (z-index
+     above), so the hero makes no stacking context (hero-dom.md › Layers). */
+  html[data-view='universe'] .hero > .tagline {
+    container-type: inline-size;
+    width: auto;
+    max-width: none;
+    min-height: calc(var(--leading-tight) * 1em + 0.15em + var(--type-height) * var(--type-scale));
+  }
+
+  /* The universe layer: over the first screen only, mounted once in the root layout. It makes
+     no stacking context, so its canvases interleave with the name block (hero-dom.md › Layers). */
+  .universe-layer {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: 100svh;
+    pointer-events: none;
+  }
+  .universe-scene {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: linear-gradient(
+      180deg,
+      var(--color-sky) 0%,
+      var(--color-sky) 38%,
+      var(--color-horizon) 100%
+    );
+  }
+  /* The 2D layers of the name loop: the trail behind the name, the moving letters above it. */
+  .universe-trail,
+  .universe-ink {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .universe-trail {
+    z-index: 1;
+  }
+  .universe-ink {
+    z-index: 3;
+  }
+
+  /* The hero's actions (hero-dom.md): only once the universe is showing. Where the loading
+     screen's buttons were: full width at the bottom on phones, under the name on laptops. */
+  .hero-actions {
+    display: none;
+  }
+  /* The hero's buttons and the whole tagline arrive with the scene, once the loading screen has gone
+     (D-072). Layered, so reduced motion (unlayered, above) turns the fade off. */
+  html[data-view='universe'][data-universe='ready']
+    .hero
+    :is(.hero-actions, .tagline-type-lead, .tagline-type-line) {
+    animation: hero-arrive var(--duration-open) var(--ease-slide) both;
+  }
+  html[data-view='universe'][data-universe='ready'] .hero-actions {
+    position: absolute;
+    z-index: 4;
+    left: 0;
+    right: 0;
+    bottom: var(--spacing-6);
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-3);
+    @variant laptop {
+      right: auto;
+      bottom: auto;
+      top: 73svh;
+      flex-direction: row;
+      align-items: center;
+    }
+    @variant short {
+      position: relative;
+      inset: auto;
+      margin-top: var(--spacing-6);
+    }
+  }
+  .hero-actions .btn,
+  .hero-actions .btn-face {
+    width: 100%;
+    @variant laptop {
+      width: auto;
+    }
+  }
+  .btn-icon {
+    flex: none;
+    width: 1em;
+    height: 1em;
+  }
+  .hero-plain {
+    min-height: var(--touch);
+    padding-inline: var(--spacing-2);
+    border: 0;
+    background: none;
+    color: var(--color-cream);
+    font: inherit;
+    font-weight: var(--font-weight-bold);
+    text-decoration-line: underline;
+    text-underline-offset: var(--offset-small);
+    cursor: pointer;
+  }
+  /* B3: the ✦ orbits the Launch button like a moon, on hover and focus (motion.md). */
+  .launch .btn-face {
+    overflow: visible;
+  }
+  .launch-spark {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--spacing-4);
+    height: var(--spacing-4);
+    offset-path: inset(calc(var(--spacing-2) * -1) round var(--radius-pill));
+    offset-rotate: 0deg;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .launch:is(:hover, :focus-visible) .launch-spark {
+    opacity: 1;
+    animation: launch-orbit var(--duration-warp) var(--ease-linear) infinite;
+  }
+
+  /* Loading screen (hero-dom.md › Loading screen): the ring sits where the black hole will be,
+     clear of the name; its buttons sit where the hero's actions will be. */
+  .loading {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+    /* On short screens the links flow after the tagline; the ring and countdown stay placed on the
+       hero, which is their positioned box either way. */
+    @variant short {
+      position: static;
+    }
+  }
+  .loading > * {
+    pointer-events: auto;
+    @variant short {
+      z-index: 4;
+    }
+  }
+  .loading-ring {
+    position: absolute;
+    left: 50%;
+    top: 4svh;
+    width: min(26svh, 60vw);
+    aspect-ratio: 1;
+    translate: -50% 0;
+    @variant laptop {
+      left: 73%;
+      top: 10svh;
+      width: 34svh;
+    }
+  }
+  .loading-segments {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .loading-segment {
+    fill: none;
+    stroke: var(--color-cream);
+    stroke-opacity: 0.25;
+    stroke-width: 14;
+    transition: stroke var(--duration-hover) var(--ease-linear);
+  }
+  .loading-segment[data-lit] {
+    stroke: var(--color-orange);
+    stroke-opacity: 1;
+  }
+  .loading-ring .loading-patch {
+    position: absolute;
+    inset: 13%;
+    width: 74%;
+    height: 74%;
+  }
+  /* At T–00 the patch stamps while the whole screen fades out under it, so none of it is left
+     over the scene, which fades in at the same time. */
+  .loading[data-stamp] {
+    animation: loading-leave var(--duration-open) var(--ease-slide) forwards;
+  }
+  .loading[data-stamp] .loading-patch {
+    animation: loading-stamp var(--duration-open) var(--ease-arrive);
+  }
+  .loading-countdown {
+    position: absolute;
+    left: 50%;
+    top: calc(4svh + min(26svh, 60vw));
+    translate: -50% 0;
+    margin: 0;
+    color: var(--color-orange);
+    font-size: var(--text-page-title);
+    font-weight: var(--font-weight-heavy);
+    line-height: var(--leading-none);
+    text-shadow: var(--offset-small) var(--offset-small) 0 var(--color-ink);
+    @variant laptop {
+      left: 73%;
+      top: calc(10svh + 34svh + var(--spacing-2));
+      font-size: var(--text-wordmark-phone);
+    }
+  }
+  .loading-plain,
+  .loading-offer {
+    position: absolute;
+    left: 0;
+    right: 0;
+    justify-content: center;
+    @variant laptop {
+      right: auto;
+    }
+  }
+  .loading-plain {
+    bottom: var(--spacing-6);
+    @variant laptop {
+      bottom: auto;
+      top: 73svh;
+    }
+  }
+  .loading-offer {
+    bottom: calc(var(--spacing-6) + var(--touch) + var(--spacing-2));
+    @variant laptop {
+      bottom: auto;
+      top: calc(73svh + var(--touch) + var(--spacing-2));
+    }
+  }
+  .loading-plain,
+  .loading-offer {
+    @variant short {
+      position: relative;
+      inset: auto;
+      margin-top: var(--spacing-3);
+    }
+  }
+  .loading-plain {
+    @variant short {
+      margin-top: var(--spacing-6);
+    }
+  }
+  .loading-offer[hidden] {
+    display: none;
+  }
+
   .home-section {
     margin-block-start: var(--spacing-12);
     scroll-margin-top: var(--spacing-4);
@@ -674,6 +1101,13 @@ main:focus {
   :focus-visible {
     outline-color: Highlight;
   }
+  /* The loading ring: lit segments in the system highlight, so progress shows by colour too. */
+  .loading-segment {
+    stroke: GrayText;
+  }
+  .loading-segment[data-lit] {
+    stroke: Highlight;
+  }
 }
 
 /* Calm buttons: the red and teal outlines stay hidden (pseudo-elements, so written out; see above). */
@@ -686,4 +1120,87 @@ main:focus {
 [data-motion='reduce'] .btn:hover .btn-face::before,
 [data-motion='reduce'] .btn:hover .btn-face::after {
   opacity: 0;
+}
+
+/* The patch stamps at T–00 (motion.md: arrive, open). Gone under reduced motion: there is no stamp. */
+@keyframes loading-stamp {
+  35% {
+    scale: 1.12;
+  }
+}
+/* The stamp is pressed (the first third) before the screen fades. */
+@keyframes loading-leave {
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* The scene fades in once it has drawn its first frame. Reduced motion keeps the fade, at 250 ms
+   (FR-016): a fade moves nothing. Unlayered, so it outranks the reduced-motion rule above. */
+.universe-scene {
+  opacity: 0;
+  transition: opacity var(--duration-open) var(--ease-slide);
+}
+html[data-universe='ready'] .universe-scene {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .universe-scene {
+    transition: opacity var(--duration-reduced) var(--ease-linear);
+  }
+}
+[data-motion='reduce'] .universe-scene {
+  transition: opacity var(--duration-reduced) var(--ease-linear);
+}
+
+@keyframes notice-drop {
+  from {
+    transform: translateY(-150%);
+  }
+}
+
+@keyframes hero-arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The name loop's pop when a letter lands (D-055): a quick overshoot with a print offset. */
+@keyframes glyph-pop {
+  0% {
+    scale: 1.22;
+    text-shadow:
+      -0.05em -0.03em 0 var(--color-red),
+      0.05em 0.03em 0 var(--color-teal);
+  }
+  55% {
+    scale: 0.96;
+  }
+  100% {
+    scale: 1;
+  }
+}
+@keyframes launch-orbit {
+  to {
+    offset-distance: 100%;
+  }
+}
+
+/* Reduced motion in the universe: the name stays still and the ✦ glows slowly (motion.md). A
+   colour change moves nothing, so it outranks the rule that stops animations. */
+@keyframes spark-glow {
+  to {
+    fill: var(--color-paper);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-view='universe'] .glyph-spark path {
+    animation: spark-glow var(--duration-warp) var(--ease-linear) infinite alternate;
+  }
+}
+html[data-view='universe'][data-motion='reduce'] .glyph-spark path {
+  animation: spark-glow var(--duration-warp) var(--ease-linear) infinite alternate;
 }
