@@ -435,3 +435,31 @@ Study pages referenced below live in [explorations/](explorations/).
 - **Still open (feature 03 clarify):** what a short tap on a destination does on a phone (the journey says a first tap shows its label and a second lands).
 - **Compared in** [space-flight-study.html](explorations/space-flight-study.html).
 - **Settles** D-052's open phone controls (drafts screen 09) and **replaces** the joystick in the feature doc, `design/components.md` and `experience/journey.md`.
+
+**D-075 · Flight happens at `/system`** · 2026-12-22 · From `/speckit-clarify` on feature 003
+- **Decided (Diego):** after the warp the address becomes `/system` ("free flight without a card", `concept-and-map.md`) and the system fills the screen. The autopilot is everyone's list of destinations, keyboard and screen-reader visitors included. Back or the Observatory button returns to `/`, with the hero and the plain sections below it.
+- **Opening `/system` directly** stays the plain map page with "Enter the universe" until feature 04 adds direct links into the universe.
+- **Why:** the docs already name `/system` as free flight, so Back returns to the hero by itself, and feature 04's destination addresses follow the same pattern.
+- **Rejected:** staying at `/` with the sections hidden while flying (Back would need an extra history step); staying at `/` with the system as the first screen and the sections below it (scrolling and touch steering would share the screen).
+- **Settles** what D-057 left to feature 03.
+
+**D-076 · Land opens the plain page until feature 04** · 2026-12-22 · From `/speckit-clarify` on feature 003
+- **Decided (Diego):** until feature 04 brings landing and cards, Land (E, or the Land button on a phone) opens that destination's plain page with the S3 poster swap, without changing the remembered view choice. "Enter the universe" on that page brings the visitor back to the hero.
+- **Why:** it keeps every destination's content one press away from the flight, like feature 02's stand-ins (D-056); feature 04 swaps in the real landing.
+- **Rejected:** a land prompt only after the autopilot; no Land at all until feature 04.
+
+**D-077 · On a phone, a quick tap on a destination starts the autopilot** · 2026-12-22 · From `/speckit-clarify` on feature 003
+- **Decided (Diego):** with touch steering (D-074), a quick tap on a destination (short, without moving) starts the autopilot to it, as a click does on a laptop; holding steers. A flight key, steering or Boost during an autopilot flight stops it and hands the ship back where it is, on phones and laptops.
+- **Why:** one tap to travel matches the laptop, and the autopilot is the phone's main way to travel; handing control back makes a stray tap harmless.
+- **Rejected:** a first tap that shows the name with a "Fly here" button (two taps); taps that do nothing special.
+- **Changes** the journey's "first tap on a planet shows its label; a second tap lands" for feature 03; feature 04 decides landing by tap.
+
+**D-078 · Planets keep orbiting during flight, from the same layout every visit** · 2026-12-22 · From `/speckit-clarify` on feature 003
+- **Decided (Diego):** the planets, the station and the belt keep moving along their orbits while the visitor flies: the innermost planet takes about 2 minutes per orbit and each one further out takes longer. Every visit starts from the same layout. The autopilot follows a moving planet. With reduced motion the orbits continue very slowly, since they show position (`motion.md`).
+- **Why:** the feature doc's default and what Diego flew in the flight study; a planet barely moves during a 2–3 s autopilot flight, and the fixed start keeps visits and tests predictable.
+- **Rejected:** fixed planets that only spin in place; a layout set by the clock on each visit.
+
+**D-079 · Planar flight** · 2026-12-22 · From `/speckit-clarify` on feature 003
+- **Decided (Diego):** the ship flies only across the plane the planets orbit on: thrust, brake, turn and boost, banking into turns. Its height never changes, and the cameras look down at the plane. The models stay fully 3D.
+- **Why:** the feature doc's default; touch steering (D-074) aims at a point on that plane, and the three cameras (D-073) were picked for it.
+- **Rejected:** full 3D flight with climb and dive; planar flight that rises over obstacles by itself.

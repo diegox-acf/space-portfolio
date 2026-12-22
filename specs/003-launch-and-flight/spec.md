@@ -4,11 +4,21 @@
 
 **Created**: 2026-12-22
 
-**Status**: Draft
+**Status**: Approved by Diego, 2026-12-22 (after clarify: D-075 to D-079)
 
 **Input**: User description: "Feature 03: Launch + flight, from docs/features/03-launch-and-flight.md (the source of truth), with D-073 (three switchable flight cameras, first visit C3, remembered) and D-074 (phone touch to steer, Boost and Land buttons); design base docs/explorations/space-flight-study.html, site-mock.html (flight screen, HUD, autopilot panel, S1 warp) and space-model-samples.html (planet, ship, station)"
 
 **Source**: [docs/features/03-launch-and-flight.md](../../docs/features/03-launch-and-flight.md). If this spec disagrees with `docs/`, the doc is right. The picked look is in [space-flight-study.html](../../docs/explorations/space-flight-study.html) (the system, the flight, the cameras and the phone controls), the flight screen, HUD, autopilot panel and warp of [site-mock.html](../../docs/explorations/site-mock.html), and the planet, ship and station of [space-model-samples.html](../../docs/explorations/space-model-samples.html).
+
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: While the visitor flies after the warp, what should the page be: its address, and what happens to the plain sections below the hero? → A: The address becomes `/system` and the system fills the screen; the autopilot is everyone's list of destinations, keyboard and screen readers included; Back or the Observatory button returns to `/` with the hero and the sections below it (D-075).
+- Q: Until feature 04 brings landing and cards, what should Land do next to a destination? → A: Open that destination's plain page with the S3 poster swap, without changing the remembered view choice; "Enter the universe" on that page brings the visitor back to the hero (D-076).
+- Q: On a phone, where holding a finger on the sky steers, what should a quick tap on a destination do? → A: Start the autopilot to it, as a click does on a laptop; holding steers; steering, a flight key or Boost during an autopilot flight hands control back to the visitor (D-077).
+- Q: Should the planets, the station and the belt keep moving along their orbits during flight? → A: Yes, slowly: the innermost planet takes about 2 minutes per orbit and the outer ones longer; every visit starts from the same layout; the autopilot follows a moving planet; with reduced motion the orbits continue very slowly (D-078).
+- Q: Should the ship fly only across the plane the planets orbit on, or freely up and down in 3D? → A: Only across the plane (planar): thrust, brake, turn and boost, banking into turns; its height never changes and the cameras look down at the plane (D-079).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -49,7 +59,8 @@ An impatient visitor, or one using a keyboard, a screen reader or a phone, opens
 5. **Given** keyboard only, **When** the visitor presses F (or Tabs to the autopilot button), **Then** they can move through the menu with the arrow keys, open groups, choose with Enter and close it with Esc, with focus returning to the flight.
 6. **Given** a screen reader, **When** the visitor opens the autopilot, **Then** it is announced as a menu with labelled items and groups, and arriving at a destination is announced.
 7. **Given** reduced motion, **When** the autopilot flies, **Then** a short fade-through cut replaces the flight.
-8. **Given** a destination in view, **When** the visitor clicks it (laptop), **Then** the autopilot flies there, as if it had been picked in the menu.
+8. **Given** a destination in view, **When** the visitor clicks it (laptop) or taps it quickly (phone), **Then** the autopilot flies there, as if it had been picked in the menu.
+9. **Given** an autopilot flight, **When** the visitor steers, presses a flight key or holds Boost, **Then** the autopilot stops and the visitor flies from where the ship is.
 
 ---
 
@@ -99,6 +110,8 @@ A returning visitor sees **Continue flight** on the hero. It skips the warp, ope
 - **Tab in the background:** the flight and the orbits pause and pick up where they were; the ship doesn't jump on return.
 - **Resize or phone rotation mid-flight:** the layout and the camera follow without a reload and without losing the ship's place.
 - **A second destination picked during an autopilot flight:** the flight turns toward the new destination from where the ship is.
+- **Steering during an autopilot flight:** a flight key, a held finger or mouse button on the sky, or Boost stops the autopilot and hands the ship back where it is (D-077).
+- **A tap that is really the start of a hold:** a touch that lasts past a short moment or moves steers; only a short touch that doesn't move counts as a tap.
 - **Keys while a menu has focus:** arrow keys move in the menu, not the ship; flight keys work again when the menu closes or focus leaves it.
 - **Touches on HUD buttons, Boost or Land:** they never steer the ship; steering and Boost work together with two fingers.
 - **Reduced motion changed mid-flight:** banking, tumbling, blinking and the exhaust stop at once; a running autopilot flight finishes as a cut.
@@ -119,21 +132,21 @@ A returning visitor sees **Continue flight** on the hero. It skips the warp, ope
 - **FR-002**: A click, a tap, Space or Esc during the warp MUST end it at once.
 - **FR-003**: The Observatory scene MUST be released when the warp ends, so only one scene exists at a time. The system's files MUST be fetched while the hero is showing; if they haven't all arrived when the warp reaches its end, the streaks MUST hold until they have, and a failed download leads to FR-037.
 - **FR-004**: The **Observatory** button in the HUD, and the browser Back button while flying, MUST play the warp in reverse (shorter than the launch) and bring back the hero with the plain sections below it.
-- **FR-005**: While flying, the address MUST be `/system` ("free flight without a card", [concept-and-map.md](../../docs/experience/concept-and-map.md)); returning to the Observatory MUST bring back `/`. Opening `/system` directly keeps feature 02's rule for pages other than the home page (the plain map page with "Enter the universe") until feature 04 adds direct links into the universe.
+- **FR-005**: While flying, the address MUST be `/system` ("free flight without a card", [concept-and-map.md](../../docs/experience/concept-and-map.md)) and the system fills the screen; the autopilot is the list of destinations for everyone, keyboard and screen-reader visitors included ([D-075](../../docs/decisions.md)). Back or the Observatory button MUST return to `/` with the hero and the plain sections below it. Opening `/system` directly keeps feature 02's rule for pages other than the home page (the plain map page with "Enter the universe") until feature 04 adds direct links into the universe.
 
 **The solar system**
 
 - **FR-006**: The system MUST show every destination of the map ([concept-and-map.md](../../docs/experience/concept-and-map.md)), from the sun outward: the sun (About), the satellite ring (Stack), the space station with five modules (Experience) and the relay beacon beside it (Contact), project planets 1–3, the asteroid belt with the four experiments as named asteroids, project planets 4–6, the nebula with about three protostars (Now), four deep-space probes (Extras) and the black hole (/dev/null).
 - **FR-007**: Every destination MUST be placed from the content: project planets ordered by date (newest closest to the sun) and sized by scope (S, M, L), coloured with the project's palette colour and with its moons; experiments, extras and roles from their content lists. Nothing about a destination may be written into the scene by hand.
 - **FR-008**: Objects owned by later features (the nebula 07, the black hole as a destination 06) MUST show as simple placeholders that still map to their destination; Planet 404 sits beyond the visible edge and is never shown or listed in this feature.
-- **FR-009**: The system MUST move gently: planets orbit slowly, with a full orbit taking minutes, and spin; asteroids tumble; the station's lights blink; probes drift; the newest planet pulses until the visitor reaches a destination. The background is a static star field.
+- **FR-009**: The system MUST move gently ([D-078](../../docs/decisions.md)): planets orbit slowly, the innermost taking about 2 minutes per orbit and each one further out taking longer, and spin; the station and the belt turn with them; asteroids tumble; the station's lights blink; probes drift; the newest planet pulses until the visitor reaches a destination. Every visit MUST start from the same layout. The background is a static star field.
 - **FR-010**: Each destination MUST show its name beside it on screen; the name of the nearest one also shows its kind (for example "planet · newest"). These names are visual only; the autopilot is their accessible list.
 - **FR-011**: The system MUST use the poster look of [art-direction.md](../../docs/design/art-direction.md) and [world-3d.md](../../docs/design/world-3d.md): the P1 palette only, 3-step shading, ink outlines and paper grain, with every model built in code and every colour and timing taken from the shared values; the models follow the picked samples and the flight study.
 
 **The ship and flight**
 
 - **FR-012**: The ship MUST be the V2 retro rocket (cream body, red fins, teal window) ([D-022](../../docs/decisions.md)). If the ship cursor (feature 08) isn't built, the ship simply appears at the end of the warp ([D-029](../../docs/decisions.md)).
-- **FR-013**: Flight MUST be arcade flight on the system's plane: thrust, brake, turn and boost, with a slight bank into turns and a halftone exhaust while thrusting. It MUST respond to input on the next frame.
+- **FR-013**: Flight MUST be arcade flight across the system's plane only ([D-079](../../docs/decisions.md)): thrust, brake, turn and boost, with a slight bank into turns and a halftone exhaust while thrusting; the ship's height never changes. It MUST respond to input on the next frame.
 - **FR-014**: On a laptop: W/S or ↑/↓ thrust and brake, A/D or ←/→ turn, Shift boosts, and holding the mouse button on the sky flies toward the pointer. Flight keys MUST work whenever focus is in the flight area and not in a menu or a text field.
 - **FR-015**: On a phone ([D-074](../../docs/decisions.md)): holding a finger on the sky MUST turn the ship toward that point and fly there, and lifting it lets the ship coast and slow down; **Boost** (bottom-left, held) and **Land** (bottom-right, only in range) MUST be round buttons of at least 44 px; there is no joystick. Touches on the HUD and the buttons MUST never steer.
 - **FR-016**: Flying past the outer edge MUST slow the ship and turn it back toward the sun on its own; the ship MUST NOT pass through the sun or a planet.
@@ -152,12 +165,12 @@ A returning visitor sees **Continue flight** on the hero. It skips the warp, ope
 - **FR-023**: Choosing a destination MUST draw a dotted path from the ship and fly the ship along it in 2–3 seconds, following a moving destination, ending beside it with the land prompt. Choosing another destination during a flight turns toward the new one.
 - **FR-024**: Once the autopilot is open, every destination MUST be at most two choices away: an item, or a group and then its item.
 - **FR-025**: The autopilot MUST work fully by keyboard (arrow keys to move, right and left to open and close groups, Enter to choose, Esc to close with focus returning to the flight) and MUST be a labelled menu for screen readers.
-- **FR-026**: On a laptop, clicking a destination in view MUST start the autopilot to it.
+- **FR-026**: Clicking a destination in view on a laptop, or a quick tap on one on a phone (short and without moving), MUST start the autopilot to it; holding steers ([D-077](../../docs/decisions.md)). A flight key, steering or Boost during an autopilot flight MUST stop it and hand the ship back to the visitor where it is.
 
 **The land prompt**
 
 - **FR-027**: Near a destination (or at the end of an autopilot flight to it), a prompt MUST show its name with "E to land" on a laptop or a **Land** button on a phone, and MUST be announced to screen readers once on entering range. Right after an autopilot flight, its destination wins over anything else in range.
-- **FR-028**: Until feature 04 brings landing and cards, Land (E or the button) MUST open that destination's plain page with the S3 poster swap, without changing the remembered view choice, as feature 02's stand-ins do ([D-056](../../docs/decisions.md)).
+- **FR-028**: Until feature 04 brings landing and cards, Land (E or the button) MUST open that destination's plain page with the S3 poster swap, without changing the remembered view choice, as feature 02's stand-ins do ([D-056](../../docs/decisions.md), [D-076](../../docs/decisions.md)); "Enter the universe" on that page brings the visitor back to the hero.
 
 **HUD**
 
@@ -184,7 +197,7 @@ A returning visitor sees **Continue flight** on the hero. It skips the warp, ope
 
 **Tests**
 
-- **FR-040**: Automated browser tests, at laptop size and as a phone with touch, MUST cover: Launch playing the warp and each way of skipping it; the reduced-motion crossfade; the address becoming `/system` and the way back to `/` with the Observatory button and with Back; every destination type present and placed by date and scope from the content; the autopilot by mouse, keyboard only and touch, with the menu's roles and labels, the dotted path, the arrival and the announcement; clicking a destination; keyboard flight moving and turning the ship; touch steering and Boost on the phone; the three camera views switching and the last one remembered across a reload; the soft edge turning the ship back; the land prompt and Land's stand-in; Continue flight shown, working and hidden when nothing (or something stale) is remembered; a forced crash and a lost context leading to plain view; no system file in the plain pages' first load; repeated launches and returns releasing the scene; and accessibility checks on the HUD, the autopilot and the phone controls. Pure logic (placing destinations from content, flight steps, the autopilot path, camera choice and memory) MUST be tested first, as unit tests.
+- **FR-040**: Automated browser tests, at laptop size and as a phone with touch, MUST cover: Launch playing the warp and each way of skipping it; the reduced-motion crossfade; the address becoming `/system` and the way back to `/` with the Observatory button and with Back; every destination type present and placed by date and scope from the content; the autopilot by mouse, keyboard only and touch, with the menu's roles and labels, the dotted path, the arrival and the announcement; clicking a destination on a laptop and a quick tap on one on a phone, and steering handing control back during an autopilot flight; keyboard flight moving and turning the ship; touch steering and Boost on the phone; the three camera views switching and the last one remembered across a reload; the soft edge turning the ship back; the land prompt and Land's stand-in; Continue flight shown, working and hidden when nothing (or something stale) is remembered; a forced crash and a lost context leading to plain view; no system file in the plain pages' first load; repeated launches and returns releasing the scene; and accessibility checks on the HUD, the autopilot and the phone controls. Pure logic (placing destinations from content, flight steps, the autopilot path, camera choice and memory) MUST be tested first, as unit tests.
 
 ### Key Entities
 
@@ -211,13 +224,7 @@ A returning visitor sees **Continue flight** on the hero. It skips the warp, ope
 
 ## Assumptions
 
-- **Open for clarify, with the defaults this spec uses:**
-  - **Planar flight:** the ship flies on the system's plane (2.5D), as the feature doc's default.
-  - **Planets move during flight:** yes, slowly; the autopilot follows the moving planet, as the feature doc's default.
-  - **A short tap on a destination on a phone:** starts the autopilot to it, as a click does on a laptop and as the flight study does. The journey's "first tap shows its label, a second lands" comes with landing (feature 04).
-  - **The page after the warp (D-057 left it to this feature):** the address becomes `/system` and the system fills the screen; the map page's list stays in the page for search engines, visually covered by the scene, and the autopilot is the accessible list of destinations. Returning to the Observatory brings back `/` with the sections below the hero.
-  - **Land before feature 04:** opens the destination's plain page with S3, without changing the remembered choice (like D-056).
-  - **"At most 2 interactions from flight"** (the feature doc) is read as at most two choices once the autopilot is open, since a grouped item needs its group opened first.
+- **"At most 2 interactions from flight"** (the feature doc) is read as at most two choices once the autopilot is open, since a grouped item needs its group opened first; opening the autopilot is one more action (SC-002).
 - **No mute button yet:** the feature doc's HUD lists Mute, but sound and mute come with feature 10, as in feature 02.
 - **No off-screen destination indicator:** the feature doc marks it optional; the autopilot and the newest planet's pulse cover finding destinations.
 - **The cursor rocket hand-off** waits for feature 08; until then the ship simply appears (D-029).
@@ -228,7 +235,7 @@ A returning visitor sees **Continue flight** on the hero. It skips the warp, ope
 
 - **Feature 02:** the universe layer, the hero and its Launch button, the loading and device check, the device tiers, the failure notice and "try again", the remembered view choice and the S3 switch.
 - **Feature 01:** the plain pages (including the `/system` map page and every destination's page), the shared values (tokens), the mission patch, the paper grain and the reduced-motion switch.
-- **Decisions:** D-003 (content counts and metaphors), D-020 (motion picks, S1), D-022 and D-029 (the V2 rocket and the cursor hand-off), D-056 (stand-ins), D-057 (the home page in universe mode), D-073 (cameras), D-074 (phone touch steering).
+- **Decisions:** D-003 (content counts and metaphors), D-020 (motion picks, S1), D-022 and D-029 (the V2 rocket and the cursor hand-off), D-056 (stand-ins), D-057 (the home page in universe mode), D-073 (cameras), D-074 (phone touch steering), D-075 to D-079 (flight at `/system`, Land until feature 04, a tap on a destination, moving planets, planar flight).
 - **Docs:** the map and the autopilot menu in [concept-and-map.md](../../docs/experience/concept-and-map.md); S1 and the reduced-motion table in [motion.md](../../docs/design/motion.md); the objects, layout, tiers and budgets in [world-3d.md](../../docs/design/world-3d.md); the budgets in [quality.md](../../docs/engineering/quality.md); the routes, the state machine and persistence in [architecture.md](../../docs/engineering/architecture.md); the phone controls in [components.md](../../docs/design/components.md).
 
 ## Out of Scope
