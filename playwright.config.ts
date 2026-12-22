@@ -10,6 +10,9 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: isCI,
   retries: isCI ? 1 : 0,
+  // CI has no GPU: the universe draws in software, so the tests that step the fake clock frame by
+  // frame run about three times slower there. Timing requirements keep their own checks.
+  timeout: isCI ? 90_000 : 30_000,
   reporter: isCI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL,

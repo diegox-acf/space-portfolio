@@ -553,6 +553,9 @@
   }
   .wordmark {
     display: flex;
+    /* The ✦ drops under DIEGO only when the line can't hold both: wide system fonts with WCAG text
+       spacing at 320 px (1.4.10, 1.4.12). */
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--spacing-2);
     margin: var(--spacing-2) 0;

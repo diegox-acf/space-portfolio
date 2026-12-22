@@ -57,6 +57,7 @@ test.describe('laptop', () => {
   })
 
   test('the pointer near the black hole speeds up the pull', async ({ page }) => {
+    test.slow() // two loads, then up to 14 s of loop each, frame by frame
     const { width, height } = page.viewportSize()!
     /** Real seconds of loop, in 100 ms fake-clock steps, until the letters are gone. */
     await page.clock.install({ time: 0 })
