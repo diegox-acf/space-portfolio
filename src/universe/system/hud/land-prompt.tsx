@@ -1,8 +1,8 @@
 'use client'
 
 // The land prompt (US2, contracts/flight-dom.md › Land prompt): the destination in range, with
-// "E to land" on a laptop and the round Land button (bottom right) on a phone. Until feature 04,
-// Land opens the destination's plain page (D-076, flight-routes rule 5).
+// a "Land (E)" button on a laptop (E lands too) and the round Land button (bottom right) on a phone
+// (D-083). Until feature 04, Land opens the destination's plain page (D-076, flight-routes rule 5).
 import { useRef } from 'react'
 
 /** A touch's own `click` arrives within this many milliseconds of its `pointerup`. */
@@ -52,7 +52,15 @@ export function LandPrompt({ dest, coarse, onLand }: LandPromptProps) {
           Land
         </button>
       ) : (
-        <span>E to land</span>
+        <button
+          type="button"
+          className="land-key"
+          aria-describedby="land-name"
+          aria-keyshortcuts="E"
+          onClick={() => onLand(id)}
+        >
+          Land (E)
+        </button>
       )}
     </div>
   )

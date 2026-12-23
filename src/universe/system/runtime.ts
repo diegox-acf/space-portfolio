@@ -11,7 +11,8 @@ import type { Placed } from './assemble.ts'
 export const visit = { landed: false }
 
 /** Where the ship waits after the warp: just outside the sun, nose toward it (the flight study). */
-export const START = { x: 0, z: 9.5, heading: 0 }
+/** Where every flight starts: outside every destination's range (D-083), facing the sun. */
+export const START = { x: 0, z: 10.5, heading: 0 }
 
 export interface FlightRuntime {
   flight: FlightState

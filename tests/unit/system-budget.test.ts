@@ -55,3 +55,15 @@ describe('the System scene budget', () => {
     world.dispose()
   })
 })
+
+describe('the start point (D-083)', () => {
+  test('every flight starts outside every destination range', async () => {
+    const { PerspectiveCamera } = await import('three')
+    const { START } = await import('../../src/universe/system/runtime.ts')
+    const { nearestInRange } = await import('../../src/universe/logic/range.ts')
+    const world = buildSystemWorld(destinations, 'high')
+    world.place(0, { dt: 0, time: 0, reduced: false, camera: new PerspectiveCamera() }, START)
+    expect(nearestInRange(START, world.placed, null)).toBeNull()
+    world.dispose()
+  })
+})

@@ -494,3 +494,12 @@ Study pages referenced below live in [explorations/](explorations/).
   - New motion tokens: `warp`, `flight`, `autopilot`, `cameras`, `orbits` (inner period 120 s, reduced-motion factor), `touch`, `ambient`, `duration.warpReturn`, `duration.warpFlash`. World distances stay in code.
 - **Why:** WCAG 2.2 AA with a scene in front of the page, the study's tuning kept as tokens, and taps that never jerk the ship.
 - **Rejected:** keys listening on the whole page; a joystick (D-074); hard-coded flight numbers.
+
+**D-083 · Landing, the start point and the autopilot keys** · 2026-12-23 · From the final reviews of feature 003
+- **Decided (Diego picked the recommended options):**
+  - **The start point** moves about one unit outward (z 10.5), outside every destination's range, so nothing is in range until the visitor flies somewhere.
+  - **After an autopilot arrival** the ship keeps pace with the destination along its orbit until the visitor steers, boosts or picks another destination, so the land prompt stays.
+  - **Land is a button on every device:** the prompt shows "Land (E)" on a laptop (still E from the keyboard) and the round Land button on a phone.
+  - **F with the autopilot open** moves focus into it instead of closing it; **Esc** on the flight area closes an open autopilot.
+- **Why:** WCAG 2.2 AA from the accessibility and code reviews: a prompt that expires on its own (2.2.1), a single-letter key as the only way to land (2.1.1), and an announced "press F" that closed the menu on the first flight. The start point sat inside the ring's range with no prompt.
+- **Rejected:** offering the ring's prompt at the start (it would overwrite the remembered destination); keeping "E to land" as text only; matching F, E and C by the typed letter for other keyboard layouts, and a tap-to-toggle Boost for screen readers (both left for later).

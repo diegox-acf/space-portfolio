@@ -166,6 +166,12 @@ export function SystemHud({ onObservatory, onTerminal, onPlain, onLand }: HudAct
   }
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    // Esc on the flight area closes an open autopilot (D-083).
+    if (event.key === 'Escape' && journeyStore().getState().autopilot.open) {
+      event.preventDefault()
+      openMenu(false)
+      return
+    }
     const result = keys.current.down(event)
     if (event.metaKey) writeInput()
     if (!result.handled) return
@@ -177,8 +183,11 @@ export function SystemHud({ onObservatory, onTerminal, onPlain, onLand }: HudAct
       if (result.held !== 'boost') journeyStore().getState().takeControl()
       return
     }
-    if (result.command === 'autopilot') openMenu(!journeyStore().getState().autopilot.open)
-    else if (result.command === 'camera') changeCamera()
+    // F opens the autopilot, or moves focus into it when it is already open (D-083).
+    if (result.command === 'autopilot') {
+      if (journeyStore().getState().autopilot.open) setFocusRequest((n) => n + 1)
+      else openMenu(true)
+    } else if (result.command === 'camera') changeCamera()
     else if (result.command === 'land') {
       const target = journeyStore().getState().inRange
       if (target) land(target)

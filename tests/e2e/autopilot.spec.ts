@@ -96,6 +96,22 @@ test('by mouse: a grouped destination in two clicks, 2–3 s on the dotted path,
   await expect(page.locator('.land-prompt')).toHaveAttribute('data-dest', project.id)
   await expect(page.locator('#announcer')).toContainText(`Arrived at ${project.name}.`)
   expect((await three.transform('autopilot-path'))?.visible).toBe(false)
+  // The ship keeps pace with the orbiting planet, so the prompt never expires on its own (D-083).
+  await page.clock.runFor(12_000)
+  await expect(flightHud(page)).toHaveAttribute('data-in-range', project.id)
+})
+
+test("laptop: the prompt's Land (E) button lands by mouse (D-083)", async ({ page, isMobile }) => {
+  test.skip(isMobile, 'the laptop prompt')
+  await flying(page)
+  await page.getByRole('menuitem', { name: 'Contact' }).click()
+  await stepUntilAttr(page, 'data-in-range', '/contact')
+  const land = page.getByRole('button', { name: 'Land (E)' })
+  await expect(land).toBeVisible()
+  await land.click()
+  await page.clock.runFor(1000)
+  await page.clock.resume()
+  await expect(page).toHaveURL(/\/contact$/)
 })
 
 test('by keyboard only: F, the arrows and Enter, then E lands on the plain page (D-076)', async ({
@@ -104,7 +120,11 @@ test('by keyboard only: F, the arrows and Enter, then E lands on the plain page 
 }) => {
   test.skip(isMobile, 'keyboard on a laptop')
   await flying(page)
+  // The first flight opens the menu: F moves focus into it, Esc on the sky closes it (D-083).
   await page.keyboard.press('f')
+  await expect(page.getByRole('menuitem', { name: 'About' })).toBeFocused()
+  await page.locator('#flight-area').focus()
+  await page.keyboard.press('Escape')
   await expect(flightHud(page)).toHaveAttribute('data-autopilot', 'closed')
   await page.keyboard.press('f')
   await expect(page.getByRole('menuitem', { name: 'About' })).toBeFocused()
@@ -121,6 +141,8 @@ test('by keyboard only: F, the arrows and Enter, then E lands on the plain page 
   await page.clock.resume()
   await expect(page).toHaveURL(new RegExp(`${project.id}$`))
   await expect(flightHud(page)).toBeHidden()
+  // Focus moves to the destination page's heading (the HUD that held it is hidden).
+  await expect(page.locator('main h1')).toBeFocused()
   expect(await page.evaluate(() => localStorage.getItem('sp:view'))).toBeNull()
   // Back returns to the flight where it was (rule 7).
   await page.goBack()
@@ -156,8 +178,8 @@ test('a click or a quick tap on a destination in view starts the autopilot (D-07
   touch,
 }) => {
   await flying(page)
-  await page.keyboard.press('Escape').catch(() => {})
-  await page.getByRole('button', { name: 'Autopilot', exact: true }).click()
+  if ((await flightHud(page).getAttribute('data-autopilot')) === 'open')
+    await page.getByRole('button', { name: 'Autopilot', exact: true }).click()
   await expect(flightHud(page)).toHaveAttribute('data-autopilot', 'closed')
   const about = await labelCentre(page, '/about')
   if (isMobile) await touch.tap(about)

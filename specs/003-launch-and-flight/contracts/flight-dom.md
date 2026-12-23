@@ -91,12 +91,12 @@ Order in the DOM = keyboard order.
 
 ```text
 <div class="land-prompt" data-dest="<path>">
-  [Project 2] · E to land                      laptop
+  [Project 2] · <button class="land-key">Land (E)</button>   laptop (D-083)
   [Project 2] · <button class="land">Land</button>   phone (the Land button, below)
 </div>
 ```
 
-- Shows while `inRange` is set; never covers the autopilot or the HUD.
+- Shows while `inRange` is set; never covers the autopilot or the HUD. After an autopilot arrival the ship keeps pace with the destination until the visitor steers, so the prompt stays (D-083).
 - **E** (flight area focused) or the button runs Land's stand-in ([flight-routes.md](./flight-routes.md)).
 
 ## Phone controls (pointer: coarse)

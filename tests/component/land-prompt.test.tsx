@@ -9,12 +9,18 @@ afterEach(() => cleanup())
 describe('LandPrompt', () => {
   const dest = { id: '/projects/two', name: '[Project 2]' }
 
-  test('laptop: the name with "E to land"', () => {
-    const { container } = render(<LandPrompt dest={dest} coarse={false} onLand={() => {}} />)
+  test('laptop: the name with a "Land (E)" button that lands (D-083)', async () => {
+    const user = userEvent.setup()
+    const onLand = vi.fn()
+    const { container } = render(<LandPrompt dest={dest} coarse={false} onLand={onLand} />)
     const prompt = container.querySelector('.land-prompt')
     expect(prompt).toHaveAttribute('data-dest', '/projects/two')
-    expect(prompt).toHaveTextContent('[Project 2] · E to land')
-    expect(screen.queryByRole('button', { name: 'Land' })).toBeNull()
+    expect(prompt).toHaveTextContent('[Project 2] · Land (E)')
+    const land = screen.getByRole('button', { name: 'Land (E)' })
+    expect(land).toHaveAttribute('aria-keyshortcuts', 'E')
+    expect(land).toHaveAccessibleDescription('[Project 2]')
+    await user.click(land)
+    expect(onLand).toHaveBeenCalledWith('/projects/two')
   })
 
   test('phone: the name with a Land button that lands', async () => {

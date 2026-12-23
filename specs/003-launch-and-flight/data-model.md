@@ -70,7 +70,7 @@ any ──failure──► (mode store: failed; journey resets to hero on the ne
 | `returnToHero()` | `flying`, `approaching` | `returning` | `warp = back`; the current autopilot flight ends |
 | `park()` / `unpark()` | `flying`, `approaching` ⇄ `parked` | | Land and Terminal stand-ins park; Back to `/system` unparks |
 | `enterRange(id)` / `leaveRange()` | `flying` ⇄ `approaching` | | `inRange`; entering also sets `last = id` |
-| `arrive(id)` | `flying` | `approaching` | Autopilot arrival: `autopilot.target = null`, `inRange = id`, `last = id` |
+| `arrive(id)` | `flying` | `approaching` | Autopilot arrival: `autopilot.target = null`, `inRange = id`, `last = id`. The ship then keeps pace with `id` on its orbit until flight input or a new target (D-083) |
 | `fly(id)` | `flying`, `approaching` | `flying` | `autopilot.target = id`, the menu closes |
 | `takeControl()` | `flying` | `flying` | `autopilot.target = null` (steering, a flight key or Boost during a flight, D-077) |
 | `setCamera(view)` / `nextCamera()` | any | | Order `top → chase → high → top`; persists `sp:camera` |

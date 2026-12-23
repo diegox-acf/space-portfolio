@@ -91,6 +91,8 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
     let run: AutopilotRun | null = null
     let cut: number | null = null
     let jumped = false
+    /** After an arrival: the destination the ship keeps pace with, and where it was last frame. */
+    let keep: { id: string; x: number; z: number } | null = null
     let track = createRangeTracker()
     const canvas = gl.domElement
     const endRun = () => {
@@ -219,6 +221,7 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
         if (goal && run?.target !== goal.id) {
           // A new target, or another one picked mid-flight: from where the ship is now.
           if (run) endRun()
+          keep = null
           run = planAutopilot(flight, goal, goal.id)
         } else if (!goal && run) endRun()
         if (run && goal) {
@@ -252,6 +255,7 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
               canvas.style.opacity = String(Math.min(1, Math.abs(cut - half) / half))
               if (cut >= total) {
                 endRun()
+                keep = { id: goal.id, x: goal.x, z: goal.z }
                 journey.arrive(goal.id)
               }
             } else {
@@ -269,9 +273,23 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
                 flight.heading = facing(goal.x, goal.z)
                 flight.speed = 0
                 endRun()
+                keep = { id: goal.id, x: goal.x, z: goal.z }
                 journey.arrive(goal.id)
               }
             }
+          }
+        }
+        // After an arrival the ship keeps pace with the destination on its orbit, so the land prompt
+        // stays, until the visitor steers or boosts (D-083).
+        if (keep && moving && !run) {
+          const input = flight.input
+          const at = byId.get(keep.id)
+          if (!at || input.thrust !== 0 || input.turn !== 0 || input.boost) keep = null
+          else {
+            flight.x += at.x - keep.x
+            flight.z += at.z - keep.z
+            keep.x = at.x
+            keep.z = at.z
           }
         }
         if (moving && !run) stepFlight(flight, dt, world.colliders, reduced)
@@ -353,4 +371,3 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
 
   return null
 }
-

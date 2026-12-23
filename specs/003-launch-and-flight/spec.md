@@ -55,7 +55,7 @@ An impatient visitor, or one using a keyboard, a screen reader or a phone, opens
 1. **Given** the first flight, **When** the visitor arrives in the system, **Then** the autopilot is open with the controls hint; after that it starts folded into its HUD button.
 2. **Given** the autopilot is open, **When** the visitor picks a destination (an item, or a group and then its item), **Then** a dotted path appears from the ship to it and the ship flies there in 2–3 seconds.
 3. **Given** a moving planet, **When** the autopilot flies to it, **Then** the ship arrives at where the planet is at the end of the flight, not where it was at the start.
-4. **Given** the autopilot has arrived, **When** the visitor looks at the destination, **Then** the land prompt shows that destination's name with "E to land" (laptop) or the Land button (phone).
+4. **Given** the autopilot has arrived, **When** the visitor looks at the destination, **Then** the land prompt shows that destination's name with a Land button ("Land (E)" on a laptop, the round Land button on a phone), and the ship keeps pace with the destination until the visitor steers (D-083).
 5. **Given** keyboard only, **When** the visitor presses F (or Tabs to the autopilot button), **Then** they can move through the menu with the arrow keys, open groups, choose with Enter and close it with Esc, with focus returning to the flight.
 6. **Given** a screen reader, **When** the visitor opens the autopilot, **Then** it is announced as a menu with labelled items and groups, and arriving at a destination is announced.
 7. **Given** reduced motion, **When** the autopilot flies, **Then** a short fade-through cut replaces the flight.
@@ -169,7 +169,7 @@ A returning visitor sees **Continue flight** on the hero. It skips the warp, ope
 
 **The land prompt**
 
-- **FR-027**: Near a destination (or at the end of an autopilot flight to it), a prompt MUST show its name with "E to land" on a laptop or a **Land** button on a phone, and MUST be announced to screen readers once on entering range. Right after an autopilot flight, its destination wins over anything else in range.
+- **FR-027**: Near a destination (or at the end of an autopilot flight to it), a prompt MUST show its name with a **Land** button ("Land (E)" on a laptop, the round button on a phone; E also lands from the keyboard), and MUST be announced to screen readers once on entering range. Right after an autopilot flight, its destination wins over anything else in range, and the ship keeps pace with it on its orbit until the visitor steers, boosts or picks another destination, so the prompt never expires on its own (D-083). The flight starts outside every destination's range.
 - **FR-028**: Until feature 04 brings landing and cards, Land (E or the button) MUST open that destination's plain page with the S3 poster swap, without changing the remembered view choice, as feature 02's stand-ins do ([D-056](../../docs/decisions.md), [D-076](../../docs/decisions.md)); "Enter the universe" on that page brings the visitor back to the hero.
 
 **HUD**

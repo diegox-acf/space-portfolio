@@ -10,10 +10,10 @@ Every input that moves the ship, the camera or the journey ([research R9](../res
 | S, ↓ | Brake, then a slow reverse | Held |
 | A, ← / D, → | Turn left / right, banking into the turn | Held |
 | Shift | Boost (with thrust) | Held |
-| F | Open or close the autopilot | Also the HUD button |
+| F | Open the autopilot, or move focus into it when it is already open (D-083) | Also the HUD button (which opens and closes it) |
 | E | Land, when a destination is in range | Until feature 04: the stand-in ([flight-routes.md](./flight-routes.md), rule 5) |
 | C | Next camera view: top-down → chase → high chase | Also the HUD button |
-| Space, Esc | Skip a running warp | Esc also closes the autopilot when it has focus |
+| Space, Esc | Skip a running warp | Esc also closes the autopilot, from inside it or from the flight area (D-083) |
 
 - **Focus rule (WCAG 2.1.4):** these keys act only while the flight area has focus. In the autopilot menu the arrow keys move in the menu; on a HUD button, Space and Enter press it. When focus leaves the flight area, held keys are released.
 - The page doesn't scroll on the arrow keys or Space while the flight area has focus.
