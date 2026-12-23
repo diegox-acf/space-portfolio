@@ -152,13 +152,13 @@
 
 ### Tests first ⚠️
 
-- [ ] T064 [P] [US4] Write failing component tests in `tests/component/continue-flight.test.tsx`: `src/plain/home/hero-actions.tsx` shows Continue flight only when `sp:last` is one of the destination paths it receives as a prop, after Launch in tab order; a stale value hides it and removes the key (data-model.md › Stored on the device, `sp:last`)
-- [ ] T065 [P] [US4] Write failing browser tests in `tests/e2e/continue.spec.ts`, laptop and phone: Continue flight appears after a destination was reached, crossfades into the system, and the autopilot flies to it; with nothing remembered, or a stale value, it doesn't show
+- [x] T064 [P] [US4] Write failing component tests in `tests/component/continue-flight.test.tsx`: `src/plain/home/hero-actions.tsx` shows Continue flight only when `sp:last` is one of the destination paths it receives as a prop, after Launch in tab order; a stale value hides it and removes the key (data-model.md › Stored on the device, `sp:last`)
+- [x] T065 [P] [US4] Write failing browser tests in `tests/e2e/continue.spec.ts`, laptop and phone: Continue flight appears after a destination was reached, crossfades into the system, and the autopilot flies to it; with nothing remembered, or a stale value, it doesn't show
 
 ### Implementation
 
-- [ ] T066 [US4] Pass the destination paths from the server-rendered hero to `src/plain/home/hero-actions.tsx` as a prop (from `src/lib/destinations.ts` at build time; no import from `src/universe/`, no content code in the first load); add Continue flight calling `continueFlight()` until T064 passes
-- [ ] T067 [US4] Make `continueFlight()` run the crossfade instead of the warp in `src/universe/universe.tsx`, then set the autopilot target to `Journey.last` after the reveal; run continue and launch specs one at a time with `--workers=1`; `pnpm check:size` (plain first load unchanged)
+- [x] T066 [US4] Pass the destination paths from the server-rendered hero to `src/plain/home/hero-actions.tsx` as a prop (from `src/lib/destinations.ts` at build time; no import from `src/universe/`, no content code in the first load); add Continue flight calling `continueFlight()` until T064 passes
+- [x] T067 [US4] Make `continueFlight()` run the crossfade instead of the warp in `src/universe/universe.tsx`, then set the autopilot target to `Journey.last` after the reveal; run continue and launch specs one at a time with `--workers=1`; `pnpm check:size` (plain first load unchanged)
 - [ ] T068 [US4] Review: `ecc:typescript-reviewer` and `ecc:react-reviewer` in parallel (report only); fix in the main session
 
 ---
