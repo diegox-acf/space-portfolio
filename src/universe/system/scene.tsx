@@ -17,7 +17,7 @@ import { createCameraRig, snapCamera, stepCamera } from '../logic/cameras.ts'
 import { planAutopilot, stepAutopilot, type AutopilotRun, type Pose } from '../logic/autopilot.ts'
 import { stepFlight, wrap } from '../logic/flight.ts'
 import { createRangeTracker, rangeDistance } from '../logic/range.ts'
-import { hitRadius } from '../logic/steer.ts'
+import { hitRadius, steerToward } from '../logic/steer.ts'
 import { buildWorld, type Destination } from '../logic/world.ts'
 import type { Stage } from '../stage-driver.ts'
 import { buildSystemWorld } from './assemble.ts'
@@ -99,6 +99,41 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
       track = createRangeTracker(journeyStore().getState().inRange)
     }
     const facing = (x: number, z: number) => Math.atan2(-(x - flight.x), -(z - flight.z))
+    const ray = new Vector3()
+    const onPlane = { x: 0, z: 0 }
+    /** The point on the system's plane under a client point, or null above the horizon. */
+    const planeAt = (clientX: number, clientY: number) => {
+      const box = canvas.getBoundingClientRect()
+      if (box.width === 0 || box.height === 0) return null
+      ray
+        .set(
+          ((clientX - box.left) / box.width) * 2 - 1,
+          -((clientY - box.top) / box.height) * 2 + 1,
+          0.5,
+        )
+        .unproject(camera)
+        .sub(camera.position)
+      if (ray.y >= -1e-6) return null
+      const t = -camera.position.y / ray.y
+      onPlane.x = camera.position.x + ray.x * t
+      onPlane.z = camera.position.z + ray.z * t
+      return onPlane
+    }
+    /** Merges the held keys, a steering hold and Boost into the flight's input (T058). */
+    const mergeInput = () => {
+      const { keys, steer, boost } = runtime.controls
+      let thrust = keys.thrust
+      let turn = keys.turn
+      const point = steer ? planeAt(steer.x, steer.y) : null
+      if (point) {
+        const aim = steerToward(flight, point)
+        if (thrust === 0) thrust = aim.thrust
+        if (turn === 0) turn = aim.turn
+      }
+      flight.input.thrust = thrust
+      flight.input.turn = turn
+      flight.input.boost = keys.boost || boost
+    }
 
     // A press picks the destination under it: its label, or its body within its hit radius.
     runtime.pick = (clientX, clientY) => {
@@ -155,6 +190,7 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
         orbitTime += dt * (reduced ? motion.orbits.reduced : 1)
         time += dt
         world.place(orbitTime, { dt, time, reduced, camera }, flight)
+        if (moving) mergeInput()
 
         // The autopilot (D-077, D-078): a flight to the target, which keeps moving on its orbit.
         const target = moving ? journey.autopilot.target : null

@@ -1,6 +1,7 @@
 // The press path on the flight area (contracts/controls.md, data-model.md › Press): Pointer Events
 // with capture. A quick tap on a destination starts the autopilot (D-077); a hold hands control
-// back (a finger at once, a mouse after `touch.tapMs`), and steers from US3. Presses that start on
+// back and steers toward the point under the pointer (a finger at once, a mouse after
+// `touch.tapMs`); letting go coasts. Presses that start on
 // the HUD, Boost or Land never reach the flight area, so they never count.
 import { classifyPress, steersYet } from '../logic/steer.ts'
 import { motion } from '../../../tokens/generated/tokens.ts'
@@ -11,6 +12,8 @@ export interface PressHandlers {
   fly: (id: string) => void
   /** A hold began: the visitor takes the controls. */
   hold: () => void
+  /** The point a hold steers toward, in client coordinates, or null when it lets go (coast). */
+  steer: (point: { x: number; y: number } | null) => void
 }
 
 interface Down {
@@ -20,6 +23,9 @@ interface Down {
   moved: number
   holding: boolean
   timer: ReturnType<typeof setTimeout> | undefined
+  /** Where the pointer is now. */
+  cx: number
+  cy: number
 }
 
 type Kind = 'touch' | 'mouse' | 'pen'
@@ -27,11 +33,15 @@ const kindOf = (type: string): Kind => (type === 'touch' || type === 'pen' ? typ
 
 export function attachPress(area: HTMLElement, handlers: PressHandlers): () => void {
   const downs = new Map<number, Down>()
+  /** The pointer that steers: the latest hold. */
+  let steering: number | null = null
 
-  const startHold = (down: Down) => {
+  const startHold = (id: number, down: Down) => {
     if (down.holding) return
     down.holding = true
+    steering = id
     handlers.hold()
+    handlers.steer({ x: down.cx, y: down.cy })
   }
 
   const end = (id: number) => {
@@ -39,12 +49,20 @@ export function attachPress(area: HTMLElement, handlers: PressHandlers): () => v
     if (!down) return
     clearTimeout(down.timer)
     downs.delete(id)
+    if (steering === id) {
+      steering = null
+      handlers.steer(null)
+    }
     return down
   }
 
   const onDown = (event: PointerEvent) => {
     if (event.pointerType === 'mouse' && event.button !== 0) return
-    area.setPointerCapture?.(event.pointerId)
+    try {
+      area.setPointerCapture(event.pointerId)
+    } catch {
+      // Not an active pointer any more: nothing to capture.
+    }
     const down: Down = {
       x: event.clientX,
       y: event.clientY,
@@ -52,17 +70,23 @@ export function attachPress(area: HTMLElement, handlers: PressHandlers): () => v
       moved: 0,
       holding: false,
       timer: undefined,
+      cx: event.clientX,
+      cy: event.clientY,
     }
-    downs.set(event.pointerId, down)
+    const id = event.pointerId
+    downs.set(id, down)
     const kind = kindOf(event.pointerType)
-    if (steersYet(kind, 0)) startHold(down)
-    else down.timer = setTimeout(() => startHold(down), motion.touch.tapMs)
+    if (steersYet(kind, 0)) startHold(id, down)
+    else down.timer = setTimeout(() => startHold(id, down), motion.touch.tapMs)
   }
 
   const onMove = (event: PointerEvent) => {
     const down = downs.get(event.pointerId)
     if (!down) return
     down.moved = Math.max(down.moved, Math.hypot(event.clientX - down.x, event.clientY - down.y))
+    down.cx = event.clientX
+    down.cy = event.clientY
+    if (steering === event.pointerId) handlers.steer({ x: down.cx, y: down.cy })
   }
 
   const onUp = (event: PointerEvent) => {

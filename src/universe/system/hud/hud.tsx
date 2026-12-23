@@ -3,8 +3,8 @@
 // The flight HUD (contracts/flight-dom.md): outside the hidden layer, rendered only while the System
 // shows. The flight area takes focus, keys and presses; the bar holds the Observatory button, the
 // Autopilot, Terminal and plain view; the autopilot menu, the land prompt and the first flight's
-// hint sit over the scene. State attributes come from the journey store, never per frame. The
-// Camera button arrives with US3.
+// hint sit over the scene; phones get the round Boost button. State attributes come from the
+// journey store, never per frame.
 import {
   useCallback,
   useEffect,
@@ -17,11 +17,14 @@ import { createPortal } from 'react-dom'
 import { profile } from '../../../../content/index.ts'
 import { motion } from '../../../../tokens/generated/tokens.ts'
 import { destinations } from '../../../lib/destinations.ts'
-import { journeyStore, useJourney } from '../../../state/journey-store.ts'
+import { reducedMotion } from '../../../plain/motion-preference.ts'
+import { CAMERA_NAMES, journeyStore, useJourney } from '../../../state/journey-store.ts'
 import { MissionPatch } from '../../../ui/mission-patch.tsx'
+import { createKeys } from '../../input/keys.ts'
 import { attachPress } from '../../input/press.ts'
 import { flightRuntime, visit } from '../runtime.ts'
 import { AutopilotMenu } from './autopilot.tsx'
+import { BoostButton, CameraButton, FlightHint } from './controls.tsx'
 import { LandPrompt } from './land-prompt.tsx'
 
 export interface HudActions {
@@ -46,30 +49,7 @@ export const HELP = {
   coarse: 'Hold a finger on the sky to steer.',
 } as const
 
-const HINT = {
-  fine: 'W A S D fly · Shift boost · F autopilot · E land · C camera',
-  coarse: 'Hold a finger on the sky to steer · Boost · Land',
-} as const
-
 const NAMES = new Map(destinations.map((d) => [d.id, d.name]))
-
-/**
- * Flight keys (contracts/controls.md › Keyboard), by physical key, so releasing one of two keys
- * bound to the same action (W and ↑, the two Shifts) keeps the action while the other is held.
- */
-type Held = 'up' | 'down' | 'left' | 'right' | 'boost'
-const KEYS: Record<string, Held> = {
-  KeyW: 'up',
-  ArrowUp: 'up',
-  KeyS: 'down',
-  ArrowDown: 'down',
-  KeyA: 'left',
-  ArrowLeft: 'left',
-  KeyD: 'right',
-  ArrowRight: 'right',
-  ShiftLeft: 'boost',
-  ShiftRight: 'boost',
-}
 
 export function SystemHud({ onObservatory, onTerminal, onPlain, onLand }: HudActions) {
   const phase = useJourney((state) => state.phase)
@@ -79,7 +59,10 @@ export function SystemHud({ onObservatory, onTerminal, onPlain, onLand }: HudAct
   const coarse = useSyncExternalStore(subscribeCoarse, isCoarse, () => false)
   const area = useRef<HTMLDivElement>(null)
   const previous = useRef(phase)
-  const held = useRef(new Set<string>())
+  const keys = useRef(createKeys())
+  const [note, setNote] = useState<string | null>(null)
+  const noteTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  useEffect(() => () => clearTimeout(noteTimer.current), [])
   const [focusRequest, setFocusRequest] = useState(0)
   // The first flight's hint: the store marks the flight as hinted at the reveal, after this mounts.
   const [hint, setHint] = useState(() => !journeyStore().getState().hinted)
@@ -131,21 +114,34 @@ export function SystemHud({ onObservatory, onTerminal, onPlain, onLand }: HudAct
         hideHint()
         journeyStore().getState().takeControl()
       },
+      steer: (point) => {
+        flightRuntime().controls.steer = point
+      },
     })
   }, [hideHint])
 
-  const writeInput = () => {
-    const keys = new Set([...held.current].map((code) => KEYS[code]))
-    const input = flightRuntime().flight.input
-    input.thrust = (keys.has('up') ? 1 : 0) - (keys.has('down') ? 1 : 0)
-    input.turn = (keys.has('left') ? 1 : 0) - (keys.has('right') ? 1 : 0)
-    input.boost = keys.has('boost')
-  }
+  const writeInput = () => keys.current.read(flightRuntime().controls.keys)
 
   const releaseKeys = () => {
-    if (held.current.size === 0) return
-    held.current.clear()
-    writeInput()
+    if (keys.current.release()) writeInput()
+  }
+
+  // The next view (D-073): a glide, or a cut under reduced motion; a short note names it.
+  const changeCamera = () => {
+    const journey = journeyStore().getState()
+    journey.nextCamera()
+    if (reducedMotion()) flightRuntime().snaps++
+    setNote(CAMERA_NAMES[journeyStore().getState().camera])
+    clearTimeout(noteTimer.current)
+    noteTimer.current = setTimeout(() => setNote(null), motion.hud.cameraNote)
+  }
+
+  const boost = (on: boolean) => {
+    flightRuntime().controls.boost = on
+    if (on) {
+      hideHint()
+      journeyStore().getState().takeControl()
+    }
   }
 
   const land = (id: string) => {
@@ -160,35 +156,27 @@ export function SystemHud({ onObservatory, onTerminal, onPlain, onLand }: HudAct
   }
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    // A key released while Meta is held sends no keyup (macOS): let go of everything.
-    if (event.metaKey) releaseKeys()
-    if (event.altKey || event.ctrlKey || event.metaKey) return
-    const key = event.key.toLowerCase()
-    const action = KEYS[event.code]
-    if (action) {
-      event.preventDefault()
+    const result = keys.current.down(event)
+    if (event.metaKey) writeInput()
+    if (!result.handled) return
+    event.preventDefault()
+    if (result.held) {
       hideHint()
-      held.current.add(event.code)
       writeInput()
       // Shift alone (as in Shift+Tab) doesn't take the controls; Boost works with thrust.
-      if (action !== 'boost') journeyStore().getState().takeControl()
+      if (result.held !== 'boost') journeyStore().getState().takeControl()
       return
     }
-    if (event.repeat) return
-    if (key === 'f') {
-      event.preventDefault()
-      openMenu(!journeyStore().getState().autopilot.open)
-    } else if (key === 'e') {
+    if (result.command === 'autopilot') openMenu(!journeyStore().getState().autopilot.open)
+    else if (result.command === 'camera') changeCamera()
+    else if (result.command === 'land') {
       const target = journeyStore().getState().inRange
-      if (!target) return
-      event.preventDefault()
-      land(target)
-    } else if (key === ' ') event.preventDefault()
+      if (target) land(target)
+    }
   }
 
   const onKeyUp = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (!held.current.delete(event.code)) return
-    writeInput()
+    if (keys.current.up(event.code)) writeInput()
   }
 
   const rangeName = inRange ? (NAMES.get(inRange) ?? inRange) : null
@@ -240,6 +228,7 @@ export function SystemHud({ onObservatory, onTerminal, onPlain, onLand }: HudAct
           Autopilot
         </button>
         <div className="flight-tools">
+          <CameraButton view={camera} onNext={changeCamera} />
           <button type="button" className="flight-tool" onClick={onTerminal}>
             <span aria-hidden="true">&gt;_</span> Terminal
           </button>
@@ -261,11 +250,13 @@ export function SystemHud({ onObservatory, onTerminal, onPlain, onLand }: HudAct
         coarse={coarse}
         onLand={land}
       />
-      {hint && (
-        <p className="flight-hint" aria-hidden="true">
-          {coarse ? HINT.coarse : HINT.fine}
+      {hint && <FlightHint coarse={coarse} />}
+      {note && (
+        <p className="camera-note" aria-hidden="true">
+          Camera: {note}
         </p>
       )}
+      {coarse && <BoostButton onChange={boost} />}
     </div>,
     document.body,
   )

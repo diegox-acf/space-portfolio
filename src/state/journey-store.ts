@@ -55,6 +55,13 @@ export interface JourneyState {
 export type JourneyStore = StoreApi<JourneyState>
 
 const ORDER: readonly CameraView[] = ['top', 'chase', 'high']
+
+/** How each view is named on the Camera button, in its note and its announcement (D-073). */
+export const CAMERA_NAMES: Record<CameraView, string> = {
+  top: 'top-down',
+  chase: 'chase',
+  high: 'high chase',
+}
 const inFlight = (phase: Phase) => phase === 'flying' || phase === 'approaching'
 const closed = { open: false, target: null }
 

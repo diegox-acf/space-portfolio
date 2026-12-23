@@ -24,7 +24,13 @@ import type { PerspectiveCamera } from 'three'
 import { onMotionChange, reducedMotion } from '../plain/motion-preference.ts'
 import { swapTo, switchToPlain } from '../plain/switch-view.ts'
 import { destinations } from '../lib/destinations.ts'
-import { journeyStore, useJourney, type JourneyState, type Warp } from '../state/journey-store.ts'
+import {
+  CAMERA_NAMES,
+  journeyStore,
+  useJourney,
+  type JourneyState,
+  type Warp,
+} from '../state/journey-store.ts'
 import { modeStore } from '../state/mode-store.ts'
 import { announce } from '../ui/announcer.tsx'
 import { s3Swap } from '../ui/s3-swap.ts'
@@ -646,6 +652,7 @@ const landSays = () => (coarsePointer() ? 'Tap Land.' : 'Press E to land.')
 
 /** The autopilot's and the range's announcements (contracts/flight-dom.md › Announcements). */
 function sayFlight(state: JourneyState, previous: JourneyState) {
+  if (state.camera !== previous.camera) announce(`Camera: ${CAMERA_NAMES[state.camera]}.`)
   const target = state.autopilot.target
   const before = previous.autopilot.target
   if (target && target !== before) {

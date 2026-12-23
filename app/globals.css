@@ -1034,6 +1034,48 @@
     }
   }
 
+  /* The round Boost button for coarse pointers, bottom left (flight-dom.md › Phone controls). */
+  .boost {
+    position: absolute;
+    left: var(--spacing-4);
+    bottom: var(--spacing-4);
+    width: calc(var(--touch) * 1.5);
+    height: calc(var(--touch) * 1.5);
+    border: var(--border-thick) solid var(--color-cream);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-sky);
+    color: var(--color-cream);
+    font-family: var(--font-mono);
+    font-weight: var(--font-weight-heavy);
+    pointer-events: auto;
+    touch-action: none;
+    user-select: none;
+    cursor: pointer;
+  }
+  .boost[aria-pressed='true'] {
+    background-color: var(--color-orange);
+    color: var(--color-ink);
+  }
+  /* The sheet covers the bottom of the screen: Boost waits until it closes. */
+  .flight-hud[data-autopilot='open'] .boost {
+    visibility: hidden;
+  }
+
+  /* The camera note: names the new view for a moment (aria-hidden; the switch is announced). */
+  .camera-note {
+    position: absolute;
+    left: 50%;
+    bottom: calc(var(--spacing-12) + var(--spacing-6));
+    translate: -50% 0;
+    padding: var(--spacing-1) var(--spacing-3);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-sky);
+    color: var(--color-cream);
+    font-family: var(--font-mono);
+    font-size: var(--text-small);
+    pointer-events: none;
+  }
+
   /* The first flight's hint: appears and goes without movement. */
   .flight-hint {
     position: absolute;
