@@ -286,6 +286,26 @@ universeTest.describe('short screens', () => {
   })
 })
 
+// Feature 003 (T052): the open autopilot, with a group open, at both sizes.
+universeTest.describe('the autopilot', () => {
+  universeTest('axe finds nothing on the open autopilot', async ({ page }) => {
+    await page.goto('/')
+    await waitForUniverse(page, 'ready')
+    await page.getByRole('button', { name: /Launch/ }).click()
+    await page.keyboard.press('Escape')
+    await expect(page.locator('.flight-hud')).toHaveAttribute('data-autopilot', 'open', {
+      timeout: 15_000,
+    })
+    await page.getByRole('menuitem', { name: /Projects/ }).click()
+    await expect(page.getByRole('menuitem', { name: /Projects/ })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    )
+    const results = await new AxeBuilder({ page }).include('#autopilot').analyze()
+    expect(results.violations).toEqual([])
+  })
+})
+
 // Feature 003 (T041): the flight HUD at both sizes.
 universeTest.describe('the flight HUD', () => {
   universeTest('axe finds nothing on the HUD while flying', async ({ page }) => {
@@ -304,6 +324,8 @@ universeTest.describe('the flight HUD', () => {
       (buttons) =>
         buttons.filter((b) => {
           const r = b.getBoundingClientRect()
+          // Hidden controls (a closed submenu) have no box.
+          if (r.width === 0 && r.height === 0) return false
           return Math.round(r.width) < 44 || Math.round(r.height) < 44
         }).length,
     )

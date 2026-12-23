@@ -22,7 +22,8 @@ import {
 import { usePathname, useRouter } from 'next/navigation'
 import type { PerspectiveCamera } from 'three'
 import { onMotionChange, reducedMotion } from '../plain/motion-preference.ts'
-import { switchToPlain } from '../plain/switch-view.ts'
+import { swapTo, switchToPlain } from '../plain/switch-view.ts'
+import { destinations } from '../lib/destinations.ts'
 import { journeyStore, useJourney, type JourneyState, type Warp } from '../state/journey-store.ts'
 import { modeStore } from '../state/mode-store.ts'
 import { announce } from '../ui/announcer.tsx'
@@ -639,6 +640,26 @@ const coarsePointer = () => window.matchMedia(COARSE).matches
 /** A System chunk that hasn't arrived by then takes the failure path (it would hold forever). */
 const SYSTEM_TIMEOUT = 15_000
 
+const NAMES = new Map(destinations.map((d) => [d.id, d.name]))
+const nameOf = (id: string) => NAMES.get(id) ?? id
+const landSays = () => (coarsePointer() ? 'Tap Land.' : 'Press E to land.')
+
+/** The autopilot's and the range's announcements (contracts/flight-dom.md › Announcements). */
+function sayFlight(state: JourneyState, previous: JourneyState) {
+  const target = state.autopilot.target
+  const before = previous.autopilot.target
+  if (target && target !== before) {
+    announce(`Autopilot: flying to ${nameOf(target)}.`)
+    return
+  }
+  if (before && !target && state.inRange === before && state.phase === 'approaching') {
+    announce(`Arrived at ${nameOf(before)}. ${landSays()}`)
+    return
+  }
+  if (state.inRange && state.inRange !== previous.inRange && !target)
+    announce(`${nameOf(state.inRange)} in range. ${landSays()}`)
+}
+
 const REVEAL_SAYS = {
   fine: 'Solar system. Fly with W A S D, or open the autopilot with F.',
   coarse: 'Solar system. Hold the sky to steer, or open the autopilot.',
@@ -757,6 +778,7 @@ export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
           }
           announce(coarsePointer() ? REVEAL_SAYS.coarse : REVEAL_SAYS.fine)
         }
+        sayFlight(state, previous)
         if (state.phase === 'hero' && previous.phase !== 'hero') {
           if (previous.phase === 'returning') announce('Observatory.')
           focusHero()
@@ -914,6 +936,11 @@ export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
         })
       },
       onPlain: () => void switchToPlain(),
+      onLand: (id: string) => {
+        // Until feature 04: the destination's plain page with S3, writing nothing (rule 5); the
+        // address change parks the flight, and Back unparks it where it was (rule 7).
+        void swapTo(id, (href) => routerRef.current.push(href))
+      },
     }),
     [],
   )

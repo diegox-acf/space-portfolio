@@ -4,6 +4,11 @@
 import { createFlight, type FlightState } from '../logic/flight.ts'
 import type { Placed } from './assemble.ts'
 
+/**
+ * This visit's flight facts that are never stored: the newest planet pulses until the first Land.
+ */
+export const visit = { landed: false }
+
 /** Where the ship waits after the warp: just outside the sun, nose toward it (the flight study). */
 export const START = { x: 0, z: 9.5, heading: 0 }
 
@@ -13,12 +18,19 @@ export interface FlightRuntime {
   placed: Placed[]
   /** Bumped when the scene should snap the camera (a view switch under reduced motion). */
   snaps: number
+  /** The destination under a point of the flight area (CSS px from its top left), set by the scene. */
+  pick: (x: number, y: number) => string | null
 }
 
 let current: FlightRuntime = fresh()
 
 function fresh(): FlightRuntime {
-  return { flight: createFlight(START.x, START.z, START.heading), placed: [], snaps: 0 }
+  return {
+    flight: createFlight(START.x, START.z, START.heading),
+    placed: [],
+    snaps: 0,
+    pick: () => null,
+  }
 }
 
 export function flightRuntime(): FlightRuntime {

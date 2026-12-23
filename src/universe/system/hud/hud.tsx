@@ -1,19 +1,35 @@
 'use client'
 
-// The flight HUD shell (US1, contracts/flight-dom.md): outside the hidden layer, rendered only
-// while the System shows. The flight area takes focus and presses; the bar holds the Observatory
-// button, Terminal and plain view. The Autopilot and Camera buttons arrive with US2 and US3. State
-// attributes come from the journey store's subscription, never per frame.
-import { useEffect, useRef, useSyncExternalStore } from 'react'
+// The flight HUD (contracts/flight-dom.md): outside the hidden layer, rendered only while the System
+// shows. The flight area takes focus, keys and presses; the bar holds the Observatory button, the
+// Autopilot, Terminal and plain view; the autopilot menu, the land prompt and the first flight's
+// hint sit over the scene. State attributes come from the journey store, never per frame. The
+// Camera button arrives with US3.
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type KeyboardEvent,
+} from 'react'
 import { createPortal } from 'react-dom'
 import { profile } from '../../../../content/index.ts'
-import { useJourney } from '../../../state/journey-store.ts'
+import { motion } from '../../../../tokens/generated/tokens.ts'
+import { destinations } from '../../../lib/destinations.ts'
+import { journeyStore, useJourney } from '../../../state/journey-store.ts'
 import { MissionPatch } from '../../../ui/mission-patch.tsx'
+import { attachPress } from '../../input/press.ts'
+import { flightRuntime, visit } from '../runtime.ts'
+import { AutopilotMenu } from './autopilot.tsx'
+import { LandPrompt } from './land-prompt.tsx'
 
 export interface HudActions {
   onObservatory: () => void
   onTerminal: () => void
   onPlain: () => void
+  /** Land's stand-in until feature 04: the destination's plain page (D-076, flight-routes rule 5). */
+  onLand: (id: string) => void
 }
 
 const COARSE = '(pointer: coarse)'
@@ -30,7 +46,28 @@ export const HELP = {
   coarse: 'Hold a finger on the sky to steer.',
 } as const
 
-export function SystemHud({ onObservatory, onTerminal, onPlain }: HudActions) {
+const HINT = {
+  fine: 'W A S D fly · Shift boost · F autopilot · E land · C camera',
+  coarse: 'Hold a finger on the sky to steer · Boost · Land',
+} as const
+
+const NAMES = new Map(destinations.map((d) => [d.id, d.name]))
+
+/** Flight keys (contracts/controls.md › Keyboard): held, read into the flight's input. */
+type Held = 'up' | 'down' | 'left' | 'right' | 'boost'
+const KEYS: Record<string, Held> = {
+  w: 'up',
+  arrowup: 'up',
+  s: 'down',
+  arrowdown: 'down',
+  a: 'left',
+  arrowleft: 'left',
+  d: 'right',
+  arrowright: 'right',
+  shift: 'boost',
+}
+
+export function SystemHud({ onObservatory, onTerminal, onPlain, onLand }: HudActions) {
   const phase = useJourney((state) => state.phase)
   const camera = useJourney((state) => state.camera)
   const autopilot = useJourney((state) => state.autopilot)
@@ -38,6 +75,11 @@ export function SystemHud({ onObservatory, onTerminal, onPlain }: HudActions) {
   const coarse = useSyncExternalStore(subscribeCoarse, isCoarse, () => false)
   const area = useRef<HTMLDivElement>(null)
   const previous = useRef(phase)
+  const held = useRef(new Set<Held>())
+  const [focusRequest, setFocusRequest] = useState(0)
+  // The first flight's hint: the store marks the flight as hinted at the reveal, after this mounts.
+  const [hint, setHint] = useState(() => !journeyStore().getState().hinted)
+  const hideHint = useCallback(() => setHint(false), [])
 
   // After the warp's reveal, and after unparking, focus moves to the flight area.
   useEffect(() => {
@@ -46,6 +88,97 @@ export function SystemHud({ onObservatory, onTerminal, onPlain }: HudActions) {
     const arrived = phase === 'flying' && (before === 'warping' || before === 'parked')
     if (arrived) area.current?.focus({ preventScroll: true })
   }, [phase])
+
+  // The hint fades after `hud.hint`, or at the first flight input.
+  const flying = phase === 'flying' || phase === 'approaching'
+  useEffect(() => {
+    if (!hint || !flying) return
+    const timer = setTimeout(hideHint, motion.hud.hint)
+    return () => clearTimeout(timer)
+  }, [hint, flying, hideHint])
+
+  // Focus returns to the flight area when the menu closes (a choice, Esc, the close button).
+  const wasOpen = useRef(autopilot.open)
+  useEffect(() => {
+    const before = wasOpen.current
+    wasOpen.current = autopilot.open
+    if (!before || autopilot.open) return
+    const active = document.activeElement
+    if (!active || active === document.body || active.closest('#autopilot'))
+      area.current?.focus({ preventScroll: true })
+  }, [autopilot.open])
+
+  // Presses on the sky: a tap on a destination flies there; a hold takes the controls.
+  useEffect(() => {
+    const element = area.current
+    if (!element) return
+    return attachPress(element, {
+      pick: (x, y) => flightRuntime().pick(x, y),
+      fly: (id) => journeyStore().getState().fly(id),
+      hold: () => {
+        hideHint()
+        journeyStore().getState().takeControl()
+      },
+    })
+  }, [hideHint])
+
+  const writeInput = () => {
+    const keys = held.current
+    const input = flightRuntime().flight.input
+    input.thrust = (keys.has('up') ? 1 : 0) - (keys.has('down') ? 1 : 0)
+    input.turn = (keys.has('left') ? 1 : 0) - (keys.has('right') ? 1 : 0)
+    input.boost = keys.has('boost')
+  }
+
+  const releaseKeys = () => {
+    if (held.current.size === 0) return
+    held.current.clear()
+    writeInput()
+  }
+
+  const land = (id: string) => {
+    visit.landed = true
+    releaseKeys()
+    onLand(id)
+  }
+
+  const openMenu = (open: boolean) => {
+    journeyStore().getState().toggleAutopilot(open)
+    if (open) setFocusRequest((n) => n + 1)
+  }
+
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return
+    const key = event.key.toLowerCase()
+    const flightKey = KEYS[key]
+    if (flightKey) {
+      event.preventDefault()
+      hideHint()
+      held.current.add(flightKey)
+      writeInput()
+      journeyStore().getState().takeControl()
+      return
+    }
+    if (event.repeat) return
+    if (key === 'f') {
+      event.preventDefault()
+      openMenu(!journeyStore().getState().autopilot.open)
+    } else if (key === 'e') {
+      const target = journeyStore().getState().inRange
+      if (!target) return
+      event.preventDefault()
+      land(target)
+    } else if (key === ' ') event.preventDefault()
+  }
+
+  const onKeyUp = (event: KeyboardEvent<HTMLDivElement>) => {
+    const flightKey = KEYS[event.key.toLowerCase()]
+    if (!flightKey) return
+    held.current.delete(flightKey)
+    writeInput()
+  }
+
+  const rangeName = inRange ? (NAMES.get(inRange) ?? inRange) : null
 
   return createPortal(
     <div
@@ -68,6 +201,9 @@ export function SystemHud({ onObservatory, onTerminal, onPlain }: HudActions) {
         aria-label="Flight"
         aria-describedby="flight-help"
         onPointerDown={() => area.current?.focus({ preventScroll: true })}
+        onKeyDown={onKeyDown}
+        onKeyUp={onKeyUp}
+        onBlur={releaseKeys}
       />
       <p id="flight-help" className="sr-only">
         {coarse ? HELP.coarse : HELP.fine}
@@ -80,6 +216,16 @@ export function SystemHud({ onObservatory, onTerminal, onPlain }: HudActions) {
           <span className="flight-home-name">{profile.nickname}</span>
           <span className="sr-only">Observatory</span>
         </button>
+        <button
+          type="button"
+          className="flight-tool flight-autopilot"
+          aria-expanded={autopilot.open}
+          aria-controls="autopilot"
+          aria-keyshortcuts="F"
+          onClick={() => openMenu(!autopilot.open)}
+        >
+          Autopilot
+        </button>
         <div className="flight-tools">
           <button type="button" className="flight-tool" onClick={onTerminal}>
             <span aria-hidden="true">&gt;_</span> Terminal
@@ -89,6 +235,24 @@ export function SystemHud({ onObservatory, onTerminal, onPlain }: HudActions) {
           </button>
         </div>
       </div>
+      <AutopilotMenu
+        open={autopilot.open}
+        entries={destinations}
+        coarse={coarse}
+        focusRequest={focusRequest}
+        onChoose={(id) => journeyStore().getState().fly(id)}
+        onClose={() => openMenu(false)}
+      />
+      <LandPrompt
+        dest={inRange && rangeName ? { id: inRange, name: rangeName } : null}
+        coarse={coarse}
+        onLand={land}
+      />
+      {hint && (
+        <p className="flight-hint" aria-hidden="true">
+          {coarse ? HINT.coarse : HINT.fine}
+        </p>
+      )}
     </div>,
     document.body,
   )

@@ -1,13 +1,21 @@
 // The planets (projects): banded or cratered spheres from the flight study's six looks, by orbit
 // slot, in the project's colour. Moons merge into their planet's mesh (research R8), so a planet
 // is one mesh and one hull (plus a ring for the ringed look).
-import { DoubleSide, Group, IcosahedronGeometry, Mesh, RingGeometry } from 'three'
+import {
+  DoubleSide,
+  Group,
+  IcosahedronGeometry,
+  Mesh,
+  MeshBasicMaterial,
+  RingGeometry,
+} from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { motion, palette } from '../../../tokens/generated/tokens.ts'
 import { flat, toon, track } from '../materials/toon.ts'
 import type { Destination } from '../logic/world.ts'
 import { banded, cratered, solid, toonColours, withHull, type Band, type Colour } from './build.ts'
 import type { Body } from './body.ts'
+import { visit } from './runtime.ts'
 
 type Look =
   { bands: readonly Band[]; ring?: boolean } | { craters: readonly [dark: Colour, count: number] }
@@ -88,12 +96,28 @@ export function createPlanet(destination: Destination, slot: number): PlanetBody
     b.dispose()
     group.add(tilt)
   }
+  // The newest project pulses until the visitor's first Land in this visit (feature 03 doc).
+  let pulse: Mesh<RingGeometry, MeshBasicMaterial> | null = null
+  if (slot === 0) {
+    pulse = new Mesh(
+      track(new RingGeometry(r * 1.2, r * 1.32, 64)),
+      track(new MeshBasicMaterial({ color: palette.sun, transparent: true, side: DoubleSide })),
+    )
+    pulse.rotation.x = -Math.PI / 2
+    group.add(pulse)
+  }
   group.name = destination.id
   return {
     object: group,
     radius: r,
-    tick: ({ dt, reduced }) => {
+    tick: ({ dt, time, reduced }) => {
       if (!reduced) body.rotation.y += dt * motion.ambient.planetSpin
+      if (!pulse) return
+      pulse.visible = !reduced && !visit.landed
+      if (!pulse.visible) return
+      const phase = ((time * 1000) / motion.ambient.pulse) % 1
+      pulse.scale.setScalar(1 + phase * 0.7)
+      pulse.material.opacity = 0.9 * (1 - phase)
     },
   }
 }

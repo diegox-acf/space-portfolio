@@ -1,9 +1,11 @@
 'use client'
 
 // The System scene (US1, research R7): the solar system built from the content, the ship waiting by
-// the sun, the camera following it, and the labels layer. It registers its frame with the stage's
+// the sun, the camera following it, and the labels layer. US2 adds autopilot flights (research R6),
+// the land range and picking a destination under a press. It registers its frame with the stage's
 // one driver (research R2) and frees every geometry and material on unmount (FR-003).
 import { useThree } from '@react-three/fiber'
+import { gsap } from 'gsap'
 import { useEffect, useRef, type RefObject } from 'react'
 import { MathUtils, Vector3, type PerspectiveCamera } from 'three'
 import { experiments, extras, projects, roles } from '../../../content/index.ts'
@@ -12,7 +14,10 @@ import { reducedMotion } from '../../plain/motion-preference.ts'
 import { journeyStore } from '../../state/journey-store.ts'
 import type { RunningTier } from '../../state/universe-types.ts'
 import { createCameraRig, snapCamera, stepCamera } from '../logic/cameras.ts'
-import { stepFlight } from '../logic/flight.ts'
+import { planAutopilot, stepAutopilot, type AutopilotRun, type Pose } from '../logic/autopilot.ts'
+import { stepFlight, wrap } from '../logic/flight.ts'
+import { createRangeTracker, rangeDistance } from '../logic/range.ts'
+import { hitRadius } from '../logic/steer.ts'
 import { buildWorld, type Destination } from '../logic/world.ts'
 import type { Stage } from '../stage-driver.ts'
 import { buildSystemWorld } from './assemble.ts'
@@ -72,6 +77,51 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
     let height = 1
     let drawn = false
     let snaps = runtime.snaps
+    const ease = gsap.parseEase(motion.easing.travel.gsap ?? 'none')
+    const pose: Pose = { x: 0, z: 0, heading: 0 }
+    const byId = new Map(world.placed.map((d) => [d.id, d]))
+    /** The autopilot flight now, and its reduced-motion cut (ms into it), if any. */
+    let run: AutopilotRun | null = null
+    let cut: number | null = null
+    let jumped = false
+    let track = createRangeTracker()
+    const canvas = gl.domElement
+    const endRun = () => {
+      run = null
+      cut = null
+      jumped = false
+      canvas.style.opacity = ''
+      world.path.update(null, 0)
+      // Start counting ranges afresh: the store's own `inRange` is the truth after a flight.
+      track = createRangeTracker()
+    }
+    const facing = (x: number, z: number) => Math.atan2(-(x - flight.x), -(z - flight.z))
+
+    // A press picks the destination under it: its label, or its body within its hit radius.
+    runtime.pick = (clientX, clientY) => {
+      const fromLabel = tags?.hit(clientX, clientY)
+      if (fromLabel) return fromLabel
+      const box = canvas.getBoundingClientRect()
+      const px = clientX - box.left
+      const py = clientY - box.top
+      const scale = height / 2 / Math.tan(MathUtils.degToRad(camera.fov / 2))
+      let found: string | null = null
+      let best = Infinity
+      for (const d of world.placed) {
+        point.set(d.x, 0, d.z)
+        const distance = point.distanceTo(camera.position)
+        point.project(camera)
+        if (point.z > 1) continue
+        const sx = ((point.x + 1) / 2) * width
+        const sy = ((1 - point.y) / 2) * height
+        const gap = Math.hypot(sx - px, sy - py)
+        if (gap <= hitRadius((d.size / distance) * scale) && gap < best) {
+          best = gap
+          found = d.id
+        }
+      }
+      return found
+    }
 
     const relayout = () => {
       const { size: area, viewport } = get()
@@ -102,7 +152,77 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
         orbitTime += dt * (reduced ? motion.orbits.reduced : 1)
         time += dt
         world.place(orbitTime, { dt, time, reduced, camera }, flight)
-        if (moving) stepFlight(flight, dt, world.colliders, reduced)
+
+        // The autopilot (D-077, D-078): a flight to the target, which keeps moving on its orbit.
+        const target = moving ? journey.autopilot.target : null
+        const goal = target ? byId.get(target) : undefined
+        if (goal && run?.target !== goal.id) {
+          // A new target, or another one picked mid-flight: from where the ship is now.
+          if (run) endRun()
+          run = planAutopilot(flight, goal, goal.id)
+        } else if (!goal && run) endRun()
+        if (run && goal) {
+          const input = flight.input
+          if (input.thrust !== 0 || input.turn !== 0 || input.boost) {
+            // A flight key, a hold or Boost hands control back where the ship is.
+            flight.speed = run.speed
+            endRun()
+            journey.takeControl()
+          } else {
+            if (reduced && cut === null) cut = 0
+            if (cut !== null) {
+              // Reduced motion: a fade-through cut to the arrival point (motion.duration.reduced).
+              const total = motion.duration.reduced
+              const half = total / 2
+              cut += delta * 1000
+              if (cut >= half && !jumped) {
+                jumped = true
+                stepAutopilot(run, run.duration, ease, goal, pose)
+                flight.x = pose.x
+                flight.z = pose.z
+                flight.heading = facing(goal.x, goal.z)
+                flight.speed = 0
+                flight.bank = 0
+                runtime.snaps++
+              }
+              canvas.style.opacity = String(Math.min(1, Math.abs(cut - half) / half))
+              if (cut >= total) {
+                endRun()
+                journey.arrive(goal.id)
+              }
+            } else {
+              const before = flight.heading
+              const done = stepAutopilot(run, dt, ease, goal, pose)
+              flight.x = pose.x
+              flight.z = pose.z
+              flight.heading = pose.heading
+              flight.speed = run.speed
+              const rate = dt > 0 ? wrap(pose.heading - before) / dt : 0
+              flight.bank += (Math.max(-0.5, Math.min(0.5, rate * 0.35)) - flight.bank) * 0.15
+              world.path.update(run, ease(run.t))
+              if (done) {
+                flight.heading = facing(goal.x, goal.z)
+                flight.speed = 0
+                endRun()
+                journey.arrive(goal.id)
+              }
+            }
+          }
+        }
+        if (moving && !run) stepFlight(flight, dt, world.colliders, reduced)
+
+        // The land range (FR-027): reported to the store only when it changes.
+        // Read afresh: an arrival this frame has just changed `last` and `inRange`.
+        const latest = journeyStore().getState()
+        if (moving && !run) {
+          const change = track(flight, world.placed, latest.last)
+          if (change && 'entered' in change) latest.enterRange(change.entered)
+          else if (change) latest.leaveRange()
+        } else if (run && latest.inRange) {
+          const near = byId.get(latest.inRange)
+          if (near && Math.hypot(flight.x - near.x, flight.z - near.z) >= rangeDistance(near.size))
+            latest.leaveRange()
+        }
 
         // The ship on the plane, banked into turns, its flame scaled with thrust.
         const ship = world.ship
@@ -140,6 +260,8 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
 
     return () => {
       unregister()
+      canvas.style.opacity = ''
+      runtime.pick = () => null
       controls.current = null
       tags?.dispose()
       scene.remove(world.root)

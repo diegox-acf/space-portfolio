@@ -19,6 +19,7 @@ import type { Destination } from '../logic/world.ts'
 import { createBelt } from './belt.ts'
 import { createBlackHole } from './black-hole.ts'
 import type { Body, FrameContext } from './body.ts'
+import { createPathLine, type PathLine } from './path-line.ts'
 import { createExhaust, type Exhaust } from './exhaust.ts'
 import { LAYOUT } from './layout.ts'
 import { createNebula } from './nebula.ts'
@@ -47,6 +48,8 @@ export interface SystemWorld {
   ship: Ship
   exhaust: Exhaust
   stars: StarsBody
+  /** The autopilot's dotted path. */
+  path: PathLine
   /** In the destination list's order, updated by `place()`. */
   placed: Placed[]
   /** The sun and the planets, which the ship can't fly through. */
@@ -107,7 +110,8 @@ export function buildSystemWorld(
   )
   const ship = createShip()
   const exhaust = createExhaust()
-  root.add(ship.object, exhaust.object)
+  const path = createPathLine()
+  root.add(ship.object, exhaust.object, path.object)
 
   const placed: Placed[] = destinations.map((d) => ({ id: d.id, x: 0, z: 0, size: d.size }))
   const colliders: Collider[] = destinations
@@ -126,6 +130,7 @@ export function buildSystemWorld(
     ship,
     exhaust,
     stars,
+    path,
     placed,
     colliders,
     place: (t, frame, from) => {

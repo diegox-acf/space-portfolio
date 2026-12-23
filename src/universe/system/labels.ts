@@ -23,6 +23,8 @@ export interface Labels {
     height: number,
     scratch: Vector3,
   ) => void
+  /** The destination whose label is under a point, in client coordinates (a click on a label). */
+  hit: (clientX: number, clientY: number) => string | null
   dispose: () => void
 }
 
@@ -81,6 +83,21 @@ export function createLabels(layer: HTMLElement, destinations: readonly Destinat
           tag.element.toggleAttribute('data-near', near)
         }
       })
+    },
+    hit: (clientX, clientY) => {
+      for (let i = tags.length - 1; i >= 0; i--) {
+        const tag = tags[i]!
+        if (!tag.shown) continue
+        const box = tag.element.getBoundingClientRect()
+        if (
+          clientX >= box.left &&
+          clientX <= box.right &&
+          clientY >= box.top &&
+          clientY <= box.bottom
+        )
+          return tag.element.dataset.dest ?? null
+      }
+      return null
     },
     dispose: () => {
       for (const tag of tags) tag.element.remove()
