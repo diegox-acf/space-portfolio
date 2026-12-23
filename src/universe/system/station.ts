@@ -10,6 +10,7 @@ import {
   SphereGeometry,
   TorusGeometry,
   BoxGeometry,
+  Color,
   Vector2,
 } from 'three'
 import { motion, palette } from '../../../tokens/generated/tokens.ts'
@@ -17,6 +18,10 @@ import { shared, track } from '../materials/toon.ts'
 import { bare, merged, type Colour } from './build.ts'
 import type { Body } from './body.ts'
 import { LAYOUT } from './layout.ts'
+
+/** The beacon's two colours, parsed once (no colour string read in a frame). */
+const LAMP_ON = new Color(palette.red)
+const LAMP_OFF = new Color(palette.ink)
 
 const MODULES: readonly Colour[] = ['orange', 'teal', 'sun', 'red', 'cream']
 
@@ -106,7 +111,7 @@ export function createStation(modules: number): StationBody {
       if (!reduced) station.rotation.y += dt * motion.ambient.stationSpin
       // On for most of each second, off briefly: well under 3 flashes a second (motion.md).
       const on = reduced || Math.sin(((time * 1000) / motion.ambient.blink) * Math.PI * 2) > -0.2
-      lamp.color.set(on ? palette.red : palette.ink)
+      lamp.color.copy(on ? LAMP_ON : LAMP_OFF)
     },
   }
 }

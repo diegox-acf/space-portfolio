@@ -6,12 +6,6 @@ import { wrap } from './flight.ts'
 // the chase views turn with the ship. Following is frame-rate independent.
 
 const C = motion.cameras
-const ORDER: readonly CameraView[] = ['top', 'chase', 'high']
-
-export function nextView(view: CameraView): CameraView {
-  return ORDER[(ORDER.indexOf(view) + 1) % ORDER.length] ?? 'high'
-}
-
 export interface CameraPose {
   px: number
   py: number

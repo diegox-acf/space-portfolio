@@ -18,7 +18,8 @@ export function nearestInRange(
   last: string | null,
 ): string | null {
   if (last) {
-    const target = placed.find((d) => d.id === last)
+    let target: Placed | undefined
+    for (const d of placed) if (d.id === last) target = d
     if (target && Math.hypot(ship.x - target.x, ship.z - target.z) < rangeDistance(target.size))
       return last
   }

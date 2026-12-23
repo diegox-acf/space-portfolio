@@ -2,7 +2,6 @@ import { describe, expect, test } from 'vitest'
 import { motion } from '../../tokens/generated/tokens.ts'
 import {
   createCameraRig,
-  nextView,
   snapCamera,
   stepCamera,
   wantedPose,
@@ -13,13 +12,7 @@ const C = motion.cameras
 const ship = (heading = 0, speed = 0) => ({ x: 5, z: -3, heading, speed })
 const out = () => ({ px: 0, py: 0, pz: 0, lx: 0, ly: 0, lz: 0 })
 
-describe('nextView', () => {
-  test('top → chase → high → top', () => {
-    expect(nextView('top')).toBe('chase')
-    expect(nextView('chase')).toBe('high')
-    expect(nextView('high')).toBe('top')
-  })
-})
+// The order of the views is the journey store's (journey-store.test.ts › nextCamera).
 
 describe('wantedPose', () => {
   test('top-down sits above and to the south of the ship, north up, whatever the heading', () => {

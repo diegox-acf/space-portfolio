@@ -152,7 +152,7 @@ function StageDriver({
     const driver = createDriver({
       target,
       // A warp plays every frame, even under reduced motion (its crossfade).
-      still: () => reducedMotion() && !stage.busy(),
+      still: () => !stage.busy() && reducedMotion(),
       idle: stage.idle,
       frame: stage.frame,
       onResume: stage.resume,
@@ -821,7 +821,10 @@ export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
       if (state.scene !== 'observatory') return
       clearTimeout(stalled)
       stalled = setTimeout(() => {
-        if (!disposed && journeyStore().getState().phase === 'warping') fail.current()
+        if (disposed || journeyStore().getState().phase !== 'warping') return
+        // A hung request: the next attempt (after "try again") asks again instead of waiting on it.
+        systemImport = null
+        fail.current()
       }, SYSTEM_TIMEOUT)
       loadSystem().then(take, () => !disposed && fail.current())
     })
@@ -838,8 +841,9 @@ export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
 
   // Back and Forward mark the next address change (`backIsHero` survives them).
   useEffect(() => {
+    // A hash change (the skip link) also fires popstate without changing the page: not Back.
     const onPop = () => {
-      route.current.popped = true
+      if (location.pathname !== path.current) route.current.popped = true
     }
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
@@ -946,7 +950,13 @@ export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
       onLand: (id: string) => {
         // Until feature 04: the destination's plain page with S3, writing nothing (rule 5); the
         // address change parks the flight, and Back unparks it where it was (rule 7).
-        void swapTo(id, (href) => routerRef.current.push(href))
+        // Focus moves to the page's heading, as after Terminal (the HUD that held it is hidden).
+        void swapTo(id, (href) => routerRef.current.push(href)).then(() => {
+          const heading = document.querySelector<HTMLElement>('main h1')
+          if (!heading) return
+          if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1')
+          heading.focus()
+        })
       },
     }),
     [],
@@ -1011,6 +1021,35 @@ function SystemStage({
   labels: RefObject<HTMLDivElement | null>
   onDrawn: () => void
 }) {
-  const stage = useStage()
-  return <Scene tier={tier} stage={stage} labels={labels} onDrawn={onDrawn} />
+  const base = useStage()
+  const parked = useJourney((state) => state.phase === 'parked')
+  // A pause (parked, a hidden tab) starts the monitor over, so its gap isn't one very slow sample.
+  const [resumes, setResumes] = useState(0)
+  const stage = useMemo<Stage>(
+    () => ({
+      ...base,
+      register: (entry, slot) =>
+        base.register(
+          {
+            ...entry,
+            onResume: () => {
+              entry.onResume?.()
+              setResumes((count) => count + 1)
+            },
+          },
+          slot,
+        ),
+    }),
+    [base],
+  )
+  return (
+    <>
+      <Scene tier={tier} stage={stage} labels={labels} onDrawn={onDrawn} />
+      {/* Lowers the tier one step when the frame rate stays low during flight too
+          (data-model.md › Device tier; world-3d.md). Not while parked: the loop is paused. */}
+      {!parked && (
+        <PerformanceMonitor key={resumes} onDecline={() => modeStore().getState().dropTier()} />
+      )}
+    </>
+  )
 }

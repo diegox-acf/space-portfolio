@@ -20,9 +20,10 @@ import { createRangeTracker, rangeDistance } from '../logic/range.ts'
 import { hitRadius, steerToward } from '../logic/steer.ts'
 import { buildWorld, type Destination } from '../logic/world.ts'
 import type { Stage } from '../stage-driver.ts'
+import type { FrameContext } from './body.ts'
 import { buildSystemWorld } from './assemble.ts'
 import { NOZZLE } from './ship.ts'
-import { resetRuntime, START } from './runtime.ts'
+import { resetRuntime } from './runtime.ts'
 import { createLabels } from './labels.ts'
 
 export interface SystemSceneProps {
@@ -195,6 +196,8 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
       },
     }
 
+    // One frame context, filled in place each frame.
+    const context: FrameContext = { dt: 0, time: 0, reduced: false, camera }
     const unregister = stage.register({
       continuous: true,
       frame: (now, delta) => {
@@ -204,7 +207,10 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
         const dt = moving ? delta : 0
         orbitTime += dt * (reduced ? motion.orbits.reduced : 1)
         time += dt
-        world.place(orbitTime, { dt, time, reduced, camera }, flight)
+        context.dt = dt
+        context.time = time
+        context.reduced = reduced
+        world.place(orbitTime, context, flight)
         if (moving) mergeInput()
 
         // The autopilot (D-077, D-078): a flight to the target, which keeps moving on its orbit.
@@ -348,4 +354,3 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
   return null
 }
 
-export { START }

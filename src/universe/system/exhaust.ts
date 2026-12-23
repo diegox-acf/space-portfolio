@@ -78,10 +78,9 @@ export function createExhaust(): Exhaust {
       if (thrusting && since > EVERY) {
         since = 0
         next = (next + 1) % COUNT
-        positions.set(
-          [tip.x + (random() - 0.5) * 0.15, tip.y + 0.02, tip.z + (random() - 0.5) * 0.15],
-          next * 3,
-        )
+        positions[next * 3] = tip.x + (random() - 0.5) * 0.15
+        positions[next * 3 + 1] = tip.y + 0.02
+        positions[next * 3 + 2] = tip.z + (random() - 0.5) * 0.15
         age[next] = 0
       }
       for (let i = 0; i < COUNT; i++) {

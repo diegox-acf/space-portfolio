@@ -118,11 +118,14 @@ export function attachPress(area: HTMLElement, handlers: PressHandlers): () => v
   area.addEventListener('pointermove', onMove)
   area.addEventListener('pointerup', onUp)
   area.addEventListener('pointercancel', onCancel)
+  // A capture lost without a pointerup (the area hidden by Land, say) ends that press too.
+  area.addEventListener('lostpointercapture', onCancel)
   return () => {
     for (const id of [...downs.keys()]) end(id)
     area.removeEventListener('pointerdown', onDown)
     area.removeEventListener('pointermove', onMove)
     area.removeEventListener('pointerup', onUp)
     area.removeEventListener('pointercancel', onCancel)
+    area.removeEventListener('lostpointercapture', onCancel)
   }
 }

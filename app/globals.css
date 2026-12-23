@@ -874,8 +874,11 @@
     gap: var(--spacing-2);
     min-height: var(--touch);
     min-width: var(--touch);
+    padding-inline-end: var(--spacing-2);
     border: 0;
-    background: none;
+    border-radius: var(--radius-pill);
+    /* A sky backing, so the name stays readable when the sun or a planet passes behind (FR-039). */
+    background-color: var(--color-sky);
     color: var(--color-cream);
     font-family: var(--font-display);
     font-weight: var(--font-weight-heavy);
@@ -910,7 +913,6 @@
   }
   .flight-plain {
     border-color: transparent;
-    background: none;
     text-decoration-line: underline;
     text-underline-offset: var(--offset-small);
   }
@@ -1021,6 +1023,12 @@
     font-weight: var(--font-weight-bold);
     white-space: nowrap;
     pointer-events: none;
+    /* On a phone it sits between Boost and Land: a long name wraps instead of running under them. */
+    @media (pointer: coarse) {
+      max-width: calc(100% - 2 * (var(--touch) * 1.5 + var(--spacing-6)));
+      white-space: normal;
+      text-align: center;
+    }
   }
   .land {
     position: fixed;
@@ -1416,6 +1424,11 @@ main:focus {
 
 /* Forced colours (FR-014): shadows and fills are dropped by the system, so lines carry the meaning. */
 @media (forced-colors: active) {
+  /* Boost held: shown by more than its background, which forced colours replace. */
+  .boost[aria-pressed='true'] {
+    background-color: Highlight;
+    color: HighlightText;
+  }
   .nav-link[aria-current='page'] {
     box-shadow: none;
     border-bottom: var(--current-bar) solid CanvasText;

@@ -51,23 +51,25 @@ export function createLabels(layer: HTMLElement, destinations: readonly Destinat
     place: (camera, placed, ship, width, height, scratch) => {
       let nearest = -1
       let best = Infinity
-      placed.forEach((p, i) => {
+      for (let i = 0; i < placed.length; i++) {
+        const p = placed[i]!
         const gap = Math.hypot(p.x - ship.x, p.z - ship.z) - p.size
         if (gap < best) {
           best = gap
           nearest = i
         }
-      })
-      placed.forEach((p, i) => {
+      }
+      for (let i = 0; i < placed.length; i++) {
+        const p = placed[i]!
         const tag = tags[i]
-        if (!tag) return
+        if (!tag) continue
         scratch.set(p.x, p.size + 0.6, p.z).project(camera)
         const show = scratch.z < 1 && Math.abs(scratch.x) < 1.1 && Math.abs(scratch.y) < 1.1
         if (show !== tag.shown) {
           tag.shown = show
           tag.element.hidden = !show
         }
-        if (!show) return
+        if (!show) continue
         const x = ((scratch.x + 1) / 2) * width
         const y = ((1 - scratch.y) / 2) * height
         // Written only when it moved by half a pixel or more (NaN at first: always written).
@@ -82,7 +84,7 @@ export function createLabels(layer: HTMLElement, destinations: readonly Destinat
           tag.kind.hidden = !near
           tag.element.toggleAttribute('data-near', near)
         }
-      })
+      }
     },
     hit: (clientX, clientY) => {
       for (let i = tags.length - 1; i >= 0; i--) {

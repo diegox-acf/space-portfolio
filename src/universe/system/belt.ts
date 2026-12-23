@@ -96,24 +96,26 @@ export function createBelt(named: readonly Destination[], tier: RunningTier): Be
   const m = new Matrix4()
   const q = new Quaternion()
   const s = new Vector3()
+  // The hull shares the mesh's matrices, so each frame uploads one buffer per shape; only the
+  // rocks this tier draws are composed (tiers only drop).
+  for (const set of sets) set.hull.instanceMatrix = set.mesh.instanceMatrix
   const place = () => {
     for (const set of sets) {
-      set.rocks.forEach((rock, i) => {
+      for (let i = 0; i < set.mesh.count; i++) {
+        const rock = set.rocks[i]!
         q.setFromEuler(rock.rot)
         m.compose(rock.p, q, s.setScalar(rock.scale))
         set.mesh.setMatrixAt(i, m)
-        set.hull.setMatrixAt(i, m)
-      })
+      }
       set.mesh.instanceMatrix.needsUpdate = true
-      set.hull.instanceMatrix.needsUpdate = true
     }
   }
   const setTier = (next: RunningTier) => {
     const plain = Math.ceil(LAYOUT.belt.rocks[next] / SHAPES)
     for (const set of sets) set.mesh.count = set.hull.count = set.named + plain
   }
-  place()
   setTier(tier)
+  place()
   return {
     object: group,
     turn: (angle) => {
@@ -123,7 +125,8 @@ export function createBelt(named: readonly Destination[], tier: RunningTier): Be
     tick: ({ dt, reduced }) => {
       if (reduced) return
       for (const set of sets)
-        for (const rock of set.rocks) {
+        for (let i = 0; i < set.mesh.count; i++) {
+          const rock = set.rocks[i]!
           rock.rot.x += dt * rock.spin
           rock.rot.y += dt * rock.spin * 0.6
         }

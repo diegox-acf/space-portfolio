@@ -32,10 +32,10 @@ import { createStars, type StarsBody } from './stars.ts'
 import { createStation } from './station.ts'
 import { createSun } from './sun.ts'
 
-/** A destination and where it is now, on the plane. */
 /** Light colour, not a palette colour: the toon ramp and the materials give the colour. */
 const WHITE = new Color(1, 1, 1)
 
+/** A destination and where it is now, on the plane. */
 export interface Placed {
   id: string
   x: number
@@ -134,7 +134,8 @@ export function buildSystemWorld(
     placed,
     colliders,
     place: (t, frame, from) => {
-      destinations.forEach((d, i) => {
+      for (let i = 0; i < destinations.length; i++) {
+        const d = destinations[i]!
         const at = placed[i]!
         if (d.kind === 'ring') {
           // The point of the ring nearest the ship.
@@ -150,7 +151,7 @@ export function buildSystemWorld(
           collider.x = at.x
           collider.z = at.z
         }
-      })
+      }
       if (stationDestination) station.place(angleAt(stationDestination, t, false))
       belt.turn(beltSpeed * t)
       for (const body of bodies) body.tick?.(frame)
