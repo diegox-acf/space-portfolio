@@ -1,7 +1,15 @@
 import type { Page } from '@playwright/test'
 import { destinations } from '../../src/lib/destinations.ts'
 import { motion } from '../../tokens/generated/tokens.ts'
-import { expect, flightHud, launch, skipWarp, test, waitForUniverse } from './support/universe.ts'
+import {
+  expect,
+  flightHud,
+  launch,
+  readManifest,
+  skipWarp,
+  test,
+  waitForUniverse,
+} from './support/universe.ts'
 
 // US1: Launch plays the S1 warp into the System (FR-001 to FR-008, SC-001; contracts/flight-dom.md).
 const layer = (page: Page) => page.locator('.universe-layer')
@@ -110,4 +118,31 @@ test('a second Launch while the warp runs adds nothing', async ({ page }) => {
   await page.clock.runFor(motion.duration.warp)
   await stepUntil(page, 'flying')
   expect(await page.evaluate(() => history.length)).toBe(before + 1)
+})
+
+test('a slow System download: the streaks hold until it is ready, then the reveal (FR-003)', async ({
+  page,
+  request,
+}) => {
+  const manifest = await readManifest(request)
+  const files = new Set((manifest.system?.files ?? []).map((file) => file.path))
+  expect(files.size).toBeGreaterThan(0)
+  // Hold the System's files back until the test lets them through.
+  let release!: () => void
+  const held = new Promise<void>((resolve) => (release = resolve))
+  await page.route(
+    (url) => files.has(url.pathname),
+    async (route) => {
+      await held
+      await route.continue()
+    },
+  )
+  await openHero(page)
+  await launch(page)
+  // Well past the warp's whole length, it still holds: no System yet.
+  await page.clock.runFor(motion.duration.warp + 1000)
+  await expect(layer(page)).toHaveAttribute('data-journey', 'warping')
+  release()
+  await stepUntil(page, 'flying', 100)
+  await expect(layer(page)).toHaveAttribute('data-scene', 'system')
 })
