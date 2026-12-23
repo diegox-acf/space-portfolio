@@ -1,7 +1,16 @@
 // Builds the whole System from the destinations (research R7, R8) and places it each frame: orbits
 // from logic/orbits.ts, so the scene, the labels, the range check and the autopilot agree on
 // where everything is. At most 70 objects in all (system-budget.test.ts).
-import { AmbientLight, Color, Group, Mesh, PointLight, Points, type Object3D } from 'three'
+import {
+  AmbientLight,
+  Color,
+  Group,
+  InstancedMesh,
+  Mesh,
+  PointLight,
+  Points,
+  type Object3D,
+} from 'three'
 import type { RunningTier } from '../../state/universe-types.ts'
 import { disposeMaterials } from '../materials/toon.ts'
 import type { Body as Collider } from '../logic/flight.ts'
@@ -145,6 +154,8 @@ export function buildSystemWorld(
     dispose: () => {
       root.traverse((object) => {
         if (object instanceof Mesh || object instanceof Points) object.geometry.dispose()
+        // Instance buffers are freed only by the mesh's own dispose event.
+        if (object instanceof InstancedMesh) object.dispose()
       })
       root.clear()
       disposeMaterials()

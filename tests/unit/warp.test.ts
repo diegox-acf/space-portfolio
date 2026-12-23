@@ -111,4 +111,21 @@ describe('the return and the crossfade', () => {
     expect(Math.abs(at + 16 - D.reduced)).toBeLessThanOrEqual(32)
     expect(Math.abs(events[0]!.at + 16 - D.reduced / 2)).toBeLessThanOrEqual(16)
   })
+
+  test('the crossfade never reveals in the step that swaps, even when the scene is ready', () => {
+    const run = createWarp('out', true)
+    const swap = stepWarp(run, D.reduced, true)
+    expect(swap).toEqual({ swap: true })
+    expect(stepWarp(run, 16, true).revealed).toBe(true)
+  })
+
+  test('while holding, the streaks keep flowing and the flash waits for the reveal', () => {
+    const run = createWarp('out', false)
+    skipWarp(run)
+    stepWarp(run, 500, false)
+    const frame = warpFrame(run)
+    expect(frame.streaks).toBe(true)
+    expect(frame.flash).toBe(0)
+    expect(frame.drift).toBeCloseTo(0.5, 5)
+  })
 })

@@ -18,6 +18,8 @@ export interface WarpRun {
   /** Milliseconds into the reveal. */
   revealed: number
   swapped: boolean
+  /** Milliseconds spent holding for the new scene: the streaks keep flowing meanwhile. */
+  held: number
   /** Length of the run part, the swap point in it, and of the reveal, in ms. */
   runMs: number
   swapMs: number
@@ -37,6 +39,8 @@ export interface WarpFrame {
   tilt: number
   /** Cream flash opacity, 0…1. */
   flash: number
+  /** Seconds the streaks have flowed while holding (0 outside the hold). */
+  drift: number
 }
 
 export function createWarp(direction: 'out' | 'back', crossfade: boolean): WarpRun {
@@ -49,6 +53,7 @@ export function createWarp(direction: 'out' | 'back', crossfade: boolean): WarpR
     elapsed: 0,
     revealed: 0,
     swapped: false,
+    held: 0,
     runMs,
     swapMs: crossfade ? runMs : runMs * W.swap,
     revealMs: total - runMs,
@@ -73,7 +78,10 @@ export function stepWarp(run: WarpRun, ms: number, ready: boolean): WarpEvents {
     }
     return events
   }
-  if (run.stage === 'hold' && ready) {
+  if (run.stage === 'hold') run.held += events.swap ? 0 : ms
+  // Never in the step that swapped: the new scene must mount and draw first (a crossfade's swap
+  // point is the end of its run, so both would otherwise land in one step).
+  if (run.stage === 'hold' && ready && !events.swap) {
     run.stage = 'reveal'
     run.revealed = 0
     events.revealed = true
@@ -99,7 +107,7 @@ export function warpFrame(run: WarpRun): WarpFrame {
   if (run.crossfade) {
     const cover = run.stage === 'run' ? run.elapsed / run.runMs : 1
     const wash = run.stage === 'reveal' || run.stage === 'done' ? 1 - r : cover
-    return { wash, streaks: false, progress: 0, tilt: 0, flash: 0 }
+    return { wash, streaks: false, progress: 0, tilt: 0, flash: 0, drift: 0 }
   }
   const p = run.stage === 'run' ? run.elapsed / run.runMs : 1
   const rise = Math.min(1, run.elapsed / run.swapMs)
@@ -111,9 +119,16 @@ export function warpFrame(run: WarpRun): WarpFrame {
       progress: 1,
       tilt,
       flash: W.flashOpacity * (1 - r),
+      drift: 0,
     }
+  }
+  // Holding for the new scene: full streaks that keep flowing, and no flash until the end
+  // (research R3: the flash belongs to the reveal).
+  if (run.stage === 'hold') {
+    const flash = run.held > 0 ? 0 : W.flashOpacity
+    return { wash: 1, streaks: true, progress: 1, tilt, flash, drift: run.held / 1000 }
   }
   const wash = run.swapped ? W.wash + (1 - W.wash) * p : W.wash * rise
   const flash = p > W.flash ? (W.flashOpacity * (p - W.flash)) / (1 - W.flash) : 0
-  return { wash, streaks: true, progress: inOut(p), tilt, flash }
+  return { wash, streaks: true, progress: inOut(p), tilt, flash, drift: 0 }
 }

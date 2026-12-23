@@ -86,6 +86,8 @@ test('reduced motion crossfades in 250 ms instead of the streaks', async ({ page
   await page.clock.runFor(motion.duration.reduced / 2 + 20)
   await expect(layer(page)).toHaveAttribute('data-scene', 'system')
   await stepUntil(page, 'flying')
+  // The reveal waits for the System's first frame, and focus moves to the flight area.
+  await expect(page.locator('#flight-area')).toBeFocused()
 })
 
 test('one label per destination, from the content', async ({ page }) => {

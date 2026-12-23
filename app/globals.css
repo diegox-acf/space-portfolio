@@ -769,11 +769,19 @@
 
   /* Feature 003: during a warp and in flight the layer is fixed and fills the viewport, above the
      plain page (flight-dom.md › Layers). The page under it can't scroll. */
-  .universe-layer:is([data-journey='warping'], [data-scene='system']) {
+  .universe-layer:is([data-journey='warping'], [data-journey='returning'], [data-scene='system']) {
     position: fixed;
     inset: 0;
     height: auto;
     z-index: 40;
+  }
+  /* A click that skips a warp must not reach the hero under its wash. */
+  .universe-layer:is([data-journey='warping'], [data-journey='returning']) {
+    pointer-events: auto;
+  }
+  /* The HUD waits for the reveal: nothing to press during a warp. */
+  .flight-hud:is([data-journey='warping'], [data-journey='returning']) {
+    visibility: hidden;
   }
   html[data-flight] {
     overflow: hidden;

@@ -41,7 +41,7 @@ export function createWarpPainter(canvas: HTMLCanvasElement): WarpPainter | null
   let height = 1
   let painted = true
 
-  const streaksAt = (p: number) => {
+  const streaksAt = (p: number, drift: number) => {
     const u = Math.min(width, height)
     const cx = width * 0.7
     const cy = height * 0.32
@@ -49,8 +49,10 @@ export function createWarpPainter(canvas: HTMLCanvasElement): WarpPainter | null
     ctx.lineWidth = ((1 + p * 2.4) * u) / 540
     ctx.globalAlpha = 0.3 + 0.7 * p
     const len = ((3 + p * p * 300) * u) / 540
+    // While holding, the streaks keep flowing outward and wrap back to the centre.
+    const flow = drift * 0.35
     for (const s of streaks) {
-      const d = s.d * u * (1 + p * 1.4)
+      const d = (((s.d + flow) % 0.63) + 0.01) * u * (1 + p * 1.4)
       const cos = Math.cos(s.a)
       const sin = Math.sin(s.a) * 0.7
       ctx.strokeStyle = s.c
@@ -150,7 +152,7 @@ export function createWarpPainter(canvas: HTMLCanvasElement): WarpPainter | null
         ctx.fillRect(0, 0, width, height)
         ctx.globalAlpha = 1
       }
-      if (frame.streaks) streaksAt(frame.progress)
+      if (frame.streaks) streaksAt(frame.progress, frame.drift)
       if (frame.flash > 0) {
         ctx.globalAlpha = Math.min(1, frame.flash)
         ctx.fillStyle = palette.cream

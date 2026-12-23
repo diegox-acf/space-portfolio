@@ -198,7 +198,12 @@ export function UniverseGate({
   // page; once it has drawn, it stays mounted (hidden) on other routes.
   if (pathname !== '/' && universe !== 'ready') return null
   // The System shows wherever the flight is, until it parks (feature 003, flight-routes.md).
-  const shown = pathname === '/' || (scene === 'system' && phase !== 'parked')
+  // A warp always plays to its end where it started, even if the address changed meanwhile.
+  const shown =
+    pathname === '/' ||
+    phase === 'warping' ||
+    phase === 'returning' ||
+    (scene === 'system' && phase !== 'parked')
   return (
     // Hidden, not unmounted, on other routes: coming back doesn't reload it (research R9). Fixed
     // and full screen during a warp and in flight (flight-dom.md › Layers).

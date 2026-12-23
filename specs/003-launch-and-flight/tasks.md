@@ -86,7 +86,7 @@
 - [x] T040 [US1] Make the plain page `inert` while flying and the skip link target the flight area, set and removed only from the journey store's subscription (`contracts/flight-dom.md` › Layers); announce the reveal and the return through `announce()`; focus the hero's `h1` after the return
 - [x] T041 [US1] Extend `tests/e2e/security.spec.ts`: a launch, a flight, a return and a forced failure log no policy violation (research R11). Extend `tests/e2e/a11y.spec.ts` with axe on the HUD during flight at both sizes
 - [x] T042 [US1] Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, then `pnpm build` and `pnpm check:size` (hero under 1 MB, whole world under 4 MB, no System chunk in the hero), then launch, flight-routes, failure, security and a11y specs one at a time with `--workers=1`, and hero and loading again
-- [ ] T043 [US1] Review: start `ecc:typescript-reviewer` and `ecc:react-reviewer` in parallel (report only; tell them pnpm only and `docs/` is the source of truth); fix what they find in the main session
+- [x] T043 [US1] Review: start `ecc:typescript-reviewer` and `ecc:react-reviewer` in parallel (report only; tell them pnpm only and `docs/` is the source of truth); fix what they find in the main session
 - [ ] T044 [US1] Gate: push with Diego's OK and ask Diego to look at the warp and the system on the Vercel preview, against `docs/explorations/space-flight-study.html`. Changes he asks for go docs → spec → plan → tasks first
 
 **Checkpoint**: launch and return work by mouse, keyboard and touch; the System fills the screen at `/system`.

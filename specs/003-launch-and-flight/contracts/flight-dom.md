@@ -13,13 +13,14 @@ What the flight exposes: the layers, the HUD, the autopilot, the land prompt, th
   <canvas class="universe-warp">   the S1 warp (both scenes)
   <div class="flight-labels">      one label per destination, data-dest="<path>"
 </div>
-<div class="flight-hud" …state attributes…>    outside the hidden layer; rendered only while scene=system
+<div class="flight-hud" …state attributes…>    outside the hidden layer; rendered only while scene=system;
+                                                hidden while parked, invisible during a warp (nothing to press)
   flight area · HUD bar · land prompt · phone controls · autopilot · hint · camera note
 </div>
 live region (feature 02): role="status"
 ```
 
-- **On `/`** the layer sits over the hero's first screen, as in feature 02. **During a warp and in flight** it is fixed and fills the viewport, above the page.
+- **On `/`** the layer sits over the hero's first screen, as in feature 02. **During a warp and in flight** it is fixed and fills the viewport, above the page. During a warp it takes the presses (a skip click never reaches the hero under the wash), and it stays shown until the warp ends even if the address changed meanwhile.
 - **`inert`** is set on the header, `main` and the footer only while the System shows (phases `flying` and `approaching`, and the reveal), and removed before the plain page shows again (a return, park, failure, plain view). The plain map page stays in the HTML for search engines and readers of plain view.
 - **The labels** are positioned with `style.translate` from projected points, written only when they move by half a pixel or more. Only the nearest destination shows its `label` line.
 

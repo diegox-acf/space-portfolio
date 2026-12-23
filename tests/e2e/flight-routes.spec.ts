@@ -117,3 +117,32 @@ test('the plain page is inert only while flying', async ({ page }) => {
   await expectHero(page)
   await expect(page.getByRole('link', { name: 'Skip to content' })).toHaveAttribute('href', '#main')
 })
+
+test('Back before the swap point skips the push and ends on the hero', async ({ page }) => {
+  await page.clock.install({ time: 0 })
+  await openHero(page)
+  // History: …, /about, / (the universe started on the hero and stays mounted).
+  await page.getByRole('link', { name: 'About' }).first().click()
+  await expect(page).toHaveURL(/\/about$/)
+  await page.locator('.home-link').click()
+  await expect(page).toHaveURL(/\/$/)
+  await expect(page.locator('.universe-scene')).toHaveCSS('opacity', '1')
+  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 200)
+  await launch(page)
+  await page.clock.runFor(50)
+  await page.goBack()
+  await expect(page).toHaveURL(/\/about$/)
+  await page.clock.resume()
+  await expectHero(page)
+})
+
+test('the Observatory button twice goes back only once', async ({ page }) => {
+  await openHero(page)
+  await flyIn(page)
+  const home = page.getByRole('button', { name: 'Observatory' })
+  await home.focus()
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('Enter').catch(() => {})
+  await expectHero(page)
+  expect(new URL(page.url()).pathname).toBe('/')
+})

@@ -58,6 +58,9 @@ import { warpShared } from './warp/state.ts'
 
 type SystemModule = typeof import('./system/index.ts')
 
+/** A second Launch during the warp asks for a skip (hero-actions.tsx sends it). */
+const SKIP_EVENT = 'sp:skip-warp'
+
 let systemImport: Promise<SystemModule> | null = null
 
 /** The System's chunk, fetched once (research R1); a failed fetch is tried again next time. */
@@ -560,6 +563,7 @@ function WarpDriver({
       paint?.draw(null)
       window.removeEventListener('keydown', onKey, true)
       window.removeEventListener('pointerdown', skip, true)
+      window.removeEventListener(SKIP_EVENT, skip)
     }
     const apply = (current: WarpRun, events: WarpEvents) => {
       if (events.swap) {
@@ -587,6 +591,7 @@ function WarpDriver({
       warpShared.skip = skip
       window.addEventListener('keydown', onKey, true)
       window.addEventListener('pointerdown', skip, true)
+      window.addEventListener(SKIP_EVENT, skip)
       unregister = stage.register(
         {
           frame: (_now, delta) => {
@@ -631,6 +636,9 @@ const inFlight = (state: Pick<JourneyState, 'scene' | 'phase'>) =>
 
 const coarsePointer = () => window.matchMedia(COARSE).matches
 
+/** A System chunk that hasn't arrived by then takes the failure path (it would hold forever). */
+const SYSTEM_TIMEOUT = 15_000
+
 const REVEAL_SAYS = {
   fine: 'Solar system. Fly with W A S D, or open the autopilot with F.',
   coarse: 'Solar system. Hold the sky to steer, or open the autopilot.',
@@ -671,8 +679,25 @@ export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
   const router = useRouter()
   const routerRef = useRef(router)
   const path = useRef(pathname)
-  /** The Observatory button (or Back) arrived during a warp out: go home once it has revealed. */
-  const pendingHome = useRef(false)
+  /**
+   * The route side of the journey (contracts/flight-routes.md), kept in refs: read by the
+   * subscriptions below, never during render.
+   * - `pendingHome`: the Observatory button (or Back) arrived during a warp out; go home after it.
+   * - `skippedPush`: the address left `/` before the swap point; the push was skipped.
+   * - `pushPending`: /system was pushed and hasn't committed yet.
+   * - `homeRequested`: the Observatory button already asked the router, until the address changes.
+   * - `backIsHero`: the history entry before this /system is the hero (launched from it, or
+   *   returned to through Back); a link to /system makes it false, so the button pushes `/`.
+   * - `popped`: the last address change came from Back or Forward.
+   */
+  const route = useRef({
+    pendingHome: false,
+    skippedPush: false,
+    pushPending: false,
+    homeRequested: false,
+    backIsHero: false,
+    popped: false,
+  })
   const fail = useRef(onFail)
   useEffect(() => {
     fail.current = onFail
@@ -683,99 +708,51 @@ export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
     ready.current = true
   }, [])
 
-  // The System's chunk: fetched at idle once the hero is ready, silently tried again on a failed
-  // idle fetch; at Launch a failure takes the failure path (research R1).
-  useEffect(() => {
-    let cancelIdle = () => {}
-    let disposed = false
-    const fetchIdle = () => {
-      cancelIdle()
-      cancelIdle = whenIdle(() => {
-        loadSystem().then(
-          (module) => !disposed && setSystem(() => module),
-          () => {},
-        )
-      })
-    }
-    const mode = modeStore()
-    if (mode.getState().universe === 'ready') fetchIdle()
-    const stopMode = mode.subscribe((state, previous) => {
-      if (state.universe === 'ready' && previous.universe !== 'ready') fetchIdle()
-    })
-    const stopJourney = journeyStore().subscribe((state, previous) => {
-      if (
-        state.phase !== 'warping' ||
-        previous.phase === 'warping' ||
-        state.scene !== 'observatory'
-      )
-        return
-      loadSystem().then(
-        (module) => !disposed && setSystem(() => module),
-        () => !disposed && fail.current(),
-      )
-    })
-    return () => {
-      disposed = true
-      cancelIdle()
-      stopMode()
-      stopJourney()
-      // Unmounted (plain view, a failure): the journey starts over at the hero.
-      journeyStore().getState().reset()
-    }
-  }, [])
-
-  /** The Observatory button (rule 3); during a warp out it skips, then goes home. */
+  /** The Observatory button (rule 3): during a warp out it skips, then goes home after the reveal. */
   const goHome = useRef(() => {})
   useEffect(() => {
     routerRef.current = router
     goHome.current = () => {
       const journey = journeyStore().getState()
-      if (journey.phase === 'warping') {
-        pendingHome.current = true
+      const state = route.current
+      if (journey.phase === 'warping' && journey.warp?.direction === 'out') {
+        state.pendingHome = true
         warpShared.skip()
         return
       }
-      if (journey.launchedFromHero) router.back()
+      // Only from the flight, and once per address: a second press must not go back twice.
+      if (journey.phase !== 'flying' && journey.phase !== 'approaching') return
+      if (state.homeRequested) return
+      state.homeRequested = true
+      if (journey.launchedFromHero && state.backIsHero) router.back()
       else router.push('/')
     }
   }, [router])
 
-  // At the swap point of a launch the address becomes /system, under the warp's cover
-  // (contracts/flight-routes.md rule 1). Back before it: the push is skipped, the return plays.
-  const onSwap = useCallback((direction: Warp['direction']) => {
-    if (direction !== 'out') return
-    if (path.current !== '/') {
-      pendingHome.current = true
-      return
-    }
-    window.scrollTo(0, 0)
-    routerRef.current.push('/system', { scroll: false })
-  }, [])
-
-  // The address leads while the System shows (rules 4, 5, 7, 8, 10).
-  useEffect(() => {
-    const journey = journeyStore().getState()
-    if (journey.scene !== 'system') return
-    if (pathname === '/') {
-      if (journey.phase === 'parked') journey.returnHidden()
-      else if (journey.phase === 'warping') pendingHome.current = true
-      else journey.returnToHero({ crossfade: reducedMotion() })
-    } else if (pathname === '/system') {
-      if (journey.phase === 'parked') journey.unpark()
-    } else {
-      journey.park()
-    }
-  }, [pathname])
-
-  // The journey's announcements, focus and the pending return (contracts/flight-dom.md).
+  // Announcements, focus and the route work queued for the reveal (contracts/flight-dom.md).
+  // Declared before the effect whose cleanup resets the journey, so it unsubscribes first.
   useEffect(
     () =>
       journeyStore().subscribe((state, previous) => {
         if (previous.phase === 'warping' && state.phase === 'flying') {
-          if (pendingHome.current) {
-            pendingHome.current = false
-            if (path.current === '/') state.returnToHero({ crossfade: true })
+          const queued = route.current
+          if (queued.skippedPush) {
+            // Back before the push: the visitor ends on the hero.
+            queued.skippedPush = false
+            queued.pendingHome = false
+            routerRef.current.push('/')
+            return
+          }
+          if (queued.pendingHome) {
+            queued.pendingHome = false
+            if (path.current === '/' && !queued.pushPending) state.returnToHero({ crossfade: true })
+            else if (queued.pushPending) queued.pendingHome = true
             else goHome.current()
+            return
+          }
+          if (path.current !== '/system' && path.current !== '/') {
+            // Another page opened during the warp: park, as rule 10.
+            state.park()
             return
           }
           announce(coarsePointer() ? REVEAL_SAYS.coarse : REVEAL_SAYS.fine)
@@ -788,8 +765,106 @@ export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
     [],
   )
 
-  // The plain page is inert while flying, and the skip link goes to the flight area. Again after
-  // every route change: a new page brings a new main.
+  // The System's chunk: fetched at idle once the hero is ready, silently tried again on a failed
+  // idle fetch; at Launch a failure (or a fetch that never ends) takes the failure path (R1).
+  useEffect(() => {
+    let cancelIdle = () => {}
+    let disposed = false
+    let stalled: ReturnType<typeof setTimeout> | undefined
+    const take = (module: SystemModule) => {
+      if (disposed) return
+      clearTimeout(stalled)
+      setSystem(() => module)
+    }
+    const fetchIdle = () => {
+      cancelIdle()
+      cancelIdle = whenIdle(() => {
+        loadSystem().then(take, () => {})
+      })
+    }
+    const mode = modeStore()
+    if (mode.getState().universe === 'ready') fetchIdle()
+    const stopMode = mode.subscribe((state, previous) => {
+      if (state.universe === 'ready' && previous.universe !== 'ready') fetchIdle()
+    })
+    const stopJourney = journeyStore().subscribe((state, previous) => {
+      if (state.phase !== 'warping' || previous.phase === 'warping') return
+      if (state.scene !== 'observatory') return
+      clearTimeout(stalled)
+      stalled = setTimeout(() => {
+        if (!disposed && journeyStore().getState().phase === 'warping') fail.current()
+      }, SYSTEM_TIMEOUT)
+      loadSystem().then(take, () => !disposed && fail.current())
+    })
+    return () => {
+      disposed = true
+      clearTimeout(stalled)
+      cancelIdle()
+      stopMode()
+      stopJourney()
+      // Unmounted (plain view, a failure): the journey starts over at the hero.
+      journeyStore().getState().reset()
+    }
+  }, [])
+
+  // Back and Forward mark the next address change (`backIsHero` survives them).
+  useEffect(() => {
+    const onPop = () => {
+      route.current.popped = true
+    }
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
+
+  // At the swap point of a launch the address becomes /system, under the warp's cover
+  // (contracts/flight-routes.md rule 1). Back before it: the push is skipped, the return plays.
+  const onSwap = useCallback((direction: Warp['direction']) => {
+    if (direction !== 'out') return
+    const state = route.current
+    if (path.current !== '/') {
+      state.skippedPush = true
+      return
+    }
+    state.pushPending = true
+    state.backIsHero = true
+    window.scrollTo(0, 0)
+    routerRef.current.push('/system', { scroll: false })
+  }, [])
+
+  // The address leads while the System shows (rules 4, 5, 7, 8, 10).
+  useEffect(() => {
+    const state = route.current
+    const popped = state.popped
+    state.popped = false
+    state.homeRequested = false
+    if (pathname === '/system' && state.pushPending) {
+      state.pushPending = false
+      if (state.pendingHome && journeyStore().getState().phase === 'flying') {
+        state.pendingHome = false
+        goHome.current()
+        return
+      }
+    }
+    const journey = journeyStore().getState()
+    if (journey.scene !== 'system') return
+    if (pathname === '/') {
+      if (journey.phase === 'parked') journey.returnHidden()
+      else if (journey.phase === 'warping') state.pendingHome = true
+      else journey.returnToHero({ crossfade: reducedMotion() })
+    } else if (pathname === '/system') {
+      if (journey.phase === 'parked') {
+        // Reached by a link, the entry before this one isn't the hero.
+        if (!popped) state.backIsHero = false
+        journey.unpark()
+      }
+    } else {
+      journey.park()
+    }
+  }, [pathname])
+
+  // The plain page is inert while flying, and the skip link goes to the flight area (focused
+  // directly, so it adds no history entry). Again after every route change: a new page brings a
+  // new main.
   useEffect(() => {
     const regions = plainRegions()
     for (const region of regions) region.inert = flying
@@ -799,8 +874,14 @@ export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
       link.setAttribute('href', skipTo.href)
       link.textContent = skipTo.text
     }
+    const toFlight = (event: MouseEvent) => {
+      event.preventDefault()
+      document.getElementById('flight-area')?.focus()
+    }
+    if (flying) link?.addEventListener('click', toFlight)
     if (flying) document.documentElement.dataset.flight = ''
     else delete document.documentElement.dataset.flight
+    return () => link?.removeEventListener('click', toFlight)
   }, [flying, pathname])
   useEffect(
     () => () => {
@@ -819,6 +900,8 @@ export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
     () => ({
       onObservatory: () => goHome.current(),
       onTerminal: () => {
+        const journey = journeyStore().getState()
+        if (journey.phase !== 'flying' && journey.phase !== 'approaching') return
         // Parks the flight and shows the plain map at the same address (rule 6), until feature 05.
         void s3Swap(() => journeyStore().getState().park(), {
           reduced: reducedMotion(),

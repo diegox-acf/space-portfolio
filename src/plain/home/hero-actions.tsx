@@ -16,7 +16,10 @@ import { swapTo, switchToPlain } from '../switch-view.ts'
 function launch() {
   // The warp (feature 003); reduced motion crossfades instead (motion.md › S1).
   if (modeStore().getState().universe === 'ready') {
-    journeyStore().getState().launch({ crossfade: reducedMotion() })
+    const journey = journeyStore().getState()
+    // A second Launch during the warp ends it (contracts/flight-routes.md › During a warp).
+    if (journey.phase === 'warping') window.dispatchEvent(new Event('sp:skip-warp'))
+    else journey.launch({ crossfade: reducedMotion() })
     return
   }
   // The universe isn't showing: Projects, the plain stand-in (D-056). With no projects that
