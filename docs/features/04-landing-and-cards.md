@@ -1,14 +1,17 @@
-# 04 · Landing + cards
+# 04 · Real solar system, landing + cards
 
 **Tier:** must · **Depends on:** 03 · **Milestone:** M3 Flyable
 
 ## Goal
 
-Turn the world into a portfolio: hovering, approaching and landing on any destination opens its content card, and every destination has its own shareable URL.
+Turn the world into a portfolio. First, replace feature 03's made-up system with the **real solar system** ([D-084](../decisions.md) to [D-086](../decisions.md), [D-088](../decisions.md)). Then hovering, approaching and landing on any destination opens its content card, and every destination has its own shareable URL.
+
+Reference render: [explorations/space-real-system-study.html](../explorations/space-real-system-study.html) (the real system, its hover, landing and cards). The landing framing and the cards' look come from [explorations/space-landing-study.html](../explorations/space-landing-study.html).
 
 ## User stories
 
-- As a visitor, I hover a planet and see what it is before I go there.
+- As a visitor, I launch into the real solar system: the planets are where they really are today, Earth is home, and Diego's projects are missions to real bodies.
+- As a visitor, I hover a destination and see what it is before I go there.
 - As a player, I fly close, press E (or tap Land) and the camera swoops into orbit while the card opens.
 - As a visitor, I read the content, follow its links, and take off again.
 - As someone who received a link, I land straight on that project.
@@ -16,18 +19,29 @@ Turn the world into a portfolio: hovering, approaching and landing on any destin
 
 ## Behaviour
 
+**The real solar system (first user story; Diego flies it on the preview before the rest is built)**
+- What lives where: [experience/concept-and-map.md](../experience/concept-and-map.md). The scale rules, clocks and positions: [design/world-3d.md](../design/world-3d.md) › Layout.
+- The eight planets and Pluto on their real ellipses with their real moons, rings and tilts; planets start at today's positions; two clocks ([D-085](../decisions.md)).
+- Earth: real continents, ice, deserts, clouds, city lights on the night side, today's time of day. Around it: the station (Experience), six satellites (Stack), the Moon.
+- Missions: the newest project goes nearest home; scope sets the craft (S flyby, M orbiter, L lander; on a gas giant, an orbiter with an entry probe).
+- The main belt with the 4 experiment asteroids, the Kuiper belt, the 4 probes leaving the system, the comet (Now, a placeholder until feature 07), the black hole far beyond (a placeholder until feature 06).
+- The flight starts beside Earth, outside every land range, facing the sun. Uranus, Neptune and Pluto are scenery: a short note when clicked, not in the autopilot.
+- Budgets hold: under 100 draw calls and 150k triangles in view on every tier ([design/world-3d.md](../design/world-3d.md) › Budgets; the study is at the edge, so the bodies get fewer grid cells).
+
 **Hover in the world (desktop)**
 - The pointer turns into the **reticle** over a destination (the ship cursor hands over, feature 08) and locks onto it.
 - The destination grows slightly, its orbit line lights up, and a **printed label** appears on a leader line (above or below, kept inside the screen).
+- The middle of a ring belongs to the body inside it: Earth's disc is Contact, the satellites around it are Stack.
+- Labels near Earth (station, satellites, Moon) show only once Earth is big enough on screen to tell them apart.
 - Near the black hole the reticle stretches toward it.
 
 **Phones:** the first tap on a destination shows its label; a second tap (or the Land button) lands.
 
-**Proximity:** within a destination's radius, a prompt appears: "Press **E** to land" / **Land** button.
+**Proximity:** a destination is in range when the ship is close to it across the flight plane, relative to its own reach; the closest one in range gets the prompt "Press **E** to land" / **Land** button. Near Earth: inside the satellites' orbit is Contact, just outside it is Stack, beside the station is Experience, beside the Moon is its mission. Just after an autopilot flight, its destination keeps the prompt (D-083).
 
-**Landing (2–3 s)**
-- GSAP camera swoop into an orbit around the destination; the destination fills one side of the screen.
-- The card opens: **C1 iris** out of the planet on desktop, **C2 print-run bottom sheet** on phones.
+**Landing (2–3 s)** ([D-087](../decisions.md))
+- GSAP camera swoop into an orbit around the destination; the destination fills the left of the screen and slowly turns (F1). Small bodies such as the Moon are framed closer; Earth is framed from its sunlit side, turned aside when the Moon would be in front.
+- The card opens on the right: **C1 iris** out of the destination on desktop; on phones the **C2 print-run bottom sheet**, with the destination above it.
 - The URL updates (`history.pushState`) to the destination's route; the page title updates; a live region announces "Landed on [name]".
 
 **Cards (DOM)** — anatomy and variants in [design/components.md](../design/components.md)
@@ -35,10 +49,10 @@ Turn the world into a portfolio: hovering, approaching and landing on any destin
 | Destination | Card content |
 |---|---|
 | Sun (`/about`) | Mission patch header, full name, bio, links |
-| Satellites (`/stack`) | Stack by star type (core / regular / occasional) and category |
+| Satellites around Earth (`/stack`) | Stack by star type (core / regular / occasional) and category |
 | Station (`/experience`) | Mission log: 5 role modules with patches, step through with tabs or arrows |
-| Relay beacon (`/contact`) | Email and social links; clicking email plays the "transmission" animation |
-| Planet (`/projects/<slug>`) | Title, tagline, date, role, scope, stack chips, screenshot or clip, summary, highlights, moons, links, **Next planet →** ([D-050](../decisions.md)) |
+| Earth (`/contact`) | Kicker "Earth · home · contact"; email and social links; clicking email plays the "transmission" animation |
+| Mission (`/projects/<slug>`) | Kicker "[Body] · [craft] mission"; title, tagline, date, role, scope, stack chips, screenshot or clip, summary, highlights, instruments, links, **Next mission →** ([D-050](../decisions.md), [D-086](../decisions.md)) |
 | Asteroid (`/experiments/<slug>`) | Small card: title, summary, year, link |
 | Probe (`/extras/<slug>`) | Kind, title, issuer, date, summary, link |
 | `/now`, `/dev/null`, Planet 404 | Defined in features 07, 06, 11 |
@@ -61,25 +75,27 @@ Every card has: **Take off** (and Esc) as a button at the bottom, **Share** (cop
 
 ## Acceptance criteria
 
+- [ ] The real system matches the study: real order and ellipses, today's positions, two clocks, Earth's real time of day, the Moon's phase; missions placed from content.
 - [ ] Hover shows reticle, growth, orbit highlight and label on desktop; first tap/second tap works on phones.
-- [ ] E / Land lands from within the proximity radius; the autopilot also ends in a landing.
+- [ ] E / Land lands from within the proximity range, including the near-Earth rule; the autopilot also ends in a landing.
 - [ ] Each destination type opens the right card with content from the content layer.
 - [ ] The URL, title and announcement update on landing; Back/Forward move between destinations.
 - [ ] A deep link lands directly with S4 and the card open, in under ~2.5 s after first paint on a laptop.
 - [ ] Cards meet WCAG 2.2 AA: focus management, Esc closes, headings, contrast, 44 px targets on touch.
+- [ ] Under 100 draw calls and 150k triangles in view on every tier; 60 fps laptop, 30+ fps phone.
 - [ ] Reduced motion: swoop → cut, iris/print-run → 250 ms fade.
 
 ## Mobile
 
-Bottom sheet (C2) with a drag handle; it covers ~70% of the screen, the planet stays visible above. Swipe down or Take off closes it.
+Bottom sheet (C2) with a drag handle; it covers ~70% of the screen, the destination stays visible above. Swipe down or Take off closes it.
 
 ## Reduced motion
 
-Camera cuts instead of swoops; cards fade in; no growth on hover, only the outline and label.
+Camera cuts instead of swoops; cards fade in; no growth on hover, only the outline and label. Orbits keep moving very slowly, since they show position.
 
 ## Out of scope
 
-The special content of /now, /dev/null and Planet 404 (their own features); the terminal's way of opening cards (05 reuses these cards).
+The special content and visuals of /now (the comet's items, 07), /dev/null (06) and Planet 404 (11); the terminal's way of opening cards (05 reuses these cards); the real-time sky (09).
 
 ## Open questions
 

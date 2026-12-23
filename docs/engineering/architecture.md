@@ -27,13 +27,13 @@ On the home page in universe mode, the Observatory hero is the first screen and 
 | `/` | Home with all sections | Observatory hero, the plain sections below ([D-057](../decisions.md)) |
 | `/system` | Map as a list | Free flight, no card |
 | `/about` | About | Landed on the sun |
-| `/stack` | Stack | Landed on the satellite ring |
+| `/stack` | Stack | Landed at the satellites around Earth |
 | `/experience` | Mission log | Landed at the station |
-| `/contact` | Contact | Landed at the relay beacon |
-| `/projects/[slug]` | Project | Landed on the planet |
+| `/contact` | Contact | Landed on Earth ([D-086](../decisions.md)) |
+| `/projects/[slug]` | Project | Landed at the mission (its craft and body) |
 | `/experiments/[slug]` | Experiment | Landed on the asteroid |
 | `/extras/[slug]` | Extra | Landed on the probe |
-| `/now` | Now | Landed in the nebula |
+| `/now` | Now | Landed at the comet |
 | `/dev/null` | Graveyard | Landed at the black hole |
 | `/colophon` | How the site is built | None: always a plain page (the terminal prints the same text) |
 | `/projects`, `/experiments`, `/extras` | Forward to that section of the home page | Decided in feature 04 |

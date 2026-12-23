@@ -503,3 +503,56 @@ Study pages referenced below live in [explorations/](explorations/).
   - **F with the autopilot open** moves focus into it instead of closing it; **Esc** on the flight area closes an open autopilot.
 - **Why:** WCAG 2.2 AA from the accessibility and code reviews: a prompt that expires on its own (2.2.1), a single-letter key as the only way to land (2.1.1), and an announced "press F" that closed the menu on the first flight. The start point sat inside the ring's range with no prompt.
 - **Rejected:** offering the ring's prompt at the start (it would overwrite the remembered destination); keeping "E to land" as text only; matching F, E and C by the typed letter for other keyboard layouts, and a tap-to-toggle Boost for screen readers (both left for later).
+
+## The real solar system
+
+**D-084 · The solar system is the real one (direction A)** · 2026-12-23 · From Diego's look at the landing study (feature 04)
+- **Decided (Diego):** the playable system follows what we know about astronomy. The eight planets and Pluto sit in their real order on their real ellipses, with their real moons, rings and tilts: Jupiter's four big moons, Saturn's rings and Titan, Uranus on its side, Triton going backwards around Neptune, Mars with its two small moons and ice caps, Pluto with its heart. The hero stays a cartoon.
+- **Standing rule:** when something doesn't fit real astronomy, ask Diego before building it.
+- **Bent on purpose, so the system stays flyable** (Diego: sizes and scales can vary, as long as it makes sense):
+  - **Distance:** a log scale, `7 + 14.5 · ln(a / 0.2 AU)` world units; the order is real and the outer system is squeezed most.
+  - **Size:** one rule, `(radius ÷ Earth's radius)^0.4`, so the ranking is real but the giants and the sun are shrunk. The Moon is drawn 30% under that, so Earth stays the centre of home.
+  - Moon and spacecraft orbits are drawn much closer than real.
+  - Everything sits on one plane, since the flight is planar (D-079); the station's and the satellites' orbits keep their real tilt.
+  - The rocket is about Earth's size and the spacecraft are enlarged; at true size they would be invisible.
+- **Why:** Diego: "I want the project to have consistency, following what we know about astronomy." The made-up system put satellites around the sun.
+- **Rejected:** feature 03's made-up poster system (satellites around the sun, a relay beacon, a nebula inside the system); even spacing like a classroom poster; true scale.
+- **Compared in** [space-landing-study.html](explorations/space-landing-study.html) (made-up system) and [space-real-system-study.html](explorations/space-real-system-study.html).
+- **Supersedes** the map in `concept-and-map.md` and the layout in `world-3d.md`. Feature 04 rebuilds feature 03's world (D-088).
+
+**D-085 · Time in the real system: two clocks, today's positions** · 2026-12-23 · From Diego's look at the real system study
+- **Decided (Diego):**
+  - **Two clocks.** The planets keep their real speed ratios on a planet clock: Mercury takes 2 minutes an orbit (D-078), a year on Earth about 8 minutes, and Neptune barely moves. Everything near a planet (moons, the station, the satellites, cloud drift) runs on a slower local clock: the station circles Earth in about 40 s and a day on Earth lasts about 10 minutes. So a day on Earth lasts longer than its year, which Diego accepted.
+  - **Today's positions.** Every planet starts where it really is on the visit's date (from its mean orbit, within about a degree), Earth's day and night match the real time of day (UTC), and the Moon shows today's phase.
+- **Why:** visible motion on both scales; positions that are real, which also suits the real-time sky of feature 09.
+- **Rejected:** one clock (true proportions, but the planets barely move during a visit); the same layout on every visit.
+- **Supersedes** D-078's "every visit starts from the same layout". Tests set the clock themselves.
+
+**D-086 · What lives where in the real system** · 2026-12-23 · From Diego's look at the real system study
+- **Decided (Diego):**
+  - **About:** the sun, as before.
+  - **Earth is home, and Contact:** landing on Earth opens the Contact card. Earth shows real continents (Natural Earth 110 m), polar ice, deserts, clouds and city lights on the night side. No Observatory and no dish on Earth: the Observatory is the hero's.
+  - **Experience:** the space station in low Earth orbit, inclined 51.6° like the ISS; its docked modules are the roles.
+  - **Stack:** six satellites around Earth, one per stack category (language, frontend, backend, infra, data, tools), two in each of three planes at 55° like Galileo's. The card still lists every tool.
+  - **The Moon:** real maria and bright rayed craters, one face always to Earth, today's phase.
+  - **Projects are missions.** The newest goes nearest home: the Moon, Venus, Mars, Mercury, Jupiter, Saturn (Uranus and Neptune take a seventh and eighth). Scope sets the craft: **S** a flyby on its bent path, **M** an orbiter, **L** a lander; on a gas giant, L is an orbiter that drops an entry probe, like Galileo. Sub-features become the craft's **instruments** (the content field `moons` becomes `instruments`), listed on the card.
+  - **Experiments:** named asteroids in the main belt between Mars and Jupiter. The Kuiper belt past Neptune is scenery.
+  - **Extras:** probes leaving the system, past the Kuiper belt.
+  - **Now:** a comet passing through on a long ellipse, falling toward the sun, with a green coma and its dust and ion tails pointing away from the sun. The card's title is "Passing through" (replaces D-050's "The nursery"). How the now items show in 3D is for feature 07.
+  - **/dev/null:** the black hole, drawn far beyond the system in the real direction of the galactic centre. The real one is 26,000 light-years away and invisible; Diego accepted this as a cartoon allowance, like the hero. Feature 06 adds the trip there.
+  - **Planet 404 is Planet Nine:** the planet astronomers predict far beyond the Kuiper belt and have never found, literally "404, not found". It sits just past the soft edge of the system; the rest of feature 11 stays.
+  - **Scenery for now:** Uranus, Neptune and Pluto show a short note when clicked and aren't in the autopilot.
+  - **The flight starts at home:** beside Earth, outside every land range, facing the sun (amends D-083's start point).
+- **Why:** every object maps to something real; Earth as home keeps Contact one step from the start.
+- **Rejected:** Contact as a ground dish on Earth (picked first, removed after the look) or as a relay satellite; 17 satellites, one per tool, or 7, one per core tool; a nebula and a black hole inside the system; a made-up Planet 404; dropping the sub-features.
+
+**D-087 · Landing framing: F1, the destination on the left** · 2026-12-23 · From Diego's look at the landing study
+- **Decided (Diego):** landing swoops the camera close; the destination fills the left of the screen and slowly turns, and the card floats on the right (C1 iris). On a phone the destination sits above the sheet (C2). Small bodies such as the Moon are framed closer; Earth is framed from its sunlit side, turned aside when the Moon would sit in front of the camera.
+- **Why:** landing should feel like arriving, and the close view shows each model best; F2 would put the card where the autopilot list opens.
+- **Rejected:** F2 (destination right, card left); F3 (pulled back, smaller).
+- **Compared in** [space-landing-study.html](explorations/space-landing-study.html).
+
+**D-088 · Feature 04 rebuilds the world first** · 2026-12-23 · From Diego
+- **Decided (Diego):** feature 04 keeps its number and branch. Its first user story replaces feature 03's made-up system with the real one, and Diego flies it on the preview before landing and the cards are built. Features 05 to 12 keep their numbers.
+- **Why:** no renumbering; landing and framing depend on the real bodies; Spec Kit's review after each story gives the checkpoint.
+- **Rejected:** a separate feature for the real system.

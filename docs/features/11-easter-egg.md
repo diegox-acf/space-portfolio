@@ -4,7 +4,7 @@
 
 ## Goal
 
-A tiny, unlisted planet past the edge of the map that rewards explorers with a personal card, a secret terminal command and a collectible patch. The same planet is the site's 404 page: "lost in space".
+**Planet Nine** ([D-086](../decisions.md)): the planet astronomers predict far beyond the Kuiper belt and have never found, literally "404, not found". A small, unlisted planet past the edge of the map that rewards explorers with a personal card, a secret terminal command and a collectible patch. The same planet is the site's 404 page: "lost in space".
 
 ## User stories
 
@@ -16,7 +16,7 @@ A tiny, unlisted planet past the edge of the map that rewards explorers with a p
 ## Behaviour
 
 **Finding it**
-- Planet 404 sits just beyond the soft boundary of the system (feature 03). Normally the boundary turns the ship back; flying straight at the **faint blinking light** at the edge for a few seconds lets the ship through ("leaving the heliopause…").
+- Planet 404 sits just beyond the soft boundary of the system (feature 03; past the Kuiper belt, where Planet Nine is predicted). Normally the boundary turns the ship back; flying straight at the **faint blinking light** at the edge for a few seconds lets the ship through ("leaving the heliopause…").
 - Hints, never instructions: one probe's card mentions "an odd signal beyond the heliopause"; the light blinks a slow pattern (`4-0-4`).
 - Not in the autopilot, not in the sitemap, not in plain `ls`.
 
@@ -62,3 +62,4 @@ Multiple secrets, achievements system, global counters of finders.
 |---|---|
 | Off-CV facts | Placeholders until Diego writes them |
 | Secret command name | `whoami --really` |
+| The "faint blinking light": a planet doesn't blink (D-084). What marks it? | A faint dot that jumps between two places against the stars, like on the blink comparator that found Pluto, in the slow `4-0-4` rhythm. Ask Diego before building it |

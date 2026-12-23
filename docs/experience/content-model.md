@@ -11,15 +11,15 @@ Fields that aren't free text use these forms: a month is written `[2025-06]` (sh
 | Type | Count | Lives in |
 |---|---|---|
 | Profile | 1 | Sun (`/about`), hero, plain view home |
-| Project | 6 | Planets (`/projects/<slug>`) |
+| Project | 6 | Missions to real bodies (`/projects/<slug>`), [D-086](../decisions.md) |
 | Experiment | ~4 | Asteroid belt (`/experiments/<slug>`) |
 | Role | 5 | Space station modules (`/experience`) |
 | Extra | ~4 | Deep-space probes (`/extras/<slug>`) |
-| Stack item | ~15–25 | Satellite ring (`/stack`), Observatory constellations |
-| Now item | ~3 | Nebula protostars (`/now`) |
+| Stack item | ~15–25 | Six satellites around Earth, one per category (`/stack`); Observatory constellations |
+| Now item | ~3 | The comet (`/now`) |
 | Dev/null entry | 2–3 | Black hole (`/dev/null`) |
 | Void feed line | ~10–20 | Strings streaming into the black hole |
-| Off-CV fact | ~4–6 | Planet 404 card |
+| Off-CV fact | ~4–6 | Planet 404 (Planet Nine) card |
 | Colophon | 1 | `/colophon` page, terminal `colophon` command |
 
 ## Types
@@ -40,24 +40,24 @@ Fields that aren't free text use these forms: a month is written `[2025-06]` (sh
 
 **No phone number, ever** ([D-038](../decisions.md)). There is no phone field, and the content check fails the build on a `tel:` or WhatsApp link, or on a phone-like number in any text field.
 
-### Project (planet)
+### Project (mission)
 
 | Field | Type | Notes |
 |---|---|---|
 | `slug` | string | URL and terminal name |
 | `title` | string | `[Project 1]` |
 | `tagline` | string | one line |
-| `date` | ISO month | drives orbit order (newest closest to the sun) |
-| `scope` | `'S' \| 'M' \| 'L'` | drives planet size |
+| `date` | ISO month | picks the body: the newest goes nearest home (the Moon, Venus, Mars, Mercury, Jupiter, Saturn, then Uranus, Neptune) |
+| `scope` | `'S' \| 'M' \| 'L'` | picks the craft: S flyby, M orbiter, L lander (on a gas giant, an orbiter with an entry probe) |
 | `scopeNote` | string | `[team / size]`, shown as "Scope" in the card's meta row ([D-050](../decisions.md)) |
 | `role` | string | what Diego did |
 | `stack` | string[] | references stack item names |
 | `summary` | markdown | card body |
 | `highlights` | string[] | 2–4 bullets |
-| `moons` | `{ name, description }[]` | 0–2 sub-features |
+| `instruments` | `{ name, description }[]` | 0–2 sub-features, shown as the craft's instruments (was `moons`, [D-086](../decisions.md)) |
 | `links` | `{ live?, repo?, writeup? }` | |
 | `media` | `{ src, alt, kind: 'image' \| 'clip' }?` | screenshot or short clip in the card ([D-050](../decisions.md)). Left out when missing. `src` is a file on this site under `/media/`, `alt` is required, and a clip is a short muted video (`.webm` or `.mp4`). Placeholder content uses `[screenshot]`, which draws the dashed slot ([D-054](../decisions.md)) |
-| `palette` | token name? | optional accent for the planet (from P1 only) |
+| `palette` | token name? | optional accent for the mission's craft and card (from P1 only) |
 
 ### Experiment (asteroid)
 
@@ -91,9 +91,9 @@ Fields that aren't free text use these forms: a month is written `[2025-06]` (sh
 
 Default seed from Diego's profile (tiers to confirm): Java, Spring, Node.js, Express, Go, React, Next.js, TypeScript, Tailwind CSS, AWS, Terraform, Terragrunt, Kubernetes, Docker, SQL, NoSQL, Linux. Go is `occasional`: learned, not used in a job.
 
-### Now item (protostar)
+### Now item (on the comet)
 
-`slug`, `title`, `kind: 'learning' | 'building'`, `started` (ISO month), `note`, `progress?` (free text, not a percentage), `graduatedTo?` (project slug once shipped; then the protostar disappears and the planet exists). Plus a page-level `updatedAt` date.
+`slug`, `title`, `kind: 'learning' | 'building'`, `started` (ISO month), `note`, `progress?` (free text, not a percentage), `graduatedTo?` (project slug once shipped; then it leaves `/now` and the project exists as a mission). Plus a page-level `updatedAt` date.
 
 ### Dev/null entry
 
@@ -113,7 +113,7 @@ A list of sections, each `{ title, items: { label, href?, note? }[] }`: stack, t
 
 ## Derived data (computed, never hand-edited)
 
-- Planet order and orbit radius from `date`; planet radius from `scope`.
+- The mission's body from `date` (newest nearest home); its craft from `scope`.
 - Autopilot menu groups and terminal file tree from the content lists.
 - Sitemap, Open Graph metadata and JSON-LD `Person` from `Profile`.
-- Satellite clusters and Observatory constellations from stack categories and tiers.
+- One satellite per stack category; Observatory constellations from categories and tiers.

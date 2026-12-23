@@ -2,6 +2,8 @@
 
 **Tier:** must · **Depends on:** 02 · **Milestone:** M3 Flyable
 
+> **Built and merged (PR #4).** The made-up system it built is replaced by the real solar system in feature 04 ([D-084](../decisions.md), [D-088](../decisions.md)). The flight, the cameras, the autopilot, the warp and the routes stay; where this file describes the old map (the nebula, the satellite ring, the beacon, the layout), the real system's docs win: [experience/concept-and-map.md](../experience/concept-and-map.md) and [design/world-3d.md](../design/world-3d.md).
+
 ## Goal
 
 The playable layer: warp from the Observatory into a small retro-poster solar system, fly a ship around it, and reach any destination with the autopilot.

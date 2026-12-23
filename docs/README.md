@@ -1,6 +1,6 @@
 # Space Portfolio · docs
 
-The official documentation for Diego's explorable space portfolio: a calm **Observatory** landing where a black hole eats his name, a **Launch** into a small retro-poster solar system where his work lives as planets, and a 70s **terminal** for those who prefer typing.
+The official documentation for Diego's explorable space portfolio: a calm **Observatory** landing where a black hole eats his name, a **Launch** into the real solar system in a retro-poster style, where his projects are space missions, and a 70s **terminal** for those who prefer typing.
 
 ## Source of truth
 
@@ -18,7 +18,7 @@ The official documentation for Diego's explorable space portfolio: a calm **Obse
 | Docs (this folder) | v1 written · 2026-12-16 |
 | Setup (folder, git repo, Claude tooling, stack review, Spec Kit init) | Done · 2026-12-17 |
 | Constitution (v1.0.0, approved by Diego) | Done · 2026-12-17 |
-| Build (features 01 → 12, one Spec Kit spec each) | Feature 01: approved and merged (PR #1) · 2026-12-19. Feature 02: spec and plan approved (D-055 to D-062); loading and hero built (US1, US2) with the hero review changes (D-063 to D-066); second look built (D-067, D-068); third and fourth looks built (D-069 to D-072, Phase 11); hero approved (T045) · 2026-12-21; switching, failure and depth built (US3 to US5); feature approved by Diego and checked on his devices · 2026-12-21; merged (PR #3) · 2026-12-22. Feature 03: started · 2026-12-22; spec and plan approved (D-073 to D-082); warp, system, autopilot, flight, cameras and Continue flight built (US1 to US4) with the final review picks (D-083); feature approved by Diego and checked on his devices · 2026-12-23 |
+| Build (features 01 → 12, one Spec Kit spec each) | Feature 01: approved and merged (PR #1) · 2026-12-19. Feature 02: spec and plan approved (D-055 to D-062); loading and hero built (US1, US2) with the hero review changes (D-063 to D-066); second look built (D-067, D-068); third and fourth looks built (D-069 to D-072, Phase 11); hero approved (T045) · 2026-12-21; switching, failure and depth built (US3 to US5); feature approved by Diego and checked on his devices · 2026-12-21; merged (PR #3) · 2026-12-22. Feature 03: started · 2026-12-22; spec and plan approved (D-073 to D-082); warp, system, autopilot, flight, cameras and Continue flight built (US1 to US4) with the final review picks (D-083); feature approved by Diego and checked on his devices · 2026-12-23; merged (PR #4) · 2026-12-23. Feature 04: started · 2026-12-23 |
 
 ## Map
 
@@ -36,14 +36,14 @@ The official documentation for Diego's explorable space portfolio: a calm **Obse
 | [01-plain-view.md](features/01-plain-view.md) | Foundation + the complete content site without 3D |
 | [02-loading-and-hero.md](features/02-loading-and-hero.md) | Loading screen, Observatory hero, the black hole eating the name |
 | [03-launch-and-flight.md](features/03-launch-and-flight.md) | Warp launch, the solar system, flying, autopilot, HUD |
-| [04-landing-and-cards.md](features/04-landing-and-cards.md) | Landing, content cards, URLs per destination, deep links |
+| [04-landing-and-cards.md](features/04-landing-and-cards.md) | The real solar system, landing, content cards, URLs per destination, deep links |
 | [05-terminal.md](features/05-terminal.md) | The T4 front-panel console and its commands |
 | [06-dev-null.md](features/06-dev-null.md) | The black hole destination, graveyard, feed the void, gravity trap |
-| [07-now-nebula.md](features/07-now-nebula.md) | The nebula as the `/now` page |
+| [07-now-comet.md](features/07-now-comet.md) | A comet passing through as the `/now` page |
 | [08-ship-cursor.md](features/08-ship-cursor.md) | The retro-rocket mouse pointer |
 | [09-real-time-sky.md](features/09-real-time-sky.md) | The visitor's real night sky in the Observatory |
 | [10-sound.md](features/10-sound.md) | Ambient drone and sound effects, all made in code |
-| [11-easter-egg.md](features/11-easter-egg.md) | Planet 404 |
+| [11-easter-egg.md](features/11-easter-egg.md) | Planet 404, which is Planet Nine |
 | [12-launch.md](features/12-launch.md) | Real content, final checks, domain, README, public launch |
 | **design/** | |
 | [art-direction.md](design/art-direction.md) | Retro poster look, palette P1 tokens, type, signature elements |
