@@ -79,6 +79,16 @@ export function SystemHud({ onObservatory, onTerminal, onPlain, onLand }: HudAct
     if (arrived) area.current?.focus({ preventScroll: true })
   }, [phase])
 
+  // Parked (Land, Terminal, Back): every held control lets go, so the ship never flies by itself
+  // when it comes back.
+  useEffect(() => {
+    if (phase !== 'parked') return
+    if (keys.current.release()) keys.current.read(flightRuntime().controls.keys)
+    const controls = flightRuntime().controls
+    controls.steer = null
+    controls.boost = false
+  }, [phase])
+
   // The hint fades after `hud.hint`, or at the first flight input.
   const flying = phase === 'flying' || phase === 'approaching'
   useEffect(() => {
@@ -209,33 +219,37 @@ export function SystemHud({ onObservatory, onTerminal, onPlain, onLand }: HudAct
       <p id="flight-help" className="sr-only">
         {coarse ? HELP.coarse : HELP.fine}
       </p>
-      <div className="flight-bar">
-        <button type="button" className="flight-home" onClick={onObservatory}>
-          <MissionPatch size="small" />
-          {/* The visible name is part of the button's name (WCAG 2.5.3): "Diegox Observatory" on a
-              laptop, "Observatory" on a phone, where only the patch shows. */}
-          <span className="flight-home-name">{profile.nickname}</span>
-          <span className="sr-only">Observatory</span>
-        </button>
-        <button
-          type="button"
-          className="flight-tool flight-autopilot"
-          aria-expanded={autopilot.open}
-          aria-controls="autopilot"
-          aria-keyshortcuts="F"
-          onClick={() => openMenu(!autopilot.open)}
-        >
-          Autopilot
-        </button>
-        <div className="flight-tools">
-          <CameraButton view={camera} onNext={changeCamera} />
-          <button type="button" className="flight-tool" onClick={onTerminal}>
-            <span aria-hidden="true">&gt;_</span> Terminal
+      {/* The bar and, under it, the first flight's hint: the hint follows however the bar wraps. */}
+      <div className="flight-top">
+        <div className="flight-bar">
+          <button type="button" className="flight-home" onClick={onObservatory}>
+            <MissionPatch size="small" />
+            {/* The visible name is part of the button's name (WCAG 2.5.3): "Diegox Observatory" on a
+                laptop, "Observatory" on a phone, where only the patch shows. */}
+            <span className="flight-home-name">{profile.nickname}</span>
+            <span className="sr-only">Observatory</span>
           </button>
-          <button type="button" className="flight-tool flight-plain" onClick={onPlain}>
-            plain view
+          <button
+            type="button"
+            className="flight-tool flight-autopilot"
+            aria-expanded={autopilot.open}
+            aria-controls="autopilot"
+            aria-keyshortcuts="F"
+            onClick={() => openMenu(!autopilot.open)}
+          >
+            Autopilot
           </button>
+          <div className="flight-tools">
+            <CameraButton view={camera} onNext={changeCamera} />
+            <button type="button" className="flight-tool" onClick={onTerminal}>
+              <span aria-hidden="true">&gt;_</span> Terminal
+            </button>
+            <button type="button" className="flight-tool flight-plain" onClick={onPlain}>
+              plain view
+            </button>
+          </div>
         </div>
+        {hint && <FlightHint coarse={coarse} />}
       </div>
       <AutopilotMenu
         open={autopilot.open}
@@ -250,13 +264,13 @@ export function SystemHud({ onObservatory, onTerminal, onPlain, onLand }: HudAct
         coarse={coarse}
         onLand={land}
       />
-      {hint && <FlightHint coarse={coarse} />}
       {note && (
         <p className="camera-note" aria-hidden="true">
           Camera: {note}
         </p>
       )}
-      {coarse && <BoostButton onChange={boost} />}
+      {/* Unmounted while parked or on a fine pointer, which lets go of a held Boost. */}
+      {coarse && phase !== 'parked' && <BoostButton onChange={boost} />}
     </div>,
     document.body,
   )

@@ -847,10 +847,17 @@
   .flight-area:focus-visible {
     outline-offset: calc(var(--focus-offset) * -1 - var(--focus-ring));
   }
-  .flight-bar {
+  .flight-top {
     position: absolute;
     inset-inline: 0;
     top: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    pointer-events: none;
+  }
+  .flight-bar {
+    align-self: stretch;
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
@@ -897,6 +904,8 @@
     font-family: var(--font-mono);
     font-size: var(--text-small);
     font-weight: var(--font-weight-bold);
+    white-space: nowrap;
+    flex-shrink: 0;
     cursor: pointer;
   }
   .flight-plain {
@@ -919,11 +928,12 @@
 
   /* The autopilot menu (flight-dom.md › Autopilot): a cream panel under the HUD on a laptop, a
      bottom sheet on a phone that scrolls inside itself, above Boost and Land. */
+  /* On a phone the sheet sits above the Boost and Land buttons (flight-dom.md › Autopilot). */
   .autopilot {
     position: absolute;
     inset-inline: var(--spacing-3);
-    bottom: var(--spacing-3);
-    max-height: 60svh;
+    bottom: calc(var(--touch) * 1.5 + var(--spacing-8));
+    max-height: 55svh;
     overflow-y: auto;
     padding: var(--spacing-4);
     border: var(--border-thick) solid var(--color-ink);
@@ -1027,12 +1037,6 @@
     pointer-events: auto;
     cursor: pointer;
   }
-  .flight-hud[data-autopilot='open'] .land-prompt {
-    visibility: hidden;
-    @variant laptop {
-      visibility: visible;
-    }
-  }
 
   /* The round Boost button for coarse pointers, bottom left (flight-dom.md › Phone controls). */
   .boost {
@@ -1056,10 +1060,6 @@
     background-color: var(--color-orange);
     color: var(--color-ink);
   }
-  /* The sheet covers the bottom of the screen: Boost waits until it closes. */
-  .flight-hud[data-autopilot='open'] .boost {
-    visibility: hidden;
-  }
 
   /* The camera note: names the new view for a moment (aria-hidden; the switch is announced). */
   .camera-note {
@@ -1077,12 +1077,19 @@
   }
 
   /* The first flight's hint: appears and goes without movement. */
+  /* On a phone the open sheet covers the middle of the screen: the hint waits behind it. */
+  .flight-hud[data-autopilot='open'] .flight-hint {
+    visibility: hidden;
+    @variant laptop {
+      visibility: visible;
+    }
+  }
+  /* A sky pill, so planet labels under it never show through the text. */
   .flight-hint {
-    position: absolute;
-    left: 50%;
-    top: calc(var(--touch) + var(--spacing-6));
-    translate: -50% 0;
     max-width: calc(100% - var(--spacing-6));
+    padding: var(--spacing-1) var(--spacing-3);
+    border-radius: var(--radius-card);
+    background-color: var(--color-sky);
     color: var(--color-cream);
     font-family: var(--font-mono);
     font-size: var(--text-small);

@@ -97,7 +97,7 @@ Owned by the System scene, mutated in place by `stepFlight()` and friends.
 | `heading` | number | Radians; 0 points to −z (the study's convention) |
 | `speed` | number | Units/s, from `flight.reverse` to `flight.boostMax` |
 | `bank` | number | Radians, eased toward `turn × flight.bank`; 0 under reduced motion |
-| `input` | `{ thrust: −1…1; turn: −1…1; boost: boolean; steer: { x, z } \| null }` | From keys, the press path and the Boost button, merged each frame |
+| `input` | `{ thrust: −1…1; turn: −1…1; boost: boolean }` | Merged each frame from the visitor's controls: held keys, a steering hold and the Boost button. The hold's point is kept in client coordinates and turned into a plane point every frame (the camera moves under it); above the horizon it aims far ahead along that direction |
 | `auto` | `{ from, ctrl, end: {x,z}; target: string; t: 0…1; duration: s } \| null` | The autopilot flight; `end` is recomputed each frame from the moving target |
 | `camera` | `{ pos, look, yaw, fov }` | Damped toward `cameraPose(view, ship, speed)` |
 
@@ -106,7 +106,7 @@ Owned by the System scene, mutated in place by `stepFlight()` and friends.
 | Value | Rule |
 |---|---|
 | Tap | Released before `touch.tapMs` (180 ms) and moved under `touch.moveP` (8 px). On a destination's hit area (projected radius, at least `touch.hitPx`, 22 px) it calls `fly(id)` |
-| Hold | Anything else: `input.steer` follows the plane point under the pointer each frame. A finger steers from touch-down; a mouse only after `touch.tapMs` |
+| Hold | Anything else: the ship steers toward the plane point under the pointer each frame. A finger steers from touch-down; a mouse only after `touch.tapMs`. The latest hold steers; when it lifts, a hold still down takes over. A tap that starts the autopilot stops the other holds steering |
 | Ignored | Presses that start on the HUD, Boost or Land never steer |
 
 ## Warp (per run)

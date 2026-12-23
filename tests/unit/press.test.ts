@@ -1,0 +1,67 @@
+// @vitest-environment jsdom
+import { afterEach, describe, expect, test, vi } from 'vitest'
+import { attachPress } from '../../src/universe/input/press.ts'
+
+// data-model.md › Press: taps, holds and more than one finger.
+const pointer = (type: string, id: number, x: number, y: number) =>
+  new PointerEvent(type, { pointerId: id, pointerType: 'touch', clientX: x, clientY: y, button: 0 })
+
+function setup(pick: string | null = null) {
+  const area = document.createElement('div')
+  document.body.append(area)
+  const handlers = { pick: vi.fn(() => pick), fly: vi.fn(), hold: vi.fn(), steer: vi.fn() }
+  const detach = attachPress(area, handlers)
+  return { area, handlers, detach }
+}
+
+afterEach(() => {
+  document.body.innerHTML = ''
+  vi.useRealTimers()
+})
+
+describe('attachPress', () => {
+  test('a finger steers at once and coasts when it lifts', () => {
+    const { area, handlers } = setup()
+    area.dispatchEvent(pointer('pointerdown', 1, 10, 10))
+    expect(handlers.hold).toHaveBeenCalledOnce()
+    expect(handlers.steer).toHaveBeenLastCalledWith({ x: 10, y: 10 })
+    area.dispatchEvent(pointer('pointermove', 1, 40, 10))
+    expect(handlers.steer).toHaveBeenLastCalledWith({ x: 40, y: 10 })
+    area.dispatchEvent(pointer('pointerup', 1, 40, 10))
+    expect(handlers.steer).toHaveBeenLastCalledWith(null)
+  })
+
+  test('when a second finger lifts, the first steers again', () => {
+    const { area, handlers } = setup()
+    area.dispatchEvent(pointer('pointerdown', 1, 10, 10))
+    area.dispatchEvent(pointer('pointerdown', 2, 90, 90))
+    area.dispatchEvent(pointer('pointermove', 2, 95, 90))
+    area.dispatchEvent(pointer('pointermove', 1, 20, 10))
+    area.dispatchEvent(pointer('pointerup', 2, 95, 90))
+    expect(handlers.steer).toHaveBeenLastCalledWith({ x: 20, y: 10 })
+    area.dispatchEvent(pointer('pointermove', 1, 30, 10))
+    expect(handlers.steer).toHaveBeenLastCalledWith({ x: 30, y: 10 })
+  })
+
+  test('a quick tap on a destination flies there and stops the other hold steering', () => {
+    const { area, handlers } = setup('/about')
+    area.dispatchEvent(pointer('pointerdown', 1, 10, 10))
+    area.dispatchEvent(pointer('pointerdown', 2, 50, 50))
+    area.dispatchEvent(pointer('pointerup', 2, 50, 50))
+    expect(handlers.fly).toHaveBeenCalledWith('/about')
+    expect(handlers.steer).toHaveBeenLastCalledWith(null)
+    area.dispatchEvent(pointer('pointermove', 1, 30, 10))
+    expect(handlers.steer).toHaveBeenLastCalledWith(null)
+  })
+
+  test('a mouse steers only after it is held for touch.tapMs', () => {
+    vi.useFakeTimers()
+    const { area, handlers } = setup()
+    area.dispatchEvent(
+      new PointerEvent('pointerdown', { pointerId: 5, pointerType: 'mouse', button: 0 }),
+    )
+    expect(handlers.hold).not.toHaveBeenCalled()
+    vi.advanceTimersByTime(200)
+    expect(handlers.hold).toHaveBeenCalledOnce()
+  })
+})

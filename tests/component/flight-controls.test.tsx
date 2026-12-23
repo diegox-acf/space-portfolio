@@ -57,3 +57,24 @@ describe('FlightHint', () => {
     expect(container.querySelector('.flight-hint')).toHaveAttribute('aria-hidden', 'true')
   })
 })
+
+describe('BoostButton with two sources', () => {
+  test('a finger keeps it on when focus moves away (a second finger steering)', () => {
+    const onChange = vi.fn()
+    render(<BoostButton onChange={onChange} />)
+    const boost = screen.getByRole('button', { name: 'Boost' })
+    fireEvent.pointerDown(boost, { pointerId: 3 })
+    fireEvent.blur(boost)
+    expect(boost).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.pointerUp(boost, { pointerId: 3 })
+    expect(boost).toHaveAttribute('aria-pressed', 'false')
+  })
+
+  test('unmounting while held lets go', () => {
+    const onChange = vi.fn()
+    const { unmount } = render(<BoostButton onChange={onChange} />)
+    fireEvent.pointerDown(screen.getByRole('button', { name: 'Boost' }), { pointerId: 4 })
+    unmount()
+    expect(onChange).toHaveBeenLastCalledWith(false)
+  })
+})

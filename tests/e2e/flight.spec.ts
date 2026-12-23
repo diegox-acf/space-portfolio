@@ -164,3 +164,26 @@ test('resizing keeps the ship where it was, and the labels follow', async ({
   expect(box.x).toBeLessThan(390)
   await expect(flightHud(page)).toHaveAttribute('data-journey', 'flying')
 })
+
+test('chase view: holding near the top of the screen (above the horizon) flies ahead', async ({
+  page,
+  three,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'a mouse hold on a laptop')
+  await flyPaused(page)
+  await foldAutopilot(page)
+  // High chase → top-down → chase.
+  await page.keyboard.press('c')
+  await page.keyboard.press('c')
+  await expect(flightHud(page)).toHaveAttribute('data-camera', 'chase')
+  await page.clock.runFor(1500)
+  const before = (await three.transform('ship'))!
+  const size = page.viewportSize()!
+  await page.mouse.move(size.width / 2, size.height * 0.12)
+  await page.mouse.down()
+  await page.clock.runFor(1500)
+  await page.mouse.up()
+  const after = (await three.transform('ship'))!
+  expect(dist(before, after)).toBeGreaterThan(3)
+})

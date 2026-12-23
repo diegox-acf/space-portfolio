@@ -137,7 +137,7 @@
 - [x] T059 [US3] Run the cameras in `src/universe/system/scene.tsx` from `src/universe/logic/cameras.ts`: the view from `Journey.camera` (first visit `high`, then `sp:camera`), damped follow, field of view widening with speed, a glide on switch (a cut under reduced motion); one owner per camera property (r3f-scene)
 - [x] T060 [US3] Add the camera button and the camera note to the HUD bar, Boost and Land as round buttons for coarse pointers (each taking its own pointer, so two fingers work), and the first-flight hint, in `src/universe/system/hud/`, until T054 passes; announce camera switches
 - [x] T061 [US3] Extend `tests/e2e/a11y.spec.ts` with axe on the phone controls, and a 200 % zoom check (1280 px window at device scale 2): the HUD, the open autopilot and the land prompt stay inside the screen and usable; run flight, cameras and a11y specs one at a time with `--workers=1`
-- [ ] T062 [US3] Review: `ecc:typescript-reviewer` and `ecc:react-reviewer` in parallel (report only); fix in the main session
+- [x] T062 [US3] Review: `ecc:typescript-reviewer` and `ecc:react-reviewer` in parallel (report only); fix in the main session
 - [ ] T063 [US3] Gate: push with Diego's OK; Diego tries the flight's feel on a laptop and a phone on the preview (SC-010). Tuning he asks for changes the `flight`, `cameras` or `touch` tokens first, recorded as a decision if it changes a picked value
 
 **Checkpoint**: the system can be flown by hand on both sizes, in all three views.

@@ -50,10 +50,20 @@ export function attachPress(area: HTMLElement, handlers: PressHandlers): () => v
     clearTimeout(down.timer)
     downs.delete(id)
     if (steering === id) {
-      steering = null
-      handlers.steer(null)
+      // Back to the latest hold still down, or coast when none is left.
+      const left = [...downs].filter(([, d]) => d.holding).at(-1)
+      steering = left ? left[0] : null
+      handlers.steer(left ? { x: left[1].cx, y: left[1].cy } : null)
     }
     return down
+  }
+
+  /** A tap flew somewhere: holds still down stop steering, or they'd take the controls back. */
+  const dropHolds = () => {
+    for (const d of downs.values()) d.holding = false
+    if (steering === null) return
+    steering = null
+    handlers.steer(null)
   }
 
   const onDown = (event: PointerEvent) => {
@@ -95,7 +105,9 @@ export function attachPress(area: HTMLElement, handlers: PressHandlers): () => v
     const ms = performance.now() - down.at
     if (classifyPress(ms, down.moved) !== 'tap') return
     const id = handlers.pick(event.clientX, event.clientY)
-    if (id) handlers.fly(id)
+    if (!id) return
+    dropHolds()
+    handlers.fly(id)
   }
 
   const onCancel = (event: PointerEvent) => {

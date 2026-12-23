@@ -10,13 +10,14 @@ const T = motion.touch
 export function steerToward(
   ship: { x: number; z: number; heading: number },
   target: { x: number; z: number },
+  out: { thrust: number; turn: number } = { thrust: 0, turn: 0 },
 ): { thrust: number; turn: number } {
   const dx = target.x - ship.x
   const dz = target.z - ship.z
   const diff = wrap(Math.atan2(-dx, -dz) - ship.heading)
-  const turn = Math.max(-1, Math.min(1, diff * S.gain))
-  const thrust = Math.hypot(dx, dz) > S.near ? (Math.abs(diff) < S.aim ? 1 : S.wide) : S.back
-  return { thrust, turn }
+  out.turn = Math.max(-1, Math.min(1, diff * S.gain))
+  out.thrust = Math.hypot(dx, dz) > S.near ? (Math.abs(diff) < S.aim ? 1 : S.wide) : S.back
+  return out
 }
 
 /** A press shorter than `touch.tapMs` that moved less than `touch.moveP` is a tap. */

@@ -2,7 +2,7 @@
 
 // Small flight controls (contracts/flight-dom.md): the Camera button in the HUD bar (D-073), the
 // round Boost button for coarse pointers (D-074), and the first flight's hint.
-import { useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { CAMERA_NAMES, type CameraView } from '../../../state/journey-store.ts'
 
 /** Keeps a pointer on its control; a pointer that is already gone has nothing to capture. */
@@ -28,24 +28,46 @@ export function CameraButton({ view, onNext }: { view: CameraView; onNext: () =>
   )
 }
 
-/** Held: boosts while pressed. It takes its own pointer, so a second finger can steer. */
+/**
+ * Held: boosts while pressed. Each finger, and the keyboard, holds it on its own, so another finger
+ * steering (which moves focus to the flight area) never lets it go; it lets go when it unmounts.
+ */
 export function BoostButton({ onChange }: { onChange: (on: boolean) => void }) {
   const [on, setOn] = useState(false)
-  const set = (next: boolean) => {
-    setOn(next)
-    onChange(next)
+  const holders = useRef(new Set<number | 'key'>())
+  const changed = useRef(onChange)
+  useEffect(() => {
+    changed.current = onChange
+  }, [onChange])
+  useEffect(
+    () => () => {
+      if (holders.current.size > 0) changed.current(false)
+    },
+    [],
+  )
+  const hold = (by: number | 'key') => {
+    const was = holders.current.size > 0
+    holders.current.add(by)
+    if (!was) {
+      setOn(true)
+      changed.current(true)
+    }
+  }
+  const release = (by: number | 'key') => {
+    if (!holders.current.delete(by) || holders.current.size > 0) return
+    setOn(false)
+    changed.current(false)
   }
   const press = (event: PointerEvent<HTMLButtonElement>) => {
-    set(true)
+    hold(event.pointerId)
     capture(event.currentTarget, event.pointerId)
   }
-  const letGo = () => {
-    if (on) set(false)
-  }
-  const key = (down: boolean) => (event: KeyboardEvent<HTMLButtonElement>) => {
+  const letGo = (event: PointerEvent<HTMLButtonElement>) => release(event.pointerId)
+  const onKey = (event: KeyboardEvent<HTMLButtonElement>, down: boolean) => {
     if (event.key !== ' ' && event.key !== 'Enter') return
     event.preventDefault()
-    if (down !== on) set(down)
+    if (down) hold('key')
+    else release('key')
   }
   return (
     <button
@@ -56,9 +78,9 @@ export function BoostButton({ onChange }: { onChange: (on: boolean) => void }) {
       onPointerUp={letGo}
       onPointerCancel={letGo}
       onLostPointerCapture={letGo}
-      onKeyDown={key(true)}
-      onKeyUp={key(false)}
-      onBlur={letGo}
+      onKeyDown={(event) => onKey(event, true)}
+      onKeyUp={(event) => onKey(event, false)}
+      onBlur={() => release('key')}
       onContextMenu={(event) => event.preventDefault()}
     >
       Boost

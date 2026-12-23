@@ -36,6 +36,9 @@ export interface SystemSceneProps {
 /** How the ship leans into an autopilot turn: radians at most, per radian a second, and how fast. */
 const BANK = { max: 0.5, perTurn: 0.35, ease: 9 }
 
+/** How far ahead a hold above the horizon aims, in world units (past the soft edge). */
+const FAR_AIM = 100
+
 /** The camera the Observatory set up, put back when the System unmounts. */
 interface CameraBefore {
   fov: number
@@ -101,9 +104,14 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
     const facing = (x: number, z: number) => Math.atan2(-(x - flight.x), -(z - flight.z))
     const ray = new Vector3()
     const onPlane = { x: 0, z: 0 }
-    /** The point on the system's plane under a client point, or null above the horizon. */
+    const aim = { thrust: 0, turn: 0 }
+    /** Where the canvas sits, measured on each relayout (it fills the viewport in flight). */
+    let box = canvas.getBoundingClientRect()
+    /**
+     * The point on the system's plane under a client point. Above the horizon (the top of the
+     * chase view) it is a far point straight along that direction, so a hold there flies ahead.
+     */
     const planeAt = (clientX: number, clientY: number) => {
-      const box = canvas.getBoundingClientRect()
       if (box.width === 0 || box.height === 0) return null
       ray
         .set(
@@ -113,7 +121,13 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
         )
         .unproject(camera)
         .sub(camera.position)
-      if (ray.y >= -1e-6) return null
+      if (ray.y >= -0.02) {
+        const flat = Math.hypot(ray.x, ray.z)
+        if (flat < 1e-6) return null
+        onPlane.x = camera.position.x + (ray.x / flat) * FAR_AIM
+        onPlane.z = camera.position.z + (ray.z / flat) * FAR_AIM
+        return onPlane
+      }
       const t = -camera.position.y / ray.y
       onPlane.x = camera.position.x + ray.x * t
       onPlane.z = camera.position.z + ray.z * t
@@ -126,7 +140,7 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
       let turn = keys.turn
       const point = steer ? planeAt(steer.x, steer.y) : null
       if (point) {
-        const aim = steerToward(flight, point)
+        steerToward(flight, point, aim)
         if (thrust === 0) thrust = aim.thrust
         if (turn === 0) turn = aim.turn
       }
@@ -165,6 +179,7 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
       const { size: area, viewport } = get()
       width = Math.max(1, area.width)
       height = Math.max(1, area.height)
+      box = canvas.getBoundingClientRect()
       world.stars.setPixelRatio(viewport.dpr)
       world.exhaust.setScale(
         viewport.dpr,
