@@ -116,12 +116,17 @@ export function createDriver({
 export interface StageEntry {
   frame: (now: number, delta: number) => void
   onResume?: () => void
+  /** Runs every frame even under reduced motion: the System's orbits keep going, slowly (D-078). */
+  continuous?: boolean
 }
+
+/** The scene's frame, and the warp's after it (feature 003 research R2: the warp paints over). */
+export type StageSlot = 'scene' | 'warp'
 
 /** What scenes reach through the stage context. */
 export interface Stage {
-  /** Makes this scene's frame the one the driver runs; returns its unregister. */
-  register: (entry: StageEntry) => () => void
+  /** Makes this frame the one the driver runs in its slot; returns its unregister. */
+  register: (entry: StageEntry, slot?: StageSlot) => () => void
   /** Draws a frame soon, even when still. */
   invalidate: () => void
 }
@@ -131,30 +136,38 @@ export interface StageHandle extends Stage {
   frame: (now: number, delta: number) => void
   resume: () => void
   idle: () => boolean
+  /** A warp is playing, or the scene asks for every frame: the driver runs even under reduced
+   *  motion (the warp's crossfade, the System's slow orbits). */
+  busy: () => boolean
   /** The driver now running the stage, or null once it is gone. */
   attach: (driver: Driver | null) => void
 }
 
 /**
- * The one-scene-at-a-time registry between the canvas's driver and its scenes. A scene that
- * mounts before the driver exists still runs: the driver checks `idle()` when it starts.
+ * The one-scene-at-a-time registry between the canvas's driver and its scenes, plus the warp's
+ * slot, painted after the scene. A scene that mounts before the driver exists still runs: the
+ * driver checks `idle()` when it starts.
  */
 export function createStage(): StageHandle {
-  let entry: StageEntry | null = null
+  const entries: Record<StageSlot, StageEntry | null> = { scene: null, warp: null }
   let driver: Driver | null = null
   return {
-    register(next) {
-      entry = next
+    register(next, slot = 'scene') {
+      entries[slot] = next
       driver?.invalidate()
       return () => {
-        // A late cleanup of the old scene must not remove the new one.
-        if (entry === next) entry = null
+        // A late cleanup of the old entry must not remove the new one.
+        if (entries[slot] === next) entries[slot] = null
       }
     },
     invalidate: () => driver?.invalidate(),
-    frame: (now, delta) => entry?.frame(now, delta),
-    resume: () => entry?.onResume?.(),
-    idle: () => entry === null,
+    frame: (now, delta) => {
+      entries.scene?.frame(now, delta)
+      entries.warp?.frame(now, delta)
+    },
+    resume: () => entries.scene?.onResume?.(),
+    idle: () => entries.scene === null && entries.warp === null,
+    busy: () => entries.warp !== null || entries.scene?.continuous === true,
     attach(next) {
       driver = next
     },

@@ -7,10 +7,13 @@ import { afterEach, beforeEach, describe, expect, test } from 'vitest'
 import {
   HERO_LIMIT,
   LIMIT,
+  WORLD_LIMIT,
   firstLoad3d,
   formatSizeReport,
   measureExport,
   measureHero,
+  measureSystem,
+  misplacedSystem,
   pageScripts,
   pageType,
 } from '../../scripts/check-size.ts'
@@ -239,5 +242,106 @@ describe('formatSizeReport with the hero and the first-load guard', () => {
     })
     expect(report.exitCode).toBe(1)
     expect(report.text).toContain('Hero: 1074.0 KB is over 1 MB')
+  })
+})
+
+// Feature 003, contracts/commands.md › pnpm check:size: the whole world and the System's place.
+const withSystem = (hero: Record<string, string>, system: Record<string, string>) => {
+  for (const [path, body] of Object.entries({ ...hero, ...system })) write(path, body)
+  const list = (files: Record<string, string>) =>
+    Object.keys(files).map((path) => ({ path: `/${path}`, bytes: 1 }))
+  write(
+    'universe/files.json',
+    JSON.stringify({ files: list(hero), bytes: 1, system: { files: list(system), bytes: 1 } }),
+  )
+}
+
+describe('measureSystem', () => {
+  test('the Brotli size of the System chunks', () => {
+    const flight = 'function stepFlight(){}' + 'orbit '.repeat(900)
+    withSystem(
+      { '_next/static/chunks/scene.js': 'class WebGLRenderer {}' },
+      { '_next/static/chunks/system.js': flight },
+    )
+    expect(measureSystem(out)).toBe(brotli(flight))
+  })
+
+  test('stops when universe/files.json has no system group', () => {
+    universe({ '_next/static/chunks/scene.js': 'class WebGLRenderer {}' })
+    expect(() => measureSystem(out)).toThrow(/system group/)
+  })
+})
+
+describe('misplacedSystem', () => {
+  test("finds a System chunk in the hero's list and in a page's first load", () => {
+    withSystem(
+      { '_next/static/chunks/scene.js': 'x', '_next/static/chunks/system.js': 'y' },
+      { '_next/static/chunks/system.js': 'y' },
+    )
+    write('about.html', html('<script src="/_next/static/chunks/system.js"></script>'))
+    expect(misplacedSystem(out)).toEqual({
+      inHero: ['/_next/static/chunks/system.js'],
+      firstLoad: [{ page: 'about.html', script: '/_next/static/chunks/system.js' }],
+    })
+  })
+
+  test('nothing misplaced in a clean export', () => {
+    withSystem({ '_next/static/chunks/scene.js': 'x' }, { '_next/static/chunks/system.js': 'y' })
+    write('index.html', html('<script src="/_next/static/chunks/plain.js"></script>'))
+    write('_next/static/chunks/plain.js', 'export const page = 1')
+    expect(misplacedSystem(out)).toEqual({ inHero: [], firstLoad: [] })
+  })
+})
+
+describe('formatSizeReport with the whole world', () => {
+  const pages = [{ page: 'index.html', type: 'Home', bytes: 120_000 }]
+  const hero = { bytes: 253_542, chunks: 242_585, benchmark: 10_957 }
+  const clean = { bytes: 41_472, inHero: [], firstLoad: [] }
+
+  test('prints the whole-world line between the hero and first-load lines', () => {
+    const report = formatSizeReport(pages, { hero, firstLoad3d: [], system: clean })
+    expect(report.exitCode).toBe(0)
+    expect(report.text.split('\n').slice(-3)).toEqual([
+      'Hero: 247.6 KB (Brotli) of 1 MB · universe chunks 236.9 KB + largest GPU benchmark 10.7 KB',
+      'Whole world: 288.1 KB (Brotli) of 4 MB · hero 247.6 KB + system 40.5 KB',
+      'First load: no 3D code on any page',
+    ])
+  })
+
+  test('a whole world over 4 MB fails', () => {
+    const report = formatSizeReport(pages, {
+      hero,
+      firstLoad3d: [],
+      system: { ...clean, bytes: WORLD_LIMIT },
+    })
+    expect(report.exitCode).toBe(1)
+    expect(report.text).toMatch(/^Whole world: \d+\.\d KB is over 4 MB$/m)
+  })
+
+  test("a System chunk in the hero's list fails and names it", () => {
+    const report = formatSizeReport(pages, {
+      hero,
+      firstLoad3d: [],
+      system: { ...clean, inHero: ['/_next/static/chunks/system.js'] },
+    })
+    expect(report.exitCode).toBe(1)
+    expect(report.text).toContain(
+      "Hero: the system chunk /_next/static/chunks/system.js is in the hero's files",
+    )
+  })
+
+  test("a System chunk in a page's first load fails and names it", () => {
+    const report = formatSizeReport(pages, {
+      hero,
+      firstLoad3d: [],
+      system: {
+        ...clean,
+        firstLoad: [{ page: 'about.html', script: '/_next/static/chunks/system.js' }],
+      },
+    })
+    expect(report.exitCode).toBe(1)
+    expect(report.text).toContain(
+      'First load: system chunk /_next/static/chunks/system.js in about.html',
+    )
   })
 })

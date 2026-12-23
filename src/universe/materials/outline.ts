@@ -8,8 +8,15 @@ import { shared, track } from './toon.ts'
 const vertexShader = /* glsl */ `
   uniform float thickness;
   void main() {
-    vec4 wp = modelMatrix * vec4(position, 1.0);
-    vec3 wn = normalize(mat3(modelMatrix) * normal);
+    vec4 lp = vec4(position, 1.0);
+    vec3 n = normal;
+    #ifdef USE_INSTANCING
+      // Instanced hulls (the System's belt and ring, feature 003): each instance's own transform.
+      lp = instanceMatrix * lp;
+      n = mat3(instanceMatrix) * n;
+    #endif
+    vec4 wp = modelMatrix * lp;
+    vec3 wn = normalize(mat3(modelMatrix) * n);
     wp.xyz += wn * thickness;
     gl_Position = projectionMatrix * viewMatrix * wp;
   }

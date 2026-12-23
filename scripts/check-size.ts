@@ -9,6 +9,8 @@ import { scriptElements, startTags } from './html-tags.ts'
 export const LIMIT = 150 * 1024
 /** The hero's budget (quality.md): 1 MB Brotli for the universe and the device's benchmark data. */
 export const HERO_LIMIT = 1024 * 1024
+/** The whole world's budget (quality.md): 4 MB Brotli, the hero plus the System. */
+export const WORLD_LIMIT = 4 * 1024 * 1024
 /** A string only three.js's renderer carries: in a first-load script, it means 3D leaked in. */
 const THREE_SIGN = 'WebGLRenderer'
 
@@ -154,6 +156,49 @@ export function measureHero(dir: string): HeroSize {
   return { bytes: chunks + benchmark, chunks, benchmark }
 }
 
+/** The paths in universe/files.json's `system` group. Throws when it has none. */
+function systemPaths(dir: string): { hero: string[]; system: string[] } {
+  let listed: unknown
+  try {
+    listed = JSON.parse(readFileSync(join(dir, 'universe', 'files.json'), 'utf8'))
+  } catch {
+    throw new Error('Whole world: universe/files.json is missing from the export; run pnpm build')
+  }
+  const paths = (group: unknown): string[] | null => {
+    const files = (group as { files?: unknown } | undefined)?.files
+    return Array.isArray(files) && files.every((file) => typeof file?.path === 'string')
+      ? (files as { path: string }[]).map((file) => file.path)
+      : null
+  }
+  const system = paths((listed as { system?: unknown }).system)
+  if (!system || system.length === 0)
+    throw new Error('Whole world: universe/files.json has no system group; run pnpm build')
+  return { hero: paths(listed) ?? [], system }
+}
+
+/** The Brotli size of the System's own chunks (feature 003). */
+export function measureSystem(dir: string): number {
+  const read = scriptReader(dir)
+  return systemPaths(dir).system.reduce(
+    (sum, path) => sum + brotli(read(path, 'universe/files.json').body),
+    0,
+  )
+}
+
+export type SystemPlace = { inHero: string[]; firstLoad: Found3d[] }
+
+/** System chunks that leaked into the hero's files or a page's first load: none may (D-080). */
+export function misplacedSystem(dir: string): SystemPlace {
+  const { hero, system } = systemPaths(dir)
+  const own = new Set(system)
+  return {
+    inHero: hero.filter((path) => own.has(path)),
+    firstLoad: pagesWithScripts(dir).flatMap(({ page, scripts }) =>
+      scripts.filter((src) => own.has(src)).map((script) => ({ page, script })),
+    ),
+  }
+}
+
 const kb = (bytes: number) => (bytes / 1024).toFixed(1)
 
 /**
@@ -162,7 +207,11 @@ const kb = (bytes: number) => (bytes / 1024).toFixed(1)
  */
 export function formatSizeReport(
   pages: PageSize[],
-  universe?: { hero: HeroSize; firstLoad3d: Found3d[] },
+  universe?: {
+    hero: HeroSize
+    firstLoad3d: Found3d[]
+    system?: SystemPlace & { bytes: number }
+  },
 ): { text: string; exitCode: 0 | 1 } {
   const lines = [`Scripts (Brotli), limit ${kb(LIMIT).replace(/\.0$/, '')} KB:`]
   let failed = pages.some((p) => p.bytes > LIMIT)
@@ -173,7 +222,7 @@ export function formatSizeReport(
     lines.push(`  ${type.padEnd(12)}${kb(largest.bytes).padStart(5)} KB  ${largest.page}${over}`)
   }
   if (universe) {
-    const { hero, firstLoad3d: found } = universe
+    const { hero, firstLoad3d: found, system } = universe
     if (hero.bytes > HERO_LIMIT) {
       failed = true
       lines.push(`Hero: ${kb(hero.bytes)} KB is over 1 MB`)
@@ -182,6 +231,23 @@ export function formatSizeReport(
         `Hero: ${kb(hero.bytes)} KB (Brotli) of 1 MB · universe chunks ${kb(hero.chunks)} KB + ` +
           `largest GPU benchmark ${kb(hero.benchmark)} KB`,
       )
+    }
+    if (system) {
+      const world = hero.bytes + system.bytes
+      if (world > WORLD_LIMIT) {
+        failed = true
+        lines.push(`Whole world: ${kb(world)} KB is over 4 MB`)
+      } else {
+        lines.push(
+          `Whole world: ${kb(world)} KB (Brotli) of 4 MB · hero ${kb(hero.bytes)} KB + ` +
+            `system ${kb(system.bytes)} KB`,
+        )
+      }
+      if (system.inHero.length > 0 || system.firstLoad.length > 0) failed = true
+      for (const path of system.inHero)
+        lines.push(`Hero: the system chunk ${path} is in the hero's files`)
+      for (const { page, script } of system.firstLoad)
+        lines.push(`First load: system chunk ${script} in ${page}`)
     }
     if (found.length > 0) failed = true
     for (const { page, script } of found)
@@ -195,6 +261,7 @@ if (import.meta.main) {
   const { text, exitCode } = formatSizeReport(measureExport('out'), {
     hero: measureHero('out'),
     firstLoad3d: firstLoad3d('out'),
+    system: { bytes: measureSystem('out'), ...misplacedSystem('out') },
   })
   if (exitCode === 0) console.log(text)
   else console.error(text)

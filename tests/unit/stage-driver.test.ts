@@ -212,3 +212,21 @@ describe('createStage', () => {
     expect(() => stage.register({ frame: vi.fn() })).not.toThrow()
   })
 })
+
+describe('createStage warp slot', () => {
+  test('the warp paints after the scene, keeps the stage busy, and leaves the scene alone', () => {
+    const stage = createStage()
+    const calls: string[] = []
+    const offScene = stage.register({ frame: () => calls.push('scene') })
+    expect(stage.busy()).toBe(false)
+    const offWarp = stage.register({ frame: () => calls.push('warp') }, 'warp')
+    expect(stage.busy()).toBe(true)
+    stage.frame(0, 0)
+    expect(calls).toEqual(['scene', 'warp'])
+    offScene()
+    expect(stage.idle()).toBe(false)
+    offWarp()
+    expect(stage.idle()).toBe(true)
+    expect(stage.busy()).toBe(false)
+  })
+})

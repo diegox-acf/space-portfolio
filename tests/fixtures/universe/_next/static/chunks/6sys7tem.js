@@ -1,0 +1,1 @@
+(globalThis.TURBOPACK||(globalThis.TURBOPACK=[])).push(["object"==typeof document?document.currentScript:void 0,61002,a=>{"use strict";let b="sp:system-entry";a.s(["SYSTEM_MARKER",0,b,"SystemScene",0,function(){return b}])}]);

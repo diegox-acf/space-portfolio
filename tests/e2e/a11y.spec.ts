@@ -285,3 +285,28 @@ universeTest.describe('short screens', () => {
     )
   })
 })
+
+// Feature 003 (T041): the flight HUD at both sizes.
+universeTest.describe('the flight HUD', () => {
+  universeTest('axe finds nothing on the HUD while flying', async ({ page }) => {
+    await page.goto('/')
+    await waitForUniverse(page, 'ready')
+    await page.getByRole('button', { name: /Launch/ }).click()
+    await page.keyboard.press('Escape')
+    await expect(page.locator('.flight-hud')).toHaveAttribute('data-journey', 'flying', {
+      timeout: 15_000,
+    })
+    await settled(page)
+    const results = await new AxeBuilder({ page }).include('.flight-hud').analyze()
+    expect(results.violations).toEqual([])
+    // Every control is at least 44 px (flight-dom.md › HUD bar).
+    const small = await page.locator('.flight-hud button').evaluateAll(
+      (buttons) =>
+        buttons.filter((b) => {
+          const r = b.getBoundingClientRect()
+          return Math.round(r.width) < 44 || Math.round(r.height) < 44
+        }).length,
+    )
+    expect(small).toBe(0)
+  })
+})

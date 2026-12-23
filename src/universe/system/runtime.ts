@@ -1,0 +1,31 @@
+// The flight's live state, outside React renders (research R6, data-model.md › Flight state): the
+// scene steps it each frame, and the HUD (a separate React tree, outside the canvas) writes the
+// visitor's input into it. One per mounted System; `resetRuntime()` starts a fresh one.
+import { createFlight, type FlightState } from '../logic/flight.ts'
+import type { Placed } from './assemble.ts'
+
+/** Where the ship waits after the warp: just outside the sun, nose toward it (the flight study). */
+export const START = { x: 0, z: 9.5, heading: 0 }
+
+export interface FlightRuntime {
+  flight: FlightState
+  /** The destinations where they are now, updated by the scene each frame. */
+  placed: Placed[]
+  /** Bumped when the scene should snap the camera (a view switch under reduced motion). */
+  snaps: number
+}
+
+let current: FlightRuntime = fresh()
+
+function fresh(): FlightRuntime {
+  return { flight: createFlight(START.x, START.z, START.heading), placed: [], snaps: 0 }
+}
+
+export function flightRuntime(): FlightRuntime {
+  return current
+}
+
+export function resetRuntime(): FlightRuntime {
+  current = fresh()
+  return current
+}

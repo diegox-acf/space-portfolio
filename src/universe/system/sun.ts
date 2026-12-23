@@ -1,0 +1,44 @@
+// The sun (About): poster bands, an ink hull and a cut-paper corona that face the camera, so the
+// stripes always sit on the lower half of the disc (the flight study).
+import { DoubleSide, Group, Mesh, RingGeometry } from 'three'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { palette } from '../../../tokens/generated/tokens.ts'
+import { flat, track } from '../materials/toon.ts'
+import { banded, flatColours, withHull } from './build.ts'
+import type { Body } from './body.ts'
+import { LAYOUT } from './layout.ts'
+
+export function createSun(): Body {
+  const r = LAYOUT.sun.radius
+  const group = new Group()
+  const sun = withHull(
+    new Mesh(
+      banded(r, 'sun', [
+        [15, 16, 'ink'],
+        [18, 19, 'ink'],
+        [21, 22, 'ink'],
+        [16, 18, 'orange'],
+        [19, 21, 'orange'],
+        [22, 28, 'orange'],
+      ]),
+      flatColours(),
+    ),
+    0.09,
+  )
+  const corona = new Group()
+  corona.add(new Mesh(track(new RingGeometry(3.45, 3.95, 72)), flat(palette.orange, DoubleSide)))
+  corona.add(new Mesh(track(new RingGeometry(4.25, 4.45, 72)), flat(palette.sun, DoubleSide)))
+  const a = new RingGeometry(3.4, 3.47, 72)
+  const b = new RingGeometry(3.93, 4.0, 72)
+  corona.add(new Mesh(track(mergeGeometries([a, b])), flat(palette.ink, DoubleSide)))
+  a.dispose()
+  b.dispose()
+  group.add(sun, corona)
+  return {
+    object: group,
+    tick: ({ camera }) => {
+      corona.quaternion.copy(camera.quaternion)
+      sun.quaternion.copy(camera.quaternion)
+    },
+  }
+}

@@ -1,13 +1,16 @@
 'use client'
 
 // The universe entry: the only module the loader imports (research R5). Everything 3D lives behind
-// this file: the stage's one frame driver (feature 003 research R2), the Observatory scene that
-// registers its frame with it, and the two 2D layers of the name loop.
+// this file: the stage's one frame driver (feature 003 research R2), the scene that registers its
+// frame with it (the Observatory, or the System after the warp, one at a time), the warp that
+// swaps them, and the 2D layers of the name loop. The System arrives as its own chunk (D-080).
 import { PerformanceMonitor } from '@react-three/drei'
 import { Canvas, useThree } from '@react-three/fiber'
 import {
   Component,
   createContext,
+  useCallback,
+  useMemo,
   useContext,
   useEffect,
   useRef,
@@ -16,9 +19,14 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react'
+import { usePathname, useRouter } from 'next/navigation'
 import type { PerspectiveCamera } from 'three'
 import { onMotionChange, reducedMotion } from '../plain/motion-preference.ts'
+import { switchToPlain } from '../plain/switch-view.ts'
+import { journeyStore, useJourney, type JourneyState, type Warp } from '../state/journey-store.ts'
 import { modeStore } from '../state/mode-store.ts'
+import { announce } from '../ui/announcer.tsx'
+import { s3Swap } from '../ui/s3-swap.ts'
 import { DPR_CAP } from '../state/tier.ts'
 import type { RunningTier, UniverseProps } from '../state/universe-types.ts'
 import { damp } from 'maath/easing'
@@ -37,6 +45,37 @@ import { createDiskFrame, diskFrame, measureGlyphs, type Glyph } from './overlay
 import { drawInk, flaring } from './overlay/ink.ts'
 import { createTaglineType } from './overlay/tagline-type.ts'
 import { createFlight, drawTrail, flightAt } from './overlay/trail.ts'
+import {
+  createWarp,
+  skipWarp,
+  stepWarp,
+  warpFrame,
+  type WarpEvents,
+  type WarpRun,
+} from './logic/warp.ts'
+import { createWarpPainter } from './warp/painter.ts'
+import { warpShared } from './warp/state.ts'
+
+type SystemModule = typeof import('./system/index.ts')
+
+let systemImport: Promise<SystemModule> | null = null
+
+/** The System's chunk, fetched once (research R1); a failed fetch is tried again next time. */
+function loadSystem(): Promise<SystemModule> {
+  return (systemImport ??= import('./system/index.ts').catch((error: unknown) => {
+    systemImport = null
+    throw error
+  }))
+}
+
+function whenIdle(run: () => void): () => void {
+  if (typeof window.requestIdleCallback === 'function') {
+    const id = window.requestIdleCallback(run)
+    return () => window.cancelIdleCallback(id)
+  }
+  const id = setTimeout(run, 0)
+  return () => clearTimeout(id)
+}
 
 /** The finalize step finds the universe's chunks by this string (contracts/commands.md). */
 export const UNIVERSE_MARKER = 'sp:universe-entry'
@@ -102,7 +141,8 @@ function StageDriver({
     }
     const driver = createDriver({
       target,
-      still: reducedMotion,
+      // A warp plays every frame, even under reduced motion (its crossfade).
+      still: () => reducedMotion() && !stage.busy(),
       idle: stage.idle,
       frame: stage.frame,
       onResume: stage.resume,
@@ -175,6 +215,8 @@ interface SceneProps {
   trail: RefObject<HTMLCanvasElement | null>
   ink: RefObject<HTMLCanvasElement | null>
   onFirstFrame: () => void
+  /** This mount has drawn its first frame (the warp's reveal waits for it). */
+  onDrawn: () => void
   onFail: () => void
 }
 
@@ -184,15 +226,15 @@ interface SceneControls {
   setTier: (tier: RunningTier) => void
 }
 
-function ObservatoryScene({ tier, trail, ink, onFirstFrame, onFail }: SceneProps) {
+function ObservatoryScene({ tier, trail, ink, onFirstFrame, onDrawn, onFail }: SceneProps) {
   const get = useThree((state) => state.get)
   const stage = useStage()
   const size = useThree((state) => state.size)
   const dpr = useThree((state) => state.viewport.dpr)
-  const callbacks = useRef({ onFirstFrame, onFail })
+  const callbacks = useRef({ onFirstFrame, onDrawn, onFail })
   useEffect(() => {
-    callbacks.current = { onFirstFrame, onFail }
-  }, [onFirstFrame, onFail])
+    callbacks.current = { onFirstFrame, onDrawn, onFail }
+  }, [onFirstFrame, onDrawn, onFail])
   const controls = useRef<SceneControls | null>(null)
   const startTier = useRef(tier)
   // Kept across a remount: the loop doesn't jump back, and the first frame is told once.
@@ -217,6 +259,7 @@ function ObservatoryScene({ tier, trail, ink, onFirstFrame, onFail }: SceneProps
 
     const observatory: Observatory = createObservatory(startTier.current)
     scene.add(observatory.root)
+    let mountDrawn = false
     const loop = loopAt(0)
     const flight = createFlight()
     const disk = createDiskFrame()
@@ -388,6 +431,11 @@ function ObservatoryScene({ tier, trail, ink, onFirstFrame, onFail }: SceneProps
         else rig.rest()
         const yaw = active ? drag.state.yaw : 0
         rig.apply(camera, height, yaw)
+        // The launch tilts the camera up while the wash rises (motion.md › S1).
+        if (warpShared.tilt) {
+          camera.rotation.x = warpShared.tilt
+          camera.updateMatrixWorld()
+        }
         rig.nameOffset(nameOff)
         placeName(active ? nameOff.x : 0, active ? nameOff.y : 0)
         if (mark && yaw !== look) {
@@ -415,6 +463,10 @@ function ObservatoryScene({ tier, trail, ink, onFirstFrame, onFail }: SceneProps
         if (!drawn.current) {
           drawn.current = true
           callbacks.current.onFirstFrame()
+        }
+        if (!mountDrawn) {
+          mountDrawn = true
+          callbacks.current.onDrawn()
         }
       },
     })
@@ -467,9 +519,324 @@ function ObservatoryScene({ tier, trail, ink, onFirstFrame, onFail }: SceneProps
   )
 }
 
+/**
+ * Plays the warp on the stage's second slot (research R3, data-model.md › Warp): it steps the
+ * warp's clock each frame, swaps the scenes at the swap point, holds until the new scene has drawn,
+ * then reveals it. Click, tap, Space or Esc skip it. The journey store starts it.
+ */
+function WarpDriver({
+  canvas,
+  ready,
+  onSwap,
+}: {
+  canvas: RefObject<HTMLCanvasElement | null>
+  ready: RefObject<boolean>
+  onSwap: (direction: Warp['direction']) => void
+}) {
+  const stage = useStage()
+  const size = useThree((state) => state.size)
+  const dpr = useThree((state) => state.viewport.dpr)
+  const swap = useRef(onSwap)
+  useEffect(() => {
+    swap.current = onSwap
+  }, [onSwap])
+  const painter = useRef<ReturnType<typeof createWarpPainter>>(null)
+
+  useEffect(() => {
+    const element = canvas.current
+    if (!element) return
+    const paint = createWarpPainter(element)
+    painter.current = paint
+    const store = journeyStore()
+    let run: WarpRun | null = null
+    let unregister: (() => void) | null = null
+
+    const finish = () => {
+      run = null
+      warpShared.tilt = 0
+      warpShared.skip = () => {}
+      unregister?.()
+      unregister = null
+      paint?.draw(null)
+      window.removeEventListener('keydown', onKey, true)
+      window.removeEventListener('pointerdown', skip, true)
+    }
+    const apply = (current: WarpRun, events: WarpEvents) => {
+      if (events.swap) {
+        ready.current = false
+        swap.current(current.direction)
+        store.getState().swapped()
+      }
+      if (events.revealed) store.getState().revealed()
+      if (events.done) finish()
+    }
+    function skip() {
+      if (run) apply(run, skipWarp(run))
+      stage.invalidate()
+    }
+    function onKey(event: KeyboardEvent) {
+      if (event.key !== ' ' && event.key !== 'Escape') return
+      if (!run || run.stage !== 'run') return
+      event.preventDefault()
+      skip()
+    }
+    const start = (warp: Warp) => {
+      finish()
+      const current = createWarp(warp.direction, warp.crossfade)
+      run = current
+      warpShared.skip = skip
+      window.addEventListener('keydown', onKey, true)
+      window.addEventListener('pointerdown', skip, true)
+      unregister = stage.register(
+        {
+          frame: (_now, delta) => {
+            if (run !== current) return
+            apply(current, stepWarp(current, delta * 1000, ready.current))
+            if (run !== current) return
+            const frame = warpFrame(current)
+            warpShared.tilt = frame.tilt
+            // The return runs the streaks backwards (the flight study).
+            paint?.draw(
+              current.direction === 'back' ? { ...frame, progress: 1 - frame.progress } : frame,
+            )
+          },
+        },
+        'warp',
+      )
+    }
+    const unsubscribe = store.subscribe((state, previous) => {
+      if (state.warp && state.warp !== previous.warp) start(state.warp)
+      // Cleared before its reveal (a failure, plain view): stop at once.
+      else if (!state.warp && run && run.stage !== 'reveal') finish()
+    })
+    const now = store.getState().warp
+    if (now) start(now)
+    return () => {
+      unsubscribe()
+      finish()
+      painter.current = null
+    }
+  }, [canvas, ready, stage])
+
+  useEffect(() => {
+    painter.current?.resize(size.width, size.height, dpr)
+  }, [size, dpr])
+
+  return null
+}
+
+const inFlight = (state: Pick<JourneyState, 'scene' | 'phase'>) =>
+  state.scene === 'system' &&
+  (state.phase === 'warping' || state.phase === 'flying' || state.phase === 'approaching')
+
+const coarsePointer = () => window.matchMedia(COARSE).matches
+
+const REVEAL_SAYS = {
+  fine: 'Solar system. Fly with W A S D, or open the autopilot with F.',
+  coarse: 'Solar system. Hold the sky to steer, or open the autopilot.',
+} as const
+
+/** Focus on the hero's name after a return (feature 02's switch rule). */
+function focusHero() {
+  const heading = document.getElementById('hero-name')
+  if (!heading) return
+  if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1')
+  heading.focus({ preventScroll: true })
+}
+
+/** The plain page under the flight (contracts/flight-dom.md › Layers): inert while flying. */
+function plainRegions(): HTMLElement[] {
+  return [
+    document.querySelector<HTMLElement>('body > header'),
+    document.getElementById('main'),
+    document.querySelector<HTMLElement>('body > footer'),
+  ].filter((element): element is HTMLElement => element !== null)
+}
+
+const SKIP = {
+  content: { href: '#main', text: 'Skip to content' },
+  flight: { href: '#flight-area', text: 'Skip to flight' },
+}
+
 export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
   const trail = useRef<HTMLCanvasElement>(null)
   const ink = useRef<HTMLCanvasElement>(null)
+  const warp = useRef<HTMLCanvasElement>(null)
+  const labels = useRef<HTMLDivElement>(null)
+  const ready = useRef(true)
+  const [system, setSystem] = useState<SystemModule | null>(null)
+  const scene = useJourney((state) => state.scene)
+  const flying = useJourney(inFlight)
+  const pathname = usePathname()
+  const router = useRouter()
+  const routerRef = useRef(router)
+  const path = useRef(pathname)
+  /** The Observatory button (or Back) arrived during a warp out: go home once it has revealed. */
+  const pendingHome = useRef(false)
+  const fail = useRef(onFail)
+  useEffect(() => {
+    fail.current = onFail
+    path.current = pathname
+  }, [onFail, pathname])
+
+  const markDrawn = useCallback(() => {
+    ready.current = true
+  }, [])
+
+  // The System's chunk: fetched at idle once the hero is ready, silently tried again on a failed
+  // idle fetch; at Launch a failure takes the failure path (research R1).
+  useEffect(() => {
+    let cancelIdle = () => {}
+    let disposed = false
+    const fetchIdle = () => {
+      cancelIdle()
+      cancelIdle = whenIdle(() => {
+        loadSystem().then(
+          (module) => !disposed && setSystem(() => module),
+          () => {},
+        )
+      })
+    }
+    const mode = modeStore()
+    if (mode.getState().universe === 'ready') fetchIdle()
+    const stopMode = mode.subscribe((state, previous) => {
+      if (state.universe === 'ready' && previous.universe !== 'ready') fetchIdle()
+    })
+    const stopJourney = journeyStore().subscribe((state, previous) => {
+      if (
+        state.phase !== 'warping' ||
+        previous.phase === 'warping' ||
+        state.scene !== 'observatory'
+      )
+        return
+      loadSystem().then(
+        (module) => !disposed && setSystem(() => module),
+        () => !disposed && fail.current(),
+      )
+    })
+    return () => {
+      disposed = true
+      cancelIdle()
+      stopMode()
+      stopJourney()
+      // Unmounted (plain view, a failure): the journey starts over at the hero.
+      journeyStore().getState().reset()
+    }
+  }, [])
+
+  /** The Observatory button (rule 3); during a warp out it skips, then goes home. */
+  const goHome = useRef(() => {})
+  useEffect(() => {
+    routerRef.current = router
+    goHome.current = () => {
+      const journey = journeyStore().getState()
+      if (journey.phase === 'warping') {
+        pendingHome.current = true
+        warpShared.skip()
+        return
+      }
+      if (journey.launchedFromHero) router.back()
+      else router.push('/')
+    }
+  }, [router])
+
+  // At the swap point of a launch the address becomes /system, under the warp's cover
+  // (contracts/flight-routes.md rule 1). Back before it: the push is skipped, the return plays.
+  const onSwap = useCallback((direction: Warp['direction']) => {
+    if (direction !== 'out') return
+    if (path.current !== '/') {
+      pendingHome.current = true
+      return
+    }
+    window.scrollTo(0, 0)
+    routerRef.current.push('/system', { scroll: false })
+  }, [])
+
+  // The address leads while the System shows (rules 4, 5, 7, 8, 10).
+  useEffect(() => {
+    const journey = journeyStore().getState()
+    if (journey.scene !== 'system') return
+    if (pathname === '/') {
+      if (journey.phase === 'parked') journey.returnHidden()
+      else if (journey.phase === 'warping') pendingHome.current = true
+      else journey.returnToHero({ crossfade: reducedMotion() })
+    } else if (pathname === '/system') {
+      if (journey.phase === 'parked') journey.unpark()
+    } else {
+      journey.park()
+    }
+  }, [pathname])
+
+  // The journey's announcements, focus and the pending return (contracts/flight-dom.md).
+  useEffect(
+    () =>
+      journeyStore().subscribe((state, previous) => {
+        if (previous.phase === 'warping' && state.phase === 'flying') {
+          if (pendingHome.current) {
+            pendingHome.current = false
+            if (path.current === '/') state.returnToHero({ crossfade: true })
+            else goHome.current()
+            return
+          }
+          announce(coarsePointer() ? REVEAL_SAYS.coarse : REVEAL_SAYS.fine)
+        }
+        if (state.phase === 'hero' && previous.phase !== 'hero') {
+          if (previous.phase === 'returning') announce('Observatory.')
+          focusHero()
+        }
+      }),
+    [],
+  )
+
+  // The plain page is inert while flying, and the skip link goes to the flight area. Again after
+  // every route change: a new page brings a new main.
+  useEffect(() => {
+    const regions = plainRegions()
+    for (const region of regions) region.inert = flying
+    const link = document.querySelector<HTMLAnchorElement>('body > a.sr-only')
+    const skipTo = flying ? SKIP.flight : SKIP.content
+    if (link && link.getAttribute('href') !== skipTo.href) {
+      link.setAttribute('href', skipTo.href)
+      link.textContent = skipTo.text
+    }
+    if (flying) document.documentElement.dataset.flight = ''
+    else delete document.documentElement.dataset.flight
+  }, [flying, pathname])
+  useEffect(
+    () => () => {
+      for (const region of plainRegions()) region.inert = false
+      const link = document.querySelector<HTMLAnchorElement>('body > a.sr-only')
+      if (link) {
+        link.setAttribute('href', SKIP.content.href)
+        link.textContent = SKIP.content.text
+      }
+      delete document.documentElement.dataset.flight
+    },
+    [],
+  )
+
+  const hud = useMemo(
+    () => ({
+      onObservatory: () => goHome.current(),
+      onTerminal: () => {
+        // Parks the flight and shows the plain map at the same address (rule 6), until feature 05.
+        void s3Swap(() => journeyStore().getState().park(), {
+          reduced: reducedMotion(),
+          onChanged: () => {
+            const heading = document.querySelector<HTMLElement>('main h1')
+            if (!heading) return
+            if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1')
+            heading.focus()
+          },
+        })
+      },
+      onPlain: () => void switchToPlain(),
+    }),
+    [],
+  )
+
+  const Hud = system?.SystemHud
+  const SystemScene = system?.SystemScene
   return (
     <>
       <div className="universe-scene" data-entry={UNIVERSE_MARKER}>
@@ -483,20 +850,50 @@ export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
             aria-hidden="true"
           >
             <StageDriver layer={ink} onFail={onFail}>
-              <ObservatoryScene
-                tier={tier}
-                trail={trail}
-                ink={ink}
-                onFirstFrame={onFirstFrame}
-                onFail={onFail}
-              />
+              {scene === 'observatory' ? (
+                <ObservatoryScene
+                  tier={tier}
+                  trail={trail}
+                  ink={ink}
+                  onFirstFrame={onFirstFrame}
+                  onDrawn={markDrawn}
+                  onFail={onFail}
+                />
+              ) : SystemScene ? (
+                <SystemStage Scene={SystemScene} tier={tier} labels={labels} onDrawn={markDrawn} />
+              ) : null}
+              <WarpDriver canvas={warp} ready={ready} onSwap={onSwap} />
             </StageDriver>
           </Canvas>
         </UniverseBoundary>
       </div>
       {/* Outside the scene's fade, so they stack with the HTML name (behind and above it). */}
-      <canvas ref={trail} className="universe-trail" aria-hidden="true" />
+      <canvas
+        ref={trail}
+        className="universe-trail"
+        aria-hidden="true"
+        hidden={scene !== 'observatory'}
+      />
       <canvas ref={ink} className="universe-ink" aria-hidden="true" />
+      <div ref={labels} className="flight-labels" aria-hidden="true" />
+      <canvas ref={warp} className="universe-warp" aria-hidden="true" />
+      {Hud && scene === 'system' ? <Hud {...hud} /> : null}
     </>
   )
+}
+
+/** The System scene with the stage it registers on (the context doesn't cross the chunk). */
+function SystemStage({
+  Scene,
+  tier,
+  labels,
+  onDrawn,
+}: {
+  Scene: SystemModule['SystemScene']
+  tier: RunningTier
+  labels: RefObject<HTMLDivElement | null>
+  onDrawn: () => void
+}) {
+  const stage = useStage()
+  return <Scene tier={tier} stage={stage} labels={labels} onDrawn={onDrawn} />
 }

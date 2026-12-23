@@ -55,7 +55,7 @@ Order in the DOM = keyboard order.
 
 | Control | Element and name | Where | Does |
 |---|---|---|---|
-| **Observatory** | `<button aria-label="Observatory">` with the mission patch, and "Diegox" beside it on a laptop | Top left | [flight-routes.md](./flight-routes.md) › Observatory button |
+| **Observatory** | `<button>` named "Observatory" (hidden text), with the mission patch, and "Diegox" visible beside it on a laptop, where its name is "Diegox Observatory" (WCAG 2.5.3, label in name) | Top left | [flight-routes.md](./flight-routes.md) › Observatory button |
 | **Autopilot** | `<button aria-expanded aria-controls="autopilot" aria-keyshortcuts="F">Autopilot</button>` | Top right; top left beside the patch on phones | Opens and closes the menu |
 | **Camera** | `<button aria-keyshortcuts="C" aria-label="Camera: high chase. Change view">` | Top right | Next view; the name always says the current one |
 | **>_ Terminal** | `<button>Terminal</button>` | Top right | Parks the flight and S3 to the plain map (FR-030) |

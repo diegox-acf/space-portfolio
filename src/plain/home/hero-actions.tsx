@@ -1,18 +1,26 @@
 'use client'
 
 // The hero's actions (contracts/hero-dom.md; FR-018; D-056, D-057): ▶ Launch, >_ Terminal and a
-// small plain view link, in that keyboard order. Until features 03 and 05, Launch scrolls to the
-// Projects section and Terminal opens the map page; neither changes the remembered view.
+// small plain view link, in that keyboard order. Launch starts the warp into the System once the
+// universe is ready (feature 003); until feature 05, Terminal opens the map page. Neither changes
+// the remembered view.
 import { useRouter } from 'next/navigation'
 import type { MouseEvent } from 'react'
 import { Button, ButtonLink } from '../../ui/button.tsx'
 import { Spark } from '../../ui/spark.tsx'
+import { journeyStore } from '../../state/journey-store.ts'
+import { modeStore } from '../../state/mode-store.ts'
 import { reducedMotion } from '../motion-preference.ts'
 import { swapTo, switchToPlain } from '../switch-view.ts'
 
 function launch() {
-  // Projects, the stand-in for the warp (D-056). With no projects that section isn't rendered, so
-  // Launch still goes somewhere: the first section, About.
+  // The warp (feature 003); reduced motion crossfades instead (motion.md › S1).
+  if (modeStore().getState().universe === 'ready') {
+    journeyStore().getState().launch({ crossfade: reducedMotion() })
+    return
+  }
+  // The universe isn't showing: Projects, the plain stand-in (D-056). With no projects that
+  // section isn't rendered, so Launch still goes somewhere: the first section, About.
   const target = document.getElementById('projects') ?? document.getElementById('about')
   if (!target) return
   target.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' })
