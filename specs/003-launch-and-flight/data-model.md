@@ -41,7 +41,7 @@ A vanilla zustand store ([research R5](./research.md)); its actions are the only
 |---|---|---|
 | `scene` | `observatory` \| `system` | Which scene is mounted (or will be after the swap) |
 | `phase` | see below | Where the journey is |
-| `warp` | `{ direction: 'out' \| 'back'; started: number } \| null` | The running warp or crossfade |
+| `warp` | `{ direction: 'out' \| 'back'; crossfade: boolean } \| null` | The running warp, or the reduced-motion and Continue flight crossfade; its clock lives in the warp run (`src/universe/logic/warp.ts`), not the store |
 | `camera` | `top` \| `chase` \| `high` | The flight camera view |
 | `autopilot` | `{ open: boolean; target: string \| null }` | Whether the menu is open; the destination being flown to |
 | `inRange` | string \| null | The destination whose land prompt shows |
@@ -131,7 +131,8 @@ Values from the flight study unless marked; `pnpm tokens` generates the TS const
 | `duration.warpFlash` | 450 ms |
 | `warp` | `swap` 0.12, `flash` 0.85, `flashOpacity` 0.9, `wash` 0.9, `tilt` 0.35 rad (new: the study covers at once) |
 | `flight` | `accel` 15, `brake` 20, `max` 13, `boostMax` 24, `boostAccel` 1.6, `turn` 2.5, `drag` 0.55, `reverse` −3, `bank` 0.5, `edgeSlow` 2.2, `edgeTurn` 1.6, `maxStep` 0.1 s (new: no jump after a pause) |
-| `autopilot` | `speed` 22 units/s, `min` 2 s, `max` 3 s, `arriveScale` 1.5, `arrivePad` 1.6, `sunClear` 9 |
+| `autopilot` | `speed` 22 units/s, `min` 2 s, `max` 3 s, `arriveScale` 1.5, `arrivePad` 1.6, `sunClear` 9 (the path routes around the sun when it would pass closer, and bows out to keep that distance), `bow` 0.12, `cruise` 18, `rangeScale` 1.2, `rangePad` 3.2 (in range of a destination: its surface is closer than `size × rangeScale + rangePad`, the study's rule) |
+| `steer` | `gain` 2.2, `aim` 1.4 rad, `near` 3, `wide` 0.3, `back` −0.4 (the study's steering toward a point) |
 | `cameras` | `top` (height 30, +14 at full speed, back 0.36), `chase` (distance 7.5, +5, up 0.42, look ahead 5), `high` (distance 14, +7, up 1.2, look ahead 3), `follow` 4.5, `look` 7, `yaw` 3.2, `fov` 50, `fovWiden` 9 |
 | `orbits` | `innerPeriod` 120 s, `reduced` 0.15 (new: "very slowly", motion.md) |
 | `touch` | `tapMs` 180, `moveP` 8, `hitPx` 22 (new: at least 44 px across) |

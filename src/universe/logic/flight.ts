@@ -1,0 +1,99 @@
+import { motion } from '../../../tokens/generated/tokens.ts'
+import { LAYOUT } from '../system/layout.ts'
+
+// The ship on the plane (D-079; data-model.md › Flight state). `stepFlight()` mutates the state in
+// place with no allocations; the numbers are the flight study's, from the `flight` tokens.
+
+const F = motion.flight
+
+export interface FlightInput {
+  /** −1 brake/reverse … 1 full thrust. */
+  thrust: number
+  /** −1 right … 1 left. */
+  turn: number
+  boost: boolean
+}
+
+export interface FlightState {
+  x: number
+  z: number
+  /** Radians; 0 faces −z. */
+  heading: number
+  speed: number
+  /** Roll into turns, radians. */
+  bank: number
+  input: FlightInput
+}
+
+export interface Body {
+  x: number
+  z: number
+  radius: number
+}
+
+export function createFlight(x: number, z: number, heading = 0): FlightState {
+  return { x, z, heading, speed: 0, bank: 0, input: { thrust: 0, turn: 0, boost: false } }
+}
+
+/** The unit vector a heading points along. */
+export function direction(heading: number): { x: number; z: number } {
+  return { x: -Math.sin(heading), z: -Math.cos(heading) }
+}
+
+/** The angle wrapped into −π…π. */
+export const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a))
+
+export function stepFlight(
+  s: FlightState,
+  seconds: number,
+  bodies: readonly Body[],
+  reduced: boolean,
+): void {
+  const dt = Math.min(seconds, F.maxStep)
+  const { thrust, turn } = s.input
+  const boost = s.input.boost && thrust > 0
+  const max = boost ? F.boostMax : F.max
+
+  if (thrust > 0) s.speed += F.accel * thrust * (boost ? F.boostAccel : 1) * dt
+  else if (thrust < 0) s.speed += F.brake * thrust * dt
+  else s.speed *= Math.exp(-F.drag * dt)
+  if (s.speed > max) s.speed = max + (s.speed - max) * Math.exp(-3 * dt)
+  s.speed = Math.max(F.reverse, s.speed)
+
+  // Turning bites harder with speed.
+  const grip = 0.55 + 0.45 * Math.min(1, Math.abs(s.speed) / F.max)
+  s.heading += turn * F.turn * grip * dt
+
+  // The soft edge: past it the ship slows and turns back toward the sun.
+  const out = Math.hypot(s.x, s.z)
+  if (out > LAYOUT.edge) {
+    const k = Math.min(1, (out - LAYOUT.edge) / LAYOUT.edgeSoft)
+    s.speed *= Math.exp(-k * F.edgeSlow * dt)
+    const home = Math.atan2(s.x, s.z)
+    s.heading += wrap(home - s.heading) * k * F.edgeTurn * dt
+  }
+
+  s.x += -Math.sin(s.heading) * s.speed * dt
+  s.z += -Math.cos(s.heading) * s.speed * dt
+
+  // Keep off the bodies' surfaces.
+  for (const b of bodies) {
+    const dx = s.x - b.x
+    const dz = s.z - b.z
+    const min = b.radius + LAYOUT.bodyPad
+    const len = Math.hypot(dx, dz)
+    if (len < min && len > 1e-4) {
+      s.x += (dx * (min - len)) / len
+      s.z += (dz * (min - len)) / len
+    }
+  }
+
+  const d = Math.hypot(s.x, s.z)
+  if (d > LAYOUT.edgeHard) {
+    s.x *= LAYOUT.edgeHard / d
+    s.z *= LAYOUT.edgeHard / d
+  }
+
+  const want = reduced ? 0 : turn * F.bank * Math.min(1, Math.abs(s.speed) / 4 + 0.3)
+  s.bank = reduced ? 0 : s.bank + (want - s.bank) * (1 - Math.exp(-6 * dt))
+}

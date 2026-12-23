@@ -86,6 +86,8 @@
   --duration-warp: 3000ms;
   --duration-follow: 900ms;
   --duration-reduced: 250ms;
+  --duration-warp-return: 1400ms;
+  --duration-warp-flash: 450ms;
   --duration-plain-offer: 8000ms;
   --parallax-max-x: 28px;
   --parallax-max-y: 16px;
