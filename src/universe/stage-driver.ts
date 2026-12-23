@@ -1,7 +1,9 @@
-// The frame driver (research R6, D-062): one requestAnimationFrame loop that runs every per-frame
-// update and R3F's advance() inside a try/catch, so an error in any frame reaches the failure
-// path. Idle means still: it stops when the tab is hidden, when the stage is off screen (scrolled
-// away, or hidden on another route), and under reduced motion after one still frame.
+// The stage's frame driver (feature 002 research R6, D-062; feature 003 research R2, D-080): one
+// requestAnimationFrame loop for the canvas that runs the mounted scene's frame (and R3F's
+// advance() inside it) in a try/catch, so an error in any frame reaches the failure path. Idle
+// means still: it stops when the tab is hidden, when the stage is off screen (scrolled away, or
+// hidden on another route), under reduced motion after one still frame, and when no scene is
+// registered. Scenes register with the stage (`createStage()`), one at a time.
 
 /** The longest step a frame may take, in seconds, so a slow frame doesn't jump the loop. */
 const MAX_DELTA = 0.05
@@ -17,6 +19,8 @@ export interface DriverOptions {
   still: () => boolean
   /** Frames run again after a pause, with motion: frame-rate averages should start over. */
   onResume?: () => void
+  /** Nothing to draw (no scene registered): pause until the next invalidate. */
+  idle?: () => boolean
 }
 
 export interface Driver {
@@ -25,7 +29,14 @@ export interface Driver {
   dispose: () => void
 }
 
-export function createDriver({ target, frame, onError, still, onResume }: DriverOptions): Driver {
+export function createDriver({
+  target,
+  frame,
+  onError,
+  still,
+  onResume,
+  idle,
+}: DriverOptions): Driver {
   let request = 0
   let last = 0
   let wanted = 1
@@ -60,7 +71,7 @@ export function createDriver({ target, frame, onError, still, onResume }: Driver
 
   const schedule = () => {
     if (request || stopped) return
-    if (!visible || !onScreen) return pause()
+    if (!visible || !onScreen || idle?.()) return pause()
     if (still()) {
       if (wanted <= 0) return pause()
       wanted--
@@ -99,4 +110,53 @@ export function createDriver({ target, frame, onError, still, onResume }: Driver
 
   schedule()
   return { invalidate, dispose }
+}
+
+/** What a scene gives the stage: its frame, and what to do when frames resume after a pause. */
+export interface StageEntry {
+  frame: (now: number, delta: number) => void
+  onResume?: () => void
+}
+
+/** What scenes reach through the stage context. */
+export interface Stage {
+  /** Makes this scene's frame the one the driver runs; returns its unregister. */
+  register: (entry: StageEntry) => () => void
+  /** Draws a frame soon, even when still. */
+  invalidate: () => void
+}
+
+/** The stage as the canvas owns it: the scene registry plus the hooks the driver calls. */
+export interface StageHandle extends Stage {
+  frame: (now: number, delta: number) => void
+  resume: () => void
+  idle: () => boolean
+  /** The driver now running the stage, or null once it is gone. */
+  attach: (driver: Driver | null) => void
+}
+
+/**
+ * The one-scene-at-a-time registry between the canvas's driver and its scenes. A scene that
+ * mounts before the driver exists still runs: the driver checks `idle()` when it starts.
+ */
+export function createStage(): StageHandle {
+  let entry: StageEntry | null = null
+  let driver: Driver | null = null
+  return {
+    register(next) {
+      entry = next
+      driver?.invalidate()
+      return () => {
+        // A late cleanup of the old scene must not remove the new one.
+        if (entry === next) entry = null
+      }
+    },
+    invalidate: () => driver?.invalidate(),
+    frame: (now, delta) => entry?.frame(now, delta),
+    resume: () => entry?.onResume?.(),
+    idle: () => entry === null,
+    attach(next) {
+      driver = next
+    },
+  }
 }

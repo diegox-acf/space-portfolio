@@ -1,11 +1,14 @@
 'use client'
 
 // The universe entry: the only module the loader imports (research R5). Everything 3D lives behind
-// this file: the Observatory scene, its frame driver, and the two 2D layers of the name loop.
+// this file: the stage's one frame driver (feature 003 research R2), the Observatory scene that
+// registers its frame with it, and the two 2D layers of the name loop.
 import { PerformanceMonitor } from '@react-three/drei'
 import { Canvas, useThree } from '@react-three/fiber'
 import {
   Component,
+  createContext,
+  useContext,
   useEffect,
   useRef,
   useState,
@@ -20,7 +23,7 @@ import { DPR_CAP } from '../state/tier.ts'
 import type { RunningTier, UniverseProps } from '../state/universe-types.ts'
 import { damp } from 'maath/easing'
 import { motion } from '../../tokens/generated/tokens.ts'
-import { createDriver, type Driver } from './driver.ts'
+import { createDriver, createStage, type Stage } from './stage-driver.ts'
 import { createDrag } from './input/drag.ts'
 import { createPointer } from './input/pointer.ts'
 import { createTilt } from './input/tilt.ts'
@@ -59,6 +62,71 @@ class UniverseBoundary extends Component<
   render() {
     return this.state.failed ? null : this.props.children
   }
+}
+
+const StageContext = createContext<Stage | null>(null)
+
+/** The stage the canvas's driver runs: scenes register their frame with it (D-080). */
+function useStage(): Stage {
+  const stage = useContext(StageContext)
+  if (!stage) throw new Error('A scene must render inside the stage driver')
+  return stage
+}
+
+/**
+ * Owns the canvas's one frame driver and its lost-context listener (feature 003 research R2): the
+ * scene inside registers its frame, so scenes can be swapped without a second loop or canvas. The
+ * driver watches the stage element (the 2D layers' parent) to pause while it is off screen.
+ */
+function StageDriver({
+  layer,
+  onFail,
+  children,
+}: {
+  layer: RefObject<HTMLCanvasElement | null>
+  onFail: () => void
+  children: ReactNode
+}) {
+  const get = useThree((state) => state.get)
+  const [stage] = useState(createStage)
+  const fail = useRef(onFail)
+  useEffect(() => {
+    fail.current = onFail
+  }, [onFail])
+
+  useEffect(() => {
+    const target = layer.current?.parentElement
+    if (!target) {
+      fail.current()
+      return
+    }
+    const driver = createDriver({
+      target,
+      still: reducedMotion,
+      idle: stage.idle,
+      frame: stage.frame,
+      onResume: stage.resume,
+      onError: () => fail.current(),
+    })
+    stage.attach(driver)
+    // A lost context (a GPU reset, a driver crash, the browser reclaiming memory) can't be drawn
+    // through: the failure path takes over (FR-024).
+    const { gl } = get()
+    const onContextLost = () => {
+      driver.dispose()
+      fail.current()
+    }
+    gl.domElement.addEventListener('webglcontextlost', onContextLost)
+    // Lost before the listener was added: no event will come.
+    if (gl.getContext().isContextLost()) onContextLost()
+    return () => {
+      gl.domElement.removeEventListener('webglcontextlost', onContextLost)
+      driver.dispose()
+      stage.attach(null)
+    }
+  }, [get, layer, stage])
+
+  return <StageContext.Provider value={stage}>{children}</StageContext.Provider>
 }
 
 /** The HTML wordmark the name loop moves: found again whenever the hero mounts anew. */
@@ -118,6 +186,7 @@ interface SceneControls {
 
 function ObservatoryScene({ tier, trail, ink, onFirstFrame, onFail }: SceneProps) {
   const get = useThree((state) => state.get)
+  const stage = useStage()
   const size = useThree((state) => state.size)
   const dpr = useThree((state) => state.viewport.dpr)
   const callbacks = useRef({ onFirstFrame, onFail })
@@ -186,7 +255,6 @@ function ObservatoryScene({ tier, trail, ink, onFirstFrame, onFail }: SceneProps
     /** Whether the trail and the ink drew last frame: an empty canvas isn't cleared again. */
     const painted = { trail: true, ink: true }
     const pull = { scale: 1 }
-    let driver: Driver | null = null
     let mark: Wordmark | null = null
     /** Where the letters sit at rest, and where they are drawn this frame (moved with the name). */
     let glyphs: Glyph[] = []
@@ -235,7 +303,7 @@ function ObservatoryScene({ tier, trail, ink, onFirstFrame, onFail }: SceneProps
     }
     const watch = new ResizeObserver(() => {
       measure()
-      driver?.invalidate()
+      stage.invalidate()
     })
     /** Finds the wordmark again when the hero was replaced (another route and back). */
     const ensureWordmark = () => {
@@ -254,9 +322,9 @@ function ObservatoryScene({ tier, trail, ink, onFirstFrame, onFail }: SceneProps
 
     /** Places everything for the stage's size and pixel ratio, then draws a frame. */
     const relayout = () => {
-      const { size: stage, viewport } = get()
-      width = Math.max(1, stage.width)
-      height = Math.max(1, stage.height)
+      const { size: area, viewport } = get()
+      width = Math.max(1, area.width)
+      height = Math.max(1, area.height)
       observatory.layout(camera, width, height, viewport.dpr)
       for (const canvas of [trailCanvas, inkCanvas]) {
         const w = Math.round(width * viewport.dpr)
@@ -269,14 +337,14 @@ function ObservatoryScene({ tier, trail, ink, onFirstFrame, onFail }: SceneProps
       ictx.setTransform(viewport.dpr, 0, 0, viewport.dpr, 0, 0)
       measure()
       // Resizing cleared every canvas: draw again, even when the loop is held still.
-      driver?.invalidate()
+      stage.invalidate()
     }
     controls.current = {
       relayout,
       // The pixel ratio a tier brings is laid out by the [size, dpr] effect below.
       setTier: (next) => {
         observatory.setTier(next, camera)
-        driver?.invalidate()
+        stage.invalidate()
       },
     }
 
@@ -299,10 +367,8 @@ function ObservatoryScene({ tier, trail, ink, onFirstFrame, onFail }: SceneProps
       }
     }
 
-    driver = createDriver({
-      target: layer,
-      still: reducedMotion,
-      onError: () => callbacks.current.onFail(),
+    // The stage's driver runs this frame (and catches what it throws, D-062).
+    const unregister = stage.register({
       onResume: () => setResumes((count) => count + 1),
       frame: (now, delta) => {
         const active = !reducedMotion()
@@ -353,16 +419,6 @@ function ObservatoryScene({ tier, trail, ink, onFirstFrame, onFail }: SceneProps
       },
     })
 
-    // A lost context (a GPU reset, a driver crash, the browser reclaiming memory) can't be drawn
-    // through: the failure path takes over (FR-024).
-    const onContextLost = () => {
-      driver?.dispose()
-      callbacks.current.onFail()
-    }
-    gl.domElement.addEventListener('webglcontextlost', onContextLost)
-    // Lost before the listener was added: no event will come.
-    if (gl.getContext().isContextLost()) onContextLost()
-
     // Reduced motion changed: the name is whole at once; turning it off starts from `whole`.
     const stopMotion = subscribeMotion(() => {
       loopTime.current = 0
@@ -370,18 +426,17 @@ function ObservatoryScene({ tier, trail, ink, onFirstFrame, onFail }: SceneProps
       restore(mark)
       wasHidden.fill(false)
       phase = 'whole'
-      driver?.invalidate()
+      stage.invalidate()
     })
 
     return () => {
-      gl.domElement.removeEventListener('webglcontextlost', onContextLost)
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onResize)
       rig.dispose()
       pointer.dispose()
       tilt.dispose()
       drag.dispose()
-      driver?.dispose()
+      unregister()
       tagline.dispose()
       watch.disconnect()
       stopMotion()
@@ -391,7 +446,7 @@ function ObservatoryScene({ tier, trail, ink, onFirstFrame, onFail }: SceneProps
       observatory.dispose()
       gl.renderLists.dispose()
     }
-  }, [get, trail, ink])
+  }, [get, stage, trail, ink])
 
   // A new stage size or pixel ratio (and the first layout, right after the effect above).
   useEffect(() => controls.current?.relayout(), [size, dpr])
@@ -427,13 +482,15 @@ export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
             gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
             aria-hidden="true"
           >
-            <ObservatoryScene
-              tier={tier}
-              trail={trail}
-              ink={ink}
-              onFirstFrame={onFirstFrame}
-              onFail={onFail}
-            />
+            <StageDriver layer={ink} onFail={onFail}>
+              <ObservatoryScene
+                tier={tier}
+                trail={trail}
+                ink={ink}
+                onFirstFrame={onFirstFrame}
+                onFail={onFail}
+              />
+            </StageDriver>
           </Canvas>
         </UniverseBoundary>
       </div>
