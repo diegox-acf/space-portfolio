@@ -304,4 +304,6 @@ export async function flyIn(page: Page, { clock = false } = {}): Promise<void> {
   await skipWarp(page)
   if (clock) await page.clock.runFor(1000)
   await expect(flightHud(page)).toHaveAttribute('data-journey', 'flying', { timeout: 15_000 })
+  // The /system push has committed (Back and the Observatory button rely on it).
+  await expect(page).toHaveURL(/\/system$/)
 }

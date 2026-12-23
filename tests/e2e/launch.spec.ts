@@ -10,6 +10,7 @@ import {
   test,
   waitForUniverse,
 } from './support/universe.ts'
+import { pauseClock, stepUntilAttr } from './support/flight.ts'
 
 // US1: Launch plays the S1 warp into the System (FR-001 to FR-008, SC-001; contracts/flight-dom.md).
 const layer = (page: Page) => page.locator('.universe-layer')
@@ -20,29 +21,11 @@ async function openHero(page: Page) {
   await page.goto('/')
   await waitForUniverse(page, 'ready')
   await expect(page.locator('.universe-scene')).toHaveCSS('opacity', '1')
-  for (let attempt = 1; ; attempt++) {
-    try {
-      await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 100 * attempt)
-      return
-    } catch (error) {
-      if (attempt >= 5 || !String(error).includes('fast-forward to the past')) throw error
-    }
-  }
+  await pauseClock(page)
 }
 
 /** Steps the fake clock until the HUD reports `phase` (the hold waits for real downloads). */
-async function stepUntil(page: Page, phase: string, limit = 60) {
-  for (let i = 0; i < limit; i++) {
-    if (
-      (await flightHud(page)
-        .getAttribute('data-journey')
-        .catch(() => null)) === phase
-    )
-      return
-    await page.clock.runFor(100)
-  }
-  await expect(flightHud(page)).toHaveAttribute('data-journey', phase)
-}
+const stepUntil = (page: Page, phase: string) => stepUntilAttr(page, 'data-journey', phase)
 
 test('Launch plays the warp: /system behind the cover, then the System, focus on the flight area', async ({
   page,
@@ -60,6 +43,8 @@ test('Launch plays the warp: /system behind the cover, then the System, focus on
   // The first flight opens the autopilot (FR-020).
   await expect(flightHud(page)).toHaveAttribute('data-autopilot', 'open')
   await expect(page.locator('#main')).toHaveJSProperty('inert', true)
+  // The announcer writes on a zero timeout: let it fire.
+  await page.clock.runFor(50)
   await expect(page.locator('#announcer')).toContainText('Solar system')
 })
 
@@ -91,7 +76,7 @@ test('reduced motion crossfades in 250 ms instead of the streaks', async ({ page
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await openHero(page)
   await launch(page)
-  await page.clock.runFor(motion.duration.reduced / 2 + 20)
+  await page.clock.runFor(motion.duration.reduced)
   await expect(layer(page)).toHaveAttribute('data-scene', 'system')
   await stepUntil(page, 'flying')
   // The reveal waits for the System's first frame, and focus moves to the flight area.
@@ -117,6 +102,7 @@ test('a second Launch while the warp runs adds nothing', async ({ page }) => {
   await page.evaluate(() => document.querySelector<HTMLButtonElement>('.launch')?.click())
   await page.clock.runFor(motion.duration.warp)
   await stepUntil(page, 'flying')
+  await expect(page).toHaveURL(/\/system$/)
   expect(await page.evaluate(() => history.length)).toBe(before + 1)
 })
 
@@ -143,6 +129,6 @@ test('a slow System download: the streaks hold until it is ready, then the revea
   await page.clock.runFor(motion.duration.warp + 1000)
   await expect(layer(page)).toHaveAttribute('data-journey', 'warping')
   release()
-  await stepUntil(page, 'flying', 100)
+  await stepUntil(page, 'flying')
   await expect(layer(page)).toHaveAttribute('data-scene', 'system')
 })

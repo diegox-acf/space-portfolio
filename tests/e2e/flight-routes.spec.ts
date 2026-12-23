@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test'
 import { expect, flightHud, flyIn, launch, test, waitForUniverse } from './support/universe.ts'
+import { pauseClock } from './support/flight.ts'
 
 // US1: flight and the address (contracts/flight-routes.md, D-075).
 const layer = (page: Page) => page.locator('.universe-layer')
@@ -82,7 +83,8 @@ test('rule 7: Back to /system while parked resumes the flight', async ({ page })
   await expect(page).toHaveURL(/\/about$/)
   await page.goBack()
   await expect(page).toHaveURL(/\/system$/)
-  await expect(flightHud(page)).toHaveAttribute('data-journey', 'flying')
+  // Flying, or already near the innermost planet, which orbits on while the ship waits.
+  await expect(flightHud(page)).toHaveAttribute('data-journey', /flying|approaching/)
   await expect(layer(page)).toBeVisible()
   await expect(page.locator('#flight-area')).toBeFocused()
 })
@@ -90,15 +92,22 @@ test('rule 7: Back to /system while parked resumes the flight', async ({ page })
 test('Back during a warp ends on the hero', async ({ page }) => {
   await page.clock.install({ time: 0 })
   await openHero(page)
-  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 200)
+  await pauseClock(page)
   await launch(page)
   await page.clock.runFor(500)
   await expect(page).toHaveURL(/\/system$/)
   await page.goBack()
-  for (let i = 0; i < 60; i++) {
-    if ((await layer(page).getAttribute('data-journey')) === 'hero') break
-    await page.clock.runFor(100)
-  }
+  // Stepped until the return has played, bounded by real time.
+  await expect
+    .poll(
+      async () => {
+        const at = await layer(page).getAttribute('data-journey')
+        if (at !== 'hero') await page.clock.runFor(100)
+        return at
+      },
+      { timeout: 30_000, intervals: [0] },
+    )
+    .toBe('hero')
   await page.clock.resume()
   await expectHero(page)
 })
@@ -127,7 +136,7 @@ test('Back before the swap point skips the push and ends on the hero', async ({ 
   await page.locator('.home-link').click()
   await expect(page).toHaveURL(/\/$/)
   await expect(page.locator('.universe-scene')).toHaveCSS('opacity', '1')
-  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 200)
+  await pauseClock(page)
   await launch(page)
   await page.clock.runFor(50)
   await page.goBack()

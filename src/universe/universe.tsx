@@ -750,6 +750,11 @@ export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
       }
       // Only from the flight, and once per address: a second press must not go back twice.
       if (journey.phase !== 'flying' && journey.phase !== 'approaching') return
+      // The /system push hasn't committed yet: Back now would leave past the hero. Wait for it.
+      if (state.pushPending) {
+        state.pendingHome = true
+        return
+      }
       if (state.homeRequested) return
       state.homeRequested = true
       if (journey.launchedFromHero && state.backIsHero) router.back()
@@ -872,7 +877,8 @@ export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
     state.homeRequested = false
     if (pathname === '/system' && state.pushPending) {
       state.pushPending = false
-      if (state.pendingHome && journeyStore().getState().phase === 'flying') {
+      const now = journeyStore().getState().phase
+      if (state.pendingHome && (now === 'flying' || now === 'approaching')) {
         state.pendingHome = false
         goHome.current()
         return

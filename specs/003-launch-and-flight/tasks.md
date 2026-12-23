@@ -166,7 +166,7 @@
 ## Phase 7: Polish & cross-cutting
 
 - [x] T069 [P] Final reviews in parallel: `ecc:code-reviewer`, `ecc:a11y-architect` (HUD, autopilot, phone controls, focus, inert) and `ecc:performance-optimizer` (draw calls, allocations per frame, the System chunk's size, memory over cycles). Report only; tell them pnpm only and `docs/` is the source of truth. Fix what they find in the main session
-- [ ] T070 Then `ecc:e2e-runner` to review the flight specs for flakiness (report only); fix in the main session
+- [x] T070 Then `ecc:e2e-runner` to review the flight specs for flakiness (report only); fix in the main session
 - [x] T071 Run every quickstart scenario that isn't covered by an automated test; update `specs/003-launch-and-flight/quickstart.md` if a step changed
 - [ ] T072 Diego's real-device checks (quickstart › By hand): the look against the flight study, the feel, 60 fps on the laptop and 30+ fps on the mid-range Android phone with the dev stats overlay, a screen reader pass
 - [ ] T073 With Diego's OK, the full Playwright run (`pnpm test:e2e`); fix any failure, record the results in the pull request description

@@ -276,13 +276,27 @@ test('ten launches and returns leave the GPU memory where the first return left 
     await expect(page.locator('.universe-layer')).toHaveAttribute('data-journey', 'hero', {
       timeout: 15_000,
     })
-    // The Observatory has drawn again (its geometries are back).
-    await page.waitForTimeout(300)
+  }
+  /** The memory once the Observatory has drawn again: two reads in a row agree. */
+  const settledMemory = async () => {
+    let previous = ''
+    let now = await renderers(page)
+    await expect
+      .poll(
+        async () => {
+          previous = JSON.stringify(now)
+          now = await renderers(page)
+          return JSON.stringify(now) === previous && now.geometries > 0
+        },
+        { timeout: 15_000, intervals: [200] },
+      )
+      .toBe(true)
+    return now
   }
   await cycle()
-  const first = await renderers(page)
+  const first = await settledMemory()
   for (let i = 1; i < 10; i++) await cycle()
-  const last = await renderers(page)
+  const last = await settledMemory()
   expect(last.count).toBe(1)
   expect(last.geometries).toBe(first.geometries)
   expect(last.textures).toBe(first.textures)

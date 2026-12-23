@@ -335,7 +335,8 @@ universeTest.describe('the flight at 200 % zoom', () => {
     await inside('.flight-bar button')
     await inside('#autopilot')
     await page.getByRole('menuitem', { name: 'Contact' }).click()
-    await expect(hud).toHaveAttribute('data-in-range', '/contact', { timeout: 10_000 })
+    // Real time: under software WebGL the flight's capped steps run slower than the clock.
+    await expect(hud).toHaveAttribute('data-in-range', '/contact', { timeout: 30_000 })
     await inside('.land-prompt')
     const results = await new AxeBuilder({ page }).include('.flight-hud').analyze()
     expect(results.violations).toEqual([])
