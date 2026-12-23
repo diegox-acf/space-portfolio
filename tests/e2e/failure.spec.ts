@@ -197,3 +197,107 @@ test.describe('data saver with the universe remembered', () => {
     expect(ratio).toBeCloseTo(1.5, 1)
   })
 })
+
+// Feature 003 (US1, FR-037, SC-006): failures in flight take feature 02's failure path.
+/** After a failure in flight: the plain page for the address, the notice, nothing 3D left. */
+async function expectFlightFallback(page: Page, paths: readonly string[]) {
+  await expect(notice(page)).toBeVisible()
+  await expect(page.locator('html')).toHaveAttribute('data-view', 'plain')
+  expect(paths).toContain(new URL(page.url()).pathname)
+  await expect(page.locator('canvas')).toHaveCount(0)
+  await expect(page.locator('.flight-hud')).toHaveCount(0)
+  await expect(page.locator('#main')).toHaveJSProperty('inert', false)
+  await expect(page.locator('html')).not.toHaveAttribute('data-flight')
+  expect(await page.evaluate(() => localStorage.getItem('sp:view'))).toBeNull()
+}
+
+/** Launches from the hero and waits until flying. */
+async function flyFromHero(page: Page) {
+  await page.goto('/')
+  await waitForUniverse(page, 'ready')
+  await page.getByRole('button', { name: /Launch/ }).click()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.flight-hud')).toHaveAttribute('data-journey', 'flying', {
+    timeout: 15_000,
+  })
+}
+
+test.describe('a failure in flight', () => {
+  test('a lost context while flying shows the plain map with the notice', async ({ page }) => {
+    await flyFromHero(page)
+    await loseContext(page)
+    await expectFlightFallback(page, ['/system'])
+    await expect(page.getByRole('heading', { level: 1, name: 'Map' })).toBeVisible()
+  })
+})
+
+test.describe('a crash in a frame while flying', () => {
+  test.use({ crashHook: true })
+
+  test('shows the plain map with the notice', async ({ page }) => {
+    await flyFromHero(page)
+    await page.evaluate(() => Object.assign(window, { __spCrash: true }))
+    await expectFlightFallback(page, ['/system'])
+  })
+})
+
+test.describe("the System's files fail to download", () => {
+  test.use({ allowedConsoleErrors: [/Failed to load resource|net::ERR_FAILED/i] })
+
+  test('Launch takes the failure path', async ({ page, request }) => {
+    const manifest = await readManifest(request)
+    const paths = new Set((manifest.system?.files ?? []).map((file) => file.path))
+    expect(paths.size).toBeGreaterThan(0)
+    await page.route(
+      (url) => paths.has(url.pathname),
+      (route) => route.abort('failed'),
+    )
+    await page.goto('/')
+    await waitForUniverse(page, 'ready')
+    await page.getByRole('button', { name: /Launch/ }).click()
+    await expectFlightFallback(page, ['/', '/system'])
+  })
+})
+
+test('ten launches and returns leave the GPU memory where the first return left it (SC-006)', async ({
+  page,
+}) => {
+  test.slow()
+  await watchRenderers(page)
+  await page.goto('/')
+  await waitForUniverse(page, 'ready')
+  const cycle = async () => {
+    await page.getByRole('button', { name: /Launch/ }).click()
+    await page.keyboard.press('Escape')
+    await expect(page.locator('.flight-hud')).toHaveAttribute('data-journey', 'flying', {
+      timeout: 15_000,
+    })
+    await page.getByRole('button', { name: 'Observatory' }).click()
+    await expect(page.locator('.universe-layer')).toHaveAttribute('data-journey', 'hero', {
+      timeout: 15_000,
+    })
+  }
+  /** The memory once the Observatory has drawn again: two reads in a row agree. */
+  const settledMemory = async () => {
+    let previous = ''
+    let now = await renderers(page)
+    await expect
+      .poll(
+        async () => {
+          previous = JSON.stringify(now)
+          now = await renderers(page)
+          return JSON.stringify(now) === previous && now.geometries > 0
+        },
+        { timeout: 15_000, intervals: [200] },
+      )
+      .toBe(true)
+    return now
+  }
+  await cycle()
+  const first = await settledMemory()
+  for (let i = 1; i < 10; i++) await cycle()
+  const last = await settledMemory()
+  expect(last.count).toBe(1)
+  expect(last.geometries).toBe(first.geometries)
+  expect(last.textures).toBe(first.textures)
+})

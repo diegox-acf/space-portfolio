@@ -17,6 +17,7 @@ import {
   type ModeState,
   type UniverseStatus,
 } from '../state/mode-store.ts'
+import { useJourney } from '../state/journey-store.ts'
 import { decideStart } from '../state/start-decision.ts'
 import { startTier, type Capability } from '../state/tier.ts'
 import type { UniverseModule, UniverseProps } from '../state/universe-types.ts'
@@ -82,6 +83,8 @@ export function UniverseGate({
   const [Scene, setScene] = useState<ComponentType<UniverseProps> | null>(null)
   const tier = useMode((state) => state.tier)
   const universe = useMode((state) => state.universe)
+  const scene = useJourney((state) => state.scene)
+  const phase = useJourney((state) => state.phase)
   const pathname = usePathname()
 
   useEffect(() => {
@@ -194,9 +197,23 @@ export function UniverseGate({
   // A hidden canvas has no size and never draws its first frame, so the scene mounts on the home
   // page; once it has drawn, it stays mounted (hidden) on other routes.
   if (pathname !== '/' && universe !== 'ready') return null
+  // The System shows wherever the flight is, until it parks (feature 003, flight-routes.md).
+  // A warp always plays to its end where it started, even if the address changed meanwhile.
+  const shown =
+    pathname === '/' ||
+    phase === 'warping' ||
+    phase === 'returning' ||
+    (scene === 'system' && phase !== 'parked')
   return (
-    // Hidden, not unmounted, on other routes: coming back doesn't reload it (research R9).
-    <div className="universe-layer" aria-hidden="true" hidden={pathname !== '/'}>
+    // Hidden, not unmounted, on other routes: coming back doesn't reload it (research R9). Fixed
+    // and full screen during a warp and in flight (flight-dom.md › Layers).
+    <div
+      className="universe-layer"
+      aria-hidden="true"
+      hidden={!shown}
+      data-scene={scene}
+      data-journey={phase}
+    >
       <Scene tier={tier} onFirstFrame={onFirstFrame} onFail={onFail} />
     </div>
   )

@@ -5,6 +5,8 @@ import {
   type CDPSession,
   type Page,
 } from '@playwright/test'
+import { installThreeHook, threeReader, type ThreeReader } from './three-hook.ts'
+import { createTouch, type Touch } from './touch.ts'
 
 // Shared setup for the universe tests (feature 02, research R8). Failures are forced from the
 // test side; the site has no test switches.
@@ -17,10 +19,15 @@ export const GPU_NAME = {
 
 export type UniverseStatus = 'off' | 'checking' | 'loading' | 'ready' | 'failed'
 
-export interface UniverseManifest {
+export interface FileGroup {
   files: { path: string; bytes: number }[]
   /** Total raw bytes. */
   bytes: number
+}
+
+/** The hero's files, plus the System's own chunks as a second group (feature 003). */
+export interface UniverseManifest extends FileGroup {
+  system?: FileGroup
 }
 
 /**
@@ -90,6 +97,10 @@ interface Options {
 interface Fixtures {
   /** Console and page errors seen so far. Checked automatically after every test. */
   consoleErrors: string[]
+  /** The scene read through three.js's devtools hook (installed before the page loads). */
+  three: ThreeReader
+  /** Real touch events through the DevTools Protocol (phone flight). */
+  touch: Touch
 }
 
 // Fixture callbacks name their second argument `provide`, not `use`, so React's hook rule stays quiet.
@@ -107,6 +118,17 @@ export const test = base.extend<Options & Fixtures>({
     if (crashHook) await page.addInitScript(crashOnDraw)
     if (noWebGL2) await page.addInitScript(removeWebGL2)
     await provide(page)
+  },
+
+  three: async ({ page }, provide) => {
+    await installThreeHook(page)
+    await provide(threeReader(page))
+  },
+
+  touch: async ({ page }, provide) => {
+    const touch = await createTouch(page)
+    await provide(touch)
+    await touch.session.detach().catch(() => {})
   },
 
   consoleErrors: [
@@ -216,11 +238,13 @@ export function recordRequests(page: Page): string[] {
   return urls
 }
 
-/** Whether a URL is a universe file: scene chunks, the manifest, the device check, benchmark data. */
+/** Whether a URL is a universe file: scene chunks (the hero's and the System's), the manifest, the
+ * device check, benchmark data. */
 export function isUniverseFile(url: string, manifest?: UniverseManifest): boolean {
   const path = new URL(url).pathname
   if (path === '/universe/files.json' || path.startsWith('/gpu-benchmarks/')) return true
-  return manifest?.files.some((f) => path === f.path) ?? false
+  const files = [...(manifest?.files ?? []), ...(manifest?.system?.files ?? [])]
+  return files.some((f) => path === f.path)
 }
 
 export interface NetworkReport {
@@ -256,4 +280,30 @@ export async function watchNetwork(
     else bump(report.fromNetwork, path)
   })
   return { report, session }
+}
+
+/** The flight HUD's root, with its state attributes (contracts/flight-dom.md). */
+export const flightHud = (page: Page) => page.locator('.flight-hud')
+
+/** Presses ▶ Launch on the hero (feature 003). With the paused clock, step time yourself. */
+export async function launch(page: Page): Promise<void> {
+  await page.getByRole('button', { name: /Launch/ }).click()
+}
+
+/** Skips a running warp (contracts/controls.md: Space or Esc). */
+export async function skipWarp(page: Page): Promise<void> {
+  await page.keyboard.press('Escape')
+}
+
+/**
+ * Launches and skips the warp, then waits until the visitor is flying. With the paused clock,
+ * the reveal's flash fade is stepped through.
+ */
+export async function flyIn(page: Page, { clock = false } = {}): Promise<void> {
+  await launch(page)
+  await skipWarp(page)
+  if (clock) await page.clock.runFor(1000)
+  await expect(flightHud(page)).toHaveAttribute('data-journey', 'flying', { timeout: 15_000 })
+  // The /system push has committed (Back and the Observatory button rely on it).
+  await expect(page).toHaveURL(/\/system$/)
 }

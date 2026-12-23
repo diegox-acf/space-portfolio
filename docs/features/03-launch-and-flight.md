@@ -9,7 +9,7 @@ The playable layer: warp from the Observatory into a small retro-poster solar sy
 ## User stories
 
 - As a visitor, I click Launch and warp into space; I can skip the warp.
-- As a player, I fly the ship with the keyboard (or a joystick on my phone) and it feels responsive and fun.
+- As a player, I fly the ship with the keyboard (or by touch on my phone) and it feels responsive and fun.
 - As an impatient visitor, I pick a destination from the autopilot and the ship flies there for me.
 - As a returning visitor, I continue from my last destination.
 - As a visitor, I can always get back to the Observatory.
@@ -17,46 +17,52 @@ The playable layer: warp from the Observatory into a small retro-poster solar sy
 ## Behaviour
 
 **S1 warp launch (≈3 s)**
-- Camera tilts up, stars stretch into streaks, the black hole's bent light sweeps past, arrive near the sun with the ship ready.
+- Camera tilts up, stars stretch into streaks, the black hole's bent light sweeps past, arrive near the sun with the ship ready. Drawn as in the flight study ([D-082](../decisions.md)).
 - Skip: click, Space or Esc jumps to the end.
-- The Observatory scene is unmounted after the warp (one scene at a time); the system scene was prefetched while the hero was showing.
+- The Observatory scene is released by the time the warp ends: it unmounts behind the warp's wash, and the system scene mounts in its place ([D-080](../decisions.md)). One scene at a time; the system scene was fetched while the hero was showing.
+- **Address ([D-075](../decisions.md)):** after the warp the address is `/system` (free flight without a card) and the system fills the screen; the autopilot is everyone's list of destinations. Back or the Observatory button returns to `/` with the hero and the sections below. Opening `/system` directly stays the plain map page until feature 04.
 
 **The solar system**
 - All objects from [experience/concept-and-map.md](../experience/concept-and-map.md), positioned from content (date → orbit order, scope → size).
-- Planets orbit slowly and spin; asteroids tumble; station lights blink; probes drift. Time is scaled so a full orbit takes minutes, not seconds.
+- Planets orbit slowly and spin; asteroids tumble; station lights blink; probes drift. Time is scaled so a full orbit takes minutes, not seconds: about 2 minutes for the innermost planet, longer further out. Every visit starts from the same layout, and the autopilot follows a moving planet ([D-078](../decisions.md)).
 - Objects owned by later features (nebula 07, black hole destination 06, Planet 404 11) appear here as simple placeholders until their feature lands.
 - Background: a static star field (the real-time sky is only in the Observatory).
 
 **The ship**
 - The **V2 retro rocket** (cream body, red fins, teal window), the same design as the ship cursor (feature 08).
-- **Arcade flight on the ecliptic plane** (2.5D): thrust, brake, turn, boost; slight banking and a halftone exhaust. No physics engine.
+- **Arcade flight on the ecliptic plane** (2.5D, [D-079](../decisions.md)): thrust, brake, turn, boost; slight banking and a halftone exhaust; the ship's height never changes. No physics engine.
 - Soft boundaries: flying past the outer edge slows the ship and turns it back gently (Planet 404 sits just beyond the visible edge; feature 11 adds the way through).
-- Chase camera behind and above, damped (maath), widening with speed.
+- **Three camera views ([D-073](../decisions.md)):** C1 top-down (tilted about 20°, north up), C2 chase (close behind and above, turning with the ship) and C3 high chase (behind and turning, about 50° up). All damped (maath) and widening with speed. The HUD camera button or `C` switches top-down → chase → high chase; the switch glides, or cuts with reduced motion. A first visit starts in C3; the last view picked is remembered on the device.
 
 **Controls**
 
 | Action | Desktop | Phone |
 |---|---|---|
-| Thrust / brake | W / S or ↑ / ↓ | Joystick up / down |
-| Turn | A / D or ← / → | Joystick left / right |
-| Boost | Shift | Boost button |
+| Thrust / brake | W / S or ↑ / ↓ | Hold a finger on the sky: fly toward it; let go to coast ([D-074](../decisions.md)) |
+| Turn | A / D or ← / → | (the same: the ship turns toward the finger) |
+| Boost | Shift | Boost button (held) |
 | Steer by pointer (optional) | Hold the mouse button: fly toward the pointer | – |
+| Camera view | `C` or the HUD camera button | HUD camera button |
 | Autopilot | Tab to the corner button, or `F` | Autopilot button |
-| Land (feature 04) | E | Land button |
+| Land | E | Land button |
+| Fly to a destination in view | Click it | Quick tap on it ([D-077](../decisions.md)) |
 | Observatory | HUD button | HUD button |
 
 **Autopilot**
 - A grouped menu: About · Now · Projects ▸ 6 · Experiments ▸ 4 · Experience · Stack · Extras ▸ 4 · /dev/null · Contact.
-- Choosing a destination draws a dotted flight path, then flies the ship along it with a GSAP camera flight (2–3 s), ending in the landing of feature 04.
+- Choosing a destination draws a dotted flight path, then flies the ship along it with a GSAP camera flight (2–3 s), ending beside it with the land prompt (the landing comes with feature 04). The ship keeps pace with the destination until the visitor steers; the prompt's Land button works on every device, and E lands from the keyboard (D-083).
+- A click (laptop) or a quick tap (phone) on a destination in view starts the autopilot too; a flight key, steering or Boost during the flight hands the ship back ([D-077](../decisions.md)).
+- **Land until feature 04 ([D-076](../decisions.md)):** E or the Land button opens the destination's plain page with the S3 poster swap, without changing the remembered choice.
 - Open the first time (with the controls hint), then folds into a corner button. Fully keyboard-operable (arrow keys, Enter, Esc).
 
 **HUD (DOM)**
-- Top: Observatory, Autopilot, Terminal (`>_`), Plain view, Mute (feature 10 wires sound).
-- First-flight hint for controls; the newest planet pulses until the visitor lands somewhere.
+- Top: Observatory, Autopilot, Camera view ([D-073](../decisions.md)), Terminal (`>_`), Plain view. Mute arrives with feature 10, with sound.
+- First-flight hint for controls; the newest planet pulses until the visitor's first Land in this visit (not stored).
 - Optional "nearest destination" indicator at the screen edge for off-screen targets.
 
 **Getting back and continuing**
-- **Observatory** button: reverse warp to the hero (the hero scene re-mounts).
+- **Observatory** button: reverse warp to the hero (the hero scene re-mounts). It goes back in history when the visit launched from the hero, so Back doesn't relaunch ([D-081](../decisions.md)).
+- **Terminal** (until feature 05) and **Land** (until feature 04) park the flight and open the plain page; Back returns to the flight where it was ([D-081](../decisions.md)).
 - The last destination (or position) is stored locally; the hero's **Continue flight** skips the warp and flies there.
 
 **Cursor ship hand-off ([D-029](../decisions.md)):** on Launch, the cursor rocket flies into the scene and becomes the ship you pilot. If feature 08 isn't built yet, the ship simply appears.
@@ -66,7 +72,7 @@ The playable layer: warp from the Observatory into a small retro-poster solar sy
 - [ ] Launch plays the warp; click, Space or Esc skips it; reduced motion crossfades in 250 ms.
 - [ ] The system shows every destination type from the map, placed from content data.
 - [ ] Flying is responsive at 60 fps on a laptop and 30+ fps on a mid-range phone; input latency feels immediate.
-- [ ] Every destination is reachable by autopilot in at most 2 interactions from flight.
+- [ ] Every destination is reachable by autopilot in at most 2 choices once it is open (an item, or a group and then its item).
 - [ ] The autopilot menu works with keyboard only and with a screen reader (it is a proper menu/list with labels).
 - [ ] The Observatory button returns to the hero; Continue flight restores the last destination.
 - [ ] Whole-world download < 4 MB; < 150k triangles and < 100 draw calls in view.
@@ -74,7 +80,7 @@ The playable layer: warp from the Observatory into a small retro-poster solar sy
 
 ## Mobile
 
-Virtual joystick bottom-left, Boost and Land bottom-right; autopilot is the primary way to travel and opens first. Lower device tier by default.
+Touch to steer ([D-074](../decisions.md)): hold a finger on the sky to fly toward it. **Boost** bottom-left, **Land** bottom-right (only in range), the Autopilot button top-left; the autopilot is the primary way to travel and opens first as a bottom sheet. The camera button stays in the HUD. Lower device tier by default.
 
 ## Reduced motion
 
@@ -86,8 +92,4 @@ Landing, cards and URLs (04); the black hole's gravity trap (06); nebula visuals
 
 ## Open questions
 
-| Question | Default |
-|---|---|
-| Planar (2.5D) or full 3D flight? | Planar on the ecliptic; easier to control, still looks 3D |
-| Do planets move along their orbits during flight? | Yes, slowly; the autopilot targets the moving position |
-| How do the phone controls look? | Designed in this feature from drafts screen 09 ([D-052](../decisions.md)) |
+None left. Answered in [D-073](../decisions.md) to [D-079](../decisions.md): the cameras, the phone controls, the address after the warp, Land until feature 04, a tap on a destination, moving planets and planar flight.

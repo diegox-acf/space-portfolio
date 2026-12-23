@@ -120,6 +120,72 @@ describe('feature 02 motion tokens (data-model.md › New tokens, D-062)', () =>
     expect(motion).not.toHaveProperty('taglineFlap')
   })
 
+  test("the flight groups hold the flight study's values (feature 003, D-082)", () => {
+    expect(motion.duration.warpReturn).toBe(1400)
+    expect(motion.duration.warpFlash).toBe(450)
+    expect(motion.warp).toEqual({
+      swap: 0.12,
+      flash: 0.85,
+      flashOpacity: 0.9,
+      wash: 0.9,
+      tilt: 0.35,
+    })
+    expect(motion.flight).toEqual({
+      accel: 15,
+      brake: 20,
+      max: 13,
+      boostMax: 24,
+      boostAccel: 1.6,
+      turn: 2.5,
+      drag: 0.55,
+      reverse: -3,
+      bank: 0.5,
+      edgeSlow: 2.2,
+      edgeTurn: 1.6,
+      maxStep: 0.1,
+    })
+    expect(motion.autopilot).toEqual({
+      speed: 22,
+      min: 2,
+      max: 3,
+      arriveScale: 1.5,
+      arrivePad: 1.6,
+      sunClear: 9,
+      bow: 0.12,
+      rangeScale: 1.2,
+      rangePad: 3.2,
+      cruise: 18,
+    })
+    expect(motion.steer).toEqual({ gain: 2.2, aim: 1.4, near: 3, wide: 0.3, back: -0.4 })
+    expect(motion.cameras).toEqual({
+      top: { height: 30, rise: 14, back: 0.36 },
+      chase: { distance: 7.5, pull: 5, up: 0.42, ahead: 5 },
+      high: { distance: 14, pull: 7, up: 1.2, ahead: 3 },
+      follow: 4.5,
+      look: 7,
+      yaw: 3.2,
+      fov: 50,
+      fovWiden: 9,
+    })
+    expect(motion.orbits).toEqual({ innerPeriod: 120, innerRadius: 12, reduced: 0.15 })
+    expect(motion.touch).toEqual({ tapMs: 180, moveP: 8, hitPx: 22 })
+    expect(motion.hud).toEqual({ hint: 8000, cameraNote: 1600 })
+    expect(Object.keys(motion.ambient).sort()).toEqual(
+      [
+        'blink',
+        'moonSpeed',
+        'moonStep',
+        'planetSpin',
+        'probeBob',
+        'probeSpin',
+        'pulse',
+        'ringSpin',
+        'rockSpin',
+        'stationSpin',
+      ].sort(),
+    )
+  })
+
   test('they reach CSS and TypeScript', () => {
     const css = buildCss(tokens)
     const ts = buildTs(tokens)
@@ -131,6 +197,20 @@ describe('feature 02 motion tokens (data-model.md › New tokens, D-062)', () =>
     expect(ts).toContain('maxScale: 1.6')
     expect(ts).toContain('farStars: 0.08')
     expect(ts).toContain('taglineType: {')
+    expect(css).toContain('--duration-warp-return: 1400ms;')
+    expect(css).toContain('--duration-warp-flash: 450ms;')
+    for (const group of [
+      'warp',
+      'flight',
+      'steer',
+      'autopilot',
+      'cameras',
+      'orbits',
+      'touch',
+      'ambient',
+      'hud',
+    ])
+      expect(ts).toContain(`${group}: {`)
   })
 })
 

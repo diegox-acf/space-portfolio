@@ -767,6 +767,356 @@
     z-index: 3;
   }
 
+  /* Feature 003: during a warp and in flight the layer is fixed and fills the viewport, above the
+     plain page (flight-dom.md › Layers). The page under it can't scroll. */
+  .universe-layer:is([data-journey='warping'], [data-journey='returning'], [data-scene='system']) {
+    position: fixed;
+    inset: 0;
+    height: auto;
+    z-index: 40;
+  }
+  /* A click that skips a warp must not reach the hero under its wash. */
+  .universe-layer:is([data-journey='warping'], [data-journey='returning']) {
+    pointer-events: auto;
+  }
+  /* The HUD waits for the reveal: nothing to press during a warp. */
+  .flight-hud:is([data-journey='warping'], [data-journey='returning']) {
+    visibility: hidden;
+  }
+  html[data-flight] {
+    overflow: hidden;
+  }
+  html[data-flight] body {
+    overflow: hidden;
+  }
+  .universe-warp {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .universe-layer[data-scene='system'] .universe-ink {
+    display: none;
+  }
+  /* The destination labels, placed from projected points (style.translate). */
+  .flight-labels {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .universe-layer:not([data-scene='system']) .flight-labels {
+    display: none;
+  }
+  .flight-label {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transform: translate(-50%, -100%);
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    line-height: var(--leading-tight);
+    color: var(--color-cream);
+    white-space: nowrap;
+    text-shadow: 0 0 var(--offset-small) var(--color-ink);
+  }
+  .flight-label-kind {
+    color: var(--color-sun);
+  }
+
+  /* The flight HUD (flight-dom.md): over the fixed layer, outside its hidden subtree. */
+  .flight-hud {
+    position: fixed;
+    inset: 0;
+    z-index: 45;
+    pointer-events: none;
+    color: var(--color-cream);
+  }
+  .flight-area {
+    position: absolute;
+    inset: 0;
+    pointer-events: auto;
+    touch-action: none;
+  }
+  .flight-area:focus-visible {
+    outline-offset: calc(var(--focus-offset) * -1 - var(--focus-ring));
+  }
+  .flight-top {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    pointer-events: none;
+  }
+  .flight-bar {
+    align-self: stretch;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--spacing-2);
+    padding: var(--spacing-3);
+    pointer-events: none;
+  }
+  .flight-bar button {
+    pointer-events: auto;
+  }
+  .flight-home {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-2);
+    min-height: var(--touch);
+    min-width: var(--touch);
+    padding-inline-end: var(--spacing-2);
+    border: 0;
+    border-radius: var(--radius-pill);
+    /* A sky backing, so the name stays readable when the sun or a planet passes behind (FR-039). */
+    background-color: var(--color-sky);
+    color: var(--color-cream);
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-heavy);
+    cursor: pointer;
+  }
+  .flight-home-name {
+    display: none;
+    @variant laptop {
+      display: inline;
+    }
+  }
+  .flight-tools {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--spacing-2);
+  }
+  .flight-tool {
+    min-height: var(--touch);
+    min-width: var(--touch);
+    padding-inline: var(--spacing-3);
+    border: var(--border-thin) solid var(--color-cream);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-sky);
+    color: var(--color-cream);
+    font-family: var(--font-mono);
+    font-size: var(--text-small);
+    font-weight: var(--font-weight-bold);
+    white-space: nowrap;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+  .flight-plain {
+    border-color: transparent;
+    text-decoration-line: underline;
+    text-underline-offset: var(--offset-small);
+  }
+  /* The Autopilot button: beside the patch on a phone, with the tools on a laptop. */
+  .flight-autopilot {
+    margin-inline-end: auto;
+    @variant laptop {
+      margin-inline: auto 0;
+    }
+  }
+  .flight-autopilot[aria-expanded='true'] {
+    background-color: var(--color-cream);
+    color: var(--color-ink);
+  }
+
+  /* The autopilot menu (flight-dom.md › Autopilot): a cream panel under the HUD on a laptop, a
+     bottom sheet on a phone that scrolls inside itself, above Boost and Land. */
+  /* On a phone the sheet sits above the Boost and Land buttons (flight-dom.md › Autopilot). */
+  .autopilot {
+    position: absolute;
+    inset-inline: var(--spacing-3);
+    bottom: calc(var(--touch) * 1.5 + var(--spacing-8));
+    max-height: 55svh;
+    overflow-y: auto;
+    padding: var(--spacing-4);
+    border: var(--border-thick) solid var(--color-ink);
+    border-radius: var(--radius-sheet);
+    background-color: var(--color-cream);
+    color: var(--color-ink);
+    pointer-events: auto;
+    @variant laptop {
+      inset-inline: auto var(--spacing-3);
+      top: calc(var(--touch) + var(--spacing-6));
+      bottom: auto;
+      width: 18rem;
+      border-radius: var(--radius-card);
+    }
+  }
+  .autopilot[hidden] {
+    display: none;
+  }
+  .autopilot-title {
+    margin-block-end: var(--spacing-2);
+    font-family: var(--font-display);
+    font-size: var(--text-sheet-title);
+    font-weight: var(--font-weight-heavy);
+  }
+  /* Sticky, so it stays in view while the sheet scrolls. */
+  .autopilot-close {
+    position: sticky;
+    top: 0;
+    float: inline-end;
+    min-width: var(--touch);
+    min-height: var(--touch);
+    border: 0;
+    background: none;
+    color: var(--color-ink);
+    font-size: var(--text-sheet-title);
+    cursor: pointer;
+  }
+  .autopilot-menu,
+  .autopilot-sub {
+    display: grid;
+    gap: var(--spacing-1);
+  }
+  .autopilot-sub {
+    margin-block-start: var(--spacing-1);
+    padding-inline-start: var(--spacing-4);
+  }
+  .autopilot-sub[hidden] {
+    display: none;
+  }
+  .autopilot-item {
+    width: 100%;
+    min-height: var(--touch);
+    padding-inline: var(--spacing-3);
+    border: 0;
+    border-radius: var(--radius-field);
+    background: none;
+    color: var(--color-ink);
+    font-family: var(--font-mono);
+    font-size: var(--text-small);
+    font-weight: var(--font-weight-bold);
+    text-align: start;
+    cursor: pointer;
+  }
+  .autopilot-item:hover,
+  .autopilot-item[aria-expanded='true'] {
+    background-color: var(--color-paper);
+  }
+
+  /* The land prompt, bottom centre; on a phone its Land button sits round at the bottom right. */
+  /* Centred without a transform: a transform would make the pill the containing block of the
+     fixed Land button inside it. */
+  .land-prompt {
+    position: absolute;
+    inset-inline: 0;
+    bottom: var(--spacing-6);
+    width: fit-content;
+    margin-inline: auto;
+    padding: var(--spacing-2) var(--spacing-4);
+    border: var(--border-thin) solid var(--color-cream);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-sky);
+    color: var(--color-cream);
+    font-family: var(--font-mono);
+    font-size: var(--text-small);
+    font-weight: var(--font-weight-bold);
+    white-space: nowrap;
+    pointer-events: none;
+    /* On a phone it sits between Boost and Land: a long name wraps instead of running under them. */
+    @media (pointer: coarse) {
+      max-width: calc(100% - 2 * (var(--touch) * 1.5 + var(--spacing-6)));
+      white-space: normal;
+      text-align: center;
+    }
+  }
+  /* The laptop's Land button inside the prompt (D-083). */
+  .land-key {
+    min-height: var(--touch);
+    padding-inline: var(--spacing-3);
+    border: var(--border-thin) solid var(--color-ink);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-sun);
+    color: var(--color-ink);
+    font: inherit;
+    pointer-events: auto;
+    cursor: pointer;
+  }
+  .land {
+    position: fixed;
+    right: var(--spacing-4);
+    bottom: var(--spacing-4);
+    width: calc(var(--touch) * 1.5);
+    height: calc(var(--touch) * 1.5);
+    border: var(--border-thick) solid var(--color-ink);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-sun);
+    color: var(--color-ink);
+    font-family: var(--font-mono);
+    font-weight: var(--font-weight-heavy);
+    pointer-events: auto;
+    cursor: pointer;
+  }
+
+  /* The round Boost button for coarse pointers, bottom left (flight-dom.md › Phone controls). */
+  .boost {
+    position: absolute;
+    left: var(--spacing-4);
+    bottom: var(--spacing-4);
+    width: calc(var(--touch) * 1.5);
+    height: calc(var(--touch) * 1.5);
+    border: var(--border-thick) solid var(--color-cream);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-sky);
+    color: var(--color-cream);
+    font-family: var(--font-mono);
+    font-weight: var(--font-weight-heavy);
+    pointer-events: auto;
+    touch-action: none;
+    user-select: none;
+    cursor: pointer;
+  }
+  .boost[aria-pressed='true'] {
+    background-color: var(--color-orange);
+    color: var(--color-ink);
+  }
+
+  /* The camera note: names the new view for a moment (aria-hidden; the switch is announced). */
+  .camera-note {
+    position: absolute;
+    left: 50%;
+    bottom: calc(var(--spacing-12) + var(--spacing-6));
+    translate: -50% 0;
+    padding: var(--spacing-1) var(--spacing-3);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-sky);
+    color: var(--color-cream);
+    font-family: var(--font-mono);
+    font-size: var(--text-small);
+    pointer-events: none;
+  }
+
+  /* The first flight's hint: appears and goes without movement. */
+  /* On a phone the open sheet covers the middle of the screen: the hint waits behind it. */
+  .flight-hud[data-autopilot='open'] .flight-hint {
+    visibility: hidden;
+    @variant laptop {
+      visibility: visible;
+    }
+  }
+  /* A sky pill, so planet labels under it never show through the text. */
+  .flight-hint {
+    max-width: calc(100% - var(--spacing-6));
+    padding: var(--spacing-1) var(--spacing-3);
+    border-radius: var(--radius-card);
+    background-color: var(--color-sky);
+    color: var(--color-cream);
+    font-family: var(--font-mono);
+    font-size: var(--text-small);
+    text-align: center;
+    pointer-events: none;
+  }
+
   /* The hero's actions (hero-dom.md): only once the universe is showing. Where the loading
      screen's buttons were: full width at the bottom on phones, under the name on laptops. */
   .hero-actions {
@@ -796,6 +1146,15 @@
       align-items: center;
     }
     @variant short {
+      position: relative;
+      inset: auto;
+      margin-top: var(--spacing-6);
+    }
+  }
+  /* Continue flight makes a fourth row on phones: the stack moves into the flow from a taller
+     height too (up to 43rem, a wrapped full name included), so it never covers the tagline. */
+  @media (max-height: 43rem) and (width < 47.5rem) {
+    html[data-view='universe'][data-universe='ready'] .hero-actions:has(.continue) {
       position: relative;
       inset: auto;
       margin-top: var(--spacing-6);
@@ -1077,6 +1436,11 @@ main:focus {
 
 /* Forced colours (FR-014): shadows and fills are dropped by the system, so lines carry the meaning. */
 @media (forced-colors: active) {
+  /* Boost held: shown by more than its background, which forced colours replace. */
+  .boost[aria-pressed='true'] {
+    background-color: Highlight;
+    color: HighlightText;
+  }
   .nav-link[aria-current='page'] {
     box-shadow: none;
     border-bottom: var(--current-bar) solid CanvasText;

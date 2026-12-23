@@ -52,11 +52,16 @@ export function onMotionChange(listener: () => void): () => void {
   return () => window.removeEventListener(CHANGE, listener)
 }
 
-/** Whether motion is reduced right now: the site's switch, or the system setting (FR-016). */
+let systemQuery: MediaQueryList | null | undefined
+
+/** Whether motion is reduced right now: the site's switch, or the system setting (FR-016). The
+ *  media query is made once: the flight asks every frame. */
 export function reducedMotion(): boolean {
   if (currentMotion() === 'reduce') return true
-  return (
-    typeof window.matchMedia === 'function' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  )
+  if (systemQuery === undefined)
+    systemQuery =
+      typeof window.matchMedia === 'function'
+        ? window.matchMedia('(prefers-reduced-motion: reduce)')
+        : null
+  return systemQuery?.matches ?? false
 }

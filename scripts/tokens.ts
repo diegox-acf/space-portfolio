@@ -56,6 +56,60 @@ export interface Tokens {
       jitter: number
       blink: number
     }
+    /** The S1 warp (D-082): fractions of its progress, the wash's opacity, the tilt in radians. */
+    warp: { swap: number; flash: number; flashOpacity: number; wash: number; tilt: number }
+    /** Ship flight (D-079, D-082): units/s, units/s², radians/s; `maxStep` in seconds. */
+    flight: {
+      accel: number
+      brake: number
+      max: number
+      boostMax: number
+      boostAccel: number
+      turn: number
+      drag: number
+      reverse: number
+      bank: number
+      edgeSlow: number
+      edgeTurn: number
+      maxStep: number
+    }
+    /** Autopilot flights: units/s, seconds, arrival distance = size × arriveScale + arrivePad. */
+    autopilot: {
+      speed: number
+      min: number
+      max: number
+      arriveScale: number
+      arrivePad: number
+      sunClear: number
+      /** A path that misses the sun bows out by its length × bow. */
+      bow: number
+      /** In range of a destination: closer than size + size × rangeScale + rangePad to its centre. */
+      rangeScale: number
+      rangePad: number
+      /** Top speed along the path, for the camera and the exhaust. */
+      cruise: number
+    }
+    /** Steering toward a point (D-074): turn gain, the aim cone in radians, the near distance, thrusts. */
+    steer: { gain: number; aim: number; near: number; wide: number; back: number }
+    /** The three flight cameras (D-073): world units, damping rates per second, degrees. */
+    cameras: {
+      top: { height: number; rise: number; back: number }
+      chase: { distance: number; pull: number; up: number; ahead: number }
+      high: { distance: number; pull: number; up: number; ahead: number }
+      follow: number
+      look: number
+      yaw: number
+      fov: number
+      fovWiden: number
+    }
+    /** Orbits (D-078): the innermost period in seconds at `innerRadius`; the reduced-motion factor. */
+    orbits: { innerPeriod: number; innerRadius: number; reduced: number }
+    /** Tap or hold (D-077): ms, px, and the smallest tap radius in px. */
+    touch: { tapMs: number; moveP: number; hitPx: number }
+    /** Ambient loops in the system: radians/s, or ms for `pulse` and `blink`. */
+    ambient: Record<string, number>
+    /** HUD timings in ms. */
+    hud: { hint: number; cameraNote: number }
   }
   layout: {
     space: Record<string, number>
@@ -220,6 +274,15 @@ export function buildTs(tokens: Tokens): string {
         plainOffer: motion.plainOffer,
         pull: motion.pull,
         taglineType: motion.taglineType,
+        warp: motion.warp,
+        flight: motion.flight,
+        steer: motion.steer,
+        autopilot: motion.autopilot,
+        cameras: motion.cameras,
+        orbits: motion.orbits,
+        touch: motion.touch,
+        ambient: motion.ambient,
+        hud: motion.hud,
       },
       0,
     )} as const`,

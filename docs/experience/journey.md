@@ -30,7 +30,8 @@ The path from first paint to reading content, with timings. Each step names the 
 
 ## 5 · First flight · feature 03
 
-- A one-time controls hint: WASD/arrows on desktop, the on-screen joystick on phones.
+- A one-time controls hint: WASD/arrows on desktop, hold a finger on the sky to steer on phones ([D-074](../decisions.md)).
+- Three camera views, switched with the HUD camera button or `C`; the first flight starts in the high chase ([D-073](../decisions.md)).
 - The **autopilot menu** is open the first time, then folds into a corner button.
 - The newest planet gently pulses so people know where to go.
 
@@ -44,7 +45,7 @@ The path from first paint to reading content, with timings. Each step names the 
 ## 7 · Getting back · feature 03
 
 - The **Observatory** button in the HUD plays the warp in reverse, back to the hero.
-- The browser **Back** button moves between destinations (it takes off from the current one and flies to the previous one).
+- The browser **Back** button returns from flight (`/system`) to the hero ([D-075](../decisions.md)); with landing (feature 04) it also moves between destinations (it takes off from the current one and flies to the previous one).
 
 ## Shared links (deep links) · feature 04
 
@@ -76,10 +77,10 @@ The path from first paint to reading content, with timings. Each step names the 
 Nearly everything works on phones. Differences:
 
 - Tilt instead of pointer parallax (permission asked at the first tap).
-- Joystick + boost + Land buttons; autopilot is the main way to travel.
+- Touch to steer, with Boost and Land buttons ([D-074](../decisions.md)); autopilot is the main way to travel.
 - Cards are bottom sheets (C2).
 - Terminal shows only the DATA lamps and adds quick-command chips above the keyboard.
-- No ship cursor (touch has no pointer). First tap on a planet shows its label; a second tap lands.
+- No ship cursor (touch has no pointer). A quick tap on a destination flies there by autopilot ([D-077](../decisions.md)); landing by tap is decided in feature 04.
 - Lower device tier by default: fewer stars and asteroids, no bloom.
 
 ## Journey states

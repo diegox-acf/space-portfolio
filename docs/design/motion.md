@@ -52,7 +52,7 @@ Source of truth: `tokens/motion.json` (feature 01), exported to CSS custom prope
 
 | Transition | Used for | Feel |
 |---|---|---|
-| **S1 warp** | Launch (reversed to return to the Observatory) | Camera tilts up, stars stretch into streaks |
+| **S1 warp** | Launch (reversed to return to the Observatory, 1.4 s) | A night wash rises while the camera tilts up, stars stretch into streaks, the black hole's bent light sweeps past, the rocket climbs away, a night flash fades on the ship near the sun. Drawn as in `space-flight-study.html`; timetable in the `warp` token ([D-082](../decisions.md)) |
 | **S2 iris** | Gravity trap into `/dev/null` | Black circle closes on the black hole |
 | **S3 poster swap** | Plain view ⇄ universe | One poster slides off as the other slides in |
 | **S4 halftone print-in** | Arrival from a shared link | The scene prints in as growing halftone dots |
@@ -90,7 +90,7 @@ Offset = −pointer (−1…1) × factor × max, with max **28 px** horizontal a
 
 | Motion | Reduced version |
 |---|---|
-| S1–S4, camera swoops, autopilot flights | 250 ms crossfade or cut |
+| S1–S4, camera swoops, autopilot flights, camera view switches ([D-073](../decisions.md)) | 250 ms crossfade or cut |
 | C1 / C2 cards | 250 ms fade |
 | Hero name loop | Still name, slow glow on the ✦ |
 | Tagline typewriter | First phrase, still, no cursor |

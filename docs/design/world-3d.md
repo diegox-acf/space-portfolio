@@ -44,7 +44,7 @@ Only one scene is mounted at a time; the other is disposed (geometries, material
 | Scene | Contents | Camera |
 |---|---|---|
 | **Observatory** | Hill, dome, sky gradient, stars (real-time sky, feature 09), skill constellations, black hole, name letters | Fixed, looking up; parallax nudge; limited drag to look around |
-| **System** | All destinations, asteroid belt, satellites, nebula, black hole, static star field, ship | Chase camera (flight), orbit camera (landed), GSAP paths (autopilot, swoops) |
+| **System** | All destinations, asteroid belt, satellites, nebula, black hole, static star field, ship | Three flight cameras: top-down, chase, high chase ([D-073](../decisions.md)); orbit camera (landed); autopilot paths stepped by the frame driver with token easings ([D-080](../decisions.md)); swoops |
 
 ## Layout
 
@@ -83,6 +83,8 @@ The tier can drop at runtime if frame rate stays low; it never rises above the s
 | Textures | None required; procedural only (small ramp textures allowed) |
 
 Budgets are checked in feature acceptance criteria and in [engineering/quality.md](../engineering/quality.md).
+
+**System scene (feature 03):** measured in the flight study at the high tier, the whole scene is 85 objects and 74k triangles (45 draw calls in view at the sun). It is merged to **at most 70 objects** (named asteroids into the belt instances, moons into their planet, one nebula mesh, instanced dust), so even everything in view stays under 100 draw calls with room for features 06, 07 and 09. Triangles: about 74k high, 66k medium, 58k low.
 
 ## Performance habits
 

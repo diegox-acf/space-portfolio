@@ -285,3 +285,87 @@ universeTest.describe('short screens', () => {
     )
   })
 })
+
+// Feature 003 (T052): the open autopilot, with a group open, at both sizes.
+universeTest.describe('the autopilot', () => {
+  universeTest('axe finds nothing on the open autopilot', async ({ page }) => {
+    await page.goto('/')
+    await waitForUniverse(page, 'ready')
+    await page.getByRole('button', { name: /Launch/ }).click()
+    await page.keyboard.press('Escape')
+    await expect(page.locator('.flight-hud')).toHaveAttribute('data-autopilot', 'open', {
+      timeout: 15_000,
+    })
+    await page.getByRole('menuitem', { name: /Projects/ }).click()
+    await expect(page.getByRole('menuitem', { name: /Projects/ })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    )
+    const results = await new AxeBuilder({ page }).include('#autopilot').analyze()
+    expect(results.violations).toEqual([])
+  })
+})
+
+// Feature 003 (T061): at 200 % zoom (a 1280 px window is 640 CSS px wide) the HUD, the open
+// autopilot and the land prompt stay inside the screen and usable.
+universeTest.describe('the flight at 200 % zoom', () => {
+  universeTest('everything stays inside the screen', async ({ page, isMobile }) => {
+    universeTest.skip(isMobile, 'browser zoom on a laptop window')
+    await page.setViewportSize({ width: 640, height: 400 })
+    await page.goto('/')
+    await waitForUniverse(page, 'ready')
+    await page.getByRole('button', { name: /Launch/ }).click()
+    await page.keyboard.press('Escape')
+    const hud = page.locator('.flight-hud')
+    await expect(hud).toHaveAttribute('data-autopilot', 'open', { timeout: 15_000 })
+    const inside = async (selector: string) => {
+      for (const box of await page
+        .locator(selector)
+        .evaluateAll((els) =>
+          els
+            .filter((el) => (el as HTMLElement).offsetParent !== null)
+            .map((el) => el.getBoundingClientRect().toJSON() as DOMRect),
+        )) {
+        expect(box.left, selector).toBeGreaterThanOrEqual(0)
+        expect(box.right, selector).toBeLessThanOrEqual(640)
+        expect(box.top, selector).toBeGreaterThanOrEqual(0)
+        expect(box.bottom, selector).toBeLessThanOrEqual(400)
+      }
+    }
+    await inside('.flight-bar button')
+    await inside('#autopilot')
+    await page.getByRole('menuitem', { name: 'Contact' }).click()
+    // Real time: under software WebGL the flight's capped steps run slower than the clock.
+    await expect(hud).toHaveAttribute('data-in-range', '/contact', { timeout: 30_000 })
+    await inside('.land-prompt')
+    const results = await new AxeBuilder({ page }).include('.flight-hud').analyze()
+    expect(results.violations).toEqual([])
+  })
+})
+
+// Feature 003 (T041): the flight HUD at both sizes.
+universeTest.describe('the flight HUD', () => {
+  universeTest('axe finds nothing on the HUD while flying', async ({ page }) => {
+    await page.goto('/')
+    await waitForUniverse(page, 'ready')
+    await page.getByRole('button', { name: /Launch/ }).click()
+    await page.keyboard.press('Escape')
+    await expect(page.locator('.flight-hud')).toHaveAttribute('data-journey', 'flying', {
+      timeout: 15_000,
+    })
+    await settled(page)
+    const results = await new AxeBuilder({ page }).include('.flight-hud').analyze()
+    expect(results.violations).toEqual([])
+    // Every control is at least 44 px (flight-dom.md › HUD bar).
+    const small = await page.locator('.flight-hud button').evaluateAll(
+      (buttons) =>
+        buttons.filter((b) => {
+          const r = b.getBoundingClientRect()
+          // Hidden controls (a closed submenu) have no box.
+          if (r.width === 0 && r.height === 0) return false
+          return Math.round(r.width) < 44 || Math.round(r.height) < 44
+        }).length,
+    )
+    expect(small).toBe(0)
+  })
+})

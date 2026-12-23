@@ -132,7 +132,7 @@ Anatomy (all variants):
 
 ## Mobile controls
 
-- **Joystick** bottom-left (cream ring, ink knob), **Boost** and **Land** bottom-right; autopilot button top-right.
+- **Touch to steer** ([D-074](../decisions.md)): no joystick; holding a finger on the sky flies the ship toward it. **Boost** bottom-left (round, `sun`, held) and **Land** bottom-right (round, `orange`, only in range); the Autopilot button top-left; the camera button ([D-073](../decisions.md)) top-right.
 - All ≥ 44 px, inside the thumb zone, never covering the card.
 
 ## Feed the void input

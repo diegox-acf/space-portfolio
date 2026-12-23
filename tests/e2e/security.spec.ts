@@ -238,3 +238,39 @@ universeTest.describe('the universe journeys', () => {
     },
   )
 })
+
+// Feature 003 (research R11): the flight adds no policy change.
+universeTest.describe('the flight', () => {
+  universeTest.use({ crashHook: true })
+
+  universeTest(
+    'no violation and no other host through a launch, a flight, a return and a failure',
+    async ({ page, baseURL }) => {
+      const violations = await watchViolations(page)
+      const other = watchOtherHosts(page, baseURL ?? '')
+      await page.goto('/')
+      await waitForUniverse(page, 'ready')
+      const hud = page.locator('.flight-hud')
+      await page.getByRole('button', { name: /Launch/ }).click()
+      await expect(hud).toHaveAttribute('data-journey', 'flying', { timeout: 15_000 })
+      await page.getByRole('button', { name: 'Observatory' }).click()
+      await expect(page.locator('.universe-layer')).toHaveAttribute('data-journey', 'hero', {
+        timeout: 15_000,
+      })
+      await page.getByRole('button', { name: /Launch/ }).click()
+      await page.keyboard.press('Escape')
+      await expect(hud).toHaveAttribute('data-journey', 'flying', { timeout: 15_000 })
+      await page.evaluate(() => Object.assign(window, { __spCrash: true }))
+      await waitForUniverse(page, 'failed')
+
+      expect(violations).toEqual([])
+      expect(other).toEqual([])
+      const keys = await page.evaluate(() => Object.keys(localStorage).sort())
+      expect(
+        keys.every((key) =>
+          ['sp:motion', 'sp:view', 'sp:camera', 'sp:hints', 'sp:last'].includes(key),
+        ),
+      ).toBe(true)
+    },
+  )
+})

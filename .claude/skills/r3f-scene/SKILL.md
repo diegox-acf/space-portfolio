@@ -37,7 +37,7 @@ The 3D world is a client-only layer over plain HTML. It must look like a 1970s s
 - **No React state for per-frame data.** Ship transform, pointer and velocities live in refs or are read from the store with `getState()` inside `useFrame`. Never `setState` in `useFrame`.
 - **No allocations in `useFrame`.** Reuse scratch objects declared at module scope.
 - **Use `delta`.** Motion must be frame-rate independent; use maath `easing.damp*` for continuous follow.
-- **One frame driver, idle means still.** The canvas runs with `frameloop="never"`; our own `requestAnimationFrame` loop calls `advance(timestamp)` inside a `try/catch` (D-062), so errors in a frame reach the failure path. It stops when the tab is hidden, the scene is off screen, or under reduced motion after one still frame; it renders again only when something changes.
+- **One frame driver, idle means still.** The canvas runs with `frameloop="never"`; our own `requestAnimationFrame` loop calls `advance(timestamp)` inside a `try/catch` (D-062), so errors in a frame reach the failure path. It stops when the tab is hidden, the scene is off screen, or under reduced motion after one still frame; it renders again only when something changes. The driver belongs to the stage (the universe component), not to a scene: scenes register their frame callback, and the warp draws between scenes (D-080).
 - **One owner per property.** GSAP and `useFrame` never write the same property at the same time. Hand off explicitly (for example autopilot flight → chase camera).
 
 ```tsx
@@ -61,7 +61,8 @@ export function ShipRig() {
 
 ## GSAP with R3F
 
-- GSAP drives timelines, camera flights, swoops and `quickTo` pointer follow (D-018). maath handles continuous damping.
+- GSAP drives timelines, swoops and `quickTo` pointer follow (D-018). maath handles continuous damping.
+- Flight motion (the ship, autopilot paths to moving targets, the warp) is stepped by the frame driver from pure functions; GSAP only supplies the token easings through `gsap.parseEase` (D-080).
 - Durations and easings come from `tokens/motion.json`: `flight` + `travel` for camera paths, `arrive` for stamps, `linear` for loops. No magic numbers.
 - Create tweens inside `useGSAP` from `@gsap/react`, which **reverts them on unmount**.
 - Tween three.js objects through refs (`camera.position`, `mesh.rotation`, `material.uniforms.uX`), never through React props.
@@ -103,7 +104,7 @@ Write GLSL as TypeScript template strings (`/* glsl */`). No `.glsl` files or lo
 
 - Keep math pure and testable in Vitest without WebGL: orbit order and sizes from content, gravity-well force, tier selection, autopilot paths, sky conversions.
 - Factories that build geometry return plain three objects, so tests can check vertex or triangle counts against the budget.
-- Playwright covers only the WebGL smoke test (canvas mounts, launch, autopilot landing, URL changes).
+- Playwright covers the WebGL journeys with the fake clock (`page.clock`). Read scene state from the test side through three's devtools hook (`__THREE_DEVTOOLS__`): object transforms by name, `renderer.info.render` for budgets, `renderer.info.memory` for leaks. Hold and drag touches go through a DevTools Protocol session (`Input.dispatchTouchEvent`). No test switches in the site.
 - Run only the tests the change touches. Ask Diego before a full browser run.
 
 ## Done checklist (3D work)

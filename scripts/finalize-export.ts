@@ -162,10 +162,15 @@ const NOT_FOUND =
   `Finalize: universe chunks not found (marker "${UNIVERSE_MARKER}"). ` +
   'The loading ring would have no real progress.'
 
-export interface UniverseManifest {
+export interface FileGroup {
   files: { path: string; bytes: number }[]
   /** Total raw bytes: streaming reads count decoded bytes. */
   bytes: number
+}
+
+/** The hero's files, plus the System scene's own chunks as a second group (feature 003, D-080). */
+export interface UniverseManifest extends FileGroup {
+  system: FileGroup
 }
 
 /** Every chunk list in a chunk's code: arrays made only of "static/chunks/…" strings. */
@@ -188,18 +193,31 @@ function homeScripts(dir: string): Set<string> {
   }
 }
 
-/** The files the universe import loads, with their raw sizes. Throws if they can't be found. */
-export function findUniverseFiles(dir: string): UniverseManifest {
+/** The export's chunk code, by file name. Throws `notFound` if there is no chunk folder. */
+function readChunks(dir: string, notFound: string): Map<string, string> {
   const root = join(dir, ...CHUNKS.split('/'))
   let names: string[]
   try {
     names = entries(root).filter((name) => name.endsWith('.js'))
   } catch {
-    throw new Error(NOT_FOUND)
+    throw new Error(notFound)
   }
-  const code = new Map(names.map((name) => [name, readFileSync(join(root, name), 'utf8')]))
-  const entryChunks = names.filter((name) => code.get(name)?.includes(UNIVERSE_MARKER))
-  if (entryChunks.length === 0) throw new Error(NOT_FOUND)
+  return new Map(names.map((name) => [name, readFileSync(join(root, name), 'utf8')]))
+}
+
+/**
+ * The chunks an import loads: every chunk list that includes a chunk holding `marker`, minus the
+ * chunks in `skip`, with their raw sizes. Throws `notFound` if none can be found.
+ */
+function findGroup(
+  dir: string,
+  code: Map<string, string>,
+  marker: string,
+  notFound: string,
+  skip: Set<string>,
+): FileGroup {
+  const entryChunks = [...code.keys()].filter((name) => code.get(name)?.includes(marker))
+  if (entryChunks.length === 0) throw new Error(notFound)
   const wanted = new Set(entryChunks.map((name) => `static/chunks/${name}`))
   const listed = new Set<string>()
   for (const source of code.values()) {
@@ -207,23 +225,44 @@ export function findUniverseFiles(dir: string): UniverseManifest {
       if (list.some((chunk) => wanted.has(chunk))) list.forEach((chunk) => listed.add(chunk))
     }
   }
-  if (![...wanted].every((chunk) => listed.has(chunk))) throw new Error(NOT_FOUND)
-  const firstPaint = homeScripts(dir)
-  const own = [...listed].filter((chunk) => !firstPaint.has(`/_next/${chunk}`))
-  const files = own.map((chunk) => {
-    const path = `/_next/${chunk}`
-    try {
-      return { path, bytes: statSync(join(dir, '_next', ...chunk.split('/'))).size }
-    } catch {
-      throw new Error(`Finalize: the universe chunk ${path} is listed but not in the export`)
-    }
-  })
+  if (![...wanted].every((chunk) => listed.has(chunk))) throw new Error(notFound)
+  const files = [...listed]
+    .filter((chunk) => !skip.has(`/_next/${chunk}`))
+    .map((chunk) => {
+      const path = `/_next/${chunk}`
+      try {
+        return { path, bytes: statSync(join(dir, '_next', ...chunk.split('/'))).size }
+      } catch {
+        throw new Error(`Finalize: the universe chunk ${path} is listed but not in the export`)
+      }
+    })
   return { files, bytes: files.reduce((sum, file) => sum + file.bytes, 0) }
+}
+
+/** The files the universe import loads, with their raw sizes. Throws if they can't be found. */
+export function findUniverseFiles(dir: string): FileGroup {
+  const code = readChunks(dir, NOT_FOUND)
+  return findGroup(dir, code, UNIVERSE_MARKER, NOT_FOUND, homeScripts(dir))
+}
+
+// Feature 003 (D-080): the System scene is its own chunk, imported at idle once the hero is ready.
+// Its group leaves out what the hero and the home page's first paint already load.
+export const SYSTEM_MARKER = 'sp:system-entry'
+const SYSTEM_NOT_FOUND =
+  `Finalize: system chunks not found (marker "${SYSTEM_MARKER}"). ` +
+  "The size check couldn't measure the whole world."
+
+/** The files the System import loads beyond the hero's. Throws if they can't be found. */
+export function findSystemFiles(dir: string, hero: FileGroup): FileGroup {
+  const code = readChunks(dir, SYSTEM_NOT_FOUND)
+  const skip = new Set([...homeScripts(dir), ...hero.files.map((file) => file.path)])
+  return findGroup(dir, code, SYSTEM_MARKER, SYSTEM_NOT_FOUND, skip)
 }
 
 /** Writes universe/files.json into the export and returns it. */
 export function writeUniverseManifest(dir: string): UniverseManifest {
-  const manifest = findUniverseFiles(dir)
+  const hero = findUniverseFiles(dir)
+  const manifest: UniverseManifest = { ...hero, system: findSystemFiles(dir, hero) }
   mkdirSync(join(dir, 'universe'), { recursive: true })
   writeFileSync(join(dir, 'universe', 'files.json'), JSON.stringify(manifest))
   return manifest
@@ -235,6 +274,7 @@ if (import.meta.main) {
   const universe = writeUniverseManifest('out')
   console.log(
     `Export: ${renamed} prefetch files renamed, ${removed.length} empty routes removed, ` +
-      `policy written into ${pages} pages, ${universe.files.length} universe files listed`,
+      `policy written into ${pages} pages, ${universe.files.length} universe files and ` +
+      `${universe.system.files.length} system files listed`,
   )
 }

@@ -1,0 +1,373 @@
+'use client'
+
+// The System scene (US1, research R7): the solar system built from the content, the ship waiting by
+// the sun, the camera following it, and the labels layer. US2 adds autopilot flights (research R6),
+// the land range and picking a destination under a press. It registers its frame with the stage's
+// one driver (research R2) and frees every geometry and material on unmount (FR-003).
+import { useThree } from '@react-three/fiber'
+import { gsap } from 'gsap'
+import { useEffect, useRef, type RefObject } from 'react'
+import { MathUtils, Vector3, type PerspectiveCamera } from 'three'
+import { experiments, extras, projects, roles } from '../../../content/index.ts'
+import { motion } from '../../../tokens/generated/tokens.ts'
+import { reducedMotion } from '../../plain/motion-preference.ts'
+import { journeyStore } from '../../state/journey-store.ts'
+import type { RunningTier } from '../../state/universe-types.ts'
+import { createCameraRig, snapCamera, stepCamera } from '../logic/cameras.ts'
+import { planAutopilot, stepAutopilot, type AutopilotRun, type Pose } from '../logic/autopilot.ts'
+import { stepFlight, wrap } from '../logic/flight.ts'
+import { createRangeTracker, rangeDistance } from '../logic/range.ts'
+import { hitRadius, steerToward } from '../logic/steer.ts'
+import { buildWorld, type Destination } from '../logic/world.ts'
+import type { Stage } from '../stage-driver.ts'
+import type { FrameContext } from './body.ts'
+import { buildSystemWorld } from './assemble.ts'
+import { NOZZLE } from './ship.ts'
+import { resetRuntime } from './runtime.ts'
+import { createLabels } from './labels.ts'
+
+export interface SystemSceneProps {
+  tier: RunningTier
+  stage: Stage
+  labels: RefObject<HTMLDivElement | null>
+  /** The System has drawn its first frame: the warp may reveal it. */
+  onDrawn: () => void
+}
+
+/** How the ship leans into an autopilot turn: radians at most, per radian a second, and how fast. */
+const BANK = { max: 0.5, perTurn: 0.35, ease: 9 }
+
+/** How far ahead a hold above the horizon aims, in world units (past the soft edge). */
+const FAR_AIM = 100
+
+/** The camera the Observatory set up, put back when the System unmounts. */
+interface CameraBefore {
+  fov: number
+  near: number
+  far: number
+}
+
+export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) {
+  const get = useThree((state) => state.get)
+  const size = useThree((state) => state.size)
+  const dpr = useThree((state) => state.viewport.dpr)
+  const drawnRef = useRef(onDrawn)
+  useEffect(() => {
+    drawnRef.current = onDrawn
+  }, [onDrawn])
+  const controls = useRef<{ relayout: () => void; setTier: (tier: RunningTier) => void } | null>(
+    null,
+  )
+  const startTier = useRef(tier)
+
+  useEffect(() => {
+    const { gl, scene, advance } = get()
+    const camera = get().camera as PerspectiveCamera
+    const before: CameraBefore = { fov: camera.fov, near: camera.near, far: camera.far }
+    camera.near = 0.1
+    camera.far = 600
+    const destinations: Destination[] = buildWorld({ projects, experiments, extras, roles })
+    const world = buildSystemWorld(destinations, startTier.current)
+    scene.add(world.root)
+    const runtime = resetRuntime()
+    runtime.placed = world.placed
+    const flight = runtime.flight
+    const rig = createCameraRig()
+    snapCamera(rig, journeyStore().getState().camera, flight)
+    const labelLayer = labels.current
+    const tags = labelLayer ? createLabels(labelLayer, destinations) : null
+    const tip = new Vector3()
+    const point = new Vector3()
+    let orbitTime = 0
+    let time = 0
+    let width = 1
+    let height = 1
+    let drawn = false
+    let snaps = runtime.snaps
+    const ease = gsap.parseEase(motion.easing.travel.gsap ?? 'none')
+    const pose: Pose = { x: 0, z: 0, heading: 0 }
+    const byId = new Map(world.placed.map((d) => [d.id, d]))
+    /** The autopilot flight now, and its reduced-motion cut (ms into it), if any. */
+    let run: AutopilotRun | null = null
+    let cut: number | null = null
+    let jumped = false
+    /** After an arrival: the destination the ship keeps pace with, and where it was last frame. */
+    let keep: { id: string; x: number; z: number } | null = null
+    let track = createRangeTracker()
+    const canvas = gl.domElement
+    const endRun = () => {
+      run = null
+      cut = null
+      jumped = false
+      canvas.style.opacity = ''
+      world.path.update(null, 0)
+      // Count ranges afresh from the store's own `inRange`, the truth after a flight.
+      track = createRangeTracker(journeyStore().getState().inRange)
+    }
+    const facing = (x: number, z: number) => Math.atan2(-(x - flight.x), -(z - flight.z))
+    const ray = new Vector3()
+    const onPlane = { x: 0, z: 0 }
+    const aim = { thrust: 0, turn: 0 }
+    /** Where the canvas sits, measured on each relayout (it fills the viewport in flight). */
+    let box = canvas.getBoundingClientRect()
+    /**
+     * The point on the system's plane under a client point. Above the horizon (the top of the
+     * chase view) it is a far point straight along that direction, so a hold there flies ahead.
+     */
+    const planeAt = (clientX: number, clientY: number) => {
+      if (box.width === 0 || box.height === 0) return null
+      ray
+        .set(
+          ((clientX - box.left) / box.width) * 2 - 1,
+          -((clientY - box.top) / box.height) * 2 + 1,
+          0.5,
+        )
+        .unproject(camera)
+        .sub(camera.position)
+      if (ray.y >= -0.02) {
+        const flat = Math.hypot(ray.x, ray.z)
+        if (flat < 1e-6) return null
+        onPlane.x = camera.position.x + (ray.x / flat) * FAR_AIM
+        onPlane.z = camera.position.z + (ray.z / flat) * FAR_AIM
+        return onPlane
+      }
+      const t = -camera.position.y / ray.y
+      onPlane.x = camera.position.x + ray.x * t
+      onPlane.z = camera.position.z + ray.z * t
+      return onPlane
+    }
+    /** Merges the held keys, a steering hold and Boost into the flight's input (T058). */
+    const mergeInput = () => {
+      const { keys, steer, boost } = runtime.controls
+      let thrust = keys.thrust
+      let turn = keys.turn
+      const point = steer ? planeAt(steer.x, steer.y) : null
+      if (point) {
+        steerToward(flight, point, aim)
+        if (thrust === 0) thrust = aim.thrust
+        if (turn === 0) turn = aim.turn
+      }
+      flight.input.thrust = thrust
+      flight.input.turn = turn
+      flight.input.boost = keys.boost || boost
+    }
+
+    // A press picks the destination under it: its label, or its body within its hit radius.
+    runtime.pick = (clientX, clientY) => {
+      const fromLabel = tags?.hit(clientX, clientY)
+      if (fromLabel) return fromLabel
+      const box = canvas.getBoundingClientRect()
+      const px = clientX - box.left
+      const py = clientY - box.top
+      const scale = height / 2 / Math.tan(MathUtils.degToRad(camera.fov / 2))
+      let found: string | null = null
+      let best = Infinity
+      for (const d of world.placed) {
+        point.set(d.x, 0, d.z)
+        const distance = point.distanceTo(camera.position)
+        point.project(camera)
+        if (point.z > 1) continue
+        const sx = ((point.x + 1) / 2) * width
+        const sy = ((1 - point.y) / 2) * height
+        const gap = Math.hypot(sx - px, sy - py)
+        if (gap <= hitRadius((d.size / distance) * scale) && gap < best) {
+          best = gap
+          found = d.id
+        }
+      }
+      return found
+    }
+
+    const relayout = () => {
+      const { size: area, viewport } = get()
+      width = Math.max(1, area.width)
+      height = Math.max(1, area.height)
+      box = canvas.getBoundingClientRect()
+      world.stars.setPixelRatio(viewport.dpr)
+      world.exhaust.setScale(
+        viewport.dpr,
+        height / 2 / Math.tan(MathUtils.degToRad(motion.cameras.fov / 2)),
+      )
+      stage.invalidate()
+    }
+    controls.current = {
+      relayout,
+      setTier: (next) => {
+        world.setTier(next)
+        stage.invalidate()
+      },
+    }
+
+    // One frame context, filled in place each frame.
+    const context: FrameContext = { dt: 0, time: 0, reduced: false, camera }
+    const unregister = stage.register({
+      continuous: true,
+      frame: (now, delta) => {
+        const reduced = reducedMotion()
+        const journey = journeyStore().getState()
+        const moving = journey.phase !== 'parked'
+        const dt = moving ? delta : 0
+        orbitTime += dt * (reduced ? motion.orbits.reduced : 1)
+        time += dt
+        context.dt = dt
+        context.time = time
+        context.reduced = reduced
+        world.place(orbitTime, context, flight)
+        if (moving) mergeInput()
+
+        // The autopilot (D-077, D-078): a flight to the target, which keeps moving on its orbit.
+        const target = moving ? journey.autopilot.target : null
+        const goal = target ? byId.get(target) : undefined
+        if (goal && run?.target !== goal.id) {
+          // A new target, or another one picked mid-flight: from where the ship is now.
+          if (run) endRun()
+          keep = null
+          run = planAutopilot(flight, goal, goal.id)
+        } else if (!goal && run) endRun()
+        if (run && goal) {
+          const input = flight.input
+          if (input.thrust !== 0 || input.turn !== 0) {
+            // A flight key or a hold hands control back where the ship is (Boost works with
+            // thrust, so Shift alone, as in Shift+Tab, doesn't).
+            flight.speed = run.speed
+            endRun()
+            journey.takeControl()
+          } else {
+            if (reduced && cut === null) {
+              cut = 0
+              world.path.update(null, 0)
+            }
+            if (cut !== null) {
+              // Reduced motion: a fade-through cut to the arrival point (motion.duration.reduced).
+              const total = motion.duration.reduced
+              const half = total / 2
+              cut += delta * 1000
+              if (cut >= half && !jumped) {
+                jumped = true
+                stepAutopilot(run, run.duration, ease, goal, pose)
+                flight.x = pose.x
+                flight.z = pose.z
+                flight.heading = facing(goal.x, goal.z)
+                flight.speed = 0
+                flight.bank = 0
+                runtime.snaps++
+              }
+              canvas.style.opacity = String(Math.min(1, Math.abs(cut - half) / half))
+              if (cut >= total) {
+                endRun()
+                keep = { id: goal.id, x: goal.x, z: goal.z }
+                journey.arrive(goal.id)
+              }
+            } else {
+              const before = flight.heading
+              const done = stepAutopilot(run, dt, ease, goal, pose)
+              flight.x = pose.x
+              flight.z = pose.z
+              flight.heading = pose.heading
+              flight.speed = run.speed
+              const rate = dt > 0 ? wrap(pose.heading - before) / dt : 0
+              const lean = Math.max(-BANK.max, Math.min(BANK.max, rate * BANK.perTurn))
+              flight.bank += (reduced ? 0 : lean - flight.bank) * (1 - Math.exp(-BANK.ease * dt))
+              world.path.update(run, ease(run.t))
+              if (done) {
+                flight.heading = facing(goal.x, goal.z)
+                flight.speed = 0
+                endRun()
+                keep = { id: goal.id, x: goal.x, z: goal.z }
+                journey.arrive(goal.id)
+              }
+            }
+          }
+        }
+        // After an arrival the ship keeps pace with the destination on its orbit, so the land prompt
+        // stays, until the visitor steers or boosts (D-083).
+        if (keep && moving && !run) {
+          const input = flight.input
+          const at = byId.get(keep.id)
+          if (!at || input.thrust !== 0 || input.turn !== 0 || input.boost) keep = null
+          else {
+            flight.x += at.x - keep.x
+            flight.z += at.z - keep.z
+            keep.x = at.x
+            keep.z = at.z
+          }
+        }
+        if (moving && !run) stepFlight(flight, dt, world.colliders, reduced)
+
+        // The land range (FR-027): reported to the store only when it changes.
+        // Read afresh: an arrival this frame has just changed `last` and `inRange`.
+        const latest = journeyStore().getState()
+        if (moving && !run) {
+          const change = track(flight, world.placed, latest.last)
+          if (change && 'entered' in change) latest.enterRange(change.entered)
+          else if (change) latest.leaveRange()
+        } else if (run && latest.inRange) {
+          const near = byId.get(latest.inRange)
+          if (near && Math.hypot(flight.x - near.x, flight.z - near.z) >= rangeDistance(near.size))
+            latest.leaveRange()
+        }
+
+        // The ship on the plane, banked into turns, its flame scaled with thrust.
+        const ship = world.ship
+        ship.object.position.set(flight.x, 0, flight.z)
+        ship.object.rotation.y = flight.heading
+        ship.roll.rotation.z = reduced ? 0 : flight.bank
+        // An autopilot flight burns at full flame, as in the flight study.
+        const thrusting = run !== null || flight.input.thrust > 0
+        const flame = !thrusting ? 0.45 : run !== null || flight.input.boost ? 1.6 : 1.1
+        ship.flame.scale.set(1, 1, reduced ? flame : flame * (1 + Math.sin(time * 22) * 0.12))
+        tip.set(0, 0, NOZZLE).applyQuaternion(ship.object.quaternion)
+        tip.multiplyScalar(ship.object.scale.x).add(ship.object.position)
+        world.exhaust.step(dt, thrusting && !reduced, tip)
+
+        // The camera follows the view the visitor picked (D-073).
+        if (runtime.snaps !== snaps) {
+          snaps = runtime.snaps
+          snapCamera(rig, journey.camera, flight)
+        } else stepCamera(rig, journey.camera, flight, dt, reduced)
+        camera.position.set(rig.px, rig.py, rig.pz)
+        camera.up.set(0, 1, 0)
+        camera.lookAt(rig.lx, rig.ly, rig.lz)
+        if (Math.abs(camera.fov - rig.fov) > 0.01 || camera.aspect !== width / height) {
+          camera.fov = rig.fov
+          camera.aspect = width / height
+          camera.updateProjectionMatrix()
+        }
+        advance(now)
+        tags?.place(camera, world.placed, flight, width, height, point)
+        if (!drawn) {
+          drawn = true
+          drawnRef.current()
+        }
+      },
+    })
+
+    return () => {
+      unregister()
+      canvas.style.opacity = ''
+      runtime.pick = () => null
+      controls.current = null
+      tags?.dispose()
+      scene.remove(world.root)
+      world.dispose()
+      gl.renderLists.dispose()
+      camera.fov = before.fov
+      camera.near = before.near
+      camera.far = before.far
+      camera.up.set(0, 1, 0)
+      camera.position.set(0, 0, 0)
+      camera.rotation.set(0, 0, 0)
+      camera.updateProjectionMatrix()
+    }
+  }, [get, stage, labels])
+
+  useEffect(() => controls.current?.relayout(), [size, dpr])
+
+  useEffect(() => {
+    if (tier === startTier.current) return
+    startTier.current = tier
+    controls.current?.setTier(tier)
+  }, [tier])
+
+  return null
+}

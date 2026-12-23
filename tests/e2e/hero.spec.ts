@@ -231,14 +231,16 @@ test.describe('the hero page', () => {
       .toBe(0)
   })
 
-  test('Launch scrolls to Projects; Terminal opens the map; the hero still opens next time', async ({
+  // Feature 003 replaced Launch's scroll to Projects (D-057) with the warp: launch.spec.ts.
+  test('Launch starts the warp; Terminal opens the map; the hero still opens next time', async ({
     page,
   }) => {
     await page.goto('/')
     await waitForUniverse(page, 'ready')
     await page.getByRole('button', { name: 'Launch' }).click()
-    await expect(page.getByRole('heading', { name: 'Projects', level: 2 })).toBeFocused()
-    await expect(page.locator('#projects')).toBeInViewport()
+    await expect(page.locator('.universe-layer')).toHaveAttribute('data-journey', /warping|flying/)
+    await page.goto('/')
+    await waitForUniverse(page, 'ready')
     await page.getByRole('link', { name: 'Terminal' }).click()
     await expect(page).toHaveURL(/\/system$/)
     await page.goto('/')

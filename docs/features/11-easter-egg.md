@@ -42,7 +42,7 @@ A tiny, unlisted planet past the edge of the map that rewards explorers with a p
 - [ ] Landing shows the Lost & found card; the patch downloads; the HUD shows it afterwards.
 - [ ] `ls -a`, `cd .planet-404` and `whoami --really` behave as described.
 - [ ] Unknown URLs render the Planet 404 page with a 404 status in the static export, in both modes.
-- [ ] Reduced motion and mobile versions work (on phones, holding the joystick toward the light for a few seconds lets you through).
+- [ ] Reduced motion and mobile versions work (on phones, holding a finger on the light for a few seconds lets you through, [D-074](../decisions.md)).
 
 ## Mobile
 

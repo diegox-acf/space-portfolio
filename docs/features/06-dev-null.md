@@ -47,7 +47,7 @@ The black hole as a destination: the Unix bin where discarded data disappears. I
 
 ## Mobile
 
-The feed input sits in the bottom sheet; the effect plays above it. The trap works the same with the joystick.
+The feed input sits in the bottom sheet; the effect plays above it. The trap works the same with touch steering ([D-074](../decisions.md)).
 
 ## Reduced motion
 

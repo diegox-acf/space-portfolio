@@ -1,0 +1,104 @@
+import type { Page } from '@playwright/test'
+
+// Reads the 3D scene from the test side through three.js's devtools hook (feature 003 research
+// R10): three.js dispatches "observe" for every renderer and scene it makes when
+// `__THREE_DEVTOOLS__` exists. The site itself has no test switch.
+
+/** Installs the hook before the page's scripts run. Call before `goto`. */
+export async function installThreeHook(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const hook = new EventTarget()
+    const seen = { renderers: [] as unknown[], scenes: [] as unknown[] }
+    hook.addEventListener('observe', (event) => {
+      const detail = (event as CustomEvent<{ isWebGLRenderer?: boolean; isScene?: boolean }>).detail
+      if (detail?.isWebGLRenderer) seen.renderers.push(detail)
+      else if (detail?.isScene) seen.scenes.push(detail)
+    })
+    Object.assign(window, { __THREE_DEVTOOLS__: hook, __spThree: seen })
+  })
+}
+
+export interface Transform {
+  x: number
+  y: number
+  z: number
+  /** Rotation about the vertical axis, radians. */
+  heading: number
+  visible: boolean
+}
+
+export interface RenderInfo {
+  calls: number
+  triangles: number
+}
+
+export interface MemoryInfo {
+  geometries: number
+  textures: number
+}
+
+export interface ThreeReader {
+  /** How many renderers three.js made: the stage keeps one canvas (D-080). */
+  renderers: () => Promise<number>
+  /** An object's world place and heading, by name, in the newest scene that has it. */
+  transform: (name: string) => Promise<Transform | null>
+  /** The newest renderer's draw calls and triangles for the last frame. */
+  render: () => Promise<RenderInfo>
+  /** The newest renderer's live geometries and textures. */
+  memory: () => Promise<MemoryInfo>
+}
+
+type Seen = {
+  renderers: {
+    info: {
+      render: { calls: number; triangles: number }
+      memory: { geometries: number; textures: number }
+    }
+  }[]
+  scenes: {
+    getObjectByName: (name: string) =>
+      | {
+          visible: boolean
+          updateWorldMatrix: (parents: boolean, children: boolean) => void
+          matrixWorld: { elements: number[] }
+        }
+      | undefined
+  }[]
+}
+
+export function threeReader(page: Page): ThreeReader {
+  return {
+    renderers: () =>
+      page.evaluate(() => (window as unknown as { __spThree: Seen }).__spThree.renderers.length),
+    transform: (name) =>
+      page.evaluate((wanted) => {
+        const { scenes } = (window as unknown as { __spThree: Seen }).__spThree
+        for (let i = scenes.length - 1; i >= 0; i--) {
+          const object = scenes[i]!.getObjectByName(wanted)
+          if (!object) continue
+          object.updateWorldMatrix(true, false)
+          const m = object.matrixWorld.elements
+          // The heading: the object's forward (−z) on the plane; 0 faces −z (data-model.md).
+          const heading = Math.atan2(m[8]!, m[10]!)
+          return { x: m[12]!, y: m[13]!, z: m[14]!, heading, visible: object.visible }
+        }
+        return null
+      }, name),
+    render: () =>
+      page.evaluate(() => {
+        const last = (window as unknown as { __spThree: Seen }).__spThree.renderers.at(-1)
+        return {
+          calls: last?.info.render.calls ?? -1,
+          triangles: last?.info.render.triangles ?? -1,
+        }
+      }),
+    memory: () =>
+      page.evaluate(() => {
+        const last = (window as unknown as { __spThree: Seen }).__spThree.renderers.at(-1)
+        return {
+          geometries: last?.info.memory.geometries ?? -1,
+          textures: last?.info.memory.textures ?? -1,
+        }
+      }),
+  }
+}

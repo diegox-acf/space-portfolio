@@ -58,19 +58,22 @@ terminal is an overlay flag, not a state
 | Slice | Holds |
 |---|---|
 | `mode` | plain / universe, device tier, reduced motion, pointer type |
-| `journey` | state machine value, current scene, current and previous destination |
+| `journey` | state machine value, current scene, current and previous destination. Feature 03: `src/state/journey-store.ts` holds scene, phase (`hero`, `warping`, `flying`, `approaching`, `returning`, `parked`), camera view, autopilot, in range and last destination ([D-080](../decisions.md)) |
 | `flight` | ship position/velocity (kept outside React renders; read in `useFrame`) |
-| `ui` | autopilot open, card open, terminal open, hints shown |
+| `ui` | card open, terminal open. From feature 03, the autopilot and the first-flight hint live in the journey store ([D-080](../decisions.md)) |
 | `prefs` | muted, ship cursor on, plain view chosen, reduced motion chosen (persisted) |
-| `progress` | last destination, Planet 404 found (persisted) |
+| `progress` | Planet 404 found (persisted). From feature 03, the last destination lives in the journey store (`sp:last`) |
 
 Hot per-frame data (ship transform, pointer) lives in refs or transient store reads, never in React state.
+
+**One stage driver ([D-080](../decisions.md)):** the universe component owns the canvas's only frame loop. The mounted scene registers its frame; the driver also draws the warp, then calls `advance()`. The HUD (React DOM) renders outside the `aria-hidden` layer ([D-082](../decisions.md)).
 
 ## URL ⇄ world sync
 
 - Landing → `router.push(route)` (shallow; the layout and canvas persist). Taking off → `/system`.
 - Route change from outside (Back/Forward, terminal `cd`, a link) → the store sees the new destination → autopilot hop + landing.
 - First load on a destination route → deep link path (S4 print-in, mount in orbit).
+- **Feature 03 ([D-081](../decisions.md)):** the journey decides the scene and the address follows. Launch pushes `/system` at the warp's swap point; `/` while the System shows plays the return; Land and Terminal stand-ins **park** the flight (hidden, paused) until features 04 and 05; arriving at `/system` never launches on its own. Rules: `specs/003-launch-and-flight/contracts/flight-routes.md`.
 
 ## Content pipeline
 
@@ -90,7 +93,7 @@ content/*.ts  ──(zod validation at build)──►  typed content
 
 1. HTML + critical CSS (plain content) paint first. The head script sets a provisional `data-view` from `sp:view` and a cheap WebGL2 check, so the hero stage causes no layout shift ([D-062](../decisions.md)).
 2. After first paint (idle callback): the capability chunk (WebGL2, detect-gpu with self-hosted data, connection) decides → if universe, the loader streams the files listed in `universe/files.json` (written by the finalize step) for real byte progress, then imports the R3F chunk + Observatory from the browser cache ([D-062](../decisions.md)).
-3. While the hero is showing: prefetch the System scene chunk.
+3. While the hero is showing (idle, once ready): `import()` the System scene chunk (marker `sp:system-entry`); it only defines functions, so nothing is built until Launch. The finalize step lists its files as a `system` group in `universe/files.json`, and `check:size` adds them to the whole-world line ([D-080](../decisions.md)).
 4. On demand: terminal chunk + VT323 font; ambient audio after the first click; star catalogue with the hero.
 
 ## Folder structure
@@ -122,7 +125,7 @@ Fixed in the feature 01 plan. `app/`, `content/`, `tokens/`, `scripts/`, `src/ui
 
 ## Persistence
 
-`localStorage` only, prefixed `sp:` — `sp:view`, `sp:motion`, `sp:muted`, `sp:cursor`, `sp:last`, `sp:found404`, `sp:hints`. No cookies; no backend.
+`localStorage` only, prefixed `sp:` — `sp:view`, `sp:motion`, `sp:muted`, `sp:cursor`, `sp:camera`, `sp:last`, `sp:found404`, `sp:hints`. No cookies; no backend.
 
 ## Failure handling
 
