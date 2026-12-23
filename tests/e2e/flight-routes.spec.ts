@@ -128,6 +128,8 @@ test('the plain page is inert only while flying', async ({ page }) => {
 })
 
 test('Back before the swap point skips the push and ends on the hero', async ({ page }) => {
+  // The warp, the System's download and reveal, the push to / and the return all run in real time.
+  test.slow()
   await page.clock.install({ time: 0 })
   await openHero(page)
   // History: …, /about, / (the universe started on the hero and stays mounted).
@@ -142,6 +144,8 @@ test('Back before the swap point skips the push and ends on the hero', async ({ 
   await page.goBack()
   await expect(page).toHaveURL(/\/about$/)
   await page.clock.resume()
+  // The warp finishes, the push is skipped, then the app goes to / and plays the return.
+  await expect(page).toHaveURL(/\/$/, { timeout: 30_000 })
   await expectHero(page)
 })
 
