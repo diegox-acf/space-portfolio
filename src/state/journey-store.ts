@@ -33,7 +33,8 @@ export interface JourneyState {
   continueTo: string | null
 
   launch: (options?: { crossfade?: boolean }) => void
-  continueFlight: (last: string, options?: { crossfade?: boolean }) => void
+  /** Always a crossfade, never the warp (FR-032). */
+  continueFlight: (last: string) => void
   swapped: () => void
   revealed: () => void
   returnToHero: (options?: { crossfade?: boolean }) => void

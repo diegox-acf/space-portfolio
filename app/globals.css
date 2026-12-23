@@ -1131,6 +1131,15 @@
       margin-top: var(--spacing-6);
     }
   }
+  /* Continue flight makes a fourth row on phones: the stack moves into the flow from a taller
+     height too (up to 43rem, a wrapped full name included), so it never covers the tagline. */
+  @media (max-height: 43rem) and (width < 47.5rem) {
+    html[data-view='universe'][data-universe='ready'] .hero-actions:has(.continue) {
+      position: relative;
+      inset: auto;
+      margin-top: var(--spacing-6);
+    }
+  }
   .hero-actions .btn,
   .hero-actions .btn-face {
     width: 100%;

@@ -52,3 +52,16 @@ test('nothing remembered, or a stale value: no Continue flight', async ({ page }
   await expect(page.getByRole('button', { name: 'Continue flight' })).toHaveCount(0)
   expect(await page.evaluate(() => localStorage.getItem('sp:last'))).toBeNull()
 })
+
+test('a 360 × 640 phone: the four buttons never cover the tagline', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'a phone size')
+  await page.setViewportSize({ width: 360, height: 640 })
+  await page.goto('/')
+  await page.evaluate(() => localStorage.setItem('sp:last', '/contact'))
+  await page.reload()
+  await waitForUniverse(page, 'ready')
+  await expect(page.getByRole('button', { name: 'Continue flight' })).toBeVisible()
+  const tagline = (await page.locator('.hero .tagline').boundingBox())!
+  const actions = (await page.locator('.hero-actions').boundingBox())!
+  expect(actions.y).toBeGreaterThanOrEqual(tagline.y + tagline.height - 1)
+})

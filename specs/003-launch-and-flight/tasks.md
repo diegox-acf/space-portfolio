@@ -159,7 +159,7 @@
 
 - [x] T066 [US4] Pass the destination paths from the server-rendered hero to `src/plain/home/hero-actions.tsx` as a prop (from `src/lib/destinations.ts` at build time; no import from `src/universe/`, no content code in the first load); add Continue flight calling `continueFlight()` until T064 passes
 - [x] T067 [US4] Make `continueFlight()` run the crossfade instead of the warp in `src/universe/universe.tsx`, then set the autopilot target to `Journey.last` after the reveal; run continue and launch specs one at a time with `--workers=1`; `pnpm check:size` (plain first load unchanged)
-- [ ] T068 [US4] Review: `ecc:typescript-reviewer` and `ecc:react-reviewer` in parallel (report only); fix in the main session
+- [x] T068 [US4] Review: `ecc:typescript-reviewer` and `ecc:react-reviewer` in parallel (report only); fix in the main session
 
 ---
 

@@ -50,14 +50,11 @@ function useLast(paths: readonly string[]): string | null {
 
 /**
  * Continue flight: crossfades into the System and the autopilot flies to `last` (flight-routes
- * rule 2). Until the universe is showing, it opens that destination's plain page instead (D-076).
+ * rule 2). The hero's actions only show once the universe is ready; the check is a guard.
  */
-function continueTo(last: string, push: (href: string) => void) {
-  if (modeStore().getState().universe === 'ready') {
-    journeyStore().getState().continueFlight(last, { crossfade: true })
-    return
-  }
-  void swapTo(last, push)
+function continueTo(last: string) {
+  if (modeStore().getState().universe !== 'ready') return
+  journeyStore().getState().continueFlight(last)
 }
 
 /** A plain left click: the others (new tab, new window) keep the link's own behaviour. */
@@ -78,7 +75,7 @@ export function HeroActions({ paths }: { paths: readonly string[] }) {
         <Spark className="launch-spark" />
       </Button>
       {last && (
-        <Button className="continue" onClick={() => continueTo(last, (href) => router.push(href))}>
+        <Button className="continue" onClick={() => continueTo(last)}>
           Continue flight
         </Button>
       )}

@@ -23,6 +23,7 @@ What the hero, the loading screen and the notice expose. CSS, tests and screen r
     <p class="tagline">…</p>                    still line, spoken line and typed line (below, D-065, D-070)
     <div class="hero-actions">
       <button>▶ Launch</button>                 scrolls to #projects, focus to its heading (D-057)
+      <button>Continue flight</button>          feature 003, FR-032: only when a remembered destination still exists
       <a href="/system">&gt;_ Terminal</a>      S3 to the map page (D-056)
       <button>plain view</button>               writes sp:view=plain, S3
     </div>
@@ -36,8 +37,8 @@ live region (root layout): role="status"
 ```
 
 - **One `h1`:** the full name, the same element plain view uses. The wordmark's accessible name is "Diegox"; its letters are `aria-hidden`.
-- **Tab order inside the hero:** Launch, Terminal, plain view. Every control is at least 44 px, and the focus ring is the feature 01 ring.
-- **On phones,** the actions are full width at the bottom of the stage. The black hole sits above the name.
+- **Tab order inside the hero:** Launch, Continue flight (when shown, feature 003), Terminal, plain view. Every control is at least 44 px, and the focus ring is the feature 01 ring.
+- **On phones,** the actions are full width at the bottom of the stage. With Continue flight they are four rows, so on screens up to 43rem tall they sit in the page flow under the tagline instead. The black hole sits above the name.
 - **On short screens** (under 37.5 rem tall: a laptop at 200 % zoom, a phone on its side), the actions and the loading screen's links follow the tagline in the page flow instead of sitting at a fixed height, so nothing covers the name (WCAG 1.4.4, 1.4.10). The hero grows past the screen if it must.
 
 ## Tagline (D-065, D-070)
