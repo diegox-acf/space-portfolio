@@ -127,6 +127,27 @@ test('by keyboard only: F, the arrows and Enter, then E lands on the plain page 
   await expect(page).toHaveURL(/\/system$/)
   await expect(flightHud(page)).toBeVisible()
   await expect(flightHud(page)).toHaveAttribute('data-in-range', project.id)
+  await expect(page.locator('#flight-area')).toBeFocused()
+})
+
+test('phone: the round Land button sits at the bottom right and lands', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'the Land button is the phone control')
+  await flying(page)
+  await page.getByRole('menuitem', { name: 'Contact' }).click()
+  await stepUntilAttr(page, 'data-in-range', '/contact')
+  const land = page.getByRole('button', { name: 'Land' })
+  const box = (await land.boundingBox())!
+  const size = page.viewportSize()!
+  expect(box.width).toBeGreaterThanOrEqual(64)
+  expect(box.x + box.width).toBeGreaterThan(size.width - 40)
+  expect(box.y + box.height).toBeGreaterThan(size.height - 40)
+  await land.click()
+  await page.clock.runFor(1000)
+  await page.clock.resume()
+  await expect(page).toHaveURL(/\/contact$/)
 })
 
 test('a click or a quick tap on a destination in view starts the autopilot (D-077)', async ({

@@ -38,9 +38,9 @@ export function nearestInRange(
 
 export type RangeChange = { entered: string } | { left: string } | null
 
-/** Reports each change of the destination in range once. */
-export function createRangeTracker() {
-  let current: string | null = null
+/** Reports each change of the destination in range once, starting from `initial`. */
+export function createRangeTracker(initial: string | null = null) {
+  let current: string | null = initial
   return (
     ship: { x: number; z: number },
     placed: readonly Placed[],

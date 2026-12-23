@@ -15,9 +15,14 @@ export interface PathLine {
 
 export function createPathLine(): PathLine {
   const positions = new Float32Array(POINTS * 3)
+  const distances = new Float32Array(POINTS)
   const geometry = track(new BufferGeometry())
   const attribute = new BufferAttribute(positions, 3)
+  // The dash pattern's distances, filled in place: `computeLineDistances()` would make a new GPU
+  // buffer every frame.
+  const lineDistance = new BufferAttribute(distances, 1)
   geometry.setAttribute('position', attribute)
+  geometry.setAttribute('lineDistance', lineDistance)
   const material = shared(
     'system:path',
     () =>
@@ -38,15 +43,20 @@ export function createPathLine(): PathLine {
     update: (run, from) => {
       line.visible = run !== null
       if (!run) return
+      let total = 0
       for (let i = 0; i < POINTS; i++) {
         const t = from + ((1 - from) * i) / (POINTS - 1)
         const u = 1 - t
-        positions[i * 3] = u * u * run.p0x + 2 * u * t * run.cx + t * t * run.ex
+        const x = u * u * run.p0x + 2 * u * t * run.cx + t * t * run.ex
+        const z = u * u * run.p0z + 2 * u * t * run.cz + t * t * run.ez
+        if (i > 0) total += Math.hypot(x - positions[(i - 1) * 3]!, z - positions[(i - 1) * 3 + 2]!)
+        positions[i * 3] = x
         positions[i * 3 + 1] = 0.05
-        positions[i * 3 + 2] = u * u * run.p0z + 2 * u * t * run.cz + t * t * run.ez
+        positions[i * 3 + 2] = z
+        distances[i] = total
       }
       attribute.needsUpdate = true
-      line.computeLineDistances()
+      lineDistance.needsUpdate = true
     },
   }
 }

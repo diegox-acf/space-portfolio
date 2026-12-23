@@ -53,18 +53,22 @@ const HINT = {
 
 const NAMES = new Map(destinations.map((d) => [d.id, d.name]))
 
-/** Flight keys (contracts/controls.md › Keyboard): held, read into the flight's input. */
+/**
+ * Flight keys (contracts/controls.md › Keyboard), by physical key, so releasing one of two keys
+ * bound to the same action (W and ↑, the two Shifts) keeps the action while the other is held.
+ */
 type Held = 'up' | 'down' | 'left' | 'right' | 'boost'
 const KEYS: Record<string, Held> = {
-  w: 'up',
-  arrowup: 'up',
-  s: 'down',
-  arrowdown: 'down',
-  a: 'left',
-  arrowleft: 'left',
-  d: 'right',
-  arrowright: 'right',
-  shift: 'boost',
+  KeyW: 'up',
+  ArrowUp: 'up',
+  KeyS: 'down',
+  ArrowDown: 'down',
+  KeyA: 'left',
+  ArrowLeft: 'left',
+  KeyD: 'right',
+  ArrowRight: 'right',
+  ShiftLeft: 'boost',
+  ShiftRight: 'boost',
 }
 
 export function SystemHud({ onObservatory, onTerminal, onPlain, onLand }: HudActions) {
@@ -75,7 +79,7 @@ export function SystemHud({ onObservatory, onTerminal, onPlain, onLand }: HudAct
   const coarse = useSyncExternalStore(subscribeCoarse, isCoarse, () => false)
   const area = useRef<HTMLDivElement>(null)
   const previous = useRef(phase)
-  const held = useRef(new Set<Held>())
+  const held = useRef(new Set<string>())
   const [focusRequest, setFocusRequest] = useState(0)
   // The first flight's hint: the store marks the flight as hinted at the reveal, after this mounts.
   const [hint, setHint] = useState(() => !journeyStore().getState().hinted)
@@ -85,7 +89,10 @@ export function SystemHud({ onObservatory, onTerminal, onPlain, onLand }: HudAct
   useEffect(() => {
     const before = previous.current
     previous.current = phase
-    const arrived = phase === 'flying' && (before === 'warping' || before === 'parked')
+    // Unparking restores the phase it parked from: Land always parks from `approaching`.
+    const arrived =
+      (before === 'warping' && phase === 'flying') ||
+      (before === 'parked' && (phase === 'flying' || phase === 'approaching'))
     if (arrived) area.current?.focus({ preventScroll: true })
   }, [phase])
 
@@ -104,7 +111,12 @@ export function SystemHud({ onObservatory, onTerminal, onPlain, onLand }: HudAct
     wasOpen.current = autopilot.open
     if (!before || autopilot.open) return
     const active = document.activeElement
-    if (!active || active === document.body || active.closest('#autopilot'))
+    if (
+      !active ||
+      active === document.body ||
+      active.closest('#autopilot') ||
+      active.classList.contains('flight-autopilot')
+    )
       area.current?.focus({ preventScroll: true })
   }, [autopilot.open])
 
@@ -123,7 +135,7 @@ export function SystemHud({ onObservatory, onTerminal, onPlain, onLand }: HudAct
   }, [hideHint])
 
   const writeInput = () => {
-    const keys = held.current
+    const keys = new Set([...held.current].map((code) => KEYS[code]))
     const input = flightRuntime().flight.input
     input.thrust = (keys.has('up') ? 1 : 0) - (keys.has('down') ? 1 : 0)
     input.turn = (keys.has('left') ? 1 : 0) - (keys.has('right') ? 1 : 0)
@@ -148,15 +160,18 @@ export function SystemHud({ onObservatory, onTerminal, onPlain, onLand }: HudAct
   }
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    // A key released while Meta is held sends no keyup (macOS): let go of everything.
+    if (event.metaKey) releaseKeys()
     if (event.altKey || event.ctrlKey || event.metaKey) return
     const key = event.key.toLowerCase()
-    const flightKey = KEYS[key]
-    if (flightKey) {
+    const action = KEYS[event.code]
+    if (action) {
       event.preventDefault()
       hideHint()
-      held.current.add(flightKey)
+      held.current.add(event.code)
       writeInput()
-      journeyStore().getState().takeControl()
+      // Shift alone (as in Shift+Tab) doesn't take the controls; Boost works with thrust.
+      if (action !== 'boost') journeyStore().getState().takeControl()
       return
     }
     if (event.repeat) return
@@ -172,9 +187,7 @@ export function SystemHud({ onObservatory, onTerminal, onPlain, onLand }: HudAct
   }
 
   const onKeyUp = (event: KeyboardEvent<HTMLDivElement>) => {
-    const flightKey = KEYS[event.key.toLowerCase()]
-    if (!flightKey) return
-    held.current.delete(flightKey)
+    if (!held.current.delete(event.code)) return
     writeInput()
   }
 

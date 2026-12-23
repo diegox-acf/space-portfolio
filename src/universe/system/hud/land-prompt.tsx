@@ -14,10 +14,17 @@ export function LandPrompt({ dest, coarse, onLand }: LandPromptProps) {
   if (!dest) return null
   return (
     <div className="land-prompt" data-dest={dest.id}>
-      <span className="land-prompt-name">{dest.name}</span>
+      <span id="land-name" className="land-prompt-name">
+        {dest.name}
+      </span>
       {' · '}
       {coarse ? (
-        <button type="button" className="land" onClick={() => onLand(dest.id)}>
+        <button
+          type="button"
+          className="land"
+          aria-describedby="land-name"
+          onClick={() => onLand(dest.id)}
+        >
           Land
         </button>
       ) : (

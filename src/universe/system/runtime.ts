@@ -18,8 +18,8 @@ export interface FlightRuntime {
   placed: Placed[]
   /** Bumped when the scene should snap the camera (a view switch under reduced motion). */
   snaps: number
-  /** The destination under a point of the flight area (CSS px from its top left), set by the scene. */
-  pick: (x: number, y: number) => string | null
+  /** The destination under a point in client coordinates (a press's), set by the scene. */
+  pick: (clientX: number, clientY: number) => string | null
 }
 
 let current: FlightRuntime = fresh()

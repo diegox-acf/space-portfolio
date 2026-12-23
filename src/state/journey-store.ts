@@ -183,7 +183,8 @@ export function createJourneyStore(): JourneyStore {
 
     fly: (id) => {
       if (!inFlight(get().phase)) return
-      set({ autopilot: { open: false, target: id } })
+      // data-model.md › Journey: fly(id) → flying; the range is counted again on arrival.
+      set({ phase: 'flying', inRange: null, autopilot: { open: false, target: id } })
     },
 
     takeControl: () => {

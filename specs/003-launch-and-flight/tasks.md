@@ -112,7 +112,7 @@
 - [x] T050 [US2] Implement the press path `src/universe/input/press.ts` (Pointer Events with capture, data-model.md › Press): taps hit-test destinations through their projected radius (at least `touch.hitPx`) and call `fly(id)`; presses starting on the HUD, Boost or Land are ignored; `touch-action: none` on the flight area at `/system`. Holds are wired to steering in US3
 - [x] T051 [US2] Each frame, run `src/universe/logic/range.ts` and call `enterRange()` / `leaveRange()` only on change; build the land prompt `src/universe/system/hud/land-prompt.tsx` until T046 passes; E (flight area focused) and the Land button park and run `swapTo(path)` (flight-routes rule 5); announce flights, arrivals and entering range once per entry (`contracts/flight-dom.md` › Announcements); make the newest planet pulse until the visitor's first Land in this visit, not stored (feature 03 doc)
 - [x] T052 [US2] Extend `tests/e2e/a11y.spec.ts` with axe on the open autopilot at both sizes; run autopilot, flight-routes and a11y specs one at a time with `--workers=1`
-- [ ] T053 [US2] Review: `ecc:typescript-reviewer` and `ecc:react-reviewer` in parallel (report only); fix in the main session
+- [x] T053 [US2] Review: `ecc:typescript-reviewer` and `ecc:react-reviewer` in parallel (report only); fix in the main session
 
 **Checkpoint**: every destination is reachable without flying by hand.
 

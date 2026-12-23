@@ -33,6 +33,9 @@ export interface SystemSceneProps {
   onDrawn: () => void
 }
 
+/** How the ship leans into an autopilot turn: radians at most, per radian a second, and how fast. */
+const BANK = { max: 0.5, perTurn: 0.35, ease: 9 }
+
 /** The camera the Observatory set up, put back when the System unmounts. */
 interface CameraBefore {
   fov: number
@@ -92,8 +95,8 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
       jumped = false
       canvas.style.opacity = ''
       world.path.update(null, 0)
-      // Start counting ranges afresh: the store's own `inRange` is the truth after a flight.
-      track = createRangeTracker()
+      // Count ranges afresh from the store's own `inRange`, the truth after a flight.
+      track = createRangeTracker(journeyStore().getState().inRange)
     }
     const facing = (x: number, z: number) => Math.atan2(-(x - flight.x), -(z - flight.z))
 
@@ -163,13 +166,17 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
         } else if (!goal && run) endRun()
         if (run && goal) {
           const input = flight.input
-          if (input.thrust !== 0 || input.turn !== 0 || input.boost) {
-            // A flight key, a hold or Boost hands control back where the ship is.
+          if (input.thrust !== 0 || input.turn !== 0) {
+            // A flight key or a hold hands control back where the ship is (Boost works with
+            // thrust, so Shift alone, as in Shift+Tab, doesn't).
             flight.speed = run.speed
             endRun()
             journey.takeControl()
           } else {
-            if (reduced && cut === null) cut = 0
+            if (reduced && cut === null) {
+              cut = 0
+              world.path.update(null, 0)
+            }
             if (cut !== null) {
               // Reduced motion: a fade-through cut to the arrival point (motion.duration.reduced).
               const total = motion.duration.reduced
@@ -198,7 +205,8 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
               flight.heading = pose.heading
               flight.speed = run.speed
               const rate = dt > 0 ? wrap(pose.heading - before) / dt : 0
-              flight.bank += (Math.max(-0.5, Math.min(0.5, rate * 0.35)) - flight.bank) * 0.15
+              const lean = Math.max(-BANK.max, Math.min(BANK.max, rate * BANK.perTurn))
+              flight.bank += (reduced ? 0 : lean - flight.bank) * (1 - Math.exp(-BANK.ease * dt))
               world.path.update(run, ease(run.t))
               if (done) {
                 flight.heading = facing(goal.x, goal.z)
@@ -229,8 +237,9 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
         ship.object.position.set(flight.x, 0, flight.z)
         ship.object.rotation.y = flight.heading
         ship.roll.rotation.z = reduced ? 0 : flight.bank
-        const thrusting = flight.input.thrust > 0
-        const flame = thrusting ? (flight.input.boost ? 1.6 : 1.1) : 0.45
+        // An autopilot flight burns at full flame, as in the flight study.
+        const thrusting = run !== null || flight.input.thrust > 0
+        const flame = !thrusting ? 0.45 : run !== null || flight.input.boost ? 1.6 : 1.1
         ship.flame.scale.set(1, 1, reduced ? flame : flame * (1 + Math.sin(time * 22) * 0.12))
         tip.set(0, 0, NOZZLE).applyQuaternion(ship.object.quaternion)
         tip.multiplyScalar(ship.object.scale.x).add(ship.object.position)

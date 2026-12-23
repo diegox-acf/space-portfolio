@@ -43,3 +43,12 @@ describe('createRangeTracker', () => {
     expect(track({ x: 3.2, z: 0 }, placed, null)).toEqual({ entered: '/b' })
   })
 })
+
+describe('a tracker seeded from the store', () => {
+  test('reports leaving a range it started in', () => {
+    const track = createRangeTracker('/a')
+    expect(track({ x: 500, z: 500 }, [{ id: '/a', x: 0, z: 0, size: 1 }], null)).toEqual({
+      left: '/a',
+    })
+  })
+})

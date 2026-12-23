@@ -86,6 +86,14 @@ describe('launch and return', () => {
     expect(state().autopilot.open).toBe(false)
   })
 
+  test('fly from a range: back to flying, out of the range, folded (data-model: fly → flying)', () => {
+    fly()
+    state().enterRange('/now')
+    state().fly('/about')
+    expect(state()).toMatchObject({ phase: 'flying', inRange: null })
+    expect(state().autopilot).toEqual({ open: false, target: '/about' })
+  })
+
   test('returnToHero: flying → returning, ending any autopilot flight', () => {
     fly()
     state().fly('/about')

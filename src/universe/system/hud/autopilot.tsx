@@ -97,6 +97,7 @@ export function AutopilotMenu({
   }
 
   const onKeyDown = (event: KeyboardEvent<HTMLUListElement>) => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return
     const item = items[focus.top]
     if (!item) return
     if (focus.sub !== null && item.kind === 'group') {
@@ -135,7 +136,16 @@ export function AutopilotMenu({
   }
 
   return (
-    <div id="autopilot" className="autopilot" data-open={open ? '' : undefined} hidden={!open}>
+    <div
+      id="autopilot"
+      className="autopilot"
+      data-open={open ? '' : undefined}
+      hidden={!open}
+      // Esc closes it from anywhere inside, the phone sheet's close button included.
+      onKeyDown={(event) => {
+        if (event.key === 'Escape' && !event.defaultPrevented) onClose()
+      }}
+    >
       <h2 id="autopilot-title" className="autopilot-title">
         Autopilot
       </h2>
