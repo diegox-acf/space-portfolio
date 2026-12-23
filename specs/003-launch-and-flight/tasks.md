@@ -169,8 +169,9 @@
 - [x] T070 Then `ecc:e2e-runner` to review the flight specs for flakiness (report only); fix in the main session
 - [x] T071 Run every quickstart scenario that isn't covered by an automated test; update `specs/003-launch-and-flight/quickstart.md` if a step changed
 - [ ] T072 Diego's real-device checks (quickstart › By hand): the look against the flight study, the feel, 60 fps on the laptop and 30+ fps on the mid-range Android phone with the dev stats overlay, a screen reader pass
-- [ ] T073 With Diego's OK, the full Playwright run (`pnpm test:e2e`); fix any failure, record the results in the pull request description
-- [ ] T074 Run `/speckit-converge`; implement any tasks it appends
+- [x] T073 With Diego's OK, the full Playwright run (`pnpm test:e2e`); fix any failure, record the results in the pull request description
+  - 2026-12-23, laptop and phone, default workers, 11.3 min: 660 passed, 56 skipped, 22 failed under load (broken trace files, timeouts, the 1 s fallback timing, the hero's name loop and tagline timing, two route tests stepping the warp); all 22 passed when rerun on one worker (2.8 min). No code fix needed.
+- [x] T074 Run `/speckit-converge`; implement any tasks it appends
 - [ ] T075 Diego approves feature 03; then the commit, push and pull request into `main` when he asks
 
 ---
@@ -234,3 +235,7 @@ From `docs/engineering/sdd-workflow.md`:
 | **T025** (finding the System's chunks in Turbopack's output) | `xhigh`, for that task only |
 | **T036, T037** (the swap under cover with the hold, and the address rules with parking: the flight's state machine) | `xhigh`, for those tasks only |
 | **T049, T058, T059** (autopilot to moving targets, manual flight, the cameras: flight and camera) | `xhigh`, for those tasks only |
+
+## Phase 8: Convergence
+
+- [x] T076 Add a unit test that the farthest destination is within 10 s of boosted flight from the sun, on the real flight model, in tests/unit/world.test.ts per SC-003 (missing)

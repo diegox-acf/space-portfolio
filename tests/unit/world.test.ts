@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import { experiments, extras, projects, roles } from '../../content/index.ts'
 import { destinations } from '../../src/lib/destinations.ts'
+import { createFlight, stepFlight } from '../../src/universe/logic/flight.ts'
 import { buildWorld } from '../../src/universe/logic/world.ts'
 import { LAYOUT } from '../../src/universe/system/layout.ts'
 
@@ -76,5 +77,22 @@ describe('buildWorld', () => {
 
   test('everything sits inside the soft edge', () => {
     for (const d of world) expect(d.orbit).toBeLessThan(LAYOUT.edge)
+  })
+})
+
+describe('reach (FR-017, SC-003)', () => {
+  test('with boost, the farthest destination is under 10 s of flight from the sun', () => {
+    const farthest = Math.max(...world.map((d) => d.orbit + d.size))
+    // Fly straight out from the sun's edge at full thrust with boost, on the real flight model.
+    const ship = createFlight(0, -LAYOUT.sun.radius - 1, 0)
+    ship.input = { thrust: 1, turn: 0, boost: true }
+    const dt = 1 / 60
+    let time = 0
+    while (Math.hypot(ship.x, ship.z) < farthest && time < 20) {
+      stepFlight(ship, dt, [], false)
+      time += dt
+    }
+    expect(Math.hypot(ship.x, ship.z)).toBeGreaterThanOrEqual(farthest)
+    expect(time).toBeLessThanOrEqual(10)
   })
 })
