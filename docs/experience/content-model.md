@@ -11,7 +11,7 @@ Fields that aren't free text use these forms: a month is written `[2025-06]` (sh
 | Type | Count | Lives in |
 |---|---|---|
 | Profile | 1 | Sun (`/about`), hero, plain view home |
-| Project | 6 | Missions to real bodies (`/projects/<slug>`), [D-086](../decisions.md) |
+| Project | 6 (at most 8) | Missions to real bodies (`/projects/<slug>`), [D-086](../decisions.md). The system has room for eight; the content check stops at nine (rule V13) |
 | Experiment | ~4 | Asteroid belt (`/experiments/<slug>`) |
 | Role | 5 | Space station modules (`/experience`) |
 | Extra | ~4 | Deep-space probes (`/extras/<slug>`) |

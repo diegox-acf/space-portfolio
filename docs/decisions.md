@@ -583,3 +583,36 @@ Study pages referenced below live in [explorations/](explorations/).
 - **Decided (Diego):** `/projects`, `/experiments` and `/extras` keep jumping to that section of the home page on every device.
 - **Why:** it shows the list at once, works without scripting, and few people type these addresses.
 - **Rejected:** free flight with the autopilot open on that group (the feature doc's earlier default); real list pages.
+
+**D-094 · How the real system is drawn** · 2026-12-23 · From `/speckit-plan` on feature 004
+- **Decided (Diego approved the plan):**
+  - **Paint grids.** Painted bodies are low-poly spheres whose toon material reads its colours from a small table built in code from palette tokens, one cell per patch of surface, never smoothed (at most 144×72 cells). Craft, moons, satellites and rocks are instanced. The whole scene stays at **80 objects and 140k triangles** at most on every tier.
+  - **Reading of constitution IV:** "small generated ramp textures are allowed" covers paint grids too, because they are generated, small and hold no picture file. The constitution's text doesn't change; image and model files stay forbidden.
+  - **Earth's continents** are a 144×72 land map kept as text in the code (0.5 KB compressed), made once by `scripts/earth-land.ts` from Natural Earth's 1:110m outline and credited in the colophon.
+  - **Positions** come from the published orbital elements as pure functions, with no library. Against NASA JPL Horizons on five dates from 2010 to 2050 the planets are at most 0.23° off, Pluto 1.3°, and the Moon's phase 0.2 days.
+  - **Time:** the device's date is read once, when the System mounts; everything after is time flown × rate (D-085). Near Earth, angles are measured from the sun's direction, so the Moon's phase and the time of day stay right for the whole visit.
+- **Why:** the study was at the edge of the budget (145k triangles at the start). The same view now takes 84k and looks the same.
+- **Rejected:** coarser spheres coloured per triangle (blockier coasts); the `world-atlas` and `topojson-client` packages; `astronomy-engine` for the System (it stays planned for feature 09).
+
+**D-095 · Landing, cards and the address** · 2026-12-23 · From `/speckit-plan` on feature 004
+- **Decided (Diego approved the plan):** all rules are in `specs/004-landing-and-cards/contracts/routes.md`, which replaces feature 03's flight-routes.md.
+  - The journey gets four phases: `printing`, `landing`, `landed`, `takingOff`. When Back and Forward are pressed quickly, only the last place asked for counts.
+  - When the journey settles, the address follows. The destination's page is pushed **when the card opens**, so a landing called off leaves nothing in the history. Take-off goes back to the `/system` behind the card when the landing began in free flight; otherwise it replaces the card's address with `/system`.
+  - The landing is a pure timetable stepped by the stage driver (2.2 s in, 1.3 s out), not a GSAP timeline.
+  - Cards are the plain pages' own components in a modal dialog, loaded with the System's code. Formatted text adds 30 KB: the whole world is about 310 KB of 4 MB.
+  - The start of a landing is announced ("Landing at [name]"); when the card opens, focus on its heading reads the rest.
+- **Accepted:** after going back to a card and taking off from it, one Back press can appear to do nothing. The browser feature that would avoid it is missing on many phones.
+- **Why:** real page changes keep the title and the failure path right, and one component can't show two different texts.
+- **Rejected:** `history.pushState` without the page; always pushing `/system` on take-off (Back would land on the closed card); marking history entries, which Next.js drops.
+- **Supersedes** D-081's rule for Land and its rules file; amends D-018 for landings.
+
+**D-096 · Arriving by address** · 2026-12-23 · From `/speckit-plan` on feature 004
+- **Decided (Diego approved the plan):**
+  - On a destination's address or `/system`, the universe loads invisibly behind the page, with the System as its first scene; the hero's scene is never built. When it has drawn, S4 prints it over the page through growing dots.
+  - Using the page keeps the page: a scroll, a press or a key before S4 starts, noted from the first moment by the head script, or a scroll position restored by a reload.
+  - **After 8 seconds of loading the page stays too**, and offers "Enter the universe".
+  - "Enter the universe" on these pages loads in place: the page stays readable while the button counts up, then S4 plays at that destination. "Try again" also stays on the address.
+  - When a visit began by an address, the Observatory button reads "Start from the beginning".
+- **Why:** nobody is interrupted while reading, and a slow phone never swaps the page late. Eight seconds is what the hero's loading screen already waits before offering plain view.
+- **Rejected:** no time limit; a full wash of night colour before the dots, as in the study, because the text would vanish at once.
+- **Amends** D-091 (the 8 seconds). **No new dependency and no page policy change** in D-094 to D-096.

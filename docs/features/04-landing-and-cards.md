@@ -26,7 +26,7 @@ Reference render: [explorations/space-real-system-study.html](../explorations/sp
 - Missions: the newest project goes nearest home; scope sets the craft (S flyby, M orbiter, L lander; on a gas giant, an orbiter with an entry probe).
 - The main belt with the 4 experiment asteroids, the Kuiper belt, the 4 probes leaving the system, the comet (Now, a placeholder until feature 07), the black hole far beyond (a placeholder until feature 06).
 - The flight starts beside Earth, outside every land range, facing the sun. Uranus, Neptune and Pluto are scenery: a short note when clicked, not in the autopilot.
-- Budgets hold: under 100 draw calls and 150k triangles in view on every tier ([design/world-3d.md](../design/world-3d.md) › Budgets; the study is at the edge, so the bodies get fewer grid cells).
+- Budgets hold: under 100 draw calls and 150k triangles in view on every tier ([design/world-3d.md](../design/world-3d.md) › Budgets; the study is at the edge; paint grids bring it down, [D-094](../decisions.md)).
 
 **Hover in the world (desktop)**
 - The pointer turns into the **reticle** over a destination (the ship cursor hands over, feature 08) and locks onto it.
@@ -40,9 +40,9 @@ Reference render: [explorations/space-real-system-study.html](../explorations/sp
 **Proximity:** a destination is in range when the ship is close to it across the flight plane, relative to its own reach; the closest one in range gets the prompt "Press **E** to land" / **Land** button. Near Earth: inside the satellites' orbit is Contact, just outside it is Stack, beside the station is Experience, beside the Moon is its mission. After a take-off, the ship keeps pace with that destination and its prompt stays (D-083).
 
 **Landing (2–3 s)** ([D-087](../decisions.md))
-- GSAP camera swoop into an orbit around the destination; the destination fills the left of the screen and slowly turns (F1). Small bodies such as the Moon are framed closer; Earth is framed from its sunlit side, turned aside when the Moon would be in front.
+- The camera swoops into an orbit around the destination; the destination fills the left of the screen and slowly turns (F1). Small bodies such as the Moon are framed closer; Earth is framed from its sunlit side, turned aside when the Moon would be in front.
 - The card opens on the right: **C1 iris** out of the destination on desktop; on phones the **C2 print-run bottom sheet**, with the destination above it.
-- The URL updates (`history.pushState`) to the destination's route; the page title updates; a live region announces "Landed on [name]".
+- When the card opens, the URL and the page title become the destination's ([D-095](../decisions.md)). A live region announces "Landing at [name]" at the start; focus on the card's heading reads the rest.
 
 **Cards (DOM)** — anatomy and variants in [design/components.md](../design/components.md)
 
@@ -62,14 +62,14 @@ Every card has: **Take off** (and Esc) as a button at the bottom, **Share** (cop
 **Take off:** reverses the swoop and the card animation; returns to flight near the destination.
 
 **URLs and history**
-- Landing pushes the route; taking off goes back to `/system`.
+- Landing pushes the route; taking off goes back to `/system`. All rules: `specs/004-landing-and-cards/contracts/routes.md` ([D-095](../decisions.md)).
 - Browser **Back/Forward**: take off from the current destination and fly to the previous one (short autopilot hop).
 - Routes are the same as plain view (feature 01), so a URL works in both modes.
 
 **Deep links**
-- Opening a destination URL directly: the plain page shows first, readable at once, with no loading screen ([D-091](../decisions.md)). If the universe is available, skip the hero and play **S4 halftone print-in** (~1 s) when the scene is ready, already in orbit around that destination, card open. If the visitor has already scrolled or pressed something, the page stays and offers "Enter the universe". A "start from the beginning" link goes to the hero.
+- Opening a destination URL directly: the plain page shows first, readable at once, with no loading screen ([D-091](../decisions.md)). If the universe is available, skip the hero and play **S4 halftone print-in** (~1 s) when the scene is ready, already in orbit around that destination, card open. If the visitor has already scrolled or pressed something, or the scene isn't ready after 8 seconds, the page stays and offers "Enter the universe" ([D-096](../decisions.md)). For the rest of that visit the Observatory button reads "Start from the beginning" and goes to the hero.
 - Without WebGL: the plain page (it's the same URL).
-- Links followed in the home page's plain sections or on a plain page open the plain page; Back returns to the same spot ([D-092](../decisions.md)). "Enter the universe" on a destination's page arrives at that destination.
+- Links followed in the home page's plain sections or on a plain page open the plain page; Back returns to the same spot ([D-092](../decisions.md)). "Enter the universe" on a destination's page arrives at that destination: the page stays readable while the button counts up, then S4 plays.
 - `/projects`, `/experiments` and `/extras` keep forwarding to that section of the home page ([D-093](../decisions.md)).
 
 **`/dev/null` until feature 06:** the autopilot opens its plain page with S3, without changing the remembered view choice; Back returns to the flight. Clicking the black hole only shows a short note ([D-090](../decisions.md)).

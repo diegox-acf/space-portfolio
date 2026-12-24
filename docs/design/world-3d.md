@@ -9,9 +9,9 @@ Every model is generated in TypeScript from primitives and simple procedural geo
 | Object | Built from | Rough triangles |
 |---|---|---|
 | Sun | Sphere + striped poster disk (shader bands), flat corona ring | 2k |
-| Planets (8) and Pluto | Spheres painted per grid cell in the toon shader, from what each really looks like: Mercury's craters, Venus's bands, Mars's red and ice caps, Jupiter's bands and Great Red Spot, Saturn's bands and rings, Uranus tipped 97.8° with a thin ring, Neptune's dark spot, Pluto's heart | 5–11k each in the study; feature 04 lowers them |
-| Earth | Painted sphere: continents rasterised from Natural Earth 110 m, polar ice, deserts; city lights as points shown only on the night side; small flat cut-paper cloud puffs; axis tilted 23.44° | 26k in the study; feature 04 lowers it |
-| Moons | The real ones: the Moon (painted with its maria and rayed craters, one face to Earth), Phobos and Deimos, the four Galilean moons, Titan, Triton | 300 each; the Moon 11k in the study |
+| Planets (8) and Pluto | Spheres painted per grid cell in the toon shader, from what each really looks like: Mercury's craters, Venus's bands, Mars's red and ice caps, Jupiter's bands and Great Red Spot, Saturn's bands and rings, Uranus tipped 97.8° with a thin ring, Neptune's dark spot, Pluto's heart | 1–5k each, hull not counted |
+| Earth | Painted sphere: continents rasterised from Natural Earth 110 m, polar ice, deserts; city lights as points shown only on the night side; small flat cut-paper cloud puffs; axis tilted 23.44° | 5k, hull and clouds not counted |
+| Moons | The real ones: the Moon (painted with its maria and rayed craters, one face to Earth), Phobos and Deimos, the four Galilean moons, Titan, Triton | 300 each; the Moon 5k |
 | Asteroids | `InstancedMesh`: 3–4 noise-displaced icosahedron variants | 80–200 each, ~150 instances |
 | Space station | Cylinders, boxes and tori: a core + 5 docked modules with patches | 5k |
 | Probes (4) | Box body, dish, solar panels | 600 each |
@@ -54,7 +54,7 @@ The system is the real one ([D-084](../decisions.md)); the bends below keep it f
 - **Plane:** everything lies on the ecliptic plane, since the flight is planar (D-079). The station's and the satellites' orbits keep their real tilt.
 - **Distance:** a log scale, `7 + 14.5 · ln(a / 0.2 AU)` world units, so the order is real and every destination is ≤ ~10 s of manual flight with boost and ≤ 3 s by autopilot. The edge is at 100 units; Planet Nine sits just past it.
 - **Size:** `(radius ÷ Earth's radius)^0.4`, Earth = 1 unit; the Moon 30% under that. Moon and spacecraft orbits are drawn much closer than real; the rocket is about Earth's size.
-- **Positions and clocks** ([D-085](../decisions.md)): planets start where they are on the visit's date, from their mean orbital elements (true anomaly from the mean anomaly; within about a degree), and move on a planet clock with real speed ratios (Mercury 2 minutes an orbit). The Moon, the station, the satellites and cloud drift run on a slower local clock (the station circles Earth in about 40 s). Earth's spin matches the real time of day (UTC); the Moon shows today's phase. Tests set the clock.
+- **Positions and clocks** ([D-085](../decisions.md)): planets start where they are on the visit's date, from their mean orbital elements (true anomaly from the mean anomaly; within about a degree), and move on a planet clock with real speed ratios (Mercury 2 minutes an orbit). The Moon, the station, the satellites and cloud drift run on a slower local clock (the station circles Earth in about 40 s). Earth's spin matches the real time of day (UTC); the Moon shows today's phase. Both are measured from the sun's direction and run on the local clock, so they stay right while Earth moves on its orbit ([D-094](../decisions.md)). Tests set the clock.
 - **Derived from content:** missions go to the bodies nearest home, newest first (the Moon, Venus, Mars, Mercury, Jupiter, Saturn, then Uranus, Neptune); the craft comes from `scope`; asteroid names from experiments; probe count from extras; one satellite per stack category.
 - **The black hole** is drawn far beyond the edge (about 300 units) in the real direction of the galactic centre (ecliptic longitude 266.8°, latitude −5.5°).
 
@@ -85,11 +85,11 @@ The tier can drop at runtime if frame rate stays low; it never rises above the s
 | Triangles | < 150k |
 | Draw calls | < 100 (instancing for asteroids and satellites) |
 | Frame rate | 60 fps laptop, 30+ fps mid-range phone |
-| Textures | None required; procedural only (small ramp textures allowed) |
+| Textures | No picture files; small tables generated in code only: toon ramps and paint grids ([D-094](../decisions.md)) |
 
 Budgets are checked in feature acceptance criteria and in [engineering/quality.md](../engineering/quality.md).
 
-**Real system (feature 04):** the study draws 76 draw calls and about 145k triangles in view at the start (high tier), at the edge of the budget. Feature 04 cuts it: fewer grid cells on the painted bodies (Earth, the Moon, Jupiter and Saturn carry most of it), merged craft and moons, instanced belts.
+**Real system (feature 04, [D-094](../decisions.md)):** at most **80 objects and 140k triangles in the whole scene**, on every tier, checked by a unit test. Painted bodies are low-poly spheres reading a **paint grid**: a small colour table built in code from palette tokens (Earth 144×72 cells, the Moon 96×60, the rest 64×40 or less), never smoothed. Craft, moons, satellites, clouds and rocks are instanced. Measured on the high tier: the study's start view takes 74 draw calls and 145k triangles, the same view with paint grids 62 and 84k.
 
 **System scene (feature 03, replaced by feature 04):** measured in the flight study at the high tier, the whole scene is 85 objects and 74k triangles (45 draw calls in view at the sun). It is merged to **at most 70 objects** (named asteroids into the belt instances, moons into their planet, one nebula mesh, instanced dust), so even everything in view stays under 100 draw calls with room for features 06, 07 and 09. Triangles: about 74k high, 66k medium, 58k low.
 
