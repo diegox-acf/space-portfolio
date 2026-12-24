@@ -20,6 +20,7 @@ import { motion, palette } from '../../../tokens/generated/tokens.ts'
 import type { Mission } from '../../lib/missions.ts'
 import { craftSpots, flybyPath, placeCraft, type CraftModel } from '../logic/missions.ts'
 import { spinOf } from '../logic/places.ts'
+import type { Placed } from '../logic/range.ts'
 import { shared, track } from '../materials/toon.ts'
 import { BODIES } from './bodies.ts'
 import type { Body } from './body.ts'
@@ -97,6 +98,8 @@ const MODELS: Record<CraftModel, () => Group> = {
 
 /** Dashes along a flyby's path, and its samples per dash. */
 const DASHES = 20
+/** Where a dash starts and ends, as shares of its step. */
+const DASH = [0, 0.55] as const
 
 export function createCraft(missions: readonly Mission[], probeIds: readonly string[]): Body {
   const object = new Group()
@@ -136,6 +139,8 @@ export function createCraft(missions: readonly Mission[], probeIds: readonly str
   const m = new Matrix4()
   const at = { x: 0, y: 0, z: 0, ux: 0, uy: 1, uz: 0, turn: 0 }
   const point = { x: 0, y: 0, z: 0 }
+  /** The probes' places, updated in place each frame: looked up once. */
+  let probes: Placed[] | null = null
   const used = new Map<CraftModel, number>()
   const put = (model: CraftModel) => {
     const i = used.get(model) ?? 0
@@ -159,8 +164,9 @@ export function createCraft(missions: readonly Mission[], probeIds: readonly str
         put(spot.model)
       }
       // The probes look back at the sun, bobbing a little.
-      for (let i = 0; i < probeIds.length; i++) {
-        const probe = places.placed.find((d) => d.id === probeIds[i])!
+      probes ??= places.placed.filter((d) => probeIds.includes(d.id))
+      for (let i = 0; i < probes.length; i++) {
+        const probe = probes[i]!
         const bob = reduced ? 0 : Math.sin((time + i * 2) * motion.ambient.probeBob) * 0.3
         p.set(probe.x, bob, probe.z)
         q.setFromUnitVectors(up, top.set(-probe.x, 0, -probe.z).normalize())
@@ -173,7 +179,7 @@ export function createCraft(missions: readonly Mission[], probeIds: readonly str
       for (const spot of flybys) {
         const centre = places.bodies[spot.body]
         for (let i = 0; i < DASHES; i++)
-          for (const end of [0, 0.55]) {
+          for (const end of DASH) {
             flybyPath(spot, ((i + end) / DASHES) * 2 - 1, point)
             path[k++] = centre.x + point.x
             path[k++] = centre.y + point.y

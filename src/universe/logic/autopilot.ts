@@ -181,3 +181,31 @@ export function stepAutopilot(
   run.speed = A.cruise * Math.sin(Math.PI * run.t)
   return run.t >= 1
 }
+
+interface Spot {
+  x: number
+  z: number
+}
+
+/**
+ * Moves an arrived ship along with its destination, which went from `was` to `at` (D-083). Around a
+ * host planet it swings with the destination, nose and all: a fixed offset from the station would
+ * carry the ship through Earth on the other half of the orbit.
+ */
+export function keepPace(
+  ship: Spot & { heading: number },
+  was: Spot & { hostX: number; hostZ: number },
+  at: Spot,
+  host?: Spot,
+) {
+  const dx = ship.x - was.x
+  const dz = ship.z - was.z
+  const turn = host
+    ? Math.atan2(at.z - host.z, at.x - host.x) - Math.atan2(was.z - was.hostZ, was.x - was.hostX)
+    : 0
+  const cos = Math.cos(turn)
+  const sin = Math.sin(turn)
+  ship.x = at.x + dx * cos - dz * sin
+  ship.z = at.z + dx * sin + dz * cos
+  ship.heading -= turn
+}

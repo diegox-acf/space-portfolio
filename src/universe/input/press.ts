@@ -9,7 +9,8 @@ import { motion } from '../../../tokens/generated/tokens.ts'
 export interface PressHandlers {
   /** The destination under a point, in client coordinates, or null. */
   pick: (clientX: number, clientY: number) => string | null
-  fly: (id: string) => void
+  /** A tap picked something: whether the ship flies there (a place with only a note: false). */
+  fly: (id: string) => boolean
   /** A hold began: the visitor takes the controls. */
   hold: () => void
   /** The point a hold steers toward, in client coordinates, or null when it lets go (coast). */
@@ -106,8 +107,7 @@ export function attachPress(area: HTMLElement, handlers: PressHandlers): () => v
     if (classifyPress(ms, down.moved) !== 'tap') return
     const id = handlers.pick(event.clientX, event.clientY)
     if (!id) return
-    dropHolds()
-    handlers.fly(id)
+    if (handlers.fly(id)) dropHolds()
   }
 
   const onCancel = (event: PointerEvent) => {

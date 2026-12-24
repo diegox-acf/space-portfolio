@@ -214,8 +214,10 @@ describe('the other cards, short form (FR-032)', () => {
         ]}
       />,
     )
-    expect(within(screen.getByRole('list', { name: 'Languages' })).getByText('Java')).toBeVisible()
-    expect(within(screen.getByRole('list', { name: 'Frontend' })).getByText('React')).toBeVisible()
+    const inside = (name: string) =>
+      within(screen.getByRole('heading', { level: 3, name }).parentElement!)
+    expect(inside('Languages').getByText('Java')).toBeVisible()
+    expect(inside('Frontend').getByText('React')).toBeVisible()
     // No empty group: only the two categories that have tools.
     expect(screen.getAllByRole('list')).toHaveLength(2)
   })
@@ -237,9 +239,8 @@ describe('the plain pages tell the real system’s story (FR-028)', () => {
   test('the Stack page groups by category inside each level of use', () => {
     render(<StackPage />)
     const core = screen.getByRole('heading', { name: 'Core' }).closest('section')!
-    expect(
-      within(within(core).getByRole('list', { name: 'Backend' })).getByText('Spring'),
-    ).toBeVisible()
+    const backend = within(core).getByRole('heading', { level: 3, name: 'Backend' }).parentElement!
+    expect(within(backend).getByText('Spring')).toBeVisible()
     const occasional = screen.getByRole('heading', { name: 'Occasional' }).closest('section')!
     expect(within(occasional).getAllByRole('list')).toHaveLength(1)
   })

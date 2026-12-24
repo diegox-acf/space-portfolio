@@ -6,10 +6,15 @@ import { attachPress } from '../../src/universe/input/press.ts'
 const pointer = (type: string, id: number, x: number, y: number) =>
   new PointerEvent(type, { pointerId: id, pointerType: 'touch', clientX: x, clientY: y, button: 0 })
 
-function setup(pick: string | null = null) {
+function setup(pick: string | null = null, flies = true) {
   const area = document.createElement('div')
   document.body.append(area)
-  const handlers = { pick: vi.fn(() => pick), fly: vi.fn(), hold: vi.fn(), steer: vi.fn() }
+  const handlers = {
+    pick: vi.fn(() => pick),
+    fly: vi.fn(() => flies),
+    hold: vi.fn(),
+    steer: vi.fn(),
+  }
   const detach = attachPress(area, handlers)
   return { area, handlers, detach }
 }
@@ -63,5 +68,14 @@ describe('attachPress', () => {
     expect(handlers.hold).not.toHaveBeenCalled()
     vi.advanceTimersByTime(200)
     expect(handlers.hold).toHaveBeenCalledOnce()
+  })
+
+  test('a tap on a place with only a note leaves the steering finger alone', () => {
+    const { area, handlers } = setup('uranus', false)
+    area.dispatchEvent(pointer('pointerdown', 1, 10, 10))
+    area.dispatchEvent(pointer('pointerdown', 2, 90, 90))
+    area.dispatchEvent(pointer('pointerup', 2, 90, 90))
+    expect(handlers.fly).toHaveBeenCalledWith('uranus')
+    expect(handlers.steer).toHaveBeenLastCalledWith({ x: 10, y: 10 })
   })
 })

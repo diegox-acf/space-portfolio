@@ -57,24 +57,39 @@ export interface Heliocentric {
 }
 
 /** The place on an ellipse at a mean anomaly; `perihelion` is its longitude in radians. */
-export function onEllipse(mean: number, e: number, a: number, perihelion: number): Heliocentric {
+export function onEllipse(
+  mean: number,
+  e: number,
+  a: number,
+  perihelion: number,
+  out: Heliocentric,
+): Heliocentric {
   const E = solveKepler(mean, e)
   const trueAnomaly =
     2 * Math.atan2(Math.sqrt(1 + e) * Math.sin(E / 2), Math.sqrt(1 - e) * Math.cos(E / 2))
-  return { longitude: perihelion + trueAnomaly, distance: a * (1 - e * Math.cos(E)) }
+  out.longitude = perihelion + trueAnomaly
+  out.distance = a * (1 - e * Math.cos(E))
+  return out
 }
 
-export function heliocentric(id: PlanetId, date: number): Heliocentric {
+/** Pass `out` in the frame loop, so nothing is allocated. */
+export function heliocentric(
+  id: PlanetId,
+  date: number,
+  out: Heliocentric = { longitude: 0, distance: 0 },
+): Heliocentric {
   const [L0, rate, perihelion, e, a] = ELEMENTS[id]
   const mean = L0 + (rate * daysSinceJ2000(date)) / CENTURY - perihelion
-  return onEllipse((mean % 360) * RAD, e, a, perihelion * RAD)
+  return onEllipse((mean % 360) * RAD, e, a, perihelion * RAD, out)
 }
+
+const scratch: Heliocentric = { longitude: 0, distance: 0 }
 
 /** How far east of the sun the Moon stands, seen from Earth: 0 new, π full (radians). */
 export function moonFromSun(date: number): number {
   const d = daysSinceJ2000(date)
   const moon = 218.316 + 13.176396 * d + 6.289 * Math.sin(((134.963 + 13.064993 * d) % 360) * RAD)
   // The sun stands opposite the Earth's heliocentric longitude.
-  const sun = heliocentric('earth', date).longitude / RAD + 180
+  const sun = heliocentric('earth', date, scratch).longitude / RAD + 180
   return wrap(((moon - sun) % 360) * RAD)
 }

@@ -2,6 +2,7 @@
 import { CapsuleGeometry, CylinderGeometry, Group, Mesh, TorusGeometry, BoxGeometry } from 'three'
 import { motion } from '../../../tokens/generated/tokens.ts'
 import { baked, bare, toonColours, withHull, type Colour } from './build.ts'
+import type { Placed } from '../logic/range.ts'
 import type { Body } from './body.ts'
 import { LAYOUT } from './layout.ts'
 
@@ -55,10 +56,12 @@ export function createStation(modules: number): Body {
   const station = withHull(new Mesh(geometry, toonColours()), 0.02)
   station.scale.setScalar(LAYOUT.station.scale)
   station.rotation.x = 0.25
+  /** Its place, updated in place each frame: looked up once. */
+  let at: Placed | undefined
   return {
     object: station,
     tick: ({ dt, reduced, places }) => {
-      const at = places.placed.find((d) => d.id === '/experience')
+      at ??= places.placed.find((d) => d.id === '/experience')
       if (at) station.position.set(at.x, at.y, at.z)
       if (!reduced) station.rotation.y += dt * motion.ambient.stationSpin
     },

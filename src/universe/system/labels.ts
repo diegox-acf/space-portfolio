@@ -4,7 +4,7 @@
 // until Earth is big enough on screen, and a dashed ring pulses around the newest mission (FR-010).
 import { MathUtils, type PerspectiveCamera, type Vector3 } from 'three'
 import { motion } from '../../../tokens/generated/tokens.ts'
-import type { Placed } from '../logic/range.ts'
+import { stepsAside, type Placed } from '../logic/range.ts'
 
 const P = motion.pointing
 /** How much the newest mission's ring grows in one pulse. */
@@ -112,7 +112,7 @@ export function createLabels(
       let best = Infinity
       for (let i = 0; i < placed.length; i++) {
         const p = placed[i]!
-        if (!p.landable || waits(i)) continue
+        if (!p.landable || waits(i) || stepsAside(ship, p)) continue
         const gap = Math.hypot(p.x - ship.x, p.z - ship.z) - p.radius
         if (gap < best) {
           best = gap

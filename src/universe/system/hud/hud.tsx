@@ -139,7 +139,10 @@ export function SystemHud({ onObservatory, onTerminal, onPlain, onLand }: HudAct
         if (about) {
           showNote(about, motion.hud.note)
           announce(about)
-        } else journeyStore().getState().fly(id)
+          return false
+        }
+        journeyStore().getState().fly(id)
+        return true
       },
       hold: () => {
         hideHint()

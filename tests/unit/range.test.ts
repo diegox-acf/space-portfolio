@@ -46,8 +46,12 @@ describe('nearestInRange', () => {
     ).toBeNull()
   })
 
-  test('the last autopilot target wins, at least as far out as the autopilot stops', () => {
-    expect(nearestInRange({ x: 2.5, z: 0 }, placed, '/a')).toBe('/a')
+  test('where the autopilot brought the ship wins while it rests there, then the closest', () => {
+    expect(nearestInRange({ x: 2.5, z: 0 }, placed, '/a', true)).toBe('/a')
+    expect(nearestInRange({ x: 2.5, z: 0 }, placed, '/a')).toBe('/b')
+  })
+
+  test('the last place keeps its range at least as far out as the autopilot stops', () => {
     const small = [spot('/small', 0, 0.4, 0.9)]
     const stop = { x: arrivalDistance(0.4), z: 0 }
     expect(nearestInRange(stop, small, null)).toBeNull()
@@ -76,6 +80,13 @@ describe('near Earth (FR-017)', () => {
     expect(nearestInRange(clear(3.1), places.placed, null)).toBe('/stack')
   })
 
+  test('what was in range before never blocks the closer one', () => {
+    // Fly in by hand: Stack first, then Earth itself; also after the autopilot stopped at Stack.
+    expect(nearestInRange(clear(2.3), places.placed, '/stack')).toBe('/contact')
+    expect(nearestInRange(clear(2.3), places.placed, '/stack', true)).toBe('/contact')
+    expect(nearestInRange(clear(3.1), places.placed, '/contact')).toBe('/stack')
+  })
+
   test('beside the station is Experience', () => {
     // At the widest point of its orbit: over the poles it passes above Earth, not beside it.
     let out = 0
@@ -91,6 +102,7 @@ describe('near Earth (FR-017)', () => {
       z: earth.z + (station.z - earth.z) * k,
     }
     expect(nearestInRange(beside, places.placed, null)).toBe('/experience')
+    expect(nearestInRange(beside, places.placed, '/contact')).toBe('/experience')
   })
 
   test('beside the Moon is its mission', () => {

@@ -20,13 +20,14 @@ export function createSatellites(count: number): Body {
   const s = new Vector3().setScalar(LAYOUT.satellites.scale)
   const out = new Vector3()
   const right = new Vector3(1, 0, 0)
+  const on = { node: 0, angle: 0 }
   return {
     object: mesh,
     tick: ({ places, localDate }) => {
       const { earth } = places.bodies
       for (let i = 0; i < count; i++) {
-        const { node, angle } = satelliteAngles(i, localDate)
-        aroundEarth(LAYOUT.satellites, node, angle, p)
+        satelliteAngles(i, localDate, on)
+        aroundEarth(LAYOUT.satellites, on.node, on.angle, p)
         q.setFromUnitVectors(right, out.copy(p).normalize())
         p.x += earth.x
         p.y += earth.y

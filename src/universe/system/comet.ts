@@ -16,6 +16,7 @@ import {
 } from 'three'
 import { palette, type PaletteColour } from '../../../tokens/generated/tokens.ts'
 import { cometAt } from '../logic/places.ts'
+import type { Placed } from '../logic/range.ts'
 import { shared, track } from '../materials/toon.ts'
 import type { Body } from './body.ts'
 import { part } from './build.ts'
@@ -122,10 +123,12 @@ export function createComet(
   const across = new Vector3()
   const basis = new Matrix4()
   const next = { x: 0, z: 0 }
+  /** Its place, updated in place each frame: looked up once. */
+  let at: Placed | undefined
   return {
     object,
     tick: ({ places, camera, planetDate }) => {
-      const at = places.placed.find((d) => d.id === '/now')
+      at ??= places.placed.find((d) => d.id === '/now')
       if (!at) return
       head.position.set(at.x, at.y, at.z)
       coma.quaternion.copy(camera.quaternion)

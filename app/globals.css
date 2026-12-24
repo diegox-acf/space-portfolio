@@ -847,6 +847,8 @@
     border: var(--border-thin) dashed var(--color-sun);
     border-radius: var(--radius-pill);
     transform: translate(-50%, -50%);
+    /* The pulse scales around the point `translate` puts it at, not the box's middle. */
+    transform-origin: 0 0;
   }
 
   /* The flight HUD (flight-dom.md): over the fixed layer, outside its hidden subtree. */
@@ -1106,6 +1108,9 @@
     left: 50%;
     bottom: calc(var(--spacing-12) + var(--spacing-6));
     translate: -50% 0;
+    width: max-content;
+    max-width: calc(100% - var(--spacing-6));
+    text-align: center;
     padding: var(--spacing-1) var(--spacing-3);
     border-radius: var(--radius-pill);
     background-color: var(--color-sky);

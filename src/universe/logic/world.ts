@@ -7,7 +7,7 @@ import {
 } from '../../lib/missions.ts'
 import { motion } from '../../../tokens/generated/tokens.ts'
 import { BODIES, type BodyId } from '../system/bodies.ts'
-import { LAYOUT, type PaletteName } from '../system/layout.ts'
+import { LAYOUT } from '../system/layout.ts'
 import { arrivalDistance } from './autopilot.ts'
 
 // The System's destinations and scenery as plain data, built from the sorted content (data-model.md ›
@@ -49,7 +49,6 @@ export interface Destination {
   /** Only /dev/null isn't, until feature 06 (FR-026). */
   landable: boolean
   framing: Framing
-  colour: PaletteName
   /** Modules, satellites. */
   parts: number
 }
@@ -92,7 +91,6 @@ export function buildWorld(lists: WorldLists): Destination[] {
   const missions = missionsOf(lists.projects)
   const categories = new Set(lists.stack.map((item) => item.category)).size
   let project = 0
-  let rock = 0
   return destinationList(lists).flatMap((entry): Destination[] => {
     const make = (
       kind: Exclude<DestinationKind, 'mission'>,
@@ -107,13 +105,12 @@ export function buildWorld(lists: WorldLists): Destination[] {
       reach: openReach(radius),
       landable: true,
       framing: { radius, min: F.min, side: 'approach' },
-      colour: 'cream',
       parts: 0,
       ...more,
     })
     switch (entry.group) {
       case 'About':
-        return [make('sun', LAYOUT.sun.radius, { colour: 'sun' })]
+        return [make('sun', LAYOUT.sun.radius)]
       case 'Contact':
         return [
           make('earth', BODIES.earth.size, {
@@ -160,25 +157,21 @@ export function buildWorld(lists: WorldLists): Destination[] {
             framing: isMoon
               ? { radius: 0.75, min: F.minMoon, side: 'beside' }
               : { radius: ringed ? BODIES[host].size * 1.7 : radius, min: F.min, side: 'approach' },
-            colour: 'cream',
           },
         ]
       }
-      case 'Experiments': {
-        const { colours, radius } = LAYOUT.belt
-        return [make('asteroid', radius, { colour: colours[rock++ % colours.length]! })]
-      }
+      case 'Experiments':
+        return [make('asteroid', LAYOUT.belt.radius)]
       case 'Now':
         return [
           make('comet', LAYOUT.comet.radius, {
             framing: { radius: 2.6, min: F.min, side: 'beside' },
-            colour: 'teal',
           }),
         ]
       case 'Extras':
         return [make('probe', LAYOUT.probes.radius)]
       case '/dev/null':
-        return [make('black-hole', LAYOUT.blackHole.radius, { landable: false, colour: 'void' })]
+        return [make('black-hole', LAYOUT.blackHole.radius, { landable: false })]
     }
   })
 }

@@ -21,10 +21,8 @@ export function StackGroup({ title, items }: { title: string; items: readonly St
         const names = items.filter((item) => item.category === category).map((item) => item.name)
         return names.length > 0 ? (
           <div key={category} className="stack-category">
-            <p className="stack-category-name" aria-hidden="true">
-              {label}
-            </p>
-            <ChipList items={names} label={label} />
+            <h3 className="stack-category-name">{label}</h3>
+            <ChipList items={names} />
           </div>
         ) : null
       })}

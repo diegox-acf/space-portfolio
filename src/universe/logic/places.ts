@@ -1,6 +1,13 @@
 import { BODIES, PLANETS, type BodyId } from '../system/bodies.ts'
 import { LAYOUT } from '../system/layout.ts'
-import { daysSinceJ2000, heliocentric, moonFromSun, onEllipse, type PlanetId } from './ephemeris.ts'
+import {
+  daysSinceJ2000,
+  heliocentric,
+  moonFromSun,
+  onEllipse,
+  type Heliocentric,
+  type PlanetId,
+} from './ephemeris.ts'
 import type { Placed } from './range.ts'
 import { distanceFromSun, onPlane } from './scale.ts'
 import type { Destination, Scenery } from './world.ts'
@@ -18,6 +25,8 @@ export interface Spot {
 const RAD = Math.PI / 180
 const TAU = Math.PI * 2
 const YEAR = 365.25
+/** Filled in place, so the frame loop allocates nothing. */
+const polar: Heliocentric = { longitude: 0, distance: 0 }
 
 /** The share of a turn done, kept small so the angle stays exact far from the year 2000. */
 const turns = (time: number, period: number) => ((time / period) % 1) * TAU
@@ -46,14 +55,16 @@ export function aroundEarth(
 
 /** The station's angle on its orbit. */
 export const stationAngle = (localDate: number) => turns(localDate, LAYOUT.station.minutes * 60e3)
-/** Satellite `i` of `count`: its orbit's node and its angle there. Two on each orbit, opposite. */
-export function satelliteAngles(i: number, localDate: number): { node: number; angle: number } {
+/** Satellite `i`: its orbit's node and its angle there. Two on each orbit, opposite. */
+export function satelliteAngles(
+  i: number,
+  localDate: number,
+  out: { node: number; angle: number },
+): void {
   const { planes, hours } = LAYOUT.satellites
   const plane = i % planes
-  return {
-    node: (plane * TAU) / planes,
-    angle: turns(localDate, hours * 36e5) + Math.floor(i / planes) * Math.PI + plane * 0.5,
-  }
+  out.node = (plane * TAU) / planes
+  out.angle = turns(localDate, hours * 36e5) + Math.floor(i / planes) * Math.PI + plane * 0.5
 }
 
 /** Where the named asteroid `i` sits in the main belt, in radians; more than four fit between. */
@@ -68,7 +79,7 @@ export const spinOf = (dayHours: number, localDate: number) => turns(localDate, 
 /** Earth's turn: the side facing the sun is the one with noon now (UTC). */
 export function earthSpin(planetDate: number, localDate: number): number {
   const hours = ((((daysSinceJ2000(localDate) + 0.5) % 1) + 1) % 1) * 24
-  return heliocentric('earth', planetDate).longitude + Math.PI - (12 - hours) * 15 * RAD
+  return heliocentric('earth', planetDate, polar).longitude + Math.PI - (12 - hours) * 15 * RAD
 }
 
 const C = LAYOUT.comet
@@ -76,7 +87,7 @@ const C = LAYOUT.comet
 export function cometAt(days: number, out: { x: number; z: number }): void {
   const period = YEAR * Math.pow(C.au, 1.5)
   const mean = ((days - C.perihelionIn * YEAR) / period) * TAU
-  const { longitude, distance } = onEllipse(mean, C.eccentricity, C.au, C.perihelion * RAD)
+  const { longitude, distance } = onEllipse(mean, C.eccentricity, C.au, C.perihelion * RAD, polar)
   onPlane(longitude, distanceFromSun(Math.max(C.nearest, distance)), out)
 }
 
@@ -150,10 +161,10 @@ export function createPlaces(
     scenery: notes,
     update: (planetDate, localDate) => {
       for (const { id } of PLANETS) {
-        const { longitude, distance } = heliocentric(id as PlanetId, planetDate)
+        const { longitude, distance } = heliocentric(id as PlanetId, planetDate, polar)
         onPlane(longitude, distanceFromSun(distance), bodies[id])
       }
-      const fromEarth = heliocentric('earth', planetDate).longitude + Math.PI
+      const fromEarth = heliocentric('earth', planetDate, polar).longitude + Math.PI
       onPlane(fromEarth + moonFromSun(localDate), LAYOUT.moon.orbit, bodies.moon)
       bodies.moon.x += bodies.earth.x
       bodies.moon.z += bodies.earth.z

@@ -14,7 +14,13 @@ import { reducedMotion } from '../../plain/motion-preference.ts'
 import { journeyStore } from '../../state/journey-store.ts'
 import type { RunningTier } from '../../state/universe-types.ts'
 import { createCameraRig, snapCamera, stepCamera } from '../logic/cameras.ts'
-import { planAutopilot, stepAutopilot, type AutopilotRun, type Pose } from '../logic/autopilot.ts'
+import {
+  keepPace,
+  planAutopilot,
+  stepAutopilot,
+  type AutopilotRun,
+  type Pose,
+} from '../logic/autopilot.ts'
 import { stepFlight, wrap } from '../logic/flight.ts'
 import { pickSpot, type ScreenSpot } from '../logic/pointing.ts'
 import { createRangeTracker, keepsRange } from '../logic/range.ts'
@@ -121,7 +127,16 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
     let cut: number | null = null
     let jumped = false
     /** After an arrival: the destination the ship keeps pace with, and where it was last frame. */
-    let keep: { id: string; x: number; z: number } | null = null
+    const keep = { id: null as string | null, x: 0, z: 0, hostX: 0, hostZ: 0 }
+    /** Where the destination and its host planet are now, for the next frame's step. */
+    const keepAt = (at: { id: string; x: number; z: number }) => {
+      const host = hosts.get(at.id)
+      keep.id = at.id
+      keep.x = at.x
+      keep.z = at.z
+      keep.hostX = host?.x ?? 0
+      keep.hostZ = host?.z ?? 0
+    }
     let track = createRangeTracker()
     const canvas = gl.domElement
     const endRun = () => {
@@ -250,7 +265,7 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
         if (goal && run?.target !== goal.id) {
           // A new target, or another one picked mid-flight: from where the ship is now.
           if (run) endRun()
-          keep = null
+          keep.id = null
           run = planAutopilot(flight, goal, goal.id, hosts.get(goal.id))
         } else if (!goal && run) endRun()
         if (run && goal) {
@@ -284,7 +299,7 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
               canvas.style.opacity = String(Math.min(1, Math.abs(cut - half) / half))
               if (cut >= total) {
                 endRun()
-                keep = { id: goal.id, x: goal.x, z: goal.z }
+                keepAt(goal)
                 journey.arrive(goal.id)
               }
             } else {
@@ -302,7 +317,7 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
                 flight.heading = facing(goal.x, goal.z)
                 flight.speed = 0
                 endRun()
-                keep = { id: goal.id, x: goal.x, z: goal.z }
+                keepAt(goal)
                 journey.arrive(goal.id)
               }
             }
@@ -310,15 +325,13 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
         }
         // After an arrival the ship keeps pace with the destination on its orbit, so the land prompt
         // stays, until the visitor steers or boosts (D-083).
-        if (keep && moving && !run) {
+        if (keep.id && moving && !run) {
           const input = flight.input
           const at = byId.get(keep.id)
-          if (!at || input.thrust !== 0 || input.turn !== 0 || input.boost) keep = null
+          if (!at || input.thrust !== 0 || input.turn !== 0 || input.boost) keep.id = null
           else {
-            flight.x += at.x - keep.x
-            flight.z += at.z - keep.z
-            keep.x = at.x
-            keep.z = at.z
+            keepPace(flight, keep, at, hosts.get(keep.id))
+            keepAt(at)
           }
         }
         if (moving && !run) stepFlight(flight, dt, world.colliders, reduced)
@@ -327,7 +340,7 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
         // Read afresh: an arrival this frame has just changed `last` and `inRange`.
         const latest = journeyStore().getState()
         if (moving && !run) {
-          const change = track(flight, placed, latest.last)
+          const change = track(flight, placed, latest.last, keep.id !== null)
           if (change && 'entered' in change) latest.enterRange(change.entered)
           else if (change) latest.leaveRange()
         } else if (run && latest.inRange) {

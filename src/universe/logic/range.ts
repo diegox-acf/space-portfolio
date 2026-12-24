@@ -25,25 +25,38 @@ const surfaceGap = (ship: Ship, d: Placed) => Math.hypot(ship.x - d.x, ship.z - 
 export const keepsRange = (ship: Ship, d: Placed) =>
   surfaceGap(ship, d) < Math.max(d.reach, arrivalDistance(d.radius) - d.radius + 0.4)
 
+/** Stack gives way to Contact inside the satellites' orbits (FR-017): both share Earth's centre. */
+export const stepsAside = (ship: Ship, d: Placed) =>
+  d.inside > 0 && Math.hypot(d.x - ship.x, d.z - ship.z) < d.inside
+
+/**
+ * The destination in range: the closest relative to its own reach (FR-017). Where the autopilot
+ * brought the ship wins outright while it rests there; once the visitor steers, it only fills in
+ * when nothing else is close, so a nudge doesn't drop the prompt.
+ */
 export function nearestInRange(
   ship: Ship,
   placed: readonly Placed[],
   last: string | null,
+  resting = false,
 ): string | null {
+  let kept: string | null = null
   let best: string | null = null
   let bestShare = 1
   for (const d of placed) {
     if (!d.landable) continue
-    if (d.id === last && keepsRange(ship, d)) return last
-    const gap = surfaceGap(ship, d)
-    if (d.inside > 0 && gap + d.radius < d.inside) continue
-    const share = gap / d.reach
+    if (stepsAside(ship, d)) continue
+    if (d.id === last && keepsRange(ship, d)) {
+      if (resting) return last
+      kept = last
+    }
+    const share = surfaceGap(ship, d) / d.reach
     if (share < bestShare) {
       bestShare = share
       best = d.id
     }
   }
-  return best
+  return best ?? kept
 }
 
 export type RangeChange = { entered: string } | { left: string } | null
@@ -51,8 +64,13 @@ export type RangeChange = { entered: string } | { left: string } | null
 /** Reports each change of the destination in range once, starting from `initial`. */
 export function createRangeTracker(initial: string | null = null) {
   let current: string | null = initial
-  return (ship: Ship, placed: readonly Placed[], last: string | null): RangeChange => {
-    const next = nearestInRange(ship, placed, last)
+  return (
+    ship: Ship,
+    placed: readonly Placed[],
+    last: string | null,
+    resting = false,
+  ): RangeChange => {
+    const next = nearestInRange(ship, placed, last, resting)
     if (next === current) return null
     const before = current
     current = next
