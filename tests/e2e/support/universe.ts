@@ -17,6 +17,23 @@ export const GPU_NAME = {
   phone: 'Mali-G710',
 } as const
 
+/** The date every universe test runs on: the planets' places depend on it (FR-043, D-085). */
+export const TEST_DATE = Date.parse('2026-12-23T12:00:00Z')
+
+/** Moves the page's date to `date` at each load. Timers and frames keep their real speed. */
+function startAt(date: number) {
+  const RealDate = Date
+  const offset = date - RealDate.now()
+  const now = () => RealDate.now() + offset
+  window.Date = new Proxy(RealDate, {
+    construct: (target, args, newTarget) =>
+      Reflect.construct(target, args.length > 0 ? args : [now()], newTarget) as object,
+    apply: () => new RealDate(now()).toString(),
+    get: (target, key, receiver) =>
+      key === 'now' ? now : (Reflect.get(target, key, receiver) as unknown),
+  })
+}
+
 export type UniverseStatus = 'off' | 'checking' | 'loading' | 'ready' | 'failed'
 
 export interface FileGroup {
@@ -84,6 +101,8 @@ function removeWebGL2() {
 }
 
 interface Options {
+  /** The date the page opens on (ms), for tests that need another day than `TEST_DATE`. */
+  testDate: number
   /** The GPU name to report; defaults to a laptop or phone GPU by project. */
   gpuName: string | undefined
   /** Install the draw-call crash hook (then set `window.__spCrash = true`). */
@@ -105,12 +124,14 @@ interface Fixtures {
 
 // Fixture callbacks name their second argument `provide`, not `use`, so React's hook rule stays quiet.
 export const test = base.extend<Options & Fixtures>({
+  testDate: [TEST_DATE, { option: true }],
   gpuName: [undefined, { option: true }],
   crashHook: [false, { option: true }],
   noWebGL2: [false, { option: true }],
   allowedConsoleErrors: [[], { option: true }],
 
-  page: async ({ page, isMobile, gpuName, crashHook, noWebGL2 }, provide) => {
+  page: async ({ page, isMobile, testDate, gpuName, crashHook, noWebGL2 }, provide) => {
+    await page.addInitScript(startAt, testDate)
     await page.addInitScript(
       reportGpuName,
       gpuName ?? (isMobile ? GPU_NAME.phone : GPU_NAME.laptop),
@@ -149,9 +170,9 @@ export const test = base.extend<Options & Fixtures>({
 export { expect }
 
 /** Installs Playwright's fake clock before `goto`, paused, so a test steps time itself. */
-export async function installClock(page: Page): Promise<void> {
-  await page.clock.install({ time: 0 })
-  await page.clock.pauseAt(1000)
+export async function installClock(page: Page, date = TEST_DATE): Promise<void> {
+  await page.clock.install({ time: date })
+  await page.clock.pauseAt(date + 1000)
 }
 
 /**

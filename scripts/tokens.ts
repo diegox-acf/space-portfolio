@@ -109,7 +109,42 @@ export interface Tokens {
     /** Ambient loops in the system: radians/s, or ms for `pulse` and `blink`. */
     ambient: Record<string, number>
     /** HUD timings in ms. */
-    hud: { hint: number; cameraNote: number }
+    hud: { hint: number; cameraNote: number; note: number }
+    /** The System's two clocks (D-085): seconds for one Mercury year, and for one station orbit. */
+    clocks: { mercury: number; station: number }
+    /** The landing's timetable: fractions of `duration.land`; radians and radians/s. */
+    landing: { cardAt: number; shipGone: number; lead: number; turn: number; drift: number }
+    /** The F1 framing (D-087): fractions of half the view, × the frame radius, units, radians. */
+    framing: {
+      shift: number
+      distance: number
+      min: number
+      minMoon: number
+      rise: number
+      moonTurn: number
+      phoneDistance: number
+      phoneRaise: number
+    }
+    /** Pointing at a place, its reticle and its label: px, but `grow` and `stretch` are factors. */
+    pointing: {
+      grow: number
+      minReach: number
+      pad: number
+      innerPad: number
+      reticleMin: number
+      reticlePad: number
+      gap: number
+      inset: number
+      stretchWithin: number
+      stretch: number
+      namesFrom: number
+    }
+    /** S4: how many dots fit the screen's short side. */
+    print: { cells: number }
+    /** The phone's card: px of swipe that take off, and its share of the screen's height. */
+    sheet: { dismiss: number; height: number }
+    /** Arriving by address: how long the page waits for the scene, in ms (D-096). */
+    arrival: { deadline: number }
   }
   layout: {
     space: Record<string, number>
@@ -283,6 +318,13 @@ export function buildTs(tokens: Tokens): string {
         touch: motion.touch,
         ambient: motion.ambient,
         hud: motion.hud,
+        clocks: motion.clocks,
+        landing: motion.landing,
+        framing: motion.framing,
+        pointing: motion.pointing,
+        print: motion.print,
+        sheet: motion.sheet,
+        arrival: motion.arrival,
       },
       0,
     )} as const`,

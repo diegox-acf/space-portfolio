@@ -175,12 +175,12 @@ Everything else in feature 03's table stays, including `takeControl()`: steering
 | `duration.land` | 2200 ms | Study |
 | `duration.takeOff` | 1300 ms | Study |
 | `duration.printIn` | 1000 ms | Study, D-091 |
-| `duration.transmission` | 1600 ms (300 reduced) | Study |
+| `duration.transmission` | 1600 ms (reduced motion: the `reduced` token, FR-036) | Study |
 | `landing` | `cardAt` 0.72, `shipGone` 0.45, `lead` 0.35 rad, `turn` 0.7 rad, `drift` 0.05 rad/s | Study |
 | `framing` | The numbers under Framing | Study, D-087 |
 | `pointing` | `grow` 1.06, `minReach` 14, `pad` 8, `innerPad` 4, `reticleMin` 34, `reticlePad` 22, `gap` 26, `inset` 8, `stretchWithin` 170, `stretch` 1.1, `namesFrom` 40 | Study |
 | `clocks` | `mercury` 120 s, `station` 40 s | D-085 |
-| `print` | `cell` 1/34 of the short side | Study |
+| `print` | `cells` 34 across the short side | Study |
 | `sheet` | `dismiss` 80 px, `height` 0.7 | Study, components.md |
 | `hud.note` | 2600 ms | New: how long a scenery note stays |
 | `arrival.deadline` | 8000 ms | New, D-096 ([R9](./research.md)) |

@@ -1,5 +1,13 @@
 import type { Page } from '@playwright/test'
-import { expect, flightHud, flyIn, launch, test, waitForUniverse } from './support/universe.ts'
+import {
+  expect,
+  flightHud,
+  flyIn,
+  launch,
+  TEST_DATE,
+  test,
+  waitForUniverse,
+} from './support/universe.ts'
 import { pauseClock } from './support/flight.ts'
 
 // US1: flight and the address (contracts/flight-routes.md, D-075).
@@ -90,7 +98,7 @@ test('rule 7: Back to /system while parked resumes the flight', async ({ page })
 })
 
 test('Back during a warp ends on the hero', async ({ page }) => {
-  await page.clock.install({ time: 0 })
+  await page.clock.install({ time: TEST_DATE })
   await openHero(page)
   await pauseClock(page)
   await launch(page)
@@ -130,7 +138,7 @@ test('the plain page is inert only while flying', async ({ page }) => {
 test('Back before the swap point skips the push and ends on the hero', async ({ page }) => {
   // The warp, the System's download and reveal, the push to / and the return all run in real time.
   test.slow()
-  await page.clock.install({ time: 0 })
+  await page.clock.install({ time: TEST_DATE })
   await openHero(page)
   // History: …, /about, / (the universe started on the hero and stays mounted).
   await page.getByRole('link', { name: 'About' }).first().click()

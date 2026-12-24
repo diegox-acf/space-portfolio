@@ -88,6 +88,10 @@
   --duration-reduced: 250ms;
   --duration-warp-return: 1400ms;
   --duration-warp-flash: 450ms;
+  --duration-land: 2200ms;
+  --duration-take-off: 1300ms;
+  --duration-print-in: 1000ms;
+  --duration-transmission: 1600ms;
   --duration-plain-offer: 8000ms;
   --parallax-max-x: 28px;
   --parallax-max-y: 16px;

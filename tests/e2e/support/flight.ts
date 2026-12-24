@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { expect, flightHud, launch, skipWarp, waitForUniverse } from './universe.ts'
+import { expect, flightHud, launch, skipWarp, TEST_DATE, waitForUniverse } from './universe.ts'
 
 // Shared by the flight specs (feature 003): pause the fake clock, step it until the flight reaches
 // a state (bounded by real time, since downloads and frames run in real time), and fly in.
@@ -42,9 +42,12 @@ export async function stepUntilAttr(
 }
 
 /** Loads the hero, pauses the clock, launches and skips the warp: the visitor is flying. */
-export async function flyPaused(page: Page, { reduce = false } = {}): Promise<void> {
+export async function flyPaused(
+  page: Page,
+  { reduce = false, date = TEST_DATE } = {},
+): Promise<void> {
   if (reduce) await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.clock.install({ time: 0 })
+  await page.clock.install({ time: date })
   await page.goto('/')
   await waitForUniverse(page, 'ready')
   await expect(page.locator('.universe-scene')).toHaveCSS('opacity', '1')

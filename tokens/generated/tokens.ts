@@ -29,6 +29,10 @@ export const motion = {
     reduced: 250,
     warpReturn: 1400,
     warpFlash: 450,
+    land: 2200,
+    takeOff: 1300,
+    printIn: 1000,
+    transmission: 1600,
   },
   easing: {
     arrive: {
@@ -196,6 +200,51 @@ export const motion = {
   hud: {
     hint: 8000,
     cameraNote: 1600,
+    note: 2600,
+  },
+  clocks: {
+    mercury: 120,
+    station: 40,
+  },
+  landing: {
+    cardAt: 0.72,
+    shipGone: 0.45,
+    lead: 0.35,
+    turn: 0.7,
+    drift: 0.05,
+  },
+  framing: {
+    shift: 0.42,
+    distance: 4.4,
+    min: 5.5,
+    minMoon: 2.6,
+    rise: 0.5,
+    moonTurn: 1.1,
+    phoneDistance: 1.25,
+    phoneRaise: 0.46,
+  },
+  pointing: {
+    grow: 1.06,
+    minReach: 14,
+    pad: 8,
+    innerPad: 4,
+    reticleMin: 34,
+    reticlePad: 22,
+    gap: 26,
+    inset: 8,
+    stretchWithin: 170,
+    stretch: 1.1,
+    namesFrom: 40,
+  },
+  print: {
+    cells: 34,
+  },
+  sheet: {
+    dismiss: 80,
+    height: 0.7,
+  },
+  arrival: {
+    deadline: 8000,
   },
 } as const
 

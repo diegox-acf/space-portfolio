@@ -3,6 +3,7 @@ import { destinations } from '../../src/lib/destinations.ts'
 import { motion } from '../../tokens/generated/tokens.ts'
 import {
   expect,
+  TEST_DATE,
   flightHud,
   launch,
   readManifest,
@@ -17,7 +18,7 @@ const layer = (page: Page) => page.locator('.universe-layer')
 
 /** Loads the hero with the clock running, then pauses it so the test steps time itself. */
 async function openHero(page: Page) {
-  await page.clock.install({ time: 0 })
+  await page.clock.install({ time: TEST_DATE })
   await page.goto('/')
   await waitForUniverse(page, 'ready')
   await expect(page.locator('.universe-scene')).toHaveCSS('opacity', '1')

@@ -21,7 +21,7 @@ pnpm check:size                # hero < 1 MB, whole world < 4 MB, first loads un
 pnpm test:e2e tests/e2e/<file> --workers=1   # one spec at a time while building; CI runs everything
 ```
 
-New specs: `real-system.spec.ts`, `landing.spec.ts`, `cards.spec.ts`, `arrive.spec.ts`, `pointing.spec.ts`. These grow: `flight-routes`, `autopilot`, `continue`, `failure`, `security`, `a11y`, `pages`. The shared test setup sets the date with `page.clock.install({ time })` before the page loads. Specs about plain pages remember plain view first, so the 3D doesn't start on them.
+New specs: `real-system.spec.ts`, `landing.spec.ts`, `cards.spec.ts`, `arrive.spec.ts`, `pointing.spec.ts`. These grow: `flight-routes`, `autopilot`, `continue`, `failure`, `security`, `a11y`, `pages`. The shared test setup sets the date before the page loads (`TEST_DATE`, or a test's own `testDate`); specs that step time also install Playwright's clock at that date. Specs about plain pages remember plain view first, so the 3D doesn't start on them.
 
 ## Scenarios
 

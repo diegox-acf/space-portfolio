@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { expect, test, waitForUniverse } from './support/universe.ts'
+import { expect, TEST_DATE, test, waitForUniverse } from './support/universe.ts'
 
 // US5: data-model.md › Parallax, › Name loop `timeScale` (FR-012 to FR-016).
 
@@ -60,7 +60,7 @@ test.describe('laptop', () => {
     test.slow() // two loads, then up to 14 s of loop each, frame by frame
     const { width, height } = page.viewportSize()!
     /** Real seconds of loop, in 100 ms fake-clock steps, until the letters are gone. */
-    await page.clock.install({ time: 0 })
+    await page.clock.install({ time: TEST_DATE })
     const stepsToGone = async (pointer: [number, number]) => {
       // The clock runs again for the load, then pauses for the stepping.
       await page.clock.resume()

@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { motion } from '../../tokens/generated/tokens.ts'
 import {
   expect,
+  TEST_DATE,
   readManifest,
   recordLoading,
   seenLoading,
@@ -187,7 +188,7 @@ test('on a slow download, "continue in plain view" appears after 8 s and lasts o
 }) => {
   const manifest = await readManifest(request)
   await holdUniverse(page, manifest)
-  await page.clock.install()
+  await page.clock.install({ time: TEST_DATE })
   await page.goto('/')
   await waitForUniverse(page, 'loading')
   const offer = page.getByRole('button', { name: 'continue in plain view' })
