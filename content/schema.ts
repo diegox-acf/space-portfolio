@@ -1,6 +1,7 @@
 // Content schemas, checked before every build (FR-019). Fields: docs/experience/content-model.md.
 // Rules: specs/001-plain-view/data-model.md › Rules (V1–V3, V5–V7, V11) and › Placeholders;
-// V12 (the tagline): specs/002-loading-and-hero/data-model.md › Tagline.
+// V12 (the tagline): specs/002-loading-and-hero/data-model.md › Tagline. V13 (room for eight
+// missions) needs the whole list, so it lives in check.ts. V1–V13 in all.
 // The TypeScript types come from these schemas. Only scripts and tests import this file;
 // pages import types with `import type`, so zod never reaches the browser.
 import { z } from 'zod'
@@ -103,7 +104,7 @@ export const projectSchema = z.strictObject({
   stack: z.array(text),
   summary: markdown,
   highlights: z.array(text).min(2).max(4),
-  moons: z.array(z.strictObject({ name: text, description: text })).max(2),
+  instruments: z.array(z.strictObject({ name: text, description: text })).max(2),
   links: z.strictObject({ live: href.optional(), repo: href.optional(), writeup: href.optional() }),
   media: mediaSchema.optional(),
   palette: colour.optional(),

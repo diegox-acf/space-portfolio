@@ -5,6 +5,7 @@ import {
   destinationPaths,
   destinations,
   isDestination,
+  landablePaths,
 } from '../../src/lib/destinations.ts'
 import { sitePages } from '../../src/lib/site-map.ts'
 
@@ -54,6 +55,12 @@ describe('destinationPaths and isDestination', () => {
     expect(destinationPaths({ projects, experiments, extras })).toEqual(
       destinations.map((d) => d.id),
     )
+  })
+
+  test('landablePaths leaves out only /dev/null (FR-026)', () => {
+    const lists = { projects, experiments, extras }
+    expect(landablePaths(lists)).toEqual(destinationPaths(lists).filter((p) => p !== '/dev/null'))
+    expect(landablePaths(lists)).toHaveLength(destinations.length - 1)
   })
 
   test('isDestination checks a path against the given list', () => {

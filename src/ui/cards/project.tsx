@@ -35,10 +35,13 @@ function Media({ media }: { media: NonNullable<Project['media']> }) {
 export function ProjectCard({
   project,
   form,
+  kicker,
   next,
 }: {
   project: Project
   form: Form
+  /** The mission it is: "Venus · orbiter mission" (FR-028). */
+  kicker?: string
   next?: Project
 }) {
   const href = `/projects/${project.slug}`
@@ -55,7 +58,7 @@ export function ProjectCard({
   const links = LINKS.filter(([key]) => project.links[key] !== undefined)
   return (
     <Card
-      kicker="Project · planet"
+      kicker={kicker}
       title={project.title}
       meta={
         <Dots parts={[<When key="d" value={project.date} />, project.role, project.scopeNote]} />
@@ -67,12 +70,12 @@ export function ProjectCard({
       <CardPart level={2} label="Highlights">
         <SparkList items={project.highlights} />
       </CardPart>
-      {project.moons.length > 0 ? (
-        <CardPart level={2} label="Sub-features">
-          <ul className="moon-list">
-            {project.moons.map((moon) => (
-              <li key={moon.name}>
-                <span className="moon-name">{moon.name}</span> {moon.description}
+      {project.instruments.length > 0 ? (
+        <CardPart level={2} label="Instruments">
+          <ul className="instrument-list">
+            {project.instruments.map((instrument) => (
+              <li key={instrument.name}>
+                <span className="instrument-name">{instrument.name}</span> {instrument.description}
               </li>
             ))}
           </ul>

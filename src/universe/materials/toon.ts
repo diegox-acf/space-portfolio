@@ -8,6 +8,7 @@ import {
   MeshToonMaterial,
   NearestFilter,
   type Side,
+  type Texture,
 } from 'three'
 
 const made = new Set<{ dispose: () => void }>()
@@ -56,3 +57,7 @@ export const toon = (color: string, side: Side = FrontSide) =>
 
 export const flat = (color: string, side: Side = FrontSide) =>
   shared(`flat:${color}:${side}`, () => new MeshBasicMaterial({ color: new Color(color), side }))
+
+/** The same toon steps over a small colour table (a paint grid, D-094). */
+export const toonOver = (key: string, map: Texture) =>
+  shared(`toon-over:${key}`, () => new MeshToonMaterial({ map, gradientMap: toonRamp() }))

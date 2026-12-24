@@ -31,7 +31,7 @@ type Lists = {
     slug: string
     title: string
     scope: 'S' | 'M' | 'L'
-    moons: readonly unknown[]
+    instruments: readonly unknown[]
     palette?: string
   }[]
   experiments: readonly { slug: string; title: string }[]
@@ -123,7 +123,7 @@ export function buildWorld(lists: Lists): Destination[] {
           angle0: LAYOUT.planets.angle0(slot),
           colour: (project.palette as PaletteName | undefined) ?? LAYOUT.planets.colours[slot]!,
           orbits: true,
-          moons: project.moons.length,
+          moons: project.instruments.length,
           label: slot === 0 ? 'planet · newest' : 'planet',
         })
       }

@@ -1,0 +1,22 @@
+{
+  "type": "Topology",
+  "transform": { "scale": [1, 1], "translate": [-180, -90] },
+  "arcs": [
+    [
+      [180, 90],
+      [40, 0],
+      [0, 30]
+    ],
+    [
+      [180, 90],
+      [0, 30],
+      [40, 0]
+    ]
+  ],
+  "objects": {
+    "land": {
+      "type": "GeometryCollection",
+      "geometries": [{ "type": "Polygon", "arcs": [[0, -2]] }]
+    }
+  }
+}

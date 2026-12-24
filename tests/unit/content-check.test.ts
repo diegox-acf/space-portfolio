@@ -78,6 +78,18 @@ describe('checkContent', () => {
     )
   })
 
+  test('V13: the solar system has room for 8 projects', () => {
+    const [first] = realContent()['projects.ts'] as { slug: string }[]
+    const count = (n: number) =>
+      Array.from({ length: n }, (_, i) => ({ ...first!, slug: `project-${i + 1}` }))
+    expect(formatReport(withFile('projects.ts', count(8))).exitCode).toBe(0)
+    const nine = formatReport(withFile('projects.ts', count(9)))
+    expect(nine.exitCode).toBe(1)
+    expect(nine.text).toContain(
+      'projects.ts: 9 projects, but the solar system has room for 8 (V13)',
+    )
+  })
+
   test('every problem is listed, not only the first', () => {
     const result = checkContent({
       ...realContent(),

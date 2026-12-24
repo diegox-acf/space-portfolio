@@ -18,7 +18,7 @@ export default function NowPage() {
       title="Now"
       lead={
         <p>
-          The nursery: what I am learning and building. Updated <When value={nowUpdatedAt} />.
+          Passing through: what I am learning and building. Updated <When value={nowUpdatedAt} />.
         </p>
       }
     >

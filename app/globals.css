@@ -446,8 +446,16 @@
   .page-item > .card {
     max-width: var(--container-text);
   }
+  .stack-category + .stack-category {
+    margin-block-start: var(--spacing-4);
+  }
+  .stack-category-name {
+    margin: 0;
+    font-size: var(--text-small);
+    font-weight: var(--font-weight-bold);
+  }
   .spark-list,
-  .moon-list,
+  .instrument-list,
   .link-row,
   .role-list,
   .plain-list {
@@ -456,26 +464,26 @@
     list-style: none;
   }
   .spark-list,
-  .moon-list {
+  .instrument-list {
     display: grid;
     gap: var(--spacing-1);
   }
   .spark-list li,
-  .moon-list li {
+  .instrument-list li {
     position: relative;
     padding-inline-start: var(--spacing-6);
   }
   .spark-list li::before,
-  .moon-list li::before {
+  .instrument-list li::before {
     content: '✦';
     position: absolute;
     inset-inline-start: 0;
     color: var(--color-orange-ink);
   }
-  .moon-list li::before {
+  .instrument-list li::before {
     content: '○';
   }
-  .moon-name {
+  .instrument-name {
     font-weight: var(--font-weight-bold);
   }
   .link-row {

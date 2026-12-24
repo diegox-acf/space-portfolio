@@ -32,7 +32,7 @@ describe('buildWorld', () => {
     expect(planets.map((d) => d.orbit)).toEqual(LAYOUT.planets.orbits.slice(0, planets.length))
     planets.forEach((planet, i) => {
       expect(planet.size).toBe(LAYOUT.planets.size[projects[i]!.scope])
-      expect(planet.moons).toBe(projects[i]!.moons.length)
+      expect(planet.moons).toBe(projects[i]!.instruments.length)
     })
   })
 

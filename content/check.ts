@@ -1,5 +1,6 @@
 // The content check (FR-019 to FR-021): specs/001-plain-view/data-model.md › Rules V1–V11, and
-// V12 (the tagline) in specs/002-loading-and-hero/data-model.md › Tagline.
+// V12 (the tagline) in specs/002-loading-and-hero/data-model.md › Tagline, and V13 (room for eight
+// missions) in specs/004-landing-and-cards/data-model.md › Content changes. V1–V13 in all.
 // It returns every problem, not only the first, and the list of placeholders.
 // Output format: contracts/commands.md › Content check output. Scripts and tests only.
 import { colophon } from './colophon.ts'
@@ -14,6 +15,7 @@ import { projects } from './projects.ts'
 import { roles } from './roles.ts'
 import { contentFiles, isPlaceholder } from './schema.ts'
 import { stack } from './stack.ts'
+import { MISSION_BODIES } from '../src/lib/missions.ts'
 import { voidFeed } from './void-feed.ts'
 
 export type ContentFile = keyof typeof contentFiles
@@ -196,6 +198,15 @@ export function checkContent(input: ContentInput): CheckResult {
     }
   })
 
+  // V13: one body per mission, and the solar system has eight to offer (D-086).
+  const projectList = input['projects.ts']
+  if (Array.isArray(projectList) && projectList.length > MISSION_BODIES.length)
+    problems.push({
+      file: 'projects.ts',
+      field: '',
+      message: `${projectList.length} projects, but the solar system has room for ${MISSION_BODIES.length} (V13)`,
+    })
+
   const order = (p: Location) => files.indexOf(p.file)
   problems.sort((a, b) => order(a) - order(b))
   return { problems, placeholders }
@@ -205,7 +216,9 @@ export function checkContent(input: ContentInput): CheckResult {
 const HIDDEN = '[hidden: looks like a phone number]'
 const safe = (text: string) => (hasPhoneNumber(text) ? HIDDEN : text)
 
-const where = (l: Location) => `${l.file} › ${l.entry ? `${safe(l.entry)} › ` : ''}${safe(l.field)}`
+/** `file › entry › field`; a problem with the whole file has only its name. */
+const where = (l: Location) =>
+  [l.file, l.entry && safe(l.entry), l.field && safe(l.field)].filter(Boolean).join(' › ')
 
 /** The command's output and exit code (contracts/commands.md). */
 export function formatReport({ problems, placeholders }: CheckResult): {

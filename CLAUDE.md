@@ -49,7 +49,7 @@ Constraints that shape every change:
 | `pnpm test` | Unit and component tests (Vitest) |
 | `pnpm test:e2e` | Playwright, laptop and phone, against `pnpm start` (`BASE_URL=…` points it at a deploy). Ask Diego before a full run |
 | `pnpm lint`, `pnpm format`, `pnpm format:check`, `pnpm typecheck` | Code quality |
-| `pnpm check:content` | Checks `content/` (rules V1–V12, no phone numbers) and lists the placeholders |
+| `pnpm check:content` | Checks `content/` (rules V1–V13, no phone numbers) and lists the placeholders |
 | `pnpm check:size` | Brotli size after a build: fails if a plain page's first load is over 150 KB, the hero over 1 MB, or a plain page loads 3D code |
 | `pnpm tokens` | Regenerates `tokens/generated/` from `tokens/*.json` |
 
