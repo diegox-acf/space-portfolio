@@ -25,13 +25,15 @@ export type DestinationKind =
   | 'comet'
   | 'black-hole'
 
-/** How a landing frames the place (data-model.md › Framing; used from US2). */
+/** How a landing frames the place (data-model.md › Framing). */
 export interface Framing {
   /** The radius the camera's distance counts from. */
   radius: number
   /** The closest the camera sits, in world units. */
   min: number
-  side: 'sunlit' | 'beside' | 'approach'
+  /** Where from: Earth's sunlit side, beside the lander or the comet's tail, away from Earth, or
+   * the side the camera came from. */
+  side: 'sunlit' | 'beside' | 'outward' | 'approach'
 }
 
 export interface Destination {
@@ -124,6 +126,7 @@ export function buildWorld(lists: WorldLists): Destination[] {
           make('station', LAYOUT.station.radius, {
             host: 'earth',
             reach: 0.9,
+            framing: { radius: LAYOUT.station.radius, min: F.min, side: 'outward' },
             parts: lists.roles.length,
           }),
         ]

@@ -97,7 +97,7 @@ Names of the station, the satellites and the Moon show only while Earth's radius
 | `shift` | −0.42 of half the view | Destination left of centre (F1) |
 | `distance` | × frame radius | 4.4, at least 5.5 units; small bodies have their own `min` (the Moon's mission 2.6) |
 | `rise` | 0.5 rad | Camera height |
-| `side` | rule | `sunlit` (Earth, turned 1.1 rad beside the Moon when it is in front), `beside` (the Moon's mission, the comet), `approach` (the rest: from where the ship came) |
+| `side` | rule | `sunlit` (Earth, turned 1.1 rad beside the Moon when it is in front), `beside` (the Moon's mission, the comet), `outward` (the station: away from Earth), `approach` (the rest: from where the ship came). The view turns with the place, and `beside` and `outward` sway by 0.35 rad instead of circling all the way, so Earth never comes in front |
 
 Phone (a sheet instead of a side card): distance × 1.25, no sideways shift, the destination raised by 0.46 of half the view.
 
@@ -128,8 +128,8 @@ flying | landed ─► returning ─► hero        flying | landed ─► parke
 | `takeOff(next?)` | `landing`, `landed` | `takingOff` | `wanted = next` |
 | `airborne()` | `takingOff` | `approaching` beside `at`, or `flying` to `wanted` | `at` cleared; `inRange` keeps the destination, the ship keeps pace (D-083), or rests beside Earth at the station (D-098). The first time a visit reaches free flight this way, the first flight's help shows (autopilot open, hint), as after a launch |
 | `arrive(id)` | `flying` | `landing` | From US2. In US1: `approaching`, as feature 03 |
-| `want(address)` | any moving phase | same | Overwrites the previous `wanted` |
-| `park()` / `unpark()` | also from `landed` | `parked` / the phase before | A parked card comes back open |
+| `want(address)` | any phase | same | Overwrites the previous `wanted` |
+| `park()` / `unpark()` | also from `landed`, `landing`, `takingOff` | `parked` / the phase before | A parked card comes back open; a landing or take-off comes back as `approaching` beside the place |
 
 Everything else in feature 03's table stays, including `takeControl()`: steering during an autopilot flight clears the target, so nothing lands.
 

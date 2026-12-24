@@ -14,7 +14,17 @@ import {
 
 export type { CameraView }
 export type Scene = 'observatory' | 'system'
-export type Phase = 'hero' | 'warping' | 'flying' | 'approaching' | 'returning' | 'parked'
+export type Phase =
+  | 'hero'
+  | 'warping'
+  | 'printing'
+  | 'flying'
+  | 'approaching'
+  | 'landing'
+  | 'landed'
+  | 'takingOff'
+  | 'returning'
+  | 'parked'
 export type Warp = { direction: 'out' | 'back'; crossfade: boolean }
 
 export interface JourneyState {
@@ -27,10 +37,20 @@ export interface JourneyState {
   last: string | null
   hinted: boolean
   launchedFromHero: boolean
-  /** The flight resumes from here when it was parked (Land, Terminal). */
-  parkedFrom: 'flying' | 'approaching' | null
+  /** The flight, or its open card, resumes from here when it was parked (Terminal, a page). */
+  parkedFrom: 'flying' | 'approaching' | 'landed' | null
   /** After a Continue flight reveal, the autopilot takes over to this destination. */
   continueTo: string | null
+  /** The destination being landed on, or whose card is open; none in free flight. */
+  at: string | null
+  /** The last place asked for while something was still moving (FR-031). */
+  wanted: string | null
+  /** This visit began by an address, not on the hero (D-091). */
+  printedIn: boolean
+  /** The newest mission stops pulsing after the visit's first landing. */
+  hasLanded: boolean
+  /** Where focus goes after take-off: the menu's button when the landing began there. */
+  returnFocus: 'flight' | 'autopilot'
 
   launch: (options?: { crossfade?: boolean }) => void
   /** Always a crossfade, never the warp (FR-032). */
@@ -44,8 +64,20 @@ export interface JourneyState {
   unpark: () => void
   enterRange: (id: string) => void
   leaveRange: () => void
+  /** The autopilot is there: it lands by itself (D-089). */
   arrive: (id: string) => void
-  fly: (id: string) => void
+  fly: (id: string, from?: 'flight' | 'autopilot') => void
+  land: (id: string) => void
+  /** The card opens. */
+  touchDown: () => void
+  /** Closes the card, or calls a landing off; then flies to `next`, if any. */
+  takeOff: (next?: string) => void
+  /** Take-off has settled. */
+  airborne: () => void
+  want: (id: string | null) => void
+  /** Arriving by address: at a destination, or in free flight. */
+  printIn: (id: string | null) => void
+  printed: () => void
   takeControl: () => void
   setCamera: (view: CameraView) => void
   nextCamera: () => void
@@ -63,170 +95,254 @@ export const CAMERA_NAMES: Record<CameraView, string> = {
   chase: 'chase',
   high: 'high chase',
 }
-const inFlight = (phase: Phase) => phase === 'flying' || phase === 'approaching'
+/** The visitor has the ship. */
+export const inFlight = (phase: Phase) => phase === 'flying' || phase === 'approaching'
+/** From the swoop to the end of take-off: the autopilot and the camera wait (D-097). */
+export const atPlace = (phase: Phase) =>
+  phase === 'landing' || phase === 'landed' || phase === 'takingOff'
 const closed = { open: false, target: null }
+/** Too far to fly to until feature 06 (FR-026). */
+const FAR = '/dev/null'
 
 export function createJourneyStore(): JourneyStore {
-  return createStore<JourneyState>()((set, get) => ({
-    scene: 'observatory',
-    phase: 'hero',
-    warp: null,
-    camera: readCamera(),
-    autopilot: closed,
-    inRange: null,
-    last: null,
-    hinted: readHints().includes('flight'),
-    launchedFromHero: false,
-    parkedFrom: null,
-    continueTo: null,
+  return createStore<JourneyState>()((set, get) => {
+    /** The first free flight on this device shows its help: the menu open, and the hint. */
+    const firstFlight = () => {
+      const { hinted } = get()
+      if (!hinted) writeHint('flight')
+      return { autopilot: { open: !hinted, target: null }, hinted: true }
+    }
+    const landedAt = (id: string) => {
+      writeLast(id)
+      return { phase: 'landed' as const, at: id, last: id, hasLanded: true }
+    }
+    return {
+      scene: 'observatory',
+      phase: 'hero',
+      warp: null,
+      camera: readCamera(),
+      autopilot: closed,
+      inRange: null,
+      last: null,
+      hinted: readHints().includes('flight'),
+      launchedFromHero: false,
+      parkedFrom: null,
+      continueTo: null,
+      at: null,
+      wanted: null,
+      printedIn: false,
+      hasLanded: false,
+      returnFocus: 'flight',
 
-    launch: (options) => {
-      if (get().phase !== 'hero') return
-      set({
-        phase: 'warping',
-        warp: { direction: 'out', crossfade: options?.crossfade ?? false },
-        launchedFromHero: true,
-      })
-    },
+      launch: (options) => {
+        if (get().phase !== 'hero') return
+        set({
+          phase: 'warping',
+          warp: { direction: 'out', crossfade: options?.crossfade ?? false },
+          launchedFromHero: true,
+        })
+      },
 
-    continueFlight: (last) => {
-      if (get().phase !== 'hero') return
-      set({
-        phase: 'warping',
-        warp: { direction: 'out', crossfade: true },
-        launchedFromHero: true,
-        last,
-        continueTo: last,
-      })
-    },
+      continueFlight: (last) => {
+        if (get().phase !== 'hero') return
+        set({
+          phase: 'warping',
+          warp: { direction: 'out', crossfade: true },
+          launchedFromHero: true,
+          last,
+          continueTo: last,
+        })
+      },
 
-    swapped: () => {
-      const { phase } = get()
-      if (phase === 'warping') set({ scene: 'system' })
-      else if (phase === 'returning') set({ scene: 'observatory' })
-    },
+      swapped: () => {
+        const { phase } = get()
+        if (phase === 'warping') set({ scene: 'system' })
+        else if (phase === 'returning') set({ scene: 'observatory' })
+      },
 
-    revealed: () => {
-      const { phase, hinted, continueTo } = get()
-      if (phase === 'returning') {
-        set({ phase: 'hero', warp: null, scene: 'observatory' })
-        return
-      }
-      if (phase !== 'warping') return
-      if (continueTo) {
+      revealed: () => {
+        const { phase, continueTo } = get()
+        if (phase === 'returning') {
+          set({ phase: 'hero', warp: null, scene: 'observatory' })
+          return
+        }
+        if (phase !== 'warping') return
+        if (continueTo) {
+          set({
+            phase: 'flying',
+            warp: null,
+            scene: 'system',
+            autopilot: { open: false, target: continueTo },
+            continueTo: null,
+            returnFocus: 'flight',
+          })
+          return
+        }
+        set({ phase: 'flying', warp: null, scene: 'system', ...firstFlight() })
+      },
+
+      returnToHero: (options) => {
+        if (!inFlight(get().phase)) return
+        set({
+          phase: 'returning',
+          warp: { direction: 'back', crossfade: options?.crossfade ?? false },
+          autopilot: closed,
+          inRange: null,
+          wanted: null,
+        })
+      },
+
+      returnHidden: () => {
+        if (get().phase !== 'parked') return
+        set({
+          phase: 'hero',
+          scene: 'observatory',
+          warp: null,
+          autopilot: closed,
+          inRange: null,
+          parkedFrom: null,
+          at: null,
+          wanted: null,
+        })
+      },
+
+      park: () => {
+        const { phase, at } = get()
+        if (inFlight(phase) || phase === 'landed')
+          set({ phase: 'parked', parkedFrom: phase as 'flying' | 'approaching' | 'landed' })
+        // On its way in or out: it comes back in free flight, beside the destination.
+        else if (atPlace(phase))
+          set({ phase: 'parked', parkedFrom: 'approaching', at: null, inRange: at, wanted: null })
+      },
+
+      unpark: () => {
+        const { phase, parkedFrom } = get()
+        if (phase !== 'parked') return
+        set({ phase: parkedFrom ?? 'flying', parkedFrom: null })
+      },
+
+      enterRange: (id) => {
+        if (!inFlight(get().phase)) return
+        writeLast(id)
+        set({ phase: 'approaching', inRange: id, last: id })
+      },
+
+      leaveRange: () => {
+        if (get().phase !== 'approaching') return
+        set({ phase: 'flying', inRange: null })
+      },
+
+      arrive: (id) => {
+        if (!inFlight(get().phase) || id === FAR) return
+        set({ phase: 'landing', at: id, inRange: null, autopilot: closed })
+      },
+
+      fly: (id, from = 'flight') => {
+        if (!inFlight(get().phase)) return
+        // data-model.md › Journey: fly(id) → flying; the range is counted again on arrival.
         set({
           phase: 'flying',
-          warp: null,
-          scene: 'system',
-          autopilot: { open: false, target: continueTo },
-          continueTo: null,
+          inRange: null,
+          autopilot: { open: false, target: id },
+          returnFocus: from,
         })
-        return
-      }
-      if (!hinted) writeHint('flight')
-      set({
-        phase: 'flying',
-        warp: null,
-        scene: 'system',
-        autopilot: { open: !hinted, target: null },
-        hinted: true,
-      })
-    },
+      },
 
-    returnToHero: (options) => {
-      if (!inFlight(get().phase)) return
-      set({
-        phase: 'returning',
-        warp: { direction: 'back', crossfade: options?.crossfade ?? false },
-        autopilot: closed,
-        inRange: null,
-      })
-    },
+      land: (id) => {
+        if (!inFlight(get().phase) || id === FAR) return
+        set({ phase: 'landing', at: id, inRange: null, autopilot: closed, returnFocus: 'flight' })
+      },
 
-    returnHidden: () => {
-      if (get().phase !== 'parked') return
-      set({
-        phase: 'hero',
-        scene: 'observatory',
-        warp: null,
-        autopilot: closed,
-        inRange: null,
-        parkedFrom: null,
-      })
-    },
+      touchDown: () => {
+        const { phase, at } = get()
+        if (phase === 'landing' && at) set({ ...landedAt(at), wanted: null })
+      },
 
-    park: () => {
-      const { phase } = get()
-      if (phase !== 'flying' && phase !== 'approaching') return
-      set({ phase: 'parked', parkedFrom: phase })
-    },
+      takeOff: (next) => {
+        const { phase } = get()
+        if (phase !== 'landing' && phase !== 'landed') return
+        set({ phase: 'takingOff', wanted: next ?? null })
+      },
 
-    unpark: () => {
-      const { phase, parkedFrom } = get()
-      if (phase !== 'parked') return
-      set({ phase: parkedFrom ?? 'flying', parkedFrom: null })
-    },
+      airborne: () => {
+        const { phase, at, wanted } = get()
+        if (phase !== 'takingOff') return
+        if (wanted)
+          set({
+            phase: 'flying',
+            at: null,
+            inRange: null,
+            autopilot: { open: false, target: wanted },
+            returnFocus: 'flight',
+          })
+        else set({ phase: 'approaching', at: null, inRange: at, ...firstFlight() })
+      },
 
-    enterRange: (id) => {
-      if (!inFlight(get().phase)) return
-      writeLast(id)
-      set({ phase: 'approaching', inRange: id, last: id })
-    },
+      want: (id) => set({ wanted: id }),
 
-    leaveRange: () => {
-      if (get().phase !== 'approaching') return
-      set({ phase: 'flying', inRange: null })
-    },
+      printIn: (id) => {
+        const { phase } = get()
+        if ((phase !== 'hero' && phase !== 'parked') || id === FAR) return
+        set({
+          phase: 'printing',
+          scene: 'system',
+          warp: null,
+          at: id,
+          wanted: null,
+          inRange: null,
+          autopilot: closed,
+          parkedFrom: null,
+          // A paused flight that goes on isn't a visit that began by an address.
+          printedIn: get().printedIn || phase === 'hero',
+          returnFocus: 'flight',
+        })
+      },
 
-    arrive: (id) => {
-      if (!inFlight(get().phase)) return
-      writeLast(id)
-      set({
-        phase: 'approaching',
-        inRange: id,
-        last: id,
-        autopilot: { ...get().autopilot, target: null },
-      })
-    },
+      printed: () => {
+        const { phase, at } = get()
+        if (phase !== 'printing') return
+        set(at ? landedAt(at) : { phase: 'flying', ...firstFlight() })
+      },
 
-    fly: (id) => {
-      if (!inFlight(get().phase)) return
-      // data-model.md › Journey: fly(id) → flying; the range is counted again on arrival.
-      set({ phase: 'flying', inRange: null, autopilot: { open: false, target: id } })
-    },
+      takeControl: () => {
+        const { autopilot } = get()
+        if (autopilot.target !== null)
+          set({ autopilot: { ...autopilot, target: null }, wanted: null })
+      },
 
-    takeControl: () => {
-      const { autopilot } = get()
-      if (autopilot.target !== null) set({ autopilot: { ...autopilot, target: null } })
-    },
+      setCamera: (view) => {
+        if (atPlace(get().phase)) return
+        writeCamera(view)
+        set({ camera: view })
+      },
 
-    setCamera: (view) => {
-      writeCamera(view)
-      set({ camera: view })
-    },
+      nextCamera: () => {
+        const next = ORDER[(ORDER.indexOf(get().camera) + 1) % ORDER.length] ?? 'high'
+        get().setCamera(next)
+      },
 
-    nextCamera: () => {
-      const next = ORDER[(ORDER.indexOf(get().camera) + 1) % ORDER.length] ?? 'high'
-      get().setCamera(next)
-    },
+      toggleAutopilot: (open) => {
+        const { autopilot, phase } = get()
+        if (atPlace(phase)) return
+        set({ autopilot: { ...autopilot, open: open ?? !autopilot.open } })
+      },
 
-    toggleAutopilot: (open) => {
-      const { autopilot } = get()
-      set({ autopilot: { ...autopilot, open: open ?? !autopilot.open } })
-    },
-
-    reset: () =>
-      set({
-        scene: 'observatory',
-        phase: 'hero',
-        warp: null,
-        autopilot: closed,
-        inRange: null,
-        launchedFromHero: false,
-        parkedFrom: null,
-        continueTo: null,
-      }),
-  }))
+      reset: () =>
+        set({
+          scene: 'observatory',
+          phase: 'hero',
+          warp: null,
+          autopilot: closed,
+          inRange: null,
+          launchedFromHero: false,
+          parkedFrom: null,
+          continueTo: null,
+          at: null,
+          wanted: null,
+          returnFocus: 'flight',
+        }),
+    }
+  })
 }
 
 let shared: JourneyStore | undefined
