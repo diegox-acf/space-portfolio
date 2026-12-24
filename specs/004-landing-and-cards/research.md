@@ -198,3 +198,18 @@ An autopilot flight now ends in a landing (D-089). Until US2 is built, it ends b
 
 - **`sp:last` can hold `/dev/null`** from feature 03. It can't be landed on now, so it no longer counts as a valid last destination and Continue flight doesn't show for it.
 - **Projects with the same date** are already ordered by title everywhere on the site (`content/index.ts`). The missions use that same order. The spec's "order of the content list" means this list.
+
+## R14 · Where the flight starts
+
+**Decision** ([D-097](../../docs/decisions.md)): the study's spot beside Earth, and when something is in range there, the first clear spot found by turning around Earth in steps of 15°, a little to each side in turn. A pure function of the positions, in `logic/start.ts`.
+
+**Measured** for every day of 20 years from 2026-12-23, with the planets, the four asteroids and the comet:
+
+| Start | Days with something in range | Days inside a planet |
+|---|---|---|
+| The study's fixed spot | 311 of 7,305, all Mars (next: 11 February to 7 March 2027) | 16 |
+| With the turn | **0**; the usual spot on 6,994 days, at most 60° away on the rest | 0 |
+
+Nothing else comes near the chosen spot: the closest are an asteroid (7.0 units off, reach 4.0) and Venus (9.2 units off, reach 4.4).
+
+**Alternatives considered**: *a fixed spot further out or on the sun's side*: Mars, or Venus, moves through any single one. *Making Mars's reach smaller*: it would feel different from every other planet.

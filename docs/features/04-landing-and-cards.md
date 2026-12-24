@@ -25,7 +25,7 @@ Reference render: [explorations/space-real-system-study.html](../explorations/sp
 - Earth: real continents, ice, deserts, clouds, city lights on the night side, today's time of day. Around it: the station (Experience), six satellites (Stack), the Moon.
 - Missions: the newest project goes nearest home; scope sets the craft (S flyby, M orbiter, L lander; on a gas giant, an orbiter with an entry probe).
 - The main belt with the 4 experiment asteroids, the Kuiper belt, the 4 probes leaving the system, the comet (Now, a placeholder until feature 07), the black hole far beyond (a placeholder until feature 06).
-- The flight starts beside Earth, outside every land range, facing the sun. Uranus, Neptune and Pluto are scenery: a short note when clicked, not in the autopilot.
+- The flight starts beside Earth, outside every land range on every date, facing the sun ([D-097](../decisions.md)). Uranus, Neptune and Pluto are scenery: a short note when clicked, not in the autopilot.
 - Budgets hold: under 100 draw calls and 150k triangles in view on every tier ([design/world-3d.md](../design/world-3d.md) › Budgets; the study is at the edge; paint grids bring it down, [D-094](../decisions.md)).
 
 **Hover in the world (desktop)**
@@ -49,7 +49,7 @@ Reference render: [explorations/space-real-system-study.html](../explorations/sp
 | Destination | Card content |
 |---|---|
 | Sun (`/about`) | Mission patch header, full name, bio, links |
-| Satellites around Earth (`/stack`) | Stack by star type (core / regular / occasional) and category |
+| Satellites around Earth (`/stack`) | Stack by star type (core / regular / occasional) and category; the plain page groups it the same way ([D-097](../decisions.md)) |
 | Station (`/experience`) | Mission log: 5 role modules with patches, step through with tabs or arrows |
 | Earth (`/contact`) | Kicker "Earth · home · contact"; email and social links; clicking email plays the "transmission" animation |
 | Mission (`/projects/<slug>`) | Kicker "[Body] · [craft] mission"; title, tagline, date, role, scope, stack chips, screenshot or clip, summary, highlights, instruments, links, **Next mission →** ([D-050](../decisions.md), [D-086](../decisions.md)) |
@@ -59,6 +59,8 @@ Reference render: [explorations/space-real-system-study.html](../explorations/sp
 
 Every card has: **Take off** (and Esc) as a button at the bottom, **Share** (copy the URL), and a link to the same content in plain view.
 
+**The HUD while a card is open** ([D-097](../decisions.md)): Autopilot and Camera are disabled; Boost, the prompt and the hints are hidden; Observatory, Terminal and Plain view close the card first and then work as in flight.
+
 **Take off:** reverses the swoop and the card animation; returns to flight near the destination.
 
 **URLs and history**
@@ -67,7 +69,7 @@ Every card has: **Take off** (and Esc) as a button at the bottom, **Share** (cop
 - Routes are the same as plain view (feature 01), so a URL works in both modes.
 
 **Deep links**
-- Opening a destination URL directly: the plain page shows first, readable at once, with no loading screen ([D-091](../decisions.md)). If the universe is available, skip the hero and play **S4 halftone print-in** (~1 s) when the scene is ready, already in orbit around that destination, card open. If the visitor has already scrolled or pressed something, or the scene isn't ready after 8 seconds, the page stays and offers "Enter the universe" ([D-096](../decisions.md)). For the rest of that visit the Observatory button reads "Start from the beginning" and goes to the hero.
+- Opening a destination URL directly: the plain page shows first, readable at once, with no loading screen ([D-091](../decisions.md)). If the universe is available, skip the hero and play **S4 halftone print-in** (~1 s) when the scene is ready, already in orbit around that destination, card open. If the visitor has already scrolled or pressed something, or the scene isn't ready after 8 seconds, the page stays and offers "Enter the universe" ([D-096](../decisions.md)). For the rest of that visit the Observatory button reads "Start from the beginning" ("Start" on a phone) and goes to the hero.
 - Without WebGL: the plain page (it's the same URL).
 - Links followed in the home page's plain sections or on a plain page open the plain page; Back returns to the same spot ([D-092](../decisions.md)). "Enter the universe" on a destination's page arrives at that destination: the page stays readable while the button counts up, then S4 plays.
 - `/projects`, `/experiments` and `/extras` keep forwarding to that section of the home page ([D-093](../decisions.md)).

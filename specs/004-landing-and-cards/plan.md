@@ -2,7 +2,7 @@
 
 **Branch**: `004-landing-and-cards` | **Date**: 2026-12-23 | **Spec**: [spec.md](./spec.md) (approved 2026-12-23, after clarify D-089 to D-093)
 
-**Status**: Approved by Diego, 2026-12-23 (recorded as D-094 to D-096)
+**Status**: Approved by Diego, 2026-12-23 (recorded as D-094 to D-096; amended after the analysis by D-097)
 
 ## Summary
 
@@ -119,7 +119,7 @@ src/
 └── universe/
     ├── universe.tsx         split: address handling moves to address.ts; System as first scene
     ├── print-in.ts          NEW: S4 on the warp's 2D canvas
-    ├── logic/               NEW ephemeris, clocks, scale, missions (placing), pointing, label-place, reticle,
+    ├── logic/               NEW ephemeris, clocks, scale, start, missions (placing), pointing, label-place, reticle,
     │                        landing, address; REWRITTEN world, range; orbits removed
     └── system/
         ├── bodies.ts, paint.ts, earth-land.ts, earth.ts, planets.ts, moon.ts, station.ts, satellites.ts,
@@ -200,7 +200,9 @@ any failure ─► the plain page of this address, notice, "try again"
 | Copying the 3D canvas each frame is slow on a phone | It lasts 1 s and can run at half resolution, since the dots are coarse. Checked on the Android phone in step 5 |
 | Fast Back presses while the router is still moving | One address change at a time and one `wanted`; a browser test presses Back three times quickly |
 | The plain page and the card differ in some detail | The same components, and a test compares the text of every destination |
-| Planet positions change what tests see from day to day | Every spec sets the date; no test reads the real one |
+| Planet positions change what tests see from day to day | The shared test setup sets the date; no test reads the real one |
+| A rule holds today and breaks on another date, as the start point did with Mars | Rules that depend on positions are unit-tested over many dates, the start over every day for 20 years (R14) |
+| Plain-page tests start the 3D once addresses can (US3) | A shared helper remembers plain view for them; only the arrival spec lets it start |
 
 ## Complexity Tracking
 

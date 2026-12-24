@@ -50,7 +50,7 @@ The path from first paint to reading content, with timings. Each step names the 
 ## Shared links (deep links) · feature 04
 
 - Opening `/projects/[slug]` directly skips the hero. The plain page is readable at once; when the scene is ready it prints in over it (**S4 halftone print-in**, a ~1 s intro), then straight into that destination's close-up with the card open.
-- The card has a "start from the beginning" link to the hero.
+- For the rest of that visit the Observatory button leads to the hero as "Start from the beginning" ("Start" on a phone) ([D-096](../decisions.md), [D-097](../decisions.md)).
 - If the visitor has already scrolled or pressed something, the plain page stays and offers "Enter the universe" ([D-091](../decisions.md)).
 - Links followed while reading plain content stay plain ([D-092](../decisions.md)).
 - Without WebGL, the same URL simply shows the plain page.

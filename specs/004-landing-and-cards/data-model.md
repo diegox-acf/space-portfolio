@@ -30,6 +30,18 @@ A real object of the solar system.
 
 Reduced motion multiplies both rates by `motion.orbits.reduced`.
 
+## Comet (constant, `src/universe/system/comet.ts`)
+
+| Field | Type | Rule |
+|---|---|---|
+| `orbit` | ellipse | Made up (D-097): 18 AU, eccentricity 0.965, nearest the sun toward longitude 200°, reached 1.4 years after `Clocks.start`; never drawn closer than 0.25 AU. Moves on the planet clock |
+
+## Start (computed once per flight, `src/universe/logic/start.ts`)
+
+| Field | Type | Rule |
+|---|---|---|
+| `spot` | `{ x, z, heading }` | 6.4 units out from Earth and 1.2 aside, facing the sun. If any destination is in range there, turn around Earth by 15°, −15°, 30°, −30° … and take the first clear spot ([R14](./research.md)) |
+
 ## Mission (computed from the content, `src/universe/logic/missions.ts`)
 
 | Field | Type | Rule |
@@ -48,7 +60,7 @@ The kicker is plain text used by the card **and** the plain project page, so thi
 |---|---|---|
 | `id` | plain page path | As feature 03 |
 | `kind` | `sun` \| `earth` \| `station` \| `satellites` \| `mission` \| `asteroid` \| `probe` \| `comet` \| `black-hole` | |
-| `name`, `label` | text | Name and kind on the printed label |
+| `name`, `label` | text | Name and kind on the printed label; the kinds are listed in [landing-dom.md](./contracts/landing-dom.md#reticle-and-label) |
 | `group` | autopilot group | Unchanged from feature 03 |
 | `host` | body id or none | What it circles or sits on |
 | `radius` | number | For range, framing and the hit area |
@@ -69,9 +81,9 @@ Bodies with no mission. `{ id, name, note }`: a click or tap shows the note for 
 | Field | Type | Rule |
 |---|---|---|
 | `spots` | list of `{ id, x, y, radius, inner? }` | Screen positions of what is in front of the camera |
-| `target` | id or none | Smallest `distance ÷ max(14, radius + 8)`, at or under 1; a ring gives way inside its `inner` body's disc + 4 px |
+| `target` | id or none | Smallest `distance ÷ max(14, radius + 8)`, at or under 1; a ring gives way inside its `inner` body's disc + `innerPad` |
 | `held` | id or none | On a phone: the destination whose label shows after the first tap; cleared by a tap elsewhere, steering or a landing |
-| `reticle` | `{ x, y, size, stretch }` | `size = max(34, radius × 2 + 22)`; stretch only within 170 px of the black hole |
+| `reticle` | `{ x, y, size, stretch }` | `size = max(reticleMin, radius × 2 + reticlePad)`; stretch only within 170 px of the black hole |
 | `label` | `{ x, y, side }` | Above when it fits, else below; 26 px gap; at least 8 px inside the screen |
 
 Names of the station, the satellites and the Moon show only while Earth's radius on screen is at least 40 px.
@@ -107,12 +119,12 @@ flying | landed ─► returning ─► hero        flying | landed ─► parke
 
 | Action | From | To | Also |
 |---|---|---|---|
-| `printIn(id \| none)` | `hero`, before any scene shows, or `parked` | `printing` | `scene = system`, `at = id` |
-| `printed()` | `printing` | `landed` with `at`, else `flying` | |
+| `printIn(id \| none)` | `hero`, on any address but `/` (also after the hero has shown, D-092), or `parked` | `printing` | `scene = system`, `at = id`. With `none` from `parked`, the ship stays where it was |
+| `printed()` | `printing` | `landed` with `at`, else `flying` | With `at`, it counts as a landing: `last = id`, `hasLanded = true`. Without, the first flight's help shows as after a launch |
 | `land(id)` | `flying`, `approaching` | `landing` | `at = id`; ignored in any other phase, so a second press does nothing. Only for `landable` destinations |
 | `touchDown()` | `landing` | `landed` | `last = id`, `hasLanded = true` |
 | `takeOff(next?)` | `landing`, `landed` | `takingOff` | `wanted = next` |
-| `airborne()` | `takingOff` | `approaching` beside `at`, or `flying` to `wanted` | `at` cleared; `inRange` keeps the destination, the ship keeps pace (D-083) |
+| `airborne()` | `takingOff` | `approaching` beside `at`, or `flying` to `wanted` | `at` cleared; `inRange` keeps the destination, the ship keeps pace (D-083). The first time a visit reaches free flight this way, the first flight's help shows (autopilot open, hint), as after a launch |
 | `arrive(id)` | `flying` | `landing` | From US2. In US1: `approaching`, as feature 03 |
 | `want(address)` | any moving phase | same | Overwrites the previous `wanted` |
 | `park()` / `unpark()` | also from `landed` | `parked` / the phase before | A parked card comes back open |
@@ -152,9 +164,9 @@ Everything else in feature 03's table stays, including `takeControl()`: steering
 | Where | Change |
 |---|---|
 | `projects.ts`, `schema.ts` | `moons` → `instruments`; still 0–2 of `{ name, description }` (rule V5) |
-| Plain pages (FR-028) | A project's kicker comes from `Mission.kicker`; "Sub-features" becomes "Instruments"; the Now page says "Passing through" instead of "The nursery". "Next project →" stays |
+| Plain pages (FR-028) | A project's kicker comes from `Mission.kicker`; "Sub-features" becomes "Instruments"; the Now page says "Passing through" instead of "The nursery"; the Stack page groups by category inside each level of use. "Next project →" stays |
 | `check.ts` | **V13**: at most 8 projects: "9 projects, but the solar system has room for 8" |
-| `colophon.ts` | A "Solar system" section: what is bent (six lines, FR-002) and the Natural Earth credit |
+| `colophon.ts` | A "Solar system" section: what is bent (six lines, FR-002), that the comet is made up, and the Natural Earth credit |
 
 ## Tokens (added to `tokens/motion.json`)
 
@@ -166,7 +178,7 @@ Everything else in feature 03's table stays, including `takeControl()`: steering
 | `duration.transmission` | 1600 ms (300 reduced) | Study |
 | `landing` | `cardAt` 0.72, `shipGone` 0.45, `lead` 0.35 rad, `turn` 0.7 rad, `drift` 0.05 rad/s | Study |
 | `framing` | The numbers under Framing | Study, D-087 |
-| `pointing` | `grow` 1.06, `minReach` 14, `pad` 8, `gap` 26, `inset` 8, `stretchWithin` 170, `stretch` 1.1, `namesFrom` 40 | Study |
+| `pointing` | `grow` 1.06, `minReach` 14, `pad` 8, `innerPad` 4, `reticleMin` 34, `reticlePad` 22, `gap` 26, `inset` 8, `stretchWithin` 170, `stretch` 1.1, `namesFrom` 40 | Study |
 | `clocks` | `mercury` 120 s, `station` 40 s | D-085 |
 | `print` | `cell` 1/34 of the short side | Study |
 | `sheet` | `dismiss` 80 px, `height` 0.7 | Study, components.md |

@@ -20,7 +20,9 @@ Scenery notes: "[Body]: no mission yet." for a body without a project; "The blac
 
 ## The start
 
-Beside Earth, 6.4 units out and 1.2 aside, facing the sun, with nothing in range. The edge is at 100 units.
+Beside Earth, 6.4 units out and 1.2 aside, facing the sun. When something is in range there, the nearest clear spot around Earth instead (data-model › Start). Nothing is in range on any date. The edge is at 100 units.
+
+The comet's path is made up and starts the same on every visit (data-model › Comet).
 
 ## Names tests can read
 
@@ -42,5 +44,6 @@ Objects carry a `name`, read through three's devtools hook as in feature 03:
 | Draw calls and triangles at the start, at Earth and at the satellites | < 100 and < 150,000 |
 | Planet longitudes on the five dates in [research R2](../research.md) | within 2° |
 | The Moon's angle from the sun on those dates | within 12° (one day) |
-| Any destination from the start, by hand with boost | ≤ 10 s |
+| Destinations in range at the start, every day for 20 years from 2026-12-23 | 0 |
+| Any destination from the start, by hand with boost, on the five dates | ≤ 10 s |
 | Everything in range or pointed at resolves to one destination | Always |

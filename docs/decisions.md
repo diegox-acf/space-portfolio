@@ -616,3 +616,15 @@ Study pages referenced below live in [explorations/](explorations/).
 - **Why:** nobody is interrupted while reading, and a slow phone never swaps the page late. Eight seconds is what the hero's loading screen already waits before offering plain view.
 - **Rejected:** no time limit; a full wash of night colour before the dots, as in the study, because the text would vanish at once.
 - **Amends** D-091 (the 8 seconds). **No new dependency and no page policy change** in D-094 to D-096.
+
+**D-097 · Fixes from the analysis of feature 004** · 2026-12-23 · From `/speckit-analyze` on feature 004
+- **Decided (Diego took the recommended options):**
+  - **The start is clear on every date.** The fixed spot beside Earth fell inside Mars's land range on 311 days in 20 years (next 11 February to 7 March 2027) and inside Mars itself on 16. When the usual spot isn't clear, the ship starts at the nearest clear one around Earth, in steps of 15°. Checked for every day of 20 years: there always is one, at most 60° away.
+  - **Stack:** the plain Stack page also groups by category inside each star type, so the page and the card match.
+  - **While a card is open:** Autopilot and Camera are disabled, and Boost, the prompt and the hints are hidden. Observatory, Terminal and Plain view keep working, and close the card first.
+  - **"Start from the beginning"** is written out on a laptop. On a phone the button shows the patch and "Start".
+  - **The comet is made up,** and the colophon says so: its path is the same on every visit, always 1.4 years before it reaches the sun.
+  - **Arriving by a shared link counts as a landing.** The first flight's help then shows after the first take-off.
+- **Why:** everything else in the system is real, so what isn't must be said (D-084); the start must hold on any day; a card and its page must not differ.
+- **Rejected:** a start spot fixed further out (Mars moves through any one spot); category labels only on the card.
+- **Amends** D-086 (the start point) and D-096 (the button's text).

@@ -15,13 +15,13 @@ Replaces [feature 03's flight-routes.md](../../003-launch-and-flight/contracts/f
 | 3 | **A landing settles** (card open) at A | `push(A)`, no scrolling; the title becomes the page's | +1 |
 | 4 | **Take-off settles** at A, opened from free flight | `back()` to the `/system` behind it | −1 |
 | 5 | **Take-off settles** at A, reached any other way (shared link, Next mission, Back or Forward) | `replace('/system')` | 0 |
-| 6 | **A landing called off** (Esc or Take off during the swoop) | Nothing if the address never changed; else rule 4 or 5 | 0 or as 4–5 |
+| 6 | **A landing called off** (Esc or Take off during the swoop) | Nothing when the address is still `/system`; else rule 4 or 5 (for example on the way to the next mission) | 0 or as 4–5 |
 | 7 | **Next mission** at A | Take off, fly, land at B; the address goes straight from A to B | +1 (rule 3) |
 | 8 | **Back or Forward to a destination** while the System shows | From a card: take off, short autopilot flight, land. In flight: fly there and land | – |
 | 9 | **Back or Forward to `/system`** while landed | Take off | – |
 | 10 | **`/`** while the System shows (003) | A card closes first, then the reverse warp | – |
 | 11 | **Several quick Back or Forward presses** | Only the last one counts: the current motion ends and the ship goes to the last address | – |
-| 12 | **The visitor steers** during a flight started by rule 8 | The ship is theirs (D-077); the address settles by rule 4 or 5 | as 4–5 |
+| 12 | **The visitor steers** during a flight started by rule 7 or 8 | The ship is theirs (D-077); the address settles by rule 4 or 5 | as 4–5 |
 | 13 | **Observatory button** (003) | `back()` when the entry behind `/system` is the hero, else `push('/')`. From a card, the card closes first | −1 or +1 |
 | 14 | **Terminal** (003, until feature 05) | From a card, take off first; then park, and S3 to the plain map at `/system` | – |
 | 15 | **`/dev/null`** picked in the autopilot (until feature 06) | Park, S3 to its plain page; `sp:view` unchanged | +1 |
@@ -53,7 +53,7 @@ A failure while loading shows the page with the notice and "try again", which tr
 | # | On | Leads to |
 |---|---|---|
 | 25 | A destination's page | That destination: the page stays while loading, the button counts up, then S4 with the card open |
-| 26 | `/system` | Free flight beside Earth, the same way |
+| 26 | `/system` | Free flight beside Earth, the same way. A paused flight resumes where it was |
 | 27 | Any other page (002) | The hero |
 
 It is on offer whenever the device can run the universe and the flight isn't showing. That includes destination pages opened by a link from the hero's plain sections (D-092), where the universe is already loaded and S4 plays at once.
@@ -61,7 +61,7 @@ It is on offer whenever the device can run the universe and the flight isn't sho
 ## Links on plain pages
 
 28. A link from the home page's plain sections or any plain page opens the plain page. Back returns to the same scroll position. Reloading that page counts as opening its address directly (rule 21).
-29. **Forward from the hero** to `/system` or a destination: the plain page, as in feature 03. Arriving by history never launches from the hero.
+29. **Forward from the hero** to `/system` or a destination: the plain page, as in feature 03, with "Enter the universe" on offer. Arriving by history never launches from the hero.
 
 ## Scroll, focus and title
 
@@ -70,4 +70,4 @@ It is on offer whenever the device can run the universe and the flight isn't sho
 
 ## Tests
 
-`tests/e2e/flight-routes.spec.ts` covers rules 3–19 and 28–29. `tests/e2e/arrive.spec.ts` covers 20–27 and "the page wins", each at laptop and phone size. `tests/unit/address.test.ts` covers rules 3–6 and 12 as a table.
+`tests/e2e/flight-routes.spec.ts` covers rules 3–19 and 28–29. `tests/e2e/arrive.spec.ts` covers 20–27 and "the page wins", each at laptop and phone size. `tests/unit/address.test.ts` covers rules 3–7 and 12 as a table.

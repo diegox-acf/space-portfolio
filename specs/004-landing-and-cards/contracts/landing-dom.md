@@ -12,7 +12,7 @@ While a page is being replaced by an arrival, the layer is fixed, full size and 
 
 | Attribute | Values | New or changed |
 |---|---|---|
-| `data-journey` | feature 03's, plus `printing`, `landing`, `landed`, `taking-off` | Changed |
+| `data-journey` | feature 03's, plus `printing`, `landing`, `landed`, `takingOff` (the store's own names) | Changed |
 | `data-at` | destination path, or absent | New |
 | `data-hover` | destination path, or absent | New: what the reticle is on |
 | `data-in-range` | destination path, or absent | As before |
@@ -23,6 +23,7 @@ On `<html>`: `data-touched` once the visitor has scrolled, pressed or typed.
 
 - Drawn as page elements over the canvas, moved with transforms only.
 - **Laptop**: shown while the pointer is on a destination in free flight. The label has the name, the kind and a leader line. The normal pointer stays.
+- **Kinds**: "the sun" · "Earth · home" · "space station · in Earth orbit" · "satellites around Earth" · "[Body] · [craft] mission" (plus "· newest") · "asteroid · main belt" · "probe · leaving the solar system" · "comet · passing through" · "black hole · far beyond the system". The name above it is the destination's, so a mission shows the project's title.
 - **Phone**: the first tap shows the reticle and the label with a second line, "Tap again to go". A tap elsewhere, steering or a landing clears it.
 - **Scenery**: a click or tap shows its note in the camera note's place. It is announced, too.
 - **Reduced motion**: they appear and disappear without snap, growth or pulse.
@@ -60,6 +61,8 @@ The same landing never starts twice. Esc during the swoop calls it off.
 
 - **Order**: Take off is first in the footer and always visible; only `.land-scroll` scrolls. `tabindex="0"` is there only while it overflows.
 - **Laptop** (640 px and wider): right side, up to 390 px wide, C1 iris out of the destination. **Phone**: bottom sheet up to 70 % of the height, C2 print run. The same elements in both.
+- **Headings**: one level under the card's `h2`: `h3` for parts, stack groups and roles, `h4` for the parts of a role.
+- **Same content as the plain page**: defined in FR-023. The test reads the plain page's content, without its `h1`, intro line and "Next project", and finds every text in the card, tab by tab.
 - **Forced colours**: borders come from the system colours; nothing is told by colour alone.
 - **Take off · Esc** reads "Take off" to screen readers, with `aria-keyshortcuts="Escape"`. On touch the "· Esc" is hidden.
 
@@ -87,7 +90,9 @@ The email button is an `<a href="mailto:…">`. Pressing it plays the "transmiss
 | Next mission | Stays on the flight area during the flight, then the new heading |
 | The card returns after a park | The card's heading |
 
-The HUD bar stays usable by mouse and touch while landed, and out of the Tab order. The Observatory button reads "Start from the beginning" for the whole visit when the visit began by an address.
+While landed the HUD bar is out of the Tab order. By mouse and touch, Observatory, Terminal and Plain view keep working; Autopilot and Camera are disabled from the swoop to the end of take-off; Boost, the land prompt and the first flight's hint aren't shown (D-097).
+
+When the visit began by an address, the Observatory button is named "Start from the beginning" for the whole visit. A laptop shows that text in place of "Diegox"; a phone shows the patch and "Start".
 
 ## Announcements
 
