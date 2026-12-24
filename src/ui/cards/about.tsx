@@ -2,7 +2,7 @@ import type { Profile } from '../../../content/schema.ts'
 import { Markdown } from '../markdown.tsx'
 import { MissionPatch } from '../mission-patch.tsx'
 import { ContactLinks } from './contact-links.tsx'
-import type { Form } from './parts.tsx'
+import { Dots, type Form } from './parts.tsx'
 
 /** Under the bio: the tagline's lead and every phrase, page text in every mode (D-066). */
 function AboutTagline({ tagline }: { tagline: Profile['tagline'] }) {
@@ -15,7 +15,18 @@ function AboutTagline({ tagline }: { tagline: Profile['tagline'] }) {
 }
 
 /** About: the short bio on the home page; the patch, name, bio and links on the About page. */
-export function AboutCard({ profile, form }: { profile: Profile; form: Form }) {
+export function AboutCard({
+  profile,
+  form,
+  kicker,
+  titleId,
+}: {
+  profile: Profile
+  form: Form
+  /** On the landing card: what the place is; the nickname then joins the location. */
+  kicker?: string
+  titleId?: string
+}) {
   if (form === 'short')
     return (
       <>
@@ -27,9 +38,17 @@ export function AboutCard({ profile, form }: { profile: Profile; form: Form }) {
     <article className="card about-card">
       <MissionPatch size="large" label="Mission patch" />
       <div>
-        <p className="kicker">{profile.nickname}</p>
-        <h2 className="card-title">{profile.fullName}</h2>
-        {profile.location ? <p className="card-meta">{profile.location}</p> : null}
+        <p className="kicker">{kicker ?? profile.nickname}</p>
+        <h2 className="card-title" id={titleId} tabIndex={titleId ? -1 : undefined}>
+          {profile.fullName}
+        </h2>
+        {kicker ? (
+          <p className="card-meta">
+            <Dots parts={[profile.nickname, profile.location]} />
+          </p>
+        ) : profile.location ? (
+          <p className="card-meta">{profile.location}</p>
+        ) : null}
         <Markdown>{profile.bio}</Markdown>
         <AboutTagline tagline={profile.tagline} />
         <ContactLinks links={profile.links} />

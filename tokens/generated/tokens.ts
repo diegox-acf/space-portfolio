@@ -319,9 +319,11 @@ export const layout = {
   width: {
     page: 1040,
     text: 680,
+    card: 390,
   },
   breakpoint: {
     laptop: 760,
+    card: 640,
   },
   nudge: {
     lift: 2,

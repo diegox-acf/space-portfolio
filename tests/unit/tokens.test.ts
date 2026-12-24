@@ -37,6 +37,9 @@ describe('token generator', () => {
     expect(css).toContain('--text-body: 16px;')
     expect(css).toContain('--radius-card: 14px;')
     expect(css).toContain('--breakpoint-laptop: 760px;')
+    // The landing card: a sheet under this width, a card on the right from it up (landing-dom.md).
+    expect(css).toContain('--breakpoint-card: 640px;')
+    expect(css).toContain('--container-card: 390px;')
     expect(css).toContain('--duration-hover: 160ms;')
     expect(css).toContain('--ease-arrive: cubic-bezier(0.2, 1.25, 0.35, 1);')
   })
