@@ -19,7 +19,7 @@ const note = (id: string) => buildScenery({ projects }).find((s) => s.id === id)
 for (const day of ['2026-12-23', '2010-06-15', '2050-01-01'] as const) {
   const date = Date.parse(`${day}T00:00:00Z`)
   test.describe(`on ${day}`, () => {
-    test.use({ testDate: date })
+    test.use({ testDate: null }) // flyPaused sets the date
 
     test('the planets and the Moon are where NASA puts them (SC-001)', async ({ page, three }) => {
       // Reduced motion slows the clocks, so the seconds spent launching barely move anything.
@@ -49,7 +49,7 @@ for (const day of ['2026-12-23', '2010-06-15', '2050-01-01'] as const) {
 for (const day of ['2026-12-23', '2027-02-20', '2031-05-08'] as const) {
   const date = Date.parse(`${day}T12:00:00Z`)
   test.describe(`starting on ${day}`, () => {
-    test.use({ testDate: date })
+    test.use({ testDate: null }) // flyPaused sets the date
 
     test('the ship starts beside Earth, facing the sun, with nothing to land on (FR-010)', async ({
       page,
@@ -94,6 +94,11 @@ test('a press on a place with no mission shows a note and flies nowhere (FR-009)
 }) => {
   await flyPaused(page)
   await foldAutopilot(page)
+  // High chase looks down at the start: the far places are in view from chase.
+  const camera = page.getByRole('button', { name: /^Camera: / })
+  await camera.click()
+  await camera.click()
+  await page.clock.runFor(3000)
   // Pluto is outside a phone's narrow view at the start.
   const places = isMobile ? ['/dev/null'] : ['pluto', '/dev/null']
   for (const id of places) {
@@ -106,6 +111,34 @@ test('a press on a place with no mission shows a note and flies nowhere (FR-009)
     await expect(page.locator('#announcer')).toHaveText(text)
     await expect(flightHud(page)).not.toHaveAttribute('data-target')
   }
+})
+
+test('the label with the kind line is the one the land prompt names', async ({ page }) => {
+  await flyPaused(page)
+  await page.getByRole('menuitem', { name: 'Contact' }).click()
+  await stepUntilAttr(page, 'data-in-range', '/contact')
+  await page.clock.runFor(200)
+  await expect(page.locator('.flight-label[data-near]')).toHaveAttribute('data-dest', '/contact')
+})
+
+test('at the station the prompt stays while it goes around Earth (D-083)', async ({
+  page,
+  three,
+}) => {
+  test.slow() // half an orbit stepped under software WebGL
+  await flyPaused(page)
+  await page.getByRole('menuitem', { name: 'Experience' }).click()
+  await stepUntilAttr(page, 'data-in-range', '/experience')
+  const beside = async () => {
+    const ship = (await three.transform('ship'))!
+    const earth = (await three.transform('body:earth'))!
+    return { x: ship.x - earth.x, z: ship.z - earth.z }
+  }
+  const before = await beside()
+  await page.clock.runFor(20_000)
+  await expect(flightHud(page)).toHaveAttribute('data-in-range', '/experience')
+  const after = await beside()
+  expect(Math.hypot(after.x - before.x, after.z - before.z)).toBeLessThan(0.05)
 })
 
 test('/dev/null in the autopilot opens its plain page, and Back returns to the flight (FR-026)', async ({

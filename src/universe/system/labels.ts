@@ -39,6 +39,8 @@ export interface Labels {
     scratch: Vector3,
     /** The newest mission's ring: how far into its pulse (0 to 1, 0 holds it still), or none. */
     pulse: number | null,
+    /** What the land prompt names: it carries the kind line, before whatever is nearest. */
+    inRange: string | null,
   ) => void
   /** The destination whose label is under a point, in client coordinates (a click on a label). */
   hit: (clientX: number, clientY: number) => string | null
@@ -77,7 +79,7 @@ export function createLabels(
   })
 
   return {
-    place: (camera, placed, ship, width, height, scratch, pulse) => {
+    place: (camera, placed, ship, width, height, scratch, pulse, inRange) => {
       /** World units to pixels at a distance of 1. */
       const scale = height / 2 / Math.tan(MathUtils.degToRad(camera.fov / 2))
       const pixels = (p: Placed) =>
@@ -113,6 +115,10 @@ export function createLabels(
       for (let i = 0; i < placed.length; i++) {
         const p = placed[i]!
         if (!p.landable || waits(i) || stepsAside(ship, p)) continue
+        if (p.id === inRange) {
+          nearest = i
+          break
+        }
         const gap = Math.hypot(p.x - ship.x, p.z - ship.z) - p.radius
         if (gap < best) {
           best = gap

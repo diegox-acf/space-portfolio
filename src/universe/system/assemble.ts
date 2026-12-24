@@ -53,6 +53,8 @@ export interface SystemWorld {
   clocks: Clocks
   /** The sun, the planets and the Moon, which the ship can't fly through. */
   colliders: Collider[]
+  /** Earth and the Moon, for the autopilot to stay clear of when it arrives near them. */
+  nearEarth: readonly Collider[]
   /** Runs the clocks for one frame and moves everything to where it is then. */
   place: (frame: Pick<FrameContext, 'dt' | 'time' | 'reduced' | 'camera'>) => void
   setPixelRatio: (dpr: number) => void
@@ -117,6 +119,7 @@ export function buildSystemWorld(
     { x: 0, z: 0, radius: LAYOUT.sun.radius },
     ...solid.map((s) => s.collider),
   ]
+  const nearEarth = solid.filter((s) => s.id === 'earth' || s.id === 'moon').map((s) => s.collider)
   // One frame context, filled in place each frame.
   let context: FrameContext | null = null
 
@@ -130,6 +133,7 @@ export function buildSystemWorld(
     places,
     clocks,
     colliders,
+    nearEarth,
     place: ({ dt, time, reduced, camera }) => {
       clocks.step(dt, reduced)
       const { planetDate, localDate } = clocks

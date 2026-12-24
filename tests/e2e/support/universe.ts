@@ -101,8 +101,9 @@ function removeWebGL2() {
 }
 
 interface Options {
-  /** The date the page opens on (ms), for tests that need another day than `TEST_DATE`. */
-  testDate: number
+  /** The date the page opens on (ms). Null when a test installs its own clock on another day: two
+   * fake dates on one page would add up. */
+  testDate: number | null
   /** The GPU name to report; defaults to a laptop or phone GPU by project. */
   gpuName: string | undefined
   /** Install the draw-call crash hook (then set `window.__spCrash = true`). */
@@ -131,7 +132,7 @@ export const test = base.extend<Options & Fixtures>({
   allowedConsoleErrors: [[], { option: true }],
 
   page: async ({ page, isMobile, testDate, gpuName, crashHook, noWebGL2 }, provide) => {
-    await page.addInitScript(startAt, testDate)
+    if (testDate !== null) await page.addInitScript(startAt, testDate)
     await page.addInitScript(
       reportGpuName,
       gpuName ?? (isMobile ? GPU_NAME.phone : GPU_NAME.laptop),

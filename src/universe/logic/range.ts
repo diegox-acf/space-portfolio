@@ -40,16 +40,14 @@ export function nearestInRange(
   last: string | null,
   resting = false,
 ): string | null {
+  if (resting && last !== null) return last
   let kept: string | null = null
   let best: string | null = null
   let bestShare = 1
   for (const d of placed) {
     if (!d.landable) continue
     if (stepsAside(ship, d)) continue
-    if (d.id === last && keepsRange(ship, d)) {
-      if (resting) return last
-      kept = last
-    }
+    if (d.id === last && keepsRange(ship, d)) kept = last
     const share = surfaceGap(ship, d) / d.reach
     if (share < bestShare) {
       bestShare = share

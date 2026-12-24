@@ -48,6 +48,8 @@ describe('nearestInRange', () => {
 
   test('where the autopilot brought the ship wins while it rests there, then the closest', () => {
     expect(nearestInRange({ x: 2.5, z: 0 }, placed, '/a', true)).toBe('/a')
+    // Even far off: the station goes around Earth while the ship rests.
+    expect(nearestInRange({ x: 50, z: 0 }, placed, '/a', true)).toBe('/a')
     expect(nearestInRange({ x: 2.5, z: 0 }, placed, '/a')).toBe('/b')
   })
 
@@ -83,7 +85,6 @@ describe('near Earth (FR-017)', () => {
   test('what was in range before never blocks the closer one', () => {
     // Fly in by hand: Stack first, then Earth itself; also after the autopilot stopped at Stack.
     expect(nearestInRange(clear(2.3), places.placed, '/stack')).toBe('/contact')
-    expect(nearestInRange(clear(2.3), places.placed, '/stack', true)).toBe('/contact')
     expect(nearestInRange(clear(3.1), places.placed, '/contact')).toBe('/stack')
   })
 

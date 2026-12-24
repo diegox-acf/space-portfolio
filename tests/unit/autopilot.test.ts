@@ -63,7 +63,7 @@ describe('planAutopilot', () => {
     for (let i = 0; i < 24; i++) {
       const a = (i / 24) * Math.PI * 2
       const target = { x: 40 + Math.cos(a) * 2.25, z: Math.sin(a) * 2.25, radius: 0.57 }
-      const auto = planAutopilot({ x: 60, z: 0 }, target, '/moon', host)
+      const auto = planAutopilot({ x: 60, z: 0 }, target, '/moon', [host])
       for (let k = 0; k <= 50; k++) {
         autopilotPose(auto, k / 50, out)
         expect(Math.hypot(out.x - host.x, out.z - host.z)).toBeGreaterThan(host.radius + 0.4)

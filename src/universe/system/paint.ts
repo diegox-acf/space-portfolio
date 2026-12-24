@@ -49,7 +49,8 @@ export function paintGrid(
     // Far away a cell is smaller than a pixel: averaged, or the coasts would flicker.
     grid.minFilter = LinearMipmapLinearFilter
     grid.generateMipmaps = true
-    grid.anisotropy = 4
+    // The columns pinch together at the poles: without this the ice would blur. Clamped to the GPU's.
+    grid.anisotropy = 16
     grid.needsUpdate = true
     return grid
   })

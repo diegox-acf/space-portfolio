@@ -150,10 +150,11 @@ test('a click or a quick tap on a destination in view starts the autopilot (D-07
   if ((await flightHud(page).getAttribute('data-autopilot')) === 'open')
     await page.getByRole('button', { name: 'Autopilot', exact: true }).click()
   await expect(flightHud(page)).toHaveAttribute('data-autopilot', 'closed')
-  const about = await labelCentre(page, '/about')
-  if (isMobile) await touch.tap(about)
-  else await page.mouse.click(about.x, about.y)
-  await expect(flightHud(page)).toHaveAttribute('data-target', '/about')
+  // Earth is ahead at the start.
+  const contact = await labelCentre(page, '/contact')
+  if (isMobile) await touch.tap(contact)
+  else await page.mouse.click(contact.x, contact.y)
+  await expect(flightHud(page)).toHaveAttribute('data-target', '/contact')
 })
 
 test('steering hands control back: a flight key or holding the sky (D-077)', async ({

@@ -14,21 +14,15 @@ import { reducedMotion } from '../../plain/motion-preference.ts'
 import { journeyStore } from '../../state/journey-store.ts'
 import type { RunningTier } from '../../state/universe-types.ts'
 import { createCameraRig, snapCamera, stepCamera } from '../logic/cameras.ts'
-import {
-  keepPace,
-  planAutopilot,
-  stepAutopilot,
-  type AutopilotRun,
-  type Pose,
-} from '../logic/autopilot.ts'
+import { planAutopilot, stepAutopilot, type AutopilotRun, type Pose } from '../logic/autopilot.ts'
 import { stepFlight, wrap } from '../logic/flight.ts'
 import { pickSpot, type ScreenSpot } from '../logic/pointing.ts'
-import { createRangeTracker, keepsRange } from '../logic/range.ts'
+import { createRangeTracker, keepsRange, type Placed } from '../logic/range.ts'
 import { startSpot } from '../logic/start.ts'
 import { steerToward } from '../logic/steer.ts'
 import { buildScenery } from '../logic/world.ts'
 import type { Stage } from '../stage-driver.ts'
-import { buildSystemWorld } from './assemble.ts'
+import { buildSystemWorld, type SystemWorld } from './assemble.ts'
 import { NOZZLE } from './ship.ts'
 import { resetRuntime, visit } from './runtime.ts'
 import { createLabels, type Named } from './labels.ts'
@@ -44,6 +38,8 @@ export interface SystemSceneProps {
 /** How the ship leans into an autopilot turn: radians at most, per radian a second, and how fast. */
 const BANK = { max: 0.5, perTurn: 0.35, ease: 9 }
 
+/** Nothing to bump into, while the ship rests beside a destination. */
+const NO_BODIES: SystemWorld['colliders'] = []
 /** How far ahead a hold above the horizon aims, in world units (past the soft edge). */
 const FAR_AIM = 100
 
@@ -106,11 +102,10 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
     const newest = world.destinations.find((d) => d.kind === 'mission')?.id ?? null
     const tags = labelLayer ? createLabels(labelLayer, named, newest) : null
     const earth = placed.find((d) => d.id === '/contact')
-    /** The planet a destination circles close by, for the autopilot to keep clear of. */
-    const hosts = new Map(
-      world.destinations
-        .filter((d) => d.kind === 'station' || d.host === 'moon')
-        .flatMap((d) => (earth ? [[d.id, earth] as const] : [])),
+    const stationId = world.destinations.find((d) => d.kind === 'station')?.id
+    /** Places close to Earth or the Moon, where the autopilot picks its side. */
+    const crowded = new Set(
+      world.destinations.filter((d) => d.host === 'earth' || d.host === 'moon').map((d) => d.id),
     )
     const tip = new Vector3()
     const point = new Vector3()
@@ -126,16 +121,14 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
     let run: AutopilotRun | null = null
     let cut: number | null = null
     let jumped = false
-    /** After an arrival: the destination the ship keeps pace with, and where it was last frame. */
-    const keep = { id: null as string | null, x: 0, z: 0, hostX: 0, hostZ: 0 }
-    /** Where the destination and its host planet are now, for the next frame's step. */
-    const keepAt = (at: { id: string; x: number; z: number }) => {
-      const host = hosts.get(at.id)
+    /** After an arrival: the destination the ship rests at, what it moves along with (the destination,
+     * but Earth for the station, which circles it too fast to follow), and where that was. */
+    const keep = { id: null as string | null, with: placed[0]!, x: 0, z: 0 }
+    const keepAt = (at: Placed) => {
       keep.id = at.id
-      keep.x = at.x
-      keep.z = at.z
-      keep.hostX = host?.x ?? 0
-      keep.hostZ = host?.z ?? 0
+      keep.with = at.id === stationId && earth ? earth : at
+      keep.x = keep.with.x
+      keep.z = keep.with.z
     }
     let track = createRangeTracker()
     const canvas = gl.domElement
@@ -266,7 +259,7 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
           // A new target, or another one picked mid-flight: from where the ship is now.
           if (run) endRun()
           keep.id = null
-          run = planAutopilot(flight, goal, goal.id, hosts.get(goal.id))
+          run = planAutopilot(flight, goal, goal.id, crowded.has(goal.id) ? world.nearEarth : [])
         } else if (!goal && run) endRun()
         if (run && goal) {
           const input = flight.input
@@ -323,18 +316,20 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
             }
           }
         }
-        // After an arrival the ship keeps pace with the destination on its orbit, so the land prompt
-        // stays, until the visitor steers or boosts (D-083).
+        // After an arrival the ship moves along with the destination, so the land prompt stays, until
+        // the visitor steers or boosts (D-083).
         if (keep.id && moving && !run) {
           const input = flight.input
-          const at = byId.get(keep.id)
-          if (!at || input.thrust !== 0 || input.turn !== 0 || input.boost) keep.id = null
+          if (input.thrust !== 0 || input.turn !== 0 || input.boost) keep.id = null
           else {
-            keepPace(flight, keep, at, hosts.get(keep.id))
-            keepAt(at)
+            flight.x += keep.with.x - keep.x
+            flight.z += keep.with.z - keep.z
+            keep.x = keep.with.x
+            keep.z = keep.with.z
           }
         }
-        if (moving && !run) stepFlight(flight, dt, world.colliders, reduced)
+        // At rest nothing pushes it: a push would add up, and carry it out of range.
+        if (moving && !run) stepFlight(flight, dt, keep.id ? NO_BODIES : world.colliders, reduced)
 
         // The land range (FR-027): reported to the store only when it changes.
         // Read afresh: an arrival this frame has just changed `last` and `inRange`.
@@ -377,7 +372,7 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
         advance(now)
         const beat = ((time * 1000) / motion.ambient.pulse) % 1
         const pulse = visit.landed ? null : reduced ? 0 : beat
-        tags?.place(camera, spots, flight, width, height, point, pulse)
+        tags?.place(camera, spots, flight, width, height, point, pulse, latest.inRange)
         if (!drawn) {
           drawn = true
           drawnRef.current()

@@ -70,7 +70,7 @@ The kicker is plain text used by the card **and** the plain project page, so thi
 
 **Reach**: `radius × 1.2 + 3.2` for places on the open plane. Near Earth: Contact 1.7, Experience 0.9, Stack its arrival distance plus 0.4, the Moon's mission 1.2.
 
-**Which one wins**: the closest relative to its reach (FR-017). Where the autopilot brought the ship wins outright while it rests there; once the visitor steers, it only fills in when nothing else is close. Around Earth a resting ship swings with its destination, so it never passes through the planet.
+**Which one wins**: the closest relative to its reach (FR-017). Where the autopilot brought the ship wins outright while it rests there; once the visitor steers, it only fills in when nothing else is close. A resting ship moves along with its destination and nothing pushes it; at the station it moves along with Earth instead, while the station goes around. Near Earth the autopilot picks a side clear of Earth and the Moon.
 
 **Validation**: `destinationPaths()` stays the one list of addresses. A second list, `landablePaths()`, leaves out `/dev/null`; Continue flight uses it.
 

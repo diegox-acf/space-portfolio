@@ -26,7 +26,8 @@ export function LandPrompt({ dest, coarse, onLand }: LandPromptProps) {
       <span id="land-name" className="land-prompt-name">
         {dest.name}
       </span>
-      {' · '}
+      {/* A phone's Land button sits in the corner, not after the name. */}
+      {!coarse && ' · '}
       {coarse ? (
         <button
           type="button"
