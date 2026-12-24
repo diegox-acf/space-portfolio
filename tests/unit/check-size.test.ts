@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, test } from 'vitest'
 import {
   HERO_LIMIT,
   LIMIT,
+  SYSTEM_ONLY,
   WORLD_LIMIT,
   firstLoad3d,
   formatSizeReport,
@@ -16,6 +17,7 @@ import {
   misplacedSystem,
   pageScripts,
   pageType,
+  strayCode,
 } from '../../scripts/check-size.ts'
 
 // contracts/commands.md › Size check output; quality.md budget: < 150 KB Brotli for the plain view.
@@ -343,5 +345,45 @@ describe('formatSizeReport with the whole world', () => {
     expect(report.text).toContain(
       'First load: system chunk /_next/static/chunks/system.js in about.html',
     )
+  })
+})
+
+// Feature 004, contracts/commands.md › pnpm check:size: Markdown and the land map stay in the System.
+describe('strayCode', () => {
+  const [markdown, land] = SYSTEM_ONLY
+
+  test("finds each in the hero's files and in a page's first load", () => {
+    withSystem(
+      { '_next/static/chunks/scene.js': `x("${land.sign}")` },
+      { '_next/static/chunks/system.js': `y("${land.sign}", "${markdown.sign}")` },
+    )
+    write('_next/static/chunks/page.js', `z("${markdown.sign}")`)
+    write('about.html', html('<script src="/_next/static/chunks/page.js"></script>'))
+    expect(strayCode(out)).toEqual([
+      { what: 'the land map', script: '/_next/static/chunks/scene.js' },
+      { what: 'Markdown code', script: '/_next/static/chunks/page.js', page: 'about.html' },
+    ])
+  })
+
+  test('the System itself may carry both', () => {
+    withSystem(
+      { '_next/static/chunks/scene.js': 'x' },
+      { '_next/static/chunks/system.js': `y("${land.sign}", "${markdown.sign}")` },
+    )
+    expect(strayCode(out)).toEqual([])
+  })
+
+  test('the report fails and names what and where', () => {
+    const report = formatSizeReport([{ page: 'index.html', type: 'Home', bytes: 1000 }], {
+      hero: { bytes: 1000, chunks: 900, benchmark: 100 },
+      firstLoad3d: [],
+      stray: [
+        { what: 'the land map', script: '/a.js' },
+        { what: 'Markdown code', script: '/b.js', page: 'about.html' },
+      ],
+    })
+    expect(report.exitCode).toBe(1)
+    expect(report.text).toContain("Hero: the land map is in the hero's files (/a.js)")
+    expect(report.text).toContain('First load: Markdown code found in about.html (/b.js)')
   })
 })

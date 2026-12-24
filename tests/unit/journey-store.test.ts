@@ -226,6 +226,29 @@ describe('landing (data-model.md › Journey, US2)', () => {
     expect(state()).toMatchObject({ phase: 'approaching', at: null, inRange: A, hasLanded: false })
   })
 
+  test('called off, the place is still the last one, so its prompt stays', () => {
+    fly()
+    state().fly('/contact')
+    state().arrive('/contact')
+    state().takeOff()
+    state().airborne()
+    expect(state()).toMatchObject({ inRange: '/contact', last: '/contact' })
+    expect(localStorage.getItem('sp:last')).toBe('/contact')
+  })
+
+  test('unpark with closing goes from the parked card straight to its take-off', () => {
+    fly()
+    state().land('/about')
+    state().touchDown()
+    state().park()
+    const phases: string[] = []
+    const stop = store.subscribe((s) => phases.push(s.phase))
+    state().unpark({ closing: true })
+    stop()
+    expect(phases).toEqual(['takingOff'])
+    expect(state().at).toBe('/about')
+  })
+
   test('takeOff to the next mission flies there', () => {
     landed()
     state().takeOff(B)

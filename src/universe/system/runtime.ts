@@ -6,11 +6,6 @@ import { createFlight, type FlightState } from '../logic/flight.ts'
 import type { Placed } from '../logic/range.ts'
 import type { StartSpot } from '../logic/start.ts'
 
-/**
- * This visit's flight facts that are never stored: the newest mission pulses until the first Land.
- */
-export const visit = { landed: false }
-
 export interface FlightRuntime {
   flight: FlightState
   /** The destinations where they are now, updated by the scene each frame. */
@@ -27,6 +22,8 @@ export interface FlightRuntime {
    * or the id of a body that only has a note.
    */
   pick: (clientX: number, clientY: number) => string | null
+  /** Where the destination landed on is on screen, in client coordinates: the card opens out of it. */
+  spot: { x: number; y: number } | null
 }
 
 let current: FlightRuntime = fresh()
@@ -38,6 +35,7 @@ function fresh(start: StartSpot = { x: 0, z: 0, heading: 0 }): FlightRuntime {
     snaps: 0,
     controls: { keys: { thrust: 0, turn: 0, boost: false }, steer: null, boost: false },
     pick: () => null,
+    spot: null,
   }
 }
 

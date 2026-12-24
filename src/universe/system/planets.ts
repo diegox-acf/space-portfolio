@@ -69,9 +69,10 @@ export function createPlanets(): Body {
   const s = new Vector3()
   return {
     object,
-    tick: ({ places, localDate }) => {
+    tick: ({ places, localDate, hidden }) => {
       for (const { body, group, ball } of planets) {
         const at = places.bodies[body.id]
+        group.visible = !hidden.has(body.id)
         group.position.set(at.x, at.y, at.z)
         ball.rotation.y = spinOf(body.dayHours, localDate)
       }
@@ -80,7 +81,11 @@ export function createPlanets(): Body {
         const at = places.bodies[host]
         const a = 1 + k * 2.1 + spinOf(moon.days * 24, localDate)
         p.set(at.x + Math.cos(a) * moon.orbit, at.y, at.z - Math.sin(a) * moon.orbit)
-        m.compose(p, q, s.setScalar(Math.max(MOON_LEAST, bodySize(moon.radius))))
+        m.compose(
+          p,
+          q,
+          s.setScalar(hidden.has(host) ? 0 : Math.max(MOON_LEAST, bodySize(moon.radius))),
+        )
         mesh.setMatrixAt(i, m)
       }
       mesh.instanceMatrix.needsUpdate = true

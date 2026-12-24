@@ -55,6 +55,8 @@ export interface SystemWorld {
   colliders: Collider[]
   /** Earth and the Moon, for the autopilot to stay clear of when it arrives near them. */
   nearEarth: readonly Collider[]
+  /** Bodies that step out of view (FR-019): filled by the scene, shown from the next frame. */
+  hidden: Set<BodyId>
   /** Runs the clocks for one frame and moves everything to where it is then. */
   place: (frame: Pick<FrameContext, 'dt' | 'time' | 'reduced' | 'camera'>) => void
   setPixelRatio: (dpr: number) => void
@@ -120,6 +122,7 @@ export function buildSystemWorld(
     ...solid.map((s) => s.collider),
   ]
   const nearEarth = solid.filter((s) => s.id === 'earth' || s.id === 'moon').map((s) => s.collider)
+  const hidden = new Set<BodyId>()
   // One frame context, filled in place each frame.
   let context: FrameContext | null = null
 
@@ -134,6 +137,7 @@ export function buildSystemWorld(
     clocks,
     colliders,
     nearEarth,
+    hidden,
     place: ({ dt, time, reduced, camera }) => {
       clocks.step(dt, reduced)
       const { planetDate, localDate } = clocks
@@ -146,7 +150,7 @@ export function buildSystemWorld(
         const at = places.placed[i]!
         anchors[i]!.position.set(at.x, at.y, at.z)
       }
-      context ??= { dt, time, reduced, camera, places, planetDate, localDate }
+      context ??= { dt, time, reduced, camera, places, planetDate, localDate, hidden }
       context.dt = dt
       context.time = time
       context.reduced = reduced

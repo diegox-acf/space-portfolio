@@ -25,7 +25,9 @@ import { onMotionChange, reducedMotion } from '../plain/motion-preference.ts'
 import { swapTo, switchToPlain } from '../plain/switch-view.ts'
 import { destinations } from '../lib/destinations.ts'
 import {
+  atPlace,
   CAMERA_NAMES,
+  inFlight,
   journeyStore,
   useJourney,
   type JourneyState,
@@ -638,9 +640,18 @@ function WarpDriver({
   return null
 }
 
-const inFlight = (state: Pick<JourneyState, 'scene' | 'phase'>) =>
-  state.scene === 'system' &&
-  (state.phase === 'warping' || state.phase === 'flying' || state.phase === 'approaching')
+/** The System has the screen: the plain page under it is out of reach. */
+const underway = ({ scene, phase }: Pick<JourneyState, 'scene' | 'phase'>) =>
+  scene === 'system' &&
+  (phase === 'warping' || phase === 'printing' || inFlight(phase) || atPlace(phase))
+
+/** Focus on the plain page's heading, once a poster swap has shown it. */
+function focusPage() {
+  const heading = document.querySelector<HTMLElement>('main h1')
+  if (!heading) return
+  if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1')
+  heading.focus()
+}
 
 const coarsePointer = () => window.matchMedia(COARSE).matches
 
@@ -660,8 +671,17 @@ function sayFlight(state: JourneyState, previous: JourneyState) {
     announce(`Autopilot: flying to ${nameOf(target)}.`)
     return
   }
-  if (before && !target && state.inRange === before && state.phase === 'approaching') {
-    announce(`Arrived at ${nameOf(before)}. ${landSays()}`)
+  if (state.phase === 'landing' && previous.phase !== 'landing' && state.at) {
+    announce(`Landing at ${nameOf(state.at)}`)
+    return
+  }
+  // Take-off has settled, or a landing was called off: the prompt's place is the one it left.
+  if (
+    previous.phase === 'takingOff' &&
+    previous.at &&
+    (state.phase === 'approaching' || state.phase === 'flying')
+  ) {
+    announce(`Back in flight near ${nameOf(previous.at)}`)
     return
   }
   if (state.inRange && state.inRange !== previous.inRange && !target)
@@ -703,7 +723,7 @@ export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
   const ready = useRef(true)
   const [system, setSystem] = useState<SystemModule | null>(null)
   const scene = useJourney((state) => state.scene)
-  const flying = useJourney(inFlight)
+  const flying = useJourney(underway)
   const pathname = usePathname()
   const address = useAddress()
   const fail = useRef(onFail)
@@ -792,7 +812,9 @@ export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
     }
     const toFlight = (event: MouseEvent) => {
       event.preventDefault()
-      document.getElementById('flight-area')?.focus()
+      // An open card is modal: the flight area behind it does nothing.
+      const card = document.getElementById('land-title')
+      ;(card ?? document.getElementById('flight-area'))?.focus()
     }
     if (flying) link?.addEventListener('click', toFlight)
     if (flying) document.documentElement.dataset.flight = ''
@@ -815,32 +837,21 @@ export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
   const hud = useMemo(
     () => ({
       onObservatory: address.goHome,
-      onTerminal: () => {
-        const journey = journeyStore().getState()
-        if (journey.phase !== 'flying' && journey.phase !== 'approaching') return
-        // Parks the flight and shows the plain map at the same address (rule 6), until feature 05.
-        void s3Swap(() => journeyStore().getState().park(), {
-          reduced: reducedMotion(),
-          onChanged: () => {
-            const heading = document.querySelector<HTMLElement>('main h1')
-            if (!heading) return
-            if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1')
-            heading.focus()
-          },
-        })
-      },
+      // Parks the flight and shows the plain map at /system (rule 14), until feature 05; an open card
+      // closes first.
+      onTerminal: () =>
+        address.whenFlying(
+          () =>
+            void s3Swap(() => journeyStore().getState().park(), {
+              reduced: reducedMotion(),
+              onChanged: focusPage,
+            }),
+        ),
       onPlain: () => void switchToPlain(),
-      onLand: (id: string) => {
-        // Until feature 04: the destination's plain page with S3, writing nothing (rule 5); the
-        // address change parks the flight, and Back unparks it where it was (rule 7).
-        // Focus moves to the page's heading, as after Terminal (the HUD that held it is hidden).
-        void swapTo(id, address.push).then(() => {
-          const heading = document.querySelector<HTMLElement>('main h1')
-          if (!heading) return
-          if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1')
-          heading.focus()
-        })
-      },
+      // Another page of the site with S3, writing nothing: /dev/null's until feature 06 (rule 15), a
+      // link in a card (rule 16). The address change parks the flight, and Back brings it back.
+      // Focus moves to the page's heading, as after Terminal (the HUD that held it is hidden).
+      onPage: (href: string) => void swapTo(href, address.push).then(focusPage),
     }),
     [address],
   )

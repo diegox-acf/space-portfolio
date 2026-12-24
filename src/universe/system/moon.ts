@@ -37,9 +37,10 @@ export function createMoon(): Body {
   group.add(moon, orbit)
   return {
     object: group,
-    tick: ({ places }) => {
+    tick: ({ places, hidden }) => {
       const at = places.bodies.moon
       const { earth } = places.bodies
+      moon.visible = !hidden.has('moon')
       moon.position.set(at.x, at.y, at.z)
       moon.rotation.y = moonTurn(places)
       orbit.position.set(earth.x, earth.y, earth.z)

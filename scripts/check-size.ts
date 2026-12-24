@@ -3,6 +3,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join, sep } from 'node:path'
 import { brotliCompressSync, constants } from 'node:zlib'
+import { LAND } from '../src/universe/system/earth-land.ts'
 import { scriptElements, startTags } from './html-tags.ts'
 
 /** 150 KB, in bytes. */
@@ -13,6 +14,11 @@ export const HERO_LIMIT = 1024 * 1024
 export const WORLD_LIMIT = 4 * 1024 * 1024
 /** A string only three.js's renderer carries: in a first-load script, it means 3D leaked in. */
 const THREE_SIGN = 'WebGLRenderer'
+/** Code only the System may carry (feature 004), each by a string that survives the build. */
+export const SYSTEM_ONLY = [
+  { what: 'Markdown code', sign: 'Cannot close `' },
+  { what: 'the land map', sign: LAND.slice(LAND.length / 4, LAND.length / 4 + 60) },
+] as const
 
 export type PageSize = { page: string; type: string; bytes: number }
 
@@ -125,6 +131,25 @@ export function firstLoad3d(dir: string): Found3d[] {
   )
 }
 
+export type Stray = { what: string; script: string; page?: string }
+
+/** Markdown code or the land map outside the System: in a first load (with its page), or the hero. */
+export function strayCode(dir: string): Stray[] {
+  const read = scriptReader(dir)
+  const found = (script: string, from: string, page?: string): Stray[] =>
+    SYSTEM_ONLY.filter(({ sign }) => read(script, from).body.includes(sign)).map(({ what }) => ({
+      what,
+      script,
+      ...(page ? { page } : {}),
+    }))
+  return [
+    ...systemPaths(dir).hero.flatMap((path) => found(path, 'universe/files.json')),
+    ...pagesWithScripts(dir).flatMap(({ page, scripts }) =>
+      scripts.flatMap((src) => found(src, page, page)),
+    ),
+  ]
+}
+
 export type HeroSize = { bytes: number; chunks: number; benchmark: number }
 
 /** The hero's download: the universe chunks plus the largest GPU benchmark file, in Brotli. */
@@ -211,6 +236,7 @@ export function formatSizeReport(
     hero: HeroSize
     firstLoad3d: Found3d[]
     system?: SystemPlace & { bytes: number }
+    stray?: Stray[]
   },
 ): { text: string; exitCode: 0 | 1 } {
   const lines = [`Scripts (Brotli), limit ${kb(LIMIT).replace(/\.0$/, '')} KB:`]
@@ -222,7 +248,7 @@ export function formatSizeReport(
     lines.push(`  ${type.padEnd(12)}${kb(largest.bytes).padStart(5)} KB  ${largest.page}${over}`)
   }
   if (universe) {
-    const { hero, firstLoad3d: found, system } = universe
+    const { hero, firstLoad3d: found, system, stray = [] } = universe
     if (hero.bytes > HERO_LIMIT) {
       failed = true
       lines.push(`Hero: ${kb(hero.bytes)} KB is over 1 MB`)
@@ -249,6 +275,13 @@ export function formatSizeReport(
       for (const { page, script } of system.firstLoad)
         lines.push(`First load: system chunk ${script} in ${page}`)
     }
+    if (stray.length > 0) failed = true
+    for (const { what, script, page } of stray)
+      lines.push(
+        page
+          ? `First load: ${what} found in ${page} (${script})`
+          : `Hero: ${what} is in the hero's files (${script})`,
+      )
     if (found.length > 0) failed = true
     for (const { page, script } of found)
       lines.push(`First load: 3D code found in ${page} (${script})`)
@@ -262,6 +295,7 @@ if (import.meta.main) {
     hero: measureHero('out'),
     firstLoad3d: firstLoad3d('out'),
     system: { bytes: measureSystem('out'), ...misplacedSystem('out') },
+    stray: strayCode('out'),
   })
   if (exitCode === 0) console.log(text)
   else console.error(text)

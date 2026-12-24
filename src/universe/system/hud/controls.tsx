@@ -14,12 +14,21 @@ export function capture(element: Element, pointerId: number) {
   }
 }
 
-export function CameraButton({ view, onNext }: { view: CameraView; onNext: () => void }) {
+export function CameraButton({
+  view,
+  disabled = false,
+  onNext,
+}: {
+  view: CameraView
+  disabled?: boolean
+  onNext: () => void
+}) {
   return (
     <button
       type="button"
       className="flight-tool flight-camera"
       aria-keyshortcuts="C"
+      disabled={disabled}
       aria-label={`Camera: ${CAMERA_NAMES[view]}. Change view`}
       onClick={onNext}
     >

@@ -150,7 +150,7 @@ export function createCraft(missions: readonly Mission[], probeIds: readonly str
 
   return {
     object,
-    tick: ({ places, localDate, time, reduced }) => {
+    tick: ({ places, localDate, time, reduced, hidden }) => {
       used.clear()
       for (const spot of spots) {
         const body = BODIES[spot.body]
@@ -160,7 +160,7 @@ export function createCraft(missions: readonly Mission[], probeIds: readonly str
         p.set(centre.x + at.x, centre.y + at.y, centre.z + at.z)
         q.setFromUnitVectors(up, top.set(at.ux, at.uy, at.uz))
         q.multiply(turn.setFromAxisAngle(up, at.turn))
-        m.compose(p, q, s.setScalar(spot.scale))
+        m.compose(p, q, s.setScalar(hidden.has(spot.body) ? 0 : spot.scale))
         put(spot.model)
       }
       // The probes look back at the sun, bobbing a little.
@@ -178,9 +178,11 @@ export function createCraft(missions: readonly Mission[], probeIds: readonly str
       let k = 0
       for (const spot of flybys) {
         const centre = places.bodies[spot.body]
+        // Hidden with its body: every dash shrinks to a point.
+        const gone = hidden.has(spot.body)
         for (let i = 0; i < DASHES; i++)
           for (const end of DASH) {
-            flybyPath(spot, ((i + end) / DASHES) * 2 - 1, point)
+            flybyPath(spot, gone ? 0 : ((i + end) / DASHES) * 2 - 1, point)
             path[k++] = centre.x + point.x
             path[k++] = centre.y + point.y
             path[k++] = centre.z + point.z

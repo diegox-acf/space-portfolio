@@ -9,13 +9,27 @@ import { gsap } from 'gsap'
 import { useEffect, useRef, type RefObject } from 'react'
 import { MathUtils, Vector3, type PerspectiveCamera } from 'three'
 import { experiments, extras, projects, roles, stack } from '../../../content/index.ts'
-import { motion } from '../../../tokens/generated/tokens.ts'
+import { layout, motion } from '../../../tokens/generated/tokens.ts'
 import { reducedMotion } from '../../plain/motion-preference.ts'
-import { journeyStore } from '../../state/journey-store.ts'
+import { atPlace, journeyStore, type JourneyState } from '../../state/journey-store.ts'
 import type { RunningTier } from '../../state/universe-types.ts'
-import { createCameraRig, snapCamera, stepCamera } from '../logic/cameras.ts'
+import {
+  createCameraRig,
+  snapCamera,
+  stepCamera,
+  wantedPose,
+  type CameraPose,
+} from '../logic/cameras.ts'
 import { planAutopilot, stepAutopilot, type AutopilotRun, type Pose } from '../logic/autopilot.ts'
 import { stepFlight, wrap } from '../logic/flight.ts'
+import {
+  blocksView,
+  createLanding,
+  startTakeOff,
+  stepLanding,
+  type LandingRun,
+  type TakeOffRun,
+} from '../logic/landing.ts'
 import { pickSpot, type ScreenSpot } from '../logic/pointing.ts'
 import { createRangeTracker, keepsRange, type Placed } from '../logic/range.ts'
 import { startSpot } from '../logic/start.ts'
@@ -23,8 +37,9 @@ import { steerToward } from '../logic/steer.ts'
 import { buildScenery } from '../logic/world.ts'
 import type { Stage } from '../stage-driver.ts'
 import { buildSystemWorld, type SystemWorld } from './assemble.ts'
+import { BODIES, type BodyId } from './bodies.ts'
 import { NOZZLE } from './ship.ts'
-import { resetRuntime, visit } from './runtime.ts'
+import { resetRuntime } from './runtime.ts'
 import { createLabels, type Named } from './labels.ts'
 
 export interface SystemSceneProps {
@@ -42,6 +57,11 @@ const BANK = { max: 0.5, perTurn: 0.35, ease: 9 }
 const NO_BODIES: SystemWorld['colliders'] = []
 /** How far ahead a hold above the horizon aims, in world units (past the soft edge). */
 const FAR_AIM = 100
+
+/** On the way out of a card, the ship shows again once the camera is this far from it. */
+const SHIP_CLEAR = 4
+/** Bodies that step aside when they stand in a landing's view: never Earth (FR-019). */
+const MAY_HIDE = (Object.keys(BODIES) as BodyId[]).filter((id) => id !== 'earth')
 
 /** The camera the Observatory set up, put back when the System unmounts. */
 interface CameraBefore {
@@ -131,6 +151,24 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
       keep.z = keep.with.z
     }
     let track = createRangeTracker()
+
+    // Landings (FR-017 to FR-022): the swoop in, the card's slow orbit, and the way back out.
+    const placeOf = new Map(world.destinations.map((d) => [d.id, d]))
+    const landScene = { places: world.places }
+    const view = { aspect: 1, phone: false }
+    const pose3: CameraPose = { px: 0, py: 0, pz: 0, lx: 0, ly: 0, lz: 0 }
+    const back: CameraPose = { px: 0, py: 0, pz: 0, lx: 0, ly: 0, lz: 0 }
+    const spot = { x: 0, y: 0 }
+    let landing: LandingRun | null = null
+    let leaving: TakeOffRun | null = null
+    const endLanding = () => {
+      landing = null
+      leaving = null
+      world.hidden.clear()
+      world.ship.object.visible = true
+      runtime.spot = null
+      track = createRangeTracker(journeyStore().getState().inRange)
+    }
     const canvas = gl.domElement
     const endRun = () => {
       run = null
@@ -189,6 +227,54 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
       flight.input.boost = keys.boost || boost
     }
 
+    /** One frame at a place: the camera's pose goes to the rig, and the store hears what happened. */
+    const stepPlace = (at: Placed, journey: JourneyState, dt: number, reduced: boolean) => {
+      const dest = placeOf.get(at.id)!
+      if (landing?.dest !== dest) {
+        if (run) endRun()
+        leaving = null
+        landing = createLanding(dest, landScene, rig, reduced)
+        keepAt(at)
+        flight.speed = 0
+        flight.bank = 0
+      }
+      view.aspect = width / height
+      view.phone = width < layout.breakpoint.card
+      if (journey.phase === 'takingOff') {
+        leaving ??= startTakeOff(rig, at)
+        wantedPose(journey.camera, flight, flight.heading, 0, back)
+        const done = leaving.step(dt, ease, back, at, reduced, pose3)
+        Object.assign(rig, pose3)
+        rig.yaw = flight.heading
+        rig.fov = motion.cameras.fov
+        world.hidden.clear()
+        const clear = Math.hypot(rig.px - flight.x, rig.py, rig.pz - flight.z) > SHIP_CLEAR
+        world.ship.object.visible ||= clear
+        if (done) {
+          journey.airborne()
+          endLanding()
+        }
+        return
+      }
+      const wasGone = landing.shipGone
+      stepLanding(landing, dt, ease, landScene, view, reduced, pose3)
+      Object.assign(rig, pose3)
+      rig.fov += (motion.cameras.fov - rig.fov) * (reduced ? 1 : 1 - Math.exp(-4.5 * dt))
+      if (landing.shipGone && !wasGone) flight.heading = facing(at.x, at.z)
+      world.ship.object.visible = !landing.shipGone
+      world.hidden.clear()
+      for (const id of MAY_HIDE) {
+        const body = world.places.bodies[id]
+        blocker.x = body.x
+        blocker.y = body.y
+        blocker.z = body.z
+        blocker.radius = BODIES[id].size
+        if (id !== dest.host && blocksView(rig, at, blocker)) world.hidden.add(id)
+      }
+      if (landing.cardOpen) journey.touchDown()
+    }
+    const blocker = { x: 0, y: 0, z: 0, radius: 0 }
+
     // A press picks what is under it: a label, or the body nearest relative to its size (FR-013).
     runtime.pick = (clientX, clientY) => {
       const fromLabel = tags?.hit(clientX, clientY)
@@ -244,13 +330,20 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
         const reduced = reducedMotion()
         const journey = journeyStore().getState()
         const moving = journey.phase !== 'parked'
+        // At a place, also while its open card is parked; the visitor has no controls there.
+        const here = journey.at ? byId.get(journey.at) : undefined
+        const landed = here !== undefined && (atPlace(journey.phase) || !moving)
         const dt = moving ? delta : 0
         time += dt
         context.dt = dt
         context.time = time
         context.reduced = reduced
         world.place(context)
-        if (moving) mergeInput()
+        if (landed) {
+          flight.input.thrust = 0
+          flight.input.turn = 0
+          flight.input.boost = false
+        } else if (moving) mergeInput()
 
         // The autopilot (D-077, D-078): a flight to the target, which keeps moving on its orbit.
         const target = moving ? journey.autopilot.target : null
@@ -329,12 +422,13 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
           }
         }
         // At rest nothing pushes it: a push would add up, and carry it out of range.
-        if (moving && !run) stepFlight(flight, dt, keep.id ? NO_BODIES : world.colliders, reduced)
+        if (moving && !run && !landed)
+          stepFlight(flight, dt, keep.id ? NO_BODIES : world.colliders, reduced)
 
         // The land range (FR-027): reported to the store only when it changes.
         // Read afresh: an arrival this frame has just changed `last` and `inRange`.
         const latest = journeyStore().getState()
-        if (moving && !run) {
+        if (moving && !run && !landed) {
           const change = track(flight, placed, latest.last, keep.id !== null)
           if (change && 'entered' in change) latest.enterRange(change.entered)
           else if (change) latest.leaveRange()
@@ -357,7 +451,13 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
         world.exhaust.step(dt, thrusting && !reduced, tip)
 
         // The camera follows the view the visitor picked (D-073).
-        if (runtime.snaps !== snaps) {
+        // At a place the landing camera has it (D-087).
+        if (landed) stepPlace(here, journey, dt, reduced)
+        else if (landing) {
+          // Parked on the way in or out: back in free flight, beside the destination.
+          endLanding()
+          snapCamera(rig, journey.camera, flight)
+        } else if (runtime.snaps !== snaps) {
           snaps = runtime.snaps
           snapCamera(rig, journey.camera, flight)
         } else stepCamera(rig, journey.camera, flight, dt, reduced)
@@ -371,8 +471,14 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
         }
         advance(now)
         const beat = ((time * 1000) / motion.ambient.pulse) % 1
-        const pulse = visit.landed ? null : reduced ? 0 : beat
-        tags?.place(camera, spots, flight, width, height, point, pulse, latest.inRange)
+        const pulse = journey.hasLanded ? null : reduced ? 0 : beat
+        if (landed) {
+          // The labels are hidden (globals.css); the card needs to know where its place is.
+          point.set(here.x, here.y, here.z).project(camera)
+          spot.x = box.left + ((point.x + 1) / 2) * width
+          spot.y = box.top + ((1 - point.y) / 2) * height
+          runtime.spot = spot
+        } else tags?.place(camera, spots, flight, width, height, point, pulse, latest.inRange)
         if (!drawn) {
           drawn = true
           drawnRef.current()
@@ -384,6 +490,7 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
       unregister()
       canvas.style.opacity = ''
       runtime.pick = () => null
+      runtime.spot = null
       controls.current = null
       tags?.dispose()
       scene.remove(world.root)

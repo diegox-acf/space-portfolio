@@ -2,7 +2,7 @@
 
 // The land prompt (US2, contracts/flight-dom.md › Land prompt): the destination in range, with
 // a "Land (E)" button on a laptop (E lands too) and the round Land button (bottom right) on a phone
-// (D-083). Until feature 04, Land opens the destination's plain page (D-076, flight-routes rule 5).
+// (D-083). Either way starts the landing.
 import { useRef } from 'react'
 
 /** A touch's own `click` arrives within this many milliseconds of its `pointerup`. */

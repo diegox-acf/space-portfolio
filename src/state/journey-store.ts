@@ -61,7 +61,8 @@ export interface JourneyState {
   /** Arriving at `/` while the flight was parked: the scenes swap while hidden, with no warp. */
   returnHidden: () => void
   park: () => void
-  unpark: () => void
+  /** Back where it was; `closing` starts an open card's take-off in the same step. */
+  unpark: (options?: { closing?: boolean }) => void
   enterRange: (id: string) => void
   leaveRange: () => void
   /** The autopilot is there: it lands by itself (D-089). */
@@ -111,6 +112,11 @@ export function createJourneyStore(): JourneyStore {
       const { hinted } = get()
       if (!hinted) writeHint('flight')
       return { autopilot: { open: !hinted, target: null }, hinted: true }
+    }
+    /** Beside a destination, which is then the last one (also after a landing called off). */
+    const beside = (id: string) => {
+      writeLast(id)
+      return { inRange: id, last: id }
     }
     const landedAt = (id: string) => {
       writeLast(id)
@@ -211,20 +217,20 @@ export function createJourneyStore(): JourneyStore {
         if (inFlight(phase) || phase === 'landed')
           set({ phase: 'parked', parkedFrom: phase as 'flying' | 'approaching' | 'landed' })
         // On its way in or out: it comes back in free flight, beside the destination.
-        else if (atPlace(phase))
-          set({ phase: 'parked', parkedFrom: 'approaching', at: null, inRange: at, wanted: null })
+        else if (atPlace(phase) && at)
+          set({ phase: 'parked', parkedFrom: 'approaching', at: null, wanted: null, ...beside(at) })
       },
 
-      unpark: () => {
+      unpark: (options) => {
         const { phase, parkedFrom } = get()
         if (phase !== 'parked') return
-        set({ phase: parkedFrom ?? 'flying', parkedFrom: null })
+        const closes = options?.closing && parkedFrom === 'landed'
+        set({ phase: closes ? 'takingOff' : (parkedFrom ?? 'flying'), parkedFrom: null })
       },
 
       enterRange: (id) => {
         if (!inFlight(get().phase)) return
-        writeLast(id)
-        set({ phase: 'approaching', inRange: id, last: id })
+        set({ phase: 'approaching', ...beside(id) })
       },
 
       leaveRange: () => {
@@ -275,7 +281,7 @@ export function createJourneyStore(): JourneyStore {
             autopilot: { open: false, target: wanted },
             returnFocus: 'flight',
           })
-        else set({ phase: 'approaching', at: null, inRange: at, ...firstFlight() })
+        else if (at) set({ phase: 'approaching', at: null, ...beside(at), ...firstFlight() })
       },
 
       want: (id) => set({ wanted: id }),

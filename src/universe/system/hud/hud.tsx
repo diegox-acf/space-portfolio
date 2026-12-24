@@ -3,8 +3,8 @@
 // The flight HUD (contracts/flight-dom.md): outside the hidden layer, rendered only while the System
 // shows. The flight area takes focus, keys and presses; the bar holds the Observatory button, the
 // Autopilot, Terminal and plain view; the autopilot menu, the land prompt and the first flight's
-// hint sit over the scene; phones get the round Boost button. State attributes come from the
-// journey store, never per frame.
+// hint sit over the scene; phones get the round Boost button. While landed the card has the keyboard
+// (landing-dom.md). State attributes come from the journey store, never per frame.
 import {
   useCallback,
   useEffect,
@@ -18,13 +18,21 @@ import { profile, projects } from '../../../../content/index.ts'
 import { motion } from '../../../../tokens/generated/tokens.ts'
 import { destinations } from '../../../lib/destinations.ts'
 import { reducedMotion } from '../../../plain/motion-preference.ts'
-import { CAMERA_NAMES, journeyStore, useJourney } from '../../../state/journey-store.ts'
+import {
+  atPlace,
+  CAMERA_NAMES,
+  inFlight,
+  journeyStore,
+  useJourney,
+} from '../../../state/journey-store.ts'
 import { announce } from '../../../ui/announcer.tsx'
 import { MissionPatch } from '../../../ui/mission-patch.tsx'
 import { createKeys } from '../../input/keys.ts'
 import { attachPress } from '../../input/press.ts'
 import { buildScenery } from '../../logic/world.ts'
-import { flightRuntime, visit } from '../runtime.ts'
+import { TITLE_ID } from '../card/contents.tsx'
+import { LandCard } from '../card/land-card.tsx'
+import { flightRuntime } from '../runtime.ts'
 import { AutopilotMenu } from './autopilot.tsx'
 import { BoostButton, CameraButton, FlightHint } from './controls.tsx'
 import { LandPrompt } from './land-prompt.tsx'
@@ -33,11 +41,9 @@ export interface HudActions {
   onObservatory: () => void
   onTerminal: () => void
   onPlain: () => void
-  /**
-   * Opens a destination's plain page and parks the flight: Land's stand-in until US2 (D-076), and
-   * /dev/null's until feature 06 (D-090).
-   */
-  onLand: (id: string) => void
+  /** Opens another page of the site and parks the flight: /dev/null until feature 06 (D-090), and a
+   * link in a card. */
+  onPage: (href: string) => void
 }
 
 const COARSE = '(pointer: coarse)'
@@ -60,13 +66,15 @@ const NOTES = new Map(
   buildScenery({ projects }).map((s) => [s.id === 'black-hole' ? '/dev/null' : s.id, s.note]),
 )
 
-export function SystemHud({ onObservatory, onTerminal, onPlain, onLand }: HudActions) {
+export function SystemHud({ onObservatory, onTerminal, onPlain, onPage }: HudActions) {
   const phase = useJourney((state) => state.phase)
   const camera = useJourney((state) => state.camera)
   const autopilot = useJourney((state) => state.autopilot)
   const inRange = useJourney((state) => state.inRange)
+  const at = useJourney((state) => state.at)
   const coarse = useSyncExternalStore(subscribeCoarse, isCoarse, () => false)
   const area = useRef<HTMLDivElement>(null)
+  const autopilotButton = useRef<HTMLButtonElement>(null)
   const previous = useRef(phase)
   const keys = useRef(createKeys())
   const [note, setNote] = useState<string | null>(null)
@@ -82,29 +90,56 @@ export function SystemHud({ onObservatory, onTerminal, onPlain, onLand }: HudAct
   const [hint, setHint] = useState(() => !journeyStore().getState().hinted)
   const hideHint = useCallback(() => setHint(false), [])
 
-  // After the warp's reveal, and after unparking, focus moves to the flight area.
+  // The open card: from touch-down until take-off has settled, and kept (hidden) while parked, so it
+  // comes back as it was.
+  const [card, setCard] = useState<string | null>(null)
+  const shown = phase === 'landed' || phase === 'parked' ? at : phase === 'takingOff' ? card : null
+  if (shown !== card) setCard(shown)
+  const busy = atPlace(phase)
+  // Landing is flying: the first flight's hint has done its work.
+  if (hint && phase === 'landing') setHint(false)
+
+  // After the warp's reveal, after unparking and after take-off, focus moves to the flight area, or
+  // to the Autopilot button when the landing began in the menu.
   useEffect(() => {
     const before = previous.current
     previous.current = phase
-    // Unparking restores the phase it parked from: Land always parks from `approaching`.
-    const arrived =
-      (before === 'warping' && phase === 'flying') ||
-      (before === 'parked' && (phase === 'flying' || phase === 'approaching'))
-    if (arrived) area.current?.focus({ preventScroll: true })
+    if (before === 'parked' && phase === 'landed') {
+      document.getElementById(TITLE_ID)?.focus({ preventScroll: true })
+      return
+    }
+    if (!inFlight(phase)) return
+    const fromMenu = before === 'takingOff' && journeyStore().getState().returnFocus === 'autopilot'
+    if (fromMenu) autopilotButton.current?.focus({ preventScroll: true })
+    else if (before === 'warping' || before === 'parked' || before === 'takingOff')
+      area.current?.focus({ preventScroll: true })
   }, [phase])
 
-  // Parked (Land, Terminal, Back): every held control lets go, so the ship never flies by itself
+  // Parked (Terminal, Back) or landing: every held control lets go, so the ship never flies by itself
   // when it comes back.
+  const held = inFlight(phase)
   useEffect(() => {
-    if (phase !== 'parked') return
+    if (held) return
     if (keys.current.release()) keys.current.read(flightRuntime().controls.keys)
     const controls = flightRuntime().controls
     controls.steer = null
     controls.boost = false
+  }, [held])
+
+  // Esc takes off from anywhere, or calls a landing off.
+  useEffect(() => {
+    if (phase !== 'landing' && phase !== 'landed') return
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented) return
+      event.preventDefault()
+      journeyStore().getState().takeOff()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
   }, [phase])
 
   // The hint fades after `hud.hint`, or at the first flight input.
-  const flying = phase === 'flying' || phase === 'approaching'
+  const flying = inFlight(phase)
   useEffect(() => {
     if (!hint || !flying) return
     const timer = setTimeout(hideHint, motion.hud.hint)
@@ -135,6 +170,7 @@ export function SystemHud({ onObservatory, onTerminal, onPlain, onLand }: HudAct
     return attachPress(element, {
       pick: (x, y) => flightRuntime().pick(x, y),
       fly: (id) => {
+        if (!inFlight(journeyStore().getState().phase)) return false
         const about = NOTES.get(id)
         if (about) {
           showNote(about, motion.hud.note)
@@ -145,11 +181,13 @@ export function SystemHud({ onObservatory, onTerminal, onPlain, onLand }: HudAct
         return true
       },
       hold: () => {
+        if (!inFlight(journeyStore().getState().phase)) return
         hideHint()
         journeyStore().getState().takeControl()
       },
       steer: (point) => {
-        flightRuntime().controls.steer = point
+        const free = inFlight(journeyStore().getState().phase)
+        flightRuntime().controls.steer = free ? point : null
       },
     })
   }, [hideHint, showNote])
@@ -177,9 +215,8 @@ export function SystemHud({ onObservatory, onTerminal, onPlain, onLand }: HudAct
   }
 
   const land = (id: string) => {
-    visit.landed = true
     releaseKeys()
-    onLand(id)
+    journeyStore().getState().land(id)
   }
 
   const openMenu = (open: boolean) => {
@@ -192,11 +229,17 @@ export function SystemHud({ onObservatory, onTerminal, onPlain, onLand }: HudAct
     if (NOTES.has(id)) {
       openMenu(false)
       releaseKeys()
-      onLand(id)
-    } else journeyStore().getState().fly(id)
+      onPage(id)
+    } else journeyStore().getState().fly(id, 'autopilot')
   }
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    // During a landing the keys do nothing here; Esc is heard above.
+    if (busy) {
+      if (event.key !== 'Escape' && keys.current.down(event).handled) event.preventDefault()
+      keys.current.release()
+      return
+    }
     // Esc on the flight area closes an open autopilot (D-083).
     if (event.key === 'Escape' && journeyStore().getState().autopilot.open) {
       event.preventDefault()
@@ -231,6 +274,11 @@ export function SystemHud({ onObservatory, onTerminal, onPlain, onLand }: HudAct
 
   const rangeName = inRange ? (NAMES.get(inRange) ?? inRange) : null
 
+  // The card has the keyboard: the bar and the sky leave the Tab order.
+  const stop = phase === 'landed' ? -1 : undefined
+  const origin = useCallback(() => flightRuntime().spot, [])
+  const takeOff = useCallback(() => journeyStore().getState().takeOff(), [])
+
   return createPortal(
     <div
       className="flight-hud"
@@ -241,17 +289,25 @@ export function SystemHud({ onObservatory, onTerminal, onPlain, onLand }: HudAct
       data-autopilot={autopilot.open ? 'open' : 'closed'}
       data-target={autopilot.target ?? undefined}
       data-in-range={inRange ?? undefined}
+      data-at={at ?? undefined}
       data-pointer={coarse ? 'coarse' : 'fine'}
     >
       <div
         ref={area}
         id="flight-area"
         className="flight-area"
-        tabIndex={0}
+        tabIndex={stop ?? 0}
         role="group"
         aria-label="Flight"
         aria-describedby="flight-help"
-        onPointerDown={() => area.current?.focus({ preventScroll: true })}
+        onPointerDown={(event) => {
+          // A press beside an open card leaves the focus in it.
+          if (phase === 'landed') event.preventDefault()
+          else area.current?.focus({ preventScroll: true })
+        }}
+        onMouseDown={(event) => {
+          if (phase === 'landed') event.preventDefault()
+        }}
         onKeyDown={onKeyDown}
         onKeyUp={onKeyUp}
         onBlur={releaseKeys}
@@ -262,7 +318,7 @@ export function SystemHud({ onObservatory, onTerminal, onPlain, onLand }: HudAct
       {/* The bar and, under it, the first flight's hint: the hint follows however the bar wraps. */}
       <div className="flight-top">
         <div className="flight-bar">
-          <button type="button" className="flight-home" onClick={onObservatory}>
+          <button type="button" className="flight-home" tabIndex={stop} onClick={onObservatory}>
             <MissionPatch size="small" />
             {/* The visible name is part of the button's name (WCAG 2.5.3): "Diegox Observatory" on a
                 laptop, "Observatory" on a phone, where only the patch shows. */}
@@ -270,8 +326,10 @@ export function SystemHud({ onObservatory, onTerminal, onPlain, onLand }: HudAct
             <span className="sr-only">Observatory</span>
           </button>
           <button
+            ref={autopilotButton}
             type="button"
             className="flight-tool flight-autopilot"
+            disabled={busy}
             aria-expanded={autopilot.open}
             aria-controls="autopilot"
             aria-keyshortcuts="F"
@@ -280,16 +338,21 @@ export function SystemHud({ onObservatory, onTerminal, onPlain, onLand }: HudAct
             Autopilot
           </button>
           <div className="flight-tools">
-            <CameraButton view={camera} onNext={changeCamera} />
-            <button type="button" className="flight-tool" onClick={onTerminal}>
+            <CameraButton view={camera} disabled={busy} onNext={changeCamera} />
+            <button type="button" className="flight-tool" tabIndex={stop} onClick={onTerminal}>
               <span aria-hidden="true">&gt;_</span> Terminal
             </button>
-            <button type="button" className="flight-tool flight-plain" onClick={onPlain}>
+            <button
+              type="button"
+              className="flight-tool flight-plain"
+              tabIndex={stop}
+              onClick={onPlain}
+            >
               plain view
             </button>
           </div>
         </div>
-        {hint && <FlightHint coarse={coarse} />}
+        {hint && !busy && <FlightHint coarse={coarse} />}
       </div>
       <AutopilotMenu
         open={autopilot.open}
@@ -300,7 +363,7 @@ export function SystemHud({ onObservatory, onTerminal, onPlain, onLand }: HudAct
         onClose={() => openMenu(false)}
       />
       <LandPrompt
-        dest={inRange && rangeName ? { id: inRange, name: rangeName } : null}
+        dest={!busy && inRange && rangeName ? { id: inRange, name: rangeName } : null}
         coarse={coarse}
         onLand={land}
       />
@@ -309,8 +372,21 @@ export function SystemHud({ onObservatory, onTerminal, onPlain, onLand }: HudAct
           {note}
         </p>
       )}
-      {/* Unmounted while parked or on a fine pointer, which lets go of a held Boost. */}
-      {coarse && phase !== 'parked' && <BoostButton onChange={boost} />}
+      {/* Unmounted outside free flight or on a fine pointer, which lets go of a held Boost. */}
+      {coarse && flying && <BoostButton onChange={boost} />}
+      {card && (
+        <LandCard
+          key={card}
+          id={card}
+          closing={phase === 'takingOff'}
+          coarse={coarse}
+          origin={origin}
+          onTakeOff={takeOff}
+          onNext={(id) => journeyStore().getState().takeOff(id)}
+          onPlain={onPlain}
+          onLink={onPage}
+        />
+      )}
     </div>,
     document.body,
   )
