@@ -35,9 +35,9 @@ Reference render: [explorations/space-real-system-study.html](../explorations/sp
 - Labels near Earth (station, satellites, Moon) show only once Earth is big enough on screen to tell them apart.
 - Near the black hole the reticle stretches toward it.
 
-**Phones:** the first tap on a destination shows its label; a second tap (or the Land button) lands.
+**Phones:** the first tap on a destination shows its label; a second tap flies there and lands. A click on a laptop, an autopilot pick and Continue flight also fly there and land by themselves ([D-089](../decisions.md)).
 
-**Proximity:** a destination is in range when the ship is close to it across the flight plane, relative to its own reach; the closest one in range gets the prompt "Press **E** to land" / **Land** button. Near Earth: inside the satellites' orbit is Contact, just outside it is Stack, beside the station is Experience, beside the Moon is its mission. Just after an autopilot flight, its destination keeps the prompt (D-083).
+**Proximity:** a destination is in range when the ship is close to it across the flight plane, relative to its own reach; the closest one in range gets the prompt "Press **E** to land" / **Land** button. Near Earth: inside the satellites' orbit is Contact, just outside it is Stack, beside the station is Experience, beside the Moon is its mission. After a take-off, the ship keeps pace with that destination and its prompt stays (D-083).
 
 **Landing (2–3 s)** ([D-087](../decisions.md))
 - GSAP camera swoop into an orbit around the destination; the destination fills the left of the screen and slowly turns (F1). Small bodies such as the Moon are framed closer; Earth is framed from its sunlit side, turned aside when the Moon would be in front.
@@ -67,8 +67,12 @@ Every card has: **Take off** (and Esc) as a button at the bottom, **Share** (cop
 - Routes are the same as plain view (feature 01), so a URL works in both modes.
 
 **Deep links**
-- Opening a destination URL directly: if the universe is available, skip the hero and play **S4 halftone print-in** (~1 s), mount the system already in orbit around that destination, card open. A "start from the beginning" link goes to the hero.
+- Opening a destination URL directly: the plain page shows first, readable at once, with no loading screen ([D-091](../decisions.md)). If the universe is available, skip the hero and play **S4 halftone print-in** (~1 s) when the scene is ready, already in orbit around that destination, card open. If the visitor has already scrolled or pressed something, the page stays and offers "Enter the universe". A "start from the beginning" link goes to the hero.
 - Without WebGL: the plain page (it's the same URL).
+- Links followed in the home page's plain sections or on a plain page open the plain page; Back returns to the same spot ([D-092](../decisions.md)). "Enter the universe" on a destination's page arrives at that destination.
+- `/projects`, `/experiments` and `/extras` keep forwarding to that section of the home page ([D-093](../decisions.md)).
+
+**`/dev/null` until feature 06:** the autopilot opens its plain page with S3, without changing the remembered view choice; Back returns to the flight. Clicking the black hole only shows a short note ([D-090](../decisions.md)).
 
 **Keyboard and focus**
 - When the card opens, focus moves to its heading; Tab stays inside the card until Take off (Esc). Focus returns to the autopilot button or the canvas afterwards.
@@ -99,8 +103,4 @@ The special content and visuals of /now (the comet's items, 07), /dev/null (06) 
 
 ## Open questions
 
-| Question | Default |
-|---|---|
-| Does taking off change the URL to `/system` or keep the last destination? | `/system` |
-| What do `/projects`, `/experiments` and `/extras` do in the universe? | Open `/system` with the autopilot on that group |
-| Station: one URL or one per role? | One URL (`/experience`); roles are sections inside the card |
+None. Clarify settled D-089 to D-093. Two defaults were kept: taking off changes the URL to `/system`, and the station has one URL (`/experience`), with the roles as tabs inside the card.

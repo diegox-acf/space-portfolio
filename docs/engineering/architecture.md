@@ -34,9 +34,9 @@ On the home page in universe mode, the Observatory hero is the first screen and 
 | `/experiments/[slug]` | Experiment | Landed on the asteroid |
 | `/extras/[slug]` | Extra | Landed on the probe |
 | `/now` | Now | Landed at the comet |
-| `/dev/null` | Graveyard | Landed at the black hole |
+| `/dev/null` | Graveyard | Landed at the black hole (feature 06; its plain page until then, [D-090](../decisions.md)) |
 | `/colophon` | How the site is built | None: always a plain page (the terminal prints the same text) |
-| `/projects`, `/experiments`, `/extras` | Forward to that section of the home page | Decided in feature 04 |
+| `/projects`, `/experiments`, `/extras` | Forward to that section of the home page | The same forward ([D-093](../decisions.md)) |
 | not found (`404.html`) | Planet 404 poster | Planet 404 |
 
 Dynamic segments are generated at build time (`generateStaticParams`) from the content layer.
@@ -72,7 +72,8 @@ Hot per-frame data (ship transform, pointer) lives in refs or transient store re
 
 - Landing → `router.push(route)` (shallow; the layout and canvas persist). Taking off → `/system`.
 - Route change from outside (Back/Forward, terminal `cd`, a link) → the store sees the new destination → autopilot hop + landing.
-- First load on a destination route → deep link path (S4 print-in, mount in orbit).
+- First load on a destination route → the plain page, then the deep link path (S4 print-in, mount in orbit), unless the visitor has started to use the page ([D-091](../decisions.md)).
+- A link followed from plain content stays plain ([D-092](../decisions.md)).
 - **Feature 03 ([D-081](../decisions.md)):** the journey decides the scene and the address follows. Launch pushes `/system` at the warp's swap point; `/` while the System shows plays the return; Land and Terminal stand-ins **park** the flight (hidden, paused) until features 04 and 05; arriving at `/system` never launches on its own. Rules: `specs/003-launch-and-flight/contracts/flight-routes.md`.
 
 ## Content pipeline

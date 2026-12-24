@@ -49,8 +49,10 @@ The path from first paint to reading content, with timings. Each step names the 
 
 ## Shared links (deep links) · feature 04
 
-- Opening `/projects/[slug]` directly skips the hero: **S4 halftone print-in**, a ~1 s intro, then straight into that destination's close-up with the card open.
+- Opening `/projects/[slug]` directly skips the hero. The plain page is readable at once; when the scene is ready it prints in over it (**S4 halftone print-in**, a ~1 s intro), then straight into that destination's close-up with the card open.
 - The card has a "start from the beginning" link to the hero.
+- If the visitor has already scrolled or pressed something, the plain page stays and offers "Enter the universe" ([D-091](../decisions.md)).
+- Links followed while reading plain content stay plain ([D-092](../decisions.md)).
 - Without WebGL, the same URL simply shows the plain page.
 
 ## Returning visitors · feature 03
@@ -80,7 +82,7 @@ Nearly everything works on phones. Differences:
 - Touch to steer, with Boost and Land buttons ([D-074](../decisions.md)); autopilot is the main way to travel.
 - Cards are bottom sheets (C2).
 - Terminal shows only the DATA lamps and adds quick-command chips above the keyboard.
-- No ship cursor (touch has no pointer). A quick tap on a destination flies there by autopilot ([D-077](../decisions.md)); landing by tap is decided in feature 04.
+- No ship cursor (touch has no pointer). The first tap on a destination shows its label, the second flies there and lands ([D-089](../decisions.md)).
 - Lower device tier by default: fewer stars and asteroids, no bloom.
 
 ## Journey states

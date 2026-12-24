@@ -556,3 +556,30 @@ Study pages referenced below live in [explorations/](explorations/).
 - **Decided (Diego):** feature 04 keeps its number and branch. Its first user story replaces feature 03's made-up system with the real one, and Diego flies it on the preview before landing and the cards are built. Features 05 to 12 keep their numbers.
 - **Why:** no renumbering; landing and framing depend on the real bodies; Spec Kit's review after each story gives the checkpoint.
 - **Rejected:** a separate feature for the real system.
+
+**D-089 · Picking a destination lands there** · 2026-12-23 · From `/speckit-clarify` on feature 004
+- **Decided (Diego):** an autopilot pick, a click on a destination and Continue flight fly there and land by themselves. E and Land are for flying there by hand. Steering during the flight hands the ship back, and then nothing lands by itself.
+- **On a phone** the first tap on a destination shows its label and the second flies there and lands, as in the landing study.
+- **Why:** picking a place already says "take me there"; a second press adds a step without a choice.
+- **Rejected:** stopping beside the destination with the Land prompt, as in feature 03; landing only for autopilot picks.
+- **Supersedes** D-077's single tap; amends D-083 (the ship keeps pace with the destination, now after a take-off).
+
+**D-090 · /dev/null opens its plain page until feature 06** · 2026-12-23 · From `/speckit-clarify` on feature 004
+- **Decided (Diego):** the black hole now sits far outside the system (D-086), so until feature 06 adds the trip, choosing `/dev/null` in the autopilot opens its plain page with the S3 poster swap, without changing the remembered view choice. Back returns to the flight. Clicking the black hole only shows a short note.
+- **Why:** the content stays one pick away, like the earlier stand-ins (D-056, D-076).
+- **Rejected:** only a note; leaving it out of the autopilot; zooming to a simple card, which builds part of feature 06 early.
+
+**D-091 · A shared link shows its plain page first, then prints in** · 2026-12-23 · From `/speckit-clarify` on feature 004
+- **Decided (Diego):** opening a destination's address shows its plain page, readable at once, with no loading screen. When the scene is ready it prints in over the page (S4) with the card open. If the visitor has already scrolled or pressed something, the page stays and offers "Enter the universe".
+- **Why:** the content is there at once, which protects the 2-second budget on phones, and nobody is interrupted while reading.
+- **Rejected:** the loading patch and countdown, as on the home page; staying plain until the visitor asks for the 3D.
+
+**D-092 · Links followed while reading stay plain** · 2026-12-23 · From `/speckit-clarify` on feature 004
+- **Decided (Diego):** a link in the home page's plain sections, or on any plain page, opens the plain page, with "Enter the universe" on offer to arrive at that destination in space. Back returns to the same spot. Opening an address directly still starts the 3D (D-091).
+- **Why:** someone who scrolled past the 3D is reading; arriving in space would send Back to the top of the hero and lose their place.
+- **Rejected:** arriving at the destination in space; an extra "See it in space" link on each tile.
+
+**D-093 · List addresses keep forwarding to the home page** · 2026-12-23 · From `/speckit-clarify` on feature 004
+- **Decided (Diego):** `/projects`, `/experiments` and `/extras` keep jumping to that section of the home page on every device.
+- **Why:** it shows the list at once, works without scripting, and few people type these addresses.
+- **Rejected:** free flight with the autopilot open on that group (the feature doc's earlier default); real list pages.

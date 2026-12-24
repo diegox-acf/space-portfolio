@@ -4,11 +4,21 @@
 
 **Created**: 2026-12-23
 
-**Status**: Draft
+**Status**: Approved by Diego, 2026-12-23 (after clarify: D-089 to D-093)
 
 **Input**: User description: "Feature 04: Real solar system, landing + cards, from docs/features/04-landing-and-cards.md (the source of truth), with D-084 to D-088 (the real solar system and its scale rules, two clocks and today's positions, what lives where, landing framing F1, the real system as the first user story); design base docs/explorations/space-real-system-study.html, space-landing-study.html and ui-kit.html. The content field moons becomes instruments. Tests are required."
 
 **Source**: [docs/features/04-landing-and-cards.md](../../docs/features/04-landing-and-cards.md). If this spec disagrees with `docs/`, the doc is right. The picked look is in [space-real-system-study.html](../../docs/explorations/space-real-system-study.html) (the real system, hover, landing and cards), [space-landing-study.html](../../docs/explorations/space-landing-study.html) (framing F1, the card variants, the S4 arrival) and [ui-kit.html](../../docs/explorations/ui-kit.html) (cards, tabs, chips). The map is [concept-and-map.md](../../docs/experience/concept-and-map.md); the scale rules and clocks are in [world-3d.md](../../docs/design/world-3d.md) › Layout.
+
+## Clarifications
+
+### Session 2026-12-23
+
+- Q: When a visitor picks a destination in the autopilot, or clicks it in space, should the ship land there by itself, or stop beside it and wait for Land? → A: It lands by itself, and so does Continue flight; E and Land are for flying there yourself, and steering during the flight hands the ship back (D-089).
+- Q: The black hole is now far outside the solar system, and the trip there comes with feature 06. Until then, what should choosing `/dev/null` in the autopilot do? → A: Open the plain `/dev/null` page with the poster swap, without changing the view choice; Back returns to the flight, and clicking the black hole only shows a short note (D-090).
+- Q: When someone opens a shared link to a project, what should they see while the 3D loads? → A: The plain page, readable at once; when the scene is ready it prints in over the page with the card open. If the visitor has already scrolled or pressed something, the page stays and offers "Enter the universe" (D-091).
+- Q: On the home page, when visitors scroll below the black hole and click a project in the plain sections, should they get its plain page or arrive at it in space? → A: The plain page, with "Enter the universe" on offer; links followed while reading stay plain, and Back returns to the same spot (D-092).
+- Q: What should happen when someone opens a list address such as `/projects` directly on a device that can run the 3D? → A: It keeps jumping to that section of the home page, on every device, as today (D-093).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -71,10 +81,11 @@ A visitor sends a friend the address of one project. The friend opens it and arr
 2. **Given** an open card, **When** the visitor takes off, **Then** the address is `/system` again, and Back doesn't return to the card they just closed.
 3. **Given** a visitor who landed at A and then went on to B from A's card, **When** they press Back, **Then** the ship takes off from B, flies to A and lands; Forward goes to B again.
 4. **Given** a shared link on a device that can run 3D, **When** it opens, **Then** the page's text shows first, then the scene prints in (S4, about 1 second) already in orbit with the card open. The hero and the warp are skipped.
-5. **Given** a shared link has opened, **When** the visitor presses "Start from the beginning", **Then** the hero opens.
-6. **Given** a device without 3D, or a visitor who chose plain view, **When** a shared link opens, **Then** the plain page shows and no 3D is downloaded.
-7. **Given** a destination's plain page, **When** the visitor presses "Enter the universe", **Then** they arrive at that destination, not at the hero.
-8. **Given** the address of a list (`/projects`, `/experiments`, `/extras`) on a device that can run 3D, **When** it opens, **Then** the visitor is in free flight with the autopilot open on that group.
+5. **Given** a shared link whose 3D is still loading, **When** the visitor starts scrolling or presses something, **Then** the plain page stays, with "Enter the universe" on offer.
+6. **Given** a shared link has opened, **When** the visitor presses "Start from the beginning", **Then** the hero opens.
+7. **Given** a device without 3D, or a visitor who chose plain view, **When** a shared link opens, **Then** the plain page shows and no 3D is downloaded.
+8. **Given** a destination's plain page, **When** the visitor presses "Enter the universe", **Then** they arrive at that destination, not at the hero.
+9. **Given** the address of a list (`/projects`, `/experiments`, `/extras`), **When** it opens on any device, **Then** the home page shows at that section.
 
 ---
 
@@ -126,7 +137,7 @@ A visitor moves the pointer over a planet. A reticle snaps onto it, the planet g
 
 - **Back during a swoop or an autopilot flight:** the motion ends and the visitor goes to where Back points.
 - **Back and Forward pressed quickly several times:** the visitor ends at the last one asked for, without playing every flight in between.
-- **A link to a destination followed from the hero's plain sections:** it arrives as a shared link does, with S4, and Back returns to the hero.
+- **A link to a destination followed from the hero's plain sections or from a plain page:** it opens the plain page, and Back returns to the same spot on the page before ([D-092](../../docs/decisions.md)). Reloading that page counts as opening its address directly.
 - **Data saver or a slow connection, with nothing chosen before:** a shared link stays plain and offers "Enter the universe" ([D-059](../../docs/decisions.md)).
 - **The 3D fails while landed or while a shared link loads:** the plain page for the same address shows with the notice and "try again".
 - **`/colophon` and unknown addresses:** always plain pages. Planet 404's place in the system comes with feature 11.
@@ -160,7 +171,7 @@ A visitor moves the pointer over a planet. A reticle snaps onto it, the planet g
 **In range, landing and take-off** (replaces feature 03's FR-028)
 
 - **FR-017**: A destination MUST be in range when the ship is close to it across the flight plane, relative to that destination's own reach; of several, the closest relative to its reach gets the prompt. Near Earth: inside the satellites' orbits it is Contact, just outside them Stack, beside the station Experience, and beside the Moon its mission. After a take-off, the ship keeps pace with that destination and its prompt stays until the visitor steers away or picks another one ([D-083](../../docs/decisions.md)).
-- **FR-018**: E, the Land button, a pick in the autopilot, a click or second tap, and Continue flight MUST all end in the same landing. Steering during an autopilot flight still hands the ship back, and then nothing lands by itself.
+- **FR-018**: E, the Land button, a pick in the autopilot, a click or second tap, and Continue flight MUST all end in the same landing, without a second press ([D-089](../../docs/decisions.md)). Steering during an autopilot flight still hands the ship back, and then nothing lands by itself.
 - **FR-019**: Landing MUST take 2–3 seconds: the camera swoops into a slow orbit with the destination on the left of the screen and the card on the right (F1, [D-087](../../docs/decisions.md)). Small bodies MUST be framed closer, so they are never lost on their own card. Earth MUST be framed from its sunlit side, turned aside when the Moon would be in front.
 - **FR-020**: On a phone, the destination MUST stay visible above the sheet.
 - **FR-021**: Take off, Esc, or swiping the sheet down MUST reverse the swoop and the card's animation and give back the ship beside the destination, ready to fly.
@@ -183,7 +194,7 @@ A visitor moves the pointer over a planet. A reticle snaps onto it, the planet g
 
 - **FR-024**: Every card MUST have **Take off · Esc**, **Share** (copies the address and says so) and a link to the same content in plain view, which plays S3 and is remembered like the HUD's plain view button.
 - **FR-025**: **Next mission →** MUST go from the newest project to the oldest and then start again. It takes off, flies there and lands.
-- **FR-026**: Until feature 06, /dev/null can't be landed on: its place in the autopilot and its address MUST open its plain page with the S3 poster swap, without changing the remembered view choice, as the earlier stand-ins do ([D-056](../../docs/decisions.md)). A click on the black hole shows a short note.
+- **FR-026**: Until feature 06, /dev/null can't be landed on: its place in the autopilot and its address MUST open its plain page with the S3 poster swap, without changing the remembered view choice, as the earlier stand-ins do ([D-056](../../docs/decisions.md), [D-090](../../docs/decisions.md)). Back MUST return to the flight where it was. A click on the black hole only shows a short note.
 - **FR-027**: The project field for sub-features MUST be renamed from "moons" to **instruments** in the content, the content check, the cards and the plain pages.
 - **FR-028**: The plain pages MUST tell the same story as the system: a project's kicker names its body and craft, sub-features are headed "Instruments", and the Now page says "Passing through" instead of "The nursery". The addresses and the rest of the plain pages stay as they are.
 
@@ -192,9 +203,9 @@ A visitor moves the pointer over a planet. A reticle snaps onto it, the planet g
 - **FR-029**: Landing MUST change the address and the page title to the destination's, and MUST add one step to the browser's history. The addresses are the plain pages' addresses.
 - **FR-030**: Take-off MUST bring the address back to `/system`. Afterwards Back MUST NOT land again on the card just closed when the visitor had come from free flight.
 - **FR-031**: Back and Forward MUST move between the places visited: from one destination to another by take-off, a short autopilot flight and a landing; to `/system` by take-off; to `/` by the return to the hero.
-- **FR-032**: Opening a destination's address directly MUST show the page's own text first and then, when the universe may start ([feature 02's rules](../002-loading-and-hero/spec.md), FR-001 and FR-002), print the scene in with S4 (about 1 second), already in orbit with the card open. The hero and the warp are skipped, and "Start from the beginning" leads to the hero.
-- **FR-033**: Opening `/system` directly under the same rules MUST print in free flight beside Earth. `/projects`, `/experiments` and `/extras` MUST do the same with the autopilot open on their group; without 3D they keep leading to that section of the home page.
-- **FR-034**: "Enter the universe" on a destination's plain page MUST arrive at that destination; on `/system` it MUST arrive in free flight; on other pages it opens the hero, as today.
+- **FR-032**: Opening a destination's address directly MUST show the page's own text first and then, when the universe may start (the [feature 02](../002-loading-and-hero/spec.md) rules for the home page, FR-001 and FR-002, now apply to these addresses too), print the scene in with S4 (about 1 second), already in orbit with the card open ([D-091](../../docs/decisions.md)). No loading screen shows. If the visitor has already scrolled, tapped, clicked or used the keyboard on the page, the scene MUST NOT take over: the page stays and offers "Enter the universe". The hero and the warp are skipped, and "Start from the beginning" leads to the hero.
+- **FR-033**: Opening `/system` directly under the same rules MUST print in free flight beside Earth. `/projects`, `/experiments` and `/extras` MUST keep leading to that section of the home page on every device ([D-093](../../docs/decisions.md)).
+- **FR-034**: "Enter the universe" on a destination's plain page MUST arrive at that destination; on `/system` it MUST arrive in free flight; on other pages it opens the hero, as today. A link followed in the home page's plain sections or on a plain page MUST open the plain page, never the 3D, and Back MUST return to the same spot ([D-092](../../docs/decisions.md)).
 - **FR-035**: Without 3D, with plain view remembered, or when the universe isn't allowed to start by itself, every address MUST be its plain page, and no 3D is downloaded.
 
 **Reduced motion**
@@ -215,7 +226,7 @@ A visitor moves the pointer over a planet. A reticle snaps onto it, the planet g
 **Tests**
 
 - **FR-042**: Pure logic MUST be tested first, as unit tests with a fixed clock: planet places against published positions for at least three dates; the scale rules; the two clocks; missions placed from date and scope; range near Earth; which destination the pointer means; and what each address and each history step leads to.
-- **FR-043**: Browser tests at laptop size and as a phone with touch MUST cover: arrival beside Earth with no prompt; landing by E, by Land, by autopilot, by click and by second tap; one card of each kind matching its plain page; the role tabs; Share; Next mission; every way to take off; the address and title; Back and Forward across three destinations; a shared link with 3D, without it and with plain view remembered; the list addresses; Enter the universe from a destination's page; the /dev/null stand-in; reduced motion; focus and announcements; a failure while landed; no 3D in a plain page's first load; and accessibility checks on every kind of card. All tests MUST set the date and clock themselves.
+- **FR-043**: Browser tests at laptop size and as a phone with touch MUST cover: arrival beside Earth with no prompt; landing by E, by Land, by autopilot, by click and by second tap; one card of each kind matching its plain page; the role tabs; Share; Next mission; every way to take off; the address and title; Back and Forward across three destinations; a shared link with 3D, without it, with plain view remembered, and with the visitor scrolling before the 3D is ready; the list addresses; Enter the universe from a destination's page; a project opened from the home page's sections staying plain, and Back to the same spot; the /dev/null stand-in; reduced motion; focus and announcements; a failure while landed; no 3D in a plain page's first load; and accessibility checks on every kind of card. All tests MUST set the date and clock themselves.
 
 ### Key Entities
 
@@ -245,14 +256,10 @@ A visitor moves the pointer over a planet. A reticle snaps onto it, the planet g
 
 ## Assumptions
 
-**Open for clarify** (each with the default this spec uses):
+**Kept as the feature doc's defaults** (not asked in clarify):
 
-1. **Take-off changes the address to `/system`** (feature doc default; FR-030).
-2. **`/projects`, `/experiments` and `/extras` open free flight with the autopilot on that group** (feature doc default; FR-033).
-3. **The station has one address, `/experience`**; the roles are tabs inside the card (feature doc default).
-4. **/dev/null opens its plain page until feature 06** (FR-026). The studies only show a note, but that would make its content unreachable from the autopilot, where feature 03 could reach it.
-5. **A click and an autopilot pick land by themselves** (FR-015, FR-018), as in the studies. In feature 03 they stopped beside the destination with the land prompt.
-6. **What a shared link shows while the 3D loads** is the page's own text, with no loading screen (FR-032).
+- **Take-off changes the address to `/system`** (FR-030).
+- **The station has one address, `/experience`**; the roles are tabs inside the card.
 
 **Settled by reasonable defaults:**
 
@@ -268,7 +275,7 @@ A visitor moves the pointer over a planet. A reticle snaps onto it, the planet g
 - **Feature 03:** flight, cameras, autopilot, HUD, the land prompt, parking, Continue flight, and the rules that tie the flight to the address.
 - **Feature 02:** the check whether the universe may start, the loading of its files, S3, the failure notice, and the remembered view choice.
 - **Feature 01:** every destination's plain page and card content, the shared values (tokens), the content check, page titles, and the reduced-motion switch.
-- **Decisions:** D-084 to D-088; D-050 and D-051 (cards and tabs); D-056, D-058, D-059 (stand-ins and view choice); D-066 (the About line); D-073, D-074, D-079 (cameras, touch, planar flight); D-083 (prompt and keys). It replaces D-076 (Land's stand-in), the first-tap rule of D-077 and D-078's same layout on every visit.
+- **Decisions:** D-084 to D-088; D-050 and D-051 (cards and tabs); D-056, D-058, D-059 (stand-ins and view choice); D-066 (the About line); D-073, D-074, D-079 (cameras, touch, planar flight); D-083 (prompt and keys); D-089 to D-093 (landing by itself, /dev/null until feature 06, shared links while loading, links from plain pages, list addresses). It replaces D-076 (Land's stand-in), the first-tap rule of D-077 and D-078's same layout on every visit.
 - **Docs:** [concept-and-map.md](../../docs/experience/concept-and-map.md), [world-3d.md](../../docs/design/world-3d.md), [motion.md](../../docs/design/motion.md) (S4, C1, C2, world hover, reduced motion), [components.md](../../docs/design/components.md), [content-model.md](../../docs/experience/content-model.md), [architecture.md](../../docs/engineering/architecture.md), [quality.md](../../docs/engineering/quality.md).
 - **Outside data:** the outline of the continents (Natural Earth, public domain) and published orbit figures for the planets.
 
