@@ -121,7 +121,7 @@
 - [x] T057 [US2] Add the two failures to `scripts/check-size.ts` (contracts/commands.md) until T044's tests pass; check a real build: whole world near 310 KB, hero and first loads unchanged
 - [x] T058 [US2] Extend `tests/e2e/a11y.spec.ts` with axe on one card of each kind at both sizes, at 200 % zoom and in forced colours (SC-010), and `tests/e2e/security.spec.ts` with a landing, Share and take-off
 - [ ] T059 [US2] Run the checks as in T035, then landing, cards, flight-routes, autopilot, continue, launch, failure, a11y, security and pages one at a time with `--workers=1`
-- [ ] T060 [US2] Review: `ecc:typescript-reviewer` and `ecc:react-reviewer` in parallel (report only); fix in the main session
+- [x] T060 [US2] Review: `ecc:typescript-reviewer` and `ecc:react-reviewer` in parallel (report only); fix in the main session
 
 **Checkpoint**: every destination can be read without leaving the flight, and the address is right on the way in and out.
 
@@ -135,7 +135,7 @@
 
 ### Tests first ⚠️
 
-- [ ] T061 [P] [US3] Extend `tests/unit/start-decision.test.ts` (`arrive` on landable paths and `/system` under the home page's conditions; `/dev/null`, `/colophon` and others `offer`), `tests/unit/mode-store.test.ts` (data-model.md › Arrival: `view` stays `plain` until the print-in; giving up; a failure) and `tests/unit/boot-script.test.ts` (`data-touched` on the first scroll, press or key, and nothing else on the page changes)
+- [x] T061 [P] [US3] Extend `tests/unit/start-decision.test.ts` (`arrive` on landable paths and `/system` under the home page's conditions; `/dev/null`, `/colophon` and others `offer`), `tests/unit/mode-store.test.ts` (data-model.md › Arrival: `view` stays `plain` until the print-in; giving up; a failure) and `tests/unit/boot-script.test.ts` (`data-touched` on the first scroll, press or key, and nothing else on the page changes)
 - [ ] T062 [P] [US3] Write failing tests in `tests/unit/print-in.test.ts`: the dots' size over time from the `print` tokens, no dot at 0, everything covered at 1, growing outward; and in `tests/unit/loader.test.ts`: an arrival loads the hero's and the System's files and counts both
 - [ ] T063 [P] [US3] Extend `tests/component/enter-universe.test.tsx` (shown on destination pages also in universe view; counts up; a second press stops it; other pages open the hero) and `tests/component/universe-gate.test.tsx` (an arrival mounts the layer invisible with its real size; the page stays readable and not inert until the print-in). Update `tests/e2e/switching.spec.ts`: "Enter the universe" on `/about` now arrives at the sun, and on `/colophon` opens the hero
 - [ ] T064 [P] [US3] First keep the plain-page specs plain, or the 3D starts on them once T067 lands: a helper in `tests/e2e/support/plain.ts` that remembers plain view before the page loads, used for every page but `/` in `pages`, `seo`, `navigation`, `motion` and the page loops of `a11y` and `security`; they stay green. Then write failing browser tests in `tests/e2e/arrive.spec.ts`, laptop and phone, for contracts/routes.md rules 20–27 and "the page wins": quickstart 15–18, including that no loading screen, hero or warp ever shows, that no 3D file is asked for when it may not start (FR-035), the 8-second limit with held-back files, "Enter the universe" on a project opened from the hero's sections, and a paused flight resumed from the map page
@@ -144,7 +144,7 @@
 
 ### Implementation
 
-- [ ] T067 [US3] Teach the start: `src/state/start-decision.ts`, `src/state/mode-store.ts` (data-model.md › Arrival: `Arrival.arrival`) and `src/plain/boot-script.ts` (`Arrival.data-touched`) until T061 passes
+- [x] T067 [US3] Teach the start: `src/state/start-decision.ts`, `src/state/mode-store.ts` (data-model.md › Arrival: `Arrival.arrival`) and `src/plain/boot-script.ts` (`Arrival.data-touched`) until T061 passes
 - [ ] T068 [US3] Load for an arrival in `src/plain/universe-gate.tsx` and `src/universe/loader.ts`: the landable paths handed in from `app/layout.tsx`, both file groups, the layer mounted fixed, full size and invisible (`app/globals.css`), until T062's loader test and T063's gate tests pass
 - [ ] T069 [US3] Let `src/universe/universe.tsx` start with the System as its first scene, without ever building the Observatory, and swap to the System first when the hero has already shown (D-092). Add `printIn()` and `printed()` to `src/state/journey-store.ts` (data-model.md › Journey: `Journey.printedIn`). "Start from the beginning" then plays the normal return to the hero
 - [ ] T070 [US3] Draw S4 in `src/universe/print-in.ts` on the warp's canvas (research R9): the 3D frame copied through growing dots, over the page, from the stage driver right after `advance()`; a 250 ms fade under reduced motion; page inert, focus and announcement as in contracts/landing-dom.md once it ends

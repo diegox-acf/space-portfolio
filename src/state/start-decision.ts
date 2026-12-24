@@ -3,10 +3,13 @@
 import type { Tier } from './tier.ts'
 import type { ViewChoice } from './view-choice.ts'
 
-export type StartResult = 'unavailable' | 'offer' | 'start'
+/** `start` opens the hero; `arrive` prints the System in over the page (feature 004, FR-032). */
+export type StartResult = 'unavailable' | 'offer' | 'start' | 'arrive'
 
 export interface StartInput {
   route: string
+  /** The route is a place in the System, or `/system` (contracts/routes.md rules 21 and 22). */
+  arrivable: boolean
   /** The device tier, or null when the device check hasn't run (plain view remembered). */
   tier: Tier | null
   /** The head script's quick check: does the browser have WebGL2 at all? */
@@ -19,16 +22,25 @@ export interface StartInput {
 }
 
 export function decideStart(input: StartInput): StartResult {
-  const { route, tier, quickWebGL2, remembered, plainThisVisit, failedThisVisit, constrained } =
-    input
+  const {
+    route,
+    arrivable,
+    tier,
+    quickWebGL2,
+    remembered,
+    plainThisVisit,
+    failedThisVisit,
+    constrained,
+  } = input
   if (tier === 'none') return 'unavailable'
   // Row 2: with plain view remembered no universe file is fetched, so the quick check decides.
   if (remembered === 'plain') return quickWebGL2 ? 'offer' : 'unavailable'
   if (tier === null) throw new Error('decideStart: the device check must run first')
-  if (route !== '/') return 'offer'
+  if (route !== '/' && !arrivable) return 'offer'
+  const begin = route === '/' ? 'start' : 'arrive'
   if (plainThisVisit || failedThisVisit) return 'offer'
-  if (remembered === 'universe') return 'start'
-  return constrained ? 'offer' : 'start'
+  if (remembered === 'universe') return begin
+  return constrained ? 'offer' : begin
 }
 
 /** "Enter the universe" starts it whatever the table says, unless the device can't run it. */

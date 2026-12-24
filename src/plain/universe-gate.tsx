@@ -155,6 +155,8 @@ export function UniverseGate({
       const remembered = readViewChoice()
       const input = {
         route: window.location.pathname,
+        // Shared links start arriving with the print-in (T068); until then every place offers.
+        arrivable: false,
         quickWebGL2: 'WebGL2RenderingContext' in window,
         remembered,
         ...visit.get(),

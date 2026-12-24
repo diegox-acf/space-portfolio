@@ -8,6 +8,13 @@ import { visit, writeViewChoice, type ViewChoice } from './view-choice.ts'
 
 export type UniverseStatus = 'off' | 'checking' | 'loading' | 'ready' | 'failed'
 
+/** The universe loads for this page instead of the hero (data-model.md › Arrival). */
+export interface Arrival {
+  path: string
+  /** Its own address was opened, or "Enter the universe" was pressed on it. */
+  by: 'address' | 'button'
+}
+
 export interface ModeState {
   view: ViewChoice
   universe: UniverseStatus
@@ -18,12 +25,20 @@ export interface ModeState {
   progress: LoadProgress
   /** The scene drew its first frame while still loading: T–00, the stamp is playing (D-072). */
   drawn: boolean
+  /** Set until the print-in starts; `view` stays plain meanwhile, so the page can be read. */
+  arrival: Arrival | null
   /** The loader reports progress; ignored unless loading. */
   setProgress: (progress: LoadProgress) => void
   /** The start decision said "offer" or "unavailable": stay plain (data-model.md › Start decision). */
   stayPlain: (canEnter: boolean) => void
   /** off → checking: the start decision said "start". */
   start: () => void
+  /** off → checking for a page's own address: the start decision said "arrive". */
+  arrive: (path: string) => void
+  /** The scene is ready and starts to print over the page (S4): the view is the universe's now. */
+  printing: () => void
+  /** The page wins, or the visitor stopped the arrival: → off, for now only. */
+  giveUp: () => void
   /** checking → loading, or → off when the device can't run it. */
   checked: (tier: Tier) => void
   /**
@@ -33,14 +48,14 @@ export interface ModeState {
   firstFrame: (wait?: number) => void
   /** loading or ready → failed. Never writes sp:view (FR-024). */
   fail: () => void
-  /** failed → checking, clearing failedThisVisit. */
-  tryAgain: () => void
+  /** failed → checking, clearing failedThisVisit; with a path, it arrives there. */
+  tryAgain: (path?: string) => void
   /** The "plain view" link, from any status: → off, writes sp:view = plain. */
   pickPlain: () => void
   /** "continue in plain view": → off for this visit only (D-058). */
   continueInPlain: () => void
-  /** "Enter the universe": writes sp:view = universe and starts it. */
-  enter: () => void
+  /** "Enter the universe": writes sp:view = universe and starts it; with a path, it arrives there. */
+  enter: (path?: string) => void
   /** PerformanceMonitor: one step lower, never up. */
   dropTier: () => void
 }
@@ -55,6 +70,9 @@ export function createModeStore(initialView: ViewChoice): ModeStore {
     clearTimeout(stamp)
     stamp = undefined
   }
+  /** Where a press leads: the hero, or the place whose page stays until it prints in. */
+  const heading = (path?: string): Pick<ModeState, 'view' | 'arrival'> =>
+    path ? { view: 'plain', arrival: { path, by: 'button' } } : { view: 'universe', arrival: null }
   return createStore<ModeState>()((set, get) => ({
     view: initialView,
     universe: 'off',
@@ -62,6 +80,7 @@ export function createModeStore(initialView: ViewChoice): ModeStore {
     canEnter: null,
     progress: NO_PROGRESS,
     drawn: false,
+    arrival: null,
 
     setProgress: (progress) => {
       if (get().universe === 'loading') set({ progress })
@@ -74,9 +93,30 @@ export function createModeStore(initialView: ViewChoice): ModeStore {
       cancelStamp()
       set({ universe: 'checking', view: 'universe', progress: NO_PROGRESS, drawn: false })
     },
+    arrive: (path) => {
+      if (get().universe !== 'off') return
+      cancelStamp()
+      set({
+        universe: 'checking',
+        view: 'plain',
+        progress: NO_PROGRESS,
+        drawn: false,
+        arrival: { path, by: 'address' },
+      })
+    },
+    printing: () => {
+      const { universe, arrival } = get()
+      if (universe === 'ready' && arrival) set({ view: 'universe', arrival: null })
+    },
+    giveUp: () => {
+      if (!get().arrival) return
+      cancelStamp()
+      set({ universe: 'off', view: 'plain', canEnter: true, drawn: false, arrival: null })
+    },
     checked: (tier) => {
       if (get().universe !== 'checking') return
-      if (tier === 'none') set({ universe: 'off', view: 'plain', tier, canEnter: false })
+      if (tier === 'none')
+        set({ universe: 'off', view: 'plain', tier, canEnter: false, arrival: null })
       else set({ universe: 'loading', tier, canEnter: true })
     },
     firstFrame: (wait = 0) => {
@@ -100,31 +140,31 @@ export function createModeStore(initialView: ViewChoice): ModeStore {
       if (universe !== 'checking' && universe !== 'loading' && universe !== 'ready') return
       cancelStamp()
       visit.markFailed()
-      set({ universe: 'failed', view: 'plain', drawn: false })
+      set({ universe: 'failed', view: 'plain', drawn: false, arrival: null })
     },
-    tryAgain: () => {
+    tryAgain: (path) => {
       if (get().universe !== 'failed') return
       cancelStamp()
       visit.clearFailed()
-      set({ universe: 'checking', view: 'universe', progress: NO_PROGRESS, drawn: false })
+      set({ universe: 'checking', progress: NO_PROGRESS, drawn: false, ...heading(path) })
     },
     pickPlain: () => {
       cancelStamp()
       writeViewChoice('plain')
-      set({ universe: 'off', view: 'plain', drawn: false })
+      set({ universe: 'off', view: 'plain', drawn: false, arrival: null })
     },
     continueInPlain: () => {
       cancelStamp()
       visit.markPlainThisVisit()
-      set({ universe: 'off', view: 'plain', drawn: false })
+      set({ universe: 'off', view: 'plain', drawn: false, arrival: null })
     },
-    enter: () => {
+    enter: (path) => {
       writeViewChoice('universe')
       const { universe } = get()
       if (universe === 'failed') visit.clearFailed()
       if (universe === 'off' || universe === 'failed')
         set({ universe: 'checking', progress: NO_PROGRESS, drawn: false })
-      set({ view: 'universe' })
+      set(heading(path))
     },
     dropTier: () => {
       const { tier } = get()
