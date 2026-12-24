@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test'
+import { destinations } from '../../src/lib/destinations.ts'
 import {
   expect,
   flightHud,
@@ -8,9 +9,17 @@ import {
   test,
   waitForUniverse,
 } from './support/universe.ts'
-import { pauseClock } from './support/flight.ts'
+import {
+  expectAirborne,
+  expectLanded,
+  flyPaused,
+  landAt,
+  pauseClock,
+  stepUntilAttr,
+} from './support/flight.ts'
 
-// US1: flight and the address (contracts/flight-routes.md, D-075).
+// Flight and the address (feature 003's flight-routes.md, D-075), then the cards' rules (feature 004's
+// contracts/routes.md).
 const layer = (page: Page) => page.locator('.universe-layer')
 const hero = (page: Page) => page.locator('#hero-name')
 
@@ -166,4 +175,103 @@ test('the Observatory button twice goes back only once', async ({ page }) => {
   await page.keyboard.press('Enter').catch(() => {})
   await expectHero(page)
   expect(new URL(page.url()).pathname).toBe('/')
+})
+
+// Feature 004, contracts/routes.md: the card's address and what leaves it.
+test.describe('with a card open', () => {
+  /** Lands on Contact from free flight: history is …, /, /system, /contact. */
+  const land = async (page: Page) => {
+    test.slow()
+    await flyPaused(page, { reduce: true })
+    await landAt(page, '/contact')
+  }
+
+  test('rules 3, 4 and 9: take-off goes back to the flight; Back from a card takes off too', async ({
+    page,
+  }) => {
+    await land(page)
+    await page.goBack()
+    await expectAirborne(page, '/contact')
+    await landAt(page, '/stack')
+    await page.keyboard.press('Escape')
+    await expectAirborne(page, '/stack')
+    await page.clock.resume()
+    await page.goBack()
+    await expectHero(page)
+  })
+
+  test('rule 5: after Next mission, take-off replaces the address and keeps the first card behind', async ({
+    page,
+  }) => {
+    const [first, second] = destinations.filter((d) => d.group === 'Projects')
+    test.slow()
+    await flyPaused(page, { reduce: true })
+    await landAt(page, first!.id)
+    await page.getByRole('button', { name: /Next mission/ }).click()
+    await expectLanded(page, second!.id)
+    const entries = await page.evaluate(() => history.length)
+    await page.keyboard.press('Escape')
+    await expectAirborne(page, second!.id)
+    expect(await page.evaluate(() => history.length)).toBe(entries)
+  })
+
+  for (const [name, leaves] of [
+    ['Observatory', expectHero],
+    [
+      'Terminal',
+      async (page: Page) => {
+        await expect(layer(page)).toHaveAttribute('data-journey', 'parked', { timeout: 15_000 })
+        await expect(page).toHaveURL(/\/system$/)
+        await expect(page.getByRole('heading', { level: 1, name: 'Map' })).toBeVisible()
+      },
+    ],
+  ] as const)
+    test(`rules 13 and 14: ${name} on the way to the next mission leaves from the flight, not the last card`, async ({
+      page,
+    }) => {
+      const mission = destinations.find((d) => d.group === 'Projects')!
+      test.slow()
+      await flyPaused(page)
+      await landAt(page, mission.id)
+      await page.getByRole('button', { name: /Next mission/ }).click()
+      await stepUntilAttr(page, 'data-journey', 'flying')
+      await expect(page).toHaveURL((url) => url.pathname === mission.id)
+      await page.clock.resume()
+      await page.getByRole('button', { name }).click()
+      await leaves(page)
+    })
+
+  test('rule 13: the Observatory button closes the card, then goes back to the hero', async ({
+    page,
+  }) => {
+    await land(page)
+    await page.clock.resume()
+    await page.getByRole('button', { name: 'Observatory' }).click()
+    await expectHero(page)
+  })
+
+  test('rules 14 and 18: Terminal closes the card and parks on the map', async ({ page }) => {
+    await land(page)
+    await page.clock.resume()
+    await page.getByRole('button', { name: 'Terminal' }).click()
+    await expect(layer(page)).toHaveAttribute('data-journey', 'parked', { timeout: 15_000 })
+    await expect(page).toHaveURL(/\/system$/)
+    await expect(page.getByRole('heading', { level: 1, name: 'Map' })).toBeVisible()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+  })
+
+  test('rule 17: Plain view shows the page at the same address, and is remembered', async ({
+    page,
+  }) => {
+    await land(page)
+    await page.clock.resume()
+    const entries = await page.evaluate(() => history.length)
+    await page.getByRole('link', { name: 'Plain view' }).click()
+    await expect(page.locator('html')).toHaveAttribute('data-view', 'plain')
+    await expect(page).toHaveURL(/\/contact$/)
+    await expect(page.locator('main h1')).toBeFocused()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    expect(await page.evaluate(() => history.length)).toBe(entries)
+    expect(await page.evaluate(() => localStorage.getItem('sp:view'))).toBe('plain')
+  })
 })

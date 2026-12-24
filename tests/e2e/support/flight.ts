@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test'
+import { destinations } from '../../../src/lib/destinations.ts'
 import { expect, flightHud, launch, skipWarp, TEST_DATE, waitForUniverse } from './universe.ts'
 
 // Shared by the flight specs (feature 003): pause the fake clock, step it until the flight reaches
@@ -73,4 +74,38 @@ export async function labelCentre(page: Page, id: string) {
   const box = await page.locator(`.flight-label[data-dest="${id}"]`).boundingBox()
   expect(box, `label for ${id}`).not.toBeNull()
   return { x: box!.x + box!.width / 2, y: box!.y + box!.height / 2 }
+}
+
+/** Opens the autopilot if it is closed, and picks a destination in it (opening its group). */
+export async function pickInAutopilot(page: Page, id: string): Promise<void> {
+  const entry = destinations.find((d) => d.id === id)
+  if (!entry) throw new Error(`No destination ${id}`)
+  if ((await flightHud(page).getAttribute('data-autopilot')) === 'closed')
+    await page.getByRole('button', { name: 'Autopilot', exact: true }).click()
+  const item = page.locator('.autopilot').getByRole('menuitem', { name: entry.name, exact: true })
+  if (!(await item.isVisible()))
+    await page.getByRole('menuitem', { name: new RegExp(`^${entry.group}`) }).click()
+  await item.click()
+}
+
+/** The card of `id` is open, its page's address is in the bar, and the card has the focus. */
+export async function expectLanded(page: Page, id: string): Promise<void> {
+  await stepUntilAttr(page, 'data-journey', 'landed')
+  await expect(flightHud(page)).toHaveAttribute('data-at', id)
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await expect(page).toHaveURL((url) => url.pathname === id)
+}
+
+/** Flies to a destination by autopilot, which lands by itself (D-089). */
+export async function landAt(page: Page, id: string): Promise<void> {
+  await pickInAutopilot(page, id)
+  await expectLanded(page, id)
+}
+
+/** After a take-off was asked for: back beside the destination, with its prompt, at /system. */
+export async function expectAirborne(page: Page, id: string): Promise<void> {
+  await stepUntilAttr(page, 'data-journey', 'approaching')
+  await expect(flightHud(page)).toHaveAttribute('data-in-range', id)
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(page).toHaveURL(/\/system$/)
 }

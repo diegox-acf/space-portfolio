@@ -1,9 +1,15 @@
 import { projects } from '../../content/index.ts'
-import { destinations } from '../../src/lib/destinations.ts'
 import type { PlanetId } from '../../src/universe/logic/ephemeris.ts'
 import { buildScenery } from '../../src/universe/logic/world.ts'
 import { DATES, HORIZONS, MOON } from '../fixtures/horizons.ts'
-import { flyPaused, foldAutopilot, labelCentre, stepUntilAttr } from './support/flight.ts'
+import {
+  expectAirborne,
+  flyPaused,
+  foldAutopilot,
+  labelCentre,
+  landAt,
+  stepUntilAttr,
+} from './support/flight.ts'
 import { expect, flightHud, test } from './support/universe.ts'
 
 // Feature 004, US1: the real solar system on the visit's date (quickstart 1, 2, 5, 24). Earth's
@@ -76,14 +82,10 @@ test('a dashed ring marks the newest mission until the first Land (FR-010)', asy
   await stepUntilAttr(page, 'data-journey', 'flying')
   await page.clock.runFor(200)
   await expect(ring).toBeVisible()
-  await page.getByRole('menuitem', { name: 'Contact' }).click()
-  await stepUntilAttr(page, 'data-in-range', '/contact')
-  await page.getByRole('button', { name: /^Land/ }).click()
-  await page.clock.runFor(1000)
-  await page.clock.resume()
-  await expect(page).toHaveURL(/\/contact$/)
-  await page.goBack()
-  await expect(flightHud(page)).toBeVisible()
+  await landAt(page, '/contact')
+  await page.keyboard.press('Escape')
+  await expectAirborne(page, '/contact')
+  await page.clock.runFor(100)
   await expect(ring).toBeHidden()
 })
 
@@ -115,8 +117,9 @@ test('a press on a place with no mission shows a note and flies nowhere (FR-009)
 
 test('the label with the kind line is the one the land prompt names', async ({ page }) => {
   await flyPaused(page)
-  await page.getByRole('menuitem', { name: 'Contact' }).click()
-  await stepUntilAttr(page, 'data-in-range', '/contact')
+  await landAt(page, '/contact')
+  await page.keyboard.press('Escape')
+  await expectAirborne(page, '/contact')
   await page.clock.runFor(200)
   await expect(page.locator('.flight-label[data-near]')).toHaveAttribute('data-dest', '/contact')
 })
@@ -127,8 +130,9 @@ test('at the station the prompt stays while it goes around Earth (D-083)', async
 }) => {
   test.slow() // half an orbit stepped under software WebGL
   await flyPaused(page)
-  await page.getByRole('menuitem', { name: 'Experience' }).click()
-  await stepUntilAttr(page, 'data-in-range', '/experience')
+  await landAt(page, '/experience')
+  await page.keyboard.press('Escape')
+  await expectAirborne(page, '/experience')
   const beside = async () => {
     const ship = (await three.transform('ship'))!
     const earth = (await three.transform('body:earth'))!
@@ -171,11 +175,11 @@ test('under 100 draw calls and 150k triangles at the start, at Earth and at the 
   }
   await check('start')
   for (const id of ['/contact', '/stack']) {
-    const { name } = destinations.find((d) => d.id === id)!
-    if ((await flightHud(page).getAttribute('data-autopilot')) !== 'open')
-      await page.getByRole('button', { name: 'Autopilot', exact: true }).click()
-    await page.getByRole('menuitem', { name }).click()
-    await stepUntilAttr(page, 'data-in-range', id)
+    await landAt(page, id)
+    await page.clock.runFor(700)
+    await check(`${id}, landed`)
+    await page.keyboard.press('Escape')
+    await expectAirborne(page, id)
     await check(id)
   }
 })

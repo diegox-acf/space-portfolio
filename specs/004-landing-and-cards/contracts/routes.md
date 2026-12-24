@@ -22,10 +22,10 @@ Replaces [feature 03's flight-routes.md](../../003-launch-and-flight/contracts/f
 | 10 | **`/`** while the System shows (003) | A card closes first, then the reverse warp | – |
 | 11 | **Several quick Back or Forward presses** | Only the last one counts: the current motion ends and the ship goes to the last address | – |
 | 12 | **The visitor steers** during a flight started by rule 7 or 8 | The ship is theirs (D-077); the address settles by rule 4 or 5 | as 4–5 |
-| 13 | **Observatory button** (003) | `back()` when the entry behind `/system` is the hero, else `push('/')`. From a card, the card closes first | −1 or +1 |
+| 13 | **Observatory button** (003) | `back()` when the entry behind `/system` is the hero, else `push('/')`. From a card, the card closes first. On the way to the next mission, that flight ends and the address settles first | −1 or +1 |
 | 14 | **Terminal** (003, until feature 05) | From a card, take off first; then park, and S3 to the plain map at `/system` | – |
 | 15 | **`/dev/null`** picked in the autopilot (until feature 06) | Park, S3 to its plain page; `sp:view` unchanged | +1 |
-| 16 | **Any other link inside a card** to a page of this site | Park, S3 to that page | +1 |
+| 16 | **Any other link inside a card** to a page of this site | Park, S3 to that page (the HUD and the card slide off with the scene) | +1 |
 | 17 | **Plain view** in the HUD or on a card | S3 to the page at the same address; `sp:view=plain` | 0 |
 | 18 | **Back to `/system` or to the card's own address while parked** | Unpark: the flight or the open card is back where it was | – |
 | 19 | **Back to `/` while parked** (003) | The scenes swap while hidden; the hero shows | – |

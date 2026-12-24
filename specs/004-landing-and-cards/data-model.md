@@ -126,10 +126,10 @@ flying | landed ─► returning ─► hero        flying | landed ─► parke
 | `land(id)` | `flying`, `approaching` | `landing` | `at = id`; ignored in any other phase, so a second press does nothing. Only for `landable` destinations |
 | `touchDown()` | `landing` | `landed` | `last = id`, `hasLanded = true` |
 | `takeOff(next?)` | `landing`, `landed` | `takingOff` | `wanted = next` |
-| `airborne()` | `takingOff` | `approaching` beside `at`, or `flying` to `wanted` | `at` cleared; `inRange` keeps the destination, the ship keeps pace (D-083), or rests beside Earth at the station (D-098). The first time a visit reaches free flight this way, the first flight's help shows (autopilot open, hint), as after a launch |
+| `airborne()` | `takingOff` | `approaching` beside `at`, or `flying` to `wanted` | `at` cleared; `inRange` keeps the destination, which is now also `last` (even when the landing was called off), the ship keeps pace (D-083), or rests beside Earth at the station (D-098). The first time a visit reaches free flight this way, the first flight's help shows (autopilot open, hint), as after a launch |
 | `arrive(id)` | `flying` | `landing` | From US2. In US1: `approaching`, as feature 03 |
 | `want(address)` | any phase | same | Overwrites the previous `wanted` |
-| `park()` / `unpark()` | also from `landed`, `landing`, `takingOff` | `parked` / the phase before | A parked card comes back open; a landing or take-off comes back as `approaching` beside the place |
+| `park()` / `unpark()` | also from `landed`, `landing`, `takingOff` | `parked` / the phase before | A parked card comes back open; a landing or take-off comes back as `approaching` beside the place. `unpark({ closing })`, for `/system` reached while a card is parked, goes straight to that card's `takingOff` |
 
 Everything else in feature 03's table stays, including `takeControl()`: steering during an autopilot flight clears the target, so nothing lands.
 

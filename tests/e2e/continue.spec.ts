@@ -1,9 +1,9 @@
 import { expect, flightHud, test, waitForUniverse } from './support/universe.ts'
-import { flyPaused, stepUntilAttr } from './support/flight.ts'
+import { flyPaused, landAt } from './support/flight.ts'
 
-// US4: Continue flight (FR-032; contracts/flight-routes.md rule 2; quickstart 14).
+// US4: Continue flight (FR-032; feature 004's contracts/routes.md rule 2).
 
-test('after reaching a destination, Continue flight crossfades in and flies there', async ({
+test('after reaching a destination, Continue flight crossfades in, flies there and lands', async ({
   page,
   three,
 }) => {
@@ -11,8 +11,7 @@ test('after reaching a destination, Continue flight crossfades in and flies ther
   test.slow()
   await flyPaused(page)
   // The first flight opens the autopilot: fly to Contact and wait for the arrival.
-  await page.getByRole('menuitem', { name: 'Contact' }).click()
-  await stepUntilAttr(page, 'data-in-range', '/contact')
+  await landAt(page, '/contact')
   expect(await page.evaluate(() => localStorage.getItem('sp:last'))).toBe('/contact')
 
   // A new visit to the hero offers Continue flight beside Launch (the clock runs again).
@@ -24,14 +23,14 @@ test('after reaching a destination, Continue flight crossfades in and flies ther
   await go.click()
   // A crossfade, not the warp: no warp phase with streaks, straight to the system.
   await expect(page).toHaveURL(/\/system$/, { timeout: 30_000 })
-  await expect(flightHud(page)).toHaveAttribute('data-journey', /flying|approaching/, {
-    timeout: 30_000,
-  })
-  // The autopilot flies to Contact and arrives in range.
-  await expect(flightHud(page)).toHaveAttribute('data-in-range', '/contact', { timeout: 30_000 })
+  // The autopilot flies to Contact and lands: its card opens at its address.
+  await expect(flightHud(page)).toHaveAttribute('data-journey', 'landed', { timeout: 60_000 })
+  await expect(page).toHaveURL(/\/contact$/)
   const ship = (await three.transform('ship'))!
   expect(Number.isFinite(ship.x)).toBe(true)
-  // Rule 2 adds one history entry: Back returns to the hero.
+  // Rule 2 adds one history entry, the card another: take off, then Back returns to the hero.
+  await page.getByRole('button', { name: 'Take off' }).click()
+  await expect(page).toHaveURL(/\/system$/, { timeout: 30_000 })
   await page.goBack()
   await expect(page).toHaveURL(/\/$/, { timeout: 30_000 })
   await expect(page.getByRole('button', { name: /Launch/ })).toBeVisible({ timeout: 30_000 })

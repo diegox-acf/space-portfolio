@@ -244,8 +244,9 @@ universeTest.describe('the flight', () => {
   universeTest.use({ crashHook: true })
 
   universeTest(
-    'no violation and no other host through a launch, a flight, a return and a failure',
+    'no violation and no other host through a launch, a landing, Share, a return and a failure',
     async ({ page, baseURL }) => {
+      universeTest.slow()
       const violations = await watchViolations(page)
       const other = watchOtherHosts(page, baseURL ?? '')
       await page.goto('/')
@@ -253,6 +254,13 @@ universeTest.describe('the flight', () => {
       const hud = page.locator('.flight-hud')
       await page.getByRole('button', { name: /Launch/ }).click()
       await expect(hud).toHaveAttribute('data-journey', 'flying', { timeout: 15_000 })
+      // A landing, Share and a take-off, in real time.
+      await page.getByRole('menuitem', { name: 'Contact' }).click()
+      await expect(hud).toHaveAttribute('data-journey', 'landed', { timeout: 60_000 })
+      await page.getByRole('button', { name: 'Share' }).click()
+      await page.getByRole('button', { name: 'Take off' }).click()
+      await expect(hud).toHaveAttribute('data-journey', 'approaching', { timeout: 30_000 })
+      await expect(page).toHaveURL(/\/system$/)
       await page.getByRole('button', { name: 'Observatory' }).click()
       await expect(page.locator('.universe-layer')).toHaveAttribute('data-journey', 'hero', {
         timeout: 15_000,

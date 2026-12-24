@@ -60,7 +60,7 @@ The same landing never starts twice. Esc during the swoop calls it off.
 ```
 
 - **Order**: Take off is first in the footer and always visible; only `.land-scroll` scrolls. `tabindex="0"` is there only while it overflows.
-- **Laptop** (640 px and wider): right side, up to 390 px wide, C1 iris out of the destination. **Phone**: bottom sheet up to 70 % of the height, C2 print run. The same elements in both.
+- **Laptop** (640 px and wider): right side, up to 390 px wide, C1 iris out of the destination. **Phone**: bottom sheet up to 70 % of the height, C2 print run. The same elements in both. The opening plays once (`data-opening`, gone when it ends), so a pause, a resize or a motion switch never replays it; take-off plays it backwards (`data-closing`).
 - **Headings**: one level under the card's `h2`: `h3` for parts, stack groups and roles, `h4` for the parts of a role.
 - **Same content as the plain page**: defined in FR-023. The test reads the plain page's content, without its `h1`, intro line and "Next project", and finds every text in the card, tab by tab.
 - **Forced colours**: borders come from the system colours; nothing is told by colour alone.
@@ -113,4 +113,4 @@ Landing and take-off are cuts, the card and S4 fade in at most 250 ms, the lande
 
 ## Sizes
 
-44 px targets on touch, 24 px with a mouse; everything usable at 320 px wide and at 200 % zoom. When the height is under 480 px, the sheet takes the full height minus the HUD bar.
+44 px targets on touch, 24 px with a mouse; everything usable at 320 px wide and at 200 % zoom. When the height is under 480 px, the sheet takes the full height minus the HUD bar (two rows on a phone).
