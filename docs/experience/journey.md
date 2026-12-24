@@ -25,7 +25,7 @@ The path from first paint to reading content, with timings. Each step names the 
 ## 4 · Launch (≈3 s, skippable) · feature 03
 
 - The click on Launch also unlocks sound (feature 10) and, on iPhone, asks for tilt permission.
-- **S1 warp:** the camera tilts up, stars stretch into streaks, you sweep past the black hole's bent light and come out near the sun with the ship ready.
+- **S1 warp:** the camera tilts up, stars stretch into streaks, you sweep past the black hole's bent light and come out beside Earth with the ship ready ([D-086](../decisions.md)).
 - Skip with a click, Space or Esc. Reduced motion: a 250 ms crossfade.
 
 ## 5 · First flight · feature 03
@@ -33,7 +33,7 @@ The path from first paint to reading content, with timings. Each step names the 
 - A one-time controls hint: WASD/arrows on desktop, hold a finger on the sky to steer on phones ([D-074](../decisions.md)).
 - Three camera views, switched with the HUD camera button or `C`; the first flight starts in the high chase ([D-073](../decisions.md)).
 - The **autopilot menu** is open the first time, then folds into a corner button.
-- The newest planet gently pulses so people know where to go.
+- A dashed ring pulses around the newest mission so people know where to go.
 
 ## 6 · Landing and reading · feature 04
 
@@ -49,7 +49,7 @@ The path from first paint to reading content, with timings. Each step names the 
 
 ## Shared links (deep links) · feature 04
 
-- Opening `/projects/[slug]` directly skips the hero: **S4 halftone print-in**, a ~1 s intro, then straight into that planet's close-up with the card open.
+- Opening `/projects/[slug]` directly skips the hero: **S4 halftone print-in**, a ~1 s intro, then straight into that destination's close-up with the card open.
 - The card has a "start from the beginning" link to the hero.
 - Without WebGL, the same URL simply shows the plain page.
 
