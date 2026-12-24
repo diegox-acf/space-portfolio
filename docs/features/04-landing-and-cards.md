@@ -37,7 +37,7 @@ Reference render: [explorations/space-real-system-study.html](../explorations/sp
 
 **Phones:** the first tap on a destination shows its label; a second tap flies there and lands. A click on a laptop, an autopilot pick and Continue flight also fly there and land by themselves ([D-089](../decisions.md)).
 
-**Proximity:** a destination is in range when the ship is close to it across the flight plane, relative to its own reach; the closest one in range gets the prompt "Press **E** to land" / **Land** button. Near Earth: inside the satellites' orbit is Contact, just outside it is Stack, beside the station is Experience, beside the Moon is its mission. After a take-off, the ship keeps pace with that destination and its prompt stays (D-083).
+**Proximity:** a destination is in range when the ship is close to it across the flight plane, relative to its own reach; the closest one in range gets the prompt "Press **E** to land" / **Land** button. Near Earth: inside the satellites' orbit is Contact, just outside it is Stack, beside the station is Experience, beside the Moon is its mission. After a take-off, the ship keeps pace with that destination and its prompt stays (D-083); at the station it rests beside Earth instead, while the station goes around ([D-098](../decisions.md)).
 
 **Landing (2–3 s)** ([D-087](../decisions.md))
 - The camera swoops into an orbit around the destination; the destination fills the left of the screen and slowly turns (F1). Small bodies such as the Moon are framed closer; Earth is framed from its sunlit side, turned aside when the Moon would be in front.

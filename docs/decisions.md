@@ -628,3 +628,9 @@ Study pages referenced below live in [explorations/](explorations/).
 - **Why:** everything else in the system is real, so what isn't must be said (D-084); the start must hold on any day; a card and its page must not differ.
 - **Rejected:** a start spot fixed further out (Mars moves through any one spot); category labels only on the card.
 - **Amends** D-086 (the start point) and D-096 (the button's text).
+
+**D-098 · At the station, the ship rests beside Earth** · 2026-12-23 · From building feature 004's real system
+- **Decided (Diego approved):** after arriving at the station the ship stays beside Earth, moving along with Earth, while the station goes around. The land prompt stays until the visitor steers, boosts or picks another destination. Everywhere else the ship still keeps pace with its destination (D-083).
+- **Why:** the station circles Earth every 40 seconds (D-085). Keeping pace would carry the ship through Earth or the Moon on every orbit, and keep turning the chase view.
+- **Rejected:** a fixed offset from the station (it crosses Earth); swinging around Earth with the station (it crosses the Moon).
+- **Amends** D-083 (keeping pace after an arrival).

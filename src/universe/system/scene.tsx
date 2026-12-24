@@ -122,7 +122,7 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
     let cut: number | null = null
     let jumped = false
     /** After an arrival: the destination the ship rests at, what it moves along with (the destination,
-     * but Earth for the station, which circles it too fast to follow), and where that was. */
+     * but Earth for the station, which circles it too fast to follow, D-098), and where that was. */
     const keep = { id: null as string | null, with: placed[0]!, x: 0, z: 0 }
     const keepAt = (at: Placed) => {
       keep.id = at.id

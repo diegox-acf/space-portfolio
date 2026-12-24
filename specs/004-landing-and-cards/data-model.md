@@ -70,7 +70,7 @@ The kicker is plain text used by the card **and** the plain project page, so thi
 
 **Reach**: `radius × 1.2 + 3.2` for places on the open plane. Near Earth: Contact 1.7, Experience 0.9, Stack its arrival distance plus 0.4, the Moon's mission 1.2.
 
-**Which one wins**: the closest relative to its reach (FR-017). Where the autopilot brought the ship wins outright while it rests there; once the visitor steers, it only fills in when nothing else is close. A resting ship moves along with its destination and nothing pushes it; at the station it moves along with Earth instead, while the station goes around. Near Earth the autopilot picks a side clear of Earth and the Moon.
+**Which one wins**: the closest relative to its reach (FR-017). Where the autopilot brought the ship wins outright while it rests there; once the visitor steers, it only fills in when nothing else is close. A resting ship moves along with its destination and nothing pushes it; at the station it moves along with Earth instead, while the station goes around (D-098). Near Earth the autopilot picks a side clear of Earth and the Moon.
 
 **Validation**: `destinationPaths()` stays the one list of addresses. A second list, `landablePaths()`, leaves out `/dev/null`; Continue flight uses it.
 
@@ -126,7 +126,7 @@ flying | landed ─► returning ─► hero        flying | landed ─► parke
 | `land(id)` | `flying`, `approaching` | `landing` | `at = id`; ignored in any other phase, so a second press does nothing. Only for `landable` destinations |
 | `touchDown()` | `landing` | `landed` | `last = id`, `hasLanded = true` |
 | `takeOff(next?)` | `landing`, `landed` | `takingOff` | `wanted = next` |
-| `airborne()` | `takingOff` | `approaching` beside `at`, or `flying` to `wanted` | `at` cleared; `inRange` keeps the destination, the ship keeps pace (D-083). The first time a visit reaches free flight this way, the first flight's help shows (autopilot open, hint), as after a launch |
+| `airborne()` | `takingOff` | `approaching` beside `at`, or `flying` to `wanted` | `at` cleared; `inRange` keeps the destination, the ship keeps pace (D-083), or rests beside Earth at the station (D-098). The first time a visit reaches free flight this way, the first flight's help shows (autopilot open, hint), as after a launch |
 | `arrive(id)` | `flying` | `landing` | From US2. In US1: `approaching`, as feature 03 |
 | `want(address)` | any moving phase | same | Overwrites the previous `wanted` |
 | `park()` / `unpark()` | also from `landed` | `parked` / the phase before | A parked card comes back open |
