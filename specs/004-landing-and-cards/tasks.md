@@ -82,7 +82,7 @@
 - [x] T034 [US1] /dev/null's stand-in (contracts/routes.md rule 15, FR-026): choosing it in the autopilot parks the flight and opens its page with `swapTo()`, without writing `sp:view`; the ship can't target it. Read `sp:last` against `landablePaths()` in `src/state/journey-storage.ts` and `src/plain/home/hero-actions.tsx`, so an old `/dev/null` value is dropped (research R13)
 - [x] T035 [US1] Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm check:size`, then real-system, autopilot, flight, cameras, launch, flight-routes, continue, failure and a11y one at a time with `--workers=1`. Compare screenshots with `docs/explorations/space-real-system-study.html` at the start, at Earth and from the top view
 - [x] T036 [US1] Review: `ecc:typescript-reviewer` and `ecc:react-reviewer` in parallel (report only; pnpm only; `docs/` is the source of truth; no Playwright); fix in the main session
-- [ ] T037 [US1] **Gate (SC-012):** push with Diego's OK and ask Diego to fly the real system on the preview, on a laptop and a phone. Landing isn't started before Diego approves. Changes go docs → spec → plan → tasks first
+- [x] T037 [US1] **Gate (SC-012):** push with Diego's OK and ask Diego to fly the real system on the preview, on a laptop and a phone. Landing isn't started before Diego approves. Changes go docs → spec → plan → tasks first
 
 **Checkpoint**: the real system flies, and could be merged alone.
 
