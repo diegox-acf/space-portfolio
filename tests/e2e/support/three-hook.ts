@@ -24,6 +24,8 @@ export interface Transform {
   z: number
   /** Rotation about the vertical axis, radians. */
   heading: number
+  /** Where its own +X axis points. */
+  along: { x: number; y: number; z: number }
   visible: boolean
 }
 
@@ -80,7 +82,8 @@ export function threeReader(page: Page): ThreeReader {
           const m = object.matrixWorld.elements
           // The heading: the object's forward (−z) on the plane; 0 faces −z (data-model.md).
           const heading = Math.atan2(m[8]!, m[10]!)
-          return { x: m[12]!, y: m[13]!, z: m[14]!, heading, visible: object.visible }
+          const along = { x: m[0]!, y: m[1]!, z: m[2]! }
+          return { x: m[12]!, y: m[13]!, z: m[14]!, heading, along, visible: object.visible }
         }
         return null
       }, name),

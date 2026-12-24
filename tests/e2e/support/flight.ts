@@ -66,3 +66,11 @@ export async function foldAutopilot(page: Page): Promise<void> {
   await expect(flightHud(page)).toHaveAttribute('data-autopilot', 'closed')
   await page.locator('#flight-area').focus()
 }
+
+/** A place's label centre on screen (the scene places labels each frame). */
+export async function labelCentre(page: Page, id: string) {
+  await page.clock.runFor(50)
+  const box = await page.locator(`.flight-label[data-dest="${id}"]`).boundingBox()
+  expect(box, `label for ${id}`).not.toBeNull()
+  return { x: box!.x + box!.width / 2, y: box!.y + box!.height / 2 }
+}

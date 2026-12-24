@@ -1,13 +1,16 @@
 import { motion } from '../../../tokens/generated/tokens.ts'
+import { LAYOUT } from '../system/layout.ts'
 
 // The autopilot's path to a destination (data-model.md › Flight state `auto`; research R6): a gentle
 // curve that goes around the sun when the straight line would cross it, ending just off the target
-// even while it moves on its orbit. The easing comes in as a function, so this module stays pure.
+// even while it moves on its orbit, on a side that keeps clear of the planet it circles. The easing comes in as a function, so this module stays pure.
 
 const A = motion.autopilot
 
 export interface AutopilotRun {
   target: string
+  /** Which side it arrives on: radians around the target from the straight line. */
+  side: number
   p0x: number
   p0z: number
   cx: number
@@ -28,11 +31,13 @@ export interface Pose {
   heading: number
 }
 
-type Target = { x: number; z: number; size: number }
+type Target = { x: number; z: number; radius: number }
+/** The planet a destination circles close by. */
+export type Host = Target
 
 /** How far from a destination's centre the autopilot stops. */
-export function arrivalDistance(size: number): number {
-  return size * A.arriveScale + A.arrivePad
+export function arrivalDistance(radius: number): number {
+  return radius * A.arriveScale + A.arrivePad
 }
 
 function placeEnd(run: AutopilotRun, target: Target): void {
@@ -46,44 +51,69 @@ function placeEnd(run: AutopilotRun, target: Target): void {
     dx /= len
     dz /= len
   }
-  const r = arrivalDistance(target.size)
-  run.ex = target.x + dx * r
-  run.ez = target.z + dz * r
+  const r = arrivalDistance(target.radius)
+  const cos = Math.cos(run.side)
+  const sin = Math.sin(run.side)
+  run.ex = target.x + (dx * cos - dz * sin) * r
+  run.ez = target.z + (dx * sin + dz * cos) * r
+}
+
+const SAMPLES = 32
+const sample = { x: 0, z: 0 }
+/** The closest the whole path comes to a point. */
+function closest(run: AutopilotRun, x: number, z: number): number {
+  let best = Infinity
+  for (let i = 0; i <= SAMPLES; i++) {
+    bezier(run, i / SAMPLES, sample)
+    best = Math.min(best, Math.hypot(sample.x - x, sample.z - z))
+  }
+  return best
 }
 
 function placeControl(run: AutopilotRun): void {
   const abx = run.ex - run.p0x
   const abz = run.ez - run.p0z
-  const len2 = abx * abx + abz * abz || 1
-  const len = Math.sqrt(len2)
-  const t = Math.max(0, Math.min(1, -(run.p0x * abx + run.p0z * abz) / len2))
-  const nx = run.p0x + abx * t
-  const nz = run.p0z + abz * t
-  const dSun = Math.hypot(nx, nz)
+  const len = Math.hypot(abx, abz) || 1
+  const mx = (run.p0x + run.ex) / 2
+  const mz = (run.p0z + run.ez) / 2
   let px = -abz / len
   let pz = abx / len
-  if (dSun < A.sunClear && t > 0.05 && t < 0.95) {
-    // Around the sun, on the side the line already leans to.
-    if (nx * px + nz * pz < 0) {
-      px = -px
-      pz = -pz
-    }
-    const push = A.sunClear - dSun + 4
-    run.cx = nx + px * push
-    run.cz = nz + pz * push
-  } else {
-    run.cx = (run.p0x + run.ex) / 2 + px * len * A.bow
-    run.cz = (run.p0z + run.ez) / 2 + pz * len * A.bow
+  const bend = (push: number) => {
+    run.cx = mx + px * push
+    run.cz = mz + pz * push
+  }
+  const from = Math.hypot(run.p0x, run.p0z)
+  const to = Math.hypot(run.ex, run.ez)
+  // A flight that starts or ends nearer than that can't clear more.
+  const clear = Math.min(A.sunClear, from - 0.3, to - 0.3)
+  bend(len * A.bow)
+  if (closest(run, 0, 0) >= clear) return
+  // Around the sun, on the side the line already leans to, bent until the whole path clears it.
+  if (mx * px + mz * pz < 0) {
+    px = -px
+    pz = -pz
+  }
+  for (let push = len * A.bow; push < 120; push += 2) {
+    bend(push)
+    if (closest(run, 0, 0) >= clear) return
   }
 }
+
+/** Sides to arrive on, from the ship's own outward, in radians. */
+const SIDES = Array.from(
+  { length: 24 },
+  (_, i) => ((i % 2 ? 1 : -1) * Math.ceil(i / 2) * Math.PI) / 12,
+)
 
 export function planAutopilot(
   from: { x: number; z: number },
   target: Target,
   id: string,
+  host?: Host,
 ): AutopilotRun {
   const run: AutopilotRun = {
     target: id,
+    side: 0,
     p0x: from.x,
     p0z: from.z,
     cx: 0,
@@ -94,8 +124,26 @@ export function planAutopilot(
     duration: A.min,
     speed: 0,
   }
-  placeEnd(run, target)
-  placeControl(run)
+  const aim = (side: number) => {
+    run.side = side
+    placeEnd(run, target)
+    placeControl(run)
+  }
+  if (host) {
+    // Close to a planet (the station, the Moon): arrive on the first side whose path stays off it.
+    let best = 0
+    let bestGap = -Infinity
+    for (const side of SIDES) {
+      aim(side)
+      const gap = closest(run, host.x, host.z) - host.radius
+      if (gap > bestGap) {
+        best = side
+        bestGap = gap
+      }
+      if (gap >= LAYOUT.bodyPad) break
+    }
+    aim(best)
+  } else aim(0)
   const len = Math.hypot(run.ex - run.p0x, run.ez - run.p0z)
   run.duration = Math.max(A.min, Math.min(A.max, len / A.speed))
   return run

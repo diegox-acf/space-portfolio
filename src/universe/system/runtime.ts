@@ -3,16 +3,13 @@
 // visitor's input into it. One per mounted System; `resetRuntime()` starts a fresh one.
 import type { KeyInput } from '../input/keys.ts'
 import { createFlight, type FlightState } from '../logic/flight.ts'
-import type { Placed } from './assemble.ts'
+import type { Placed } from '../logic/range.ts'
+import type { StartSpot } from '../logic/start.ts'
 
 /**
- * This visit's flight facts that are never stored: the newest planet pulses until the first Land.
+ * This visit's flight facts that are never stored: the newest mission pulses until the first Land.
  */
 export const visit = { landed: false }
-
-/** Where the ship waits after the warp: just outside the sun, nose toward it (the flight study). */
-/** Where every flight starts: outside every destination's range (D-083), facing the sun. */
-export const START = { x: 0, z: 10.5, heading: 0 }
 
 export interface FlightRuntime {
   flight: FlightState
@@ -25,15 +22,18 @@ export interface FlightRuntime {
    * frame: held keys, the point a hold steers toward (client coordinates), the Boost button.
    */
   controls: { keys: KeyInput; steer: { x: number; y: number } | null; boost: boolean }
-  /** The destination under a point in client coordinates (a press's), set by the scene. */
+  /**
+   * What is under a point in client coordinates (a press's), set by the scene: a destination's path,
+   * or the id of a body that only has a note.
+   */
   pick: (clientX: number, clientY: number) => string | null
 }
 
 let current: FlightRuntime = fresh()
 
-function fresh(): FlightRuntime {
+function fresh(start: StartSpot = { x: 0, z: 0, heading: 0 }): FlightRuntime {
   return {
-    flight: createFlight(START.x, START.z, START.heading),
+    flight: createFlight(start.x, start.z, start.heading),
     placed: [],
     snaps: 0,
     controls: { keys: { thrust: 0, turn: 0, boost: false }, steer: null, boost: false },
@@ -45,7 +45,8 @@ export function flightRuntime(): FlightRuntime {
   return current
 }
 
-export function resetRuntime(): FlightRuntime {
-  current = fresh()
+/** A fresh flight at `start` (beside Earth, logic/start.ts). */
+export function resetRuntime(start?: StartSpot): FlightRuntime {
+  current = fresh(start)
   return current
 }

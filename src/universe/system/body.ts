@@ -1,4 +1,5 @@
 import type { Camera, Object3D } from 'three'
+import type { Places } from '../logic/places.ts'
 
 /** What every System object gets each frame. */
 export interface FrameContext {
@@ -8,6 +9,11 @@ export interface FrameContext {
   time: number
   reduced: boolean
   camera: Camera
+  /** Where everything is now. */
+  places: Places
+  /** The two clocks' dates, in ms (D-085). */
+  planetDate: number
+  localDate: number
 }
 
 /** A built object of the System, and its per-frame update. */

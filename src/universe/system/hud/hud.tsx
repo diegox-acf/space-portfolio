@@ -14,14 +14,16 @@ import {
   type KeyboardEvent,
 } from 'react'
 import { createPortal } from 'react-dom'
-import { profile } from '../../../../content/index.ts'
+import { profile, projects } from '../../../../content/index.ts'
 import { motion } from '../../../../tokens/generated/tokens.ts'
 import { destinations } from '../../../lib/destinations.ts'
 import { reducedMotion } from '../../../plain/motion-preference.ts'
 import { CAMERA_NAMES, journeyStore, useJourney } from '../../../state/journey-store.ts'
+import { announce } from '../../../ui/announcer.tsx'
 import { MissionPatch } from '../../../ui/mission-patch.tsx'
 import { createKeys } from '../../input/keys.ts'
 import { attachPress } from '../../input/press.ts'
+import { buildScenery } from '../../logic/world.ts'
 import { flightRuntime, visit } from '../runtime.ts'
 import { AutopilotMenu } from './autopilot.tsx'
 import { BoostButton, CameraButton, FlightHint } from './controls.tsx'
@@ -31,7 +33,10 @@ export interface HudActions {
   onObservatory: () => void
   onTerminal: () => void
   onPlain: () => void
-  /** Land's stand-in until feature 04: the destination's plain page (D-076, flight-routes rule 5). */
+  /**
+   * Opens a destination's plain page and parks the flight: Land's stand-in until US2 (D-076), and
+   * /dev/null's until feature 06 (D-090).
+   */
   onLand: (id: string) => void
 }
 
@@ -50,6 +55,10 @@ export const HELP = {
 } as const
 
 const NAMES = new Map(destinations.map((d) => [d.id, d.name]))
+/** What a press on a place the ship can't go to says (FR-009, FR-026). */
+const NOTES = new Map(
+  buildScenery({ projects }).map((s) => [s.id === 'black-hole' ? '/dev/null' : s.id, s.note]),
+)
 
 export function SystemHud({ onObservatory, onTerminal, onPlain, onLand }: HudActions) {
   const phase = useJourney((state) => state.phase)
@@ -63,6 +72,11 @@ export function SystemHud({ onObservatory, onTerminal, onPlain, onLand }: HudAct
   const [note, setNote] = useState<string | null>(null)
   const noteTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   useEffect(() => () => clearTimeout(noteTimer.current), [])
+  const showNote = useCallback((text: string, ms: number) => {
+    setNote(text)
+    clearTimeout(noteTimer.current)
+    noteTimer.current = setTimeout(() => setNote(null), ms)
+  }, [])
   const [focusRequest, setFocusRequest] = useState(0)
   // The first flight's hint: the store marks the flight as hinted at the reveal, after this mounts.
   const [hint, setHint] = useState(() => !journeyStore().getState().hinted)
@@ -113,13 +127,20 @@ export function SystemHud({ onObservatory, onTerminal, onPlain, onLand }: HudAct
       area.current?.focus({ preventScroll: true })
   }, [autopilot.open])
 
-  // Presses on the sky: a tap on a destination flies there; a hold takes the controls.
+  // Presses on the sky: a tap on a destination flies there, on a place with no mission it shows a
+  // note; a hold takes the controls.
   useEffect(() => {
     const element = area.current
     if (!element) return
     return attachPress(element, {
       pick: (x, y) => flightRuntime().pick(x, y),
-      fly: (id) => journeyStore().getState().fly(id),
+      fly: (id) => {
+        const about = NOTES.get(id)
+        if (about) {
+          showNote(about, motion.hud.note)
+          announce(about)
+        } else journeyStore().getState().fly(id)
+      },
       hold: () => {
         hideHint()
         journeyStore().getState().takeControl()
@@ -128,7 +149,7 @@ export function SystemHud({ onObservatory, onTerminal, onPlain, onLand }: HudAct
         flightRuntime().controls.steer = point
       },
     })
-  }, [hideHint])
+  }, [hideHint, showNote])
 
   const writeInput = () => keys.current.read(flightRuntime().controls.keys)
 
@@ -141,9 +162,7 @@ export function SystemHud({ onObservatory, onTerminal, onPlain, onLand }: HudAct
     const journey = journeyStore().getState()
     journey.nextCamera()
     if (reducedMotion()) flightRuntime().snaps++
-    setNote(CAMERA_NAMES[journeyStore().getState().camera])
-    clearTimeout(noteTimer.current)
-    noteTimer.current = setTimeout(() => setNote(null), motion.hud.cameraNote)
+    showNote(`Camera: ${CAMERA_NAMES[journeyStore().getState().camera]}`, motion.hud.cameraNote)
   }
 
   const boost = (on: boolean) => {
@@ -163,6 +182,15 @@ export function SystemHud({ onObservatory, onTerminal, onPlain, onLand }: HudAct
   const openMenu = (open: boolean) => {
     journeyStore().getState().toggleAutopilot(open)
     if (open) setFocusRequest((n) => n + 1)
+  }
+
+  const choose = (id: string) => {
+    // Too far to fly to until feature 06: its plain page, and Back returns to the flight (FR-026).
+    if (NOTES.has(id)) {
+      openMenu(false)
+      releaseKeys()
+      onLand(id)
+    } else journeyStore().getState().fly(id)
   }
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -265,7 +293,7 @@ export function SystemHud({ onObservatory, onTerminal, onPlain, onLand }: HudAct
         entries={destinations}
         coarse={coarse}
         focusRequest={focusRequest}
-        onChoose={(id) => journeyStore().getState().fly(id)}
+        onChoose={choose}
         onClose={() => openMenu(false)}
       />
       <LandPrompt
@@ -275,7 +303,7 @@ export function SystemHud({ onObservatory, onTerminal, onPlain, onLand }: HudAct
       />
       {note && (
         <p className="camera-note" aria-hidden="true">
-          Camera: {note}
+          {note}
         </p>
       )}
       {/* Unmounted while parked or on a fine pointer, which lets go of a held Boost. */}

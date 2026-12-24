@@ -838,6 +838,17 @@
     color: var(--color-sun);
   }
 
+  /* The dashed ring around the newest mission, until the visit's first Land (FR-010): it pulses, and
+     holds still under reduced motion. */
+  .flight-newest {
+    position: absolute;
+    top: 0;
+    left: 0;
+    border: var(--border-thin) dashed var(--color-sun);
+    border-radius: var(--radius-pill);
+    transform: translate(-50%, -50%);
+  }
+
   /* The flight HUD (flight-dom.md): over the fixed layer, outside its hidden subtree. */
   .flight-hud {
     position: fixed;

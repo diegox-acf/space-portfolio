@@ -167,22 +167,11 @@ describe('feature 02 motion tokens (data-model.md › New tokens, D-062)', () =>
       fov: 50,
       fovWiden: 9,
     })
-    expect(motion.orbits).toEqual({ innerPeriod: 120, innerRadius: 12, reduced: 0.15 })
+    expect(motion.orbits).toEqual({ reduced: 0.15 })
     expect(motion.touch).toEqual({ tapMs: 180, moveP: 8, hitPx: 22 })
     expect(motion.hud).toEqual({ hint: 8000, cameraNote: 1600, note: 2600 })
     expect(Object.keys(motion.ambient).sort()).toEqual(
-      [
-        'blink',
-        'moonSpeed',
-        'moonStep',
-        'planetSpin',
-        'probeBob',
-        'probeSpin',
-        'pulse',
-        'ringSpin',
-        'rockSpin',
-        'stationSpin',
-      ].sort(),
+      ['probeBob', 'pulse', 'rockSpin', 'stationSpin'].sort(),
     )
   })
 

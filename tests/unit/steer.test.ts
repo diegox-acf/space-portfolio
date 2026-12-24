@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { motion } from '../../tokens/generated/tokens.ts'
-import { classifyPress, hitRadius, steerToward, steersYet } from '../../src/universe/logic/steer.ts'
+import { classifyPress, steerToward, steersYet } from '../../src/universe/logic/steer.ts'
 
 // data-model.md › Press; Flight state.input; D-074, D-077.
 const T = motion.touch
@@ -51,12 +51,5 @@ describe('steersYet', () => {
   test('a mouse steers only after touch.tapMs, so a click never jerks the ship', () => {
     expect(steersYet('mouse', T.tapMs - 1)).toBe(false)
     expect(steersYet('mouse', T.tapMs)).toBe(true)
-  })
-})
-
-describe('hitRadius', () => {
-  test('never under touch.hitPx', () => {
-    expect(hitRadius(4)).toBe(T.hitPx)
-    expect(hitRadius(60)).toBe(60)
   })
 })

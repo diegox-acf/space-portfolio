@@ -19,17 +19,17 @@ describe('planAutopilot', () => {
   })
 
   test('durations stay between autopilot.min and autopilot.max', () => {
-    const near = planAutopilot({ x: 0, z: 9.5 }, { x: 0, z: 14, size: 1 }, '/a')
-    const far = planAutopilot({ x: 0, z: 9.5 }, { x: 0, z: -80, size: 2 }, '/b')
+    const near = planAutopilot({ x: 0, z: 19.5 }, { x: 0, z: 24, radius: 1 }, '/a')
+    const far = planAutopilot({ x: 0, z: 19.5 }, { x: 0, z: -80, radius: 2 }, '/b')
     expect(near.duration).toBe(A.min)
     expect(far.duration).toBe(A.max)
-    const mid = planAutopilot({ x: 0, z: 0 }, { x: 50, z: 0, size: 1 }, '/c')
+    const mid = planAutopilot({ x: 0, z: 0 }, { x: 50, z: 0, radius: 1 }, '/c')
     const len = 50 - arrivalDistance(1)
     expect(mid.duration).toBeCloseTo(Math.min(A.max, Math.max(A.min, len / A.speed)), 1)
   })
 
   test('the path never passes through the sun', () => {
-    const auto = planAutopilot({ x: 0, z: 9.5 }, { x: 0, z: -15.5, size: 1.35 }, '/p')
+    const auto = planAutopilot({ x: 0, z: 19.5 }, { x: 0, z: -15.5, radius: 1.35 }, '/p')
     let closest = Infinity
     const out = pose()
     for (let i = 0; i <= 100; i++) {
@@ -39,8 +39,41 @@ describe('planAutopilot', () => {
     expect(closest).toBeGreaterThan(LAYOUT.sun.radius + LAYOUT.bodyPad)
   })
 
+  test('it clears the sun from every side, also between two inner planets', () => {
+    const out = pose()
+    for (let from = 0; from < 24; from++)
+      for (let to = 0; to < 24; to++) {
+        const a = (from / 24) * Math.PI * 2
+        const b = (to / 24) * Math.PI * 2
+        const auto = planAutopilot(
+          { x: Math.cos(a) * 16, z: Math.sin(a) * 16 },
+          { x: Math.cos(b) * 25, z: Math.sin(b) * 25, radius: 1 },
+          '/p',
+        )
+        for (let i = 0; i <= 50; i++) {
+          autopilotPose(auto, i / 50, out)
+          expect(Math.hypot(out.x, out.z)).toBeGreaterThan(LAYOUT.sun.radius + LAYOUT.bodyPad)
+        }
+      }
+  })
+
+  test('something close to a planet is reached without flying through that planet', () => {
+    const host = { x: 40, z: 0, radius: 1 }
+    const out = pose()
+    for (let i = 0; i < 24; i++) {
+      const a = (i / 24) * Math.PI * 2
+      const target = { x: 40 + Math.cos(a) * 2.25, z: Math.sin(a) * 2.25, radius: 0.57 }
+      const auto = planAutopilot({ x: 60, z: 0 }, target, '/moon', host)
+      for (let k = 0; k <= 50; k++) {
+        autopilotPose(auto, k / 50, out)
+        expect(Math.hypot(out.x - host.x, out.z - host.z)).toBeGreaterThan(host.radius + 0.4)
+      }
+      expect(Math.hypot(out.x - target.x, out.z - target.z)).toBeCloseTo(arrivalDistance(0.57), 5)
+    }
+  })
+
   test('a path that misses the sun bows out a little, not straight', () => {
-    const auto = planAutopilot({ x: 20, z: 0 }, { x: 20, z: -30, size: 1 }, '/p')
+    const auto = planAutopilot({ x: 20, z: 0 }, { x: 20, z: -30, radius: 1 }, '/p')
     const out = pose()
     autopilotPose(auto, 0.5, out)
     expect(Math.abs(out.x - 20)).toBeGreaterThan(0.5)
@@ -49,8 +82,8 @@ describe('planAutopilot', () => {
 
 describe('stepAutopilot', () => {
   test('ends at the arrival distance from where the target is now, facing it', () => {
-    const target = { x: 0, z: -20, size: 1 }
-    const auto = planAutopilot({ x: 0, z: 9.5 }, target, '/p')
+    const target = { x: 0, z: -20, radius: 1 }
+    const auto = planAutopilot({ x: 0, z: 19.5 }, target, '/p')
     const out = pose()
     let done = false
     let frames = 0
@@ -71,9 +104,9 @@ describe('stepAutopilot', () => {
   })
 
   test('progress uses the given easing', () => {
-    const target = { x: 0, z: -20, size: 1 }
-    const a = planAutopilot({ x: 0, z: 9.5 }, target, '/p')
-    const b = planAutopilot({ x: 0, z: 9.5 }, target, '/p')
+    const target = { x: 0, z: -20, radius: 1 }
+    const a = planAutopilot({ x: 0, z: 19.5 }, target, '/p')
+    const b = planAutopilot({ x: 0, z: 19.5 }, target, '/p')
     const pa = pose()
     const pb = pose()
     stepAutopilot(a, a.duration / 2, linear, target, pa)

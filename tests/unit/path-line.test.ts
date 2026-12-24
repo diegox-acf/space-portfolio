@@ -5,6 +5,7 @@ import type { AutopilotRun } from '../../src/universe/logic/autopilot.ts'
 // The dotted path reuses its buffers: no new GPU buffer per frame (US2 review).
 const run: AutopilotRun = {
   target: '/a',
+  side: 0,
   p0x: 0,
   p0z: 10,
   cx: 5,

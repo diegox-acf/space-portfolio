@@ -102,11 +102,11 @@ export interface Tokens {
       fov: number
       fovWiden: number
     }
-    /** Orbits (D-078): the innermost period in seconds at `innerRadius`; the reduced-motion factor. */
-    orbits: { innerPeriod: number; innerRadius: number; reduced: number }
+    /** Orbits: how much slower both clocks run under reduced motion (D-085). */
+    orbits: { reduced: number }
     /** Tap or hold (D-077): ms, px, and the smallest tap radius in px. */
     touch: { tapMs: number; moveP: number; hitPx: number }
-    /** Ambient loops in the system: radians/s, or ms for `pulse` and `blink`. */
+    /** Ambient loops in the system: radians/s, or ms for `pulse`. */
     ambient: Record<string, number>
     /** HUD timings in ms. */
     hud: { hint: number; cameraNote: number; note: number }

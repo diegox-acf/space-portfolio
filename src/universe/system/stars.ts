@@ -3,7 +3,7 @@
 import { BufferAttribute, BufferGeometry, Color, Points, ShaderMaterial, Vector3 } from 'three'
 import { palette } from '../../../tokens/generated/tokens.ts'
 import { shared, track } from '../materials/toon.ts'
-import { seeded } from './build.ts'
+import { seeded } from '../logic/random.ts'
 import type { Body } from './body.ts'
 
 const vertexShader = /* glsl */ `

@@ -2,7 +2,7 @@
 import { BufferAttribute, BufferGeometry, Color, Points, ShaderMaterial, Vector3 } from 'three'
 import { palette } from '../../../tokens/generated/tokens.ts'
 import { shared, track } from '../materials/toon.ts'
-import { seeded } from './build.ts'
+import { seeded } from '../logic/random.ts'
 
 const COUNT = 56
 /** Seconds between dots, a dot's life, and its starting size. */

@@ -1,32 +1,38 @@
-// Builds the whole System from the destinations (research R7, R8) and places it each frame: orbits
-// from logic/orbits.ts, so the scene, the labels, the range check and the autopilot agree on
-// where everything is. At most 70 objects in all (system-budget.test.ts).
+// Builds the real solar system (research R1, R3) and places it each frame from the two clocks:
+// logic/places.ts says where everything is, so the scene, the labels, the range check and the
+// autopilot agree. At most 80 objects and under 140k triangles in all (system-budget.test.ts).
 import {
   AmbientLight,
   Color,
   Group,
   InstancedMesh,
+  Line,
   Mesh,
+  Object3D,
   PointLight,
   Points,
-  type Object3D,
 } from 'three'
+import { missions } from '../../lib/missions.ts'
 import type { RunningTier } from '../../state/universe-types.ts'
-import { disposeMaterials } from '../materials/toon.ts'
+import { createClocks, type Clocks } from '../logic/clocks.ts'
 import type { Body as Collider } from '../logic/flight.ts'
-import { angleAt, angularSpeed, placeAt } from '../logic/orbits.ts'
-import type { Destination } from '../logic/world.ts'
-import { createBelt } from './belt.ts'
+import { createPlaces, type Places } from '../logic/places.ts'
+import { buildScenery, buildWorld, type Destination, type WorldLists } from '../logic/world.ts'
+import { disposeMaterials } from '../materials/toon.ts'
+import { createBelts } from './belts.ts'
 import { createBlackHole } from './black-hole.ts'
+import { BODIES, type BodyId } from './bodies.ts'
 import type { Body, FrameContext } from './body.ts'
-import { createPathLine, type PathLine } from './path-line.ts'
+import { createComet } from './comet.ts'
+import { createCraft } from './craft.ts'
+import { createEarth } from './earth.ts'
 import { createExhaust, type Exhaust } from './exhaust.ts'
 import { LAYOUT } from './layout.ts'
-import { createNebula } from './nebula.ts'
+import { createMoon } from './moon.ts'
 import { createOrbitLines } from './orbit-lines.ts'
-import { createPlanet } from './planets.ts'
-import { createProbe } from './probes.ts'
-import { createRing } from './ring.ts'
+import { createPathLine, type PathLine } from './path-line.ts'
+import { createPlanets } from './planets.ts'
+import { createSatellites } from './satellites.ts'
 import { createShip, type Ship } from './ship.ts'
 import { createStars, type StarsBody } from './stars.ts'
 import { createStation } from './station.ts'
@@ -35,14 +41,6 @@ import { createSun } from './sun.ts'
 /** Light colour, not a palette colour: the toon ramp and the materials give the colour. */
 const WHITE = new Color(1, 1, 1)
 
-/** A destination and where it is now, on the plane. */
-export interface Placed {
-  id: string
-  x: number
-  z: number
-  size: number
-}
-
 export interface SystemWorld {
   root: Group
   ship: Ship
@@ -50,21 +48,27 @@ export interface SystemWorld {
   stars: StarsBody
   /** The autopilot's dotted path. */
   path: PathLine
-  /** In the destination list's order, updated by `place()`. */
-  placed: Placed[]
-  /** The sun and the planets, which the ship can't fly through. */
+  destinations: readonly Destination[]
+  places: Places
+  clocks: Clocks
+  /** The sun, the planets and the Moon, which the ship can't fly through. */
   colliders: Collider[]
-  /** Moves everything to orbit time `t` (seconds, already slowed under reduced motion) and runs
-   *  the ambient motion. */
-  place: (t: number, frame: FrameContext, ship: { x: number; z: number }) => void
+  /** Runs the clocks for one frame and moves everything to where it is then. */
+  place: (frame: Pick<FrameContext, 'dt' | 'time' | 'reduced' | 'camera'>) => void
+  setPixelRatio: (dpr: number) => void
   setTier: (tier: RunningTier) => void
   dispose: () => void
 }
 
 export function buildSystemWorld(
-  destinations: readonly Destination[],
+  lists: WorldLists,
   tier: RunningTier,
+  /** The visit's date (ms), read once when the System mounts (D-085). */
+  date: number,
 ): SystemWorld {
+  const destinations = buildWorld(lists)
+  const clocks = createClocks(date)
+  const places = createPlaces(destinations, buildScenery(lists), date)
   const root = new Group()
   const bodies: Body[] = []
   const add = <T extends Body>(body: T): T => {
@@ -72,58 +76,49 @@ export function buildSystemWorld(
     bodies.push(body)
     return body
   }
+  const partsOf = (kind: Destination['kind']) =>
+    destinations.find((d) => d.kind === kind)?.parts ?? 0
+  const idsOf = (kind: Destination['kind']) =>
+    destinations.filter((d) => d.kind === kind).map((d) => d.id)
 
   // Lit by the sun (a point light at its centre) over a soft fill, as in the flight study.
   root.add(new AmbientLight(WHITE, 0.5), new PointLight(WHITE, 2.6, 0, 0))
   const stars = add(createStars())
   add(createSun())
-  add(createRing())
-  const station = add(createStation(destinations.find((d) => d.kind === 'station')?.parts ?? 1))
-  const planets = new Map<string, Object3D>()
-  destinations
-    .filter((d) => d.kind === 'planet')
-    .forEach((d, slot) => planets.set(d.id, add(createPlanet(d, slot)).object))
-  const belt = add(
-    createBelt(
-      destinations.filter((d) => d.kind === 'asteroid'),
-      tier,
-    ),
-  )
-  const fixed = new Map<string, Object3D>()
-  for (const d of destinations) {
-    let body: Body | null = null
-    if (d.kind === 'nebula') body = createNebula()
-    else if (d.kind === 'blackHole') body = createBlackHole()
-    else if (d.kind === 'probe') body = createProbe(fixed.size)
-    if (!body) continue
-    add(body)
-    const p = placeAt(d, 0, false, { x: 0, z: 0 })
-    body.object.position.set(p.x, d.kind === 'nebula' ? -1 : 0, p.z)
-    fixed.set(d.id, body.object)
-  }
-  add(
-    createOrbitLines([
-      LAYOUT.ring.orbit,
-      LAYOUT.station.orbit,
-      ...destinations.filter((d) => d.kind === 'planet').map((d) => d.orbit),
-    ]),
-  )
+  add(createPlanets())
+  const earth = add(createEarth(tier))
+  add(createMoon())
+  add(createStation(partsOf('station')))
+  const satellites = partsOf('satellites')
+  if (satellites > 0) add(createSatellites(satellites))
+  add(createCraft(missions(lists.projects), idsOf('probe')))
+  const belts = add(createBelts(idsOf('asteroid').length, tier))
+  add(createComet(date))
+  add(createBlackHole())
+  add(createOrbitLines())
   const ship = createShip()
   const exhaust = createExhaust()
   const path = createPathLine()
   root.add(ship.object, exhaust.object, path.object)
 
-  const placed: Placed[] = destinations.map((d) => ({ id: d.id, x: 0, z: 0, size: d.size }))
-  const colliders: Collider[] = destinations
-    .filter((d) => d.kind === 'sun' || d.kind === 'planet')
-    .map((d) => ({ x: 0, z: 0, radius: d.size }))
-  const colliderOf = new Map(
-    destinations
-      .filter((d) => d.kind === 'sun' || d.kind === 'planet')
-      .map((d, i) => [d.id, colliders[i]!]),
-  )
-  const stationDestination = destinations.find((d) => d.kind === 'station')
-  const beltSpeed = angularSpeed(LAYOUT.belt.orbit, LAYOUT.belt.period)
+  // An empty anchor per destination, named for the browser tests (contracts/world.md).
+  const anchors = destinations.map((d) => {
+    const anchor = new Object3D()
+    anchor.name = `at:${d.id}`
+    root.add(anchor)
+    return anchor
+  })
+
+  const solid = (Object.keys(BODIES) as BodyId[]).map((id) => ({
+    id,
+    collider: { x: 0, z: 0, radius: BODIES[id].size },
+  }))
+  const colliders: Collider[] = [
+    { x: 0, z: 0, radius: LAYOUT.sun.radius },
+    ...solid.map((s) => s.collider),
+  ]
+  // One frame context, filled in place each frame.
+  let context: FrameContext | null = null
 
   return {
     root,
@@ -131,35 +126,43 @@ export function buildSystemWorld(
     exhaust,
     stars,
     path,
-    placed,
+    destinations,
+    places,
+    clocks,
     colliders,
-    place: (t, frame, from) => {
-      for (let i = 0; i < destinations.length; i++) {
-        const d = destinations[i]!
-        const at = placed[i]!
-        if (d.kind === 'ring') {
-          // The point of the ring nearest the ship.
-          const a = Math.atan2(from.z, from.x)
-          at.x = Math.cos(a) * d.orbit
-          at.z = Math.sin(a) * d.orbit
-        } else {
-          placeAt(d, t, false, at)
-        }
-        planets.get(d.id)?.position.set(at.x, 0, at.z)
-        const collider = colliderOf.get(d.id)
-        if (collider) {
-          collider.x = at.x
-          collider.z = at.z
-        }
+    place: ({ dt, time, reduced, camera }) => {
+      clocks.step(dt, reduced)
+      const { planetDate, localDate } = clocks
+      places.update(planetDate, localDate)
+      for (const { id, collider } of solid) {
+        collider.x = places.bodies[id].x
+        collider.z = places.bodies[id].z
       }
-      if (stationDestination) station.place(angleAt(stationDestination, t, false))
-      belt.turn(beltSpeed * t)
-      for (const body of bodies) body.tick?.(frame)
+      for (let i = 0; i < anchors.length; i++) {
+        const at = places.placed[i]!
+        anchors[i]!.position.set(at.x, at.y, at.z)
+      }
+      context ??= { dt, time, reduced, camera, places, planetDate, localDate }
+      context.dt = dt
+      context.time = time
+      context.reduced = reduced
+      context.camera = camera
+      context.planetDate = planetDate
+      context.localDate = localDate
+      for (const body of bodies) body.tick?.(context)
     },
-    setTier: (next) => belt.setTier(next),
+    setPixelRatio: (dpr) => {
+      stars.setPixelRatio(dpr)
+      earth.setPixelRatio(dpr)
+    },
+    setTier: (next) => {
+      belts.setTier(next)
+      earth.setTier(next)
+    },
     dispose: () => {
       root.traverse((object) => {
-        if (object instanceof Mesh || object instanceof Points) object.geometry.dispose()
+        if (object instanceof Mesh || object instanceof Points || object instanceof Line)
+          (object as Mesh).geometry.dispose()
         // Instance buffers are freed only by the mesh's own dispose event.
         if (object instanceof InstancedMesh) object.dispose()
       })

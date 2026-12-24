@@ -6,7 +6,9 @@ import {
   BufferAttribute,
   BufferGeometry,
   Color,
+  FrontSide,
   Group,
+  InstancedMesh,
   Matrix4,
   Mesh,
   MeshBasicMaterial,
@@ -15,20 +17,22 @@ import {
   Vector3,
   type Material,
   type Object3D,
+  type Side,
 } from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { palette } from '../../../tokens/generated/tokens.ts'
 import { hullOf, outlineMaterial } from '../materials/outline.ts'
 import { shared, toon, toonRamp, track } from '../materials/toon.ts'
+import { paintedToon, paintGrid, type Painter } from './paint.ts'
 
 export type Colour = keyof typeof palette
 
 /** A toon material that multiplies per-vertex or per-instance colours (white base). */
-export const toonColours = (instanced = false) =>
-  shared(`toon:colours:${instanced}`, () =>
+export const toonColours = (instanced = false, side: Side = FrontSide) =>
+  shared(`toon:colours:${instanced}:${side}`, () =>
     instanced
-      ? new MeshToonMaterial({ gradientMap: toonRamp() })
-      : new MeshToonMaterial({ gradientMap: toonRamp(), vertexColors: true }),
+      ? new MeshToonMaterial({ gradientMap: toonRamp(), side })
+      : new MeshToonMaterial({ gradientMap: toonRamp(), vertexColors: true, side }),
   )
 
 /** An unlit material that shows per-vertex colours (the sun stays bright on every side). */
@@ -83,12 +87,6 @@ export function merged(group: Object3D, thickness: number): Group {
   return out
 }
 
-/** A seeded generator, so every visit builds the same world (D-078). */
-export function seeded(seed: number): () => number {
-  let s = seed
-  return () => (s = (s * 16807) % 2147483647) / 2147483647
-}
-
 const colour = new Color()
 
 function paint(geometry: BufferGeometry, pick: (normal: Vector3) => string): BufferGeometry {
@@ -124,32 +122,81 @@ export function banded(radius: number, base: Colour, bands: readonly Band[], lat
   )
 }
 
-/** A sphere with ink-rimmed craters, coloured per triangle. */
-export function cratered(radius: number, base: Colour, dark: Colour, count: number, seed: number) {
-  const random = seeded(seed)
-  const craters = Array.from({ length: count }, () => ({
-    at: new Vector3(random() * 2 - 1, random() * 1.6 - 0.8, random() * 2 - 1).normalize(),
-    size: 0.2 + random() * 0.24,
-  }))
-  const sphere = new SphereGeometry(radius, 40, 28)
-  const geometry = sphere.toNonIndexed()
-  sphere.dispose()
-  return track(
-    paint(geometry, (n) => {
-      let pick: Colour = base
-      for (const c of craters) {
-        const a = n.angleTo(c.at)
-        if (a < c.size * 0.74) pick = dark
-        else if (a < c.size) pick = 'ink'
-      }
-      return palette[pick]
-    }),
-  )
-}
-
 /** Gives a geometry one colour per vertex, so it can merge with vertex-coloured bodies. */
 export function solid(geometry: BufferGeometry, c: Colour): BufferGeometry {
   const flat = geometry.index ? geometry.toNonIndexed() : geometry
   if (flat !== geometry) geometry.dispose()
   return paint(flat, () => palette[c])
+}
+
+/**
+ * Bakes a model of `bare()` parts into one geometry with a colour per vertex, so it takes one draw
+ * call however many colours it has, and can be instanced.
+ */
+export function baked(model: Object3D): BufferGeometry {
+  model.updateMatrixWorld(true)
+  const inverse = new Matrix4().copy(model.matrixWorld).invert()
+  const local = new Matrix4()
+  const parts: BufferGeometry[] = []
+  model.traverse((object) => {
+    if (!(object instanceof Mesh)) return
+    const source = object.geometry as BufferGeometry
+    const copy = source.index ? source.toNonIndexed() : source.clone()
+    for (const name of Object.keys(copy.attributes))
+      if (name !== 'position' && name !== 'normal') copy.deleteAttribute(name)
+    copy.applyMatrix4(local.multiplyMatrices(inverse, object.matrixWorld))
+    const { r, g, b } = (object.material as MeshToonMaterial).color
+    const count = copy.getAttribute('position').count
+    const colours = new Float32Array(count * 3)
+    for (let i = 0; i < count; i++) colours.set([r, g, b], i * 3)
+    copy.setAttribute('color', new BufferAttribute(colours, 3))
+    parts.push(copy)
+  })
+  const whole = track(mergeGeometries(parts))
+  for (const copy of parts) copy.dispose()
+  // The parts' own geometries were only templates.
+  model.traverse((object) => {
+    if (object instanceof Mesh) (object.geometry as BufferGeometry).dispose()
+  })
+  return whole
+}
+
+/** `count` copies of a geometry and their ink hulls, sharing one set of places. */
+export function instanced(
+  geometry: BufferGeometry,
+  material: Material,
+  count: number,
+  thickness: number,
+): { mesh: InstancedMesh; hull: InstancedMesh } {
+  const mesh = new InstancedMesh(geometry, material, count)
+  const hull = new InstancedMesh(hullOf(geometry), outlineMaterial(thickness), count)
+  hull.instanceMatrix = mesh.instanceMatrix
+  // Their bounds are only measured once, but the copies move.
+  mesh.frustumCulled = hull.frustumCulled = false
+  return { mesh, hull }
+}
+
+/** Sphere detail by size of body: [columns, rows] of the ball and of its hull (research R1). */
+const DETAIL = {
+  big: [56, 36, 48, 30],
+  middle: [48, 32, 40, 24],
+  small: [32, 20, 28, 18],
+} as const
+
+/** A painted ball with its ink hull. Balls of one detail share their geometry, scaled to size. */
+export function paintedBall(
+  key: string,
+  detail: keyof typeof DETAIL,
+  size: number,
+  cells: readonly [number, number],
+  painter: Painter,
+  thickness = 0.05,
+): Mesh {
+  const [columns, rows, hullColumns, hullRows] = DETAIL[detail]
+  const ball = shared(`ball:${detail}`, () => new SphereGeometry(1, columns, rows))
+  const rough = shared(`ball-hull:${detail}`, () => new SphereGeometry(1, hullColumns, hullRows))
+  const mesh = new Mesh(ball, paintedToon(key, paintGrid(key, cells[0], cells[1], painter)))
+  mesh.add(new Mesh(hullOf(rough), outlineMaterial(thickness)))
+  mesh.scale.setScalar(size)
+  return mesh
 }

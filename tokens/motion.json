@@ -117,19 +117,13 @@
     "fov": 50,
     "fovWiden": 9
   },
-  "orbits": { "innerPeriod": 120, "innerRadius": 12, "reduced": 0.15 },
+  "orbits": { "reduced": 0.15 },
   "touch": { "tapMs": 180, "moveP": 8, "hitPx": 22 },
   "ambient": {
-    "ringSpin": 0.04,
     "stationSpin": 0.25,
-    "planetSpin": 0.3,
-    "moonSpeed": 0.5,
-    "moonStep": 0.15,
     "rockSpin": 1.2,
     "probeBob": 0.6,
-    "probeSpin": 0.1,
-    "pulse": 1600,
-    "blink": 1000
+    "pulse": 1600
   },
   "hud": { "hint": 8000, "cameraNote": 1600, "note": 2600 },
   "clocks": { "mercury": 120, "station": 40 },

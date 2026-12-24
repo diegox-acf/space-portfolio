@@ -10,7 +10,10 @@ import { LAYOUT } from './layout.ts'
 
 export function createSun(): Body {
   const r = LAYOUT.sun.radius
+  /** The corona's rings were drawn for a sun of radius 3. */
+  const k = r / 3
   const group = new Group()
+  group.name = 'body:sun'
   const sun = withHull(
     new Mesh(
       banded(r, 'sun', [
@@ -23,13 +26,17 @@ export function createSun(): Body {
       ]),
       flatColours(),
     ),
-    0.09,
+    0.09 * k,
   )
   const corona = new Group()
-  corona.add(new Mesh(track(new RingGeometry(3.45, 3.95, 72)), flat(palette.orange, DoubleSide)))
-  corona.add(new Mesh(track(new RingGeometry(4.25, 4.45, 72)), flat(palette.sun, DoubleSide)))
-  const a = new RingGeometry(3.4, 3.47, 72)
-  const b = new RingGeometry(3.93, 4.0, 72)
+  corona.add(
+    new Mesh(track(new RingGeometry(3.45 * k, 3.95 * k, 72)), flat(palette.orange, DoubleSide)),
+  )
+  corona.add(
+    new Mesh(track(new RingGeometry(4.25 * k, 4.45 * k, 72)), flat(palette.sun, DoubleSide)),
+  )
+  const a = new RingGeometry(3.4 * k, 3.47 * k, 72)
+  const b = new RingGeometry(3.93 * k, 4.0 * k, 72)
   corona.add(new Mesh(track(mergeGeometries([a, b])), flat(palette.ink, DoubleSide)))
   a.dispose()
   b.dispose()

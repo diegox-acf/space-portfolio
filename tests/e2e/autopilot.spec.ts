@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test'
 import { destinations } from '../../src/lib/destinations.ts'
 import { motion } from '../../tokens/generated/tokens.ts'
 import { expect, flightHud, test } from './support/universe.ts'
-import { flyPaused, stepUntilAttr } from './support/flight.ts'
+import { flyPaused, labelCentre, stepUntilAttr } from './support/flight.ts'
 
 // US2: the autopilot (FR-020 to FR-028, D-076, D-077; contracts/flight-dom.md › Autopilot).
 const menu = (page: Page) => page.getByRole('menu', { name: 'Autopilot' })
@@ -18,14 +18,6 @@ async function arriveWithin(page: Page, name: string, value: string | null, limi
   }
   if (value === null) await expect(flightHud(page)).not.toHaveAttribute(name)
   else await expect(flightHud(page)).toHaveAttribute(name, value)
-}
-
-/** A destination's label centre on screen (the scene places labels each frame). */
-async function labelCentre(page: Page, id: string) {
-  await page.clock.runFor(50)
-  const box = await page.locator(`.flight-label[data-dest="${id}"]`).boundingBox()
-  expect(box, `label for ${id}`).not.toBeNull()
-  return { x: box!.x + box!.width / 2, y: box!.y + box!.height / 2 }
 }
 
 test('every destination is at most two choices away once the menu is open (FR-024)', async ({
@@ -191,16 +183,16 @@ test('another destination picked mid-flight turns toward it from where the ship 
   three,
 }) => {
   await flyPaused(page)
-  await page.getByRole('menuitem', { name: 'Contact' }).click()
+  await page.getByRole('menuitem', { name: 'Now' }).click()
   await page.clock.runFor(800)
   const mid = await three.transform('ship')
   await page.getByRole('button', { name: 'Autopilot', exact: true }).click()
-  await page.getByRole('menuitem', { name: 'Stack' }).click()
-  await expect(flightHud(page)).toHaveAttribute('data-target', '/stack')
+  await page.getByRole('menuitem', { name: 'About' }).click()
+  await expect(flightHud(page)).toHaveAttribute('data-target', '/about')
   await page.clock.runFor(50)
   const after = await three.transform('ship')
   expect(Math.hypot(after!.x - mid!.x, after!.z - mid!.z)).toBeLessThan(2)
-  await stepUntilAttr(page, 'data-in-range', '/stack')
+  await stepUntilAttr(page, 'data-in-range', '/about')
 })
 
 test('reduced motion: a 250 ms cut, and turning it on mid-flight finishes as a cut', async ({

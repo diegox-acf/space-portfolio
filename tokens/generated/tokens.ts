@@ -176,8 +176,6 @@ export const motion = {
     fovWiden: 9,
   },
   orbits: {
-    innerPeriod: 120,
-    innerRadius: 12,
     reduced: 0.15,
   },
   touch: {
@@ -186,16 +184,10 @@ export const motion = {
     hitPx: 22,
   },
   ambient: {
-    ringSpin: 0.04,
     stationSpin: 0.25,
-    planetSpin: 0.3,
-    moonSpeed: 0.5,
-    moonStep: 0.15,
     rockSpin: 1.2,
     probeBob: 0.6,
-    probeSpin: 0.1,
     pulse: 1600,
-    blink: 1000,
   },
   hud: {
     hint: 8000,

@@ -30,7 +30,7 @@ A real object of the solar system.
 
 Reduced motion multiplies both rates by `motion.orbits.reduced`.
 
-## Comet (constant, `src/universe/system/comet.ts`)
+## Comet (constant, `src/universe/system/layout.ts`; its motion is in `src/universe/logic/places.ts`)
 
 | Field | Type | Rule |
 |---|---|---|
@@ -68,7 +68,7 @@ The kicker is plain text used by the card **and** the plain project page, so thi
 | `landable` | boolean | False only for `/dev/null` (FR-026) |
 | `framing` | see Framing | |
 
-**Reach**: `radius × 1.2 + 3.2` for places on the open plane. Near Earth: Contact 1.7, Experience 0.9, Stack its ring plus 0.4, the Moon's mission 1.2.
+**Reach**: `radius × 1.2 + 3.2` for places on the open plane. Near Earth: Contact 1.7, Experience 0.9, Stack its arrival distance plus 0.4, the Moon's mission 1.2.
 
 **Validation**: `destinationPaths()` stays the one list of addresses. A second list, `landablePaths()`, leaves out `/dev/null`; Continue flight uses it.
 

@@ -1,14 +1,14 @@
 'use client'
 
-// The System scene (US1, research R7): the solar system built from the content, the ship waiting by
-// the sun, the camera following it, and the labels layer. US2 adds autopilot flights (research R6),
-// the land range and picking a destination under a press. It registers its frame with the stage's
+// The System scene: the real solar system on the visit's date (feature 004), the ship waiting beside
+// Earth, the camera following it, the labels layer, autopilot flights, the land range and picking a
+// destination under a press. It registers its frame with the stage's
 // one driver (research R2) and frees every geometry and material on unmount (FR-003).
 import { useThree } from '@react-three/fiber'
 import { gsap } from 'gsap'
 import { useEffect, useRef, type RefObject } from 'react'
 import { MathUtils, Vector3, type PerspectiveCamera } from 'three'
-import { experiments, extras, projects, roles } from '../../../content/index.ts'
+import { experiments, extras, projects, roles, stack } from '../../../content/index.ts'
 import { motion } from '../../../tokens/generated/tokens.ts'
 import { reducedMotion } from '../../plain/motion-preference.ts'
 import { journeyStore } from '../../state/journey-store.ts'
@@ -16,15 +16,16 @@ import type { RunningTier } from '../../state/universe-types.ts'
 import { createCameraRig, snapCamera, stepCamera } from '../logic/cameras.ts'
 import { planAutopilot, stepAutopilot, type AutopilotRun, type Pose } from '../logic/autopilot.ts'
 import { stepFlight, wrap } from '../logic/flight.ts'
-import { createRangeTracker, rangeDistance } from '../logic/range.ts'
-import { hitRadius, steerToward } from '../logic/steer.ts'
-import { buildWorld, type Destination } from '../logic/world.ts'
+import { pickSpot, type ScreenSpot } from '../logic/pointing.ts'
+import { createRangeTracker, keepsRange } from '../logic/range.ts'
+import { startSpot } from '../logic/start.ts'
+import { steerToward } from '../logic/steer.ts'
+import { buildScenery } from '../logic/world.ts'
 import type { Stage } from '../stage-driver.ts'
-import type { FrameContext } from './body.ts'
 import { buildSystemWorld } from './assemble.ts'
 import { NOZZLE } from './ship.ts'
-import { resetRuntime } from './runtime.ts'
-import { createLabels } from './labels.ts'
+import { resetRuntime, visit } from './runtime.ts'
+import { createLabels, type Named } from './labels.ts'
 
 export interface SystemSceneProps {
   tier: RunningTier
@@ -66,19 +67,47 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
     const before: CameraBefore = { fov: camera.fov, near: camera.near, far: camera.far }
     camera.near = 0.1
     camera.far = 600
-    const destinations: Destination[] = buildWorld({ projects, experiments, extras, roles })
-    const world = buildSystemWorld(destinations, startTier.current)
+    // The one time the date is read (D-085): from here the two clocks run on flown seconds.
+    const lists = { projects, experiments, extras, roles, stack }
+    const world = buildSystemWorld(lists, startTier.current, Date.now())
+    const { placed, scenery } = world.places
     scene.add(world.root)
-    const runtime = resetRuntime()
-    runtime.placed = world.placed
+    const runtime = resetRuntime(startSpot(placed))
+    runtime.placed = placed
     const flight = runtime.flight
     const rig = createCameraRig()
     snapCamera(rig, journeyStore().getState().camera, flight)
     const labelLayer = labels.current
-    const tags = labelLayer ? createLabels(labelLayer, destinations) : null
+    // Destinations, then the bodies no mission goes to; the black hole already has its own.
+    const bare = buildScenery(lists).filter((s) => s.id !== 'black-hole')
+    const named: Named[] = [
+      ...world.destinations.map(({ id, name, kind, label, host }) => ({
+        id,
+        name,
+        kind,
+        label,
+        nearEarth: kind !== 'earth' && (host === 'earth' || host === 'moon'),
+      })),
+      ...bare.map(({ id, name }) => ({
+        id,
+        name,
+        kind: 'scenery',
+        label: 'no mission yet',
+        nearEarth: id === 'moon',
+      })),
+    ]
+    const spots = [...placed, ...scenery.filter((s) => s.id !== 'black-hole')]
+    const newest = world.destinations.find((d) => d.kind === 'mission')?.id ?? null
+    const tags = labelLayer ? createLabels(labelLayer, named, newest) : null
+    const earth = placed.find((d) => d.id === '/contact')
+    /** The planet a destination circles close by, for the autopilot to keep clear of. */
+    const hosts = new Map(
+      world.destinations
+        .filter((d) => d.kind === 'station' || d.host === 'moon')
+        .flatMap((d) => (earth ? [[d.id, earth] as const] : [])),
+    )
     const tip = new Vector3()
     const point = new Vector3()
-    let orbitTime = 0
     let time = 0
     let width = 1
     let height = 1
@@ -86,7 +115,7 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
     let snaps = runtime.snaps
     const ease = gsap.parseEase(motion.easing.travel.gsap ?? 'none')
     const pose: Pose = { x: 0, z: 0, heading: 0 }
-    const byId = new Map(world.placed.map((d) => [d.id, d]))
+    const byId = new Map(placed.map((d) => [d.id, d]))
     /** The autopilot flight now, and its reduced-motion cut (ms into it), if any. */
     let run: AutopilotRun | null = null
     let cut: number | null = null
@@ -152,7 +181,7 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
       flight.input.boost = keys.boost || boost
     }
 
-    // A press picks the destination under it: its label, or its body within its hit radius.
+    // A press picks what is under it: a label, or the body nearest relative to its size (FR-013).
     runtime.pick = (clientX, clientY) => {
       const fromLabel = tags?.hit(clientX, clientY)
       if (fromLabel) return fromLabel
@@ -160,22 +189,23 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
       const px = clientX - box.left
       const py = clientY - box.top
       const scale = height / 2 / Math.tan(MathUtils.degToRad(camera.fov / 2))
-      let found: string | null = null
-      let best = Infinity
-      for (const d of world.placed) {
-        point.set(d.x, 0, d.z)
-        const distance = point.distanceTo(camera.position)
-        point.project(camera)
+      const pixels = (d: (typeof spots)[number]) =>
+        (d.radius / point.set(d.x, d.y, d.z).distanceTo(camera.position)) * scale
+      const inFront: ScreenSpot[] = []
+      for (const d of spots) {
+        const radius = pixels(d)
+        const inner = d.inside > 0 && earth ? pixels(earth) : 0
+        point.set(d.x, d.y, d.z).project(camera)
         if (point.z > 1) continue
-        const sx = ((point.x + 1) / 2) * width
-        const sy = ((1 - point.y) / 2) * height
-        const gap = Math.hypot(sx - px, sy - py)
-        if (gap <= hitRadius((d.size / distance) * scale) && gap < best) {
-          best = gap
-          found = d.id
-        }
+        inFront.push({
+          id: d.id,
+          x: ((point.x + 1) / 2) * width,
+          y: ((1 - point.y) / 2) * height,
+          radius,
+          inner,
+        })
       }
-      return found
+      return pickSpot(inFront, px, py, motion.touch.hitPx)
     }
 
     const relayout = () => {
@@ -183,7 +213,7 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
       width = Math.max(1, area.width)
       height = Math.max(1, area.height)
       box = canvas.getBoundingClientRect()
-      world.stars.setPixelRatio(viewport.dpr)
+      world.setPixelRatio(viewport.dpr)
       world.exhaust.setScale(
         viewport.dpr,
         height / 2 / Math.tan(MathUtils.degToRad(motion.cameras.fov / 2)),
@@ -199,7 +229,7 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
     }
 
     // One frame context, filled in place each frame.
-    const context: FrameContext = { dt: 0, time: 0, reduced: false, camera }
+    const context = { dt: 0, time: 0, reduced: false, camera }
     const unregister = stage.register({
       continuous: true,
       frame: (now, delta) => {
@@ -207,12 +237,11 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
         const journey = journeyStore().getState()
         const moving = journey.phase !== 'parked'
         const dt = moving ? delta : 0
-        orbitTime += dt * (reduced ? motion.orbits.reduced : 1)
         time += dt
         context.dt = dt
         context.time = time
         context.reduced = reduced
-        world.place(orbitTime, context, flight)
+        world.place(context)
         if (moving) mergeInput()
 
         // The autopilot (D-077, D-078): a flight to the target, which keeps moving on its orbit.
@@ -222,7 +251,7 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
           // A new target, or another one picked mid-flight: from where the ship is now.
           if (run) endRun()
           keep = null
-          run = planAutopilot(flight, goal, goal.id)
+          run = planAutopilot(flight, goal, goal.id, hosts.get(goal.id))
         } else if (!goal && run) endRun()
         if (run && goal) {
           const input = flight.input
@@ -298,13 +327,12 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
         // Read afresh: an arrival this frame has just changed `last` and `inRange`.
         const latest = journeyStore().getState()
         if (moving && !run) {
-          const change = track(flight, world.placed, latest.last)
+          const change = track(flight, placed, latest.last)
           if (change && 'entered' in change) latest.enterRange(change.entered)
           else if (change) latest.leaveRange()
         } else if (run && latest.inRange) {
           const near = byId.get(latest.inRange)
-          if (near && Math.hypot(flight.x - near.x, flight.z - near.z) >= rangeDistance(near.size))
-            latest.leaveRange()
+          if (near && !keepsRange(flight, near)) latest.leaveRange()
         }
 
         // The ship on the plane, banked into turns, its flame scaled with thrust.
@@ -334,7 +362,9 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
           camera.updateProjectionMatrix()
         }
         advance(now)
-        tags?.place(camera, world.placed, flight, width, height, point)
+        const beat = ((time * 1000) / motion.ambient.pulse) % 1
+        const pulse = visit.landed ? null : reduced ? 0 : beat
+        tags?.place(camera, spots, flight, width, height, point, pulse)
         if (!drawn) {
           drawn = true
           drawnRef.current()

@@ -1,10 +1,12 @@
 import { expect, flightHud, test } from './support/universe.ts'
 import { flyPaused, foldAutopilot } from './support/flight.ts'
+import { LAYOUT } from '../../src/universe/system/layout.ts'
 import { motion } from '../../tokens/generated/tokens.ts'
 
 // US3: flying by hand (FR-013 to FR-019, FR-036, D-074, D-079; contracts/controls.md).
 const dist = (a: { x: number; z: number }, b: { x: number; z: number }) =>
   Math.hypot(a.x - b.x, a.z - b.z)
+const fromSun = (a: { x: number; z: number }) => Math.hypot(a.x, a.z)
 /** An angle difference folded into −π…π (headings wrap at ±π). */
 const turn = (a: number) => Math.atan2(Math.sin(a), Math.cos(a))
 
@@ -34,12 +36,12 @@ test('keys: A turns, W thrusts, Shift boosts; nothing without focus', async ({
   await page.clock.runFor(2300)
   await page.keyboard.up('a')
   const turned = (await three.transform('ship'))!
-  expect(Math.abs(turned.heading)).toBeGreaterThan(2.4)
+  expect(Math.abs(turn(turned.heading - start.heading))).toBeGreaterThan(2.4)
   await page.keyboard.down('w')
   await page.clock.runFor(1500)
   const ahead = (await three.transform('ship'))!
   expect(dist(ahead, start)).toBeGreaterThan(5)
-  expect(ahead.z).toBeGreaterThan(start.z)
+  expect(fromSun(ahead)).toBeGreaterThan(fromSun(start))
   await page.clock.runFor(500)
   const a = (await three.transform('ship'))!
   await page.clock.runFor(500)
@@ -119,16 +121,20 @@ test('the soft edge turns the ship back, and it never ends inside the sun', asyn
   await foldAutopilot(page)
   // Straight at the sun first: it slides around it instead of passing through.
   await page.keyboard.down('w')
-  await page.clock.runFor(2500)
-  expect(
-    Math.hypot((await three.transform('ship'))!.x, (await three.transform('ship'))!.z),
-  ).toBeGreaterThan(2)
+  let closest = Infinity
+  for (let i = 0; i < 10; i++) {
+    await page.clock.runFor(500)
+    closest = Math.min(closest, fromSun((await three.transform('ship'))!))
+  }
+  expect(closest).toBeGreaterThan(LAYOUT.sun.radius)
+  expect(closest).toBeLessThan(LAYOUT.sun.radius + 3)
   await page.keyboard.down('Shift')
-  await page.clock.runFor(12_000)
+  await page.clock.runFor(9000)
   await page.keyboard.up('Shift')
   await page.keyboard.up('w')
   const far = (await three.transform('ship'))!
-  expect(Math.hypot(far.x, far.z)).toBeLessThanOrEqual(70.01)
+  expect(fromSun(far)).toBeGreaterThan(LAYOUT.edge * 0.8)
+  expect(fromSun(far)).toBeLessThanOrEqual(LAYOUT.edgeHard + 0.01)
 })
 
 test('a hidden tab coming back moves the ship less than one full step (FR-036)', async ({
