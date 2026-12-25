@@ -13,6 +13,7 @@ import {
   roles,
   stack,
 } from '../../../../content/index.ts'
+import { STACK_TIERS } from '../../../lib/labels.ts'
 import { missionFor } from '../../../lib/missions.ts'
 import { EmptyNote } from '../../../plain/empty-note.tsx'
 import { AboutCard } from '../../../ui/cards/about.tsx'
@@ -22,7 +23,7 @@ import { ExtraCard } from '../../../ui/cards/extra.tsx'
 import { NowCard } from '../../../ui/cards/now-item.tsx'
 import { Card, When } from '../../../ui/cards/parts.tsx'
 import { ProjectCard } from '../../../ui/cards/project.tsx'
-import { STACK_TIERS, StackGroup } from '../../../ui/cards/stack-group.tsx'
+import { StackGroup } from '../../../ui/cards/stack-group.tsx'
 import { RoleTabs } from './role-tabs.tsx'
 import { Transmission } from './transmission.tsx'
 

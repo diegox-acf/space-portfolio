@@ -1,5 +1,6 @@
 import { isPlaceholder } from '../../../content/placeholder.ts'
 import type { Project } from '../../../content/schema.ts'
+import { PROJECT_LINKS, SECTIONS } from '../../lib/labels.ts'
 import { ButtonLink } from '../button.tsx'
 import { ChipList } from '../chip.tsx'
 import { Markdown } from '../markdown.tsx'
@@ -15,12 +16,6 @@ import {
   type Form,
   type Level,
 } from './parts.tsx'
-
-const LINKS = [
-  ['live', 'Live'],
-  ['repo', 'Repository'],
-  ['writeup', 'Write-up'],
-] as const
 
 function Media({ media }: { media: NonNullable<Project['media']> }) {
   if (isPlaceholder(media.src)) {
@@ -70,7 +65,7 @@ export function ProjectCard({
       </Tile>
     )
   }
-  const links = LINKS.filter(([key]) => project.links[key] !== undefined)
+  const links = PROJECT_LINKS.filter(([key]) => project.links[key] !== undefined)
   return (
     <Card
       level={level}
@@ -84,11 +79,11 @@ export function ProjectCard({
       <p className="card-lead">{project.tagline}</p>
       {project.media ? <Media media={project.media} /> : null}
       <Markdown>{project.summary}</Markdown>
-      <CardPart level={under(level)} label="Highlights">
+      <CardPart level={under(level)} label={SECTIONS.highlights}>
         <SparkList items={project.highlights} />
       </CardPart>
       {project.instruments.length > 0 ? (
-        <CardPart level={under(level)} label="Instruments">
+        <CardPart level={under(level)} label={SECTIONS.instruments}>
           <ul className="instrument-list">
             {project.instruments.map((instrument) => (
               <li key={instrument.name}>
@@ -98,9 +93,9 @@ export function ProjectCard({
           </ul>
         </CardPart>
       ) : null}
-      <ChipList items={project.stack} label="Stack" />
+      <ChipList items={project.stack} label={SECTIONS.stack} />
       {links.length > 0 ? (
-        <CardPart level={under(level)} label="Links">
+        <CardPart level={under(level)} label={SECTIONS.links}>
           <ul className="link-row">
             {links.map(([key, label]) => (
               <li key={key}>

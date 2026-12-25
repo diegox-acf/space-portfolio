@@ -1,4 +1,5 @@
 import type { Experiment } from '../../../content/schema.ts'
+import { EXPERIMENT_KICKER, LINK_NAMES, SECTIONS } from '../../lib/labels.ts'
 import { ChipList } from '../chip.tsx'
 import { Card, ContentLink, Tile, When, type Form, type Level } from './parts.tsx'
 
@@ -28,15 +29,15 @@ export function ExperimentCard({
     <Card
       level={level}
       titleId={titleId}
-      kicker="Experiment · asteroid"
+      kicker={EXPERIMENT_KICKER}
       title={experiment.title}
       meta={<When value={experiment.year} />}
     >
       <p className="card-lead">{experiment.summary}</p>
-      <ChipList items={experiment.stack} label="Stack" />
+      <ChipList items={experiment.stack} label={SECTIONS.stack} />
       {experiment.link ? (
         <p className="card-actions">
-          <ContentLink href={experiment.link}>Open the experiment</ContentLink>
+          <ContentLink href={experiment.link}>{LINK_NAMES.experiment}</ContentLink>
         </p>
       ) : null}
     </Card>
