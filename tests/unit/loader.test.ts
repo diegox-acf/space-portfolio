@@ -43,6 +43,32 @@ const manifest = {
 }
 
 describe('loadUniverse', () => {
+  test('an arrival reads the System\u2019s files too, and counts both (feature 004)', async () => {
+    const { fetchImpl, seen } = server({
+      [MANIFEST_URL]: () =>
+        json({
+          ...manifest,
+          system: { files: [{ path: '/_next/static/chunks/s.js', bytes: 50 }], bytes: 50 },
+        }),
+      '/_next/static/chunks/a.js': () => bytes(30),
+      '/_next/static/chunks/b.js': () => bytes(70),
+      '/_next/static/chunks/s.js': () => bytes(50),
+    })
+    const reports: LoadProgress[] = []
+    const options = {
+      signal: new AbortController().signal,
+      onProgress: (progress: LoadProgress) => reports.push(progress),
+      fetchImpl,
+      importScene: async () => scene,
+    }
+    await loadUniverse({ ...options, arriving: true })
+    expect(reports.at(-1)).toMatchObject({ bytesRead: 150, bytesTotal: 150, codeLoaded: true })
+    seen.length = 0
+    await loadUniverse(options)
+    expect(seen.map((request) => request.path)).not.toContain('/_next/static/chunks/s.js')
+    expect(reports.at(-1)).toMatchObject({ bytesRead: 100, bytesTotal: 100 })
+  })
+
   test('streams every listed file, counting bytes, then imports the entry', async () => {
     const { fetchImpl } = server({
       [MANIFEST_URL]: () => json(manifest),

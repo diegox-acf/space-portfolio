@@ -10,27 +10,35 @@ export interface UniverseManifest {
   files: { path: string; bytes: number }[]
   /** Total raw bytes. */
   bytes: number
+  /** The System's own files, which the hero doesn't need. */
+  system?: { files: { path: string; bytes: number }[]; bytes: number }
 }
 
 export interface LoadOptions {
   signal: AbortSignal
   onProgress: (progress: LoadProgress) => void
+  /** For a page's own place: the System's files too, for it shows first (feature 004, R9). */
+  arriving?: boolean
   /** For tests. */
   fetchImpl?: typeof fetch
   /** For tests. */
   importScene?: () => Promise<UniverseModule>
 }
 
-const isManifest = (value: unknown): value is UniverseManifest => {
-  const m = value as UniverseManifest
+const isFileGroup = (value: unknown): boolean => {
+  const group = value as UniverseManifest
   return (
-    typeof m === 'object' &&
-    m !== null &&
-    typeof m.bytes === 'number' &&
-    Array.isArray(m.files) &&
-    m.files.every((f) => typeof f.path === 'string' && typeof f.bytes === 'number')
+    typeof group === 'object' &&
+    group !== null &&
+    typeof group.bytes === 'number' &&
+    Array.isArray(group.files) &&
+    group.files.every((f) => typeof f.path === 'string' && typeof f.bytes === 'number')
   )
 }
+const isManifest = (value: unknown): value is UniverseManifest =>
+  isFileGroup(value) &&
+  ((value as UniverseManifest).system === undefined ||
+    isFileGroup((value as UniverseManifest).system))
 
 /** The manifest, or null when there is none (404: `pnpm dev`). Anything else wrong throws. */
 async function readManifest(
@@ -69,34 +77,37 @@ async function stream(
 export async function loadUniverse({
   signal,
   onProgress,
+  arriving = false,
   fetchImpl = fetch,
   importScene = () => import('./universe.tsx'),
 }: LoadOptions): Promise<UniverseModule> {
   const manifest = await readManifest(fetchImpl, signal)
+  const extra = arriving ? manifest?.system : undefined
+  const files = manifest ? [...manifest.files, ...(extra?.files ?? [])] : []
   let progress: LoadProgress = {
     manifest: manifest ? 'listed' : 'missing',
     bytesRead: 0,
-    bytesTotal: manifest ? manifest.bytes : 0,
+    bytesTotal: manifest ? manifest.bytes + (extra?.bytes ?? 0) : 0,
     codeLoaded: false,
   }
   onProgress(progress)
   if (manifest) {
     // One failed file stops the others.
-    const files = new AbortController()
-    const stopFiles = () => files.abort()
-    if (signal.aborted) files.abort()
+    const reads = new AbortController()
+    const stopFiles = () => reads.abort()
+    if (signal.aborted) reads.abort()
     signal.addEventListener('abort', stopFiles, { once: true })
     try {
       await Promise.all(
-        manifest.files.map((file) =>
-          stream(fetchImpl, file.path, files.signal, (count) => {
+        files.map((file) =>
+          stream(fetchImpl, file.path, reads.signal, (count) => {
             progress = { ...progress, bytesRead: progress.bytesRead + count }
             onProgress(progress)
           }),
         ),
       )
     } catch (error) {
-      files.abort()
+      reads.abort()
       throw error
     } finally {
       signal.removeEventListener('abort', stopFiles)
