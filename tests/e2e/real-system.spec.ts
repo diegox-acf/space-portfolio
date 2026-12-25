@@ -77,6 +77,7 @@ for (const day of ['2026-12-23', '2027-02-20', '2031-05-08'] as const) {
 }
 
 test('a dashed ring marks the newest mission until the first Land (FR-010)', async ({ page }) => {
+  test.slow() // a flight and a landing stepped under software WebGL
   await flyPaused(page)
   const ring = page.locator('.flight-newest')
   await stepUntilAttr(page, 'data-journey', 'flying')
@@ -94,6 +95,7 @@ test('a press on a place with no mission shows a note and flies nowhere (FR-009)
   isMobile,
   touch,
 }) => {
+  test.slow() // three seconds of flight stepped under software WebGL
   await flyPaused(page)
   await foldAutopilot(page)
   // High chase looks down at the start: the far places are in view from chase.
@@ -116,6 +118,7 @@ test('a press on a place with no mission shows a note and flies nowhere (FR-009)
 })
 
 test('the label with the kind line is the one the land prompt names', async ({ page }) => {
+  test.slow()
   await flyPaused(page)
   await landAt(page, '/contact')
   await page.keyboard.press('Escape')
@@ -156,6 +159,25 @@ test('/dev/null in the autopilot opens its plain page, and Back returns to the f
   await expect(page.locator('main h1')).toBeFocused()
   expect(await page.evaluate(() => localStorage.getItem('sp:view'))).toBeNull()
   expect(await page.evaluate(() => localStorage.getItem('sp:last'))).not.toBe('/dev/null')
+  await page.goBack()
+  await expect(page).toHaveURL(/\/system$/)
+  await expect(flightHud(page)).toBeVisible()
+})
+
+test('/dev/null picked on the way to the next mission: Back still returns to the flight', async ({
+  page,
+}) => {
+  await flyPaused(page, { reduce: true })
+  await landAt(page, '/projects/project-1')
+  await page.getByRole('button', { name: /^Next mission/ }).click()
+  await stepUntilAttr(page, 'data-journey', 'flying')
+  await flightHud(page)
+    .getByRole('button', { name: /Autopilot/ })
+    .click()
+  await page.getByRole('menuitem', { name: '/dev/null' }).click()
+  await page.clock.runFor(1000)
+  await page.clock.resume()
+  await expect(page).toHaveURL(/\/dev\/null$/)
   await page.goBack()
   await expect(page).toHaveURL(/\/system$/)
   await expect(flightHud(page)).toBeVisible()

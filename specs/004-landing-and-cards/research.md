@@ -165,6 +165,8 @@ An autopilot flight now ends in a landing (D-089). Until US2 is built, it ends b
 
 **S4 over the page**: each frame, the 2D canvas that draws the warp draws the growing dots, then copies the 3D canvas into them. The page stays visible between the dots. Tested: the copy works while the 3D canvas is invisible, the gaps are fully clear, and it took 1.1 ms a frame at 600×400.
 
+**Preparing the scene behind the page** (final review): the System is built in slices with a pause after each object, and `compileAsync` prepares its shaders before the first frame (waiting at most 2 s). On an emulated phone with a 4x slower processor, the longest pause went from 500–660 ms on the preview to 116–139 ms on a local server.
+
 **Alternatives considered**: *the study's version*, a full wash of sky colour with holes growing in it: simpler, but the text vanishes at once instead of being printed over. *A CSS mask on the layer:* a new mask image every frame.
 
 ## R10 · The cards

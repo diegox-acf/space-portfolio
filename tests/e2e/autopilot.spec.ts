@@ -133,6 +133,7 @@ test('phone: the round Land button sits at the bottom right and lands', async ({
   isMobile,
 }) => {
   test.skip(!isMobile, 'the Land button is the phone control')
+  test.slow() // two landings stepped under software WebGL
   await flyPaused(page)
   await landAt(page, '/contact')
   await page.getByRole('button', { name: 'Take off' }).click()

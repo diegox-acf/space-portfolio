@@ -253,6 +253,8 @@ export function SystemHud({ onObservatory, onTerminal, onPlain, onPage }: HudAct
 
   const land = (id: string) => {
     releaseKeys()
+    // The Land button goes with the landing: the focus waits on the sky for the card (WCAG 2.4.3).
+    area.current?.focus({ preventScroll: true })
     journeyStore().getState().land(id)
   }
 

@@ -106,7 +106,10 @@ export function createModeStore(initialView: ViewChoice): ModeStore {
     },
     printing: () => {
       const { universe, arrival } = get()
-      if (universe === 'ready' && arrival) set({ view: 'universe', arrival: null })
+      if (universe !== 'ready' || !arrival) return
+      // Asked for with the button: remembered once it is really there, so stopping it changes nothing.
+      if (arrival.by === 'button') writeViewChoice('universe')
+      set({ view: 'universe', arrival: null })
     },
     giveUp: () => {
       const { arrival, universe } = get()
@@ -165,7 +168,7 @@ export function createModeStore(initialView: ViewChoice): ModeStore {
       set({ universe: 'off', view: 'plain', drawn: false, arrival: null })
     },
     enter: (path) => {
-      writeViewChoice('universe')
+      if (!path) writeViewChoice('universe')
       const { universe } = get()
       if (universe === 'failed') visit.clearFailed()
       if (universe === 'off' || universe === 'failed')

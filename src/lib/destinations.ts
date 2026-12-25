@@ -58,9 +58,5 @@ export function landablePaths(lists: DestinationLists): string[] {
   return destinationPaths(lists).filter((path) => path !== '/dev/null')
 }
 
-export function isDestination(path: string, paths: readonly string[]): boolean {
-  return paths.includes(path)
-}
-
 /** The site's destinations, from the content. */
 export const destinations = destinationList({ projects, experiments, extras })

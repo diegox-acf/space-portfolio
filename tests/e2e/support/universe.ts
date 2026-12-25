@@ -5,6 +5,7 @@ import {
   type CDPSession,
   type Page,
 } from '@playwright/test'
+import { motion } from '../../../tokens/generated/tokens.ts'
 import { installThreeHook, threeReader, type ThreeReader } from './three-hook.ts'
 import { createTouch, type Touch } from './touch.ts'
 
@@ -73,6 +74,13 @@ function reportGpuName(gpuName: string) {
   }
 }
 
+/** Gives a shared link's scene a minute instead of the site's 8 s (D-096): CI draws without a GPU. */
+function waitLonger(deadline: number) {
+  const original = window.setTimeout
+  window.setTimeout = ((run: TimerHandler, delay?: number, ...rest: unknown[]) =>
+    original(run, delay === deadline ? 60_000 : delay, ...rest)) as typeof window.setTimeout
+}
+
 /** Makes the next WebGL draw call throw once `window.__spCrash` is true (US4, SC-006). */
 function crashOnDraw() {
   const flag = window as unknown as { __spCrash?: boolean }
@@ -106,6 +114,8 @@ interface Options {
   testDate: number | null
   /** The GPU name to report; defaults to a laptop or phone GPU by project. */
   gpuName: string | undefined
+  /** Lets a slow machine finish a shared link's print-in: the 8 s limit is a minute (D-096). */
+  patient: boolean
   /** Install the draw-call crash hook (then set `window.__spCrash = true`). */
   crashHook: boolean
   /** Pretend the device has no WebGL2. */
@@ -127,16 +137,18 @@ interface Fixtures {
 export const test = base.extend<Options & Fixtures>({
   testDate: [TEST_DATE, { option: true }],
   gpuName: [undefined, { option: true }],
+  patient: [false, { option: true }],
   crashHook: [false, { option: true }],
   noWebGL2: [false, { option: true }],
   allowedConsoleErrors: [[], { option: true }],
 
-  page: async ({ page, isMobile, testDate, gpuName, crashHook, noWebGL2 }, provide) => {
+  page: async ({ page, isMobile, testDate, gpuName, patient, crashHook, noWebGL2 }, provide) => {
     if (testDate !== null) await page.addInitScript(startAt, testDate)
     await page.addInitScript(
       reportGpuName,
       gpuName ?? (isMobile ? GPU_NAME.phone : GPU_NAME.laptop),
     )
+    if (patient) await page.addInitScript(waitLonger, motion.arrival.deadline)
     if (crashHook) await page.addInitScript(crashOnDraw)
     if (noWebGL2) await page.addInitScript(removeWebGL2)
     await provide(page)

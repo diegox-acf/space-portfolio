@@ -20,9 +20,10 @@ function stationModel(modules: number): Group {
   const hub = bare(new TorusGeometry(0.62, 0.1, 10, 40), 'horizon')
   hub.rotation.x = Math.PI / 2
   raw.add(hub)
-  const count = Math.max(1, Math.min(MODULES.length, modules))
+  const count = Math.max(1, modules)
   for (let i = 0; i < count; i++) {
-    const c = MODULES[i]!
+    // The role tabs repeat the colours the same way.
+    const c = MODULES[i % MODULES.length]!
     const arm = new Group()
     arm.rotation.y = (i * Math.PI * 2) / count
     raw.add(arm)

@@ -2,6 +2,9 @@ import AxeBuilder from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
 import { expect, loseContext, readManifest, test, waitForUniverse } from './support/universe.ts'
 
+// Shared links here have to finish loading on a machine without a GPU.
+test.use({ patient: true })
+
 // US4: contracts/hero-dom.md › Failure notice, contracts/view-switching.md › Rules (FR-024, FR-028,
 // SC-006, SC-010, D-059).
 

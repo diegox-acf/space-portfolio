@@ -74,7 +74,14 @@ export function LandCard({
   }, [closing, origin])
 
   useEffect(() => {
-    document.getElementById(TITLE_ID)?.focus({ preventScroll: true })
+    const title = document.getElementById(TITLE_ID)
+    title?.focus({ preventScroll: true })
+    // On a short sheet the patch above the title would push it out of view (WCAG 2.4.11).
+    const paper = scroll.current
+    if (!title || !paper) return
+    const below = title.getBoundingClientRect().bottom - paper.getBoundingClientRect().bottom
+    if (below > 0)
+      paper.scrollTop += title.getBoundingClientRect().top - paper.getBoundingClientRect().top
   }, [])
 
   // In the Tab order only while there is something to scroll; never dropped while it has the focus,

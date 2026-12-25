@@ -107,6 +107,7 @@ When the visit began by an address, the Observatory button is named "Start from 
 | Stopped by the button | "Stopped. Plain view on" |
 | Share | "Link copied", or "Copy the link from the field" |
 | Scenery | Its note |
+| Email | "Sending the transmission…", then "Transmission sent: your mail app opens" |
 
 ## Reduced motion
 
@@ -114,4 +115,4 @@ Landing and take-off are cuts, the card and S4 fade in at most 250 ms, the lande
 
 ## Sizes
 
-44 px targets on touch, 24 px with a mouse; everything usable at 320 px wide and at 200 % zoom. When the height is under 480 px, the sheet takes the full height minus the HUD bar (two rows on a phone).
+44 px targets on touch, 24 px with a mouse; everything usable at 320 px wide and at 200 % zoom. When the height is under 480 px, the sheet takes the full height minus the HUD bar (two rows on a phone). Under 352 px on a narrow screen (400 % zoom), it covers the bar too, without its handle, so there is room to read; Take off and Plain view are in the card.

@@ -66,6 +66,7 @@ export function createLabels(
   ring.hidden = true
   layer.append(ring)
   let ringShown = false
+  let ringSize = 0
   const tags: Tag[] = named.map((d) => {
     const element = document.createElement('div')
     element.className = 'flight-label'
@@ -112,7 +113,11 @@ export function createLabels(
           const grow = pulse ?? 0
           ring.style.scale = (1 + grow * RING_GROWTH).toFixed(3)
           ring.style.opacity = (1 - grow * 0.9).toFixed(2)
-          ring.style.width = ring.style.height = `${size.toFixed(1)}px`
+          // Its size is layout: written only when it really changed.
+          if (Math.abs(size - ringSize) >= 0.5) {
+            ringSize = size
+            ring.style.width = ring.style.height = `${size.toFixed(1)}px`
+          }
           const x = ((scratch.x + 1) / 2) * width
           const y = ((1 - scratch.y) / 2) * height
           ring.style.translate = `${x.toFixed(1)}px ${y.toFixed(1)}px`

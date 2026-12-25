@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react'
 import type { Link } from '../../../../content/schema.ts'
 import { motion } from '../../../../tokens/generated/tokens.ts'
 import { safeHref } from '../../../lib/links.ts'
+import { announce } from '../../../ui/announcer.tsx'
 
 const SAYS = {
   none: 'Press to send a transmission',
@@ -19,7 +20,10 @@ export function Transmission({ link }: { link: Link }) {
   const [state, setState] = useState<keyof typeof SAYS>('none')
   useEffect(() => {
     if (state !== 'sending') return
-    const timer = setTimeout(() => setState('sent'), motion.duration.transmission)
+    const timer = setTimeout(() => {
+      setState('sent')
+      announce(SAYS.sent)
+    }, motion.duration.transmission)
     return () => clearTimeout(timer)
   }, [state])
 
@@ -37,7 +41,10 @@ export function Transmission({ link }: { link: Link }) {
       className="mail mail-link"
       href={href}
       data-transmission={state}
-      onClick={() => setState('sending')}
+      onClick={() => {
+        setState('sending')
+        announce(SAYS.sending)
+      }}
     >
       <span className="mail-label">{link.label}</span>
       {address}

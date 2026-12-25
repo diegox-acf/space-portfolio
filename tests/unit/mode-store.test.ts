@@ -248,13 +248,26 @@ describe('an arrival by address (feature 004, data-model.md › Arrival)', () =>
     expect(state()).toMatchObject({ universe: 'ready', view: 'universe' })
   })
 
-  test('"Enter the universe" on a page arrives there, and is remembered', () => {
+  test('stopped by the button before it prints in: plain view stays remembered', () => {
+    localStorage.setItem(VIEW_KEY, 'plain')
+    state().enter('/about')
+    state().checked('high')
+    state().giveUp()
+    expect(state()).toMatchObject({ universe: 'off', view: 'plain' })
+    expect(localStorage.getItem(VIEW_KEY)).toBe('plain')
+  })
+
+  test('"Enter the universe" on a page arrives there, and is remembered once it prints in', () => {
     state().enter('/about')
     expect(state()).toMatchObject({
       universe: 'checking',
       view: 'plain',
       arrival: { path: '/about', by: 'button' },
     })
+    expect(localStorage.getItem(VIEW_KEY)).toBeNull()
+    state().checked('high')
+    state().firstFrame()
+    state().printing()
     expect(localStorage.getItem(VIEW_KEY)).toBe('universe')
   })
 

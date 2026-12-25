@@ -89,6 +89,7 @@ test('a resize keeps the scroll place, the picked role and the focus', async ({ 
   await flyPaused(page, { reduce: true })
   await page.setViewportSize({ width: 800, height: 500 })
   await landAt(page, '/experience')
+  await expect(card(page)).not.toHaveAttribute('data-opening')
   const tab = page.getByRole('tab').nth(2)
   await tab.click()
   await page.locator('.land-scroll').evaluate((el) => (el.scrollTop = 40))
@@ -131,6 +132,23 @@ for (const [what, width, height] of [
     await page.getByRole('button', { name: 'Take off' }).click()
     await stepAway(page)
   })
+
+test('400 % zoom: the sheet takes the whole screen, with room to read and every button in reach', async ({
+  page,
+}) => {
+  await flyPaused(page, { reduce: true })
+  await landAt(page, landable.find((d) => d.group === 'Projects')!.id)
+  // Opened: a resize would play the other size's opening.
+  await expect(card(page)).not.toHaveAttribute('data-opening')
+  await page.setViewportSize({ width: 320, height: 256 })
+  const box = (await card(page).boundingBox())!
+  expect([Math.round(box.y), Math.round(box.height)]).toEqual([0, 256])
+  for (const control of await page.locator('.land-actions :is(button, a)').all())
+    await expect(control).toBeInViewport({ ratio: 1 })
+  const scroll = page.locator('.land-scroll')
+  expect(await scroll.evaluate((el) => el.clientHeight)).toBeGreaterThanOrEqual(96)
+  expect(await scroll.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
+})
 
 const stepAway = async (page: Page) => {
   await page.clock.runFor(200)

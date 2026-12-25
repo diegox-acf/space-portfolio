@@ -34,6 +34,7 @@ import { createOrbitLines } from './orbit-lines.ts'
 import { createPathLine, type PathLine } from './path-line.ts'
 import { createPlanets } from './planets.ts'
 import { createSatellites } from './satellites.ts'
+import type { SystemSteps } from './slices.ts'
 import { createShip, type Ship } from './ship.ts'
 import { createStars, type StarsBody } from './stars.ts'
 import { createStation } from './station.ts'
@@ -69,16 +70,48 @@ export interface SystemWorld {
   dispose: () => void
 }
 
-export function buildSystemWorld(
+/** The whole build at once. */
+export function buildSystemWorld(lists: WorldLists, tier: RunningTier, date: number): SystemWorld {
+  const steps = systemSteps(lists, tier, date)
+  for (;;) {
+    const step = steps.next()
+    if (step.done) return step.value
+  }
+}
+
+/** The build, a step at a time (slices.ts); abandoned halfway, it frees what it made. */
+export function* systemSteps(
   lists: WorldLists,
   tier: RunningTier,
   /** The visit's date (ms), read once when the System mounts (D-085). */
   date: number,
-): SystemWorld {
+): SystemSteps {
+  const root = new Group()
+  let built = false
+  try {
+    const world = yield* assemble(root, lists, tier, date)
+    built = true
+    return world
+  } finally {
+    if (!built) disposeSystem(root)
+  }
+}
+
+function disposeSystem(root: Group) {
+  root.traverse((object) => {
+    if (object instanceof Mesh || object instanceof Points || object instanceof Line)
+      (object as Mesh).geometry.dispose()
+    // Instance buffers are freed only by the mesh's own dispose event.
+    if (object instanceof InstancedMesh) object.dispose()
+  })
+  root.clear()
+  disposeMaterials()
+}
+
+function* assemble(root: Group, lists: WorldLists, tier: RunningTier, date: number): SystemSteps {
   const destinations = buildWorld(lists)
   const clocks = createClocks(date)
   const places = createPlaces(destinations, buildScenery(lists), date)
-  const root = new Group()
   const bodies: Body[] = []
   const add = <T extends Body>(body: T): T => {
     root.add(body.object)
@@ -94,17 +127,24 @@ export function buildSystemWorld(
   root.add(new AmbientLight(WHITE, 0.5), new PointLight(WHITE, 2.6, 0, 0))
   const stars = add(createStars())
   add(createSun())
+  yield
   add(createPlanets())
+  yield
   const earth = add(createEarth(tier))
+  yield
   add(createMoon())
+  yield
   add(createStation(partsOf('station')))
+  yield
   const satellites = partsOf('satellites')
   if (satellites > 0) add(createSatellites(satellites))
   add(createCraft(missions(lists.projects), idsOf('probe')))
+  yield
   const belts = add(createBelts(idsOf('asteroid'), tier))
   add(createComet(date))
   add(createBlackHole())
   const orbits = add(createOrbitLines())
+  yield
   const ship = createShip()
   const exhaust = createExhaust()
   const path = createPathLine()
@@ -197,15 +237,6 @@ export function buildSystemWorld(
       belts.setTier(next)
       earth.setTier(next)
     },
-    dispose: () => {
-      root.traverse((object) => {
-        if (object instanceof Mesh || object instanceof Points || object instanceof Line)
-          (object as Mesh).geometry.dispose()
-        // Instance buffers are freed only by the mesh's own dispose event.
-        if (object instanceof InstancedMesh) object.dispose()
-      })
-      root.clear()
-      disposeMaterials()
-    },
+    dispose: () => disposeSystem(root),
   }
 }

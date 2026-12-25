@@ -953,7 +953,12 @@ export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
       // Another page of the site with S3, writing nothing: /dev/null's until feature 06 (rule 15), a
       // link in a card (rule 16). The address change parks the flight, and Back brings it back.
       // Focus moves to the page's heading, as after Terminal (the HUD that held it is hidden).
-      onPage: (href: string) => void swapTo(href, address.push).then(focusPage),
+      onPage: (href: string) => {
+        const go = () => void swapTo(href, address.push).then(focusPage)
+        // Picked on the way to another place, that flight ends first, so Back finds the map (rule 13).
+        if (inFlight(journeyStore().getState().phase)) address.whenFlying(go)
+        else go()
+      },
     }),
     [address],
   )

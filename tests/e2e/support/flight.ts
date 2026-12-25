@@ -26,7 +26,8 @@ export async function stepUntilAttr(
   page: Page,
   name: string,
   value: string | RegExp | null,
-  timeout = 30_000,
+  // CI has no GPU: a flight and a landing are about 300 frames, each of which can take 200 ms.
+  timeout = process.env.CI ? 90_000 : 30_000,
 ): Promise<void> {
   await expect
     .poll(

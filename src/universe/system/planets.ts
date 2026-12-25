@@ -58,6 +58,7 @@ export function createPlanets(): Body {
     toonColours(true),
     moons.length,
     0.03,
+    true,
   )
   const colour = new Color()
   moons.forEach(({ moon }, i) => mesh.setColorAt(i, colour.set(palette[moon.colour])))

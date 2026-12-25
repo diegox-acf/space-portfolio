@@ -161,15 +161,23 @@ export function baked(model: Object3D): BufferGeometry {
   return whole
 }
 
-/** `count` copies of a geometry and their ink hulls, sharing one set of places. */
+/**
+ * `count` copies of a geometry and their ink hulls, sharing one set of places. A geometry whose
+ * normals are smooth already (a ball) is its own hull.
+ */
 export function instanced(
   geometry: BufferGeometry,
   material: Material,
   count: number,
   thickness: number,
+  smooth = false,
 ): { mesh: InstancedMesh; hull: InstancedMesh } {
   const mesh = new InstancedMesh(geometry, material, count)
-  const hull = new InstancedMesh(hullOf(geometry), outlineMaterial(thickness), count)
+  const hull = new InstancedMesh(
+    smooth ? geometry : hullOf(geometry),
+    outlineMaterial(thickness),
+    count,
+  )
   hull.instanceMatrix = mesh.instanceMatrix
   // Their bounds are only measured once, but the copies move.
   mesh.frustumCulled = hull.frustumCulled = false
@@ -196,7 +204,8 @@ export function paintedBall(
   const ball = shared(`ball:${detail}`, () => new SphereGeometry(1, columns, rows))
   const rough = shared(`ball-hull:${detail}`, () => new SphereGeometry(1, hullColumns, hullRows))
   const mesh = new Mesh(ball, paintedToon(key, paintGrid(key, cells[0], cells[1], painter)))
-  mesh.add(new Mesh(hullOf(rough), outlineMaterial(thickness)))
+  // A ball's normals point straight out: it needs no merged copy.
+  mesh.add(new Mesh(rough, outlineMaterial(thickness)))
   mesh.scale.setScalar(size)
   return mesh
 }

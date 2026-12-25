@@ -40,14 +40,14 @@ test('the autopilot lands by itself: announced, the card focused, the address an
 
   // Opened: nothing left for a resize or a pause to play again.
   await expect(page.locator('.land-card')).not.toHaveAttribute('data-opening')
-  await page.getByRole('button', { name: 'Take off' }).click()
   // The card leaves the way it came: an animation that plays, not one already at its end.
-  const leaving = await page.locator('.land-card').evaluate((card) => {
-    const [animation] = card.getAnimations() as CSSAnimation[]
-    return { name: animation?.animationName, state: animation?.playState }
+  await page.locator('.land-card').evaluate((card) => {
+    card.addEventListener('animationstart', (event) => {
+      document.documentElement.dataset.testLeaving = (event as AnimationEvent).animationName
+    })
   })
-  expect(leaving.name).toMatch(/^land-(iris|print)-out$/)
-  expect(leaving.state).toBe('running')
+  await page.getByRole('button', { name: 'Take off' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-test-leaving', /^land-(iris|print)-out$/)
   await expectAirborne(page, '/contact')
   await page.clock.runFor(20)
   await expect(said(page)).toHaveText('Back in flight near Contact')

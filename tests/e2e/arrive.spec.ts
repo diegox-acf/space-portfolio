@@ -7,6 +7,7 @@ import { expect, flightHud, readManifest, test, waitForUniverse } from './suppor
 // US3: shared links (FR-032 to FR-035, contracts/routes.md rules 20 to 27 and › The page wins).
 // Real time: downloads, software rendering and the print-in all run as a visitor would see them.
 test.describe.configure({ timeout: 90_000 })
+test.use({ patient: true })
 
 const MANIFEST = '**/universe/files.json'
 const PROJECT = destinations.find((d) => d.group === 'Projects')!
@@ -137,14 +138,31 @@ test.describe('the page wins', () => {
       await expect(page.locator('canvas')).toHaveCount(0)
       await expect(page.locator('#main')).toHaveJSProperty('inert', false)
     })
+})
+
+test.describe('the 8 s limit', () => {
+  test.use({ patient: false })
 
   test('after 8 s of loading the page stays (D-096)', async ({ page }) => {
     await page.route(MANIFEST, () => {}) // never answered
+    await page.addInitScript(() => {
+      const when: Record<string, number> = {}
+      Object.assign(window, { __spWhen: when })
+      new MutationObserver(() => {
+        when[document.documentElement.dataset.universe ?? ''] ??= performance.now()
+        const { universe } = document.documentElement.dataset
+        // The first `off` is before the start: only the one after `loading` counts.
+        if (universe === 'loading') delete when.off
+      }).observe(document, { subtree: true, attributes: true, attributeFilter: ['data-universe'] })
+    })
     await page.goto(PROJECT.id)
     await waitForUniverse(page, 'loading')
-    const began = Date.now()
-    await expect(html(page)).toHaveAttribute('data-universe', 'off', { timeout: 15_000 })
-    const took = Date.now() - began
+    await expect(html(page)).toHaveAttribute('data-universe', 'off', { timeout: 20_000 })
+    // Timed in the page: this test may look late.
+    const took = await page.evaluate(() => {
+      const { loading, off } = (window as unknown as { __spWhen: Record<string, number> }).__spWhen
+      return off! - loading!
+    })
     expect(took).toBeGreaterThan(motion.arrival.deadline - 1500)
     expect(took).toBeLessThan(motion.arrival.deadline + 3000)
     await expect(enter(page)).toBeVisible()

@@ -88,6 +88,7 @@ test.describe('with a mouse', () => {
     page,
     three,
   }) => {
+    test.slow() // many frames stepped under software WebGL
     await flyPaused(page)
     await foldAutopilot(page)
     await pointAt(page, '/contact')
@@ -110,6 +111,7 @@ test.describe('with a mouse', () => {
   })
 
   test("Earth's disc is Contact, the satellites around it are Stack (FR-013)", async ({ page }) => {
+    test.slow() // many frames stepped under software WebGL
     await flyPaused(page)
     await landAt(page, '/contact')
     await page.keyboard.press('Escape')
@@ -134,6 +136,7 @@ test.describe('with a mouse', () => {
   test('the pointer can go onto the label; Esc puts it away until something else is pointed at', async ({
     page,
   }) => {
+    test.slow() // many frames stepped under software WebGL
     await flyPaused(page)
     await foldAutopilot(page)
     await pointAt(page, '/contact')

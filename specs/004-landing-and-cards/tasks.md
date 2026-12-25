@@ -186,9 +186,9 @@
 
 ## Phase 7: Polish & cross-cutting
 
-- [ ] T086 [P] Final reviews in parallel: `ecc:code-reviewer`, `ecc:a11y-architect` (cards, focus, arrival by address, phone sheet) and `ecc:performance-optimizer` (draw calls, allocations per frame, the System chunk, memory over landings). Report only; pnpm only; `docs/` is the source of truth; no Playwright. Fix in the main session
-- [ ] T087 Then `ecc:e2e-runner` to review the new specs for flakiness (report only); fix in the main session
-- [ ] T088 Run every quickstart scenario that no automated test covers; update `specs/004-landing-and-cards/quickstart.md` if a step changed
+- [x] T086 [P] Final reviews in parallel: `ecc:code-reviewer`, `ecc:a11y-architect` (cards, focus, arrival by address, phone sheet) and `ecc:performance-optimizer` (draw calls, allocations per frame, the System chunk, memory over landings). Report only; pnpm only; `docs/` is the source of truth; no Playwright. Fix in the main session
+- [x] T087 Then `ecc:e2e-runner` to review the new specs for flakiness (report only); fix in the main session
+- [x] T088 Run every quickstart scenario that no automated test covers; update `specs/004-landing-and-cards/quickstart.md` if a step changed
 - [ ] T089 Diego's real-device checks (quickstart › By hand): the look against the studies, 60 fps on the laptop and 30+ fps on the Android phone at the start, at Earth and during S4, a shared link within 2.5 s, a screen reader pass
 - [ ] T090 With Diego's OK, the full Playwright run (`pnpm test:e2e`); fix any failure, record the results in the pull request description
 - [ ] T091 Run `/speckit-converge`; implement any tasks it appends

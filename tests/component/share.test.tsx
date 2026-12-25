@@ -77,6 +77,7 @@ describe('Share', () => {
 
 describe('Transmission', () => {
   test('a real mail link that opens at once; the text changes', async () => {
+    render(<Announcer />)
     render(<Transmission link={{ label: 'Email', href: 'mailto:hi@example.com', kind: 'email' }} />)
     const link = screen.getByRole('link', { name: /Email/ })
     expect(link).toHaveAttribute('href', 'mailto:hi@example.com')
@@ -89,6 +90,9 @@ describe('Transmission', () => {
     await user.click(link)
     expect(prevented).toBe(false)
     expect(link).toHaveAttribute('data-transmission', 'sending')
+    await waitFor(() =>
+      expect(screen.getByRole('status')).toHaveTextContent('Sending the transmission…'),
+    )
   })
 
   test('a placeholder address is text', () => {

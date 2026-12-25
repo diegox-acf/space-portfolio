@@ -496,6 +496,11 @@
     display: flex;
     align-items: center;
   }
+  .land-card .link-row a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch);
+  }
   .media,
   .media-slot {
     margin: 0 0 var(--spacing-4);
@@ -1290,6 +1295,14 @@
       max-height: none;
     }
   }
+  /* 400 % zoom (320 by 256): under the bar nothing would be left to read, so the sheet covers it
+     (WCAG 1.4.10). */
+  @media (height < 22rem) and (width < 40rem) {
+    .land-card {
+      top: 0;
+      border-radius: 0;
+    }
+  }
   .land-card:focus {
     outline: none;
     box-shadow: none;
@@ -1315,6 +1328,11 @@
     border-radius: var(--radius-pill);
     background-color: var(--color-muted);
   }
+  @media (height < 22rem) {
+    .land-handle {
+      display: none;
+    }
+  }
   .land-scroll {
     flex: 1 1 auto;
     min-height: 0;
@@ -1323,6 +1341,11 @@
     padding: 0 var(--spacing-4) var(--spacing-4);
     @variant card {
       padding-block-start: var(--spacing-4);
+    }
+  }
+  @media (height < 22rem) {
+    .land-scroll {
+      padding-block-start: var(--spacing-3);
     }
   }
   .land-scroll:focus-visible {
@@ -1801,6 +1824,7 @@ main:focus {
 @media (forced-colors: active) {
   /* Boost held: shown by more than its background, which forced colours replace. */
   .boost[aria-pressed='true'] {
+    forced-color-adjust: none;
     background-color: Highlight;
     color: HighlightText;
   }
@@ -1809,6 +1833,7 @@ main:focus {
   }
   /* The picked role: fills are dropped, so the system highlight says it. */
   .role-tab[aria-selected='true'] {
+    forced-color-adjust: none;
     border-color: Highlight;
     background-color: Highlight;
     color: HighlightText;
