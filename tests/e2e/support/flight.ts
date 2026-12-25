@@ -139,7 +139,7 @@ export async function parkOnMap(page: Page): Promise<void> {
     if ((await response.text()).includes('sp:terminal-entry')) await route.abort()
     else await route.fulfill({ response })
   })
-  await page.getByRole('button', { name: 'Terminal' }).click()
+  await flightHud(page).getByRole('button', { name: 'Terminal' }).click()
   await page.getByRole('link', { name: 'Open the map' }).click()
   await expect(page.locator('.universe-layer')).toHaveAttribute('data-journey', 'parked', {
     timeout: 15_000,

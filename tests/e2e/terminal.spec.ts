@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test'
+import { destinations } from '../../src/lib/destinations.ts'
 import { flightHud, expect, test, waitForUniverse } from './support/universe.ts'
 import { HELD_BACK, landAt, pickInAutopilot } from './support/flight.ts'
 
@@ -7,7 +8,9 @@ import { HELD_BACK, landAt, pickInAutopilot } from './support/flight.ts'
 test.use({ patient: true })
 
 const terminal = (page: Page) => page.getByRole('dialog', { name: 'Terminal' })
-const opener = (page: Page) => page.getByRole('button', { name: 'Terminal' })
+/** The one in use: in flight the plain header's button is still there, but inert. */
+const opener = (page: Page) =>
+  page.locator(':not([inert]) > nav, .hero, .flight-hud').getByRole('button', { name: 'Terminal' })
 const layer = (page: Page) => page.locator('.universe-layer')
 const step = (page: Page) =>
   page.evaluate(() => (history.state as { spTerminal?: boolean } | null)?.spTerminal === true)
@@ -139,7 +142,10 @@ test.describe('over a plain page', () => {
   })
 
   test('the page behind neither scrolls nor shifts (D-112)', async ({ page, isMobile }) => {
+    await page.addInitScript(() => localStorage.setItem('sp:view', 'plain'))
     await page.goto('/about')
+    // The header is complete, so nothing else can move the page.
+    await expect(page.getByRole('button', { name: 'Enter the universe' })).toBeVisible()
     await page.evaluate(() => window.scrollTo({ top: 300, behavior: 'instant' }))
     const place = () =>
       page.evaluate(() => {
@@ -160,6 +166,21 @@ test.describe('over a plain page', () => {
     await page.keyboard.press('Escape')
     await expectClosed(page)
     expect(await place()).toEqual(before)
+  })
+
+  test('"Enter the universe" joins the header without a second row', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('sp:view', 'plain'))
+    await page.goto('/about')
+    const enter = page.getByRole('button', { name: 'Enter the universe' })
+    await expect(enter).toBeVisible()
+    for (const width of [412, 768, 1280]) {
+      await page.setViewportSize({ width, height: 800 })
+      const rows = [enter, opener(page), page.locator('.home-link')].map(async (item) => {
+        const box = (await item.boundingBox())!
+        return Math.round(box.y + box.height / 2)
+      })
+      expect(new Set(await Promise.all(rows)).size, `rows at ${width} px`).toBe(1)
+    }
   })
 
   test('the button fits the header at 320 px', async ({ page }) => {
@@ -189,14 +210,15 @@ test.describe('over the hero', () => {
   })
 
   test('nothing during the loading screen or a warp, then or later (O4)', async ({ page }) => {
+    let slow = true
     await page.route('**/_next/static/chunks/**', async (route) => {
-      await new Promise((done) => setTimeout(done, 1000))
+      if (slow) await new Promise((done) => setTimeout(done, 1000))
       await route.continue()
     })
     await page.goto('/')
     await waitForUniverse(page, 'loading')
     await page.keyboard.press('Control+Backquote')
-    await page.unroute('**/_next/static/chunks/**')
+    slow = false
     await waitForUniverse(page, 'ready')
     await page.getByRole('button', { name: 'Launch' }).click()
     await expect(layer(page)).toHaveAttribute('data-journey', 'warping')
@@ -241,13 +263,14 @@ test.describe('in flight', () => {
 
   test('an autopilot flight waits and then goes on', async ({ page }) => {
     test.slow()
-    await page.emulateMedia({ reducedMotion: 'reduce' })
     await fly(page)
-    await pickInAutopilot(page, '/contact')
+    // Far away and with motion, so the flight takes seconds: reduced motion lands almost at once.
+    const far = destinations.filter((d) => d.group === 'Projects').at(-1)!.id
+    await pickInAutopilot(page, far)
     await open(page)
     await expect(flightHud(page)).toHaveAttribute('data-autopilot', 'closed')
     await page.waitForTimeout(1500)
-    await expect(flightHud(page)).toHaveAttribute('data-target', '/contact')
+    await expect(flightHud(page)).toHaveAttribute('data-target', far)
     await page.keyboard.press('Escape')
     await expectClosed(page)
     await expect(flightHud(page)).toHaveAttribute('data-journey', 'landed', { timeout: 90_000 })

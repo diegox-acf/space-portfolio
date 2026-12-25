@@ -55,7 +55,7 @@
 - [x] T019 Add the openers (contracts/terminal-dom.md › Openers): `src/plain/terminal-button.tsx` in `src/plain/site-header.tsx`, only the icon under 760 px and nothing scrolling sideways at 320 px; Terminal as a button in `src/plain/home/hero-actions.tsx`; the flight's button in `src/universe/system/hud/hud.tsx`, and the backtick alone (O3) there and in `src/universe/input/keys.ts`. Remove the old `onTerminal` parking
 - [x] T020 Add the failure notice to `src/plain/terminal-host.tsx` with an error boundary around the console, and "Open the map" through `Port.showMap` in flight (contracts/overlay.md › Failure notice; research R13)
 - [x] T021 Add the terminal to `scripts/check-size.ts` until T010 passes
-- [ ] T022 Run the checks: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm check:content`, `pnpm build`, `pnpm check:size`; then terminal, hero, switching, navigation, flight-routes, arrive and failure one at a time
+- [x] T022 Run the checks: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm check:content`, `pnpm build`, `pnpm check:size`; then terminal, hero, switching, navigation, flight-routes, arrive and failure one at a time
 
 **Checkpoint**: a plain dark console opens and closes over every page and scene, and nothing behind it changes.
 

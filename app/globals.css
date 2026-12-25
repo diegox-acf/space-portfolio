@@ -118,7 +118,8 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: var(--spacing-2) var(--spacing-4);
+    /* Small, so "Enter the universe" arriving late doesn't start a second row and push the page. */
+    gap: var(--spacing-2);
     border-bottom: var(--border-thick) solid var(--color-cream);
     padding-block-end: var(--spacing-2);
   }
