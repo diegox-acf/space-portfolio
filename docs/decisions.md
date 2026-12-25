@@ -690,3 +690,29 @@ Study pages referenced below live in [explorations/](explorations/).
 - **Decided (Diego):** Tab completes commands, folders and names; with several matches it completes the common part, and a second Tab lists them. On an empty command line Tab moves the focus, as everywhere else.
 - **Why:** developers press Tab within seconds, and it is little work.
 - **Rejected:** completing only a single match; leaving it for later.
+
+**D-109 · The terminal's screen may use amber, a glow and scan lines** · 2026-12-25 · From `/speckit-plan` on feature 005
+- **Decided (Diego approved the plan):** an exception to "no colours outside P1" and to constitution II's "no glow or gloss", for the terminal's screen and its lamps only.
+  - Glass `#170e03`; text `#ffb347`, bright `#ffe2a8`, dim `#e0a54e`; housing shade `#dccca6`; unlit lamp `#7d3a10`; a soft glow, scan lines and a darker edge.
+  - The values live in `tokens/terminal.json`, and only the terminal loads them.
+  - Text keeps 4.5:1 also where a scan line crosses a letter. The dim amber is slightly lighter than in the study (`#d79a45`), which fell to 4.3:1 there.
+- **Why:** it is the console Diego picked twice from renders (D-014, D-101), and a glowing screen is what makes it a 1970s monitor. The constitution's text doesn't change: it allows exceptions recorded with a plan.
+- **Rejected:** P1's `sun` on `void` without a glow (readable, but not the picked look); adding the ambers to P1 (then the whole site could use them).
+
+**D-110 · How the terminal sits on top of the site** · 2026-12-25 · From `/speckit-plan` on feature 005
+- **Decided (Diego approved the plan):** all rules are in `specs/005-terminal/contracts/overlay.md`.
+  - Opening adds **one history step at the same address**, so Back closes the terminal and nothing else. Closing any other way removes the step first. Tried in a browser on a plain page, in flight and on a card: feature 004's address rules hold.
+  - The console is the browser's own modal dialog. While it is open the 3D stops drawing and the journey doesn't change; an open card turns invisible and keeps its place.
+  - `open` removes the history step and then travels the ways that exist: Continue flight's crossfade from the hero, an autopilot pick in flight, Next mission's take-off from a card, a plain link on a page.
+- **Accepted:** after closing, Forward does nothing; and opening the terminal forgets any page Forward could have reached, as following a link does.
+- **Rejected:** an address of its own (D-104 says it doesn't change); parking the flight as the stand-in did (it hides the scene, and the address rules act on it).
+- **Ends** the Terminal stand-ins of D-056 and D-081. **Replaces** rule 14 of feature 004's routes.md.
+
+**D-111 · How the terminal is built** · 2026-12-25 · From `/speckit-plan` on feature 005
+- **Decided (Diego approved the plan):**
+  - One script, one stylesheet and one font, downloaded on the first press: at most 60 KB (about 36 KB expected), and nothing before it. `pnpm check:size` enforces both.
+  - `cat` is built from the same content and labels as the cards. A small Markdown reader of our own replaces `react-markdown` there (30 KB); tests compare it with the library, and every place with its plain page.
+  - The browser wraps the text. Our code decides columns, drawings, "MORE" and the reading place, and only that part has unit tests.
+  - **VT323** (Google Fonts version 18, Latin, 17.9 KB) is in the repo with its SIL OFL 1.1 licence, and credited in the colophon.
+- **Why:** whole sentences for screen readers, and text that wraps again by itself on a resize. No new library and no page policy change.
+- **Rejected:** `next/font` (its rules would load on every page); the `@fontsource/vt323` package (a dependency for one file that never changes); shipping `react-markdown`.

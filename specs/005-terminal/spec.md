@@ -226,7 +226,7 @@ A curious developer types `plot` and gets the black hole in characters, with its
 
 **Tests**
 
-- **FR-031**: Pure logic MUST be tested first, as unit tests: reading a command line; paths and names; the folders built from the content; every command's output; wrapping; completion; history; lamp bits; and `cat` against the plain page's content for one place of each kind.
+- **FR-031**: Pure logic MUST be tested first, as unit tests: reading a command line; paths and names; the folders built from the content; every command's output; how text and drawings fit the screen (the browser does the wrapping itself, [D-111](../../docs/decisions.md)); completion; history; lamp bits; and `cat` against the plain page's content for one place of each kind.
 - **FR-032**: Browser tests at laptop size and as a phone with touch MUST cover: opening and closing in every way over the hero, the flight, a card and a plain page, with the focus going back; the boot log and skipping it; reading a long text to its end; the phone's keyboard staying closed until the command line is tapped; `open` from the hero, the flight, a card and a plain page, with address and Back; chips only on a phone; reduced motion; no download before the first opening, and no 3D on plain pages; no request while typing; and accessibility checks of the open terminal in both layouts.
 
 ### Key Entities

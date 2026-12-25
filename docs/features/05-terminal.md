@@ -17,14 +17,14 @@ A working 70s **front-panel console (T4)** that navigates the whole site by comm
 
 **Opening and closing**
 - `>_` button in the hero, the HUD and the header of every plain page (only the icon on a phone, [D-105](../decisions.md)), or **Ctrl + backtick** everywhere. The backtick alone (`` ` ``) works only in flight, like F, E and C ([D-106](../decisions.md)).
-- The console rises from the bottom, the world dims, and the CRT powers on: dot → line → picture. `exit`, Esc, the power key, Ctrl + backtick or the browser's Back reverses it and leaves everything as it was: same address, same place, and an open card comes back ([D-104](../decisions.md)).
+- The console rises from the bottom, the world dims, and the CRT powers on: dot → line → picture. `exit`, Esc, the power key, Ctrl + backtick or the browser's Back reverses it and leaves everything as it was: same address, same place, and an open card comes back ([D-104](../decisions.md)). Forward doesn't open it again ([D-110](../decisions.md)).
 - Works in every mode: hero, flight, landed, and plain view (where it opens over the page).
 
 **The console (T4)** — visual spec in [design/components.md](../design/components.md)
-- Cream poster-style housing, **amber CRT** screen, **orange front panel** with **ADDRESS** (12) and **DATA** (8) lamps and a row of 12 switches ([D-050](../decisions.md)).
+- Cream poster-style housing, **amber CRT** screen with a soft glow and scan lines ([D-109](../decisions.md)), **orange front panel** with **ADDRESS** (12) and **DATA** (8) lamps and a row of 12 switches ([D-050](../decisions.md)).
 - DATA lamps show the bits of each key pressed; ADDRESS lamps show the history position; switches flick when a command runs.
 - On a laptop: 800 px wide, 16 lines of text ([D-101](../decisions.md)).
-- Screen font **VT323**, loaded only when the terminal first opens.
+- Screen font **VT323**, loaded only when the terminal first opens. Terminal and font together: at most 60 KB ([D-111](../decisions.md)).
 
 **Boot sequence (first open per visit)**
 - A short boot log (memory check, "LOADING UNIVERSE…", the `patch` drawing), skippable with any key. Later opens skip straight to the prompt.
@@ -68,6 +68,7 @@ A working 70s **front-panel console (T4)** that navigates the whole site by comm
 | `rm -rf /` | A short fake panic, then "nice try" |
 | anything else | `?SYNTAX ERROR` (the 70s way) |
 
+- What each command and message prints: `specs/005-terminal/contracts/shell.md`.
 - **History** with ↑ / ↓. **Tab completion** of commands and paths; a second Tab lists the matches ([D-108](../decisions.md)).
 - Output for content commands is real text from the content layer, wrapped to the screen width. Long text stays at its first line, with "MORE"; Space on an empty line, PageDown, the wheel or a finger moves on ([D-101](../decisions.md)).
 
