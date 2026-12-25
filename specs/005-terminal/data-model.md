@@ -73,7 +73,7 @@ One command and its result, or the boot log.
 | Field | Type | Rules |
 |---|---|---|
 | `id` | number | Grows; the key on screen |
-| `prompt` | string or null | `~/projects$`; null for the boot log |
+| `cwd` | folder path or null | The folder it ran in, which its prompt shows; null for the boot log |
 | `command` | string | As typed |
 | `lines` | list of `Line` | |
 
@@ -81,7 +81,7 @@ One command and its result, or the boot log.
 
 | Kind | Holds | Drawn as |
 |---|---|---|
-| `text` | `parts`, a `tone` (`normal`, `bright`, `dim`), an `indent` (0 to 2) | A paragraph that wraps with a hanging indent |
+| `text` | `parts`, a `tone` (`normal`, `bright`, `dim`), an `indent` (0 to 2), `caps` when drawn in capitals, a `mark` (`*` or a number) for an item | A paragraph that wraps; an item hangs at its mark |
 | `row` | `name` (a part), `note` | Name and note side by side, or stacked under 48 columns |
 | `gap` | – | An empty line |
 | `drawing` | `name` (`plot` or `patch`), `alt` | An image with its description |
@@ -118,6 +118,7 @@ One command and its result, or the boot log.
 | Effect | Then |
 |---|---|
 | `cd` | `cwd` changes |
+| `read` + place | `lastRead` changes |
 | `clear` · `reboot` | The screen empties; `reboot` plays the boot log |
 | `open` + place | Print, wait, power off, travel ([travel](./contracts/overlay.md#travelling)) |
 | `exit` | Power off |
