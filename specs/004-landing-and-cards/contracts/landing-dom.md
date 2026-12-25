@@ -103,7 +103,8 @@ When the visit began by an address, the Observatory button is named "Start from 
 | Landing called off, take-off | "Back in flight near [name]" |
 | Print-in to a destination | "Universe on. [name]" |
 | Print-in to free flight | "Universe on. Solar system" |
-| Entering by the button | "Loading the universe", then nothing until it is on |
+| Entering by the button | "Loading the universe", then nothing until it is on. The count on the button is only visible: its name stays "Entering… press to stop" |
+| Stopped by the button | "Stopped. Plain view on" |
 | Share | "Link copied", or "Copy the link from the field" |
 | Scenery | Its note |
 

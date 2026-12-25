@@ -121,8 +121,8 @@ flying | landed ─► returning ─► hero        flying | landed ─► parke
 
 | Action | From | To | Also |
 |---|---|---|---|
-| `printIn(id \| none)` | `hero`, on any address but `/` (also after the hero has shown, D-092), or `parked` | `printing` | `scene = system`, `at = id`. With `none` from `parked`, the ship stays where it was |
-| `printed()` | `printing` | `landed` with `at`, else `flying` | With `at`, it counts as a landing: `last = id`, `hasLanded = true`. Without, the first flight's help shows as after a launch |
+| `printIn(id \| none, first)` | `hero`, on any address but `/` (also after the hero has shown, D-092), or `parked` | `printing` | `scene = system`, `at = id`, and the ship rests beside the place, where the autopilot would have left it. With `none` from `parked`, the flight goes on as it was: the ship's place, its land prompt and its autopilot. `printedIn` only when `first`: nothing of the universe has shown before in this visit |
+| `printed()` | `printing` | `landed` with `at`, else what a paused flight was in, else `flying` | With `at`, it counts as a landing: `last = id`, `hasLanded = true`. Without, the first flight's help shows as after a launch |
 | `land(id)` | `flying`, `approaching` | `landing` | `at = id`; ignored in any other phase, so a second press does nothing. Only for `landable` destinations |
 | `touchDown()` | `landing` | `landed` | `last = id`, `hasLanded = true` |
 | `takeOff(next?)` | `landing`, `landed` | `takingOff` | `wanted = next` |

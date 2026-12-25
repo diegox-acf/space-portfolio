@@ -140,6 +140,7 @@ An autopilot flight now ends in a landing (D-089). Until US2 is built, it ends b
 - **The push happens when the card opens,** not when the swoop starts, so a landing called off with Esc leaves no trace in the history. The page is prefetched when the swoop starts.
 - **A real navigation, not `history.pushState`:** the destination's own page renders under the flight, so its title is set by the page itself, and a crash falls back to the right page.
 - **"Our own push"** is one in-memory note, cleared by any Back or Forward.
+- **Telling Back or Forward from a link:** browsers call a window's `popstate` listeners in the order they were added, whatever their capture flag, and Next.js can change the page inside its own. The flight's code loads too late to be first, so `src/plain/history-moves.ts`, part of the root layout, records each move from the moment it loads, and the address code asks it once per page change.
 
 **One known oddity**: after going *back* to a card and taking off from it, the history can hold `/system` twice in a row, so one Back press appears to do nothing. It never lands on the closed card again, which is what FR-030 asks for.
 
