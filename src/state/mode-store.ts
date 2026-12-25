@@ -109,8 +109,14 @@ export function createModeStore(initialView: ViewChoice): ModeStore {
       if (universe === 'ready' && arrival) set({ view: 'universe', arrival: null })
     },
     giveUp: () => {
-      if (!get().arrival) return
+      const { arrival, universe } = get()
+      if (!arrival) return
       cancelStamp()
+      // Asked for with the button and already loaded: it stays loaded, ready for the next press.
+      if (arrival.by === 'button' && universe === 'ready') {
+        set({ view: 'universe', arrival: null })
+        return
+      }
       set({ universe: 'off', view: 'plain', canEnter: true, drawn: false, arrival: null })
     },
     checked: (tier) => {

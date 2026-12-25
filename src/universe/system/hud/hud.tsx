@@ -72,6 +72,7 @@ export function SystemHud({ onObservatory, onTerminal, onPlain, onPage }: HudAct
   const autopilot = useJourney((state) => state.autopilot)
   const inRange = useJourney((state) => state.inRange)
   const at = useJourney((state) => state.at)
+  const fromAddress = useJourney((state) => state.printedIn)
   const coarse = useSyncExternalStore(subscribeCoarse, isCoarse, () => false)
   const area = useRef<HTMLDivElement>(null)
   const autopilotButton = useRef<HTMLButtonElement>(null)
@@ -99,7 +100,7 @@ export function SystemHud({ onObservatory, onTerminal, onPlain, onPage }: HudAct
   // Landing is flying: the first flight's hint has done its work.
   if (hint && phase === 'landing') setHint(false)
 
-  // After the warp's reveal, after unparking and after take-off, focus moves to the flight area, or
+  // After the warp's reveal or the print-in, after unparking and after take-off, focus moves to the flight area, or
   // to the Autopilot button when the landing began in the menu.
   useEffect(() => {
     const before = previous.current
@@ -111,7 +112,12 @@ export function SystemHud({ onObservatory, onTerminal, onPlain, onPage }: HudAct
     if (!inFlight(phase)) return
     const fromMenu = before === 'takingOff' && journeyStore().getState().returnFocus === 'autopilot'
     if (fromMenu) autopilotButton.current?.focus({ preventScroll: true })
-    else if (before === 'warping' || before === 'parked' || before === 'takingOff')
+    else if (
+      before === 'warping' ||
+      before === 'printing' ||
+      before === 'parked' ||
+      before === 'takingOff'
+    )
       area.current?.focus({ preventScroll: true })
   }, [phase])
 
@@ -320,10 +326,19 @@ export function SystemHud({ onObservatory, onTerminal, onPlain, onPage }: HudAct
         <div className="flight-bar">
           <button type="button" className="flight-home" tabIndex={stop} onClick={onObservatory}>
             <MissionPatch size="small" />
-            {/* The visible name is part of the button's name (WCAG 2.5.3): "Diegox Observatory" on a
+            {fromAddress ? (
+              // The visit began at an address: the hero is still ahead. A phone shows "Start".
+              <span className="flight-home-start">
+                Start<span className="flight-home-rest"> from the beginning</span>
+              </span>
+            ) : (
+              <>
+                {/* The visible name is part of the button's name (WCAG 2.5.3): "Diegox Observatory" on a
                 laptop, "Observatory" on a phone, where only the patch shows. */}
-            <span className="flight-home-name">{profile.nickname}</span>
-            <span className="sr-only">Observatory</span>
+                <span className="flight-home-name">{profile.nickname}</span>
+                <span className="sr-only">Observatory</span>
+              </>
+            )}
           </button>
           <button
             ref={autopilotButton}

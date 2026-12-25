@@ -28,6 +28,11 @@ function loaded(input: LoadProgress): number {
   return earned(input) / BYTE_SEGMENTS
 }
 
+/** 0–100: the count on "Entering…" (feature 004). */
+export function percent(input: LoadProgress): number {
+  return Math.floor(loaded(input) * 100)
+}
+
 /** 0–12 lit segments: 11 follow the bytes, the twelfth is the first frame. */
 export function segments(input: ProgressInput): number {
   return earned(input) + (input.firstFrame ? 1 : 0)

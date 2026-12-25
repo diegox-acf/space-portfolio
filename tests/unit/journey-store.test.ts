@@ -342,7 +342,7 @@ describe('landing (data-model.md › Journey, US2)', () => {
 
 describe('arriving by address (data-model.md › Journey, US3)', () => {
   test('printIn from the hero’s place on another address, then a landing with its card', () => {
-    state().printIn(A)
+    state().printIn(A, true)
     expect(state()).toMatchObject({ phase: 'printing', scene: 'system', at: A, printedIn: true })
     state().printed()
     expect(state()).toMatchObject({ phase: 'landed', at: A, last: A, hasLanded: true })
@@ -368,6 +368,29 @@ describe('arriving by address (data-model.md › Journey, US3)', () => {
     state().printed()
     expect(state()).toMatchObject({ phase: 'flying', at: null, hinted: true })
     expect(state().autopilot.open).toBe(true)
+  })
+
+  test('a visit that began on the hero did not begin by an address', () => {
+    state().printIn(A)
+    expect(state().printedIn).toBe(false)
+  })
+
+  test('printIn after a park beside a place keeps its land prompt', () => {
+    fly()
+    state().enterRange(A)
+    state().park()
+    state().printIn(null)
+    state().printed()
+    expect(state()).toMatchObject({ phase: 'approaching', inRange: A, parkedFrom: null })
+  })
+
+  test('printIn after a park on the way somewhere goes on there', () => {
+    fly()
+    state().fly(B)
+    state().park()
+    state().printIn(null)
+    state().printed()
+    expect(state()).toMatchObject({ phase: 'flying', autopilot: { target: B } })
   })
 
   test('printIn after a park resumes the flight, with nothing to land at', () => {

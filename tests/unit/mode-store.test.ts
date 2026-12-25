@@ -230,6 +230,16 @@ describe('an arrival by address (feature 004, data-model.md › Arrival)', () =>
     expect(localStorage.getItem(VIEW_KEY)).toBeNull()
   })
 
+  test('stopping an arrival of a universe that was already loaded keeps it loaded', () => {
+    state().start()
+    state().checked('high')
+    state().firstFrame()
+    state().enter('/about')
+    expect(state()).toMatchObject({ universe: 'ready', view: 'plain' })
+    state().giveUp()
+    expect(state()).toMatchObject({ universe: 'ready', view: 'universe', arrival: null })
+  })
+
   test('once it prints, the page can no longer win', () => {
     load()
     state().firstFrame()

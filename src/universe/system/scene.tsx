@@ -12,6 +12,7 @@ import { experiments, extras, projects, roles, stack } from '../../../content/in
 import { layout, motion } from '../../../tokens/generated/tokens.ts'
 import { reducedMotion } from '../../plain/motion-preference.ts'
 import { atPlace, journeyStore, type JourneyState } from '../../state/journey-store.ts'
+import { modeStore } from '../../state/mode-store.ts'
 import type { RunningTier } from '../../state/universe-types.ts'
 import {
   createCameraRig,
@@ -69,6 +70,9 @@ interface CameraBefore {
   near: number
   far: number
 }
+
+/** The place an arrival is loading for, or null (also for free flight). */
+const arrivingAt = () => modeStore().getState().arrival?.path ?? null
 
 export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) {
   const get = useThree((state) => state.get)
@@ -149,6 +153,19 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
       keep.with = at.id === stationId && earth ? earth : at
       keep.x = keep.with.x
       keep.z = keep.with.z
+    }
+    /** The place the ship was put beside by a print-in, while it plays. */
+    let seated: string | null = null
+    /** Arriving by address, the ship is where the autopilot would have left it. */
+    const seat = (at: Placed) => {
+      const there = planAutopilot(flight, at, at.id, crowded.has(at.id) ? world.nearEarth : [])
+      stepAutopilot(there, there.duration, ease, at, pose)
+      flight.x = pose.x
+      flight.z = pose.z
+      flight.heading = facing(at.x, at.z)
+      flight.speed = 0
+      flight.bank = 0
+      keepAt(at)
     }
     let track = createRangeTracker()
 
@@ -233,7 +250,8 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
       if (landing?.dest !== dest) {
         if (run) endRun()
         leaving = null
-        landing = createLanding(dest, landScene, rig, reduced)
+        // Only a landing has a way in: arriving by address, the camera is already there (R9).
+        landing = createLanding(dest, landScene, journey.phase === 'landing' ? rig : null, reduced)
         keepAt(at)
         flight.speed = 0
         flight.bank = 0
@@ -331,14 +349,25 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
         const journey = journeyStore().getState()
         const moving = journey.phase !== 'parked'
         // At a place, also while its open card is parked; the visitor has no controls there.
-        const here = journey.at ? byId.get(journey.at) : undefined
-        const landed = here !== undefined && (atPlace(journey.phase) || !moving)
+        // Loading behind its page, it already shows the place it will print in at.
+        const arriving = arrivingAt()
+        const at = arriving ?? journey.at
+        const here = at ? byId.get(at) : undefined
+        const landed =
+          here !== undefined &&
+          (atPlace(journey.phase) || journey.phase === 'printing' || !moving || arriving !== null)
         const dt = moving ? delta : 0
         time += dt
         context.dt = dt
         context.time = time
         context.reduced = reduced
         world.place(context)
+        // From the print-in on: a visitor who stays on the page leaves a paused flight where it was.
+        if (journey.phase !== 'printing') seated = null
+        else if (here && seated !== here.id) {
+          seated = here.id
+          seat(here)
+        }
         if (landed) {
           flight.input.thrust = 0
           flight.input.turn = 0
@@ -346,7 +375,8 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
         } else if (moving) mergeInput()
 
         // The autopilot (D-077, D-078): a flight to the target, which keeps moving on its orbit.
-        const target = moving ? journey.autopilot.target : null
+        const printing = journey.phase === 'printing'
+        const target = moving && !printing ? journey.autopilot.target : null
         const goal = target ? byId.get(target) : undefined
         if (goal && run?.target !== goal.id) {
           // A new target, or another one picked mid-flight: from where the ship is now.
@@ -428,7 +458,7 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
         // The land range (FR-027): reported to the store only when it changes.
         // Read afresh: an arrival this frame has just changed `last` and `inRange`.
         const latest = journeyStore().getState()
-        if (moving && !run && !landed) {
+        if (moving && !printing && !run && !landed) {
           const change = track(flight, placed, latest.last, keep.id !== null)
           if (change && 'entered' in change) latest.enterRange(change.entered)
           else if (change) latest.leaveRange()

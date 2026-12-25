@@ -176,14 +176,11 @@ export function LandCard({
         <CardContents id={id} />
       </div>
       <footer className="land-actions">
-        <Button
-          small
-          variant="primary"
-          aria-label="Take off"
-          aria-keyshortcuts="Escape"
-          onClick={onTakeOff}
-        >
-          Take off<span className="land-key-hint"> · Esc</span>
+        <Button small variant="primary" aria-keyshortcuts="Escape" onClick={onTakeOff}>
+          Take off
+          <span className="land-key-hint" aria-hidden="true">
+            {' · Esc'}
+          </span>
         </Button>
         {next ? (
           <Button small onClick={() => onNext(`/projects/${next.slug}`)}>

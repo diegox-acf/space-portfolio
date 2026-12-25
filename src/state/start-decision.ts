@@ -47,3 +47,8 @@ export function decideStart(input: StartInput): StartResult {
 export function canEnter(tier: Tier): boolean {
   return tier !== 'none'
 }
+
+/** An address the System can print in at: a place's own page, or the map (rules 21, 22, 25, 26). */
+export function isArrivable(path: string, places: readonly string[]): boolean {
+  return path === '/system' || places.includes(path)
+}

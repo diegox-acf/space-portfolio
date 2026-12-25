@@ -76,8 +76,11 @@ export interface JourneyState {
   /** Take-off has settled. */
   airborne: () => void
   want: (id: string | null) => void
-  /** Arriving by address: at a destination, or in free flight. */
-  printIn: (id: string | null) => void
+  /**
+   * Arriving by address: at a destination, or in free flight (a paused flight goes on as it was).
+   * `first`: nothing of the universe has shown before in this visit.
+   */
+  printIn: (id: string | null, first?: boolean) => void
   printed: () => void
   takeControl: () => void
   setCamera: (view: CameraView) => void
@@ -286,28 +289,31 @@ export function createJourneyStore(): JourneyStore {
 
       want: (id) => set({ wanted: id }),
 
-      printIn: (id) => {
-        const { phase } = get()
+      printIn: (id, first = false) => {
+        const { phase, parkedFrom, inRange, autopilot, printedIn } = get()
         if ((phase !== 'hero' && phase !== 'parked') || id === FAR) return
+        // Free flight again after a pause: its land prompt and its autopilot are still there.
+        const resumes = id === null && parkedFrom !== null && parkedFrom !== 'landed'
         set({
           phase: 'printing',
           scene: 'system',
           warp: null,
           at: id,
           wanted: null,
-          inRange: null,
-          autopilot: closed,
-          parkedFrom: null,
-          // A paused flight that goes on isn't a visit that began by an address.
-          printedIn: get().printedIn || phase === 'hero',
+          inRange: resumes ? inRange : null,
+          autopilot: resumes ? autopilot : closed,
+          parkedFrom: resumes ? parkedFrom : null,
+          printedIn: printedIn || first,
           returnFocus: 'flight',
         })
       },
 
       printed: () => {
-        const { phase, at } = get()
+        const { phase, at, parkedFrom } = get()
         if (phase !== 'printing') return
-        set(at ? landedAt(at) : { phase: 'flying', ...firstFlight() })
+        if (at) set(landedAt(at))
+        else if (parkedFrom) set({ phase: parkedFrom, parkedFrom: null })
+        else set({ phase: 'flying', ...firstFlight() })
       },
 
       takeControl: () => {

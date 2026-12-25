@@ -5,6 +5,7 @@
 // journey follows. Everything is kept in refs: read by subscriptions, never during render.
 import { usePathname, useRouter } from 'next/navigation'
 import { useCallback, useEffect, useMemo, useRef } from 'react'
+import { cameByHistory } from '../plain/history-moves.ts'
 import { reducedMotion } from '../plain/motion-preference.ts'
 import {
   atPlace,
@@ -13,8 +14,13 @@ import {
   type JourneyState,
   type Warp,
 } from '../state/journey-store.ts'
+import { landablePaths } from '../lib/destinations.ts'
+import { experiments, extras, projects } from '../../content/index.ts'
 import { settle } from './logic/address.ts'
 import { warpShared } from './warp/state.ts'
+
+/** Where the ship can go by address. */
+const PLACES = new Set(landablePaths({ projects, experiments, extras }))
 
 export interface Address {
   /** The Observatory button (rule 13): during a warp out it skips, then goes home after the reveal. */
@@ -43,7 +49,6 @@ export function useAddress(): Address {
    * - `homeRequested`: the Observatory button already asked the router, until the address changes.
    * - `backIsHero`: the history entry before this /system is the hero (launched from it, or
    *   returned to through Back); a link to /system makes it false, so the button pushes `/`.
-   * - `popped`: the last address change came from Back or Forward.
    * - `moving`: the address the journey asked for, until the router gets there: one change at a time.
    * - `openedFromFlight`: the open card's entry was pushed from /system, which is right behind it.
    * - `queued`: what waits for free flight (`whenFlying`).
@@ -54,7 +59,6 @@ export function useAddress(): Address {
     pushPending: false,
     homeRequested: false,
     backIsHero: false,
-    popped: false,
     moving: null as string | null,
     openedFromFlight: false,
     queued: null as (() => void) | null,
@@ -126,8 +130,9 @@ export function useAddress(): Address {
           state.wanted === previous.wanted
         )
           return
-        // A reveal has its own rules (onRevealed); parked and returning, the address leads.
-        if (previous.phase === 'warping') return
+        // A reveal has its own rules (onRevealed), and so has a print-in; parked and returning, the
+        // address leads.
+        if (previous.phase === 'warping' || previous.phase === 'printing') return
         if (state.phase === 'parked' || state.phase === 'returning') route.current.queued = null
         // The page is ready behind the card by the time it opens.
         if (state.phase === 'landing' && previous.phase !== 'landing' && state.at)
@@ -190,16 +195,6 @@ export function useAddress(): Address {
     [goHome],
   )
 
-  // Back and Forward mark the next address change (`backIsHero` survives them).
-  useEffect(() => {
-    // A hash change (the skip link) also fires popstate without changing the page: not Back.
-    const onPop = () => {
-      if (location.pathname !== path.current) route.current.popped = true
-    }
-    window.addEventListener('popstate', onPop)
-    return () => window.removeEventListener('popstate', onPop)
-  }, [])
-
   // Under the warp's cover. Back before it: the push is skipped, the return plays.
   const onSwap = useCallback((direction: Warp['direction']) => {
     if (direction !== 'out') return
@@ -214,11 +209,56 @@ export function useAddress(): Address {
     routerRef.current.push('/system', { scroll: false })
   }, [])
 
-  // The address leads while the System shows (rules 10, 16, 18, 19).
+  /** Back or Forward to a place (rules 8 and 11): whatever moves now ends, and the ship goes there. */
+  const travel = useCallback((id: string) => {
+    const journey = journeyStore().getState()
+    // What is behind a page reached this way is unknown: leaving it replaces it (rule 5).
+    route.current.openedFromFlight = false
+    if (journey.phase === 'takingOff') journey.want(id)
+    else if (atPlace(journey.phase)) {
+      if (journey.at !== id) journey.takeOff(id)
+    } else if (journey.autopilot.target !== id) journey.fly(id)
+  }, [])
+
+  // The address leads while the System shows (rules 8 to 11, 16, 18, 19).
+  const lead = useCallback(
+    (to: string, popped: boolean) => {
+      const state = route.current
+      const journey = journeyStore().getState()
+      // Only the last address counts (rule 11); a launch's own push takes nothing back.
+      if (popped || to !== '/system') state.queued = null
+      if (to === '/') {
+        if (journey.phase === 'parked') journey.returnHidden()
+        // A card closes first (rule 10).
+        else if (atPlace(journey.phase))
+          whenFlying(() => journeyStore().getState().returnToHero({ crossfade: reducedMotion() }))
+        else if (journey.phase === 'warping') state.pendingHome = true
+        else journey.returnToHero({ crossfade: reducedMotion() })
+      } else if (to === '/system') {
+        if (journey.phase === 'parked') {
+          // Reached by a link, the entry before this one isn't the hero.
+          if (!popped) state.backIsHero = false
+          journey.unpark({ closing: true })
+        } else if (atPlace(journey.phase)) {
+          // Also when it was on its way to another place.
+          journey.want(null)
+          journey.takeOff()
+        } else {
+          // Back from a flight to a place: it ends here. A launch's own push ends nothing.
+          if (popped) journey.takeControl()
+          follow()
+        }
+      } else if (journey.phase === 'parked') {
+        // Back to the open card (rule 18); a link shows the plain page (rule 28).
+        if (popped && to === journey.at && journey.parkedFrom === 'landed') journey.unpark()
+      } else if (popped && PLACES.has(to)) travel(to)
+      else journey.park()
+    },
+    [follow, travel, whenFlying],
+  )
   useEffect(() => {
     const state = route.current
-    const popped = state.popped
-    state.popped = false
+    const popped = cameByHistory(pathname)
     state.homeRequested = false
     if (pathname === '/system' && state.pushPending) {
       state.pushPending = false
@@ -231,35 +271,28 @@ export function useAddress(): Address {
     }
     const ours = state.moving === pathname
     state.moving = null
-    const journey = journeyStore().getState()
-    if (journey.scene !== 'system') return
-    if (ours) {
-      // The journey may have moved on while the router was on its way.
-      follow()
-      return
-    }
-    if (pathname === '/') {
-      if (journey.phase === 'parked') journey.returnHidden()
-      // A card closes first (rule 10).
-      else if (atPlace(journey.phase))
-        whenFlying(() => journeyStore().getState().returnToHero({ crossfade: reducedMotion() }))
-      else if (journey.phase === 'warping') state.pendingHome = true
-      else journey.returnToHero({ crossfade: reducedMotion() })
-    } else if (pathname === '/system') {
-      if (journey.phase === 'parked') {
-        // Reached by a link, the entry before this one isn't the hero.
-        if (!popped) state.backIsHero = false
-        journey.unpark({ closing: true })
-      } else if (atPlace(journey.phase)) journey.takeOff()
-      // Something may be waiting for the launch's push to arrive.
-      else follow()
-    } else if (pathname === journey.at && journey.parkedFrom === 'landed') {
-      // Back to the open card (rule 18).
-      journey.unpark()
-    } else {
-      journey.park()
-    }
-  }, [pathname, goHome, follow, whenFlying])
+    const { scene, phase } = journeyStore().getState()
+    // A print-in plays to its end first; then the address leads again.
+    if (scene !== 'system' || phase === 'printing') return
+    // The journey may have moved on while the router was on its way.
+    if (ours) follow()
+    else lead(pathname, popped)
+  }, [pathname, goHome, follow, lead])
+  useEffect(
+    () =>
+      journeyStore().subscribe((state, previous) => {
+        if (state.phase === 'printing' && previous.phase !== 'printing') {
+          // This page wasn't opened from the flight, whatever was before (rule 5); only a paused
+          // flight that goes on still knows what is behind it.
+          route.current.openedFromFlight = false
+          if (previous.phase !== 'parked' || state.at) route.current.backIsHero = false
+        }
+        if (previous.phase !== 'printing' || (state.phase !== 'landed' && state.phase !== 'flying'))
+          return
+        if (path.current !== (state.at ?? '/system')) lead(path.current, true)
+      }),
+    [lead],
+  )
 
   const push = useCallback((href: string) => routerRef.current.push(href), [])
   return useMemo(

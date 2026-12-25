@@ -6,8 +6,11 @@
 //   remembered it never loads the device check (FR-021); otherwise it imports that small chunk;
 // - follows the mode store: checking → device tier, loading → the loader (real progress), off or
 //   failed → abort the downloads and unmount the scene;
-// - renders the universe layer over the home page's first screen (research R9).
+// - renders the universe layer over the home page's first screen (research R9);
+// - on a place's own address, loads the universe behind the page, which can win until the print-in
+//   (feature 004 research R9, contracts/routes.md › The page wins).
 // Plain code reaches src/universe/ only through these dynamic imports (plan › Structure Decision).
+import './history-moves.ts' // listens for Back and Forward before the router does
 import { usePathname } from 'next/navigation'
 import { useEffect, useState, type ComponentType } from 'react'
 import {
@@ -18,7 +21,7 @@ import {
   type UniverseStatus,
 } from '../state/mode-store.ts'
 import { useJourney } from '../state/journey-store.ts'
-import { decideStart } from '../state/start-decision.ts'
+import { decideStart, isArrivable } from '../state/start-decision.ts'
 import { startTier, type Capability } from '../state/tier.ts'
 import type { UniverseModule, UniverseProps } from '../state/universe-types.ts'
 import { readViewChoice, visit } from '../state/view-choice.ts'
@@ -29,6 +32,7 @@ export type CheckCapability = () => Promise<Capability>
 export type LoadScene = (options: {
   signal: AbortSignal
   onProgress: ModeState['setProgress']
+  arriving: boolean
 }) => Promise<UniverseModule>
 
 const checkDevice: CheckCapability = () =>
@@ -67,16 +71,51 @@ function afterFirstPaint(run: () => void): () => void {
 
 // At T–00 the loading screen stamps and leaves before the hero shows (D-072); reduced motion has
 // no stamp, so the hero shows at once.
-const onFirstFrame = () =>
-  modeStore()
-    .getState()
-    .firstFrame(reducedMotion() ? 0 : motion.duration.open)
+const onFirstFrame = () => {
+  const { arrival, firstFrame } = modeStore().getState()
+  // An arrival has no loading screen: its page is there, and the print-in starts.
+  firstFrame(arrival || reducedMotion() ? 0 : motion.duration.open)
+}
 const onFail = () => modeStore().getState().fail()
 
+const NOWHERE: readonly string[] = []
+
+/** Someone is reading: they scrolled, pressed or typed, or the browser restored a scrolled place. */
+const touched = () => 'touched' in document.documentElement.dataset || window.scrollY > 0
+
+/** The page wins an arrival by address when it is being read, or when loading takes too long. */
+function usePageWins(pathname: string) {
+  const path = useMode((state) => state.arrival?.path)
+  const byAddress = useMode((state) => state.arrival?.by === 'address')
+  const loading = useMode((state) => state.universe !== 'checking')
+  // Another page was opened meanwhile, whoever asked for the arrival.
+  useEffect(() => {
+    if (path !== undefined && path !== pathname) modeStore().getState().giveUp()
+  }, [path, pathname])
+  useEffect(() => {
+    if (!byAddress) return
+    const check = () => {
+      if (touched()) modeStore().getState().giveUp()
+    }
+    check()
+    const watch = new MutationObserver(check)
+    watch.observe(document.documentElement, { attributeFilter: ['data-touched'] })
+    return () => watch.disconnect()
+  }, [byAddress])
+  useEffect(() => {
+    if (!byAddress || !loading) return
+    const timer = setTimeout(() => modeStore().getState().giveUp(), motion.arrival.deadline)
+    return () => clearTimeout(timer)
+  }, [byAddress, loading])
+}
+
 export function UniverseGate({
+  places = NOWHERE,
   check = checkDevice,
   load = loadScene,
 }: {
+  /** The addresses of the System's places: a shared link to one arrives there. */
+  places?: readonly string[]
   check?: CheckCapability
   load?: LoadScene
 }) {
@@ -86,6 +125,8 @@ export function UniverseGate({
   const scene = useJourney((state) => state.scene)
   const phase = useJourney((state) => state.phase)
   const pathname = usePathname()
+  const arriving = useMode((state) => state.arrival !== null)
+  usePageWins(pathname)
 
   useEffect(() => {
     const store = modeStore()
@@ -110,7 +151,8 @@ export function UniverseGate({
       const onProgress: ModeState['setProgress'] = (progress) => {
         if (!current.signal.aborted) store.getState().setProgress(progress)
       }
-      load({ signal: current.signal, onProgress })
+      const arriving = store.getState().arrival !== null
+      load({ signal: current.signal, onProgress, arriving })
         .then((module) => {
           if (!current.signal.aborted && !disposed) setScene(() => module.Universe)
         })
@@ -155,8 +197,7 @@ export function UniverseGate({
       const remembered = readViewChoice()
       const input = {
         route: window.location.pathname,
-        // Shared links start arriving with the print-in (T068); until then every place offers.
-        arrivable: false,
+        arrivable: isArrivable(window.location.pathname, places),
         quickWebGL2: 'WebGL2RenderingContext' in window,
         remembered,
         ...visit.get(),
@@ -176,6 +217,8 @@ export function UniverseGate({
         constrained: found.saveData || found.slow,
       })
       if (result === 'start') getState().start()
+      else if (result === 'arrive' && !touched()) getState().arrive(input.route)
+      else if (result === 'arrive') getState().stayPlain(true)
       else getState().stayPlain(result === 'offer')
     }
 
@@ -193,16 +236,18 @@ export function UniverseGate({
       controller?.abort()
       stopSync()
     }
-  }, [check, load])
+  }, [check, load, places])
 
   if (!Scene || !tier || tier === 'none') return null
   // A hidden canvas has no size and never draws its first frame, so the scene mounts on the home
   // page; once it has drawn, it stays mounted (hidden) on other routes.
-  if (pathname !== '/' && universe !== 'ready') return null
+  // An arrival mounts it behind its page, invisible but with its real size.
+  if (pathname !== '/' && universe !== 'ready' && !arriving) return null
   // The System shows wherever the flight is, until it parks (feature 003, flight-routes.md).
   // A warp always plays to its end where it started, even if the address changed meanwhile.
   const shown =
     pathname === '/' ||
+    arriving ||
     phase === 'warping' ||
     phase === 'returning' ||
     (scene === 'system' && phase !== 'parked')
@@ -213,7 +258,8 @@ export function UniverseGate({
       className="universe-layer"
       aria-hidden="true"
       hidden={!shown}
-      data-scene={scene}
+      data-arriving={arriving ? '' : undefined}
+      data-scene={arriving ? 'system' : scene}
       data-journey={phase}
     >
       <Scene tier={tier} onFirstFrame={onFirstFrame} onFail={onFail} />

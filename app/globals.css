@@ -783,12 +783,18 @@
     height: auto;
     z-index: 40;
   }
+  /* Behind a page while it loads, and while it prints in (S4): the layer has its real size, so it can
+     draw, but only the dots on the warp's canvas show. */
+  .universe-layer:is([data-arriving], [data-journey='printing'])
+    :is(.universe-scene, .flight-labels) {
+    visibility: hidden;
+  }
   /* A click that skips a warp must not reach the hero under its wash. */
   .universe-layer:is([data-journey='warping'], [data-journey='returning']) {
     pointer-events: auto;
   }
-  /* The HUD waits for the reveal: nothing to press during a warp. */
-  .flight-hud:is([data-journey='warping'], [data-journey='returning']) {
+  /* The HUD waits for the reveal: nothing to press during a warp or a print-in. */
+  .flight-hud:is([data-journey='warping'], [data-journey='returning'], [data-journey='printing']) {
     visibility: hidden;
   }
   html[data-flight] {
@@ -909,6 +915,11 @@
     display: none;
     @variant laptop {
       display: inline;
+    }
+  }
+  .flight-home-rest {
+    @variant max-laptop {
+      @apply sr-only;
     }
   }
   .flight-tools {
@@ -1193,7 +1204,8 @@
       animation: land-iris-out var(--duration-open) var(--ease-leave) forwards;
     }
   }
-  /* A short screen (under 480 px): the sheet takes everything under the HUD bar, two rows on a phone. */
+  /* A short screen (under 480 px): the sheet takes everything under the HUD bar, which has two
+     rows on a phone. */
   @media (height < 30rem) {
     .land-card {
       top: calc(var(--touch) * 2 + var(--spacing-6));
@@ -1203,6 +1215,13 @@
         max-block-size: calc(100% - var(--touch) - var(--spacing-12));
         margin-block: 0;
       }
+    }
+  }
+  /* So narrow that the bar takes three rows. */
+  @media (height < 34rem) and (width < 22.5rem) {
+    .land-card {
+      top: calc(var(--touch) * 3 + var(--spacing-8));
+      max-height: none;
     }
   }
   .land-card:focus {

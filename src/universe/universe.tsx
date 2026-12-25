@@ -33,7 +33,7 @@ import {
   type JourneyState,
   type Warp,
 } from '../state/journey-store.ts'
-import { modeStore } from '../state/mode-store.ts'
+import { modeStore, useMode } from '../state/mode-store.ts'
 import { announce } from '../ui/announcer.tsx'
 import { s3Swap } from '../ui/s3-swap.ts'
 import { DPR_CAP } from '../state/tier.ts'
@@ -63,6 +63,7 @@ import {
   type WarpEvents,
   type WarpRun,
 } from './logic/warp.ts'
+import { clearPrintIn, drawPrintIn } from './print-in.ts'
 import { createWarpPainter } from './warp/painter.ts'
 import { warpShared } from './warp/state.ts'
 
@@ -640,6 +641,75 @@ function WarpDriver({
   return null
 }
 
+/** The hero has shown in this visit: an arrival after that isn't how the visit began. */
+let heroShown = false
+
+/**
+ * Prints the System in over a page (S4, research R9, D-096): once an arrival's scene has drawn, the
+ * journey starts at its place, and the scene's frames are copied through growing dots until they
+ * join. It uses the warp's slot and canvas: only one of them can run.
+ */
+function PrintDriver({
+  canvas,
+  drawn,
+}: {
+  canvas: RefObject<HTMLCanvasElement | null>
+  /** The System has drawn a frame since it mounted. */
+  drawn: RefObject<boolean>
+}) {
+  const get = useThree((state) => state.get)
+  const stage = useStage()
+  useEffect(() => {
+    const element = canvas.current
+    if (!element) return
+    const scene = get().gl.domElement
+    let unregister: (() => void) | null = null
+    const stop = () => {
+      unregister?.()
+      unregister = null
+      clearPrintIn(element)
+    }
+    const wait = () => {
+      if (unregister) return
+      /** Milliseconds into the print, or null while the scene isn't ready. */
+      let time: number | null = null
+      const frame = (_now: number, delta: number) => {
+        const journey = journeyStore().getState()
+        if (time === null) {
+          const mode = modeStore().getState()
+          if (!mode.arrival) return stop()
+          if (mode.universe !== 'ready' || !drawn.current) return
+          const { path } = mode.arrival
+          journey.printIn(path === '/system' ? null : path, !heroShown)
+          mode.printing()
+          time = 0
+        } else {
+          // Stopped from outside: a failure or plain view.
+          if (journey.phase !== 'printing') return stop()
+          time += delta * 1000
+        }
+        const reduced = reducedMotion()
+        const p = time / (reduced ? motion.duration.reduced : motion.duration.printIn)
+        if (p < 1) drawPrintIn(element, scene, p, reduced)
+        else {
+          stop()
+          journeyStore().getState().printed()
+        }
+      }
+      unregister = stage.register({ frame }, 'warp')
+    }
+    const unsubscribe = modeStore().subscribe((state, previous) => {
+      if (state.arrival && !previous.arrival) wait()
+    })
+    if (modeStore().getState().arrival) wait()
+    return () => {
+      unsubscribe()
+      stop()
+    }
+  }, [canvas, drawn, get, stage])
+  return null
+}
+
 /** The System has the screen: the plain page under it is out of reach. */
 const underway = ({ scene, phase }: Pick<JourneyState, 'scene' | 'phase'>) =>
   scene === 'system' &&
@@ -722,8 +792,14 @@ export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
   const labels = useRef<HTMLDivElement>(null)
   const ready = useRef(true)
   const [system, setSystem] = useState<SystemModule | null>(null)
+  /** The System has drawn since it mounted: an arrival prints in from then on. */
+  const systemDrawn = useRef(false)
   const scene = useJourney((state) => state.scene)
   const flying = useJourney(underway)
+  const printing = useJourney((state) => state.phase === 'printing')
+  const arriving = useMode((state) => state.arrival !== null)
+  // An arrival's first scene is the System: the Observatory is never built for it (R9).
+  const stageScene = arriving ? 'system' : scene
   const pathname = usePathname()
   const address = useAddress()
   const fail = useRef(onFail)
@@ -734,6 +810,22 @@ export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
   const markDrawn = useCallback(() => {
     ready.current = true
   }, [])
+  const first = useRef(onFirstFrame)
+  useEffect(() => {
+    first.current = onFirstFrame
+  }, [onFirstFrame])
+  const showHero = useCallback(() => {
+    heroShown = true
+    first.current()
+  }, [])
+  const markSystemDrawn = useCallback(() => {
+    ready.current = true
+    systemDrawn.current = true
+    first.current()
+  }, [])
+  useEffect(() => {
+    if (stageScene === 'observatory') systemDrawn.current = false
+  }, [stageScene])
 
   // Announcements, focus and the route work queued for the reveal (contracts/flight-dom.md).
   // Declared before the effect whose cleanup resets the journey, so it unsubscribes first.
@@ -744,6 +836,8 @@ export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
           if (address.onRevealed(state)) return
           announce(coarsePointer() ? REVEAL_SAYS.coarse : REVEAL_SAYS.fine)
         }
+        if (previous.phase === 'printing' && (state.phase === 'landed' || state.phase === 'flying'))
+          announce(`Universe on. ${state.at ? nameOf(state.at) : 'Solar system'}`)
         sayFlight(state, previous)
         if (state.phase === 'hero' && previous.phase !== 'hero') {
           if (previous.phase === 'returning') announce('Observatory.')
@@ -770,22 +864,29 @@ export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
         loadSystem().then(take, () => {})
       })
     }
-    const mode = modeStore()
-    if (mode.getState().universe === 'ready') fetchIdle()
-    const stopMode = mode.subscribe((state, previous) => {
-      if (state.universe === 'ready' && previous.universe !== 'ready') fetchIdle()
-    })
-    const stopJourney = journeyStore().subscribe((state, previous) => {
-      if (state.phase !== 'warping' || previous.phase === 'warping') return
-      if (state.scene !== 'observatory') return
+    /** Asks for the chunk now; a failure, or a fetch that never ends, takes the failure path. */
+    const fetchNow = (waiting: () => boolean) => {
       clearTimeout(stalled)
       stalled = setTimeout(() => {
-        if (disposed || journeyStore().getState().phase !== 'warping') return
+        if (disposed || !waiting()) return
         // A hung request: the next attempt (after "try again") asks again instead of waiting on it.
         systemImport = null
         fail.current()
       }, SYSTEM_TIMEOUT)
       loadSystem().then(take, () => !disposed && fail.current())
+    }
+    const mode = modeStore()
+    const arrive = () => fetchNow(() => mode.getState().arrival !== null)
+    if (mode.getState().arrival) arrive()
+    else if (mode.getState().universe === 'ready') fetchIdle()
+    const stopMode = mode.subscribe((state, previous) => {
+      if (state.arrival && !previous.arrival) arrive()
+      else if (state.universe === 'ready' && previous.universe !== 'ready') fetchIdle()
+    })
+    const stopJourney = journeyStore().subscribe((state, previous) => {
+      if (state.phase !== 'warping' || previous.phase === 'warping') return
+      if (state.scene !== 'observatory') return
+      fetchNow(() => journeyStore().getState().phase === 'warping')
     })
     return () => {
       disposed = true
@@ -817,10 +918,11 @@ export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
       ;(card ?? document.getElementById('flight-area'))?.focus()
     }
     if (flying) link?.addEventListener('click', toFlight)
-    if (flying) document.documentElement.dataset.flight = ''
+    // Not while the page is being printed over: losing its scrollbar would shift it.
+    if (flying && !printing) document.documentElement.dataset.flight = ''
     else delete document.documentElement.dataset.flight
     return () => link?.removeEventListener('click', toFlight)
-  }, [flying, pathname])
+  }, [flying, printing, pathname])
   useEffect(
     () => () => {
       for (const region of plainRegions()) region.inert = false
@@ -871,19 +973,25 @@ export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
             aria-hidden="true"
           >
             <StageDriver layer={ink} onFail={onFail}>
-              {scene === 'observatory' ? (
+              {stageScene === 'observatory' ? (
                 <ObservatoryScene
                   tier={tier}
                   trail={trail}
                   ink={ink}
-                  onFirstFrame={onFirstFrame}
+                  onFirstFrame={showHero}
                   onDrawn={markDrawn}
                   onFail={onFail}
                 />
               ) : SystemScene ? (
-                <SystemStage Scene={SystemScene} tier={tier} labels={labels} onDrawn={markDrawn} />
+                <SystemStage
+                  Scene={SystemScene}
+                  tier={tier}
+                  labels={labels}
+                  onDrawn={markSystemDrawn}
+                />
               ) : null}
               <WarpDriver canvas={warp} ready={ready} onSwap={address.onSwap} />
+              <PrintDriver canvas={warp} drawn={systemDrawn} />
             </StageDriver>
           </Canvas>
         </UniverseBoundary>
@@ -893,7 +1001,7 @@ export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
         ref={trail}
         className="universe-trail"
         aria-hidden="true"
-        hidden={scene !== 'observatory'}
+        hidden={stageScene !== 'observatory'}
       />
       <canvas ref={ink} className="universe-ink" aria-hidden="true" />
       <div ref={labels} className="flight-labels" aria-hidden="true" />
