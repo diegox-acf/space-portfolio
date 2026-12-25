@@ -122,6 +122,17 @@
     border-bottom: var(--border-thick) solid var(--color-cream);
     padding-block-end: var(--spacing-2);
   }
+  /* `>_` (D-105): the icon alone on a phone, and nothing without scripting. */
+  html:not([data-js]) .terminal-button {
+    display: none;
+  }
+  .terminal-button-name {
+    @apply sr-only;
+
+    @variant laptop {
+      @apply not-sr-only;
+    }
+  }
   .home-link {
     display: inline-flex;
     align-items: center;
@@ -182,6 +193,14 @@
     font-size: var(--text-small);
     font-weight: var(--font-weight-semibold);
     animation: notice-drop var(--duration-open) var(--ease-arrive);
+  }
+  /* The terminal didn't load: at the bottom of the window in every mode (overlay.md). */
+  .terminal-notice {
+    position: fixed;
+    inset: auto var(--spacing-3) var(--spacing-3);
+    z-index: 65;
+    margin: 0 auto;
+    width: auto;
   }
   .failure-icon {
     flex: none;
@@ -804,6 +823,17 @@
   }
   html[data-flight] {
     overflow: hidden;
+  }
+  /* The terminal is open (feature 005, D-112): the page behind neither scrolls nor shifts, and an
+     open card steps aside without losing its place. */
+  html[data-terminal] {
+    overflow: hidden;
+  }
+  html[data-terminal='scrollbar'] {
+    scrollbar-gutter: stable;
+  }
+  html[data-terminal] .land-card {
+    visibility: hidden;
   }
   html[data-flight] body {
     overflow: hidden;

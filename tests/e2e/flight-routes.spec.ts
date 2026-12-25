@@ -13,10 +13,14 @@ import {
   expectAirborne,
   expectLanded,
   flyPaused,
+  HELD_BACK,
   landAt,
+  parkOnMap,
   pauseClock,
   stepUntilAttr,
 } from './support/flight.ts'
+
+test.use({ allowedConsoleErrors: [HELD_BACK] })
 
 // Flight and the address (feature 003's flight-routes.md, D-075), then the cards' rules (feature 004's
 // contracts/routes.md).
@@ -75,13 +79,10 @@ test('rule 9: a first load of /system is the plain map', async ({ page }) => {
   await expect(flightHud(page)).toHaveCount(0)
 })
 
-test('rules 6 and 8: Terminal parks the flight on the plain map; home brings the hero', async ({
-  page,
-}) => {
+test('rules 6 and 8: the flight parks on the plain map; home brings the hero', async ({ page }) => {
   await openHero(page)
   await flyIn(page)
-  await page.getByRole('button', { name: 'Terminal' }).click()
-  await expect(layer(page)).toHaveAttribute('data-journey', 'parked')
+  await parkOnMap(page)
   await expect(layer(page)).toBeHidden()
   await expect(page.getByRole('heading', { level: 1, name: 'Map' })).toBeVisible()
   await expect(page.locator('#main')).toHaveJSProperty('inert', false)
@@ -93,8 +94,7 @@ test('rules 6 and 8: Terminal parks the flight on the plain map; home brings the
 test('rule 7: Back to /system while parked resumes the flight', async ({ page }) => {
   await openHero(page)
   await flyIn(page)
-  await page.getByRole('button', { name: 'Terminal' }).click()
-  await expect(layer(page)).toHaveAttribute('data-journey', 'parked')
+  await parkOnMap(page)
   // A link from the plain map, then Back to /system: the flight shows again.
   await page.getByRole('link', { name: 'About' }).first().click()
   await expect(page).toHaveURL(/\/about$/)
@@ -216,10 +216,17 @@ test.describe('with a card open', () => {
   })
 
   for (const [name, leaves] of [
-    ['Observatory', expectHero],
     [
-      'Terminal',
+      'Observatory',
       async (page: Page) => {
+        await page.getByRole('button', { name: 'Observatory' }).click()
+        await expectHero(page)
+      },
+    ],
+    [
+      'Open the map',
+      async (page: Page) => {
+        await parkOnMap(page)
         await expect(layer(page)).toHaveAttribute('data-journey', 'parked', { timeout: 15_000 })
         await expect(page).toHaveURL(/\/system$/)
         await expect(page.getByRole('heading', { level: 1, name: 'Map' })).toBeVisible()
@@ -237,7 +244,6 @@ test.describe('with a card open', () => {
       await stepUntilAttr(page, 'data-journey', 'flying')
       await expect(page).toHaveURL((url) => url.pathname === mission.id)
       await page.clock.resume()
-      await page.getByRole('button', { name }).click()
       await leaves(page)
     })
 
@@ -250,11 +256,10 @@ test.describe('with a card open', () => {
     await expectHero(page)
   })
 
-  test('rules 14 and 18: Terminal closes the card and parks on the map', async ({ page }) => {
+  test('rules 14 and 18: "Open the map" closes the card and parks on the map', async ({ page }) => {
     await land(page)
     await page.clock.resume()
-    await page.getByRole('button', { name: 'Terminal' }).click()
-    await expect(layer(page)).toHaveAttribute('data-journey', 'parked', { timeout: 15_000 })
+    await parkOnMap(page)
     await expect(page).toHaveURL(/\/system$/)
     await expect(page.getByRole('heading', { level: 1, name: 'Map' })).toBeVisible()
     await expect(page.getByRole('dialog')).toHaveCount(0)

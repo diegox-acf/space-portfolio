@@ -45,6 +45,18 @@ describe('flight keys', () => {
     expect(keys.down(key('Space', ' '))).toEqual({ handled: true })
   })
 
+  test('the backtick, or the key left of 1, opens the terminal; not with AltGr or Shift (O3)', () => {
+    const keys = createKeys()
+    const open = { handled: true, command: 'terminal' }
+    expect(keys.down(key('Backquote', '`'))).toEqual(open)
+    expect(keys.down(key('Backquote', 'Dead'))).toEqual(open)
+    expect(keys.down(key('Digit7', '`'))).toEqual(open)
+    expect(keys.down(key('Backquote', '`', { repeat: true })).command).toBeUndefined()
+    expect(keys.down(key('Backquote', '~', { shiftKey: true }))).toEqual({ handled: false })
+    const altGraph = { getModifierState: () => true }
+    expect(keys.down(key('Digit7', '`', altGraph))).toEqual({ handled: false })
+  })
+
   test('modified keys are left to the browser, and Meta lets go of everything', () => {
     const keys = createKeys()
     const out: KeyInput = { thrust: 0, turn: 0, boost: false }

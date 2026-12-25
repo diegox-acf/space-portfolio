@@ -34,6 +34,7 @@ import {
   type Warp,
 } from '../state/journey-store.ts'
 import { modeStore, useMode } from '../state/mode-store.ts'
+import { terminalStore } from '../state/terminal-store.ts'
 import { announce } from '../ui/announcer.tsx'
 import { s3Swap } from '../ui/s3-swap.ts'
 import { DPR_CAP } from '../state/tier.ts'
@@ -155,14 +156,18 @@ function StageDriver({
     }
     const driver = createDriver({
       target,
+      // Under the terminal it holds still; a resize clears the canvas and still gets its one frame.
       // A warp plays every frame, even under reduced motion (its crossfade).
-      still: () => !stage.busy() && reducedMotion(),
+      still: () => terminalStore().getState().paused || (!stage.busy() && reducedMotion()),
       idle: stage.idle,
       frame: stage.frame,
       onResume: stage.resume,
       onError: () => fail.current(),
     })
     stage.attach(driver)
+    const stopTerminal = terminalStore().subscribe((state, previous) => {
+      if (previous.paused && !state.paused) driver.invalidate()
+    })
     // A lost context (a GPU reset, a driver crash, the browser reclaiming memory) can't be drawn
     // through: the failure path takes over (FR-024).
     const { gl } = get()
@@ -175,6 +180,7 @@ function StageDriver({
     if (gl.getContext().isContextLost()) onContextLost()
     return () => {
       gl.domElement.removeEventListener('webglcontextlost', onContextLost)
+      stopTerminal()
       driver.dispose()
       stage.attach(null)
     }
@@ -939,16 +945,6 @@ export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
   const hud = useMemo(
     () => ({
       onObservatory: address.goHome,
-      // Parks the flight and shows the plain map at /system (rule 14), until feature 05; an open card
-      // closes first.
-      onTerminal: () =>
-        address.whenFlying(
-          () =>
-            void s3Swap(() => journeyStore().getState().park(), {
-              reduced: reducedMotion(),
-              onChanged: focusPage,
-            }),
-        ),
       onPlain: () => void switchToPlain(),
       // Another page of the site with S3, writing nothing: /dev/null's until feature 06 (rule 15), a
       // link in a card (rule 16). The address change parks the flight, and Back brings it back.
@@ -962,6 +958,34 @@ export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
     }),
     [address],
   )
+
+  // How the terminal asks the universe (feature 005, data-model.md › Port).
+  useEffect(() => {
+    const { setPort } = terminalStore().getState()
+    setPort({
+      ready: () => {
+        const { phase } = journeyStore().getState()
+        const resting =
+          phase === 'hero' || phase === 'parked' || phase === 'landed' || inFlight(phase)
+        return resting && address.settled()
+      },
+      go: () => false,
+      // Parks the flight and shows the plain map at /system; an open card closes first.
+      showMap: () => {
+        const { phase } = journeyStore().getState()
+        if (!inFlight(phase) && phase !== 'landed') return false
+        address.whenFlying(
+          () =>
+            void s3Swap(() => journeyStore().getState().park(), {
+              reduced: reducedMotion(),
+              onChanged: focusPage,
+            }),
+        )
+        return true
+      },
+    })
+    return () => setPort(null)
+  }, [address])
 
   const Hud = system?.SystemHud
   const SystemScene = system?.SystemScene

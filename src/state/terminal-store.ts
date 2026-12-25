@@ -5,6 +5,7 @@ import { useStore } from 'zustand'
 import { createStore, type StoreApi } from 'zustand/vanilla'
 import { modeStore, type UniverseStatus } from './mode-store.ts'
 import type { ViewChoice } from './view-choice.ts'
+import { swapping } from '../ui/s3-swap.ts'
 
 /** How the universe answers the terminal, while its scene is mounted (data-model.md › Port). */
 export interface Port {
@@ -132,12 +133,6 @@ export function createTerminalStore(allowed: (port: Port | null) => boolean): Te
       setPort: (port) => set({ port }),
     }
   })
-}
-
-let swapping: () => boolean = () => false
-/** The host tells how to see a poster swap: that code stays with the plain pages. */
-export function watchSwaps(running: () => boolean): void {
-  swapping = running
 }
 
 let shared: TerminalStore | undefined

@@ -35,6 +35,8 @@ export interface Address {
    * card (or a landing) has closed (rules 13 and 14).
    */
   whenFlying: (run: () => void) => void
+  /** The address is where the journey wants it, and nothing waits (feature 005, O4). */
+  settled: () => boolean
 }
 
 export function useAddress(): Address {
@@ -295,8 +297,12 @@ export function useAddress(): Address {
   )
 
   const push = useCallback((href: string) => routerRef.current.push(href), [])
+  const settled = useCallback(() => {
+    const { moving, pushPending, pendingHome, homeRequested, queued } = route.current
+    return moving === null && !pushPending && !pendingHome && !homeRequested && queued === null
+  }, [])
   return useMemo(
-    () => ({ goHome, onSwap, onRevealed, push, whenFlying }),
-    [goHome, onSwap, onRevealed, push, whenFlying],
+    () => ({ goHome, onSwap, onRevealed, push, whenFlying, settled }),
+    [goHome, onSwap, onRevealed, push, whenFlying, settled],
   )
 }

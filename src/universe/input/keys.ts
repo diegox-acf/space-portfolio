@@ -4,7 +4,7 @@
 // Shifts) keeps the action while the other is still held.
 
 export type Held = 'up' | 'down' | 'left' | 'right' | 'boost'
-export type KeyCommand = 'autopilot' | 'land' | 'camera'
+export type KeyCommand = 'autopilot' | 'land' | 'camera' | 'terminal'
 
 const HELD: Record<string, Held> = {
   KeyW: 'up',
@@ -34,7 +34,14 @@ type KeyLike = {
   altKey: boolean
   ctrlKey: boolean
   metaKey: boolean
+  shiftKey?: boolean
+  getModifierState?: (key: 'AltGraph') => boolean
 }
+
+/** The backtick, or the key left of 1 (D-106, D-112); typed with AltGr it is just a letter. */
+const isBacktick = (event: KeyLike) =>
+  !event.getModifierState?.('AltGraph') &&
+  (event.key === '`' || (event.code === 'Backquote' && !event.shiftKey))
 
 export interface KeyResult {
   /** The page should not act on it (no scroll on arrows or Space). */
@@ -66,7 +73,7 @@ export function createKeys(): FlightKeys {
         return { handled: true, held: action }
       }
       if (event.key === ' ') return { handled: true }
-      const command = COMMANDS[event.key.toLowerCase()]
+      const command = isBacktick(event) ? 'terminal' : COMMANDS[event.key.toLowerCase()]
       if (!command || event.repeat) return { handled: false }
       return { handled: true, command }
     },

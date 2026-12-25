@@ -230,9 +230,8 @@ universeTest.describe('the universe screens', () => {
         await page.goto('/')
         await waitForUniverse(page, 'ready')
         await settled(page)
-        for (const name of ['Launch', 'plain view'])
+        for (const name of ['Launch', 'Terminal', 'plain view'])
           await expect(page.getByRole('button', { name })).toBeVisible()
-        await expect(page.getByRole('link', { name: 'Terminal' })).toBeVisible()
         expect(await sizeless(page)).toBe(0)
         expect(await fits(page)).toBe(true)
         // In forced colours the visitor's theme sets the contrast, and axe reads Chromium's unforced

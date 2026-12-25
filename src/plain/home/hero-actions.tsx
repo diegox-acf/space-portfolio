@@ -3,16 +3,16 @@
 // The hero's actions (contracts/hero-dom.md; FR-018; D-056, D-057): ▶ Launch, Continue flight
 // (when a destination is remembered, FR-032), >_ Terminal and a small plain view link, in that
 // keyboard order. Launch starts the warp into the System once the universe is ready (feature 003);
-// until feature 05, Terminal opens the map page. None of them changes the remembered view.
-import { useRouter } from 'next/navigation'
-import { useSyncExternalStore, type MouseEvent } from 'react'
-import { Button, ButtonLink } from '../../ui/button.tsx'
+// Terminal opens the console over the hero (feature 005). None of them changes the remembered view.
+import { useSyncExternalStore } from 'react'
+import { Button } from '../../ui/button.tsx'
 import { Spark } from '../../ui/spark.tsx'
 import { readLast } from '../../state/journey-storage.ts'
 import { journeyStore } from '../../state/journey-store.ts'
 import { modeStore } from '../../state/mode-store.ts'
 import { reducedMotion } from '../motion-preference.ts'
-import { swapTo, switchToPlain } from '../switch-view.ts'
+import { switchToPlain } from '../switch-view.ts'
+import { TerminalButton } from '../terminal-button.tsx'
 
 function launch() {
   // The warp (feature 003); reduced motion crossfades instead (motion.md › S1).
@@ -57,12 +57,7 @@ function continueTo(last: string) {
   journeyStore().getState().continueFlight(last)
 }
 
-/** A plain left click: the others (new tab, new window) keep the link's own behaviour. */
-const plainClick = (event: MouseEvent) =>
-  event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey
-
 export function HeroActions({ paths }: { paths: readonly string[] }) {
-  const router = useRouter()
   const last = useLast(paths)
   return (
     <div className="hero-actions">
@@ -79,27 +74,7 @@ export function HeroActions({ paths }: { paths: readonly string[] }) {
           Continue flight
         </Button>
       )}
-      <ButtonLink
-        href="/system"
-        onClick={(event) => {
-          // S3 to the map page, the stand-in for the terminal (D-056); writes nothing.
-          if (!plainClick(event)) return
-          event.preventDefault()
-          void swapTo('/system', (href) => router.push(href))
-        }}
-      >
-        <svg viewBox="0 0 24 24" className="btn-icon" aria-hidden="true" focusable="false">
-          <path
-            d="m4 17 6-6-6-6M12 19h8"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-        Terminal
-      </ButtonLink>
+      <TerminalButton />
       <button type="button" className="hero-plain" onClick={() => void switchToPlain()}>
         plain view
       </button>

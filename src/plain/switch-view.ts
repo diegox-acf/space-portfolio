@@ -83,7 +83,7 @@ export function switchToUniverse({ navigate }: { navigate?: (href: string) => vo
   )
 }
 
-/** A page change with S3 that writes nothing (Terminal, D-056). */
+/** A page change with S3 that writes nothing (/dev/null, a link in a card). */
 export function swapTo(href: string, navigate: (href: string) => void) {
   return once(() =>
     s3Swap(

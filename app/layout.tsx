@@ -6,6 +6,7 @@ import { pageTitle, robotsFor } from '../src/lib/metadata.ts'
 import { BOOT_SCRIPT } from '../src/plain/boot-script.ts'
 import { SiteFooter } from '../src/plain/site-footer.tsx'
 import { SiteHeader } from '../src/plain/site-header.tsx'
+import { TerminalHost } from '../src/plain/terminal-host.tsx'
 import { UniverseGate } from '../src/plain/universe-gate.tsx'
 import { Announcer } from '../src/ui/announcer.tsx'
 import { FailureNotice } from '../src/ui/failure-notice.tsx'
@@ -51,6 +52,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <Grain />
         <Announcer />
         <UniverseGate places={places} />
+        <TerminalHost />
       </body>
     </html>
   )

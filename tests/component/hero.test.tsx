@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { profile, taglineLine } from '../../content/index.ts'
 import { Hero } from '../../src/plain/home/hero.tsx'
 import { modeStore, resetModeStore } from '../../src/state/mode-store.ts'
+import { resetTerminalStore, terminalStore } from '../../src/state/terminal-store.ts'
 import { VIEW_KEY, resetViewChoiceMemory, visit } from '../../src/state/view-choice.ts'
 
 // contracts/hero-dom.md › Home page, universe mode; D-056, D-057, FR-018, FR-019.
@@ -72,9 +73,15 @@ describe('Hero', () => {
     expect(localStorage.getItem(VIEW_KEY)).toBe('universe')
   })
 
-  test('Terminal is a link to the map page (D-056)', () => {
+  test('Terminal is a button that asks for the terminal (feature 005)', async () => {
+    resetTerminalStore()
     renderHome()
-    expect(screen.getByRole('link', { name: 'Terminal' })).toHaveAttribute('href', '/system')
+    const button = screen.getByRole('button', { name: 'Terminal' })
+    expect(button).toHaveAttribute('aria-haspopup', 'dialog')
+    await userEvent.click(button)
+    expect(terminalStore().getState().phase).toBe('loading')
+    expect(button).toHaveAttribute('aria-busy', 'true')
+    act(() => resetTerminalStore())
   })
 
   test('plain view picks plain view and keeps focus on the hero heading', async () => {
