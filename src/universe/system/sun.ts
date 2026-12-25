@@ -28,8 +28,9 @@ export function createSun(): Body {
   )
   sun.add(new Mesh(track(new SphereGeometry(r, 40, 28)), outlineMaterial(0.09 * k)))
   const corona = new Group()
+  // It ends where its ink edges begin: overlapping in one plane, they would flicker.
   corona.add(
-    new Mesh(track(new RingGeometry(3.45 * k, 3.95 * k, 72)), flat(palette.orange, DoubleSide)),
+    new Mesh(track(new RingGeometry(3.47 * k, 3.93 * k, 72)), flat(palette.orange, DoubleSide)),
   )
   corona.add(
     new Mesh(track(new RingGeometry(4.25 * k, 4.45 * k, 72)), flat(palette.sun, DoubleSide)),
