@@ -34,7 +34,7 @@ The rules every feature must meet. They feed the Spec Kit constitution and each 
 | Shift | Boost |
 | E | Land |
 | F | Autopilot |
-| `` ` `` | Terminal |
+| Ctrl + `` ` `` | Terminal, everywhere; `` ` `` alone only in flight ([D-106](../decisions.md)) |
 | M | Mute |
 
 - **Focus:** always visible (dashed sun ring on an ink band, [D-046](../decisions.md)); focus moves into cards and the terminal and returns afterwards.

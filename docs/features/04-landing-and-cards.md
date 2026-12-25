@@ -61,7 +61,7 @@ Reference render: [explorations/space-real-system-study.html](../explorations/sp
 
 Every card has: **Take off** (and Esc) as a button at the bottom, **Share** (copy the URL), and a link to the same content in plain view.
 
-**The HUD while a card is open** ([D-097](../decisions.md)): Autopilot and Camera are disabled; Boost, the prompt and the hints are hidden; Observatory, Terminal and Plain view close the card first and then work as in flight.
+**The HUD while a card is open** ([D-097](../decisions.md)): Autopilot and Camera are disabled; Boost, the prompt and the hints are hidden; Observatory, Terminal and Plain view close the card first and then work as in flight. From feature 05 the card steps aside for the terminal and comes back ([D-104](../decisions.md)).
 
 **Take off:** reverses the swoop and the card animation; returns to flight near the destination.
 

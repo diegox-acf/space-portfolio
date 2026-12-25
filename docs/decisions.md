@@ -662,3 +662,31 @@ Study pages referenced below live in [explorations/](explorations/).
 - **Decided:** `cd` never moves the ship or changes the page. Only `open` travels (D-100).
 - **Why:** a folder such as `projects` isn't a place in the real solar system (D-084), and a real shell's `cd` does nothing else.
 - **Replaces** "in the universe, the autopilot flies there" in feature 05.
+
+**D-104 · Closing the terminal, with Back too, leaves everything as it was** · 2026-12-25 · From `/speckit-clarify` on feature 005
+- **Decided (Diego):** while the terminal is open, the browser's Back button or the phone's back swipe closes it and does nothing else, on phones and laptops. The address never changes, and once the terminal is closed, Back leads where it led before. A card that was open steps aside and comes back where the visitor was reading it.
+- **Why:** on a phone the terminal fills the screen, so Back is how many people will leave it; one swipe shouldn't also lose the place behind it. Back on a card already takes off instead of leaving the site.
+- **Rejected:** Back acting on what is behind the terminal; closing it with Back on phones only.
+- **Replaces** "Terminal closes the card first" in D-097.
+
+**D-105 · Every plain page has a `>_` button in its header** · 2026-12-25 · From `/speckit-clarify` on feature 005
+- **Decided (Diego):** "`>_` Terminal" on a laptop, only the icon on a phone.
+- **Why:** the terminal works over plain pages, and without a button nothing there opens it by touch.
+- **Rejected:** a button in the footer (few would find it); only the keyboard shortcut.
+- **Amends** D-042 (the header's links).
+
+**D-106 · The terminal's shortcut is Ctrl + backtick, and the backtick alone in flight** · 2026-12-25 · From `/speckit-clarify` on feature 005
+- **Decided (Diego):** Ctrl + backtick opens and closes the terminal everywhere. The backtick alone opens it only while the flight area has the focus, like F, E and C.
+- **Why:** WCAG 2.1.4 doesn't allow a single-key shortcut on every page unless it can be turned off. Ctrl + backtick is what VS Code uses for its terminal, so developers know it.
+- **Rejected:** the backtick alone everywhere with a switch in the footer; Ctrl + backtick only; no shortcut.
+- **Replaces** the backtick alone everywhere (feature 05, the key table in quality.md).
+
+**D-107 · On a phone, the keyboard opens only when the command line is tapped** · 2026-12-25 · From `/speckit-clarify` on feature 005
+- **Decided (Diego):** the terminal opens with the phone's keyboard closed. Tapping the command line opens it; tapping a chip never does.
+- **Why:** the chips open, read and travel without typing, and the text gets the whole screen. It also behaves the same on every phone: iPhones often don't let a page open the keyboard by itself after loading something.
+- **Rejected:** the keyboard open from the start, as the study drew it. The layout stays P2 (D-101).
+
+**D-108 · Tab completion is in the first version of the terminal** · 2026-12-25 · From `/speckit-clarify` on feature 005
+- **Decided (Diego):** Tab completes commands, folders and names; with several matches it completes the common part, and a second Tab lists them. On an empty command line Tab moves the focus, as everywhere else.
+- **Why:** developers press Tab within seconds, and it is little work.
+- **Rejected:** completing only a single match; leaving it for later.
