@@ -114,7 +114,7 @@
 - [x] T046 [US2] Add `Port.here` and `Port.go` (data-model.md › Port) in `src/universe/terminal-port.ts`, tested in `tests/unit/terminal-port.test.ts` and registered in `src/universe/universe.tsx`: hero at least half visible, flight, card elsewhere, the same card, `/dev/null`, and no when the hero is scrolled past or the flight is parked (research R5). It uses only the journey's existing actions, and `src/universe/address.ts` doesn't change again
 - [x] T047 [US2] Travel: `src/terminal/console.tsx` prints the line, waits, powers off and tells the host (its times are the terminal's own tokens); `src/plain/terminal-host.tsx` removes the step, keeps the pause, then asks the port or opens the page; links in the text (contracts/overlay.md › Travelling) until T043 passes
 - [ ] T048 [US2] Run the checks as in T022, then terminal-travel, terminal, flight-routes, continue, autopilot, landing and arrive one at a time
-- [ ] T049 [US2] Review: `ecc:typescript-reviewer` and `ecc:react-reviewer` in parallel (report only); fix in the main session
+- [x] T049 [US2] Review: `ecc:typescript-reviewer` and `ecc:react-reviewer` in parallel (report only); fix in the main session
 
 **Checkpoint**: the terminal is a second way to fly.
 

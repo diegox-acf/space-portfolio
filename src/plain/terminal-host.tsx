@@ -205,14 +205,16 @@ export function TerminalHost({ load = loadConsole }: { load?: LoadConsole }) {
     if (to === null || stepped) return
     trip.current = null
     const { port, tripStarted } = terminalStore().getState()
+    const stays = port?.here()?.at === to
     if (!port?.go(to)) {
-      if (to === pathname) focusHeading()
-      else {
-        awaited.current = new URL(to, window.location.href).pathname
-        router.push(to)
-      }
+      const target = new URL(to, window.location.href).pathname
+      if (target === pathname) focusHeading()
+      else awaited.current = target
+      if (to !== pathname) router.push(to)
     }
     tripStarted()
+    // The card it is at was invisible until now.
+    if (stays) returnFocus(opener.current)
   }, [phase, stepped, pathname, router])
 
   const leave = (how: 'gone' | 'crashed') => {

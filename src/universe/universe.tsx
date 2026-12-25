@@ -712,7 +712,7 @@ const underway = ({ scene, phase }: Pick<JourneyState, 'scene' | 'phase'>) =>
 /** Focus on the plain page's heading, once a poster swap has shown it. */
 const focusPage = () => focusHeading()
 
-/** At least half of the first screen is the hero (feature 005's overlay.md › Travelling). */
+/** At least half of the hero shows: of the screen, when the hero is taller (feature 005, O13). */
 function heroOnScreen(): boolean {
   const box = document.querySelector('.hero')?.getBoundingClientRect()
   if (!box) return false

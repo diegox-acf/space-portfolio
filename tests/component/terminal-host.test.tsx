@@ -369,6 +369,40 @@ describe('travelling (O13 to O19)', () => {
     expect(at()).toMatchObject({ phase: 'closed', paused: false })
   })
 
+  test('a link to a part of this page: the focus on its heading, nothing awaited', async () => {
+    asked = '/about#more'
+    await opened()
+    await off()
+    expect(router.push).toHaveBeenCalledExactlyOnceWith('/about#more')
+    expect(heading()).toHaveFocus()
+  })
+
+  test('the card it is at: the focus is back in it, once it shows again (O16)', async () => {
+    // As app/globals.css: an open card is invisible while everything waits.
+    const proto = HTMLElement.prototype as { checkVisibility?: () => boolean }
+    proto.checkVisibility = function (this: HTMLElement) {
+      return !(document.documentElement.hasAttribute('data-terminal') && this.closest('.land-card'))
+    }
+    render(
+      <>
+        {page()}
+        <div id="flight-area" tabIndex={0} />
+        <section className="land-card">
+          <h2 id="land-title" tabIndex={-1}>
+            Contact
+          </h2>
+        </section>
+      </>,
+    )
+    act(() => at().setPort(port({ here: () => ({ space: true, at: '/contact' }) })))
+    const title = document.getElementById('land-title')!
+    title.focus()
+    await act(async () => at().toggle())
+    await off()
+    expect(title).toHaveFocus()
+    delete proto.checkVisibility
+  })
+
   test('Back while it powers off: that page counts, and the trip is off (O12)', async () => {
     const go = vi.fn(() => true)
     const { rerender } = await opened()

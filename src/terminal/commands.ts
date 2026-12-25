@@ -87,10 +87,12 @@ const cd: Runner = ({ text: typed }, { tree, cwd }) => {
 const FAR = '/dev/null'
 const flies = (path: string, { space }: Here) => space && path !== FAR
 
+export const opening = (path: string) => text(`› OPENING ${path}`)
+
 /** What `open` says before it leaves (contracts/overlay.md › Travelling). */
-export function departure(path: string, here: Here): Line {
+function departure(path: string, here: Here): Line {
   if (here.at === path) return text('› YOU ARE HERE')
-  return text(flies(path, here) ? '› AUTOPILOT ENGAGED' : `› OPENING ${path}`)
+  return flies(path, here) ? text('› AUTOPILOT ENGAGED') : opening(path)
 }
 
 const open: Runner = ({ text: typed }, { tree, cwd, here }) => {

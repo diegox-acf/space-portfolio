@@ -30,7 +30,7 @@ import { terminal } from '../../tokens/generated/terminal.ts'
 import { onReducedMotionChange, reducedMotion } from '../plain/motion-preference.ts'
 import type { ConsoleProps } from '../plain/terminal-host.tsx'
 import { CommandLine } from './command-line.tsx'
-import { departure, prompt, run } from './commands.ts'
+import { opening, prompt, run } from './commands.ts'
 import { Output } from './output.tsx'
 import { Panel } from './panel.tsx'
 import { visitSession } from './session.ts'
@@ -172,7 +172,7 @@ export function Console({ phase, here, onExit, onGone, onTravel }: ConsoleProps)
       if (tree.places.has(pathname)) execute(`open ${pathname}`)
       else if (!leaving.current) {
         // An empty command: this one can't be typed, so it isn't in the history.
-        session.getState().ran('', [departure(href, host.current.here())])
+        session.getState().ran('', [opening(href)])
         depart(href)
       }
       rest()

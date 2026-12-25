@@ -310,6 +310,7 @@ describe('open (contracts/overlay.md › Travelling)', () => {
     expect(onTravel).toHaveBeenLastCalledWith('/stack')
   })
   test('another page of the site: it opens, and leaves no command behind', () => {
+    here = { space: true, at: null }
     withLinks({ href: '/colophon', text: 'Colophon' })
     expect(fireEvent.click(screen.getByRole('link', { name: 'Colophon' }))).toBe(false)
     expect(last()).toHaveTextContent('› OPENING /colophon')
