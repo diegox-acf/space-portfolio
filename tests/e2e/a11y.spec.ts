@@ -2,7 +2,8 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import { destinations } from '../../src/lib/destinations.ts'
 import { sitePages } from '../../src/lib/site-map.ts'
-import { expectAirborne, flyPaused, landAt } from './support/flight.ts'
+import { expectAirborne, flyPaused, landAt, pauseClock } from './support/flight.ts'
+import { rememberPlain } from './support/plain.ts'
 import { settled, test as universeTest, waitForUniverse } from './support/universe.ts'
 
 // FR-014, SC-006. Every route at both sizes.
@@ -22,6 +23,8 @@ async function focusRing(page: Page) {
 
 for (const path of routes) {
   test.describe(`a11y ${path}`, () => {
+    test.beforeEach(({ page }) => (path === '/' ? undefined : rememberPlain(page)))
+
     test('axe finds no WCAG 2.2 AA violations', async ({ page }) => {
       await page.goto(path)
       const result = await new AxeBuilder({ page })
@@ -399,7 +402,10 @@ universeTest.describe('the landing cards', () => {
         for (const id of oneOfEach) {
           await landAt(page, id)
           await settled(page)
+          // axe waits on timers, which stand still while the clock is paused.
+          await page.clock.resume()
           const results = await new AxeBuilder({ page }).include('.land-card').analyze()
+          await pauseClock(page)
           expect(
             results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`),
             id,

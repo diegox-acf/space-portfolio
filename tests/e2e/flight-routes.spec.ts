@@ -275,3 +275,93 @@ test.describe('with a card open', () => {
     expect(await page.evaluate(() => localStorage.getItem('sp:view'))).toBe('plain')
   })
 })
+
+// US3: Back and Forward between places (rules 8, 9, 11, 12), and links that stay plain (28, 29).
+test.describe('Back and Forward between places', () => {
+  const missions = destinations.filter((d) => d.group === 'Projects')
+  /** History: /, /system, then a card each for the first three missions. */
+  const threeCards = async (page: Page, reduce = true) => {
+    test.slow()
+    await flyPaused(page, { reduce })
+    await landAt(page, missions[0]!.id)
+    for (const next of missions.slice(1, 3)) {
+      await page.getByRole('button', { name: /Next mission/ }).click()
+      await expectLanded(page, next.id)
+    }
+  }
+
+  test('rule 8: each step flies there and lands, with its address and title (SC-006)', async ({
+    page,
+  }) => {
+    await threeCards(page)
+    const [a, b, c] = missions.map((d) => d.id) as [string, string, string]
+    const step = async (go: 'goBack' | 'goForward', id: string) => {
+      await page[go]()
+      await expectLanded(page, id)
+      await expect(page).toHaveTitle(
+        new RegExp(missions.find((d) => d.id === id)!.name.slice(1, -1)),
+      )
+    }
+    await step('goBack', b)
+    await step('goBack', a)
+    await step('goForward', b)
+    await step('goForward', c)
+    await step('goBack', b)
+    await step('goBack', a)
+    // Rule 9: the flight is behind the first card.
+    await page.goBack()
+    await expectAirborne(page, a)
+    // In flight, Forward flies there again.
+    await page.goForward()
+    await expectLanded(page, a)
+  })
+
+  test('rule 11: of two quick steps only the last counts', async ({ page }) => {
+    await threeCards(page)
+    await page.goBack()
+    await page.goBack()
+    await expect(page).toHaveURL((url) => url.pathname === missions[0]!.id)
+    await expectLanded(page, missions[0]!.id)
+  })
+
+  test('rule 12: steering on the way keeps the ship, and the address settles on /system', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'keys on a laptop')
+    await threeCards(page, false)
+    await page.goBack()
+    await stepUntilAttr(page, 'data-target', missions[1]!.id)
+    await page.keyboard.down('w')
+    await page.clock.runFor(100)
+    await page.keyboard.up('w')
+    await expect(flightHud(page)).not.toHaveAttribute('data-target')
+    await expect(page).toHaveURL(/\/system$/)
+  })
+
+  test('rule 10: all the way back to / closes the card, then returns to the hero', async ({
+    page,
+  }) => {
+    await threeCards(page)
+    await page.clock.resume()
+    await page.evaluate(() => history.go(-4))
+    await expectHero(page)
+  })
+
+  test('rules 28 and 29: a project opened from the home page stays plain, and Back finds the same spot', async ({
+    page,
+  }) => {
+    await page.goto('/')
+    await waitForUniverse(page, 'ready')
+    const link = page.locator(`main a[href="${missions[0]!.id}"]`).first()
+    await link.scrollIntoViewIfNeeded()
+    const place = await page.evaluate(() => window.scrollY)
+    expect(place).toBeGreaterThan(0)
+    await link.click()
+    await expect(page.getByRole('heading', { level: 1, name: missions[0]!.name })).toBeVisible()
+    await expect(flightHud(page)).toHaveCount(0)
+    await page.goBack()
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(place - 60)
+    expect(await page.evaluate(() => window.scrollY)).toBeLessThan(place + 60)
+  })
+})

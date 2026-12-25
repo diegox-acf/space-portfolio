@@ -301,3 +301,83 @@ test('ten launches and returns leave the GPU memory where the first return left 
   expect(last.geometries).toBe(first.geometries)
   expect(last.textures).toBe(first.textures)
 })
+
+// Feature 004 (T066, FR-040, SC-009): failures at a place, and what landings leave behind.
+const PLACE = '/contact'
+const landed = (page: Page) =>
+  expect(page.locator('.flight-hud')).toHaveAttribute('data-journey', 'landed', {
+    timeout: 60_000,
+  })
+
+test('a lost context with a card open: its page with the notice, and "try again" returns there', async ({
+  page,
+}) => {
+  test.slow()
+  await page.goto(PLACE)
+  await landed(page)
+  await loseContext(page)
+  await expectFlightFallback(page, [PLACE])
+  await expect(page.getByRole('heading', { level: 1, name: 'Contact' })).toBeVisible()
+  await tryAgain(page).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Contact' })).toBeFocused()
+  await landed(page)
+  await expect(page).toHaveURL(/\/contact$/)
+})
+
+test.describe('a shared link whose files fail', () => {
+  test.use({ allowedConsoleErrors: [/Failed to load resource|net::ERR_FAILED/i] })
+
+  test('its page stays with the notice, and "try again" arrives', async ({ page, request }) => {
+    test.slow()
+    const manifest = await readManifest(request)
+    const paths = new Set((manifest.system?.files ?? []).map((file) => file.path))
+    let broken = true
+    await page.route(
+      (url) => paths.has(url.pathname),
+      (route) => (broken ? route.abort('failed') : route.continue()),
+    )
+    await page.goto(PLACE)
+    await expectFlightFallback(page, [PLACE])
+    broken = false
+    await tryAgain(page).click()
+    await landed(page)
+  })
+})
+
+test.describe('a scene that crashes on the first frame of a shared link', () => {
+  test.use({ crashHook: true })
+
+  test('its page stays with the notice, and never leaves plain view', async ({ page }) => {
+    await page.addInitScript(() => Object.assign(window, { __spCrash: true }))
+    await page.goto(PLACE)
+    await expectFlightFallback(page, [PLACE])
+    await expect(page.getByRole('heading', { level: 1, name: 'Contact' })).toBeVisible()
+  })
+})
+
+test('ten landings and take-offs leave the GPU memory as after the first (SC-009)', async ({
+  page,
+}) => {
+  test.setTimeout(180_000)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await watchRenderers(page)
+  await page.goto(PLACE)
+  await landed(page)
+  const cycle = async () => {
+    await page.keyboard.press('Escape')
+    await expect(page.locator('.flight-hud')).toHaveAttribute('data-journey', 'approaching', {
+      timeout: 15_000,
+    })
+    const memory = await renderers(page)
+    await page.getByRole('button', { name: /^Land/ }).click()
+    await landed(page)
+    await expect(page).toHaveURL(/\/contact$/)
+    return memory
+  }
+  const first = await cycle()
+  let last = first
+  for (let i = 1; i < 10; i++) last = await cycle()
+  expect(last.count).toBe(1)
+  expect(last.geometries).toBe(first.geometries)
+  expect(last.textures).toBe(first.textures)
+})

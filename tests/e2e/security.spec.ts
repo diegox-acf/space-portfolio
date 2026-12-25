@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { inlineScripts } from '../../scripts/finalize-export.ts'
 import { sitePages } from '../../src/lib/site-map.ts'
 import { test as universeTest, waitForUniverse } from './support/universe.ts'
+import { rememberPlain } from './support/plain.ts'
 
 // contracts/headers.md (research R1, D-045) and FR-026: no cookies, nothing from other domains.
 const HOST_HEADERS: Record<string, string> = {
@@ -111,6 +112,9 @@ test.describe('policy tag in the page source', () => {
 })
 
 test.describe('page policy', () => {
+  // Plain pages: the universe has its own checks below.
+  test.beforeEach(({ page }) => rememberPlain(page))
+
   for (const { path } of sitePages) {
     test(`${path}: the policy is the first thing after the charset, and nothing is blocked`, async ({
       page,

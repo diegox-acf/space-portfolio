@@ -1,5 +1,9 @@
 import { expect, test } from '@playwright/test'
 import { sitePages } from '../../src/lib/site-map.ts'
+import { rememberPlain } from './support/plain.ts'
+
+// The plain pages themselves (feature 004: a place's address arrives in the universe).
+test.beforeEach(({ page }) => rememberPlain(page))
 
 // FR-004, D-042, SC-005, FR-007
 const laptopLinks = ['Projects', 'Experience', 'About', 'Contact', 'Map']

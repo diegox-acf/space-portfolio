@@ -1,5 +1,9 @@
 import { expect, test } from '@playwright/test'
 import { sitePages } from '../../src/lib/site-map.ts'
+import { rememberPlain } from './support/plain.ts'
+
+// The plain pages themselves (feature 004: a place's address arrives in the universe).
+test.beforeEach(({ page }) => rememberPlain(page))
 
 // US5, SC-010, contracts/routes.md: link-preview tags on every page type, and the crawl files.
 const ONE_OF_EACH = [
