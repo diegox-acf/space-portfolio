@@ -4,8 +4,8 @@
 
 | Layer | What it is | Who it serves |
 |---|---|---|
-| **Observatory** (landing) | A night hill with a small observatory dome. Above it hangs the **black hole**, eating the name **DIEGO✦**. Drag to look around the visitor's real night sky, where Diego's skills form constellations. | Everyone. Calm, readable, a strong first impression. |
-| **Solar system** (playable) | After **▶ Launch**, a small retro-poster solar system. You fly a ship; every object holds content. Landing swoops the camera into orbit and opens a card. | Visitors who want to explore and play. |
+| **Observatory** (landing) | A night hill with a small observatory dome. Above it hangs the **black hole**, eating the name **DIEGO✦**. Drag to look around the visitor's real night sky, where Diego's skills form constellations. A cartoon. | Everyone. Calm, readable, a strong first impression. |
+| **Solar system** (playable) | After **▶ Launch**, the real solar system in the retro-poster style ([D-084](../decisions.md)). You fly a ship from Earth; Diego's work lives on real bodies, and his projects are space missions. Landing swoops the camera into orbit and opens a card. | Visitors who want to explore and play. |
 
 Two more ways in, always available:
 
@@ -16,16 +16,20 @@ Two more ways in, always available:
 
 ```
  ☀  Sun ............................ About (Diego at the centre)
- ·  Satellite ring .................. Stack
- ⌂  Space station ................... Experience: 5 docked modules = 5 roles
- ⟟  Relay beacon (beside station) ... Contact (also always in the HUD)
- ●  Planets 1–3 ..................... featured projects, newest
- ∴  Asteroid belt ................... 4 experiments (small projects)
- ●  Planets 4–6 ..................... featured projects, older
- ☁  Nebula .......................... /now: ~3 protostars, things in progress
- ◇  4 deep-space probes ............. extras (certifications, talks, open source…)
- ◉  Black hole ...................... /dev/null: abandoned projects + lessons, feed the void
- ?  Past the edge, unlisted ......... Planet 404 (easter egg)
+ ●  Mercury, Venus .................. project missions
+ ◍  Earth (home, where the flight starts) ... Contact
+      ⌂  Space station, low orbit ... Experience: 5 docked modules = 5 roles
+      ·  Six satellites ............. Stack, one per category
+      ◐  The Moon ................... a project mission (the newest goes nearest home)
+ ●  Mars ............................ a project mission
+ ∴  Main asteroid belt .............. 4 experiments (named asteroids)
+ ●  Jupiter, Saturn ................. project missions
+ ○  Uranus, Neptune ................. scenery (missions 7 and 8 if they come)
+ ∴  Kuiper belt, Pluto .............. scenery
+ ◇  4 probes leaving the system ..... extras (certifications, talks, open source…)
+ ☄  A comet passing through ......... /now
+ ?  Past the edge, never found ...... Planet 404, which is Planet Nine (easter egg)
+ ◉  Far beyond, toward the galactic centre ... the black hole: /dev/null
 ```
 
 ## What each object holds
@@ -33,21 +37,22 @@ Two more ways in, always available:
 | Object | Content | URL | Notes |
 |---|---|---|---|
 | Sun | About: full name, bio, the mission patch, links | `/about` | Fly into the light to read about Diego. |
-| Satellite ring | Stack, grouped by "star type": core = bright giants, regular = main sequence, occasional = dwarfs | `/stack` | A nod to Diego's infrastructure work: satellites in formation. |
-| Space station | Experience as a mission log; each of the 5 roles is a docked module with a mission patch (company, dates, what shipped) | `/experience` | One destination; the card lets you step through the modules. |
-| Relay beacon | Contact: email, social links | `/contact` | Clicking email plays a small "transmission" animation. Placed near the start on purpose: the most important action is never far. |
-| Planets 1–6 | Featured projects | `/projects/<slug>` | Size = scope, orbit order = recency (newest closest to the sun), 0–2 moons = sub-features. |
-| Asteroid belt | 4 experiments, each a named rock among plain decorative rocks | `/experiments/<slug>` | Lets the world grow without new planets. |
-| Nebula | `/now`: ~3 protostars, things Diego is learning or building | `/now` | A protostar becomes a planet when shipped. |
-| Deep-space probes | 4 extras (certifications, talks, open source…) | `/extras/<slug>` | Rewards exploring the outer system. |
-| Black hole | `/dev/null`: 2–3 abandoned projects with lessons; feed the void; gravity trap | `/dev/null` | The same black hole as the hero, seen up close. |
-| Planet 404 | A personal card with things not on the CV, a secret command, a collectible patch | none (see [11-easter-egg](../features/11-easter-egg.md)) | Not in the autopilot or `ls`. Also the site's 404 page. |
+| Earth | Contact: email, social links | `/contact` | Home: the flight starts beside it, so the most important action is never far. Clicking email plays a small "transmission" animation. |
+| Space station | Experience as a mission log; each of the 5 roles is a docked module with a mission patch (company, dates, what shipped) | `/experience` | Low Earth orbit at 51.6°, like the ISS. One destination; the card steps through the modules. |
+| Six satellites | Stack, one satellite per category; the card groups every tool by "star type" (core = bright giants, regular = main sequence, occasional = dwarfs) and category | `/stack` | Two in each of three planes at 55°, like Galileo's navigation satellites. A nod to Diego's infrastructure work. |
+| Missions (6) | Featured projects | `/projects/<slug>` | The newest goes nearest home: the Moon, Venus, Mars, Mercury, Jupiter, Saturn. Scope sets the craft: S flyby, M orbiter, L lander (on a gas giant, an orbiter with an entry probe). Sub-features are the craft's instruments. |
+| Main asteroid belt | 4 experiments, each a named asteroid among plain rocks | `/experiments/<slug>` | Lets the work grow without new missions. |
+| Probes | 4 extras (certifications, talks, open source…) | `/extras/<slug>` | Leaving the system past the Kuiper belt, like the Voyagers. Rewards exploring the outer system. |
+| Comet | `/now`: the things Diego is learning or building right now | `/now` | Passing through on a long ellipse, its tails pointing away from the sun. Feature 07 decides how the items show. |
+| Black hole | `/dev/null`: 2–3 abandoned projects with lessons; feed the void; gravity trap | `/dev/null` | The same black hole as the hero. Drawn far beyond the system in the real direction of the galactic centre: a cartoon allowance ([D-086](../decisions.md)). |
+| Planet 404 (Planet Nine) | A personal card with things not on the CV, a secret command, a collectible patch | none (see [11-easter-egg](../features/11-easter-egg.md)) | The planet astronomers predict but have never found. Not in the autopilot or `ls`. Also the site's 404 page. |
+| Uranus, Neptune, Pluto, the Kuiper belt | Scenery | – | A short note on click; not in the autopilot. |
 
 Free flight without a card is `/system`.
 
 ## Autopilot menu
 
-Grouped so 20+ destinations never become one long list. Planet 404 is never listed.
+Grouped so 20+ destinations never become one long list. Scenery and Planet 404 are never listed.
 
 ```
 About · Now · Projects ▸ 6 · Experiments ▸ 4 · Experience · Stack · Extras ▸ 4 · /dev/null · Contact
@@ -55,24 +60,27 @@ About · Now · Projects ▸ 6 · Experiments ▸ 4 · Experience · Stack · Ex
 
 ## Metaphor rules
 
-- **Every object maps to real content or a real action.** Decoration (plain asteroids, background stars) only supports the poster look.
-- **Size = scope, distance = recency, moons = sub-features.** Positions are derived from content (dates, scope), not placed by hand, so adding a project re-arranges the system by itself.
+- **Real astronomy first** ([D-084](../decisions.md)). Every body, orbit, moon and tilt is real. Distances, sizes and the clocks are bent only so the system can be flown, and the bends are stated in [design/world-3d.md](../design/world-3d.md). When something doesn't fit real astronomy, ask Diego before building it. The hero is a cartoon and exempt.
+- **Every object maps to real content or a real action.** Decoration (plain asteroids, background stars, the scenery planets) only supports the poster look.
+- **Newest nearest home, scope = craft, sub-features = instruments.** Missions are placed from content (dates, scope), not by hand, so adding a project re-arranges them by itself.
+- **Positions are today's.** Planets start where they really are on the visit's date, and Earth's day and night follow the real time ([D-085](../decisions.md)).
 - **The black hole appears twice:** the hero (eats the name) and `/dev/null` (eats abandoned work and visitors' text). It is the same object at a different scale.
 - **The Observatory and the system show the same stack:** constellations from the ground, satellites in space.
 
-## Layout sketch (top view, not to scale)
+## Layout sketch (top view, log scale, positions change with the date)
 
 ```
-                                   · probe
-        ☁ nebula                                        · probe
-                  ○ planet 6
-     ○ planet 5          ∴ ∴ ∴ asteroid belt ∴ ∴
-                ○ planet 3      ○ planet 2
-   · probe            ⌂ station  ⟟ beacon               ◉ black hole
-                 ·  · ☀ sun ·  ·    ○ planet 1
-                  satellite ring
-              ○ planet 4                          · probe
-                                                                    ? (edge)
+                                                        ◇ probes, leaving
+                     ○ Neptune
+        ∴ Kuiper belt ∴                    ☄ comet, falling in
+                                ○ Uranus
+             ● Saturn
+                         ∴ ∴ main belt ∴ ∴
+     ● Jupiter                 ● Mars
+                      ● Venus          ◍ Earth · ◐ Moon · ⌂ · satellites
+                           ☀ sun   ● Mercury
+                                                              ? (past the edge)
+   ◉ black hole, far beyond (toward the galactic centre)
 ```
 
-Final positions and scale are tuned in [features/03-launch-and-flight.md](../features/03-launch-and-flight.md) and [design/world-3d.md](../design/world-3d.md).
+The scale rules, the clocks and the budgets are in [design/world-3d.md](../design/world-3d.md); the reference render is [explorations/space-real-system-study.html](../explorations/space-real-system-study.html).

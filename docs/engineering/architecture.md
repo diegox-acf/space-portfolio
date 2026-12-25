@@ -27,16 +27,16 @@ On the home page in universe mode, the Observatory hero is the first screen and 
 | `/` | Home with all sections | Observatory hero, the plain sections below ([D-057](../decisions.md)) |
 | `/system` | Map as a list | Free flight, no card |
 | `/about` | About | Landed on the sun |
-| `/stack` | Stack | Landed on the satellite ring |
+| `/stack` | Stack | Landed at the satellites around Earth |
 | `/experience` | Mission log | Landed at the station |
-| `/contact` | Contact | Landed at the relay beacon |
-| `/projects/[slug]` | Project | Landed on the planet |
+| `/contact` | Contact | Landed on Earth ([D-086](../decisions.md)) |
+| `/projects/[slug]` | Project | Landed at the mission (its craft and body) |
 | `/experiments/[slug]` | Experiment | Landed on the asteroid |
 | `/extras/[slug]` | Extra | Landed on the probe |
-| `/now` | Now | Landed in the nebula |
-| `/dev/null` | Graveyard | Landed at the black hole |
+| `/now` | Now | Landed at the comet |
+| `/dev/null` | Graveyard | Landed at the black hole (feature 06; its plain page until then, [D-090](../decisions.md)) |
 | `/colophon` | How the site is built | None: always a plain page (the terminal prints the same text) |
-| `/projects`, `/experiments`, `/extras` | Forward to that section of the home page | Decided in feature 04 |
+| `/projects`, `/experiments`, `/extras` | Forward to that section of the home page | The same forward ([D-093](../decisions.md)) |
 | not found (`404.html`) | Planet 404 poster | Planet 404 |
 
 Dynamic segments are generated at build time (`generateStaticParams`) from the content layer.
@@ -49,7 +49,7 @@ Dynamic segments are generated at build time (`generateStaticParams`) from the c
 
 ```
 loading → hero → warping → flying ⇄ approaching ⇄ landing → landed → takingOff → flying
-hero ⇄ (returning) ⇄ flying          deepLink → printIn → landed          any → trapped → flying
+hero ⇄ (returning) ⇄ flying          address → printing → landed          any → trapped → flying
 terminal is an overlay flag, not a state
 ```
 
@@ -58,7 +58,7 @@ terminal is an overlay flag, not a state
 | Slice | Holds |
 |---|---|
 | `mode` | plain / universe, device tier, reduced motion, pointer type |
-| `journey` | state machine value, current scene, current and previous destination. Feature 03: `src/state/journey-store.ts` holds scene, phase (`hero`, `warping`, `flying`, `approaching`, `returning`, `parked`), camera view, autopilot, in range and last destination ([D-080](../decisions.md)) |
+| `journey` | state machine value, current scene, current and previous destination. Feature 03: `src/state/journey-store.ts` holds scene, phase (`hero`, `warping`, `flying`, `approaching`, `returning`, `parked`), camera view, autopilot, in range and last destination ([D-080](../decisions.md)). Feature 04 adds the phases `printing`, `landing`, `landed` and `takingOff`, where the visit is landed, and the last place asked for ([D-095](../decisions.md)) |
 | `flight` | ship position/velocity (kept outside React renders; read in `useFrame`) |
 | `ui` | card open, terminal open. From feature 03, the autopilot and the first-flight hint live in the journey store ([D-080](../decisions.md)) |
 | `prefs` | muted, ship cursor on, plain view chosen, reduced motion chosen (persisted) |
@@ -70,10 +70,11 @@ Hot per-frame data (ship transform, pointer) lives in refs or transient store re
 
 ## URL ⇄ world sync
 
-- Landing → `router.push(route)` (shallow; the layout and canvas persist). Taking off → `/system`.
+- Landing → `router.push(route)` when the card opens (the page changes under the flight; the layout and canvas persist). Taking off → back to the `/system` behind it, or `/system` replaces the card's address ([D-095](../decisions.md)). All rules: `specs/004-landing-and-cards/contracts/routes.md`.
 - Route change from outside (Back/Forward, terminal `cd`, a link) → the store sees the new destination → autopilot hop + landing.
-- First load on a destination route → deep link path (S4 print-in, mount in orbit).
-- **Feature 03 ([D-081](../decisions.md)):** the journey decides the scene and the address follows. Launch pushes `/system` at the warp's swap point; `/` while the System shows plays the return; Land and Terminal stand-ins **park** the flight (hidden, paused) until features 04 and 05; arriving at `/system` never launches on its own. Rules: `specs/003-launch-and-flight/contracts/flight-routes.md`.
+- First load on a destination route → the plain page, then the deep link path (S4 print-in, mount in orbit), unless the visitor has started to use the page or loading took over 8 s ([D-091](../decisions.md), [D-096](../decisions.md)).
+- A link followed from plain content stays plain ([D-092](../decisions.md)).
+- **Feature 03 ([D-081](../decisions.md)):** the journey decides the scene and the address follows. Launch pushes `/system` at the warp's swap point; `/` while the System shows plays the return; the Terminal stand-in **parks** the flight (hidden, paused) until feature 05, and `/dev/null` until feature 06 ([D-090](../decisions.md)); arriving at `/system` through history or a link never launches on its own.
 
 ## Content pipeline
 
@@ -94,7 +95,8 @@ content/*.ts  ──(zod validation at build)──►  typed content
 1. HTML + critical CSS (plain content) paint first. The head script sets a provisional `data-view` from `sp:view` and a cheap WebGL2 check, so the hero stage causes no layout shift ([D-062](../decisions.md)).
 2. After first paint (idle callback): the capability chunk (WebGL2, detect-gpu with self-hosted data, connection) decides → if universe, the loader streams the files listed in `universe/files.json` (written by the finalize step) for real byte progress, then imports the R3F chunk + Observatory from the browser cache ([D-062](../decisions.md)).
 3. While the hero is showing (idle, once ready): `import()` the System scene chunk (marker `sp:system-entry`); it only defines functions, so nothing is built until Launch. The finalize step lists its files as a `system` group in `universe/files.json`, and `check:size` adds them to the whole-world line ([D-080](../decisions.md)).
-4. On demand: terminal chunk + VT323 font; ambient audio after the first click; star catalogue with the hero.
+4. On a destination's address or `/system` ([D-096](../decisions.md)): the page paints and stays; after the same check, the hero's and the System's files load, and the layer mounts invisible but full size with the System as its first scene. S4 plays after its first frame. The System's chunk also holds the cards, which reuse `src/ui/cards/` ([D-095](../decisions.md)).
+5. On demand: terminal chunk + VT323 font; ambient audio after the first click; star catalogue with the hero.
 
 ## Folder structure
 

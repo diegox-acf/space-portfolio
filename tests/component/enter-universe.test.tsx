@@ -72,3 +72,70 @@ describe('Enter the universe', () => {
     expect(control()).toBeNull()
   })
 })
+
+describe('Enter the universe on a place’s own page (feature 004, routes.md rules 25 to 27)', () => {
+  const places = ['/about']
+  const at = (path: string) => window.history.replaceState({}, '', path)
+  afterEach(() => at('/'))
+  const button = () => screen.queryByRole('button')
+
+  test('it loads behind the page, counts up, and a second press stops it', async () => {
+    at('/about')
+    render(<EnterUniverse places={places} />)
+    act(() => store().stayPlain(true))
+    await userEvent.click(control()!)
+    expect(store()).toMatchObject({
+      universe: 'checking',
+      view: 'plain',
+      arrival: { path: '/about', by: 'button' },
+    })
+    expect(push).not.toHaveBeenCalled()
+    act(() => {
+      store().checked('high')
+      store().setProgress({
+        manifest: 'listed',
+        bytesRead: 42,
+        bytesTotal: 100,
+        codeLoaded: false,
+      })
+    })
+    expect(button()).toHaveTextContent('Entering… 42%')
+    // The name stays still while the count runs.
+    expect(button()).toHaveAccessibleName('Entering… press to stop')
+    await userEvent.click(button()!)
+    expect(store()).toMatchObject({ universe: 'off', arrival: null })
+    expect(control()).not.toBeNull()
+  })
+
+  test('hidden while a shared link loads; there when the page wins', () => {
+    at('/about')
+    render(<EnterUniverse places={places} />)
+    act(() => {
+      store().arrive('/about')
+      store().checked('high')
+    })
+    expect(button()).toBeNull()
+    act(() => store().giveUp())
+    expect(control()).not.toBeNull()
+  })
+
+  test('on a page opened from the hero’s sections, with the universe loaded (D-092)', () => {
+    at('/about')
+    render(<EnterUniverse places={places} />)
+    act(() => {
+      store().start()
+      store().checked('high')
+      store().firstFrame()
+    })
+    expect(control()).not.toBeNull()
+  })
+
+  test('a page that is no place opens the hero', async () => {
+    at('/colophon')
+    render(<EnterUniverse places={places} />)
+    act(() => store().stayPlain(true))
+    await userEvent.click(control()!)
+    expect(store().arrival).toBeNull()
+    expect(push).toHaveBeenCalledWith('/')
+  })
+})

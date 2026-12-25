@@ -1,170 +1,198 @@
-import { motion } from '../../../tokens/generated/tokens.ts'
 import { destinationList, type DestinationGroup } from '../../lib/destinations.ts'
-import { LAYOUT, type PaletteName } from '../system/layout.ts'
+import {
+  BODY_NAMES,
+  MISSION_BODIES,
+  missions as missionsOf,
+  type Mission,
+} from '../../lib/missions.ts'
+import { motion } from '../../../tokens/generated/tokens.ts'
+import { BODIES, type BodyId } from '../system/bodies.ts'
+import { LAYOUT } from '../system/layout.ts'
+import { arrivalDistance } from './autopilot.ts'
 
-// The System's destinations as plain data, built from the sorted content (data-model.md ›
-// Destination). The scene makes its objects from this; the logic modules place and test against it.
+// The System's destinations and scenery as plain data, built from the sorted content (data-model.md ›
+// Destination, › Scenery; contracts/world.md). The scene makes its objects from this; places.ts says
+// where everything is, and the other logic modules test against that.
 
 export type DestinationKind =
-  'sun' | 'ring' | 'station' | 'beacon' | 'planet' | 'asteroid' | 'nebula' | 'probe' | 'blackHole'
+  | 'sun'
+  | 'earth'
+  | 'station'
+  | 'satellites'
+  | 'mission'
+  | 'asteroid'
+  | 'probe'
+  | 'comet'
+  | 'black-hole'
+
+/** How a landing frames the place (data-model.md › Framing). */
+export interface Framing {
+  /** The radius the camera's distance counts from. */
+  radius: number
+  /** The closest the camera sits, in world units. */
+  min: number
+  /** Where from: Earth's sunlit side, beside the lander or the comet's tail, away from Earth, or
+   * the side the camera came from. */
+  side: 'sunlit' | 'beside' | 'outward' | 'approach'
+}
 
 export interface Destination {
   id: string
   kind: DestinationKind
   name: string
   group: DestinationGroup
+  /** What it is, under its name on the label. */
   label: string
-  orbit: number
-  size: number
-  angle0: number
-  colour: PaletteName
-  moons: number
+  /** The body it circles or sits on. */
+  host: BodyId | null
+  radius: number
+  /** In range when the ship is this close to its surface. */
+  reach: number
+  /** Only /dev/null isn't, until feature 06 (FR-026). */
+  landable: boolean
+  framing: Framing
+  /** Modules, satellites. */
   parts: number
-  /** Whether it moves along its orbit (D-078). */
-  orbits: boolean
-  /** Seconds per orbit, when not the default for its radius. */
-  period?: number
 }
 
-type Lists = {
-  projects: readonly {
-    slug: string
-    title: string
-    scope: 'S' | 'M' | 'L'
-    moons: readonly unknown[]
-    palette?: string
-  }[]
+export interface Scenery {
+  id: BodyId | 'black-hole'
+  name: string
+  note: string
+}
+
+export type WorldLists = {
+  projects: readonly { slug: string; title: string; scope: 'S' | 'M' | 'L' }[]
   experiments: readonly { slug: string; title: string }[]
   extras: readonly { slug: string; title: string }[]
   roles: readonly unknown[]
+  stack: readonly { category: string }[]
 }
 
-const LABEL: Record<DestinationKind, string> = {
-  sun: 'sun',
-  ring: 'ring',
-  station: 'station',
-  beacon: 'relay beacon',
-  planet: 'planet',
-  asteroid: 'asteroid',
-  nebula: 'nebula',
-  probe: 'probe',
-  blackHole: 'black hole',
+const LABEL: Record<Exclude<DestinationKind, 'mission'>, string> = {
+  sun: 'the sun',
+  earth: 'Earth · home',
+  station: 'space station · in Earth orbit',
+  satellites: 'satellites around Earth',
+  asteroid: 'asteroid · main belt',
+  probe: 'probe · leaving the solar system',
+  comet: 'comet · passing through',
+  'black-hole': 'black hole · far beyond the system',
 }
 
-/** The station's period at its own radius, from the study's 140 s at radius 12. */
-const stationPeriod =
-  LAYOUT.station.period12 * Math.pow(LAYOUT.station.orbit / motion.orbits.innerRadius, 1.5)
+const A = motion.autopilot
+const F = motion.framing
 
-export function buildWorld(lists: Lists): Destination[] {
-  const base = (
-    kind: DestinationKind,
-    entry: { id: string; name: string; group: DestinationGroup },
-    place: Pick<Destination, 'orbit' | 'size' | 'angle0' | 'colour' | 'orbits'> &
-      Partial<Destination>,
-  ): Destination => ({
-    ...entry,
-    kind,
-    label: LABEL[kind],
-    moons: 0,
-    parts: 0,
-    ...place,
-  })
+/** The reach on the open plane. */
+const openReach = (radius: number) => radius * A.rangeScale + A.rangePad
 
-  let planet = 0
-  let rock = 0
-  let probe = 0
-  return destinationList(lists).map((entry) => {
+/** How far out a mission counts, past its body's surface: the craft is part of the place. */
+const missionRadius = (host: BodyId) => BODIES[host].size + (host === 'moon' ? 0.15 : 0.2)
+
+export function buildWorld(lists: WorldLists): Destination[] {
+  const missions = missionsOf(lists.projects)
+  const categories = new Set(lists.stack.map((item) => item.category)).size
+  let project = 0
+  return destinationList(lists).flatMap((entry): Destination[] => {
+    const make = (
+      kind: Exclude<DestinationKind, 'mission'>,
+      radius: number,
+      more: Partial<Destination> = {},
+    ): Destination => ({
+      ...entry,
+      kind,
+      label: LABEL[kind],
+      host: null,
+      radius,
+      reach: openReach(radius),
+      landable: true,
+      framing: { radius, min: F.min, side: 'approach' },
+      parts: 0,
+      ...more,
+    })
     switch (entry.group) {
       case 'About':
-        return base('sun', entry, {
-          orbit: 0,
-          size: LAYOUT.sun.radius,
-          angle0: 0,
-          colour: 'sun',
-          orbits: false,
-        })
-      case 'Stack':
-        return base('ring', entry, {
-          orbit: LAYOUT.ring.orbit,
-          size: LAYOUT.ring.size,
-          angle0: 0,
-          colour: 'cream',
-          orbits: false,
-          parts: LAYOUT.ring.satellites,
-        })
+        return [make('sun', LAYOUT.sun.radius)]
+      case 'Contact':
+        return [
+          make('earth', BODIES.earth.size, {
+            host: 'earth',
+            reach: 1.7,
+            framing: { radius: BODIES.earth.size, min: F.min, side: 'sunlit' },
+          }),
+        ]
       case 'Experience':
-        return base('station', entry, {
-          orbit: LAYOUT.station.orbit,
-          size: LAYOUT.station.size,
-          angle0: LAYOUT.station.angle0,
-          colour: 'cream',
-          orbits: true,
-          period: stationPeriod,
-          parts: lists.roles.length,
-        })
-      case 'Contact': {
-        // On the station's holder, to its side: same period, a slightly wider orbit, a little ahead.
-        const { orbit, angle0 } = LAYOUT.station
-        return base('beacon', entry, {
-          orbit: Math.hypot(orbit, LAYOUT.beacon.offset),
-          size: LAYOUT.beacon.size,
-          angle0: angle0 + Math.atan2(LAYOUT.beacon.offset, orbit),
-          colour: 'red',
-          orbits: true,
-          period: stationPeriod,
-        })
+        return [
+          make('station', LAYOUT.station.radius, {
+            host: 'earth',
+            reach: 0.9,
+            framing: { radius: LAYOUT.station.radius, min: F.min, side: 'outward' },
+            parts: lists.roles.length,
+          }),
+        ]
+      case 'Stack': {
+        const { radius } = LAYOUT.satellites
+        return [
+          make('satellites', radius, {
+            host: 'earth',
+            // As far out as the autopilot stops, and a little more.
+            reach: arrivalDistance(radius) - radius + 0.4,
+            framing: { radius: 1.4, min: F.min, side: 'approach' },
+            parts: categories,
+          }),
+        ]
       }
       case 'Projects': {
-        const slot = planet++
-        const project = lists.projects[slot]!
-        return base('planet', entry, {
-          orbit: LAYOUT.planets.orbits[slot] ?? LAYOUT.planets.orbits.at(-1)!,
-          size: LAYOUT.planets.size[project.scope],
-          angle0: LAYOUT.planets.angle0(slot),
-          colour: (project.palette as PaletteName | undefined) ?? LAYOUT.planets.colours[slot]!,
-          orbits: true,
-          moons: project.moons.length,
-          label: slot === 0 ? 'planet · newest' : 'planet',
-        })
+        const mission: Mission | undefined = missions[project++]
+        // Rule V13 stops a ninth project at build time; here it only must not break the scene.
+        if (!mission) return []
+        const host = mission.body
+        const radius = missionRadius(host)
+        const isMoon = host === 'moon'
+        const ringed = BODIES[host].rings.length > 0
+        return [
+          {
+            ...make('sun', radius),
+            kind: 'mission',
+            label: mission.kicker,
+            host,
+            reach: isMoon ? 1.2 : openReach(radius),
+            framing: isMoon
+              ? { radius: 0.75, min: F.minMoon, side: 'beside' }
+              : { radius: ringed ? BODIES[host].size * 1.7 : radius, min: F.min, side: 'approach' },
+          },
+        ]
       }
-      case 'Experiments': {
-        const k = rock++
-        return base('asteroid', entry, {
-          orbit: LAYOUT.belt.orbit,
-          size: LAYOUT.belt.size,
-          angle0: LAYOUT.belt.angles[k % LAYOUT.belt.angles.length]!,
-          colour: LAYOUT.belt.colours[k % LAYOUT.belt.colours.length]!,
-          orbits: true,
-          period: LAYOUT.belt.period,
-        })
-      }
+      case 'Experiments':
+        return [make('asteroid', LAYOUT.belt.radius)]
       case 'Now':
-        return base('nebula', entry, {
-          orbit: LAYOUT.nebula.orbit,
-          size: LAYOUT.nebula.size,
-          angle0: LAYOUT.nebula.angle0,
-          colour: 'teal',
-          orbits: false,
-        })
-      case 'Extras': {
-        const k = probe++
-        return base('probe', entry, {
-          orbit: LAYOUT.probes.orbit + (k % 2) * LAYOUT.probes.step,
-          size: LAYOUT.probes.size,
-          angle0: LAYOUT.probes.angles[k % LAYOUT.probes.angles.length]!,
-          colour: 'cream',
-          orbits: false,
-          parts: lists.extras.length,
-        })
-      }
+        return [
+          make('comet', LAYOUT.comet.radius, {
+            framing: { radius: 2.6, min: F.min, side: 'beside' },
+          }),
+        ]
+      case 'Extras':
+        return [make('probe', LAYOUT.probes.radius)]
       case '/dev/null':
-        return base('blackHole', entry, {
-          orbit: LAYOUT.blackHole.orbit,
-          size: LAYOUT.blackHole.size,
-          angle0: LAYOUT.blackHole.angle0,
-          colour: 'void',
-          orbits: false,
-        })
+        return [make('black-hole', LAYOUT.blackHole.radius, { landable: false })]
     }
   })
+}
+
+/** Bodies no mission goes to, in the missions' order and then Pluto, and the black hole (FR-009). */
+export function buildScenery(lists: Pick<WorldLists, 'projects'>): Scenery[] {
+  const taken = new Set<BodyId>(missionsOf(lists.projects).map((m) => m.body))
+  const free = [...MISSION_BODIES, 'pluto' as const].filter((id) => !taken.has(id))
+  return [
+    ...free.map((id) => ({
+      id,
+      name: BODY_NAMES[id],
+      note: `${BODY_NAMES[id]}: no mission yet.`,
+    })),
+    {
+      id: 'black-hole',
+      name: 'The black hole',
+      note: 'The black hole is far beyond the solar system.',
+    },
+  ]
 }

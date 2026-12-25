@@ -188,6 +188,111 @@ describe('Universe status transitions', () => {
   })
 })
 
+describe('an arrival by address (feature 004, data-model.md › Arrival)', () => {
+  const arrival = { path: '/about', by: 'address' } as const
+  beforeEach(() => {
+    store = createModeStore('plain')
+  })
+  const load = () => {
+    state().arrive('/about')
+    state().checked('high')
+  }
+
+  test('the page stays while the universe loads, until the print-in starts', () => {
+    state().arrive('/about')
+    expect(state()).toMatchObject({ universe: 'checking', view: 'plain', arrival })
+    state().checked('high')
+    expect(state()).toMatchObject({ universe: 'loading', view: 'plain', canEnter: true, arrival })
+    state().firstFrame()
+    expect(state()).toMatchObject({ universe: 'ready', view: 'plain', arrival })
+    state().printing()
+    expect(state()).toMatchObject({ universe: 'ready', view: 'universe', arrival: null })
+    expect(localStorage.getItem(VIEW_KEY)).toBeNull()
+  })
+
+  test('nothing prints before the scene is ready, or without an arrival', () => {
+    load()
+    state().printing()
+    expect(state()).toMatchObject({ universe: 'loading', view: 'plain', arrival })
+    state().giveUp()
+    state().printing()
+    expect(state().view).toBe('plain')
+  })
+
+  test.each(['checking', 'loading', 'ready'])('giving up while %s: the page wins', (when) => {
+    state().arrive('/about')
+    if (when !== 'checking') state().checked('high')
+    if (when === 'ready') state().firstFrame()
+    expect(state().universe).toBe(when)
+    state().giveUp()
+    expect(state()).toMatchObject({ universe: 'off', view: 'plain', canEnter: true, arrival: null })
+    expect(visit.get().failedThisVisit).toBe(false)
+    expect(localStorage.getItem(VIEW_KEY)).toBeNull()
+  })
+
+  test('stopping an arrival of a universe that was already loaded keeps it loaded', () => {
+    state().start()
+    state().checked('high')
+    state().firstFrame()
+    state().enter('/about')
+    expect(state()).toMatchObject({ universe: 'ready', view: 'plain' })
+    state().giveUp()
+    expect(state()).toMatchObject({ universe: 'ready', view: 'universe', arrival: null })
+  })
+
+  test('once it prints, the page can no longer win', () => {
+    load()
+    state().firstFrame()
+    state().printing()
+    state().giveUp()
+    expect(state()).toMatchObject({ universe: 'ready', view: 'universe' })
+  })
+
+  test('stopped by the button before it prints in: plain view stays remembered', () => {
+    localStorage.setItem(VIEW_KEY, 'plain')
+    state().enter('/about')
+    state().checked('high')
+    state().giveUp()
+    expect(state()).toMatchObject({ universe: 'off', view: 'plain' })
+    expect(localStorage.getItem(VIEW_KEY)).toBe('plain')
+  })
+
+  test('"Enter the universe" on a page arrives there, and is remembered once it prints in', () => {
+    state().enter('/about')
+    expect(state()).toMatchObject({
+      universe: 'checking',
+      view: 'plain',
+      arrival: { path: '/about', by: 'button' },
+    })
+    expect(localStorage.getItem(VIEW_KEY)).toBeNull()
+    state().checked('high')
+    state().firstFrame()
+    state().printing()
+    expect(localStorage.getItem(VIEW_KEY)).toBe('universe')
+  })
+
+  test('a failure ends the arrival; "try again" with the address starts it again', () => {
+    load()
+    state().fail()
+    expect(state()).toMatchObject({ universe: 'failed', view: 'plain', arrival: null })
+    state().tryAgain('/about')
+    expect(state()).toMatchObject({
+      universe: 'checking',
+      view: 'plain',
+      arrival: { path: '/about', by: 'button' },
+    })
+  })
+
+  test('a device that can’t, or a plain pick, ends it too', () => {
+    state().arrive('/about')
+    state().checked('none')
+    expect(state()).toMatchObject({ universe: 'off', view: 'plain', arrival: null })
+    load()
+    state().pickPlain()
+    expect(state()).toMatchObject({ universe: 'off', view: 'plain', arrival: null })
+  })
+})
+
 describe('"Enter the universe" visibility (FR-020)', () => {
   test('unknown until decided; stayPlain records offer or unavailable', () => {
     expect(state().canEnter).toBeNull()

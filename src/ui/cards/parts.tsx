@@ -5,6 +5,11 @@ import { InkLink } from '../ink-link.tsx'
 
 export type Form = 'short' | 'full'
 
+/** Heading levels: a page's card starts at 1 or 2, the landing card's at 2 (landing-dom.md). */
+export type Level = 1 | 2 | 3 | 4
+export const HEADINGS = { 1: 'h1', 2: 'h2', 3: 'h3', 4: 'h4' } as const
+export const under = (level: Level): Level => (level < 4 ? ((level + 1) as Level) : 4)
+
 /** A month or year in a <time> element; placeholders are plain text. */
 export function When({ value }: { value: string | number }) {
   const text = formatMonth(String(value))
@@ -23,7 +28,7 @@ export function ContentLink({ href, children }: { href: string | undefined; chil
 }
 
 /** The card kicker: label caps in orangeInk. */
-function Kicker({ children }: { children: ReactNode }) {
+export function Kicker({ children }: { children: ReactNode }) {
   return <p className="kicker">{children}</p>
 }
 
@@ -50,20 +55,25 @@ export function Card({
   kicker,
   title,
   level = 1,
+  titleId,
   meta,
   children,
 }: {
   kicker?: ReactNode
   title: string
-  level?: 1 | 2
+  level?: Level
+  /** Names a dialog and takes its first focus (the landing card). */
+  titleId?: string
   meta?: ReactNode
   children?: ReactNode
 }) {
-  const Heading = level === 1 ? 'h1' : 'h2'
+  const Heading = HEADINGS[level]
   return (
     <article className="card">
       {kicker ? <Kicker>{kicker}</Kicker> : null}
-      <Heading className="card-title">{title}</Heading>
+      <Heading className="card-title" id={titleId} tabIndex={titleId ? -1 : undefined}>
+        {title}
+      </Heading>
       {meta ? <p className="card-meta">{meta}</p> : null}
       {children}
     </article>
@@ -77,11 +87,11 @@ export function CardPart({
   children,
 }: {
   label: string
-  /** One level under the card title: 2 under an h1 card, 3 under an h2 card. */
-  level?: 2 | 3
+  /** One level under the card title. */
+  level?: Level
   children: ReactNode
 }) {
-  const Heading = level === 2 ? 'h2' : 'h3'
+  const Heading = HEADINGS[level]
   return (
     <section className="card-part">
       <Heading className="card-part-label">{label}</Heading>

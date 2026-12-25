@@ -29,8 +29,3 @@ export function classifyPress(ms: number, movedPx: number): 'tap' | 'hold' {
 export function steersYet(pointer: 'touch' | 'mouse' | 'pen', heldMs: number): boolean {
   return pointer !== 'mouse' || heldMs >= T.tapMs
 }
-
-/** A destination's hit radius on screen, never under `touch.hitPx`. */
-export function hitRadius(projectedPx: number): number {
-  return Math.max(T.hitPx, projectedPx)
-}

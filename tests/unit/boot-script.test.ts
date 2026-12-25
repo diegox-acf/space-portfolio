@@ -32,7 +32,8 @@ function run({ path = '/', view = null, webgl2 = true, connection, blocked }: Se
 afterEach(() => {
   vi.restoreAllMocks()
   localStorage.clear()
-  for (const name of ['data-view', 'data-js', 'data-motion']) html.removeAttribute(name)
+  for (const name of ['data-view', 'data-js', 'data-motion', 'data-touched'])
+    html.removeAttribute(name)
   delete win.WebGL2RenderingContext
 })
 
@@ -64,6 +65,24 @@ describe('boot script: provisional data-view (research R4)', () => {
 
   test('blocked storage counts as no choice, with no error', () => {
     expect(run({ blocked: true })).toBe('universe')
+  })
+})
+
+describe('boot script: data-touched (feature 004, data-model.md › Arrival)', () => {
+  test.each(['scroll', 'pointerdown', 'keydown'])('the first %s marks the page', (type) => {
+    run({ path: '/about' })
+    const before = html.outerHTML
+    expect(html.hasAttribute('data-touched')).toBe(false)
+    window.dispatchEvent(new Event(type))
+    expect(html.hasAttribute('data-touched')).toBe(true)
+    html.removeAttribute('data-touched')
+    expect(html.outerHTML).toBe(before)
+  })
+
+  test('a move of the mouse does not count', () => {
+    run({ path: '/about' })
+    window.dispatchEvent(new Event('pointermove'))
+    expect(html.hasAttribute('data-touched')).toBe(false)
   })
 })
 

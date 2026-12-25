@@ -222,3 +222,73 @@ describe('UniverseGate loading', () => {
     expect(container.querySelector('.universe-layer')).toHaveAttribute('hidden')
   })
 })
+
+// Feature 004: a shared link to a place (contracts/routes.md rules 21 to 24, › The page wins).
+describe('arriving by address', () => {
+  const places = ['/about']
+  const state = () => modeStore().getState()
+  const layer = () => document.querySelector<HTMLElement>('.universe-layer')
+  let ready: (() => void) | undefined
+  function Scene({ onFirstFrame }: UniverseProps) {
+    ready = onFirstFrame
+    return <canvas />
+  }
+  const load = vi.fn(async (_options: { arriving: boolean }) => ({ Universe: Scene }))
+  const open = (path: string) => {
+    at(path, 'plain')
+    render(<UniverseGate places={places} check={device()} load={load} />)
+  }
+  beforeEach(() => load.mockClear())
+  afterEach(() => {
+    vi.useRealTimers()
+    html.removeAttribute('data-touched')
+  })
+
+  test('the layer waits behind the page with its real size, and the page stays plain', async () => {
+    open('/about')
+    await waitFor(() => expect(layer()).not.toBeNull())
+    expect(load).toHaveBeenCalledWith(expect.objectContaining({ arriving: true }))
+    expect(layer()).toHaveAttribute('data-arriving')
+    expect(layer()).toHaveAttribute('data-scene', 'system')
+    expect(layer()).not.toHaveAttribute('hidden')
+    expect(html.dataset.view).toBe('plain')
+    act(() => ready!())
+    // No stamp to wait for: ready at once, and still plain until the print-in.
+    expect(state()).toMatchObject({ universe: 'ready', view: 'plain' })
+  })
+
+  test('the map arrives too; a page that is no place only offers', async () => {
+    open('/system')
+    await waitFor(() => expect(state().arrival?.path).toBe('/system'))
+    cleanup()
+    resetModeStore()
+    open('/dev/null')
+    await waitFor(() => expect(state().canEnter).toBe(true))
+    expect(state()).toMatchObject({ universe: 'off', arrival: null })
+  })
+
+  test('a scroll, press or key before the print-in: the page stays, and the scene goes', async () => {
+    open('/about')
+    await waitFor(() => expect(layer()).not.toBeNull())
+    act(() => html.setAttribute('data-touched', ''))
+    await waitFor(() => expect(state().universe).toBe('off'))
+    expect(state()).toMatchObject({ arrival: null, canEnter: true, view: 'plain' })
+    expect(layer()).toBeNull()
+  })
+
+  test('already touched when the decision runs: nothing is downloaded', async () => {
+    html.setAttribute('data-touched', '')
+    open('/about')
+    await waitFor(() => expect(state().canEnter).toBe(true))
+    expect(load).not.toHaveBeenCalled()
+  })
+
+  test('asked for with the button, a scroll does not stop it', async () => {
+    html.setAttribute('data-touched', '')
+    open('/about')
+    await waitFor(() => expect(state().canEnter).toBe(true))
+    act(() => state().enter('/about'))
+    await waitFor(() => expect(layer()).not.toBeNull())
+    expect(state().arrival).toEqual({ path: '/about', by: 'button' })
+  })
+})

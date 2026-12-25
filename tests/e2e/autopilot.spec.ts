@@ -2,9 +2,17 @@ import type { Page } from '@playwright/test'
 import { destinations } from '../../src/lib/destinations.ts'
 import { motion } from '../../tokens/generated/tokens.ts'
 import { expect, flightHud, test } from './support/universe.ts'
-import { flyPaused, stepUntilAttr } from './support/flight.ts'
+import {
+  expectAirborne,
+  expectLanded,
+  flyPaused,
+  goByPressing,
+  landAt,
+  stepUntilAttr,
+} from './support/flight.ts'
 
-// US2: the autopilot (FR-020 to FR-028, D-076, D-077; contracts/flight-dom.md › Autopilot).
+// The autopilot (feature 003 FR-020 to FR-028, D-077; contracts/flight-dom.md › Autopilot), which
+// lands by itself since feature 004 (D-089).
 const menu = (page: Page) => page.getByRole('menu', { name: 'Autopilot' })
 const first = (group: string) => destinations.find((d) => d.group === group)!
 const project = first('Projects')
@@ -18,14 +26,6 @@ async function arriveWithin(page: Page, name: string, value: string | null, limi
   }
   if (value === null) await expect(flightHud(page)).not.toHaveAttribute(name)
   else await expect(flightHud(page)).toHaveAttribute(name, value)
-}
-
-/** A destination's label centre on screen (the scene places labels each frame). */
-async function labelCentre(page: Page, id: string) {
-  await page.clock.runFor(50)
-  const box = await page.locator(`.flight-label[data-dest="${id}"]`).boundingBox()
-  expect(box, `label for ${id}`).not.toBeNull()
-  return { x: box!.x + box!.width / 2, y: box!.y + box!.height / 2 }
 }
 
 test('every destination is at most two choices away once the menu is open (FR-024)', async ({
@@ -48,7 +48,7 @@ test('every destination is at most two choices away once the menu is open (FR-02
   expect([...names].sort()).toEqual(destinations.map((d) => d.name).sort())
 })
 
-test('by mouse: a grouped destination in two clicks, 2–3 s on the dotted path, then the land prompt', async ({
+test('by mouse: a grouped destination in two clicks, 2–3 s on the dotted path, then the landing', async ({
   page,
   three,
 }) => {
@@ -65,13 +65,15 @@ test('by mouse: a grouped destination in two clicks, 2–3 s on the dotted path,
   await page.clock.runFor(motion.autopilot.min * 1000 - 500)
   await expect(flightHud(page)).toHaveAttribute('data-target', project.id)
   await arriveWithin(page, 'data-target', null, 12)
-  await expect(flightHud(page)).toHaveAttribute('data-in-range', project.id)
-  await expect(flightHud(page)).toHaveAttribute('data-journey', 'approaching')
-  await expect(page.locator('.land-prompt')).toHaveAttribute('data-dest', project.id)
+  await expect(flightHud(page)).toHaveAttribute('data-journey', 'landing')
+  await expect(flightHud(page)).toHaveAttribute('data-at', project.id)
   // The announcer writes on a zero timeout: let it fire.
   await page.clock.runFor(50)
-  await expect(page.locator('#announcer')).toContainText(`Arrived at ${project.name}.`)
+  await expect(page.locator('#announcer')).toHaveText(`Landing at ${project.name}`)
   expect((await three.transform('autopilot-path'))?.visible).toBe(false)
+  await expectLanded(page, project.id)
+  await page.keyboard.press('Escape')
+  await expectAirborne(page, project.id)
   // The ship keeps pace with the orbiting planet, so the prompt never expires on its own (D-083):
   // longer than the 4–7 s it used to last.
   await page.clock.runFor(8000)
@@ -80,22 +82,21 @@ test('by mouse: a grouped destination in two clicks, 2–3 s on the dotted path,
 
 test("laptop: the prompt's Land (E) button lands by mouse (D-083)", async ({ page, isMobile }) => {
   test.skip(isMobile, 'the laptop prompt')
+  test.slow()
   await flyPaused(page)
-  await page.getByRole('menuitem', { name: 'Contact' }).click()
-  await stepUntilAttr(page, 'data-in-range', '/contact')
-  const land = page.getByRole('button', { name: 'Land (E)' })
-  await expect(land).toBeVisible()
-  await land.click()
-  await page.clock.runFor(1000)
-  await page.clock.resume()
-  await expect(page).toHaveURL(/\/contact$/)
+  await landAt(page, '/contact')
+  await page.keyboard.press('Escape')
+  await expectAirborne(page, '/contact')
+  await page.getByRole('button', { name: 'Land (E)' }).click()
+  await expectLanded(page, '/contact')
 })
 
-test('by keyboard only: F, the arrows and Enter, then E lands on the plain page (D-076)', async ({
+test('by keyboard only: F, the arrows and Enter land; Esc takes off, and E lands again', async ({
   page,
   isMobile,
 }) => {
   test.skip(isMobile, 'keyboard on a laptop')
+  test.slow()
   await flyPaused(page)
   // The first flight opens the menu: F moves focus into it, Esc on the sky closes it (D-083).
   await page.keyboard.press('f')
@@ -112,20 +113,18 @@ test('by keyboard only: F, the arrows and Enter, then E lands on the plain page 
   await page.keyboard.press('Enter')
   await expect(flightHud(page)).toHaveAttribute('data-target', project.id)
   await expect(page.locator('#flight-area')).toBeFocused()
-  await stepUntilAttr(page, 'data-in-range', project.id)
-  await page.keyboard.press('e')
-  await page.clock.runFor(1000)
-  await page.clock.resume()
-  await expect(page).toHaveURL(new RegExp(`${project.id}$`))
-  await expect(flightHud(page)).toBeHidden()
-  // Focus moves to the destination page's heading (the HUD that held it is hidden).
-  await expect(page.locator('main h1')).toBeFocused()
+  await expectLanded(page, project.id)
+  await expect(page.locator('#land-title')).toBeFocused()
   expect(await page.evaluate(() => localStorage.getItem('sp:view'))).toBeNull()
-  // Back returns to the flight where it was (rule 7).
-  await page.goBack()
-  await expect(page).toHaveURL(/\/system$/)
-  await expect(flightHud(page)).toBeVisible()
-  await expect(flightHud(page)).toHaveAttribute('data-in-range', project.id)
+  await page.keyboard.press('Escape')
+  await expectAirborne(page, project.id)
+  // The landing began in the menu: its button has the focus again.
+  await expect(page.getByRole('button', { name: 'Autopilot', exact: true })).toBeFocused()
+  await page.locator('#flight-area').focus()
+  await page.keyboard.press('e')
+  await expectLanded(page, project.id)
+  await page.keyboard.press('Escape')
+  await expectAirborne(page, project.id)
   await expect(page.locator('#flight-area')).toBeFocused()
 })
 
@@ -134,9 +133,11 @@ test('phone: the round Land button sits at the bottom right and lands', async ({
   isMobile,
 }) => {
   test.skip(!isMobile, 'the Land button is the phone control')
+  test.slow() // two landings stepped under software WebGL
   await flyPaused(page)
-  await page.getByRole('menuitem', { name: 'Contact' }).click()
-  await stepUntilAttr(page, 'data-in-range', '/contact')
+  await landAt(page, '/contact')
+  await page.getByRole('button', { name: 'Take off' }).click()
+  await expectAirborne(page, '/contact')
   const land = page.getByRole('button', { name: 'Land' })
   const box = (await land.boundingBox())!
   const size = page.viewportSize()!
@@ -144,12 +145,10 @@ test('phone: the round Land button sits at the bottom right and lands', async ({
   expect(box.x + box.width).toBeGreaterThan(size.width - 40)
   expect(box.y + box.height).toBeGreaterThan(size.height - 40)
   await land.click()
-  await page.clock.runFor(1000)
-  await page.clock.resume()
-  await expect(page).toHaveURL(/\/contact$/)
+  await expectLanded(page, '/contact')
 })
 
-test('a click or a quick tap on a destination in view starts the autopilot (D-077)', async ({
+test('a click, or two quick taps, on a destination in view starts the autopilot (FR-015)', async ({
   page,
   isMobile,
   touch,
@@ -158,10 +157,8 @@ test('a click or a quick tap on a destination in view starts the autopilot (D-07
   if ((await flightHud(page).getAttribute('data-autopilot')) === 'open')
     await page.getByRole('button', { name: 'Autopilot', exact: true }).click()
   await expect(flightHud(page)).toHaveAttribute('data-autopilot', 'closed')
-  const about = await labelCentre(page, '/about')
-  if (isMobile) await touch.tap(about)
-  else await page.mouse.click(about.x, about.y)
-  await expect(flightHud(page)).toHaveAttribute('data-target', '/about')
+  // Earth is ahead at the start.
+  await goByPressing(page, '/contact', isMobile ? touch : null)
 })
 
 test('steering hands control back: a flight key or holding the sky (D-077)', async ({
@@ -191,16 +188,16 @@ test('another destination picked mid-flight turns toward it from where the ship 
   three,
 }) => {
   await flyPaused(page)
-  await page.getByRole('menuitem', { name: 'Contact' }).click()
+  await page.getByRole('menuitem', { name: 'Now' }).click()
   await page.clock.runFor(800)
   const mid = await three.transform('ship')
   await page.getByRole('button', { name: 'Autopilot', exact: true }).click()
-  await page.getByRole('menuitem', { name: 'Stack' }).click()
-  await expect(flightHud(page)).toHaveAttribute('data-target', '/stack')
+  await page.getByRole('menuitem', { name: 'About' }).click()
+  await expect(flightHud(page)).toHaveAttribute('data-target', '/about')
   await page.clock.runFor(50)
   const after = await three.transform('ship')
   expect(Math.hypot(after!.x - mid!.x, after!.z - mid!.z)).toBeLessThan(2)
-  await stepUntilAttr(page, 'data-in-range', '/stack')
+  await stepUntilAttr(page, 'data-at', '/about')
 })
 
 test('reduced motion: a 250 ms cut, and turning it on mid-flight finishes as a cut', async ({
@@ -209,7 +206,10 @@ test('reduced motion: a 250 ms cut, and turning it on mid-flight finishes as a c
   await flyPaused(page, { reduce: true })
   await page.getByRole('menuitem', { name: 'Contact' }).click()
   await page.clock.runFor(motion.duration.reduced + 100)
-  await expect(flightHud(page)).toHaveAttribute('data-in-range', '/contact')
+  await expect(flightHud(page)).toHaveAttribute('data-at', '/contact')
+  await expectLanded(page, '/contact')
+  await page.keyboard.press('Escape')
+  await expectAirborne(page, '/contact')
   await page.getByRole('button', { name: 'Autopilot', exact: true }).click()
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.getByRole('menuitem', { name: 'Stack' }).click()
@@ -217,5 +217,5 @@ test('reduced motion: a 250 ms cut, and turning it on mid-flight finishes as a c
   await expect(flightHud(page)).toHaveAttribute('data-target', '/stack')
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.clock.runFor(motion.duration.reduced + 100)
-  await expect(flightHud(page)).toHaveAttribute('data-in-range', '/stack')
+  await expect(flightHud(page)).toHaveAttribute('data-at', '/stack')
 })

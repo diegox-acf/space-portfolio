@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { pageTitle } from '../../src/lib/metadata.ts'
 import { sitePages } from '../../src/lib/site-map.ts'
+import { rememberPlain } from './support/plain.ts'
 
 // Every page in contracts/routes.md, at laptop and phone size (US1, FR-001, FR-002, FR-013).
 const titleFor = (path: string, title: string) => (path === '/' ? pageTitle() : pageTitle(title))
@@ -17,6 +18,8 @@ async function consoleErrors(page: Page, run: () => Promise<unknown>): Promise<s
 
 for (const { path, title } of sitePages) {
   test.describe(`page ${path}`, () => {
+    test.beforeEach(({ page }) => (path === '/' ? undefined : rememberPlain(page)))
+
     test('has one h1, its title, and no console errors', async ({ page }) => {
       const errors = await consoleErrors(page, async () => {
         const response = await page.goto(path)

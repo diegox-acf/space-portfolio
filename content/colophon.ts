@@ -22,6 +22,45 @@ export const colophon: Colophon = {
       ],
     },
     {
+      title: 'Solar system',
+      items: [
+        {
+          label: 'Real',
+          note: 'the planets, Pluto and the Moon start where they are today, in their true order, with true orbit shapes, tilts and size ranking',
+        },
+        {
+          label: 'Distances',
+          note: 'squeezed: the farther out, the more, so the edge is seconds away instead of years',
+        },
+        {
+          label: 'Sizes',
+          note: 'small bodies are drawn bigger than they are, or you could not see them',
+        },
+        {
+          label: 'Time',
+          note: 'runs fast, on two clocks: Mercury goes round the sun in two minutes, the space station round Earth in forty seconds',
+        },
+        {
+          label: 'Orbits near a planet',
+          note: 'moons, satellites and the station circle much closer than they do in reality',
+        },
+        {
+          label: 'One flat plane',
+          note: 'every planet moves on the same level, so a ship can steer between them',
+        },
+        {
+          label: 'The black hole',
+          note: 'stands in the true direction of the one at the centre of our galaxy, far closer and brighter than it is',
+        },
+        { label: 'The comet', note: 'is made up' },
+        {
+          label: 'Natural Earth',
+          note: 'the outline of the continents, public domain',
+          href: 'https://www.naturalearthdata.com',
+        },
+      ],
+    },
+    {
       title: 'Credits',
       items: [{ label: 'Type', note: 'the system fonts of your device' }],
     },

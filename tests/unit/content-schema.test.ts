@@ -23,7 +23,7 @@ const project = {
   stack: ['Go', 'AWS'],
   summary: 'Built the **billing** service.',
   highlights: ['Cut invoice time in half', 'Zero downtime migration'],
-  moons: [{ name: 'Webhooks', description: 'Retries with backoff' }],
+  instruments: [{ name: 'Webhooks', description: 'Retries with backoff' }],
   links: { repo: 'https://github.com/example/billing' },
   media: { src: '/media/billing.webp', alt: 'The billing dashboard', kind: 'image' },
   palette: 'orange',
@@ -45,7 +45,7 @@ describe('V1: required fields, no unknown fields', () => {
   })
   test('optional fields may be left out', () => {
     const { media: _media, palette: _palette, ...bare } = project
-    expect(accepts(projectSchema, { ...bare, links: {}, moons: [] })).toBe(true)
+    expect(accepts(projectSchema, { ...bare, links: {}, instruments: [] })).toBe(true)
   })
 })
 
@@ -114,10 +114,13 @@ describe('V3: slug format', () => {
 })
 
 describe('V5: counts', () => {
-  const moon = { name: 'm', description: 'd' }
-  test('Project.moons allows 0 to 2', () => {
-    expect(accepts(projectSchema, { ...project, moons: [moon, moon] })).toBe(true)
-    expect(accepts(projectSchema, { ...project, moons: [moon, moon, moon] })).toBe(false)
+  const instrument = { name: 'm', description: 'd' }
+  test('Project.instruments allows 0 to 2; a leftover moons field fails (D-086)', () => {
+    const count = (n: number) => ({ ...project, instruments: Array(n).fill(instrument) })
+    expect(accepts(projectSchema, count(0))).toBe(true)
+    expect(accepts(projectSchema, count(2))).toBe(true)
+    expect(accepts(projectSchema, count(3))).toBe(false)
+    expect(accepts(projectSchema, { ...project, moons: [] })).toBe(false)
   })
   test('Project.highlights needs 2 to 4', () => {
     expect(accepts(projectSchema, { ...project, highlights: ['one'] })).toBe(false)

@@ -503,3 +503,139 @@ Study pages referenced below live in [explorations/](explorations/).
   - **F with the autopilot open** moves focus into it instead of closing it; **Esc** on the flight area closes an open autopilot.
 - **Why:** WCAG 2.2 AA from the accessibility and code reviews: a prompt that expires on its own (2.2.1), a single-letter key as the only way to land (2.1.1), and an announced "press F" that closed the menu on the first flight. The start point sat inside the ring's range with no prompt.
 - **Rejected:** offering the ring's prompt at the start (it would overwrite the remembered destination); keeping "E to land" as text only; matching F, E and C by the typed letter for other keyboard layouts, and a tap-to-toggle Boost for screen readers (both left for later).
+
+## The real solar system
+
+**D-084 · The solar system is the real one (direction A)** · 2026-12-23 · From Diego's look at the landing study (feature 04)
+- **Decided (Diego):** the playable system follows what we know about astronomy. The eight planets and Pluto sit in their real order on their real ellipses, with their real moons, rings and tilts: Jupiter's four big moons, Saturn's rings and Titan, Uranus on its side, Triton going backwards around Neptune, Mars with its two small moons and ice caps, Pluto with its heart. The hero stays a cartoon.
+- **Standing rule:** when something doesn't fit real astronomy, ask Diego before building it.
+- **Bent on purpose, so the system stays flyable** (Diego: sizes and scales can vary, as long as it makes sense):
+  - **Distance:** a log scale, `7 + 14.5 · ln(a / 0.2 AU)` world units; the order is real and the outer system is squeezed most.
+  - **Size:** one rule, `(radius ÷ Earth's radius)^0.4`, so the ranking is real but the giants and the sun are shrunk. The Moon is drawn 30% under that, so Earth stays the centre of home.
+  - Moon and spacecraft orbits are drawn much closer than real.
+  - Everything sits on one plane, since the flight is planar (D-079); the station's and the satellites' orbits keep their real tilt.
+  - The rocket is about Earth's size and the spacecraft are enlarged; at true size they would be invisible.
+- **Why:** Diego: "I want the project to have consistency, following what we know about astronomy." The made-up system put satellites around the sun.
+- **Rejected:** feature 03's made-up poster system (satellites around the sun, a relay beacon, a nebula inside the system); even spacing like a classroom poster; true scale.
+- **Compared in** [space-landing-study.html](explorations/space-landing-study.html) (made-up system) and [space-real-system-study.html](explorations/space-real-system-study.html).
+- **Supersedes** the map in `concept-and-map.md` and the layout in `world-3d.md`. Feature 04 rebuilds feature 03's world (D-088).
+
+**D-085 · Time in the real system: two clocks, today's positions** · 2026-12-23 · From Diego's look at the real system study
+- **Decided (Diego):**
+  - **Two clocks.** The planets keep their real speed ratios on a planet clock: Mercury takes 2 minutes an orbit (D-078), a year on Earth about 8 minutes, and Neptune barely moves. Everything near a planet (moons, the station, the satellites, cloud drift) runs on a slower local clock: the station circles Earth in about 40 s and a day on Earth lasts about 10 minutes. So a day on Earth lasts longer than its year, which Diego accepted.
+  - **Today's positions.** Every planet starts where it really is on the visit's date (from its mean orbit, within about a degree), Earth's day and night match the real time of day (UTC), and the Moon shows today's phase.
+- **Why:** visible motion on both scales; positions that are real, which also suits the real-time sky of feature 09.
+- **Rejected:** one clock (true proportions, but the planets barely move during a visit); the same layout on every visit.
+- **Supersedes** D-078's "every visit starts from the same layout". Tests set the clock themselves.
+
+**D-086 · What lives where in the real system** · 2026-12-23 · From Diego's look at the real system study
+- **Decided (Diego):**
+  - **About:** the sun, as before.
+  - **Earth is home, and Contact:** landing on Earth opens the Contact card. Earth shows real continents (Natural Earth 110 m), polar ice, deserts, clouds and city lights on the night side. No Observatory and no dish on Earth: the Observatory is the hero's.
+  - **Experience:** the space station in low Earth orbit, inclined 51.6° like the ISS; its docked modules are the roles.
+  - **Stack:** six satellites around Earth, one per stack category (language, frontend, backend, infra, data, tools), two in each of three planes at 55° like Galileo's. The card still lists every tool.
+  - **The Moon:** real maria and bright rayed craters, one face always to Earth, today's phase.
+  - **Projects are missions.** The newest goes nearest home: the Moon, Venus, Mars, Mercury, Jupiter, Saturn (Uranus and Neptune take a seventh and eighth). Scope sets the craft: **S** a flyby on its bent path, **M** an orbiter, **L** a lander; on a gas giant, L is an orbiter that drops an entry probe, like Galileo. Sub-features become the craft's **instruments** (the content field `moons` becomes `instruments`), listed on the card.
+  - **Experiments:** named asteroids in the main belt between Mars and Jupiter. The Kuiper belt past Neptune is scenery.
+  - **Extras:** probes leaving the system, past the Kuiper belt.
+  - **Now:** a comet passing through on a long ellipse, falling toward the sun, with a green coma and its dust and ion tails pointing away from the sun. The card's title is "Passing through" (replaces D-050's "The nursery"). How the now items show in 3D is for feature 07.
+  - **/dev/null:** the black hole, drawn far beyond the system in the real direction of the galactic centre. The real one is 26,000 light-years away and invisible; Diego accepted this as a cartoon allowance, like the hero. Feature 06 adds the trip there.
+  - **Planet 404 is Planet Nine:** the planet astronomers predict far beyond the Kuiper belt and have never found, literally "404, not found". It sits just past the soft edge of the system; the rest of feature 11 stays.
+  - **Scenery for now:** Uranus, Neptune and Pluto show a short note when clicked and aren't in the autopilot.
+  - **The flight starts at home:** beside Earth, outside every land range, facing the sun (amends D-083's start point).
+- **Why:** every object maps to something real; Earth as home keeps Contact one step from the start.
+- **Rejected:** Contact as a ground dish on Earth (picked first, removed after the look) or as a relay satellite; 17 satellites, one per tool, or 7, one per core tool; a nebula and a black hole inside the system; a made-up Planet 404; dropping the sub-features.
+
+**D-087 · Landing framing: F1, the destination on the left** · 2026-12-23 · From Diego's look at the landing study
+- **Decided (Diego):** landing swoops the camera close; the destination fills the left of the screen and slowly turns, and the card floats on the right (C1 iris). On a phone the destination sits above the sheet (C2). Small bodies such as the Moon are framed closer; Earth is framed from its sunlit side, turned aside when the Moon would sit in front of the camera.
+- **Why:** landing should feel like arriving, and the close view shows each model best; F2 would put the card where the autopilot list opens.
+- **Rejected:** F2 (destination right, card left); F3 (pulled back, smaller).
+- **Compared in** [space-landing-study.html](explorations/space-landing-study.html).
+
+**D-088 · Feature 04 rebuilds the world first** · 2026-12-23 · From Diego
+- **Decided (Diego):** feature 04 keeps its number and branch. Its first user story replaces feature 03's made-up system with the real one, and Diego flies it on the preview before landing and the cards are built. Features 05 to 12 keep their numbers.
+- **Why:** no renumbering; landing and framing depend on the real bodies; Spec Kit's review after each story gives the checkpoint.
+- **Rejected:** a separate feature for the real system.
+
+**D-089 · Picking a destination lands there** · 2026-12-23 · From `/speckit-clarify` on feature 004
+- **Decided (Diego):** an autopilot pick, a click on a destination and Continue flight fly there and land by themselves. E and Land are for flying there by hand. Steering during the flight hands the ship back, and then nothing lands by itself.
+- **On a phone** the first tap on a destination shows its label and the second flies there and lands, as in the landing study.
+- **Why:** picking a place already says "take me there"; a second press adds a step without a choice.
+- **Rejected:** stopping beside the destination with the Land prompt, as in feature 03; landing only for autopilot picks.
+- **Supersedes** D-077's single tap; amends D-083 (the ship keeps pace with the destination, now after a take-off).
+
+**D-090 · /dev/null opens its plain page until feature 06** · 2026-12-23 · From `/speckit-clarify` on feature 004
+- **Decided (Diego):** the black hole now sits far outside the system (D-086), so until feature 06 adds the trip, choosing `/dev/null` in the autopilot opens its plain page with the S3 poster swap, without changing the remembered view choice. Back returns to the flight. Clicking the black hole only shows a short note.
+- **Why:** the content stays one pick away, like the earlier stand-ins (D-056, D-076).
+- **Rejected:** only a note; leaving it out of the autopilot; zooming to a simple card, which builds part of feature 06 early.
+
+**D-091 · A shared link shows its plain page first, then prints in** · 2026-12-23 · From `/speckit-clarify` on feature 004
+- **Decided (Diego):** opening a destination's address shows its plain page, readable at once, with no loading screen. When the scene is ready it prints in over the page (S4) with the card open. If the visitor has already scrolled or pressed something, the page stays and offers "Enter the universe".
+- **Why:** the content is there at once, which protects the 2-second budget on phones, and nobody is interrupted while reading.
+- **Rejected:** the loading patch and countdown, as on the home page; staying plain until the visitor asks for the 3D.
+
+**D-092 · Links followed while reading stay plain** · 2026-12-23 · From `/speckit-clarify` on feature 004
+- **Decided (Diego):** a link in the home page's plain sections, or on any plain page, opens the plain page, with "Enter the universe" on offer to arrive at that destination in space. Back returns to the same spot. Opening an address directly still starts the 3D (D-091).
+- **Why:** someone who scrolled past the 3D is reading; arriving in space would send Back to the top of the hero and lose their place.
+- **Rejected:** arriving at the destination in space; an extra "See it in space" link on each tile.
+
+**D-093 · List addresses keep forwarding to the home page** · 2026-12-23 · From `/speckit-clarify` on feature 004
+- **Decided (Diego):** `/projects`, `/experiments` and `/extras` keep jumping to that section of the home page on every device.
+- **Why:** it shows the list at once, works without scripting, and few people type these addresses.
+- **Rejected:** free flight with the autopilot open on that group (the feature doc's earlier default); real list pages.
+
+**D-094 · How the real system is drawn** · 2026-12-23 · From `/speckit-plan` on feature 004
+- **Decided (Diego approved the plan):**
+  - **Paint grids.** Painted bodies are low-poly spheres whose toon material reads its colours from a small table built in code from palette tokens, one cell per patch of surface, never smoothed (at most 144×72 cells). Craft, moons, satellites and rocks are instanced. The whole scene stays at **80 objects and 140k triangles** at most on every tier.
+  - **Reading of constitution IV:** "small generated ramp textures are allowed" covers paint grids too, because they are generated, small and hold no picture file. The constitution's text doesn't change; image and model files stay forbidden.
+  - **Earth's continents** are a 144×72 land map kept as text in the code (0.5 KB compressed), made once by `scripts/earth-land.ts` from Natural Earth's 1:110m outline and credited in the colophon.
+  - **Positions** come from the published orbital elements as pure functions, with no library. Against NASA JPL Horizons on five dates from 2010 to 2050 the planets are at most 0.23° off, Pluto 1.3°, and the Moon's phase 0.2 days.
+  - **Time:** the device's date is read once, when the System mounts; everything after is time flown × rate (D-085). Near Earth, angles are measured from the sun's direction, so the Moon's phase and the time of day stay right for the whole visit.
+- **Why:** the study was at the edge of the budget (145k triangles at the start). The same view now takes 84k and looks the same.
+- **Rejected:** coarser spheres coloured per triangle (blockier coasts); the `world-atlas` and `topojson-client` packages; `astronomy-engine` for the System (it stays planned for feature 09).
+
+**D-095 · Landing, cards and the address** · 2026-12-23 · From `/speckit-plan` on feature 004
+- **Decided (Diego approved the plan):** all rules are in `specs/004-landing-and-cards/contracts/routes.md`, which replaces feature 03's flight-routes.md.
+  - The journey gets four phases: `printing`, `landing`, `landed`, `takingOff`. When Back and Forward are pressed quickly, only the last place asked for counts.
+  - When the journey settles, the address follows. The destination's page is pushed **when the card opens**, so a landing called off leaves nothing in the history. Take-off goes back to the `/system` behind the card when the landing began in free flight; otherwise it replaces the card's address with `/system`.
+  - The landing is a pure timetable stepped by the stage driver (2.2 s in, 1.3 s out), not a GSAP timeline.
+  - Cards are the plain pages' own components in a modal dialog, loaded with the System's code. Formatted text adds 30 KB: the whole world is about 310 KB of 4 MB.
+  - The start of a landing is announced ("Landing at [name]"); when the card opens, focus on its heading reads the rest.
+- **Accepted:** after going back to a card and taking off from it, one Back press can appear to do nothing. The browser feature that would avoid it is missing on many phones.
+- **Why:** real page changes keep the title and the failure path right, and one component can't show two different texts.
+- **Rejected:** `history.pushState` without the page; always pushing `/system` on take-off (Back would land on the closed card); marking history entries, which Next.js drops.
+- **Supersedes** D-081's rule for Land and its rules file; amends D-018 for landings.
+
+**D-096 · Arriving by address** · 2026-12-23 · From `/speckit-plan` on feature 004
+- **Decided (Diego approved the plan):**
+  - On a destination's address or `/system`, the universe loads invisibly behind the page, with the System as its first scene; the hero's scene is never built. When it has drawn, S4 prints it over the page through growing dots.
+  - Using the page keeps the page: a scroll, a press or a key before S4 starts, noted from the first moment by the head script, or a scroll position restored by a reload.
+  - **After 8 seconds of loading the page stays too**, and offers "Enter the universe".
+  - "Enter the universe" on these pages loads in place: the page stays readable while the button counts up, then S4 plays at that destination. "Try again" also stays on the address.
+  - When a visit began by an address, the Observatory button reads "Start from the beginning".
+- **Why:** nobody is interrupted while reading, and a slow phone never swaps the page late. Eight seconds is what the hero's loading screen already waits before offering plain view.
+- **Rejected:** no time limit; a full wash of night colour before the dots, as in the study, because the text would vanish at once.
+- **Amends** D-091 (the 8 seconds). **No new dependency and no page policy change** in D-094 to D-096.
+
+**D-097 · Fixes from the analysis of feature 004** · 2026-12-23 · From `/speckit-analyze` on feature 004
+- **Decided (Diego took the recommended options):**
+  - **The start is clear on every date.** The fixed spot beside Earth fell inside Mars's land range on 311 days in 20 years (next 11 February to 7 March 2027) and inside Mars itself on 16. When the usual spot isn't clear, the ship starts at the nearest clear one around Earth, in steps of 15°. Checked for every day of 20 years: there always is one, at most 60° away.
+  - **Stack:** the plain Stack page also groups by category inside each star type, so the page and the card match.
+  - **While a card is open:** Autopilot and Camera are disabled, and Boost, the prompt and the hints are hidden. Observatory, Terminal and Plain view keep working, and close the card first.
+  - **"Start from the beginning"** is written out on a laptop. On a phone the button shows the patch and "Start".
+  - **The comet is made up,** and the colophon says so: its path is the same on every visit, always 1.4 years before it reaches the sun.
+  - **Arriving by a shared link counts as a landing.** The first flight's help then shows after the first take-off.
+- **Why:** everything else in the system is real, so what isn't must be said (D-084); the start must hold on any day; a card and its page must not differ.
+- **Rejected:** a start spot fixed further out (Mars moves through any one spot); category labels only on the card.
+- **Amends** D-086 (the start point) and D-096 (the button's text).
+
+**D-098 · At the station, the ship rests beside Earth** · 2026-12-23 · From building feature 004's real system
+- **Decided (Diego approved):** after arriving at the station the ship stays beside Earth, moving along with Earth, while the station goes around. The land prompt stays until the visitor steers, boosts or picks another destination. Everywhere else the ship still keeps pace with its destination (D-083).
+- **Why:** the station circles Earth every 40 seconds (D-085). Keeping pace would carry the ship through Earth or the Moon on every orbit, and keep turning the chase view.
+- **Rejected:** a fixed offset from the station (it crosses Earth); swinging around Earth with the station (it crosses the Moon).
+- **Amends** D-083 (keeping pace after an arrival).
+
+**D-099 · At 400 % zoom, the card covers the whole screen** · 2026-12-24 · From feature 004's final accessibility review
+- **Decided (Diego approved):** on a narrow screen under 352 px high, which is what 400 % zoom leaves, the bottom sheet also covers the HUD bar and drops its drag handle. Take off, Share and Plain view are in the card. Every larger screen keeps the bar in view.
+- **Why:** under the bar almost no room was left to read the card (WCAG 1.4.10 asks for 400 % zoom).
+- **Amends** D-097 (the HUD while landed), only at that size.

@@ -3,7 +3,18 @@ import type { Project } from '../../../content/schema.ts'
 import { ButtonLink } from '../button.tsx'
 import { ChipList } from '../chip.tsx'
 import { Markdown } from '../markdown.tsx'
-import { Card, CardPart, ContentLink, Dots, SparkList, Tile, When, type Form } from './parts.tsx'
+import {
+  Card,
+  CardPart,
+  ContentLink,
+  Dots,
+  SparkList,
+  Tile,
+  under,
+  When,
+  type Form,
+  type Level,
+} from './parts.tsx'
 
 const LINKS = [
   ['live', 'Live'],
@@ -35,11 +46,18 @@ function Media({ media }: { media: NonNullable<Project['media']> }) {
 export function ProjectCard({
   project,
   form,
+  kicker,
   next,
+  level = 1,
+  titleId,
 }: {
   project: Project
   form: Form
+  /** The mission it is: "Venus · orbiter mission" (FR-028). */
+  kicker?: string
   next?: Project
+  level?: Level
+  titleId?: string
 }) {
   const href = `/projects/${project.slug}`
   if (form === 'short') {
@@ -55,7 +73,9 @@ export function ProjectCard({
   const links = LINKS.filter(([key]) => project.links[key] !== undefined)
   return (
     <Card
-      kicker="Project · planet"
+      level={level}
+      titleId={titleId}
+      kicker={kicker}
       title={project.title}
       meta={
         <Dots parts={[<When key="d" value={project.date} />, project.role, project.scopeNote]} />
@@ -64,15 +84,15 @@ export function ProjectCard({
       <p className="card-lead">{project.tagline}</p>
       {project.media ? <Media media={project.media} /> : null}
       <Markdown>{project.summary}</Markdown>
-      <CardPart level={2} label="Highlights">
+      <CardPart level={under(level)} label="Highlights">
         <SparkList items={project.highlights} />
       </CardPart>
-      {project.moons.length > 0 ? (
-        <CardPart level={2} label="Sub-features">
-          <ul className="moon-list">
-            {project.moons.map((moon) => (
-              <li key={moon.name}>
-                <span className="moon-name">{moon.name}</span> {moon.description}
+      {project.instruments.length > 0 ? (
+        <CardPart level={under(level)} label="Instruments">
+          <ul className="instrument-list">
+            {project.instruments.map((instrument) => (
+              <li key={instrument.name}>
+                <span className="instrument-name">{instrument.name}</span> {instrument.description}
               </li>
             ))}
           </ul>
@@ -80,7 +100,7 @@ export function ProjectCard({
       ) : null}
       <ChipList items={project.stack} label="Stack" />
       {links.length > 0 ? (
-        <CardPart level={2} label="Links">
+        <CardPart level={under(level)} label="Links">
           <ul className="link-row">
             {links.map(([key, label]) => (
               <li key={key}>

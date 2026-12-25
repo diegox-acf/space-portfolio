@@ -1,4 +1,6 @@
 import type { Camera, Object3D } from 'three'
+import type { Places } from '../logic/places.ts'
+import type { BodyId } from './bodies.ts'
 
 /** What every System object gets each frame. */
 export interface FrameContext {
@@ -8,6 +10,18 @@ export interface FrameContext {
   time: number
   reduced: boolean
   camera: Camera
+  /** Where everything is now. */
+  places: Places
+  /** The two clocks' dates, in ms (D-085). */
+  planetDate: number
+  localDate: number
+  /** Bodies out of view while a landing looks past them (FR-019), with all that is on or around them. */
+  hidden: ReadonlySet<BodyId>
+  /**
+   * What the visitor points at grows a little (FR-012): its size now, by the body a place is on, or
+   * by the place itself. Nothing in it is at its own size.
+   */
+  swell: ReadonlyMap<string, number>
 }
 
 /** A built object of the System, and its per-frame update. */

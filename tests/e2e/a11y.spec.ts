@@ -1,6 +1,17 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import { destinations } from '../../src/lib/destinations.ts'
 import { sitePages } from '../../src/lib/site-map.ts'
+import { contrastRatio } from '../../scripts/tokens.ts'
+import {
+  expectAirborne,
+  flyPaused,
+  foldAutopilot,
+  labelCentre,
+  landAt,
+  pauseClock,
+} from './support/flight.ts'
+import { rememberPlain } from './support/plain.ts'
 import { settled, test as universeTest, waitForUniverse } from './support/universe.ts'
 
 // FR-014, SC-006. Every route at both sizes.
@@ -20,6 +31,8 @@ async function focusRing(page: Page) {
 
 for (const path of routes) {
   test.describe(`a11y ${path}`, () => {
+    test.beforeEach(({ page }) => (path === '/' ? undefined : rememberPlain(page)))
+
     test('axe finds no WCAG 2.2 AA violations', async ({ page }) => {
       await page.goto(path)
       const result = await new AxeBuilder({ page })
@@ -336,7 +349,12 @@ universeTest.describe('the flight at 200 % zoom', () => {
     await inside('#autopilot')
     await page.getByRole('menuitem', { name: 'Contact' }).click()
     // Real time: under software WebGL the flight's capped steps run slower than the clock.
-    await expect(hud).toHaveAttribute('data-in-range', '/contact', { timeout: 30_000 })
+    await expect(hud).toHaveAttribute('data-journey', 'landed', { timeout: 60_000 })
+    await settled(page)
+    await inside('.land-card')
+    await inside('.land-actions button')
+    await page.getByRole('button', { name: 'Take off' }).click()
+    await expect(hud).toHaveAttribute('data-in-range', '/contact', { timeout: 60_000 })
     await inside('.land-prompt')
     const results = await new AxeBuilder({ page }).include('.flight-hud').analyze()
     expect(results.violations).toEqual([])
@@ -368,4 +386,80 @@ universeTest.describe('the flight HUD', () => {
     )
     expect(small).toBe(0)
   })
+})
+
+// Feature 004 (T084): pointing is for the eye; the autopilot tells the same to everyone else.
+universeTest(
+  'the reticle and the names are hidden from assistive technology, and the label reads well',
+  async ({ page, isMobile, touch }) => {
+    await flyPaused(page)
+    await foldAutopilot(page)
+    const at = await labelCentre(page, '/contact')
+    if (isMobile) await touch.tap(at)
+    else await page.mouse.move(at.x, at.y)
+    await page.clock.runFor(400)
+    await expect(page.locator('.place-label')).toBeVisible()
+    for (const layer of ['.place-label', '.reticle', '.flight-label'])
+      await expect(
+        page.locator(layer).first().locator('xpath=ancestor::*[@aria-hidden="true"]'),
+      ).not.toHaveCount(0)
+    const colours = await page.locator('.place-label-card').evaluate((card) => {
+      const { color, backgroundColor } = getComputedStyle(card)
+      return [color, backgroundColor].map((c) => c.match(/\d+/g)!.slice(0, 3).map(Number))
+    })
+    const [ink, cream] = colours.map(
+      (rgb) => '#' + rgb.map((v) => v.toString(16).padStart(2, '0')).join(''),
+    )
+    expect(contrastRatio(ink!, cream!)).toBeGreaterThanOrEqual(4.5)
+  },
+)
+
+// Feature 004 (T058, SC-010): one card of each kind, at both sizes, and in forced colours.
+const oneOfEach = [
+  '/about',
+  '/contact',
+  '/experience',
+  '/stack',
+  '/now',
+  ...(['Projects', 'Experiments', 'Extras'] as const).map(
+    (group) => destinations.find((d) => d.group === group)!.id,
+  ),
+]
+universeTest.describe('the landing cards', () => {
+  for (const forced of [false, true])
+    universeTest(
+      `axe finds nothing on a card of each kind${forced ? ', in forced colours' : ''}`,
+      async ({ page }) => {
+        universeTest.setTimeout(180_000)
+        if (forced) await page.emulateMedia({ forcedColors: 'active' })
+        await flyPaused(page, { reduce: true })
+        for (const id of oneOfEach) {
+          await landAt(page, id)
+          await settled(page)
+          // axe waits on timers, which stand still while the clock is paused.
+          await page.clock.resume()
+          const results = await new AxeBuilder({ page }).include('.land-card').analyze()
+          await pauseClock(page)
+          expect(
+            results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`),
+            id,
+          ).toEqual([])
+          const levels = await page
+            .locator('.land-card :is(h1, h2, h3, h4, h5, h6)')
+            .evaluateAll((hs) => hs.map((h) => Number(h.tagName[1])))
+          expect(levels[0], id).toBe(2)
+          for (let i = 1; i < levels.length; i++)
+            expect(levels[i]! - levels[i - 1]!, id).toBeLessThanOrEqual(1)
+          // 44 px targets on touch, 24 px with a mouse: every control has the larger.
+          const small = await page
+            .locator('.land-card :is(button, .land-plain)')
+            .evaluateAll(
+              (els) => els.filter((el) => el.getBoundingClientRect().height < 43.5).length,
+            )
+          expect(small, id).toBe(0)
+          await page.keyboard.press('Escape')
+          await expectAirborne(page, id)
+        }
+      },
+    )
 })

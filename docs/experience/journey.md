@@ -25,7 +25,7 @@ The path from first paint to reading content, with timings. Each step names the 
 ## 4 · Launch (≈3 s, skippable) · feature 03
 
 - The click on Launch also unlocks sound (feature 10) and, on iPhone, asks for tilt permission.
-- **S1 warp:** the camera tilts up, stars stretch into streaks, you sweep past the black hole's bent light and come out near the sun with the ship ready.
+- **S1 warp:** the camera tilts up, stars stretch into streaks, you sweep past the black hole's bent light and come out beside Earth with the ship ready ([D-086](../decisions.md)).
 - Skip with a click, Space or Esc. Reduced motion: a 250 ms crossfade.
 
 ## 5 · First flight · feature 03
@@ -33,7 +33,7 @@ The path from first paint to reading content, with timings. Each step names the 
 - A one-time controls hint: WASD/arrows on desktop, hold a finger on the sky to steer on phones ([D-074](../decisions.md)).
 - Three camera views, switched with the HUD camera button or `C`; the first flight starts in the high chase ([D-073](../decisions.md)).
 - The **autopilot menu** is open the first time, then folds into a corner button.
-- The newest planet gently pulses so people know where to go.
+- A dashed ring pulses around the newest mission so people know where to go.
 
 ## 6 · Landing and reading · feature 04
 
@@ -49,8 +49,10 @@ The path from first paint to reading content, with timings. Each step names the 
 
 ## Shared links (deep links) · feature 04
 
-- Opening `/projects/[slug]` directly skips the hero: **S4 halftone print-in**, a ~1 s intro, then straight into that planet's close-up with the card open.
-- The card has a "start from the beginning" link to the hero.
+- Opening `/projects/[slug]` directly skips the hero. The plain page is readable at once; when the scene is ready it prints in over it (**S4 halftone print-in**, a ~1 s intro), then straight into that destination's close-up with the card open.
+- For the rest of that visit the Observatory button leads to the hero as "Start from the beginning" ("Start" on a phone) ([D-096](../decisions.md), [D-097](../decisions.md)).
+- If the visitor has already scrolled or pressed something, the plain page stays and offers "Enter the universe" ([D-091](../decisions.md)).
+- Links followed while reading plain content stay plain ([D-092](../decisions.md)).
 - Without WebGL, the same URL simply shows the plain page.
 
 ## Returning visitors · feature 03
@@ -80,7 +82,7 @@ Nearly everything works on phones. Differences:
 - Touch to steer, with Boost and Land buttons ([D-074](../decisions.md)); autopilot is the main way to travel.
 - Cards are bottom sheets (C2).
 - Terminal shows only the DATA lamps and adds quick-command chips above the keyboard.
-- No ship cursor (touch has no pointer). A quick tap on a destination flies there by autopilot ([D-077](../decisions.md)); landing by tap is decided in feature 04.
+- No ship cursor (touch has no pointer). The first tap on a destination shows its label, the second flies there and lands ([D-089](../decisions.md)).
 - Lower device tier by default: fewer stars and asteroids, no bloom.
 
 ## Journey states

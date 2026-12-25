@@ -18,6 +18,11 @@ import { NowCard } from '../../src/ui/cards/now-item.tsx'
 import { ProjectCard } from '../../src/ui/cards/project.tsx'
 import { RoleCard } from '../../src/ui/cards/role.tsx'
 import { StackGroup } from '../../src/ui/cards/stack-group.tsx'
+import { projects } from '../../content/index.ts'
+import { missionFor } from '../../src/lib/missions.ts'
+import ProjectPage from '../../app/projects/[slug]/page.tsx'
+import StackPage from '../../app/stack/page.tsx'
+import NowPage from '../../app/now/page.tsx'
 
 const project: Project = {
   slug: 'billing-api',
@@ -30,14 +35,14 @@ const project: Project = {
   stack: ['Go', 'AWS'],
   summary: 'Built the **billing** service.',
   highlights: ['Cut invoice time in half', 'Zero downtime migration'],
-  moons: [{ name: 'Webhooks', description: 'Retries with backoff' }],
+  instruments: [{ name: 'Webhooks', description: 'Retries with backoff' }],
   links: { live: 'https://billing.example.com', repo: '[Repository URL]' },
   media: { src: '/media/billing.webp', alt: 'The billing dashboard', kind: 'image' },
 }
 const bare: Project = {
   ...project,
   slug: 'bare',
-  moons: [],
+  instruments: [],
   links: {},
   media: undefined,
 }
@@ -56,13 +61,14 @@ describe('ProjectCard', () => {
     expect(screen.queryByText('Backend lead')).toBeNull()
   })
 
-  test('full form shows everything: meta, body, highlights, sub-features, stack and links', () => {
+  test('full form shows everything: meta, body, highlights, instruments, stack and links', () => {
     render(<ProjectCard project={project} form="full" next={next} />)
     expect(screen.getByRole('heading', { level: 1, name: 'Billing API' })).toBeInTheDocument()
     expect(screen.getByText('Backend lead')).toBeInTheDocument()
     expect(screen.getByText('Team of 4')).toBeInTheDocument()
     expect(screen.getByText('billing').tagName).toBe('STRONG')
     expect(screen.getByText('Cut invoice time in half')).toBeInTheDocument()
+    expect(screen.getByText('Instruments')).toBeInTheDocument()
     expect(screen.getByText('Webhooks')).toBeInTheDocument()
     expect(screen.getByText('Go')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Live/ })).toHaveAttribute(
@@ -94,7 +100,7 @@ describe('ProjectCard', () => {
 
   test('missing optional parts leave no empty label or gap (edge case)', () => {
     const { container } = render(<ProjectCard project={bare} form="full" />)
-    expect(screen.queryByText(/Sub-features/i)).toBeNull()
+    expect(screen.queryByText(/Instruments|Sub-features/i)).toBeNull()
     expect(screen.queryByText(/^Links$/i)).toBeNull()
     expect(container.querySelector('.media-slot, figure')).toBeNull()
   })
@@ -105,6 +111,11 @@ describe('ProjectCard', () => {
       'href',
       '/projects/older-one',
     )
+  })
+
+  test('the kicker names the mission: its body and craft (FR-028)', () => {
+    render(<ProjectCard project={project} form="full" kicker="Venus · orbiter mission" />)
+    expect(screen.getByText('Venus · orbiter mission')).toBeInTheDocument()
   })
 
   test('no next project, no link', () => {
@@ -193,7 +204,7 @@ describe('the other cards, short form (FR-032)', () => {
     expect(screen.queryByText('Bored.')).toBeNull()
   })
 
-  test('stack: one group lists its technologies as chips', () => {
+  test('stack: one group lists its technologies as chips, by category (D-097)', () => {
     render(
       <StackGroup
         title="Core"
@@ -203,9 +214,35 @@ describe('the other cards, short form (FR-032)', () => {
         ]}
       />,
     )
-    const list = screen.getByRole('list')
-    expect(within(list).getByText('Java')).toBeInTheDocument()
-    expect(within(list).getByText('React')).toBeInTheDocument()
+    const inside = (name: string) =>
+      within(screen.getByRole('heading', { level: 3, name }).parentElement!)
+    expect(inside('Languages').getByText('Java')).toBeVisible()
+    expect(inside('Frontend').getByText('React')).toBeVisible()
+    // No empty group: only the two categories that have tools.
+    expect(screen.getAllByRole('list')).toHaveLength(2)
+  })
+})
+
+describe('the plain pages tell the real system’s story (FR-028)', () => {
+  test('a project page’s kicker is its mission’s', async () => {
+    const slug = projects[1]!.slug
+    render(await ProjectPage({ params: Promise.resolve({ slug }) }))
+    expect(screen.getByText(missionFor(projects, slug)!.kicker)).toBeInTheDocument()
+  })
+
+  test('the Now page says "Passing through", not "The nursery"', () => {
+    render(<NowPage />)
+    expect(screen.getByText(/Passing through/)).toBeInTheDocument()
+    expect(screen.queryByText(/nursery/i)).toBeNull()
+  })
+
+  test('the Stack page groups by category inside each level of use', () => {
+    render(<StackPage />)
+    const core = screen.getByRole('heading', { name: 'Core' }).closest('section')!
+    const backend = within(core).getByRole('heading', { level: 3, name: 'Backend' }).parentElement!
+    expect(within(backend).getByText('Spring')).toBeVisible()
+    const occasional = screen.getByRole('heading', { name: 'Occasional' }).closest('section')!
+    expect(within(occasional).getAllByRole('list')).toHaveLength(1)
   })
 })
 

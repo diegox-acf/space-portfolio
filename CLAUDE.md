@@ -1,6 +1,6 @@
 # space-portfolio
 
-Diego's explorable 3D portfolio: a calm **Observatory** landing where a black hole eats the name "DIEGO✦", a **Launch** into a small retro-poster solar system where the work lives as planets, a 70s front-panel **terminal**, and a **plain view** with all content and no 3D.
+Diego's explorable 3D portfolio: a calm **Observatory** landing where a black hole eats the name "DIEGO✦", a **Launch** into the real solar system in a retro-poster style, where the projects are space missions (D-084), a 70s front-panel **terminal**, and a **plain view** with all content and no 3D.
 
 Owner: Diego Adrian Charca Flores ("Diegox"). Solo project, built with Claude.
 
@@ -27,7 +27,7 @@ Owner: Diego Adrian Charca Flores ("Diegox"). Solo project, built with Claude.
   - Reviewers **report only**; the main session makes the fixes. Tell every agent: pnpm only (some ECC prompts say `npx`/`npm`), and `docs/` is the source of truth.
   - At most two builder agents, only for `[P]` tasks in separate folders. Only one agent runs tests at a time. One feature at a time.
 - Spec Kit's CLI for this repo is pinned: `uvx --from specify-cli==1.5.1 specify …`. The global `specify` is an older version used by other projects: don't use or upgrade it here.
-- Status: features 01 (plain view and foundation) and 02 (loading and Observatory hero) are approved by Diego and merged into `main` (PR #1, 2026-12-19; PR #3, 2026-12-22). Feature 03 (launch and flight) is approved by Diego (2026-12-23) on branch `003-launch-and-flight`, waiting for its pull request.
+- Status: features 01 (plain view and foundation), 02 (loading and Observatory hero) and 03 (launch and flight) are approved by Diego and merged into `main` (PR #1, 2026-12-19; PR #3, 2026-12-22; PR #4, 2026-12-23). Feature 04 (real solar system, landing and cards) is approved by Diego (2026-12-25) on branch `004-landing-and-cards`, with a pull request into `main`.
 
 ## Stack (details and reasons: `docs/engineering/stack.md`)
 
@@ -49,7 +49,7 @@ Constraints that shape every change:
 | `pnpm test` | Unit and component tests (Vitest) |
 | `pnpm test:e2e` | Playwright, laptop and phone, against `pnpm start` (`BASE_URL=…` points it at a deploy). Ask Diego before a full run |
 | `pnpm lint`, `pnpm format`, `pnpm format:check`, `pnpm typecheck` | Code quality |
-| `pnpm check:content` | Checks `content/` (rules V1–V12, no phone numbers) and lists the placeholders |
+| `pnpm check:content` | Checks `content/` (rules V1–V13, no phone numbers) and lists the placeholders |
 | `pnpm check:size` | Brotli size after a build: fails if a plain page's first load is over 150 KB, the hero over 1 MB, or a plain page loads 3D code |
 | `pnpm tokens` | Regenerates `tokens/generated/` from `tokens/*.json` |
 

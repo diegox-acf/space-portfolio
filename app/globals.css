@@ -269,7 +269,7 @@
     border-color: var(--color-cream);
     box-shadow: 0 var(--offset-small) 0 var(--color-void);
   }
-  .card .btn-secondary .btn-face {
+  :is(.card, .land-card) .btn-secondary .btn-face {
     background-color: var(--color-cream);
     color: var(--color-ink);
     border-color: var(--color-ink);
@@ -287,7 +287,7 @@
   .btn-secondary:hover .btn-face {
     box-shadow: 0 var(--offset-large) 0 var(--color-void);
   }
-  .card .btn-secondary:hover .btn-face {
+  :is(.card, .land-card) .btn-secondary:hover .btn-face {
     box-shadow: 0 var(--offset-large) 0 var(--color-ink);
   }
   .btn:hover .btn-face::before {
@@ -446,8 +446,16 @@
   .page-item > .card {
     max-width: var(--container-text);
   }
+  .stack-category + .stack-category {
+    margin-block-start: var(--spacing-4);
+  }
+  .stack-category-name {
+    margin: 0;
+    font-size: var(--text-small);
+    font-weight: var(--font-weight-bold);
+  }
   .spark-list,
-  .moon-list,
+  .instrument-list,
   .link-row,
   .role-list,
   .plain-list {
@@ -456,26 +464,26 @@
     list-style: none;
   }
   .spark-list,
-  .moon-list {
+  .instrument-list {
     display: grid;
     gap: var(--spacing-1);
   }
   .spark-list li,
-  .moon-list li {
+  .instrument-list li {
     position: relative;
     padding-inline-start: var(--spacing-6);
   }
   .spark-list li::before,
-  .moon-list li::before {
+  .instrument-list li::before {
     content: '✦';
     position: absolute;
     inset-inline-start: 0;
     color: var(--color-orange-ink);
   }
-  .moon-list li::before {
+  .instrument-list li::before {
     content: '○';
   }
-  .moon-name {
+  .instrument-name {
     font-weight: var(--font-weight-bold);
   }
   .link-row {
@@ -487,6 +495,11 @@
     min-height: var(--touch);
     display: flex;
     align-items: center;
+  }
+  .land-card .link-row a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch);
   }
   .media,
   .media-slot {
@@ -775,12 +788,18 @@
     height: auto;
     z-index: 40;
   }
+  /* Behind a page while it loads, and while it prints in (S4): the layer has its real size, so it can
+     draw, but only the dots on the warp's canvas show. */
+  .universe-layer:is([data-arriving], [data-journey='printing'])
+    :is(.universe-scene, .flight-labels) {
+    visibility: hidden;
+  }
   /* A click that skips a warp must not reach the hero under its wash. */
   .universe-layer:is([data-journey='warping'], [data-journey='returning']) {
     pointer-events: auto;
   }
-  /* The HUD waits for the reveal: nothing to press during a warp. */
-  .flight-hud:is([data-journey='warping'], [data-journey='returning']) {
+  /* The HUD waits for the reveal: nothing to press during a warp or a print-in. */
+  .flight-hud:is([data-journey='warping'], [data-journey='returning'], [data-journey='printing']) {
     visibility: hidden;
   }
   html[data-flight] {
@@ -828,6 +847,24 @@
   }
   .flight-label-kind {
     color: var(--color-sun);
+  }
+
+  /* Pointed at: the reticle's label is there instead. */
+  .flight-label[data-pointed] {
+    visibility: hidden;
+  }
+
+  /* The dashed ring around the newest mission, until the visit's first Land (FR-010): it pulses, and
+     holds still under reduced motion. */
+  .flight-newest {
+    position: absolute;
+    top: 0;
+    left: 0;
+    border: var(--border-thin) dashed var(--color-sun);
+    border-radius: var(--radius-pill);
+    transform: translate(-50%, -50%);
+    /* The pulse scales around the point `translate` puts it at, not the box's middle. */
+    transform-origin: 0 0;
   }
 
   /* The flight HUD (flight-dom.md): over the fixed layer, outside its hidden subtree. */
@@ -888,6 +925,11 @@
     display: none;
     @variant laptop {
       display: inline;
+    }
+  }
+  .flight-home-rest {
+    @variant max-laptop {
+      @apply sr-only;
     }
   }
   .flight-tools {
@@ -1087,6 +1129,9 @@
     left: 50%;
     bottom: calc(var(--spacing-12) + var(--spacing-6));
     translate: -50% 0;
+    width: max-content;
+    max-width: calc(100% - var(--spacing-6));
+    text-align: center;
     padding: var(--spacing-1) var(--spacing-3);
     border-radius: var(--radius-pill);
     background-color: var(--color-sky);
@@ -1115,6 +1160,347 @@
     font-size: var(--text-small);
     text-align: center;
     pointer-events: none;
+  }
+
+  /* The reticle and the printed label of the place pointed at (landing-dom.md, motion.md › World
+     hover): placed with transforms, never in the way of the pointer. */
+  .reticle-layer,
+  .reticle-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .reticle-under,
+  .reticle-line {
+    fill: none;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .reticle-under {
+    stroke: var(--color-ink);
+    stroke-width: var(--offset-large);
+  }
+  .reticle-line {
+    stroke: var(--color-sun);
+    stroke-width: var(--border-thin);
+  }
+  .reticle {
+    animation: reticle-snap var(--duration-hover) var(--ease-arrive);
+  }
+  .reticle[data-free] {
+    animation: none;
+  }
+  .place-label {
+    position: absolute;
+    top: 0;
+    left: 0;
+    padding: 0 var(--offset-small) var(--offset-small) 0;
+  }
+  .place-label-card {
+    display: flex;
+    flex-direction: column;
+    max-width: calc(100vw - var(--spacing-6));
+    padding: var(--spacing-1) var(--spacing-3);
+    border: var(--border-thick) solid var(--color-ink);
+    border-radius: var(--radius-field);
+    background: var(--color-cream);
+    box-shadow: var(--offset-small) var(--offset-small) 0 var(--color-ink);
+    color: var(--color-ink);
+    animation: place-label-pop var(--duration-hover) var(--ease-arrive);
+  }
+  .place-label-name {
+    font-size: var(--text-name);
+    font-weight: var(--font-weight-bold);
+  }
+  .place-label-kind,
+  .place-label-go {
+    font-size: var(--text-label);
+  }
+  .place-label-go {
+    font-weight: var(--font-weight-bold);
+  }
+
+  .flight-tool:disabled {
+    border-color: color-mix(in srgb, var(--color-cream) 45%, var(--color-sky));
+    color: color-mix(in srgb, var(--color-cream) 45%, var(--color-sky));
+    cursor: default;
+  }
+  /* At a place the card tells its name: the labels wait (landing-dom.md). */
+  .universe-layer:is([data-journey='landing'], [data-journey='landed'], [data-journey='takingOff'])
+    .flight-labels {
+    visibility: hidden;
+  }
+
+  /* The landing card (landing-dom.md › The card): a bottom sheet on a phone (C2 print run), a card on
+     the right on a laptop (C1 iris out of the destination). Only .land-scroll scrolls. */
+  .land-card {
+    position: absolute;
+    inset: auto 0 0;
+    max-height: 70%;
+    display: flex;
+    flex-direction: column;
+    border: var(--border-thick) solid var(--color-ink);
+    border-block-end: 0;
+    border-start-start-radius: var(--radius-sheet);
+    border-start-end-radius: var(--radius-sheet);
+    background-color: var(--color-cream);
+    color: var(--color-ink);
+    pointer-events: auto;
+    translate: 0 var(--sheet-drag, 0);
+    @variant card {
+      inset: calc(var(--touch) + var(--spacing-8)) var(--spacing-4) var(--spacing-4) auto;
+      width: var(--container-card);
+      max-height: none;
+      height: fit-content;
+      max-block-size: calc(100% - var(--touch) - var(--spacing-12));
+      margin-block: auto;
+      border-block-end: var(--border-thick) solid var(--color-ink);
+      border-radius: var(--radius-card);
+      box-shadow: var(--offset-large) var(--offset-large) 0 var(--color-ink);
+      translate: none;
+    }
+  }
+  .land-card[data-opening] {
+    animation: land-print var(--duration-open) var(--ease-slide);
+    @variant card {
+      animation: land-iris var(--duration-open) var(--ease-iris);
+    }
+  }
+  .land-card[data-closing] {
+    animation: land-print-out var(--duration-open) var(--ease-leave) forwards;
+    @variant card {
+      animation: land-iris-out var(--duration-open) var(--ease-leave) forwards;
+    }
+  }
+  /* A short screen (under 480 px): the sheet takes everything under the HUD bar, which has two
+     rows on a phone. */
+  @media (height < 30rem) {
+    .land-card {
+      top: calc(var(--touch) * 2 + var(--spacing-6));
+      max-height: none;
+      @variant card {
+        top: calc(var(--touch) + var(--spacing-8));
+        max-block-size: calc(100% - var(--touch) - var(--spacing-12));
+        margin-block: 0;
+      }
+    }
+  }
+  /* So narrow that the bar takes three rows. */
+  @media (height < 34rem) and (width < 22.5rem) {
+    .land-card {
+      top: calc(var(--touch) * 3 + var(--spacing-8));
+      max-height: none;
+    }
+  }
+  /* 400 % zoom (320 by 256): under the bar nothing would be left to read, so the sheet covers it
+     (WCAG 1.4.10). */
+  @media (height < 22rem) and (width < 40rem) {
+    .land-card {
+      top: 0;
+      border-radius: 0;
+    }
+  }
+  .land-card:focus {
+    outline: none;
+    box-shadow: none;
+    @variant card {
+      box-shadow: var(--offset-large) var(--offset-large) 0 var(--color-ink);
+    }
+  }
+  .land-handle {
+    flex: none;
+    display: grid;
+    place-items: center;
+    min-height: var(--spacing-8);
+    touch-action: none;
+    cursor: grab;
+    @variant card {
+      display: none;
+    }
+  }
+  .land-handle::before {
+    content: '';
+    width: var(--touch);
+    height: var(--spacing-1);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-muted);
+  }
+  @media (height < 22rem) {
+    .land-handle {
+      display: none;
+    }
+  }
+  .land-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0 var(--spacing-4) var(--spacing-4);
+    @variant card {
+      padding-block-start: var(--spacing-4);
+    }
+  }
+  @media (height < 22rem) {
+    .land-scroll {
+      padding-block-start: var(--spacing-3);
+    }
+  }
+  .land-scroll:focus-visible {
+    outline-offset: calc(var(--focus-offset) * -1 - var(--focus-ring));
+  }
+  /* The plain card on the landing card's own paper: no second box. */
+  .land-card .card {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: none;
+  }
+  .land-card .card .card,
+  .land-card .stack-group {
+    margin-block-start: var(--spacing-6);
+  }
+  .land-card .card .card {
+    padding-block-start: var(--spacing-4);
+    border-block-start: var(--border-thin) solid var(--color-ink);
+  }
+  .land-card h2.card-title {
+    font-size: var(--text-sheet-title);
+    @variant card {
+      font-size: var(--text-card-title);
+    }
+  }
+  .land-card h3.card-title {
+    font-size: var(--text-body);
+  }
+  .land-card .section-label {
+    color: var(--color-orange-ink);
+  }
+  .land-card .about-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .land-card .patch-large {
+    width: calc(var(--spacing-16) * 2);
+    height: calc(var(--spacing-16) * 2);
+  }
+  .land-actions {
+    flex: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--spacing-3);
+    padding: var(--spacing-1) var(--spacing-4) var(--spacing-2);
+    border-block-start: var(--border-thin) solid var(--color-ink);
+  }
+  .land-plain {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch);
+    font-size: var(--text-small);
+  }
+  .share-field {
+    flex: 1 1 100%;
+    min-width: 0;
+    min-height: var(--touch);
+    padding-inline: var(--spacing-3);
+    border: var(--border-thin) solid var(--color-ink);
+    border-radius: var(--radius-field);
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-mono);
+    font-size: var(--text-field);
+  }
+  @media (pointer: coarse) {
+    .land-key-hint {
+      display: none;
+    }
+  }
+  /* The station's role tabs, each with its module's colour as a band. */
+  .role-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-2);
+  }
+  .role-tab {
+    min-height: var(--touch);
+    padding-inline: var(--spacing-2);
+    border: var(--border-thin) solid var(--color-ink);
+    border-block-start: var(--spacing-2) solid var(--color-orange);
+    border-radius: var(--radius-key);
+    background-color: transparent;
+    color: var(--color-ink);
+    font-family: var(--font-mono);
+    font-size: var(--text-chip);
+    font-weight: var(--font-weight-bold);
+    cursor: pointer;
+  }
+  .role-tab:nth-child(5n + 2) {
+    border-block-start-color: var(--color-teal);
+  }
+  .role-tab:nth-child(5n + 3) {
+    border-block-start-color: var(--color-sun);
+  }
+  .role-tab:nth-child(5n + 4) {
+    border-block-start-color: var(--color-red);
+  }
+  .role-tab:nth-child(5n) {
+    border-block-start-color: var(--color-paper);
+  }
+  .role-tab[aria-selected='true'] {
+    background-color: var(--color-ink);
+    color: var(--color-cream);
+  }
+  /* The email button and its transmission: waves over a plain mail link. */
+  .mail {
+    position: relative;
+    display: grid;
+    gap: var(--spacing-1);
+    margin: 0 0 var(--spacing-4);
+    padding: var(--spacing-3) var(--spacing-4);
+    border: var(--border-thick) solid var(--color-ink);
+    border-radius: var(--radius-card);
+    color: var(--color-ink);
+    overflow: hidden;
+  }
+  .mail-link {
+    background-color: var(--color-orange);
+    box-shadow: 0 var(--offset-small) 0 var(--color-ink);
+    text-decoration: none;
+  }
+  .mail-label {
+    font-size: var(--text-body);
+    font-weight: var(--font-weight-heavy);
+  }
+  .mail-address {
+    font-family: var(--font-mono);
+    font-size: var(--text-small);
+    overflow-wrap: anywhere;
+  }
+  .mail-says {
+    font-size: var(--text-small);
+    font-weight: var(--font-weight-semibold);
+  }
+  .mail-waves span {
+    position: absolute;
+    inset-inline-end: var(--spacing-4);
+    top: calc(50% - var(--spacing-4));
+    width: var(--spacing-8);
+    height: var(--spacing-8);
+    border: var(--border-thick) solid var(--color-ink);
+    border-radius: var(--radius-pill);
+    opacity: 0;
+  }
+  .mail[data-transmission='sending'] .mail-waves span {
+    animation: mail-wave calc(var(--duration-transmission) / 2) var(--ease-slide) 2;
+  }
+  .mail[data-transmission='sending'] .mail-waves span:nth-child(2) {
+    animation-delay: calc(var(--duration-transmission) / 8);
+  }
+  .mail[data-transmission='sending'] .mail-waves span:nth-child(3) {
+    animation-delay: calc(var(--duration-transmission) / 4);
   }
 
   /* The hero's actions (hero-dom.md): only once the universe is showing. Where the loading
@@ -1438,6 +1824,17 @@ main:focus {
 @media (forced-colors: active) {
   /* Boost held: shown by more than its background, which forced colours replace. */
   .boost[aria-pressed='true'] {
+    forced-color-adjust: none;
+    background-color: Highlight;
+    color: HighlightText;
+  }
+  .land-handle::before {
+    background-color: CanvasText;
+  }
+  /* The picked role: fills are dropped, so the system highlight says it. */
+  .role-tab[aria-selected='true'] {
+    forced-color-adjust: none;
+    border-color: Highlight;
     background-color: Highlight;
     color: HighlightText;
   }
@@ -1518,6 +1915,78 @@ html[data-universe='ready'] .universe-scene {
 }
 [data-motion='reduce'] .universe-scene {
   transition: opacity var(--duration-reduced) var(--ease-linear);
+}
+
+/* The landing card opens out of its place, or rises like paper from a printer. Take-off has its own
+   names: an animation keeps its elapsed time under the same one, and would not play again. */
+@keyframes land-iris {
+  from {
+    clip-path: circle(0 at var(--iris-x, 0) var(--iris-y, 50%));
+  }
+  to {
+    clip-path: circle(var(--iris-r, 150%) at var(--iris-x, 0) var(--iris-y, 50%));
+  }
+}
+@keyframes reticle-snap {
+  from {
+    transform: scale(1.45);
+    opacity: 0.2;
+  }
+}
+@keyframes place-label-pop {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+}
+@keyframes land-print {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes land-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes land-iris-out {
+  from {
+    clip-path: circle(var(--iris-r, 150%) at var(--iris-x, 0) var(--iris-y, 50%));
+  }
+  to {
+    clip-path: circle(0 at var(--iris-x, 0) var(--iris-y, 50%));
+  }
+}
+@keyframes land-print-out {
+  to {
+    transform: translateY(100%);
+  }
+}
+@keyframes land-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes mail-wave {
+  from {
+    scale: 0.4;
+    opacity: 1;
+  }
+}
+/* Reduced motion: the card only fades (a fade moves nothing, so it outranks the rule above). */
+@media (prefers-reduced-motion: reduce) {
+  .land-card[data-opening] {
+    animation: land-fade var(--duration-reduced) var(--ease-linear);
+  }
+  .land-card[data-closing] {
+    animation: land-fade-out var(--duration-reduced) var(--ease-linear) forwards;
+  }
+}
+[data-motion='reduce'] .land-card[data-opening] {
+  animation: land-fade var(--duration-reduced) var(--ease-linear);
+}
+[data-motion='reduce'] .land-card[data-closing] {
+  animation: land-fade-out var(--duration-reduced) var(--ease-linear) forwards;
 }
 
 @keyframes notice-drop {

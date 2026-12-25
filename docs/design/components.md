@@ -61,6 +61,8 @@ Full name (the `h1`: small caps, `sun`, letter-spaced) above the wordmark **DIEG
 
 All HUD controls are real buttons in a logical tab order; the canvas itself is `aria-hidden`.
 
+While a card is open ([D-097](../decisions.md)): Autopilot and Camera are disabled ("unprinted"), Boost, the prompt and the hints are hidden, and Observatory, Terminal and Plain view keep working. In a visit that began by an address, the Observatory button reads "Start from the beginning" on a laptop and "Start" on a phone.
+
 ## Autopilot menu
 
 - Grouped list: About · Now · Projects ▸ 6 · Experiments ▸ 4 · Experience · Stack · Extras ▸ 4 · /dev/null · Contact.
@@ -71,7 +73,7 @@ All HUD controls are real buttons in a logical tab order; the canvas itself is `
 ## Planet label and reticle
 
 - **Reticle:** a ring with 4 ticks that snaps around the hovered destination; stretches toward black holes.
-- **Label:** printed cream tag with ink border on a leader line; name + kind (e.g. "[Project 1] · planet"); placed above or below the destination, clamped to the screen.
+- **Label:** printed cream tag with ink border on a leader line; name over kind (e.g. "[Project 3]" over "Mars · orbiter mission"); placed above or below the destination, clamped to the screen.
 
 ## Content card
 
@@ -87,24 +89,24 @@ Anatomy (all variants):
 │ highlights / modules / list           │
 │ chips (stack)                         │
 │ links ·  Share  ·  Plain view         │
-│ [Take off · Esc]  [Next planet →]     │
+│ [Take off · Esc]  [Next mission →]    │
 └──────────────────────────────────────┘
 ```
 
 | Variant | Specifics |
 |---|---|
-| Project (planet) | Scope in the meta row, a screenshot or clip slot, moons listed as "sub-features" with small moon icons, **Next planet →** ([D-050](../decisions.md)) |
+| Project (mission) | Kicker "[Body] · [craft] mission", scope in the meta row, a screenshot or clip slot, instruments listed with small instrument icons, **Next mission →** ([D-050](../decisions.md), [D-086](../decisions.md)) |
 | Experiment (asteroid) | Compact: title, summary, year, link |
 | Experience (station) | Mission log: 5 module **tabs** coloured like the station modules (orange, teal, sun, red, cream), 3 px ink, 10 px top corners; the selected tab rises; arrow keys move between them. The panel below (`paper` fill) holds the role, company, dates and shipped list ([D-051](../decisions.md)) |
 | About (sun) | Patch as header, full name, bio, the About line (the lead and every phrase, [D-066](../decisions.md)), links |
-| Stack (satellites) | Groups by star type and category |
+| Stack (satellites around Earth) | Groups by star type and category |
 | Extra (probe) | Kind badge, issuer, date |
-| Contact (beacon) | Big email button with the "transmission" animation; social links |
-| Now (nebula) | "The nursery": list with the updated date in the kicker |
+| Contact (Earth) | Big email button with the "transmission" animation; social links |
+| Now (comet) | "Passing through": list with the updated date in the kicker ([D-086](../decisions.md)) |
 | /dev/null | "Things that fell in": graveyard entries + feed the void input |
 | Planet 404 | "Lost & found": off-CV facts, downloadable patch, secret command |
 
-- **Look:** `cream`, 3 px ink border, 14 px corners, 6 px diagonal shadow, 16 × 18 px padding. Kicker in label caps (`orangeInk`), title 26 px, meta in `muted`, media slot with a 2 px dashed ink border and 10 px corners, highlights with ✦ bullets, moons with small ring icons, links row, then **Take off · Esc** (small secondary) and, on projects, **Next planet →** (small primary).
+- **Look:** `cream`, 3 px ink border, 14 px corners, 6 px diagonal shadow, 16 × 18 px padding. Kicker in label caps (`orangeInk`), title 26 px, meta in `muted`, media slot with a 2 px dashed ink border and 10 px corners, highlights with ✦ bullets, instruments with small instrument icons, links row, then **Take off · Esc** (small secondary) and, on projects, **Next mission →** (small primary).
 - Desktop: floating panel beside the destination, opened with **C1 iris**.
 - Phones: **bottom sheet** (C2 print run): `cream`, 3 px ink top border, 22 px top corners, a 44 × 5 px handle, title 22 px, about 70% of the screen height.
 - Focus moves to the title on open; Tab stays inside; Esc = Take off.

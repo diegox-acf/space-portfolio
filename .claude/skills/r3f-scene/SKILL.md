@@ -22,7 +22,7 @@ The 3D world is a client-only layer over plain HTML. It must look like a 1970s s
 
 ## Non-negotiables
 
-1. **Code-first models.** Every object is built in TypeScript from primitives, lathes, extrusions and noise. No model files, no texture files (small ramp textures are allowed).
+1. **Code-first models.** Every object is built in TypeScript from primitives, lathes, extrusions and noise. No model files, no picture files. Small tables generated in code are allowed: toon ramps and **paint grids** (surface colours from palette tokens on a low-poly sphere, nearest filter, `src/universe/system/paint.ts`, D-094).
 2. **One toon material family.** `MeshToonMaterial` (or one small custom shader) with a **3-step gradient ramp** built from P1 tokens. The ramp texture uses `NearestFilter` for min and mag, or the steps blur.
 3. **Ink outlines by inverted hull.** A slightly scaled copy with `side: BackSide` in the `ink` colour, sharing one material. Outlines on instanced meshes cost an extra draw call per batch: count them.
 4. **Colours only from tokens.** Import the generated TS constants from `tokens/`. No hex literals in 3D code.
@@ -62,7 +62,7 @@ export function ShipRig() {
 ## GSAP with R3F
 
 - GSAP drives timelines, swoops and `quickTo` pointer follow (D-018). maath handles continuous damping.
-- Flight motion (the ship, autopilot paths to moving targets, the warp) is stepped by the frame driver from pure functions; GSAP only supplies the token easings through `gsap.parseEase` (D-080).
+- Flight motion (the ship, autopilot paths to moving targets, the warp, landings) is stepped by the frame driver from pure functions; GSAP only supplies the token easings through `gsap.parseEase` (D-080).
 - Durations and easings come from `tokens/motion.json`: `flight` + `travel` for camera paths, `arrive` for stamps, `linear` for loops. No magic numbers.
 - Create tweens inside `useGSAP` from `@gsap/react`, which **reverts them on unmount**.
 - Tween three.js objects through refs (`camera.position`, `mesh.rotation`, `material.uniforms.uX`), never through React props.
@@ -103,6 +103,7 @@ Write GLSL as TypeScript template strings (`/* glsl */`). No `.glsl` files or lo
 ## Testing
 
 - Keep math pure and testable in Vitest without WebGL: orbit order and sizes from content, gravity-well force, tier selection, autopilot paths, sky conversions.
+- Planet positions depend on the date (D-085, D-094): pure code takes it as an argument, the System reads `Date.now()` once when it mounts, and every browser test sets it with `page.clock.install({ time })` before the page loads.
 - Factories that build geometry return plain three objects, so tests can check vertex or triangle counts against the budget.
 - Playwright covers the WebGL journeys with the fake clock (`page.clock`). Read scene state from the test side through three's devtools hook (`__THREE_DEVTOOLS__`): object transforms by name, `renderer.info.render` for budgets, `renderer.info.memory` for leaks. Hold and drag touches go through a DevTools Protocol session (`Input.dispatchTouchEvent`). No test switches in the site.
 - Run only the tests the change touches. Ask Diego before a full browser run.

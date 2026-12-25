@@ -5,6 +5,7 @@ import {
   type CDPSession,
   type Page,
 } from '@playwright/test'
+import { motion } from '../../../tokens/generated/tokens.ts'
 import { installThreeHook, threeReader, type ThreeReader } from './three-hook.ts'
 import { createTouch, type Touch } from './touch.ts'
 
@@ -16,6 +17,23 @@ export const GPU_NAME = {
   laptop: 'ANGLE (NVIDIA, NVIDIA GeForce GTX 1060 6GB Direct3D11 vs_5_0 ps_5_0, D3D11)',
   phone: 'Mali-G710',
 } as const
+
+/** The date every universe test runs on: the planets' places depend on it (FR-043, D-085). */
+export const TEST_DATE = Date.parse('2026-12-23T12:00:00Z')
+
+/** Moves the page's date to `date` at each load. Timers and frames keep their real speed. */
+function startAt(date: number) {
+  const RealDate = Date
+  const offset = date - RealDate.now()
+  const now = () => RealDate.now() + offset
+  window.Date = new Proxy(RealDate, {
+    construct: (target, args, newTarget) =>
+      Reflect.construct(target, args.length > 0 ? args : [now()], newTarget) as object,
+    apply: () => new RealDate(now()).toString(),
+    get: (target, key, receiver) =>
+      key === 'now' ? now : (Reflect.get(target, key, receiver) as unknown),
+  })
+}
 
 export type UniverseStatus = 'off' | 'checking' | 'loading' | 'ready' | 'failed'
 
@@ -56,6 +74,13 @@ function reportGpuName(gpuName: string) {
   }
 }
 
+/** Gives a shared link's scene a minute instead of the site's 8 s (D-096): CI draws without a GPU. */
+function waitLonger(deadline: number) {
+  const original = window.setTimeout
+  window.setTimeout = ((run: TimerHandler, delay?: number, ...rest: unknown[]) =>
+    original(run, delay === deadline ? 60_000 : delay, ...rest)) as typeof window.setTimeout
+}
+
 /** Makes the next WebGL draw call throw once `window.__spCrash` is true (US4, SC-006). */
 function crashOnDraw() {
   const flag = window as unknown as { __spCrash?: boolean }
@@ -84,8 +109,13 @@ function removeWebGL2() {
 }
 
 interface Options {
+  /** The date the page opens on (ms). Null when a test installs its own clock on another day: two
+   * fake dates on one page would add up. */
+  testDate: number | null
   /** The GPU name to report; defaults to a laptop or phone GPU by project. */
   gpuName: string | undefined
+  /** Lets a slow machine finish a shared link's print-in: the 8 s limit is a minute (D-096). */
+  patient: boolean
   /** Install the draw-call crash hook (then set `window.__spCrash = true`). */
   crashHook: boolean
   /** Pretend the device has no WebGL2. */
@@ -105,16 +135,20 @@ interface Fixtures {
 
 // Fixture callbacks name their second argument `provide`, not `use`, so React's hook rule stays quiet.
 export const test = base.extend<Options & Fixtures>({
+  testDate: [TEST_DATE, { option: true }],
   gpuName: [undefined, { option: true }],
+  patient: [false, { option: true }],
   crashHook: [false, { option: true }],
   noWebGL2: [false, { option: true }],
   allowedConsoleErrors: [[], { option: true }],
 
-  page: async ({ page, isMobile, gpuName, crashHook, noWebGL2 }, provide) => {
+  page: async ({ page, isMobile, testDate, gpuName, patient, crashHook, noWebGL2 }, provide) => {
+    if (testDate !== null) await page.addInitScript(startAt, testDate)
     await page.addInitScript(
       reportGpuName,
       gpuName ?? (isMobile ? GPU_NAME.phone : GPU_NAME.laptop),
     )
+    if (patient) await page.addInitScript(waitLonger, motion.arrival.deadline)
     if (crashHook) await page.addInitScript(crashOnDraw)
     if (noWebGL2) await page.addInitScript(removeWebGL2)
     await provide(page)
@@ -149,9 +183,9 @@ export const test = base.extend<Options & Fixtures>({
 export { expect }
 
 /** Installs Playwright's fake clock before `goto`, paused, so a test steps time itself. */
-export async function installClock(page: Page): Promise<void> {
-  await page.clock.install({ time: 0 })
-  await page.clock.pauseAt(1000)
+export async function installClock(page: Page, date = TEST_DATE): Promise<void> {
+  await page.clock.install({ time: date })
+  await page.clock.pauseAt(date + 1000)
 }
 
 /**

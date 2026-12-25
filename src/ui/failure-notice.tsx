@@ -4,17 +4,23 @@
 // the same address when the universe fails. Drawn as a toast (components.md › Toast) but it is an
 // alert, it stays until "try again", and it sits in the page flow at the top, so it never covers the
 // header (WCAG 2.4.11). The remembered choice is never changed.
-import { useRouter } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { retryUniverse } from '../plain/switch-view.ts'
 import { useMode } from '../state/mode-store.ts'
+import { isArrivable } from '../state/start-decision.ts'
 import { Button } from './button.tsx'
 
-export function FailureNotice() {
+export function FailureNotice({ places = [] }: { places?: readonly string[] }) {
+  const pathname = usePathname()
   const failed = useMode((state) => state.universe === 'failed')
   const router = useRouter()
   if (!failed) return null
 
-  const tryAgain = () => void retryUniverse({ navigate: (href) => router.push(href) })
+  const tryAgain = () =>
+    void retryUniverse({
+      navigate: (href) => router.push(href),
+      arrivable: isArrivable(pathname, places),
+    })
 
   return (
     <div role="alert" className="failure-notice">

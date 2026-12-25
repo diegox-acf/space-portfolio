@@ -68,8 +68,10 @@
 
   --container-page: 1040px;
   --container-text: 680px;
+  --container-card: 390px;
 
   --breakpoint-laptop: 760px;
+  --breakpoint-card: 640px;
 
   --ease-arrive: cubic-bezier(0.2, 1.25, 0.35, 1);
   --ease-slide: cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -88,6 +90,10 @@
   --duration-reduced: 250ms;
   --duration-warp-return: 1400ms;
   --duration-warp-flash: 450ms;
+  --duration-land: 2200ms;
+  --duration-take-off: 1300ms;
+  --duration-print-in: 1000ms;
+  --duration-transmission: 1600ms;
   --duration-plain-offer: 8000ms;
   --parallax-max-x: 28px;
   --parallax-max-y: 16px;

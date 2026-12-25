@@ -1,0 +1,302 @@
+'use client'
+
+// The route side of the journey (contracts/routes.md): what the address does while the universe
+// runs. When the journey settles the address follows; when Back or Forward moves the address the
+// journey follows. Everything is kept in refs: read by subscriptions, never during render.
+import { usePathname, useRouter } from 'next/navigation'
+import { useCallback, useEffect, useMemo, useRef } from 'react'
+import { cameByHistory } from '../plain/history-moves.ts'
+import { reducedMotion } from '../plain/motion-preference.ts'
+import {
+  atPlace,
+  inFlight,
+  journeyStore,
+  type JourneyState,
+  type Warp,
+} from '../state/journey-store.ts'
+import { landablePaths } from '../lib/destinations.ts'
+import { experiments, extras, projects } from '../../content/index.ts'
+import { settle } from './logic/address.ts'
+import { warpShared } from './warp/state.ts'
+
+/** Where the ship can go by address. */
+const PLACES = new Set(landablePaths({ projects, experiments, extras }))
+
+export interface Address {
+  /** The Observatory button (rule 13): during a warp out it skips, then goes home after the reveal. */
+  goHome: () => void
+  /** The scenes swap behind the warp: at a launch the address becomes /system (rule 1). */
+  onSwap: (direction: Warp['direction']) => void
+  /** Free flight begins after a warp: runs the route work queued during it, and says if it did. */
+  onRevealed: (state: JourneyState) => boolean
+  push: (href: string) => void
+  /**
+   * Runs once the visitor is in free flight and the address has caught up: at once, or after an open
+   * card (or a landing) has closed (rules 13 and 14).
+   */
+  whenFlying: (run: () => void) => void
+}
+
+export function useAddress(): Address {
+  const pathname = usePathname()
+  const router = useRouter()
+  const routerRef = useRef(router)
+  const path = useRef(pathname)
+  /**
+   * - `pendingHome`: the Observatory button (or Back) arrived during a warp out; go home after it.
+   * - `skippedPush`: the address left `/` before the swap point; the push was skipped.
+   * - `pushPending`: /system was pushed and hasn't committed yet.
+   * - `homeRequested`: the Observatory button already asked the router, until the address changes.
+   * - `backIsHero`: the history entry before this /system is the hero (launched from it, or
+   *   returned to through Back); a link to /system makes it false, so the button pushes `/`.
+   * - `moving`: the address the journey asked for, until the router gets there: one change at a time.
+   * - `openedFromFlight`: the open card's entry was pushed from /system, which is right behind it.
+   * - `queued`: what waits for free flight (`whenFlying`).
+   */
+  const route = useRef({
+    pendingHome: false,
+    skippedPush: false,
+    pushPending: false,
+    homeRequested: false,
+    backIsHero: false,
+    moving: null as string | null,
+    openedFromFlight: false,
+    queued: null as (() => void) | null,
+  })
+  useEffect(() => {
+    path.current = pathname
+  }, [pathname])
+  useEffect(() => {
+    routerRef.current = router
+  }, [router])
+
+  /** The address follows the journey, one change at a time (rules 3 to 7); then what was queued. */
+  const follow = useCallback(() => {
+    const journey = journeyStore().getState()
+    const state = route.current
+    if (journey.scene !== 'system' || state.moving !== null || state.pushPending) return
+    const change = settle({
+      phase: journey.phase,
+      at: journey.at,
+      path: path.current,
+      wanted: journey.wanted ?? journey.autopilot.target,
+      openedFromFlight: state.openedFromFlight,
+    })
+    if (change === 'push' && journey.at) {
+      state.openedFromFlight = path.current === '/system'
+      state.moving = journey.at
+      routerRef.current.push(journey.at, { scroll: false })
+    } else if (change === 'back') {
+      state.moving = '/system'
+      routerRef.current.back()
+    } else if (change === 'replace') {
+      // What is behind this entry now is a card, or a page: not the hero.
+      state.backIsHero = false
+      state.moving = '/system'
+      routerRef.current.replace('/system', { scroll: false })
+    } else if (state.queued && inFlight(journey.phase)) {
+      const run = state.queued
+      state.queued = null
+      run()
+    }
+  }, [])
+
+  const whenFlying = useCallback(
+    (run: () => void) => {
+      const journey = journeyStore().getState()
+      if (!inFlight(journey.phase) && !atPlace(journey.phase)) return
+      route.current.queued = run
+      // On the way to the next mission the address is still the last card's: that flight ends, so
+      // the address can settle on /system first.
+      if (atPlace(journey.phase)) {
+        journey.want(null)
+        journey.takeOff()
+      } else {
+        if (path.current !== '/system') journey.takeControl()
+        follow()
+      }
+    },
+    [follow],
+  )
+
+  useEffect(
+    () =>
+      journeyStore().subscribe((state, previous) => {
+        const { target } = state.autopilot
+        if (
+          state.phase === previous.phase &&
+          // Steering away on the way to the next mission: the address settles too (rule 12).
+          target === previous.autopilot.target &&
+          state.wanted === previous.wanted
+        )
+          return
+        // A reveal has its own rules (onRevealed), and so has a print-in; parked and returning, the
+        // address leads.
+        if (previous.phase === 'warping' || previous.phase === 'printing') return
+        if (state.phase === 'parked' || state.phase === 'returning') route.current.queued = null
+        // The page is ready behind the card by the time it opens.
+        if (state.phase === 'landing' && previous.phase !== 'landing' && state.at)
+          routerRef.current.prefetch(state.at)
+        follow()
+      }),
+    [follow],
+  )
+
+  /** From free flight to the hero, once per address: a second press must not go back twice. */
+  const leave = useCallback(() => {
+    const journey = journeyStore().getState()
+    const state = route.current
+    if (!inFlight(journey.phase)) return
+    // The /system push hasn't committed yet: Back now would leave past the hero. Wait for it.
+    if (state.pushPending) {
+      state.pendingHome = true
+      return
+    }
+    if (state.homeRequested) return
+    state.homeRequested = true
+    if (journey.launchedFromHero && state.backIsHero) routerRef.current.back()
+    else routerRef.current.push('/')
+  }, [])
+
+  const goHome = useCallback(() => {
+    const { phase, warp } = journeyStore().getState()
+    if (phase === 'warping' && warp?.direction === 'out') {
+      route.current.pendingHome = true
+      warpShared.skip()
+      // A launch's own push is still on its way (`leave` waits for it).
+    } else if (inFlight(phase) && route.current.pushPending) leave()
+    else whenFlying(leave)
+  }, [leave, whenFlying])
+
+  const onRevealed = useCallback(
+    (state: JourneyState) => {
+      const queued = route.current
+      if (queued.skippedPush) {
+        // Back before the push: the visitor ends on the hero.
+        queued.skippedPush = false
+        queued.pendingHome = false
+        routerRef.current.push('/')
+        return true
+      }
+      if (queued.pendingHome) {
+        queued.pendingHome = false
+        if (path.current === '/' && !queued.pushPending) state.returnToHero({ crossfade: true })
+        else if (queued.pushPending) queued.pendingHome = true
+        else goHome()
+        return true
+      }
+      if (path.current !== '/system' && path.current !== '/') {
+        // Another page opened during the warp: park, as rule 16.
+        state.park()
+        return true
+      }
+      return false
+    },
+    [goHome],
+  )
+
+  // Under the warp's cover. Back before it: the push is skipped, the return plays.
+  const onSwap = useCallback((direction: Warp['direction']) => {
+    if (direction !== 'out') return
+    const state = route.current
+    if (path.current !== '/') {
+      state.skippedPush = true
+      return
+    }
+    state.pushPending = true
+    state.backIsHero = true
+    window.scrollTo(0, 0)
+    routerRef.current.push('/system', { scroll: false })
+  }, [])
+
+  /** Back or Forward to a place (rules 8 and 11): whatever moves now ends, and the ship goes there. */
+  const travel = useCallback((id: string) => {
+    const journey = journeyStore().getState()
+    // What is behind a page reached this way is unknown: leaving it replaces it (rule 5).
+    route.current.openedFromFlight = false
+    if (journey.phase === 'takingOff') journey.want(id)
+    else if (atPlace(journey.phase)) {
+      if (journey.at !== id) journey.takeOff(id)
+    } else if (journey.autopilot.target !== id) journey.fly(id)
+  }, [])
+
+  // The address leads while the System shows (rules 8 to 11, 16, 18, 19).
+  const lead = useCallback(
+    (to: string, popped: boolean) => {
+      const state = route.current
+      const journey = journeyStore().getState()
+      // Only the last address counts (rule 11); a launch's own push takes nothing back.
+      if (popped || to !== '/system') state.queued = null
+      if (to === '/') {
+        if (journey.phase === 'parked') journey.returnHidden()
+        // A card closes first (rule 10).
+        else if (atPlace(journey.phase))
+          whenFlying(() => journeyStore().getState().returnToHero({ crossfade: reducedMotion() }))
+        else if (journey.phase === 'warping') state.pendingHome = true
+        else journey.returnToHero({ crossfade: reducedMotion() })
+      } else if (to === '/system') {
+        if (journey.phase === 'parked') {
+          // Reached by a link, the entry before this one isn't the hero.
+          if (!popped) state.backIsHero = false
+          journey.unpark({ closing: true })
+        } else if (atPlace(journey.phase)) {
+          // Also when it was on its way to another place.
+          journey.want(null)
+          journey.takeOff()
+        } else {
+          // Back from a flight to a place: it ends here. A launch's own push ends nothing.
+          if (popped) journey.takeControl()
+          follow()
+        }
+      } else if (journey.phase === 'parked') {
+        // Back to the open card (rule 18); a link shows the plain page (rule 28).
+        if (popped && to === journey.at && journey.parkedFrom === 'landed') journey.unpark()
+      } else if (popped && PLACES.has(to)) travel(to)
+      else journey.park()
+    },
+    [follow, travel, whenFlying],
+  )
+  useEffect(() => {
+    const state = route.current
+    const popped = cameByHistory(pathname)
+    state.homeRequested = false
+    if (pathname === '/system' && state.pushPending) {
+      state.pushPending = false
+      const now = journeyStore().getState().phase
+      if (state.pendingHome && inFlight(now)) {
+        state.pendingHome = false
+        goHome()
+        return
+      }
+    }
+    const ours = state.moving === pathname
+    state.moving = null
+    const { scene, phase } = journeyStore().getState()
+    // A print-in plays to its end first; then the address leads again.
+    if (scene !== 'system' || phase === 'printing') return
+    // The journey may have moved on while the router was on its way.
+    if (ours) follow()
+    else lead(pathname, popped)
+  }, [pathname, goHome, follow, lead])
+  useEffect(
+    () =>
+      journeyStore().subscribe((state, previous) => {
+        if (state.phase === 'printing' && previous.phase !== 'printing') {
+          // This page wasn't opened from the flight, whatever was before (rule 5); only a paused
+          // flight that goes on still knows what is behind it.
+          route.current.openedFromFlight = false
+          if (previous.phase !== 'parked' || state.at) route.current.backIsHero = false
+        }
+        if (previous.phase !== 'printing' || (state.phase !== 'landed' && state.phase !== 'flying'))
+          return
+        if (path.current !== (state.at ?? '/system')) lead(path.current, true)
+      }),
+    [lead],
+  )
+
+  const push = useCallback((href: string) => routerRef.current.push(href), [])
+  return useMemo(
+    () => ({ goHome, onSwap, onRevealed, push, whenFlying }),
+    [goHome, onSwap, onRevealed, push, whenFlying],
+  )
+}

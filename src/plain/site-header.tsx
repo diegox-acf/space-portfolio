@@ -5,7 +5,7 @@ import { EnterUniverse } from './enter-universe.tsx'
 import { NavLinks } from './nav-links.tsx'
 
 /** The plain view header (docs/design/components.md › Plain view layout). */
-export function SiteHeader() {
+export function SiteHeader({ places }: { places: readonly string[] }) {
   return (
     <header className="site-header">
       <nav aria-label="Main" className="site-nav">
@@ -14,7 +14,7 @@ export function SiteHeader() {
           <span>{profile.nickname}</span>
         </Link>
         <NavLinks show={{ projects: projects.length > 0, experience: roles.length > 0 }} />
-        <EnterUniverse />
+        <EnterUniverse places={places} />
       </nav>
     </header>
   )

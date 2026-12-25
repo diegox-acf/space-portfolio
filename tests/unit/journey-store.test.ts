@@ -144,11 +144,11 @@ describe('in flight', () => {
     expect(state()).toMatchObject({ phase: 'flying', inRange: null, last: '/about' })
   })
 
-  test('fly closes the menu and sets the target; arrive ends it in range', () => {
+  test('fly closes the menu and sets the target; arrive lands there (D-089)', () => {
     state().fly('/now')
     expect(state().autopilot).toEqual({ open: false, target: '/now' })
     state().arrive('/now')
-    expect(state()).toMatchObject({ phase: 'approaching', inRange: '/now', last: '/now' })
+    expect(state()).toMatchObject({ phase: 'landing', at: '/now' })
     expect(state().autopilot.target).toBeNull()
   })
 
@@ -179,6 +179,233 @@ describe('in flight', () => {
     state().park()
     state().returnHidden()
     expect(state()).toMatchObject({ phase: 'hero', scene: 'observatory', warp: null })
+  })
+})
+
+const A = '/projects/project-1'
+const B = '/projects/project-2'
+
+describe('landing (data-model.md › Journey, US2)', () => {
+  beforeEach(fly)
+  const landed = (id = A) => {
+    state().land(id)
+    state().touchDown()
+  }
+
+  test('land from free flight or beside a destination; a second press does nothing', () => {
+    state().land(A)
+    expect(state()).toMatchObject({ phase: 'landing', at: A, inRange: null })
+    expect(state().autopilot).toEqual({ open: false, target: null })
+    state().land(B)
+    expect(state()).toMatchObject({ phase: 'landing', at: A })
+  })
+
+  test('/dev/null can’t be landed on until feature 06 (FR-026)', () => {
+    state().land('/dev/null')
+    expect(state()).toMatchObject({ phase: 'flying', at: null })
+  })
+
+  test('touchDown opens the card, and remembers the place', () => {
+    landed()
+    expect(state()).toMatchObject({ phase: 'landed', at: A, last: A, hasLanded: true })
+    expect(localStorage.getItem('sp:last')).toBe(A)
+  })
+
+  test('takeOff and airborne: beside the destination again, with its prompt', () => {
+    landed()
+    state().takeOff()
+    expect(state()).toMatchObject({ phase: 'takingOff', at: A })
+    state().airborne()
+    expect(state()).toMatchObject({ phase: 'approaching', at: null, inRange: A, wanted: null })
+  })
+
+  test('takeOff during a landing calls it off', () => {
+    state().land(A)
+    state().takeOff()
+    state().airborne()
+    expect(state()).toMatchObject({ phase: 'approaching', at: null, inRange: A, hasLanded: false })
+  })
+
+  test('called off, the place is still the last one, so its prompt stays', () => {
+    fly()
+    state().fly('/contact')
+    state().arrive('/contact')
+    state().takeOff()
+    state().airborne()
+    expect(state()).toMatchObject({ inRange: '/contact', last: '/contact' })
+    expect(localStorage.getItem('sp:last')).toBe('/contact')
+  })
+
+  test('unpark with closing goes from the parked card straight to its take-off', () => {
+    fly()
+    state().land('/about')
+    state().touchDown()
+    state().park()
+    const phases: string[] = []
+    const stop = store.subscribe((s) => phases.push(s.phase))
+    state().unpark({ closing: true })
+    stop()
+    expect(phases).toEqual(['takingOff'])
+    expect(state().at).toBe('/about')
+  })
+
+  test('takeOff to the next mission flies there', () => {
+    landed()
+    state().takeOff(B)
+    expect(state().wanted).toBe(B)
+    state().airborne()
+    expect(state()).toMatchObject({ phase: 'flying', at: null, inRange: null, wanted: B })
+    expect(state().autopilot).toEqual({ open: false, target: B })
+  })
+
+  test('an autopilot arrival lands by itself (D-089)', () => {
+    state().fly(A)
+    state().arrive(A)
+    expect(state()).toMatchObject({ phase: 'landing', at: A })
+    expect(state().autopilot.target).toBeNull()
+  })
+
+  test('steering during the flight lands nothing, and drops what was wanted (D-077)', () => {
+    landed()
+    state().takeOff(B)
+    state().airborne()
+    state().takeControl()
+    expect(state()).toMatchObject({ phase: 'flying', wanted: null })
+    expect(state().autopilot.target).toBeNull()
+  })
+
+  test('want keeps only the last place asked for while something moves', () => {
+    state().land(A)
+    state().want(B)
+    state().want('/about')
+    expect(state().wanted).toBe('/about')
+  })
+
+  test('nothing else happens from the wrong phase', () => {
+    state().touchDown()
+    state().takeOff()
+    state().airborne()
+    expect(state()).toMatchObject({ phase: 'flying', at: null })
+    landed()
+    state().airborne()
+    state().enterRange(B)
+    state().leaveRange()
+    state().fly(B)
+    state().arrive(B)
+    state().land(B)
+    state().touchDown()
+    expect(state()).toMatchObject({ phase: 'landed', at: A, inRange: null })
+  })
+
+  test('the autopilot and the camera stay as they are while a card is open (D-097)', () => {
+    landed()
+    const camera = state().camera
+    state().toggleAutopilot(true)
+    state().nextCamera()
+    expect(state().autopilot.open).toBe(false)
+    expect(state().camera).toBe(camera)
+  })
+
+  test('a parked card comes back open; a landing or take-off that was parked settles', () => {
+    landed()
+    state().park()
+    expect(state().phase).toBe('parked')
+    state().unpark()
+    expect(state()).toMatchObject({ phase: 'landed', at: A })
+    state().takeOff()
+    state().park()
+    state().unpark()
+    expect(state()).toMatchObject({ phase: 'approaching', at: null, inRange: A })
+    state().land(B)
+    state().park()
+    state().unpark()
+    expect(state()).toMatchObject({ phase: 'approaching', at: null, inRange: B })
+  })
+
+  test('focus goes back to the autopilot when the landing began in the menu', () => {
+    state().fly(A, 'autopilot')
+    state().arrive(A)
+    expect(state().returnFocus).toBe('autopilot')
+    state().touchDown()
+    state().takeOff()
+    state().airborne()
+    state().land(A)
+    expect(state().returnFocus).toBe('flight')
+  })
+
+  test('the return to the hero starts from free flight, not from an open card', () => {
+    landed()
+    state().returnToHero()
+    expect(state().phase).toBe('landed')
+  })
+})
+
+describe('arriving by address (data-model.md › Journey, US3)', () => {
+  test('printIn from the hero’s place on another address, then a landing with its card', () => {
+    state().printIn(A, true)
+    expect(state()).toMatchObject({ phase: 'printing', scene: 'system', at: A, printedIn: true })
+    state().printed()
+    expect(state()).toMatchObject({ phase: 'landed', at: A, last: A, hasLanded: true })
+  })
+
+  test('the first flight’s help comes after the first take-off', () => {
+    state().printIn(A)
+    state().printed()
+    expect(state()).toMatchObject({ hinted: false })
+    state().takeOff()
+    state().airborne()
+    expect(state()).toMatchObject({ phase: 'approaching', hinted: true })
+    expect(state().autopilot.open).toBe(true)
+    state().land(B)
+    state().touchDown()
+    state().takeOff()
+    state().airborne()
+    expect(state().autopilot.open).toBe(false)
+  })
+
+  test('printIn to free flight shows the first flight’s help as after a launch', () => {
+    state().printIn(null)
+    state().printed()
+    expect(state()).toMatchObject({ phase: 'flying', at: null, hinted: true })
+    expect(state().autopilot.open).toBe(true)
+  })
+
+  test('a visit that began on the hero did not begin by an address', () => {
+    state().printIn(A)
+    expect(state().printedIn).toBe(false)
+  })
+
+  test('printIn after a park beside a place keeps its land prompt', () => {
+    fly()
+    state().enterRange(A)
+    state().park()
+    state().printIn(null)
+    state().printed()
+    expect(state()).toMatchObject({ phase: 'approaching', inRange: A, parkedFrom: null })
+  })
+
+  test('printIn after a park on the way somewhere goes on there', () => {
+    fly()
+    state().fly(B)
+    state().park()
+    state().printIn(null)
+    state().printed()
+    expect(state()).toMatchObject({ phase: 'flying', autopilot: { target: B } })
+  })
+
+  test('printIn after a park resumes the flight, with nothing to land at', () => {
+    fly()
+    state().park()
+    state().printIn(null)
+    expect(state().phase).toBe('printing')
+    state().printed()
+    expect(state()).toMatchObject({ phase: 'flying', parkedFrom: null })
+  })
+
+  test('not while flying', () => {
+    fly()
+    state().printIn(A)
+    expect(state().phase).toBe('flying')
   })
 })
 

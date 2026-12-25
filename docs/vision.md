@@ -2,7 +2,7 @@
 
 ## In one sentence
 
-An explorable, retro-poster solar system where Diego's work lives: start at a calm Observatory while a black hole eats his name, launch, fly, and land on his projects.
+An explorable, retro-poster version of the real solar system where Diego's work lives: start at a calm Observatory while a black hole eats his name, launch from Earth, fly, and land at his projects, each one a space mission to a real body.
 
 ## Who it is for
 

@@ -1,6 +1,6 @@
 # 3D world
 
-How the world is built and kept fast. Reference: `explorations/space-mood-study.html` (mood C, built entirely in code).
+How the world is built and kept fast. References: `explorations/space-mood-study.html` (mood C, built entirely in code) and `explorations/space-real-system-study.html` (the real solar system, [D-084](../decisions.md) to [D-087](../decisions.md)).
 
 ## Code-first models
 
@@ -9,24 +9,25 @@ Every model is generated in TypeScript from primitives and simple procedural geo
 | Object | Built from | Rough triangles |
 |---|---|---|
 | Sun | Sphere + striped poster disk (shader bands), flat corona ring | 2k |
-| Planets (6) | Spheres with band/crater patterns in the toon shader; optional ring | 1–3k each |
-| Moons | Low spheres | 300 each |
+| Planets (8) and Pluto | Spheres painted per grid cell in the toon shader, from what each really looks like: Mercury's craters, Venus's bands, Mars's red and ice caps, Jupiter's bands and Great Red Spot, Saturn's bands and rings, Uranus tipped 97.8° with a thin ring, Neptune's dark spot, Pluto's heart | 1–5k each, hull not counted |
+| Earth | Painted sphere: continents rasterised from Natural Earth 110 m, polar ice, deserts; city lights as points shown only on the night side; small flat cut-paper cloud puffs; axis tilted 23.44° | 5k, hull and clouds not counted |
+| Moons | The real ones: the Moon (painted with its maria and rayed craters, one face to Earth), Phobos and Deimos, the four Galilean moons, Titan, Triton | 300 each; the Moon 5k |
 | Asteroids | `InstancedMesh`: 3–4 noise-displaced icosahedron variants | 80–200 each, ~150 instances |
 | Space station | Cylinders, boxes and tori: a core + 5 docked modules with patches | 5k |
-| Relay beacon | Mast, dish (lathe), blinking light | 1k |
 | Probes (4) | Box body, dish, solar panels | 600 each |
-| Satellites | Instanced small boxes + panels on a ring | 100 each, ~20 |
+| Mission craft (6) | Flyby craft on its bent path, orbiter, lander (legs, deck, dish), entry probe (heat-shield cone); boxes, cylinders and cones merged by material | 600–1.5k each |
+| Satellites (6) | Instanced small boxes + panels, two in each of three planes at 55° around Earth | 100 each |
 | Ship (V2 rocket) | Lathe body, 3 fin extrusions, window disc, flame cone | 1.5k |
 | Black hole ([D-053](../decisions.md)) | Void sphere + wide, almost edge-on disk ring with band shader, its far half bent up over the hole as the hump and narrowing to E's arc outline ([D-064](../decisions.md)); outer edge at 4.2 times the hole's radius ([D-069](../decisions.md)) + one camera-facing lensed image (arc below, thin `sun` photon ring). Reference: `explorations/space-blackhole-study.html`, option E | 8k |
-| Nebula | 6–10 flat cut-paper shapes (shape geometry) with halftone shader | < 1k |
-| Protostars (~3, /now) | Small `sun` core sphere with an ink outline + a thin dust disk (one ring of instanced specks per star) | 500 each |
+| Comet (/now) | Nucleus, a two-layer coma (`teal` outside, `paper` inside), two flat shader tails with stepped opacity: dust (`sun`, bent behind the motion) and ion (`teal`, straight away from the sun) | < 2k |
 | Observatory | Hill (flattened half ellipsoids with a rim-lit edge), dome (half sphere + slit), door and windows, telescope (a refractor of cylinders: tube, dew shield, rings, focuser and eyepiece, merged by material) ([D-055](../decisions.md), [D-068](../decisions.md)); radio mast with a `red` light and radio dish aimed at the black hole, merged by material ([D-063](../decisions.md)) | 7.5k |
 | Stars | `Points` (one draw call per field) | – |
 | Hero sky placeholders ([D-071](../decisions.md)) | Two constellations (`LineSegments` + small star discs) and three small planets (toon spheres with latitude bands or craters, ink hulls; one with two rings), far away. Feature 09 replaces them with the real sky | ~3k |
 | Skill constellations (Observatory) | `Points` for the skill stars (size by tier) + `LineSegments` for the `orange` joins; labels are DOM | – |
-| Orbit lines | One thin line loop per orbit, faint `cream` (one `LineSegments` for all) | – |
+| Orbit lines | One thin line per orbit: the real ellipse drawn through the log scale, faint `cream` | – |
+| Kuiper belt | `InstancedMesh` of the asteroid variants past Neptune | as the asteroids |
 | Gravity-trap ring | Flat dashed ring around the black hole (ring geometry + dash shader), `red` | < 200 |
-| Planet 404 | Lumpy sphere + little flag | 1k |
+| Planet 404 (Planet Nine, [D-086](../decisions.md)) | Lumpy sphere + little flag | 1k |
 
 Total in view stays well under the 150k-triangle budget. Effects (warp streaks, ship exhaust, eaten letters, the hero asteroid's trail and shards) are not models; the hero asteroid itself is one asteroid variant; they live in their feature files.
 
@@ -34,7 +35,7 @@ Total in view stays well under the 150k-triangle budget. Effects (warp streaks, 
 
 - **One shared toon material** family: `MeshToonMaterial` (or a small custom shader) with a **3-step gradient ramp** built from palette colours. Each object picks base colours from P1 tokens; there are no texture files.
 - **Ink outlines:** inverted hull (a slightly larger back-face copy in `ink`), cheap on every tier. Thickness tuned per object scale.
-- **Lighting:** one directional light from the sun's position plus a low ambient. No real-time shadows (shading comes from the toon ramp).
+- **Lighting:** in the system, a point light at the sun, so every body is lit on its sunward side, plus a low ambient; in the Observatory, one directional light. No real-time shadows (shading comes from the toon ramp).
 - **Post-processing:** none in feature 02: the page's grain overlay covers the canvas ([D-060](../decisions.md)). When a feature needs halftone or bloom, it adds one combined pass for **paper grain + halftone**, with **bloom** only on the high tier, limited to the sun and the black-hole disk.
 
 ## Scenes
@@ -44,14 +45,20 @@ Only one scene is mounted at a time; the other is disposed (geometries, material
 | Scene | Contents | Camera |
 |---|---|---|
 | **Observatory** | Hill, dome, sky gradient, stars (real-time sky, feature 09), skill constellations, black hole, name letters | Fixed, looking up; parallax nudge; limited drag to look around |
-| **System** | All destinations, asteroid belt, satellites, nebula, black hole, static star field, ship | Three flight cameras: top-down, chase, high chase ([D-073](../decisions.md)); orbit camera (landed); autopilot paths stepped by the frame driver with token easings ([D-080](../decisions.md)); swoops |
+| **System** | The real solar system ([D-084](../decisions.md)): the sun, planets, moons, Earth with the station and satellites, mission craft, both belts, the comet, probes, the far black hole, static star field, ship | Three flight cameras: top-down, chase, high chase ([D-073](../decisions.md)); orbit camera (landed); autopilot paths stepped by the frame driver with token easings ([D-080](../decisions.md)); swoops |
 
 ## Layout
 
-- The system lies on one plane (the ecliptic). The sun is at the origin; destinations are placed outward in the map order ([experience/concept-and-map.md](../experience/concept-and-map.md)).
-- **Derived from content:** project order from `date` (newest closest), planet radius from `scope`, moons from `moons[]`, asteroid names from experiments, probe count from extras.
-- Not to scale: distances compressed so any destination is ≤ ~10 s of manual flight from the sun, and ≤ 3 s by autopilot.
-- Orbits are slow (minutes per revolution) so landing targets barely move.
+The system is the real one ([D-084](../decisions.md)); the bends below keep it flyable and are stated in the colophon.
+
+- **Plane:** everything lies on the ecliptic plane, since the flight is planar (D-079). The station's and the satellites' orbits keep their real tilt.
+- **Distance:** a log scale, `7 + 14.5 · ln(a / 0.2 AU)` world units, so the order is real and every destination is ≤ ~10 s of manual flight with boost and ≤ 3 s by autopilot. The edge is at 100 units; Planet Nine sits just past it.
+- **Size:** `(radius ÷ Earth's radius)^0.4`, Earth = 1 unit; the Moon 30% under that. Moon and spacecraft orbits are drawn much closer than real; the rocket is about Earth's size.
+- **Positions and clocks** ([D-085](../decisions.md)): planets start where they are on the visit's date, from their mean orbital elements (true anomaly from the mean anomaly; within about a degree), and move on a planet clock with real speed ratios (Mercury 2 minutes an orbit). The Moon, the station, the satellites and cloud drift run on a slower local clock (the station circles Earth in about 40 s). Earth's spin matches the real time of day (UTC); the Moon shows today's phase. Both are measured from the sun's direction and run on the local clock, so they stay right while Earth moves on its orbit ([D-094](../decisions.md)). Tests set the clock.
+- **The start** ([D-097](../decisions.md)): beside Earth, on the side away from the sun. When a planet is close enough to put the ship in its land range (Mars, for a few weeks every two years), the ship starts at the nearest clear spot around Earth instead.
+- **The comet is made up** ([D-097](../decisions.md)): a long ellipse (18 AU, eccentricity 0.965) that reaches the sun 1.4 years after the visit's date, so it is always on its way in. The colophon says so.
+- **Derived from content:** missions go to the bodies nearest home, newest first (the Moon, Venus, Mars, Mercury, Jupiter, Saturn, then Uranus, Neptune); the craft comes from `scope`; asteroid names from experiments; probe count from extras; one satellite per stack category.
+- **The black hole** is drawn far beyond the edge (about 300 units) in the real direction of the galactic centre (ecliptic longitude 266.8°, latitude −5.5°).
 
 ## Text in 3D
 
@@ -62,12 +69,12 @@ Only one scene is mounted at a time; the other is disposed (geometries, material
 
 Detected at start (GPU benchmark with detect-gpu, screen size, `pointer: coarse`, Save-Data) and adjusted at runtime with drei's `PerformanceMonitor`.
 
-| Tier | DPR cap | Bloom | Stars (hero) | Asteroids | Nebula layers | Notes |
-|---|---|---|---|---|---|---|
-| **High** | 2 | On, from the feature that adds the post pass | all (≈1.6k) | 150 | 10 | Lensing distortion on the hero black hole later, if wanted: feature 02 draws the lensing as black hole E's hump (D-060) |
-| **Medium** | 1.5 | Off | all | 100 | 8 | Default for laptops without a strong GPU |
-| **Low** | 1 | Off | ≈800 | 50 | 5 | Default for phones |
-| **None** | – | – | – | – | – | Plain view (no WebGL or failed benchmark) |
+| Tier | DPR cap | Bloom | Stars (hero) | Asteroids | Notes |
+|---|---|---|---|---|---|
+| **High** | 2 | On, from the feature that adds the post pass | all (≈1.6k) | 150 | Lensing distortion on the hero black hole later, if wanted: feature 02 draws the lensing as black hole E's hump (D-060) |
+| **Medium** | 1.5 | Off | all | 100 | Default for laptops without a strong GPU |
+| **Low** | 1 | Off | ≈800 | 50 | Default for phones |
+| **None** | – | – | – | – | Plain view (no WebGL or failed benchmark) |
 
 The tier can drop at runtime if frame rate stays low; it never rises above the start tier in a session.
 
@@ -80,11 +87,13 @@ The tier can drop at runtime if frame rate stays low; it never rises above the s
 | Triangles | < 150k |
 | Draw calls | < 100 (instancing for asteroids and satellites) |
 | Frame rate | 60 fps laptop, 30+ fps mid-range phone |
-| Textures | None required; procedural only (small ramp textures allowed) |
+| Textures | No picture files; small tables generated in code only: toon ramps and paint grids ([D-094](../decisions.md)) |
 
 Budgets are checked in feature acceptance criteria and in [engineering/quality.md](../engineering/quality.md).
 
-**System scene (feature 03):** measured in the flight study at the high tier, the whole scene is 85 objects and 74k triangles (45 draw calls in view at the sun). It is merged to **at most 70 objects** (named asteroids into the belt instances, moons into their planet, one nebula mesh, instanced dust), so even everything in view stays under 100 draw calls with room for features 06, 07 and 09. Triangles: about 74k high, 66k medium, 58k low.
+**Real system (feature 04, [D-094](../decisions.md)):** at most **80 objects and 140k triangles in the whole scene**, on every tier, checked by a unit test. Painted bodies are low-poly spheres reading a **paint grid**: a small colour table built in code from palette tokens (Earth 144×72 cells, the Moon 96×60, the rest 64×40 or less), never smoothed. Craft, moons, satellites, clouds and rocks are instanced. Measured on the high tier: the study's start view takes 74 draw calls and 145k triangles, the same view with paint grids 62 and 84k.
+
+**System scene (feature 03, replaced by feature 04):** measured in the flight study at the high tier, the whole scene is 85 objects and 74k triangles (45 draw calls in view at the sun). It is merged to **at most 70 objects** (named asteroids into the belt instances, moons into their planet, one nebula mesh, instanced dust), so even everything in view stays under 100 draw calls with room for features 06, 07 and 09. Triangles: about 74k high, 66k medium, 58k low.
 
 ## Performance habits
 

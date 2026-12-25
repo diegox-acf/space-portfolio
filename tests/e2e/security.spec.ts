@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { inlineScripts } from '../../scripts/finalize-export.ts'
 import { sitePages } from '../../src/lib/site-map.ts'
 import { test as universeTest, waitForUniverse } from './support/universe.ts'
+import { rememberPlain } from './support/plain.ts'
 
 // contracts/headers.md (research R1, D-045) and FR-026: no cookies, nothing from other domains.
 const HOST_HEADERS: Record<string, string> = {
@@ -111,6 +112,9 @@ test.describe('policy tag in the page source', () => {
 })
 
 test.describe('page policy', () => {
+  // Plain pages: the universe has its own checks below.
+  test.beforeEach(({ page }) => rememberPlain(page))
+
   for (const { path } of sitePages) {
     test(`${path}: the policy is the first thing after the charset, and nothing is blocked`, async ({
       page,
@@ -244,8 +248,9 @@ universeTest.describe('the flight', () => {
   universeTest.use({ crashHook: true })
 
   universeTest(
-    'no violation and no other host through a launch, a flight, a return and a failure',
+    'no violation and no other host through a launch, a landing, Share, a return and a failure',
     async ({ page, baseURL }) => {
+      universeTest.slow()
       const violations = await watchViolations(page)
       const other = watchOtherHosts(page, baseURL ?? '')
       await page.goto('/')
@@ -253,6 +258,13 @@ universeTest.describe('the flight', () => {
       const hud = page.locator('.flight-hud')
       await page.getByRole('button', { name: /Launch/ }).click()
       await expect(hud).toHaveAttribute('data-journey', 'flying', { timeout: 15_000 })
+      // A landing, Share and a take-off, in real time.
+      await page.getByRole('menuitem', { name: 'Contact' }).click()
+      await expect(hud).toHaveAttribute('data-journey', 'landed', { timeout: 60_000 })
+      await page.getByRole('button', { name: 'Share' }).click()
+      await page.getByRole('button', { name: 'Take off' }).click()
+      await expect(hud).toHaveAttribute('data-journey', 'approaching', { timeout: 30_000 })
+      await expect(page).toHaveURL(/\/system$/)
       await page.getByRole('button', { name: 'Observatory' }).click()
       await expect(page.locator('.universe-layer')).toHaveAttribute('data-journey', 'hero', {
         timeout: 15_000,

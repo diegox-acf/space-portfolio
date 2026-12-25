@@ -4,6 +4,7 @@ import { canEnter, decideStart, type StartInput } from '../../src/state/start-de
 // data-model.md › Start decision (FR-002, FR-003, FR-021, D-058, D-059).
 const base: StartInput = {
   route: '/',
+  arrivable: false,
   tier: 'medium',
   quickWebGL2: true,
   remembered: null,
@@ -26,9 +27,9 @@ describe('start decision (data-model.md › Start decision)', () => {
     expect(decide({ remembered: 'plain', tier: null, route: '/about' })).toBe('offer')
   })
 
-  test('every page but the home page offers the universe (FR-003)', () => {
-    expect(decide({ route: '/about' })).toBe('offer')
-    expect(decide({ route: '/projects/project-1', remembered: 'universe' })).toBe('offer')
+  test('a page that is no place in the System offers the universe (FR-003, routes.md rule 24)', () => {
+    expect(decide({ route: '/colophon' })).toBe('offer')
+    expect(decide({ route: '/dev/null', remembered: 'universe' })).toBe('offer')
   })
 
   test('"continue in plain view" or a failure this visit → offer on the home page (D-058)', () => {
@@ -45,6 +46,19 @@ describe('start decision (data-model.md › Start decision)', () => {
   test('no choice yet → start, unless data saver or a slow connection → offer (FR-002)', () => {
     expect(decide({})).toBe('start')
     expect(decide({ constrained: true })).toBe('offer')
+  })
+
+  test('a place’s own address arrives there, under the home page’s conditions (rules 21, 22)', () => {
+    const at = (change: Partial<StartInput>) =>
+      decide({ route: '/projects/project-1', arrivable: true, ...change })
+    expect(at({})).toBe('arrive')
+    expect(at({ route: '/system' })).toBe('arrive')
+    expect(at({ remembered: 'universe', constrained: true })).toBe('arrive')
+    expect(at({ constrained: true })).toBe('offer')
+    expect(at({ plainThisVisit: true })).toBe('offer')
+    expect(at({ failedThisVisit: true, remembered: 'universe' })).toBe('offer')
+    expect(at({ remembered: 'plain', tier: null })).toBe('offer')
+    expect(at({ tier: 'none' })).toBe('unavailable')
   })
 
   test('the lowest usable tier still starts', () => {

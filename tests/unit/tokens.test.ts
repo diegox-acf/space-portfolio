@@ -37,6 +37,9 @@ describe('token generator', () => {
     expect(css).toContain('--text-body: 16px;')
     expect(css).toContain('--radius-card: 14px;')
     expect(css).toContain('--breakpoint-laptop: 760px;')
+    // The landing card: a sheet under this width, a card on the right from it up (landing-dom.md).
+    expect(css).toContain('--breakpoint-card: 640px;')
+    expect(css).toContain('--container-card: 390px;')
     expect(css).toContain('--duration-hover: 160ms;')
     expect(css).toContain('--ease-arrive: cubic-bezier(0.2, 1.25, 0.35, 1);')
   })
@@ -167,23 +170,55 @@ describe('feature 02 motion tokens (data-model.md › New tokens, D-062)', () =>
       fov: 50,
       fovWiden: 9,
     })
-    expect(motion.orbits).toEqual({ innerPeriod: 120, innerRadius: 12, reduced: 0.15 })
+    expect(motion.orbits).toEqual({ reduced: 0.15 })
     expect(motion.touch).toEqual({ tapMs: 180, moveP: 8, hitPx: 22 })
-    expect(motion.hud).toEqual({ hint: 8000, cameraNote: 1600 })
+    expect(motion.hud).toEqual({ hint: 8000, cameraNote: 1600, note: 2600 })
     expect(Object.keys(motion.ambient).sort()).toEqual(
-      [
-        'blink',
-        'moonSpeed',
-        'moonStep',
-        'planetSpin',
-        'probeBob',
-        'probeSpin',
-        'pulse',
-        'ringSpin',
-        'rockSpin',
-        'stationSpin',
-      ].sort(),
+      ['probeBob', 'pulse', 'rockSpin', 'stationSpin'].sort(),
     )
+  })
+
+  test("the landing groups hold the landing studies' values (feature 004, data-model.md › Tokens)", () => {
+    expect(motion.duration).toMatchObject({
+      land: 2200,
+      takeOff: 1300,
+      printIn: 1000,
+      transmission: 1600,
+    })
+    expect(motion.landing).toEqual({
+      cardAt: 0.72,
+      shipGone: 0.45,
+      lead: 0.35,
+      turn: 0.7,
+      drift: 0.05,
+    })
+    expect(motion.framing).toEqual({
+      shift: 0.42,
+      distance: 4.4,
+      min: 5.5,
+      minMoon: 2.6,
+      rise: 0.5,
+      moonTurn: 1.1,
+      phoneDistance: 1.25,
+      phoneRaise: 0.46,
+    })
+    expect(motion.pointing).toEqual({
+      grow: 1.06,
+      minReach: 14,
+      pad: 8,
+      innerPad: 4,
+      reticleMin: 34,
+      reticlePad: 22,
+      gap: 26,
+      inset: 8,
+      stretchWithin: 170,
+      stretch: 1.1,
+      namesFrom: 40,
+    })
+    expect(motion.clocks).toEqual({ mercury: 120, station: 40 })
+    expect(motion.print).toEqual({ cells: 34 })
+    expect(motion.sheet).toEqual({ dismiss: 80, height: 0.7 })
+    expect(motion.arrival).toEqual({ deadline: 8000 })
   })
 
   test('they reach CSS and TypeScript', () => {
@@ -199,7 +234,18 @@ describe('feature 02 motion tokens (data-model.md › New tokens, D-062)', () =>
     expect(ts).toContain('taglineType: {')
     expect(css).toContain('--duration-warp-return: 1400ms;')
     expect(css).toContain('--duration-warp-flash: 450ms;')
+    expect(css).toContain('--duration-land: 2200ms;')
+    expect(css).toContain('--duration-take-off: 1300ms;')
+    expect(css).toContain('--duration-print-in: 1000ms;')
+    expect(css).toContain('--duration-transmission: 1600ms;')
     for (const group of [
+      'landing',
+      'framing',
+      'pointing',
+      'clocks',
+      'print',
+      'sheet',
+      'arrival',
       'warp',
       'flight',
       'steer',

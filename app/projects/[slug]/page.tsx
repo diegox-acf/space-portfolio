@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { nextProject, projectBySlug, projects } from '../../../content/index.ts'
+import { missionFor } from '../../../src/lib/missions.ts'
 import { staticParams } from '../../../src/lib/static-params.ts'
 import { pageMetadata } from '../../../src/lib/metadata.ts'
 import { ProjectCard } from '../../../src/ui/cards/project.tsx'
@@ -30,7 +31,12 @@ export default async function ProjectPage({ params }: Props) {
   if (!project) notFound()
   return (
     <main id="main" tabIndex={-1} className="page page-item">
-      <ProjectCard project={project} form="full" next={nextProject(slug)} />
+      <ProjectCard
+        project={project}
+        form="full"
+        kicker={missionFor(projects, slug)?.kicker}
+        next={nextProject(slug)}
+      />
     </main>
   )
 }

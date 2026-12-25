@@ -30,7 +30,7 @@ Source of truth: `tokens/palette.json` (feature 01). These values come from the 
 | `orange` | `#f08a3c` | Primary accent: Launch, autopilot path, skill constellation lines |
 | `sun` | `#ffd27a` | Secondary accent: kicker, focus ring, highlights, sun, protostars |
 | `red` | `#d9483b` | Hot accent: wordmark offset shadow, fins, alerts, riso layer |
-| `teal` | `#3fb8b0` | Cool accent: windows, riso layer, nebula, info mark |
+| `teal` | `#3fb8b0` | Cool accent: windows, riso layer, the comet's coma and ion tail, info mark |
 | `orangeInk` | `#9a4310` | Orange for text on cream |
 | `redInk` | `#a3301f` | Red for text on cream |
 | `tealInk` | `#1d6f69` | Teal for text on cream |
@@ -81,7 +81,7 @@ Note: on Mac the system stack becomes SF Pro and on Android Roboto. Accepted for
 
 **Paper grain.** A fine noise overlay on every screen (DOM: an SVG/PNG noise layer with `mix-blend-mode`; 3D: the same page overlay covers the canvas until a feature adds the post-processing pass, [D-060](../decisions.md)). Subtle: it should be felt, not seen.
 
-**Halftone.** Dots for 3D shading transitions, the nebula, the ship exhaust, the S4 print-in transition.
+**Halftone.** Dots for 3D shading transitions, the comet's tails, the ship exhaust, the S4 print-in transition.
 
 **Riso misregistration.** Two ink layers (`red` and `teal`) offset by 2–3 px: B4 button hover, link hover, and the letter at the moment the black hole tugs it.
 

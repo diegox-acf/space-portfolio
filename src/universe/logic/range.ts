@@ -1,40 +1,60 @@
-import { motion } from '../../../tokens/generated/tokens.ts'
+import { arrivalDistance } from './autopilot.ts'
 
-// Which destination's land prompt shows (FR-027): the nearest whose surface is close enough, with
-// the last autopilot target winning while the ship is still in its range (the study's rule).
+// Which destination's land prompt shows (FR-017, research R5): the closest relative to its own
+// reach, measured across the flight plane, with the last autopilot target winning while the ship is
+// still beside it.
 
-const A = motion.autopilot
-
-export type Placed = { id: string; x: number; z: number; size: number }
-
-/** In range when the ship is closer than this to the destination's centre. */
-export function rangeDistance(size: number): number {
-  return size + size * A.rangeScale + A.rangePad
+/** A place in the System and where it is now. */
+export interface Placed {
+  id: string
+  x: number
+  y: number
+  z: number
+  radius: number
+  reach: number
+  landable: boolean
+  /** Steps aside while the ship is nearer than this to its centre (the satellites, for Earth). */
+  inside: number
 }
 
+type Ship = { x: number; z: number }
+
+const surfaceGap = (ship: Ship, d: Placed) => Math.hypot(ship.x - d.x, ship.z - d.z) - d.radius
+
+/** After a flight, the destination stays in range at least as far out as the autopilot stops. */
+export const keepsRange = (ship: Ship, d: Placed) =>
+  surfaceGap(ship, d) < Math.max(d.reach, arrivalDistance(d.radius) - d.radius + 0.4)
+
+/** Stack gives way to Contact inside the satellites' orbits (FR-017): both share Earth's centre. */
+export const stepsAside = (ship: Ship, d: Placed) =>
+  d.inside > 0 && Math.hypot(d.x - ship.x, d.z - ship.z) < d.inside
+
+/**
+ * The destination in range: the closest relative to its own reach (FR-017). Where the autopilot
+ * brought the ship wins outright while it rests there; once the visitor steers, it only fills in
+ * when nothing else is close, so a nudge doesn't drop the prompt.
+ */
 export function nearestInRange(
-  ship: { x: number; z: number },
+  ship: Ship,
   placed: readonly Placed[],
   last: string | null,
+  resting = false,
 ): string | null {
-  if (last) {
-    let target: Placed | undefined
-    for (const d of placed) if (d.id === last) target = d
-    if (target && Math.hypot(ship.x - target.x, ship.z - target.z) < rangeDistance(target.size))
-      return last
-  }
+  if (resting && last !== null) return last
+  let kept: string | null = null
   let best: string | null = null
-  let bestGap = Infinity
+  let bestShare = 1
   for (const d of placed) {
-    const dist = Math.hypot(ship.x - d.x, ship.z - d.z)
-    if (dist >= rangeDistance(d.size)) continue
-    const gap = dist - d.size
-    if (gap < bestGap) {
-      bestGap = gap
+    if (!d.landable) continue
+    if (stepsAside(ship, d)) continue
+    if (d.id === last && keepsRange(ship, d)) kept = last
+    const share = surfaceGap(ship, d) / d.reach
+    if (share < bestShare) {
+      bestShare = share
       best = d.id
     }
   }
-  return best
+  return best ?? kept
 }
 
 export type RangeChange = { entered: string } | { left: string } | null
@@ -43,11 +63,12 @@ export type RangeChange = { entered: string } | { left: string } | null
 export function createRangeTracker(initial: string | null = null) {
   let current: string | null = initial
   return (
-    ship: { x: number; z: number },
+    ship: Ship,
     placed: readonly Placed[],
     last: string | null,
+    resting = false,
   ): RangeChange => {
-    const next = nearestInRange(ship, placed, last)
+    const next = nearestInRange(ship, placed, last, resting)
     if (next === current) return null
     const before = current
     current = next

@@ -3,7 +3,7 @@
 // `universe-warp` canvas as the flight study draws them. One flash per warp (motion.md: never
 // more than 3 a second). It reads `warpFrame()`; nothing here keeps time.
 import { palette } from '../../../tokens/generated/tokens.ts'
-import { seeded } from '../system/build.ts'
+import { seeded } from '../logic/random.ts'
 import type { WarpFrame } from '../logic/warp.ts'
 
 const STREAKS = 340

@@ -25,7 +25,7 @@ Ideas and tools we postponed, with the reason, so they are not lost. Moving an i
 
 ## Parallax options not picked
 
-- **X2 flight depth cues:** dust specks next to the camera, nebula sheets at two depths. Could return if flying feels static.
+- **X2 flight depth cues:** dust specks next to the camera. Could return if flying feels static. (Its nebula sheets are out: there is no nebula inside the real solar system, D-084.)
 - **X3 plain-view scroll parallax:** header layers scrolling at different speeds, cards printing in. Rejected to keep plain view calm.
 - **Decided:** 2026-12-16 (only X1 hero depth in v1).
 

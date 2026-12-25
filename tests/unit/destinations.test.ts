@@ -4,7 +4,7 @@ import {
   destinationList,
   destinationPaths,
   destinations,
-  isDestination,
+  landablePaths,
 } from '../../src/lib/destinations.ts'
 import { sitePages } from '../../src/lib/site-map.ts'
 
@@ -45,20 +45,20 @@ describe('destinationList', () => {
 
   test('the map page, colophon and home are never destinations', () => {
     for (const path of ['/', '/system', '/colophon'])
-      expect(isDestination(path, destinationPaths({ projects, experiments, extras }))).toBe(false)
+      expect(destinationPaths({ projects, experiments, extras })).not.toContain(path)
   })
 })
 
-describe('destinationPaths and isDestination', () => {
+describe('destinationPaths', () => {
   test('paths follow the list order', () => {
     expect(destinationPaths({ projects, experiments, extras })).toEqual(
       destinations.map((d) => d.id),
     )
   })
 
-  test('isDestination checks a path against the given list', () => {
-    const paths = destinationPaths({ projects, experiments, extras })
-    expect(isDestination('/about', paths)).toBe(true)
-    expect(isDestination('/projects/project-9', paths)).toBe(false)
+  test('landablePaths leaves out only /dev/null (FR-026)', () => {
+    const lists = { projects, experiments, extras }
+    expect(landablePaths(lists)).toEqual(destinationPaths(lists).filter((p) => p !== '/dev/null'))
+    expect(landablePaths(lists)).toHaveLength(destinations.length - 1)
   })
 })

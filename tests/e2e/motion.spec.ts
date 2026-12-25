@@ -1,4 +1,8 @@
 import { expect, test } from '@playwright/test'
+import { rememberPlain } from './support/plain.ts'
+
+// The plain pages themselves (feature 004: a place's address arrives in the universe).
+test.beforeEach(({ page }) => rememberPlain(page))
 
 // FR-016, FR-017, research R6
 const SWITCH = { name: 'Always reduce motion' } as const

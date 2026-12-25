@@ -1,5 +1,5 @@
 import type { Extra } from '../../../content/schema.ts'
-import { Card, ContentLink, Dots, Tile, When, type Form } from './parts.tsx'
+import { Card, ContentLink, Dots, Tile, When, type Form, type Level } from './parts.tsx'
 
 const KIND: Record<Extra['kind'], string> = {
   certification: 'Certification',
@@ -11,7 +11,17 @@ const KIND: Record<Extra['kind'], string> = {
 }
 
 /** An extra: title, kind and date; the full card adds the issuer, summary and link. */
-export function ExtraCard({ extra, form }: { extra: Extra; form: Form }) {
+export function ExtraCard({
+  extra,
+  form,
+  level = 1,
+  titleId,
+}: {
+  extra: Extra
+  form: Form
+  level?: Level
+  titleId?: string
+}) {
   if (form === 'short') {
     return (
       <Tile href={`/extras/${extra.slug}`} title={extra.title}>
@@ -23,6 +33,8 @@ export function ExtraCard({ extra, form }: { extra: Extra; form: Form }) {
   }
   return (
     <Card
+      level={level}
+      titleId={titleId}
       kicker={`${KIND[extra.kind]} · probe`}
       title={extra.title}
       meta={<Dots parts={[extra.issuer, <When key="d" value={extra.date} />]} />}

@@ -3,7 +3,7 @@ import { inflateSync } from 'node:zlib'
 import type { Page } from '@playwright/test'
 import { profile, taglineFull, taglineLine, taglineSpoken } from '../../content/index.ts'
 import { layout, motion } from '../../tokens/generated/tokens.ts'
-import { expect, settled, test, waitForUniverse } from './support/universe.ts'
+import { expect, settled, TEST_DATE, test, waitForUniverse } from './support/universe.ts'
 
 // US2: the Observatory hero and its name loop (FR-008 to FR-019, SC-003; contracts/hero-dom.md).
 const SWITCH = { name: 'Always reduce motion' } as const
@@ -17,7 +17,7 @@ const hiddenLetters = (page: Page) =>
 
 /** Loads the hero with the clock running, then pauses it so the test steps time itself. */
 async function openHero(page: Page) {
-  await page.clock.install({ time: 0 })
+  await page.clock.install({ time: TEST_DATE })
   await page.goto('/')
   await waitForUniverse(page, 'ready')
   // The scene fades in (a CSS transition, in real time): wait until it is fully shown.

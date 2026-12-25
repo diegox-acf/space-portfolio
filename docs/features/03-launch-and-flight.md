@@ -2,6 +2,8 @@
 
 **Tier:** must · **Depends on:** 02 · **Milestone:** M3 Flyable
 
+> **Built and merged (PR #4).** The made-up system it built is replaced by the real solar system in feature 04 ([D-084](../decisions.md), [D-088](../decisions.md)). The flight, the cameras, the autopilot, the warp and the routes stay; where this file describes the old map (the nebula, the satellite ring, the beacon, the layout), the real system's docs win: [experience/concept-and-map.md](../experience/concept-and-map.md) and [design/world-3d.md](../design/world-3d.md).
+
 ## Goal
 
 The playable layer: warp from the Observatory into a small retro-poster solar system, fly a ship around it, and reach any destination with the autopilot.
@@ -45,13 +47,13 @@ The playable layer: warp from the Observatory into a small retro-poster solar sy
 | Camera view | `C` or the HUD camera button | HUD camera button |
 | Autopilot | Tab to the corner button, or `F` | Autopilot button |
 | Land | E | Land button |
-| Fly to a destination in view | Click it | Quick tap on it ([D-077](../decisions.md)) |
+| Fly to a destination in view | Click it | Tap it twice: the first tap says what it is ([D-089](../decisions.md), feature 04; it was one quick tap, [D-077](../decisions.md)) |
 | Observatory | HUD button | HUD button |
 
 **Autopilot**
 - A grouped menu: About · Now · Projects ▸ 6 · Experiments ▸ 4 · Experience · Stack · Extras ▸ 4 · /dev/null · Contact.
 - Choosing a destination draws a dotted flight path, then flies the ship along it with a GSAP camera flight (2–3 s), ending beside it with the land prompt (the landing comes with feature 04). The ship keeps pace with the destination until the visitor steers; the prompt's Land button works on every device, and E lands from the keyboard (D-083).
-- A click (laptop) or a quick tap (phone) on a destination in view starts the autopilot too; a flight key, steering or Boost during the flight hands the ship back ([D-077](../decisions.md)).
+- A click (laptop) or a second tap (phone) on a destination in view starts the autopilot too; a flight key, steering or Boost during the flight hands the ship back ([D-077](../decisions.md)).
 - **Land until feature 04 ([D-076](../decisions.md)):** E or the Land button opens the destination's plain page with the S3 poster swap, without changing the remembered choice.
 - Open the first time (with the controls hint), then folds into a corner button. Fully keyboard-operable (arrow keys, Enter, Esc).
 

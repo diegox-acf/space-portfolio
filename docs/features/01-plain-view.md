@@ -27,7 +27,7 @@ Ship a complete, fast, accessible content site, with no 3D, that every later fea
 |---|---|
 | `/` | Home: hero block (wordmark DIEGO✦, full name as `h1`, tagline), then sections for About, Projects, Experiments, Experience, Stack, Extras, Now, /dev/null and Contact, each linking to its page |
 | `/about` | Bio, patch, links |
-| `/projects/<slug>` | Project page: title, tagline, date, role, stack chips, summary, highlights, moons as "sub-features", links |
+| `/projects/<slug>` | Project page: title, tagline, date, role, stack chips, summary, highlights, instruments ([D-086](../decisions.md)), links |
 | `/experiments/<slug>` | Experiment page |
 | `/experience` | Mission log of the 5 roles |
 | `/stack` | Stack grouped by category and tier |

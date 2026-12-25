@@ -102,14 +102,16 @@ test('plain view remembered: three pages, no universe file, and the offer is sho
   expect(seen).toEqual([])
 })
 
-test('Enter the universe on /about: the hero on /, "Universe on", remembered', async ({ page }) => {
+test('Enter the universe on /colophon: the hero on /, "Universe on", remembered', async ({
+  page,
+}) => {
   await page.addInitScript(() => {
     if (!sessionStorage.getItem('sp:test-seeded')) {
       sessionStorage.setItem('sp:test-seeded', '1')
       localStorage.setItem('sp:view', 'plain')
     }
   })
-  await page.goto('/about')
+  await page.goto('/colophon')
   await watchSwap(page)
   await enter(page).click()
   await expect(page).toHaveURL(/\/$/)
