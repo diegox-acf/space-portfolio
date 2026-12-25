@@ -634,3 +634,8 @@ Study pages referenced below live in [explorations/](explorations/).
 - **Why:** the station circles Earth every 40 seconds (D-085). Keeping pace would carry the ship through Earth or the Moon on every orbit, and keep turning the chase view.
 - **Rejected:** a fixed offset from the station (it crosses Earth); swinging around Earth with the station (it crosses the Moon).
 - **Amends** D-083 (keeping pace after an arrival).
+
+**D-099 · At 400 % zoom, the card covers the whole screen** · 2026-12-24 · From feature 004's final accessibility review
+- **Decided (Diego approved):** on a narrow screen under 352 px high, which is what 400 % zoom leaves, the bottom sheet also covers the HUD bar and drops its drag handle. Take off, Share and Plain view are in the card. Every larger screen keeps the bar in view.
+- **Why:** under the bar almost no room was left to read the card (WCAG 1.4.10 asks for 400 % zoom).
+- **Amends** D-097 (the HUD while landed), only at that size.

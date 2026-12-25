@@ -93,7 +93,7 @@ Every card has: **Take off** (and Esc) as a button at the bottom, **Share** (cop
 
 ## Mobile
 
-Bottom sheet (C2) with a drag handle; it covers ~70% of the screen, the destination stays visible above. Swipe down or Take off closes it.
+Bottom sheet (C2) with a drag handle; it covers ~70% of the screen, the destination stays visible above. Swipe down or Take off closes it. At 400 % zoom it covers the whole screen, without the handle ([D-099](../decisions.md)).
 
 ## Reduced motion
 
