@@ -154,7 +154,7 @@
 - [x] T074 [US3] Name the Observatory button "Start from the beginning" for visits that began by an address, in `src/universe/system/hud/hud.tsx` and `app/globals.css` (contracts/landing-dom.md › Focus): the full text on a laptop, the patch and "Start" on a phone, at 320 px wide too
 - [x] T075 [US3] Run the checks as in T035, then arrive, flight-routes, failure, switching, loading, hero, pages, seo, navigation, motion, security and a11y one at a time with `--workers=1`. Compare Lighthouse on a project page with `main` (LCP under 2.0 s, no layout shift) — done 2026-12-24 (Lighthouse on the preview, median of 3: LCP 0.9 s, layout shift 0; `main` 0.9 s and 0.003)
 - [x] T076 [US3] Review: `ecc:typescript-reviewer` and `ecc:react-reviewer` in parallel (report only); fix in the main session
-- [ ] T077 [US3] Gate: push with Diego's OK and ask Diego to try landing, the cards and a shared link on the preview, on a laptop and a phone, against the two studies. Check there that S4 is smooth on the Android phone (plan › Risks)
+- [x] T077 [US3] Gate: push with Diego's OK and ask Diego to try landing, the cards and a shared link on the preview, on a laptop and a phone, against the two studies. Check there that S4 is smooth on the Android phone (plan › Risks)
 
 **Checkpoint**: any address can be shared, and Back is always safe.
 
