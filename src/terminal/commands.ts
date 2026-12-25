@@ -3,6 +3,7 @@
 import { profile, taglineLine } from '../../content/index.ts'
 import { PATCH_ALT } from './drawings.ts'
 import { GAP, text, type Line } from './lines.ts'
+import type { Here } from '../state/terminal-store.ts'
 import { parse, type Command } from './parse.ts'
 import { colophonText, placeText } from './place-text.ts'
 import { isFolder, resolve, TOP, type Item, type Tree } from './tree.ts'
@@ -15,10 +16,16 @@ export interface Context {
   today: Date
   /** The commands before this one. */
   history: readonly string[]
+  /** Where `open` starts from. */
+  here: Here
 }
 
 export type Effect =
-  { do: 'cd'; to: string } | { do: 'read'; place: string } | { do: 'clear' } | { do: 'exit' }
+  | { do: 'cd'; to: string }
+  | { do: 'read'; place: string }
+  | { do: 'open'; to: string }
+  | { do: 'clear' }
+  | { do: 'exit' }
 
 export interface Result {
   lines: Line[]
@@ -76,12 +83,37 @@ const cd: Runner = ({ text: typed }, { tree, cwd }) => {
   return notOne('cd', typed, target.kind === 'ambiguous' ? target.choices : [])
 }
 
-const cat: Runner = ({ text: typed }, { tree, cwd }) => {
+/** Until feature 06 the ship can't go there: its page opens (D-090). */
+const FAR = '/dev/null'
+const flies = (path: string, { space }: Here) => space && path !== FAR
+
+/** What `open` says before it leaves (contracts/overlay.md › Travelling). */
+export function departure(path: string, here: Here): Line {
+  if (here.at === path) return text('› YOU ARE HERE')
+  return text(flies(path, here) ? '› AUTOPILOT ENGAGED' : `› OPENING ${path}`)
+}
+
+const open: Runner = ({ text: typed }, { tree, cwd, here }) => {
+  if (!typed) return say('open: what? Try ls')
+  const target = resolve(tree, typed, cwd)
+  if (target.kind === 'folder') return say(`open: ${typed} is a folder. Try ls ${typed}`)
+  if (target.kind === 'place') {
+    const { path } = target.item
+    return { lines: [departure(path, here)], effect: { do: 'open', to: path } }
+  }
+  return notOne('open', typed, target.kind === 'ambiguous' ? target.choices : [])
+}
+
+const cat: Runner = ({ text: typed }, { tree, cwd, here }) => {
   if (!typed) return say('cat: what? Try ls')
   const target = resolve(tree, typed, cwd)
   if (target.kind === 'folder') return say(`cat: ${typed} is a folder. Try ls ${typed}`)
-  if (target.kind === 'place')
-    return { lines: placeText(target.item), effect: { do: 'read', place: target.item.path } }
+  if (target.kind === 'place') {
+    const { path } = target.item
+    const then = flies(path, here) ? 'flies there and lands' : 'goes to its page'
+    const offer = text([{ run: `open ${path}`, text: `open ${typed}` }, `  ${then}`], 'dim')
+    return { lines: [...placeText(target.item), GAP, offer], effect: { do: 'read', place: path } }
+  }
   return notOne('cat', typed, target.kind === 'ambiguous' ? target.choices : [])
 }
 
@@ -91,28 +123,30 @@ function isoDay(date: Date): string {
   return `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}`
 }
 
-const HELP: [name: string, note: string][] = [
-  ['ls [folder]', 'what is here'],
-  ['cd <folder>', 'change folder'],
-  ['cat <name>', 'read it here'],
-  ['whoami', 'who built this'],
-  ['date', 'today'],
-  ['colophon', 'how it is built'],
-  ['history · clear', 'your commands'],
-  ['exit', 'power off'],
-]
-
-const help: Runner = (_, { phone }) =>
-  say(
-    ...HELP.map(([name, note]): Line => ({ kind: 'row', name, note })),
+const help: Runner = (_, { phone, here }) => {
+  const list: [name: string, note: string][] = [
+    ['ls [folder]', 'what is here'],
+    ['cd <folder>', 'change folder'],
+    ['cat <name>', 'read it here'],
+    ['open <name>', here.space ? 'fly there and land' : 'go to its page'],
+    ['whoami', 'who built this'],
+    ['date', 'today'],
+    ['colophon', 'how it is built'],
+    ['history · clear', 'your commands'],
+    ['exit', 'power off'],
+  ]
+  return say(
+    ...list.map(([name, note]): Line => ({ kind: 'row', name, note })),
     ...(phone ? [] : [GAP, text('Ctrl + backtick opens and closes.', 'dim')]),
   )
+}
 
 export const COMMANDS: Record<string, Runner> = {
   help,
   ls,
   cd,
   cat,
+  open,
   whoami: () => say(text(profile.fullName, 'bright'), text(profile.nickname, 'dim'), taglineLine()),
   date: (_, { today }) => say(isoDay(today)),
   colophon: () => ({ lines: colophonText() }),

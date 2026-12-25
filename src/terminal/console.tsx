@@ -30,7 +30,7 @@ import { terminal } from '../../tokens/generated/terminal.ts'
 import { onReducedMotionChange, reducedMotion } from '../plain/motion-preference.ts'
 import type { ConsoleProps } from '../plain/terminal-host.tsx'
 import { CommandLine } from './command-line.tsx'
-import { prompt, run } from './commands.ts'
+import { departure, prompt, run } from './commands.ts'
 import { Output } from './output.tsx'
 import { Panel } from './panel.tsx'
 import { visitSession } from './session.ts'
@@ -49,7 +49,7 @@ const touch = () => window.matchMedia('(pointer: coarse)').matches
 /** Keys that would do something else than finish the boot log. */
 const ONLY_FINISH = ['Enter', ' ', 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown']
 
-export function Console({ phase, onExit, onGone }: ConsoleProps) {
+export function Console({ phase, here, onExit, onGone, onTravel }: ConsoleProps) {
   const [session] = useState(visitSession)
   const { cwd, blocks, position } = useStore(session)
   const phone = !useMedia(terminal.laptop)
@@ -108,14 +108,35 @@ export function Console({ phase, onExit, onGone }: ConsoleProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- one timer per power-off
   }, [phase])
 
-  // The host makes `onExit` anew on every render; the printed blocks must not be drawn again for it.
-  const exit = useRef(onExit)
+  // The host makes these anew on every render; the printed blocks must not be drawn again for it.
+  const host = useRef({ here, onExit, onTravel })
   useEffect(() => {
-    exit.current = onExit
-  }, [onExit])
+    host.current = { here, onExit, onTravel }
+  }, [here, onExit, onTravel])
 
+  /** Where `open` leads: its line can be read for a moment, then the host powers it off and goes. */
+  const [trip, setTrip] = useState<string | null>(null)
+  // Closed some other way meanwhile: the trip is off.
+  if (trip !== null && phase === 'closing') setTrip(null)
+  useEffect(() => {
+    if (trip === null) return
+    const timer = setTimeout(() => host.current.onTravel(trip), terminal.time.beforeTravel)
+    return () => clearTimeout(timer)
+  }, [trip])
+  /** On its way out: nothing runs any more. */
+  const leaving = useRef(false)
+  useEffect(() => {
+    leaving.current = phase === 'closing'
+  }, [phase])
+  const depart = useCallback((path: string) => {
+    leaving.current = true
+    setTrip(path)
+  }, [])
+
+  /** False when nothing runs any more. */
   const execute = useCallback(
-    (command: string) => {
+    (command: string): boolean => {
+      if (leaving.current) return false
       const { history, cwd: folder, ran, goTo, read, clear } = session.getState()
       const { lines, effect } = run(command, {
         tree,
@@ -123,15 +144,18 @@ export function Console({ phase, onExit, onGone }: ConsoleProps) {
         phone,
         today: new Date(),
         history,
+        here: host.current.here(),
       })
       ran(command, lines)
       setCommands((count) => count + 1)
       if (effect?.do === 'cd') goTo(effect.to)
       if (effect?.do === 'read') read(effect.place)
       if (effect?.do === 'clear') clear()
-      if (effect?.do === 'exit') exit.current()
+      if (effect?.do === 'open') depart(effect.to)
+      if (effect?.do === 'exit') host.current.onExit()
+      return true
     },
-    [session, phone],
+    [session, phone, depart],
   )
   const onName = useCallback(
     (command: string) => {
@@ -140,6 +164,20 @@ export function Console({ phase, onExit, onGone }: ConsoleProps) {
       rest()
     },
     [execute, rest],
+  )
+  /** A link in the text: to a place it is `open`, to another page of the site it goes there too. */
+  const onLink = useCallback(
+    (href: string) => {
+      const { pathname } = new URL(href, window.location.href)
+      if (tree.places.has(pathname)) execute(`open ${pathname}`)
+      else if (!leaving.current) {
+        // An empty command: this one can't be typed, so it isn't in the history.
+        session.getState().ran('', [departure(href, host.current.here())])
+        depart(href)
+      }
+      rest()
+    },
+    [execute, session, depart, rest],
   )
 
   const onKeyDownCapture = (event: KeyboardEvent) => {
@@ -222,6 +260,7 @@ export function Console({ phase, onExit, onGone }: ConsoleProps) {
                 phone={phone}
                 columns={columns}
                 onRun={onName}
+                onLink={onLink}
               />
               <CommandLine
                 ref={line}
@@ -235,8 +274,7 @@ export function Console({ phase, onExit, onGone }: ConsoleProps) {
                   setTyped(text)
                 }}
                 onRun={() => {
-                  execute(typed)
-                  setTyped('')
+                  if (execute(typed)) setTyped('')
                 }}
                 onHistory={(way) => setTyped(session.getState()[way](typed))}
                 onTurn={turn}

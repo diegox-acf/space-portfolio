@@ -37,7 +37,8 @@ If the 3D is loading behind a page (a shared link, or "Enter the universe" was p
 | Member | Answer |
 |---|---|
 | `ready()` | Whether the journey and the address are at rest, so the terminal may open. `src/universe/address.ts` answers for the address |
-| `go(id)` | Starts the trip to a place and returns true, or returns false when the visitor is on a plain page |
+| `here()` | Where `open` would start from: `{ space: true, at }`, with the place whose card is open or null; null itself when a page shows (also the home page scrolled past the hero, and a parked flight) |
+| `go(path)` | Starts the trip to a page of the site and returns true, or returns false when a page shows |
 | `showMap()` | Parks the flight and shows the plain map (the failure notice's link). False when not flying |
 
 ## History step
@@ -120,11 +121,11 @@ One command and its result, or the boot log.
 | `cd` | `cwd` changes |
 | `read` + place | `lastRead` changes |
 | `clear` · `reboot` | The screen empties; `reboot` plays the boot log |
-| `open` + place | Print, wait, power off, travel ([travel](./contracts/overlay.md#travelling)) |
+| `open` + address | Print, wait, power off, travel ([travel](./contracts/overlay.md#travelling)) |
 | `exit` | Power off |
 | `animate` + `plot` or `panic` | The lines come in steps |
 
-`run` is pure: the date, the content and the current folder are handed in.
+`run` is pure: the date, the content, the current folder and where the visitor is (`here`: in space or not, and the place) are handed in.
 
 ## Place text
 

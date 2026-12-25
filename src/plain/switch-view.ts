@@ -38,7 +38,7 @@ async function arrived(path: string) {
 }
 
 /** Focus on the page's h1 (the hero's on the home page), focusable without joining the tab order. */
-function focusHeading(heading = document.querySelector<HTMLElement>('main h1')) {
+export function focusHeading(heading = document.querySelector<HTMLElement>('main h1')) {
   if (!heading) return
   if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1')
   heading.focus()

@@ -22,7 +22,7 @@ import {
 import { usePathname } from 'next/navigation'
 import type { PerspectiveCamera } from 'three'
 import { onReducedMotionChange, reducedMotion } from '../plain/motion-preference.ts'
-import { swapTo, switchToPlain } from '../plain/switch-view.ts'
+import { focusHeading, swapTo, switchToPlain } from '../plain/switch-view.ts'
 import { destinations } from '../lib/destinations.ts'
 import {
   atPlace,
@@ -43,6 +43,7 @@ import { damp } from 'maath/easing'
 import { motion } from '../../tokens/generated/tokens.ts'
 import { useAddress } from './address.ts'
 import { createDriver, createStage, type Stage } from './stage-driver.ts'
+import { createPort } from './terminal-port.ts'
 import { createDrag } from './input/drag.ts'
 import { createPointer } from './input/pointer.ts'
 import { createTilt } from './input/tilt.ts'
@@ -709,11 +710,14 @@ const underway = ({ scene, phase }: Pick<JourneyState, 'scene' | 'phase'>) =>
   (phase === 'warping' || phase === 'printing' || inFlight(phase) || atPlace(phase))
 
 /** Focus on the plain page's heading, once a poster swap has shown it. */
-function focusPage() {
-  const heading = document.querySelector<HTMLElement>('main h1')
-  if (!heading) return
-  if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1')
-  heading.focus()
+const focusPage = () => focusHeading()
+
+/** At least half of the first screen is the hero (feature 005's overlay.md › Travelling). */
+function heroOnScreen(): boolean {
+  const box = document.querySelector('.hero')?.getBoundingClientRect()
+  if (!box) return false
+  const screen = window.innerHeight
+  return Math.min(box.bottom, screen) - Math.max(box.top, 0) >= Math.min(box.height, screen) / 2
 }
 
 const coarsePointer = () => window.matchMedia(COARSE).matches
@@ -946,33 +950,29 @@ export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
     [address],
   )
 
-  // How the terminal asks the universe (feature 005, data-model.md › Port).
+  // How the terminal asks the universe (feature 005).
   useEffect(() => {
     const { setPort } = terminalStore().getState()
-    setPort({
-      ready: () => {
-        const { phase } = journeyStore().getState()
-        const resting =
-          phase === 'hero' || phase === 'parked' || phase === 'landed' || inFlight(phase)
-        return resting && address.settled()
-      },
-      go: () => false,
-      // Parks the flight and shows the plain map at /system; an open card closes first.
-      showMap: () => {
-        const { phase } = journeyStore().getState()
-        if (!inFlight(phase) && phase !== 'landed') return false
-        address.whenFlying(
-          () =>
-            void s3Swap(() => journeyStore().getState().park(), {
-              reduced: reducedMotion(),
-              onChanged: focusPage,
-            }),
-        )
-        return true
-      },
-    })
+    setPort(
+      createPort({
+        journey: () => journeyStore().getState(),
+        settled: address.settled,
+        heroOnScreen,
+        openPage: hud.onPage,
+        // An open card closes first.
+        parkOnMap: () =>
+          address.whenFlying(
+            () =>
+              void s3Swap(() => journeyStore().getState().park(), {
+                reduced: reducedMotion(),
+                onChanged: focusPage,
+              }),
+          ),
+        focusFlight: () => document.getElementById('flight-area')?.focus({ preventScroll: true }),
+      }),
+    )
     return () => setPort(null)
-  }, [address])
+  }, [address, hud])
 
   const Hud = system?.SystemHud
   const SystemScene = system?.SystemScene

@@ -1,0 +1,64 @@
+// How the universe answers the terminal (feature 005, data-model.md › Port): where the visitor is, and
+// the trip to a place. It asks the journey for what the hero, the autopilot and the cards ask for, so
+// the address, Back, the announcements and the focus follow feature 004's rules (research R5).
+import { experiments, extras, projects } from '../../content/index.ts'
+import { landablePaths } from '../lib/destinations.ts'
+import { atPlace, inFlight, type JourneyState } from '../state/journey-store.ts'
+import type { Port } from '../state/terminal-store.ts'
+
+export interface PortDeps {
+  journey: () => JourneyState
+  /** The address is at rest. */
+  settled: () => boolean
+  /** At least half of the hero's stage shows; else the visitor is reading (D-092). */
+  heroOnScreen: () => boolean
+  /** The poster swap to another page of the site (feature 004's rules 15 and 16). */
+  openPage: (path: string) => void
+  /** Parks the flight and shows the plain map. */
+  parkOnMap: () => void
+  /** The sky takes the keyboard, as after a pick in the autopilot. */
+  focusFlight: () => void
+}
+
+/** Where the ship can land: all but /dev/null, until feature 06 (D-090). */
+const PLACES = new Set(landablePaths({ projects, experiments, extras }))
+
+export function createPort(deps: PortDeps): Port {
+  const { journey, settled, heroOnScreen, openPage, parkOnMap, focusFlight } = deps
+  const inSpace = () => {
+    const { phase } = journey()
+    return phase === 'hero' ? heroOnScreen() : inFlight(phase) || atPlace(phase)
+  }
+  return {
+    ready: () => {
+      const { phase } = journey()
+      const resting =
+        phase === 'hero' || phase === 'parked' || phase === 'landed' || inFlight(phase)
+      return resting && settled()
+    },
+    here: () => {
+      if (!inSpace()) return null
+      const { phase, at } = journey()
+      return { space: true, at: phase === 'landed' ? at : null }
+    },
+    go: (path) => {
+      if (!inSpace()) return false
+      const { phase, at, continueFlight, fly, takeOff, want } = journey()
+      if (!PLACES.has(path)) openPage(path)
+      else if (phase === 'hero') continueFlight(path)
+      else if (inFlight(phase)) {
+        fly(path)
+        focusFlight()
+      } else if (phase === 'takingOff') want(path)
+      // The card that is open only has to show again.
+      else if (at !== path) takeOff(path)
+      return true
+    },
+    showMap: () => {
+      const { phase } = journey()
+      if (!inFlight(phase) && phase !== 'landed') return false
+      parkOnMap()
+      return true
+    },
+  }
+}

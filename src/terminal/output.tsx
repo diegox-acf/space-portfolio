@@ -1,8 +1,7 @@
 // The text (contracts/terminal-dom.md › Structure): one block per command. A block never changes
 // once it is printed, so it is drawn once and announced once.
-import Link from 'next/link'
 import { memo, type Ref } from 'react'
-import { isExternal } from '../lib/links.ts'
+import { isExternal, plainClick } from '../lib/links.ts'
 import { prompt } from './commands.ts'
 import { patch } from './drawings.ts'
 import { isNarrow } from './fit.ts'
@@ -18,9 +17,11 @@ interface Printing {
   /** Pressable names are in the Tab order. */
   reachable: boolean
   onRun: (command: string) => void
+  /** A link to a page of this site. */
+  onLink: (href: string) => void
 }
 
-function PartView({ part, reachable, onRun }: { part: Part } & Printing) {
+function PartView({ part, reachable, onRun, onLink }: { part: Part } & Printing) {
   if (typeof part === 'string') return part
   const tabIndex = reachable ? undefined : -1
   if ('run' in part)
@@ -34,14 +35,20 @@ function PartView({ part, reachable, onRun }: { part: Part } & Printing) {
         {part.text}
       </button>
     )
-  return isExternal(part.href) ? (
-    <a href={part.href} className="terminal-name" tabIndex={tabIndex}>
+  const { href } = part
+  return (
+    <a
+      href={href}
+      className="terminal-name"
+      tabIndex={tabIndex}
+      onClick={(event) => {
+        if (isExternal(href) || !plainClick(event)) return
+        event.preventDefault()
+        onLink(href)
+      }}
+    >
       {part.text}
     </a>
-  ) : (
-    <Link href={part.href} prefetch={false} className="terminal-name" tabIndex={tabIndex}>
-      {part.text}
-    </Link>
   )
 }
 

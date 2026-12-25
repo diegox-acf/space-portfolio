@@ -4,7 +4,8 @@ import { StrictMode } from 'react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { profile, projects } from '../../content/index.ts'
 import { Console } from '../../src/terminal/console.tsx'
-import { resetVisitSession } from '../../src/terminal/session.ts'
+import { text, type Part } from '../../src/terminal/lines.ts'
+import { resetVisitSession, visitSession } from '../../src/terminal/session.ts'
 import { terminal } from '../../tokens/generated/terminal.ts'
 
 // contracts/terminal-dom.md and contracts/shell.md › Keys, Boot log. What needs real sizes (columns,
@@ -27,7 +28,12 @@ const change = (next: Partial<typeof device>) =>
 
 const onExit = vi.fn()
 const onGone = vi.fn()
-const show = () => render(<Console phase="open" onExit={onExit} onGone={onGone} />)
+const onTravel = vi.fn()
+let here = { space: false, at: null as string | null }
+const view = (phase: 'open' | 'closing' = 'open') => (
+  <Console phase={phase} here={() => here} onExit={onExit} onGone={onGone} onTravel={onTravel} />
+)
+const show = () => render(view())
 const line = () => screen.getByRole<HTMLInputElement>('textbox', { name: 'Command' })
 const output = () => screen.getByRole('log', { name: 'Output' })
 const typeIn = (text: string) => userEvent.type(line(), text)
@@ -59,6 +65,8 @@ beforeEach(() => {
   resetVisitSession()
   onExit.mockReset()
   onGone.mockReset()
+  onTravel.mockReset()
+  here = { space: false, at: null }
 })
 afterEach(() => {
   vi.useRealTimers()
@@ -216,6 +224,110 @@ describe('names to press', () => {
   })
 })
 
+describe('open (contracts/overlay.md › Travelling)', () => {
+  const wait = (ms: number) => act(() => void vi.advanceTimersByTime(ms))
+  const enter = (command: string) => {
+    fireEvent.change(line(), { target: { value: command } })
+    fireEvent.submit(line())
+  }
+  beforeEach(() => void vi.useFakeTimers())
+
+  test('prints its line, leaves time to read it, then asks for the trip once', () => {
+    here = { space: true, at: null }
+    show()
+    enter('open project-1')
+    expect(last()).toHaveTextContent('› AUTOPILOT ENGAGED')
+    wait(terminal.time.beforeTravel - 1)
+    expect(onTravel).not.toHaveBeenCalled()
+    wait(1)
+    expect(onTravel).toHaveBeenCalledExactlyOnceWith('/projects/project-1')
+    expect(onExit).not.toHaveBeenCalled()
+    wait(5000)
+    expect(onTravel).toHaveBeenCalledOnce()
+  })
+
+  test('nothing else runs meanwhile, nor while it powers off; what is typed stays', () => {
+    const { rerender } = show()
+    enter('open about')
+    const printed = blocks().length
+    enter('open contact')
+    expect(blocks()).toHaveLength(printed)
+    expect(line()).toHaveValue('open contact')
+    wait(terminal.time.beforeTravel)
+    expect(onTravel).toHaveBeenCalledExactlyOnceWith('/about')
+    rerender(view('closing'))
+    enter('open contact')
+    expect(blocks()).toHaveLength(printed)
+  })
+
+  test('Esc meanwhile calls the trip off, also when it is opened again', () => {
+    const { rerender } = show()
+    enter('open about')
+    fireEvent.keyDown(line(), { key: 'Escape' })
+    expect(onExit).toHaveBeenCalledOnce()
+    rerender(view('closing'))
+    wait(5000)
+    rerender(view())
+    wait(5000)
+    expect(onTravel).not.toHaveBeenCalled()
+    enter('date')
+    expect(last()).toHaveTextContent('date')
+  })
+
+  test('a folder says so and nothing moves', () => {
+    show()
+    enter('open projects')
+    wait(5000)
+    expect(last()).toHaveTextContent('open: projects is a folder. Try ls projects')
+    expect(onTravel).not.toHaveBeenCalled()
+  })
+
+  test('the last line of cat is pressable', () => {
+    show()
+    enter('cat about')
+    fireEvent.click(within(last()).getByRole('button', { name: 'open about' }))
+    expect(last()).toHaveTextContent('› OPENING /about')
+    wait(terminal.time.beforeTravel)
+    expect(onTravel).toHaveBeenCalledExactlyOnceWith('/about')
+  })
+
+  /** The text holds these links. */
+  const withLinks = (...parts: Part[]) => {
+    show()
+    act(() =>
+      visitSession()
+        .getState()
+        .ran('links', [text(parts)]),
+    )
+  }
+  test('a link to a place acts like open; one to another page goes there too', () => {
+    here = { space: true, at: null }
+    withLinks({ href: '/stack', text: 'Stack' })
+    fireEvent.click(screen.getByRole('link', { name: 'Stack' }))
+    expect(last()).toHaveTextContent('open /stack')
+    expect(last()).toHaveTextContent('› AUTOPILOT ENGAGED')
+    wait(terminal.time.beforeTravel)
+    expect(onTravel).toHaveBeenLastCalledWith('/stack')
+  })
+  test('another page of the site: it opens, and leaves no command behind', () => {
+    withLinks({ href: '/colophon', text: 'Colophon' })
+    expect(fireEvent.click(screen.getByRole('link', { name: 'Colophon' }))).toBe(false)
+    expect(last()).toHaveTextContent('› OPENING /colophon')
+    expect(visitSession().getState().history).toEqual(['links'])
+    wait(terminal.time.beforeTravel)
+    expect(onTravel).toHaveBeenLastCalledWith('/colophon')
+  })
+  test('a new tab, and other sites, are the browser’s', () => {
+    withLinks({ href: '/stack', text: 'Stack' }, { href: 'https://example.com/', text: 'Away' })
+    document.addEventListener('click', (event) => event.preventDefault(), { once: true })
+    fireEvent.click(screen.getByRole('link', { name: 'Stack' }), { ctrlKey: true })
+    document.addEventListener('click', (event) => event.preventDefault(), { once: true })
+    fireEvent.click(screen.getByRole('link', { name: 'Away' }))
+    wait(5000)
+    expect(onTravel).not.toHaveBeenCalled()
+  })
+})
+
 test('the command line says which folder it runs in', async () => {
   show()
   expect(line()).toHaveAccessibleDescription('In the top folder')
@@ -224,13 +336,10 @@ test('the command line says which folder it runs in', async () => {
 })
 
 test('opened again while it powers off: the command line has the focus', () => {
-  const console = (phase: 'open' | 'closing') => (
-    <Console phase={phase} onExit={onExit} onGone={onGone} />
-  )
-  const { rerender } = render(console('open'))
+  const { rerender } = show()
   act(() => screen.getByRole('button', { name: /^OFF/ }).focus())
-  rerender(console('closing'))
-  rerender(console('open'))
+  rerender(view('closing'))
+  rerender(view())
   expect(line()).toHaveFocus()
 })
 
@@ -287,11 +396,7 @@ describe('the boot log', () => {
 
   test('it plays in strict mode too', () => {
     move()
-    render(
-      <StrictMode>
-        <Console phase="open" onExit={onExit} onGone={onGone} />
-      </StrictMode>,
-    )
+    render(<StrictMode>{view()}</StrictMode>)
     expect(lit()).toBe(true)
     expect(blocks()).toHaveLength(1)
   })

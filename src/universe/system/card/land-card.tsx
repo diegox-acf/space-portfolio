@@ -15,6 +15,7 @@ import {
 import { nextProject } from '../../../../content/index.ts'
 import { motion } from '../../../../tokens/generated/tokens.ts'
 import { destinations } from '../../../lib/destinations.ts'
+import { plainClick } from '../../../lib/links.ts'
 import { Button } from '../../../ui/button.tsx'
 import { capture } from '../hud/controls.tsx'
 import { CardContents, TITLE_ID } from './contents.tsx'
@@ -36,10 +37,6 @@ export interface LandCardProps {
 }
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input, video[controls], [tabindex="0"]'
-
-/** A plain click, not one that opens a new tab or window. */
-const plainClick = (event: MouseEvent) =>
-  event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey
 
 export function LandCard({
   id,

@@ -104,15 +104,15 @@
 
 ### Tests first ⚠️
 
-- [ ] T042 [P] [US2] Extend `tests/unit/terminal-commands.test.ts` with `open`: what each of O13 to O19 prints, its messages, the last line of `cat`, and the wording on a plain page
-- [ ] T043 [P] [US2] Extend `tests/component/terminal-host.test.tsx`: the history step is gone and the console off before the trip starts, with everything behind still paused until then; one trip however many keys are pressed; the port says no or is missing, then the page opens with focus on its heading; links in the text (contracts/overlay.md › Travelling)
-- [ ] T044 [P] [US2] Write failing browser tests in `tests/e2e/terminal-travel.spec.ts`, laptop and phone: O13 to O19 with address, title, Back, focus and announcements; one place of each kind; no warp from the hero; no 3D from a plain page; 7 s and 2 s (SC-004); `open` just before an autopilot arrival (quickstart 29)
+- [x] T042 [P] [US2] Extend `tests/unit/terminal-commands.test.ts` with `open`: what each of O13 to O19 prints, its messages, the last line of `cat`, and the wording on a plain page
+- [x] T043 [P] [US2] Extend `tests/component/terminal-host.test.tsx`: the history step is gone and the console off before the trip starts, with everything behind still paused until then; one trip however many keys are pressed; the port says no or is missing, then the page opens with focus on its heading; links in the text (contracts/overlay.md › Travelling)
+- [x] T044 [P] [US2] Write failing browser tests in `tests/e2e/terminal-travel.spec.ts`, laptop and phone: O13 to O19 with address, title, Back, focus and announcements; one place of each kind; no warp from the hero; no 3D from a plain page; 7 s and 2 s (SC-004); `open` just before an autopilot arrival (quickstart 29)
 
 ### Implementation
 
-- [ ] T045 [US2] Add `open` to `src/terminal/commands.ts` with its effect (data-model.md › Command: `Result.open`) and the last line of `cat` in `src/terminal/place-text.ts` until T042 passes
-- [ ] T046 [US2] Add `Port.go` (data-model.md › Port) in `src/universe/universe.tsx`: hero at least half visible, flight, card elsewhere, the same card, `/dev/null`, and no when the hero is scrolled past or the flight is parked (research R5). It uses only the journey's existing actions, and `src/universe/address.ts` doesn't change again
-- [ ] T047 [US2] Travel: `src/terminal/console.tsx` prints the line, waits, powers off and tells the host (its times are the terminal's own tokens); `src/plain/terminal-host.tsx` removes the step, keeps the pause, then asks the port or opens the page; links in the text (contracts/overlay.md › Travelling) until T043 passes
+- [x] T045 [US2] Add `open` to `src/terminal/commands.ts` with its effect (data-model.md › Command: `Result.open`) and the last line of `cat` there, until T042 passes
+- [x] T046 [US2] Add `Port.here` and `Port.go` (data-model.md › Port) in `src/universe/terminal-port.ts`, tested in `tests/unit/terminal-port.test.ts` and registered in `src/universe/universe.tsx`: hero at least half visible, flight, card elsewhere, the same card, `/dev/null`, and no when the hero is scrolled past or the flight is parked (research R5). It uses only the journey's existing actions, and `src/universe/address.ts` doesn't change again
+- [x] T047 [US2] Travel: `src/terminal/console.tsx` prints the line, waits, powers off and tells the host (its times are the terminal's own tokens); `src/plain/terminal-host.tsx` removes the step, keeps the pause, then asks the port or opens the page; links in the text (contracts/overlay.md › Travelling) until T043 passes
 - [ ] T048 [US2] Run the checks as in T022, then terminal-travel, terminal, flight-routes, continue, autopilot, landing and arrive one at a time
 - [ ] T049 [US2] Review: `ecc:typescript-reviewer` and `ecc:react-reviewer` in parallel (report only); fix in the main session
 

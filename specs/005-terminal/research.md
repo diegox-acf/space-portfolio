@@ -76,9 +76,9 @@ Phase 0 of [plan.md](./plan.md). Each entry says what was decided, why, and what
 
 ## R5 · `open` and the journey
 
-**Decision:** the universe registers a small "port" in the store while its scene is mounted: `ready()`, `go(id)` and `showMap()`. The terminal asks it to go; if there is no port or it says no, the terminal opens the plain page.
+**Decision:** the universe registers a small "port" in the store while its scene is mounted: `ready()`, `here()`, `go(path)` and `showMap()` (`src/universe/terminal-port.ts`). `here()` tells the terminal what to print before it leaves. The terminal asks it to go; if there is no port or it says no, the terminal opens the plain page.
 
-| Where | `go(id)` uses |
+| Where | `go(path)` uses |
 |---|---|
 | Hero on screen | `continueFlight(id)`: crossfade, autopilot, landing (D-057, D-089) |
 | Flight | `fly(id)` |

@@ -24,7 +24,9 @@ const laptop: Context = {
   phone: false,
   today: new Date(2026, 11, 25, 23, 59),
   history: [],
+  here: { space: false, at: null },
 }
+const space = { here: { space: true, at: null } }
 const said = (line: string, context: Partial<Context> = {}) =>
   run(line, { ...laptop, ...context }).lines.map(lineText)
 const effect = (line: string, context: Partial<Context> = {}) =>
@@ -51,8 +53,15 @@ describe('help', () => {
     expect(words().filter((word) => !(word in COMMANDS))).toEqual([])
     expect(words()).not.toContain('sudo')
     expect(words()).not.toContain('rm')
-    expect(words().slice(0, 3)).toEqual(['ls', 'cd', 'cat'])
+    expect(words().slice(0, 4)).toEqual(['ls', 'cd', 'cat', 'open'])
     expect(words().at(-1)).toBe('exit')
+  })
+
+  test('open says what it does here', () => {
+    const note = (context: Partial<Context>) =>
+      said('help', context).find((line) => line.startsWith('open <name>'))
+    expect(note(space)).toBe('open <name>  fly there and land')
+    expect(note({})).toBe('open <name>  go to its page')
   })
 
   test('the keys on a laptop only', () => {
@@ -111,12 +120,58 @@ describe('cd', () => {
 describe('cat', () => {
   test.each([...tree.places.keys()])('%s: its text, remembered as the last one read', (path) => {
     const result = run(`cat ${path}`, laptop)
-    expect(result.lines).toEqual(placeText(place(path)))
+    expect(result.lines.slice(0, -2)).toEqual(placeText(place(path)))
     expect(result.effect).toEqual({ do: 'read', place: path })
+  })
+  test('the last line offers open, by the same name and from any folder', () => {
+    const offer = (line: string, context: Partial<Context> = {}) =>
+      run(line, { ...laptop, ...context }).lines.slice(-2)
+    const { slug } = first
+    expect(offer(`cat ${slug}`)).toEqual([
+      { kind: 'gap' },
+      expect.objectContaining({
+        parts: [{ run: `open /projects/${slug}`, text: `open ${slug}` }, '  goes to its page'],
+      }),
+    ])
+    expect(lineText(offer('cat about', space)[1]!)).toBe('open about  flies there and lands')
+    // Too far to fly to until feature 06 (D-090).
+    expect(lineText(offer('cat null', space)[1]!)).toBe('open null  goes to its page')
   })
   test('without a name, and a folder', () => {
     expect(said('cat')).toEqual(['cat: what? Try ls'])
     expect(said('cat projects')).toEqual(['cat: projects is a folder. Try ls projects'])
+  })
+})
+
+describe('open (contracts/overlay.md › Travelling)', () => {
+  const path = `/projects/${first.slug}`
+  const opened = (line: string, context: Partial<Context>) => ({
+    said: said(line, context),
+    effect: effect(line, context),
+  })
+  test.each([
+    ['hero, flight, or a card elsewhere (O13 to O15)', first.slug, true, null, 'AUTOPILOT ENGAGED'],
+    ['a card elsewhere (O15)', first.slug, true, '/about', 'AUTOPILOT ENGAGED'],
+    ['the card that is open (O16)', first.slug, true, path, 'YOU ARE HERE'],
+    ['/dev/null from space (O17)', 'null', true, null, 'OPENING /dev/null'],
+    ['a plain page (O18)', first.slug, false, '/about', `OPENING ${path}`],
+    ['the plain page it is on (O19)', first.slug, false, path, 'YOU ARE HERE'],
+  ])('%s', (_, name, inSpace, at, line) => {
+    expect(opened(`open ${name}`, { here: { space: inSpace, at } })).toEqual({
+      said: [`› ${line}`],
+      effect: { do: 'open', to: name === 'null' ? '/dev/null' : path },
+    })
+  })
+  test('a folder, no name or an unknown one moves nothing', () => {
+    expect(opened('open projects', space)).toEqual({
+      said: ['open: projects is a folder. Try ls projects'],
+      effect: undefined,
+    })
+    expect(opened('open', space)).toEqual({ said: ['open: what? Try ls'], effect: undefined })
+    expect(opened('open Nope', space)).toEqual({
+      said: ['open: Nope: not found. Try ls'],
+      effect: undefined,
+    })
   })
 })
 

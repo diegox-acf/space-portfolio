@@ -7,12 +7,20 @@ import { modeStore, type UniverseStatus } from './mode-store.ts'
 import type { ViewChoice } from './view-choice.ts'
 import { swapping } from '../ui/s3-swap.ts'
 
+/** Where `open` would start from: in space or on a page to read, and the place the visitor is at. */
+export interface Here {
+  space: boolean
+  at: string | null
+}
+
 /** How the universe answers the terminal, while its scene is mounted (data-model.md › Port). */
 export interface Port {
   /** The journey and the address are at rest. */
   ready: () => boolean
-  /** Starts the trip to a place; false on a plain page, which then opens the place's page. */
-  go: (id: string) => boolean
+  /** Null when a page shows: `go` would say no. */
+  here: () => Here | null
+  /** Starts the trip to a page of the site; false when a page shows, which then opens it. */
+  go: (path: string) => boolean
   /** Parks the flight and shows the plain map; false when not flying. */
   showMap: () => boolean
 }

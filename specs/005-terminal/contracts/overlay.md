@@ -53,8 +53,9 @@ After O7 and O8 the address, the title, `sp:view`, `sp:last`, the place, the car
 | O19 | Plain page, already that page | `› YOU ARE HERE` | Closes; focus on its heading |
 
 - **Hero on screen** means that at least half of the hero's stage is visible.
-- **Order:** 0.4 s after the line the console powers off, and its history step is removed. When both are done, the trip starts. Until then everything behind stays paused, and no key or tap can start a second trip. The console does the waiting and tells the host when it is off.
-- **Links in the text:** a site address that is a place acts like `open`. Another page of the site opens as O18, or by rule 16 in the universe. Other addresses open as on the pages.
+- **Order:** 0.4 s after the line the console powers off, and its history step is removed. When both are done, the trip starts. Until then everything behind stays paused, and no key or tap can start a second trip. The console does the waiting and tells the host when it is off. Closing it another way in those 0.4 s (Esc, Off, the shortcut, Back) calls the trip off.
+- **Focus:** in flight it goes to the flight area, as after a pick in the autopilot.
+- **Links in the text:** a site address that is a place acts like `open`. Another page of the site opens as O18, or by rule 16 in the universe; it isn't a command that can be typed, so it stays out of the history. A click for a new tab or window is left to the browser. Other addresses open as on the pages.
 
 ## Failure notice
 

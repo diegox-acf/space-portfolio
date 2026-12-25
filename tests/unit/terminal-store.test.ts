@@ -190,7 +190,12 @@ describe('closing', () => {
 })
 
 describe('may it open?', () => {
-  const port = (ready: boolean): Port => ({ ready: () => ready, go: vi.fn(), showMap: vi.fn() })
+  const port = (ready: boolean): Port => ({
+    ready: () => ready,
+    here: vi.fn(),
+    go: vi.fn(),
+    showMap: vi.fn(),
+  })
   const input = (more: Partial<OpenInput> = {}): OpenInput => ({
     view: 'plain',
     universe: 'off',

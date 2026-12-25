@@ -14,3 +14,8 @@ export function safeHref(href: string | undefined): string | undefined {
 
 /** True for an address that leaves this site. */
 export const isExternal = (href: string) => !href.startsWith('/')
+
+/** A plain click, not one that opens a new tab or window. */
+export const plainClick = (
+  event: Pick<MouseEvent, 'button' | 'metaKey' | 'ctrlKey' | 'shiftKey' | 'altKey'>,
+) => event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey

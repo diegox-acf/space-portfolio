@@ -3,18 +3,23 @@
 // The terminal's place in the site (contracts/overlay.md). Mounted once in the root layout, so it
 // works over every page and scene. It hears the shortcut, loads the console on the first press
 // (D-111), keeps the one history step that lets Back close it (D-110), locks the page behind, gives
-// the focus back, and says so when the terminal doesn't load. The console is in src/terminal/.
-import { usePathname } from 'next/navigation'
+// the focus back, starts the trip that `open` asks for, and says so when the terminal doesn't load.
+// The console is in src/terminal/.
+import { usePathname, useRouter } from 'next/navigation'
 import { Component, useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react'
 import { modeStore } from '../state/mode-store.ts'
-import { terminalStore, useTerminal } from '../state/terminal-store.ts'
+import { terminalStore, useTerminal, type Here } from '../state/terminal-store.ts'
 import { Button, ButtonLink } from '../ui/button.tsx'
+import { focusHeading } from './switch-view.ts'
 
 export interface ConsoleProps {
   /** `closing`: power off, then say `onGone`. It can go back to `open` meanwhile. */
   phase: 'open' | 'closing'
+  here: () => Here
   onExit: () => void
   onGone: () => void
+  /** `open`: power off, and then the trip to this page of the site starts. */
+  onTravel: (path: string) => void
 }
 export type LoadConsole = () => Promise<{ Console: ComponentType<ConsoleProps> }>
 
@@ -95,12 +100,18 @@ function Notice() {
 
 export function TerminalHost({ load = loadConsole }: { load?: LoadConsole }) {
   const pathname = usePathname()
+  const router = useRouter()
   const phase = useTerminal((state) => state.phase)
+  const stepped = useTerminal((state) => state.stepped)
   const failed = useTerminal((state) => state.failed)
   const [Console, setConsole] = useState<ComponentType<ConsoleProps> | null>(null)
   const opener = useRef<HTMLElement | null>(null)
   /** The console went by itself: the focus goes back once it is out of the page. */
   const refocus = useRef(false)
+  /** Where `open` leads, until that trip starts. */
+  const trip = useRef<string | null>(null)
+  /** The page it opened: its heading gets the focus when it arrives. */
+  const awaited = useRef<string | null>(null)
 
   useEffect(() => {
     const store = terminalStore()
@@ -178,16 +189,34 @@ export function TerminalHost({ load = loadConsole }: { load?: LoadConsole }) {
   useEffect(() => {
     if (page.current === pathname) return
     page.current = pathname
+    trip.current = null
+    const arrived = awaited.current === pathname
+    awaited.current = null
     terminalStore().getState().left()
+    if (arrived) focusHeading()
   }, [pathname])
 
   useEffect(() => {
-    if (phase !== 'closed' || !refocus.current) return
+    if (phase !== 'closed') return
+    if (refocus.current) returnFocus(opener.current)
     refocus.current = false
-    returnFocus(opener.current)
-  }, [phase])
+    // The trip waits for the history step to go too: it starts from the history as it was (FR-015).
+    const to = trip.current
+    if (to === null || stepped) return
+    trip.current = null
+    const { port, tripStarted } = terminalStore().getState()
+    if (!port?.go(to)) {
+      if (to === pathname) focusHeading()
+      else {
+        awaited.current = new URL(to, window.location.href).pathname
+        router.push(to)
+      }
+    }
+    tripStarted()
+  }, [phase, stepped, pathname, router])
 
   const leave = (how: 'gone' | 'crashed') => {
+    if (how === 'crashed') trip.current = null
     refocus.current = true
     terminalStore().getState()[how]()
   }
@@ -199,8 +228,20 @@ export function TerminalHost({ load = loadConsole }: { load?: LoadConsole }) {
         <ConsoleBoundary onCrash={() => leave('crashed')}>
           <Console
             phase={phase}
+            here={() =>
+              terminalStore().getState().port?.here() ?? {
+                space: false,
+                at: window.location.pathname,
+              }
+            }
             onExit={() => terminalStore().getState().close()}
             onGone={() => leave('gone')}
+            onTravel={(path) => {
+              const store = terminalStore().getState()
+              if (store.phase !== 'open') return
+              trip.current = path
+              store.close({ travel: true })
+            }}
           />
         </ConsoleBoundary>
       ) : null}

@@ -112,6 +112,7 @@ src/
 │   └── home/hero-actions.tsx   Terminal becomes a button
 ├── universe/
 │   ├── universe.tsx         + registers the port; idle while the terminal is open
+│   ├── terminal-port.ts     NEW: how the universe answers the terminal
 │   ├── address.ts           + says when the address is at rest
 │   ├── input/keys.ts        + the backtick
 │   └── system/hud/hud.tsx   Terminal opens it; backtick in the flight area; the card can turn invisible
@@ -135,7 +136,7 @@ open: + history step · 3D idle · page locked · card invisible · keys let go 
   line ─► parse ─► run (pure) ─► text on screen + at most one effect
 close: exit | Esc | Off | shortcut ─► history.back() ─┐
        browser Back ──────────────────────────────────┴► power off ─► 3D goes on · card back · focus back
-open <place>: print ─► power off, step removed, still paused ─► port.go(id)
+open <place>: print ─► power off, step removed, still paused ─► port.go(path)
      hero: crossfade, fly, land · flight: fly, land · card: take off, fly, land · /dev/null: its page
      no port, or it says no ─► the plain page, focus on its heading
 ```

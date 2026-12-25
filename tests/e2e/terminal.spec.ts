@@ -3,31 +3,23 @@ import { projects } from '../../content/index.ts'
 import { destinations } from '../../src/lib/destinations.ts'
 import { flightHud, expect, test, waitForUniverse } from './support/universe.ts'
 import { HELD_BACK, landAt, pickInAutopilot } from './support/flight.ts'
+import {
+  commandLine,
+  expectClosed,
+  lastBlock,
+  open,
+  opener,
+  run,
+  step,
+  terminal,
+} from './support/terminal.ts'
 
 // Feature 005, contracts/overlay.md: opening and closing over every page and scene, and the history
 // step that lets Back close it (O1 to O12). Then contracts/shell.md and terminal-dom.md: reading the
 // site as text (US1).
 test.use({ patient: true })
 
-const terminal = (page: Page) => page.getByRole('dialog', { name: 'Terminal' })
-/** The one in use: in flight the plain header's button is still there, but inert. */
-const opener = (page: Page) =>
-  page.locator(':not([inert]) > nav, .hero, .flight-hud').getByRole('button', { name: 'Terminal' })
 const layer = (page: Page) => page.locator('.universe-layer')
-const step = (page: Page) =>
-  page.evaluate(() => (history.state as { spTerminal?: boolean } | null)?.spTerminal === true)
-
-async function open(page: Page) {
-  await opener(page).click()
-  await expect(terminal(page)).toBeVisible()
-  expect(await step(page)).toBe(true)
-}
-async function expectClosed(page: Page) {
-  await expect(terminal(page)).toHaveCount(0)
-  await expect.poll(() => step(page)).toBe(false)
-  await expect(page.locator('html')).not.toHaveAttribute('data-terminal')
-}
-
 /** Every way to close it (O7, O8). */
 const WAYS: [string, (page: Page) => Promise<unknown>][] = [
   [
@@ -343,16 +335,9 @@ test.describe('its files don’t arrive', () => {
   })
 })
 
-const commandLine = (page: Page) => page.getByRole('textbox', { name: 'Command' })
 const output = (page: Page) => page.getByRole('log', { name: 'Output' })
-const lastBlock = (page: Page) => page.locator('.terminal-block').last()
 const more = (page: Page) => page.locator('.terminal-more')
-async function run(page: Page, command: string) {
-  const blocks = await page.locator('.terminal-block').count()
-  await commandLine(page).fill(command)
-  await commandLine(page).press('Enter')
-  await expect(page.locator('.terminal-block')).toHaveCount(blocks + 1)
-}
+
 /** Open over a plain page, with the boot log over. */
 async function ready(page: Page, path = '/colophon') {
   await page.goto(path)

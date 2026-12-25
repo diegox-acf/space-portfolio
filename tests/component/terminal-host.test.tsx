@@ -12,17 +12,22 @@ import { resetTerminalStore, terminalStore, type Port } from '../../src/state/te
 // contracts/overlay.md O4 to O12 and the failure notice, with a stand-in console. jsdom's history is
 // real enough: pushState, back() and popstate work, and back() answers later, as in a browser.
 let path = '/about'
+const router = { push: vi.fn() }
 vi.mock('next/navigation', () => ({
   usePathname: () => path,
-  useRouter: () => ({ push: vi.fn() }),
+  useRouter: () => router,
 }))
 
 let crash = false
-function Stand({ phase, onExit, onGone }: ConsoleProps) {
+/** What the console asks for with `open`. */
+let asked = '/contact'
+function Stand({ phase, here, onExit, onGone, onTravel }: ConsoleProps) {
   if (crash) throw new Error('console')
   return (
     <div role="dialog" data-phase={phase} onKeyDown={(event) => event.stopPropagation()}>
       <input aria-label="Command" />
+      <button onClick={() => onTravel(asked)}>travel</button>
+      <output>{JSON.stringify(here())}</output>
       <button onClick={onExit}>off</button>
       <button onClick={onGone}>gone</button>
     </div>
@@ -38,6 +43,14 @@ const click = (name: string | RegExp) =>
   act(async () => void fireEvent.click(screen.getByRole('button', { name })))
 const shortcut = (target: Element | Window = window, more: KeyboardEventInit = {}) =>
   fireEvent.keyDown(target, { key: '`', code: 'Backquote', ctrlKey: true, ...more })
+
+const port = (more: Partial<Port> = {}): Port => ({
+  ready: () => true,
+  here: () => ({ space: true, at: null }),
+  go: () => true,
+  showMap: () => false,
+  ...more,
+})
 
 const page = (load: LoadConsole = good) => (
   <>
@@ -62,6 +75,8 @@ async function opened(load?: LoadConsole) {
 
 beforeEach(() => {
   path = '/about'
+  asked = '/contact'
+  router.push.mockReset()
   crash = false
   resetModeStore()
   resetTerminalStore()
@@ -114,9 +129,8 @@ describe('opening', () => {
 
   test('not while the journey moves, and the press is forgotten (O4)', async () => {
     let ready = false
-    const port: Port = { ready: () => ready, go: () => false, showMap: () => false }
     render(page())
-    act(() => at().setPort(port))
+    act(() => at().setPort(port({ ready: () => ready })))
     await click('Terminal')
     ready = true
     await settle()
@@ -247,6 +261,128 @@ describe('closing', () => {
   })
 })
 
+describe('travelling (O13 to O19)', () => {
+  const heading = () => screen.getByRole('heading', { level: 1 })
+  /** `open` in the console, up to the end of its power-off. */
+  const off = async () => {
+    await click('travel')
+    await settle()
+    await click('gone')
+    await settle()
+  }
+
+  test('the trip starts once the console is off and its step gone; until then all waits', async () => {
+    const go = vi.fn(() => {
+      expect(at()).toMatchObject({ phase: 'closed', stepped: false, paused: true })
+      expect(marked()).toBe(false)
+      expect(screen.queryByRole('dialog')).toBeNull()
+      return true
+    })
+    await opened()
+    act(() => at().setPort(port({ go })))
+    const popped = pop()
+    await click('travel')
+    expect(at()).toMatchObject({ phase: 'closing', paused: true })
+    expect(document.documentElement).toHaveAttribute('data-terminal')
+    await act(async () => void (await popped))
+    expect(go).not.toHaveBeenCalled()
+    await click('gone')
+    expect(go).toHaveBeenCalledExactlyOnceWith('/contact')
+    expect(at().paused).toBe(false)
+    expect(document.documentElement).not.toHaveAttribute('data-terminal')
+    expect(router.push).not.toHaveBeenCalled()
+  })
+
+  test('the console off before the step is gone: it still waits for the step', async () => {
+    const go = vi.fn(() => true)
+    await opened()
+    act(() => at().setPort(port({ go })))
+    const popped = pop()
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name: 'travel' }))
+    })
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name: 'gone' }))
+    })
+    expect(at()).toMatchObject({ phase: 'closed', stepped: true, paused: true })
+    expect(go).not.toHaveBeenCalled()
+    await act(async () => void (await popped))
+    expect(go).toHaveBeenCalledOnce()
+  })
+
+  test('one trip, however often it is asked for, and nothing opens meanwhile', async () => {
+    const go = vi.fn(() => true)
+    await opened()
+    act(() => at().setPort(port({ go })))
+    await click('travel')
+    asked = '/stack'
+    await click('travel')
+    act(() => void shortcut())
+    await settle()
+    await click('gone')
+    await settle()
+    expect(go).toHaveBeenCalledExactlyOnceWith('/contact')
+    expect(at().phase).toBe('closed')
+  })
+
+  test('closed another way first: no trip', async () => {
+    const go = vi.fn(() => true)
+    await opened()
+    act(() => at().setPort(port({ go })))
+    await click('off')
+    await off()
+    expect(go).not.toHaveBeenCalled()
+  })
+
+  test.each([
+    ['the universe says no', () => port({ here: () => null, go: () => false })],
+    ['there is no universe', () => null],
+  ])('%s: the page opens, with the focus on its heading (O18)', async (_, answer) => {
+    const { rerender } = await opened()
+    act(() => at().setPort(answer()))
+    expect(screen.getByRole('status')).toHaveTextContent('{"space":false,"at":"/about"}')
+    await off()
+    expect(router.push).toHaveBeenCalledExactlyOnceWith('/contact')
+    expect(at().paused).toBe(false)
+    path = '/contact'
+    rerender(page())
+    expect(heading()).toHaveFocus()
+  })
+
+  test('another page than the one asked for takes no focus', async () => {
+    const { rerender, button } = await opened()
+    await off()
+    path = '/now'
+    rerender(page())
+    expect(button).toHaveFocus()
+    path = '/contact'
+    rerender(page())
+    expect(button).toHaveFocus()
+  })
+
+  test('the page it is on: closed, with the focus on its heading (O19)', async () => {
+    asked = '/about'
+    await opened()
+    await off()
+    expect(router.push).not.toHaveBeenCalled()
+    expect(heading()).toHaveFocus()
+    expect(at()).toMatchObject({ phase: 'closed', paused: false })
+  })
+
+  test('Back while it powers off: that page counts, and the trip is off (O12)', async () => {
+    const go = vi.fn(() => true)
+    const { rerender } = await opened()
+    act(() => at().setPort(port({ go })))
+    await click('travel')
+    await settle()
+    path = '/now'
+    rerender(page())
+    await settle()
+    expect(go).not.toHaveBeenCalled()
+    expect(at()).toMatchObject({ phase: 'closed', paused: false })
+  })
+})
+
 describe('where the focus returns', () => {
   const close = async () => {
     await click('off')
@@ -330,7 +466,7 @@ describe('the failure notice', () => {
   test('in flight, the map link parks the flight instead of following the address', async () => {
     const showMap = vi.fn(() => true)
     render(page(() => Promise.reject(new Error('offline'))))
-    act(() => at().setPort({ ready: () => true, go: () => false, showMap }))
+    act(() => at().setPort(port({ showMap })))
     await click('Terminal')
     const link = screen.getByRole('link', { name: 'Open the map' })
     expect(fireEvent.click(link)).toBe(false)
