@@ -6,12 +6,12 @@ How the terminal sits on top of the site. It adds to [feature 004's routes](../.
 
 | # | Where | How | What happens |
 |---|---|---|---|
-| T1 | Hero, flight or open card, plain page | `>_` button | The world pauses, the console rises and powers on. One history step is added at the same address |
-| T2 | Anywhere | Ctrl + backtick: the key that types a backtick, or the key left of 1 | As T1; if it is open, it closes |
-| T3 | The flight area has the focus | Backtick alone | As T1. The backtick isn't typed |
-| T4 | Loading screen, warp, print-in, landing, take-off, return, poster swap, page change under way | Any | Nothing, and the press isn't kept |
-| T5 | A page whose 3D is still loading | Any | The 3D is given up: the page stays plain, "Enter the universe" is on offer |
-| T6 | First press of the visit | Any | The files load first; the button is marked busy. A second press cancels |
+| O1 | Hero, flight or open card, plain page | `>_` button | The world pauses, the console rises and powers on. One history step is added at the same address |
+| O2 | Anywhere | Ctrl + backtick: the key that types a backtick, or the key left of 1 | As O1; if it is open, it closes |
+| O3 | The flight area has the focus | Backtick alone | As O1. The backtick isn't typed |
+| O4 | Loading screen, warp, print-in, landing, take-off, return, poster swap, page change under way | Any | Nothing, and the press isn't kept |
+| O5 | A page whose 3D is still loading | Any | The 3D is given up: the page stays plain, "Enter the universe" is on offer |
+| O6 | First press of the visit | Any | The files load first; the button is marked busy. A second press cancels |
 
 On opening: held keys and touches are let go, the autopilot menu closes, an autopilot flight pauses where it is, and an open card becomes invisible.
 
@@ -19,14 +19,14 @@ On opening: held keys and touches are let go, the autopilot menu closes, an auto
 
 | # | How | What happens | History |
 |---|---|---|---|
-| T7 | `exit`, Esc, the power key, Ctrl + backtick, Android's back gesture (as a close request) | Power-off, sink, the world goes on, the card is back, the focus returns | −1 |
-| T8 | Browser Back, or a back swipe | The same | The step is already gone |
-| T9 | Back twice quickly | The first closes; the second acts on what is behind, by the rules of feature 004 | −2 |
-| T10 | Forward afterwards | Nothing: the terminal stays closed | 0 |
-| T11 | Reload while open | The page loads with the terminal closed; the left-over step is removed | −1 |
-| T12 | The address changes under it for another reason | It closes at once, without touching the history | – |
+| O7 | `exit`, Esc, the power key, Ctrl + backtick, Android's back gesture (as a close request) | Power-off, sink, the world goes on, the card is back, the focus returns | −1 |
+| O8 | Browser Back, or a back swipe | The same | The step is already gone |
+| O9 | Back twice quickly | The first closes; the second acts on what is behind, by the rules of feature 004 | −2 |
+| O10 | Forward afterwards | Nothing: the terminal stays closed | 0 |
+| O11 | Reload while open | The page loads with the terminal closed; the left-over step is removed | −1 |
+| O12 | The address changes under it for another reason | It closes at once, without touching the history | – |
 
-After T7 and T8 the address, the title, `sp:view`, `sp:last`, the place, the card with its scroll position and role tab, and the scroll of the page are as before.
+After O7 and O8 the address, the title, `sp:view`, `sp:last`, the place, the card with its scroll position and role tab, and the scroll of the page are as before.
 
 **Focus returns** to the element that had it. If that is gone or hidden: the card's heading when landed, else the flight area, else the page's heading. Pressing `>_` in the flight's bar while a card is open doesn't take the focus from the card.
 
@@ -36,17 +36,17 @@ After T7 and T8 the address, the title, `sp:view`, `sp:last`, the place, the car
 
 | # | Where | Printed | Then |
 |---|---|---|---|
-| T13 | Hero on screen | `› AUTOPILOT ENGAGED` | Rule 2 for that place: crossfade to `/system`, fly, land |
-| T14 | Flight | `› AUTOPILOT ENGAGED` | Fly and land, as an autopilot pick |
-| T15 | Card at another place | `› AUTOPILOT ENGAGED` | Rule 7: take off, fly, land |
-| T16 | Card at the same place | `› YOU ARE HERE` | Closes, and the card shows |
-| T17 | Universe, `/dev/null` | `› OPENING /dev/null` | Rule 15: S3 to its plain page; Back returns |
-| T18 | Plain page, or home scrolled past the hero | `› OPENING /projects/…` | The place's page, as from a link. Focus on its heading. No 3D, `sp:view` unchanged |
-| T19 | Plain page, already that page | `› YOU ARE HERE` | Closes; focus on its heading |
+| O13 | Hero on screen | `› AUTOPILOT ENGAGED` | Rule 2 for that place: crossfade to `/system`, fly, land |
+| O14 | Flight | `› AUTOPILOT ENGAGED` | Fly and land, as an autopilot pick |
+| O15 | Card at another place | `› AUTOPILOT ENGAGED` | Rule 7: take off, fly, land |
+| O16 | Card at the same place | `› YOU ARE HERE` | Closes, and the card shows |
+| O17 | Universe, `/dev/null` | `› OPENING /dev/null` | Rule 15: S3 to its plain page; Back returns |
+| O18 | Plain page, or home scrolled past the hero | `› OPENING /projects/…` | The place's page, as from a link. Focus on its heading. No 3D, `sp:view` unchanged |
+| O19 | Plain page, already that page | `› YOU ARE HERE` | Closes; focus on its heading |
 
 - **Hero on screen** means that at least half of the hero's stage is visible.
 - **Order:** 0.4 s after the line, the console powers off and its history step is removed; when it is gone, the trip starts. A key or tap can't start a second trip meanwhile.
-- **Links in the text:** a site address that is a place acts like `open`. Another page of the site opens as T18, or by rule 16 in the universe. Other addresses open as on the pages.
+- **Links in the text:** a site address that is a place acts like `open`. Another page of the site opens as O18, or by rule 16 in the universe. Other addresses open as on the pages.
 
 ## Failure notice
 
@@ -55,4 +55,4 @@ After T7 and T8 the address, the title, `sp:view`, `sp:last`, the place, the car
 
 ## Tests
 
-`tests/component/terminal-host.test.tsx`: T4 to T12 with a fake history. `tests/e2e/terminal.spec.ts`: T1 to T12 over the hero, the flight, a card and a plain page. `tests/e2e/terminal-travel.spec.ts`: T13 to T19 with address, Back and focus.
+`tests/component/terminal-host.test.tsx`: O4 to O12 with a fake history. `tests/e2e/terminal.spec.ts`: O1 to O12 over the hero, the flight, a card and a plain page. `tests/e2e/terminal-travel.spec.ts`: O13 to O19 with address, Back and focus.

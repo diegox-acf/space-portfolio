@@ -27,18 +27,18 @@ New specs, which cover FR-032: `terminal.spec.ts`, `terminal-travel.spec.ts`, `t
 | # | Do this | Expect | Covers |
 |---|---|---|---|
 | 1 | Load the home page, a project page and `/system`; read the network list | No terminal script, style or font. After `>_`: one of each, all from the site, and no 3D on a plain page | FR-027, SC-007 |
-| 2 | Open it over the hero, the flight, a card and a plain page, with the button and with Ctrl + backtick; close it with `exit`, Esc, the power key, the shortcut and Back | Every pair leaves the address, title, place, card, scroll position and focus as they were | US1, FR-001 to FR-005, T1 to T8, SC-005 |
-| 3 | Press the backtick alone in flight, then inside the terminal | It opens without typing one; then it types one | T3 |
-| 4 | Press `>_` during the loading screen, the warp, a landing and a take-off | Nothing opens, then or later | T4 |
-| 5 | On an open card, open the terminal and press Back twice quickly | It closes, then the ship takes off | T9 |
-| 6 | Close it and press Forward; open it and reload | It stays closed both times, and one Back still leaves the page | T10, T11 |
-| 7 | Open a shared link and press `>_` while the 3D loads | The page stays plain, with "Enter the universe" on offer | T5 |
+| 2 | Open it over the hero, the flight, a card and a plain page, with the button and with Ctrl + backtick; close it with `exit`, Esc, the power key, the shortcut and Back | Every pair leaves the address, title, place, card, scroll position and focus as they were | US1, FR-001 to FR-005, O1 to O8, SC-005 |
+| 3 | Press the backtick alone in flight, then inside the terminal | It opens without typing one; then it types one | O3 |
+| 4 | Press `>_` during the loading screen, the warp, a landing and a take-off | Nothing opens, then or later | O4 |
+| 5 | On an open card, open the terminal and press Back twice quickly | It closes, then the ship takes off | O9 |
+| 6 | Close it and press Forward; open it and reload | It stays closed both times, and one Back still leaves the page | O10, O11 |
+| 7 | Open a shared link and press `>_` while the 3D loads | The page stays plain, with "Enter the universe" on offer | O5 |
 | 8 | First opening: let the boot log play; reload, open it and type `ls` at once | At most 4 s; the log finishes and `ls` is typed whole | FR-006, SC-001 |
 | 9 | `ls`, `cd projects`, `ls`, `cat project-1`, `cat ../about`, `cat now` | Titles and where they live; each text from its first line, MORE until the end, the same content as the page | US1, FR-010 to FR-014 |
 | 10 | `cat` for every place, compared with its plain page | The same content | FR-013, FR-026, SC-002 |
-| 11 | `open` one place of each kind from the hero, the flight and a card | Hero: crossfade, no warp. Then fly, land, card within 7 s. Back and address as for an autopilot pick | US2, FR-015, FR-016, T13 to T16, SC-004 |
-| 12 | `open /dev/null` in flight, then Back | Its plain page with the poster swap; the flight again | FR-018, T17 |
-| 13 | `open project-1` on a plain page, and on the home page scrolled past the hero | The page within 2 s, focus on its heading, no 3D, the view choice unchanged | T18, FR-017 |
+| 11 | `open` one place of each kind from the hero, the flight and a card | Hero: crossfade, no warp. Then fly, land, card within 7 s. Back and address as for an autopilot pick | US2, FR-015, FR-016, O13 to O16, SC-004 |
+| 12 | `open /dev/null` in flight, then Back | Its plain page with the poster swap; the flight again | FR-018, O17 |
+| 13 | `open project-1` on a plain page, and on the home page scrolled past the hero | The page within 2 s, focus on its heading, no 3D, the view choice unchanged | O18, FR-017 |
 | 14 | Phone: tap `>_`, `projects/`, `project-1`, `open project-1` | Four taps, no keyboard, the card open | US3, FR-021, SC-003 |
 | 15 | Phone: tap the command line, with the visible height shrunk as a keyboard does; turn the phone | Command line and chips right above it, reading place kept; on its side three lines, command line and Off | FR-009, SC-006 |
 | 16 | 320 px wide: `ls`, `cat`, `plot`, `patch` | Nothing scrolls sideways but the chips | FR-014 |

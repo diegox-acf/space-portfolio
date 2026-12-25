@@ -14,7 +14,7 @@ What each command prints. Names are resolved as in [data-model.md](../data-model
 | `ls [folder]` | One row per item: name (pressable; folders end in `/`), then title · where it lives. Options such as `-a` are ignored. For a place: its own row |
 | `cd [folder]` | Nothing; the prompt changes. Without a name: the top folder |
 | `cat <name>` | [Place text](../data-model.md#place-text), then a gap and `open <name>  flies there and lands`, or `goes to its page` on a plain page |
-| `open <name>` | [T13 to T19](./overlay.md#travelling) |
+| `open <name>` | [O13 to O19](./overlay.md#travelling) |
 | `whoami` | **Full name** · nickname · the still tagline |
 | `plot` | The black hole; the disk turns for six seconds |
 | `patch` | DIEGO✦ in big letters, `EST. <year> - SOFTWARE DEVELOPER` |

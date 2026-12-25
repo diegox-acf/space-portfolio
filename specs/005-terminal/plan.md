@@ -115,7 +115,7 @@ src/
 └── terminal/                NEW, loaded on the first press
     ├── parse.ts, tree.ts, commands.ts, place-text.ts, markdown.ts, complete.ts, chips.ts,
     │   session.ts, lamps.ts, drawings.ts, fit.ts                       pure logic, tested first
-    ├── console.tsx, output.tsx, command-line.tsx, panel.tsx            the console
+    ├── console.tsx, output.tsx, command-line.tsx, chip-row.tsx, panel.tsx   the console
     ├── use-visible-height.ts                                           the phone's keyboard
     └── terminal.css, vt323.woff2, VT323-OFL.txt
 tests/                       unit, component and e2e as listed in quickstart.md
