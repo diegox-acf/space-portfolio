@@ -173,13 +173,15 @@ test.describe('over a plain page', () => {
     await page.goto('/about')
     const enter = page.getByRole('button', { name: 'Enter the universe' })
     await expect(enter).toBeVisible()
-    for (const width of [412, 768, 1280]) {
+    for (const width of [320, 360, 390, 412, 768, 1280]) {
       await page.setViewportSize({ width, height: 800 })
       const rows = [enter, opener(page), page.locator('.home-link')].map(async (item) => {
         const box = (await item.boundingBox())!
         return Math.round(box.y + box.height / 2)
       })
       expect(new Set(await Promise.all(rows)).size, `rows at ${width} px`).toBe(1)
+      const label = (await enter.innerText()).trim()
+      if (width >= 760) expect(label).toBe('Enter the universe')
     }
   })
 

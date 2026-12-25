@@ -122,7 +122,7 @@ A curious developer types `plot` and gets the black hole in characters, with its
 - **Autopilot menu open:** it closes when the terminal opens.
 - **The terminal's files don't arrive:** a short notice says so and offers the map page; pressing `>_` again tries again. If only its font is missing, a system monospace font is used.
 - **The 3D fails while the terminal is open:** the terminal stays open with its text, over the plain page for the same address, and the failure notice shows after it closes.
-- **The plain header at 320 px wide:** the button fits without sideways scrolling, and the Map link and "Enter the universe" stay.
+- **The plain header at 320 px wide:** the button fits without sideways scrolling, and the Map link and "Enter the universe" stay, on one row: under 760 px it reads "Enter" (D-113).
 - **JavaScript off:** there is no `>_` button, and the plain pages hold all the content.
 
 **Commands and output**

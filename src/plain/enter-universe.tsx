@@ -43,11 +43,14 @@ export function EnterUniverse({ places = [] }: { places?: readonly string[] }) {
       {entering ? (
         <>
           {/* The count is for the eyes: a name that changes a hundred times would be read each time. */}
-          Entering…<span aria-hidden="true"> {count}%</span>{' '}
-          <span className="sr-only">press to stop</span>
+          <span className="enter-rest">Entering… </span>
+          <span aria-hidden="true">{count}%</span> <span className="sr-only">press to stop</span>
         </>
       ) : (
-        'Enter the universe'
+        // A phone shows "Enter": the header stays on one row beside `>_` (D-113).
+        <span>
+          Enter <span className="enter-rest">the universe</span>
+        </span>
       )}
     </Button>
   )

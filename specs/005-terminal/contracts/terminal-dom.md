@@ -10,6 +10,8 @@ Structure, focus, layouts and what assistive technology gets. Reasons: [research
 | Flight's top bar | Button, as today | Terminal | `>_ Terminal` |
 | Header of every plain page (D-105) | Button after the links, before "Enter the universe" | Terminal | `>_ Terminal`; under 760 px only `>_`, 44 × 44 px |
 
+Beside it, "Enter the universe" shows only "Enter" under 760 px (D-113), so the header keeps one row from 320 px up.
+
 All three have `aria-haspopup="dialog"`, `aria-keyshortcuts="Control+`"`, a tooltip with the shortcut, and `aria-busy` while the files load. Without JavaScript the header's button isn't shown.
 
 ## Structure

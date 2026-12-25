@@ -118,16 +118,17 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    /* Small, so "Enter the universe" arriving late doesn't start a second row and push the page. */
     gap: var(--spacing-2);
     border-bottom: var(--border-thick) solid var(--color-cream);
     padding-block-end: var(--spacing-2);
   }
-  /* `>_` (D-105): the icon alone on a phone, and nothing without scripting. */
+  /* `>_` (D-105): the icon alone on a phone, and nothing without scripting. "Enter the universe" is
+     "Enter" there (D-113), so the header keeps one row when it arrives late. */
   html:not([data-js]) .terminal-button {
     display: none;
   }
-  .terminal-button-name {
+  .terminal-button-name,
+  .enter-rest {
     @apply sr-only;
 
     @variant laptop {

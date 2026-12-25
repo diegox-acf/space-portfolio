@@ -726,3 +726,8 @@ Study pages referenced below live in [explorations/](explorations/).
   - Reopening while it closes waits until the first history step is gone.
 - **Accepted:** in the universe view, below the hero, there is no `>_` button on screen. The hero's button is a scroll away, and the shortcut works.
 - **Amends** D-101 (Off on a short phone screen), D-106 (AltGr and dead keys) and D-110 (the pause).
+
+**D-113 · "Enter" on phones** · 2026-12-25 · From the first browser run of feature 005
+- **Problem:** with the `>_` button (D-105), the plain header no longer fits on one row at 360 to 390 px. "Enter the universe" arrives a moment after the page, so it started a second row and pushed the page down by 52 px.
+- **Decided (Diego):** under 760 px the button shows only "Enter", as the flight's button shows "Start" (D-097). Laptops show "Enter the universe", and screen readers hear it everywhere.
+- **Follows from it:** while it loads behind a page, a phone shows only the count ("45%"). Screen readers still hear "Entering… press to stop".
