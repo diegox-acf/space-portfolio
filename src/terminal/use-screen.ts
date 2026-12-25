@@ -45,8 +45,8 @@ function createReader(output: HTMLElement, probe: HTMLElement, onView: (view: Vi
     look()
   }
   const measure = () => {
-    const { width } = probe.getBoundingClientRect()
-    columns = columnsIn(output.clientWidth, width / PROBE.length)
+    // Not the drawn box: the power-on squeezes the picture to nothing while this is first measured.
+    columns = columnsIn(output.clientWidth, probe.offsetWidth / PROBE.length)
     restore()
   }
   return {

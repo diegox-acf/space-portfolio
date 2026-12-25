@@ -65,7 +65,7 @@ describe('ls', () => {
   test('the folder it is in: a name to press, then the title and where it lives', () => {
     const listed = rows(run('ls', { ...laptop, cwd: '/projects' }).lines)
     expect(listed.map((row) => row.name)).toEqual(
-      projects.map(({ slug }) => ({ run: `cat ${slug}`, text: slug })),
+      projects.map(({ slug }) => ({ run: `cat /projects/${slug}`, text: slug })),
     )
     const { title, where } = place(`/projects/${first.slug}`)
     expect(listed[0]!.note).toBe(`${title} · ${where}`)
@@ -74,27 +74,24 @@ describe('ls', () => {
   test('a folder ends in / and opens; it says how much is inside', () => {
     expect(rows(run('ls', laptop).lines)).toContainEqual({
       kind: 'row',
-      name: { run: 'cd projects', text: 'projects/' },
+      name: { run: 'cd /projects', text: 'projects/' },
       note: `${projects.length} inside`,
     })
   })
 
-  test('another folder: the names still work from here', () => {
-    expect(rows(run('ls projects', laptop).lines)[0]!.name).toEqual({
-      run: `cat projects/${first.slug}`,
-      text: first.slug,
-    })
-    expect(rows(run('ls /projects', { ...laptop, cwd: '/extras' }).lines)[0]!.name).toEqual({
-      run: `cat /projects/${first.slug}`,
-      text: first.slug,
-    })
+  test('a name works from any folder, also after cd', () => {
+    for (const cwd of ['/', '/extras'])
+      expect(rows(run('ls /projects', { ...laptop, cwd }).lines)[0]!.name).toEqual({
+        run: `cat /projects/${first.slug}`,
+        text: first.slug,
+      })
   })
 
   test('options are ignored; a place is its own row', () => {
     expect(said('ls -a')).toEqual(said('ls'))
     expect(said('ls -la projects')).toEqual(said('ls projects'))
     expect(rows(run('ls about', laptop).lines).map((row) => row.name)).toEqual([
-      { run: 'cat about', text: 'about' },
+      { run: 'cat /about', text: 'about' },
     ])
   })
 })

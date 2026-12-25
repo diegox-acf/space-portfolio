@@ -173,7 +173,7 @@ describe('names to press', () => {
     show()
     await typeIn('ls{Enter}')
     await userEvent.click(within(last()).getByRole('button', { name: 'projects/' }))
-    expect(last()).toHaveTextContent('cd projects')
+    expect(last()).toHaveTextContent('cd /projects')
     expect(screen.getByRole('dialog')).toHaveAttribute('data-cwd', '/projects')
     expect(line()).toHaveFocus()
   })
@@ -214,6 +214,24 @@ describe('names to press', () => {
     expect(output().querySelector('img')).toBeNull()
     expect(last()).toHaveTextContent('cat: <img src=x>: not found. Try ls')
   })
+})
+
+test('the command line says which folder it runs in', async () => {
+  show()
+  expect(line()).toHaveAccessibleDescription('In the top folder')
+  await typeIn('cd projects{Enter}')
+  expect(line()).toHaveAccessibleDescription('In the folder projects')
+})
+
+test('opened again while it powers off: the command line has the focus', () => {
+  const console = (phase: 'open' | 'closing') => (
+    <Console phase={phase} onExit={onExit} onGone={onGone} />
+  )
+  const { rerender } = render(console('open'))
+  act(() => screen.getByRole('button', { name: /^OFF/ }).focus())
+  rerender(console('closing'))
+  rerender(console('open'))
+  expect(line()).toHaveFocus()
 })
 
 test('each result joins the live region once, whole', async () => {
@@ -311,6 +329,11 @@ describe('the boot log', () => {
     expect(lit()).toBe(true)
     document.documentElement.dataset.motion = 'reduce'
     change({ reduce: true })
+    expect(lit()).toBe(false)
+    expect(screen.getByText(end)).toBeInTheDocument()
+    // Off again: it stays whole.
+    move()
+    change({ reduce: false })
     expect(lit()).toBe(false)
     expect(screen.getByText(end)).toBeInTheDocument()
   })

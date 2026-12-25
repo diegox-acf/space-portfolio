@@ -82,7 +82,11 @@ export function createSession(): SessionStore {
         set({ position: position + 1 })
         return history[position + 1] ?? draft
       },
-      leave: (draft) => set({ draft, position: get().history.length }),
+      leave: (typed) => {
+        const { history, position, draft } = get()
+        // An earlier command is on the line: what was being typed is the draft already.
+        set({ draft: position === history.length ? typed : draft, position: history.length })
+      },
     }
   })
 }

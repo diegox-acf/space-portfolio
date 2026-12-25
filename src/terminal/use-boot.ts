@@ -18,6 +18,8 @@ export function useBoot(
   const [lines] = useState(() => bootLog(phone))
   const [playing, setPlaying] = useState(() => !session.getState().booted)
   const [at, setAt] = useState(-1)
+  // Reduced motion, from the start or switched on meanwhile, ends it for good.
+  if (playing && still) setPlaying(false)
   const steps = useMemo(
     () =>
       lines.flatMap((line, i): Step[] =>

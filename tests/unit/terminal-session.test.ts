@@ -90,8 +90,14 @@ describe('earlier commands', () => {
 
   test('what is typed is kept over closing', () => {
     run('one')
-    now().earlier('')
     now().leave('cat pro')
+    expect(now()).toMatchObject({ draft: 'cat pro', position: 1 })
+  })
+
+  test('also when an earlier command is on the line', () => {
+    run('one')
+    now().earlier('cat pro')
+    now().leave('one')
     expect(now()).toMatchObject({ draft: 'cat pro', position: 1 })
   })
 })

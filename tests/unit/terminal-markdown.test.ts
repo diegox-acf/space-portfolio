@@ -77,6 +77,13 @@ const SAMPLES = {
   'a picture': 'Look ![alt](https://example.com/a.png) here',
   'a rule': 'One\n\n---\n\nTwo',
   fence: 'Before\n\n```\nlet a = *1*\n```\n\nAfter',
+  'code that looks like a fence': '```pnpm dev``` starts it.\n\nMore text.',
+  'a year at the start of a line': 'I joined the team in\n2019. It grew fast.',
+  'an entity in an address': '[q](https://example.com/?a=1&amp;b=2) and [r](https://e.com/a\\_b)',
+  'a mail address': 'Write to <mailto:a@b.co>, not <javascript:x>',
+  'bold over a break': '**bold  \nmore** and\\\n*so on*',
+  'bold inside italic': '***a** b* and ***b* a**',
+  'a word that is no entity': 'A &constructor; here',
 }
 
 describe('the same text, links and items as the page', () => {
@@ -100,7 +107,11 @@ describe('as lines', () => {
       { mark: '*', indent: 1, parts: ['in'] },
       { mark: '*', indent: 0, parts: ['two'] },
     ])
-    expect(readMarkdown('1. a\n2) b')).toMatchObject([{ mark: '1.' }, { mark: '2.' }])
+    expect(readMarkdown('1. a\n1. b\n1. c')).toMatchObject([
+      { mark: '1.' },
+      { mark: '2.' },
+      { mark: '3.' },
+    ])
   })
 
   test('HTML is only ever text', () => {

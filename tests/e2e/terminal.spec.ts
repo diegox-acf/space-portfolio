@@ -494,6 +494,33 @@ test.describe('reading the site', () => {
   })
 })
 
+test('with motion on, the narrow layout is there on every opening', async ({ page, isMobile }) => {
+  if (!isMobile) await page.setViewportSize({ width: 360, height: 800 })
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await ready(page)
+  await page.keyboard.press('Escape')
+  await expectClosed(page)
+  // The font is here now, so nothing measures again after the power-on.
+  await open(page)
+  await expect(terminal(page)).toHaveAttribute('data-entered')
+  await run(page, 'ls')
+  const rows = lastBlock(page).locator('.terminal-row')
+  await expect(rows.first()).toHaveAttribute('data-narrow', 'true')
+})
+
+test('reduced motion switched while it is open plays nothing again', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await ready(page)
+  await expect(terminal(page)).toHaveAttribute('data-entered')
+  for (const reducedMotion of ['reduce', 'no-preference'] as const) {
+    await page.emulateMedia({ reducedMotion })
+    const running = await page
+      .locator('.terminal')
+      .evaluate((el) => el.getAnimations({ subtree: true }).length)
+    expect(running, reducedMotion).toBe(0)
+  }
+})
+
 test.describe('typing', () => {
   test('is only ever text, cut at 200 characters (quickstart 19)', async ({ page }) => {
     await ready(page)

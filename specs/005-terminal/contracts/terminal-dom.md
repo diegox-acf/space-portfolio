@@ -23,7 +23,7 @@ dialog.terminal  aria-label="Terminal"  aria-describedby=hint
 └── .terminal-console
     ├── .terminal-screen
     │   ├── div role="log" aria-label="Output" aria-live="polite" tabindex="0"      the text; it scrolls
-    │   ├── form: prompt (aria-hidden), input aria-label="Command", MORE (aria-hidden)
+    │   ├── form: prompt (aria-hidden), input aria-label="Command", described by the folder it runs in, MORE (aria-hidden)
     │   └── screen effects (aria-hidden)
     ├── ul.terminal-chips aria-label="Commands"        phone layout only
     ├── .terminal-panel (aria-hidden)                  lamps and switches
@@ -86,7 +86,7 @@ System colours for text, borders and buttons. Glow, scan lines and gloss are gon
 
 ## Test hooks
 
-`dialog.terminal[data-phase]` (`open`, `closing`), `[data-booting]`, `[data-cwd]`, `html[data-terminal]`, `.terminal-panel [data-bits]`.
+`dialog.terminal[data-phase]` (`open`, `closing`), `[data-booting]`, `[data-entered]` (it has come on), `[data-cwd]`, `html[data-terminal]`, `.terminal-panel [data-bits]`.
 
 ## Tests
 

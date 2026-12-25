@@ -5,16 +5,33 @@ import { safeHref } from '../lib/links.ts'
 import { GAP, text, type Line, type Part } from './lines.ts'
 
 const ITEM = /^(\s*)([-*+]|\d{1,9}[.)])\s+(.*)$/
-const ENTITIES: Record<string, string> = {
-  amp: '&',
-  lt: '<',
-  gt: '>',
-  quot: '"',
-  apos: "'",
-  nbsp: '\u00a0',
-}
+const ENTITIES = new Map([
+  ['amp', '&'],
+  ['lt', '<'],
+  ['gt', '>'],
+  ['quot', '"'],
+  ['apos', "'"],
+  ['nbsp', '\u00a0'],
+])
+const ENTITY = /^&(?:#(\d{1,7})|([a-z]+));/
 const PUNCTUATION = /[!-/:-@[-`{-~]/
 const WORD = /[\p{L}\p{N}]/u
+
+/** The character an entity at the start of `source` stands for, and its length. */
+function entityAt(source: string) {
+  const [whole, number, name] = ENTITY.exec(source) ?? []
+  if (!whole) return null
+  const letter = number
+    ? String.fromCodePoint(Math.min(Number(number), 0x10ffff))
+    : ENTITIES.get(name!)
+  return letter ? { letter, length: whole.length } : null
+}
+
+/** An address as the page reads it: escapes and entities stand for their characters. */
+const addressOf = (written: string) =>
+  written
+    .replace(/\\([!-/:-@[-`{-~])/g, '$1')
+    .replace(/&(?:#\d{1,7}|[a-z]+);/g, (entity) => entityAt(entity)?.letter ?? entity)
 
 /** The end of `[text](address "title")` that opens at `from`, or null. */
 function linkAt(source: string, from: number) {
@@ -35,7 +52,7 @@ function linkAt(source: string, from: number) {
   if (!match) return null
   return {
     label: source.slice(from + 1, close),
-    address: match[1] ?? match[2] ?? '',
+    address: addressOf(match[1] ?? match[2] ?? ''),
     end: close + 1 + match[0].length,
   }
 }
@@ -101,7 +118,7 @@ function inline(source: string): Part[] {
       if (link) {
         // The pages leave pictures inside text out.
         if (!image) {
-          const label = plain(inline(link.label))
+          const label = plain(inline(link.label)).replace(/\n/g, ' ')
           const href = safeHref(link.address)
           parts.push(href ? { href, text: label } : label)
         }
@@ -109,26 +126,30 @@ function inline(source: string): Part[] {
         continue
       }
     }
-    const auto = /^<(https:\/\/[^\s<>]+)>/.exec(rest)
+    const auto = /^<([a-z][a-z0-9+.-]{1,31}:[^\s<>]*)>/i.exec(rest)
     if (auto) {
-      parts.push({ href: auto[1]!, text: auto[1]! })
+      const href = safeHref(auto[1])
+      parts.push(href ? { href, text: auto[1]! } : auto[1]!)
       i += auto[0].length
       continue
     }
-    const entity = /^&(?:#(\d{1,7})|([a-z]+));/.exec(rest)
-    const known = entity?.[1] ? String.fromCodePoint(Math.min(+entity[1], 0x10ffff)) : null
-    const letter = known ?? ENTITIES[entity?.[2] ?? '']
-    if (entity && letter) {
-      parts.push(letter)
-      i += entity[0].length
+    const entity = entityAt(rest)
+    if (entity) {
+      parts.push(entity.letter)
+      i += entity.length
       continue
     }
     const run = /^(\*{1,3}|_{1,3})(?![*_\s])/.exec(rest)?.[1]
     if (run && (char === '*' || !WORD.test(source[i - 1] ?? ' '))) {
-      const end = closing(source, run, i + run.length)
-      if (end > 0) {
-        parts.push(...inline(source.slice(i + run.length, end)))
-        i = end + run.length
+      const from = i
+      const ends = [run, run.slice(1), run.slice(2)]
+        .filter(Boolean)
+        .map((mark) => ({ mark, end: closing(source, mark, from + mark.length) }))
+      // `***a** b*` opens with one star around two: then the shorter run that closes last is outside.
+      const inner = ends[0]!.end > 0 ? ends[0]! : ends.sort((a, b) => b.end - a.end)[0]!
+      if (inner.end > 0) {
+        parts.push(...inline(source.slice(i + inner.mark.length, inner.end)))
+        i = inner.end + inner.mark.length
         continue
       }
     }
@@ -147,21 +168,26 @@ interface Open {
 }
 
 /** Joined at soft breaks, split at hard ones (two spaces or a backslash at the end). */
-function paragraphs(open: Open): Line[] {
-  const rows: string[] = ['']
-  open.lines.forEach((line, at) => {
-    const last = at === open.lines.length - 1
-    const hard = !last && /( {2,}|\\)$/.test(line)
-    rows[rows.length - 1] +=
-      (rows.at(-1) ? ' ' : '') + line.replace(/( {2,}|\\)$/, last ? '$1' : '').trim()
-    if (hard) rows.push('')
-  })
+function paragraphs({ lines, mark, indent }: Open): Line[] {
+  const joined = lines
+    .map((line, at) => {
+      if (at === lines.length - 1) return line.trim()
+      const end = / {2,}$|\\$/.exec(line)
+      return end ? `${line.slice(0, end.index).trim()}\n` : `${line.trim()} `
+    })
+    .join('')
+  // Split after reading: bold may go on over a break.
+  const rows: Part[][] = [[]]
+  for (const part of inline(joined)) {
+    if (typeof part !== 'string') rows.at(-1)!.push(part)
+    else
+      part.split('\n').forEach((piece, at) => {
+        if (at > 0) rows.push([])
+        if (piece) rows.at(-1)!.push(piece)
+      })
+  }
   return rows.map((row, at) =>
-    text(inline(row), 'normal', {
-      indent: open.indent,
-      ...(open.mark && at === 0 ? { mark: open.mark } : {}),
-      ...(open.mark && at > 0 ? { mark: '' } : {}),
-    }),
+    text(row, 'normal', { indent, ...(mark === undefined ? {} : { mark: at === 0 ? mark : '' }) }),
   )
 }
 
@@ -170,6 +196,8 @@ export function readMarkdown(source: string): Line[] {
   let open: Open | null = null
   let gap = false
   let fence: string | null = null
+  /** The last number of the list, and of the list inside it. */
+  let numbers: [number | null, number | null] = [null, null]
   const flush = () => {
     if (!open) return
     if (gap && out.length > 0) out.push(GAP)
@@ -178,16 +206,17 @@ export function readMarkdown(source: string): Line[] {
     open = null
   }
   for (const raw of source.replace(/\r\n?/g, '\n').split('\n')) {
-    const fenced = /^\s{0,3}(`{3,}|~{3,})/.exec(raw)
+    // After backticks no other backtick, or it is code inside a paragraph.
+    const fenced = /^\s{0,3}(?:(`{3,})[^`]*|(~{3,}).*)$/.exec(raw)
     if (fence) {
-      if (fenced && fenced[1]!.startsWith(fence)) fence = null
+      if (/^\s{0,3}(?:`{3,}|~{3,})\s*$/.test(raw) && raw.trim().startsWith(fence)) fence = null
       else out.push(text(raw))
       continue
     }
     if (fenced) {
       flush()
       if (out.length > 0) out.push(GAP)
-      fence = fenced[1]!
+      fence = (fenced[1] ?? fenced[2])!
       gap = true
       continue
     }
@@ -206,14 +235,28 @@ export function readMarkdown(source: string): Line[] {
       continue
     }
     const item = ITEM.exec(line)
-    if (item) {
-      const wasList = (open as Open | null)?.mark !== undefined
-      const inList =
-        out.at(-1)?.kind === 'text' && (out.at(-1) as { mark?: string }).mark !== undefined
+    const number = item && /\d/.test(item[2]!) ? parseInt(item[2]!, 10) : null
+    const before = open as Open | null
+    // Inside a paragraph only a list from 1 starts: "in\n2019. It grew" goes on.
+    const goesOn = before && before.mark === undefined && number !== null && number !== 1
+    if (item && !goesOn) {
+      const last = out.at(-1)
+      const wasList = before?.mark !== undefined
+      const inList = !before && last?.kind === 'text' && last.mark !== undefined && !gap
       flush()
-      if (!wasList && !inList && out.length > 0) gap = true
-      const bullet = /\d/.test(item[2]!) ? item[2]!.replace(')', '.') : '*'
-      open = { lines: [item[3]!], mark: bullet, indent: item[1]!.length >= 2 ? 1 : 0 }
+      if (!wasList && !inList) {
+        numbers = [null, null]
+        if (out.length > 0) gap = true
+      }
+      const level = item[1]!.length >= 2 ? 1 : 0
+      numbers[level] =
+        number === null ? null : numbers[level] === null ? number : numbers[level] + 1
+      if (level === 0) numbers[1] = null
+      open = {
+        lines: [item[3]!],
+        mark: number === null ? '*' : `${numbers[level]}.`,
+        indent: level,
+      }
       continue
     }
     const heading = /^\s{0,3}#{1,6}\s+(.*?)(?:\s+#+)?\s*$/.exec(line)

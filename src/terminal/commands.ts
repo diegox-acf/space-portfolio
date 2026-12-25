@@ -37,22 +37,17 @@ export function prompt(cwd: string, phone: boolean): string {
   return phone ? folder : `${profile.nickname.toLowerCase()}@space:${folder}`
 }
 
-/** How to type an item's name in the folder `cwd`. */
-function pathFrom(cwd: string, item: Item): string {
-  const inside = cwd === TOP ? TOP : `${cwd}/`
-  return item.path.startsWith(inside) ? item.path.slice(inside.length) : item.path
-}
-
 /** A name that means nothing here, or too much. */
 function notOne(verb: string, typed: string, choices: Item[] = []): Result {
   if (choices.length === 0) return say(`${verb}: ${typed}: not found. Try ls`)
   const count = choices.length === 2 ? 'two' : choices.length
-  const paths = choices.map((item) => pathFrom(TOP, item)).join(', ')
+  const paths = choices.map((item) => item.path.slice(1)).join(', ')
   return say(`${verb}: ${typed} is in ${count} places: ${paths}`)
 }
 
-function row(item: Item, cwd: string): Line {
-  const path = pathFrom(cwd, item)
+/** Its command holds the whole path: a name can still be pressed after `cd`. */
+function row(item: Item): Line {
+  const { path } = item
   return isFolder(item)
     ? {
         kind: 'row',
@@ -69,8 +64,8 @@ function row(item: Item, cwd: string): Line {
 const ls: Runner = ({ args }, { tree, cwd }) => {
   const typed = args.filter((arg) => !arg.startsWith('-')).join(' ')
   const target = resolve(tree, typed || cwd, cwd)
-  if (target.kind === 'folder') return { lines: target.item.items.map((item) => row(item, cwd)) }
-  if (target.kind === 'place') return { lines: [row(target.item, cwd)] }
+  if (target.kind === 'folder') return { lines: target.item.items.map(row) }
+  if (target.kind === 'place') return { lines: [row(target.item)] }
   return notOne('ls', typed, target.kind === 'ambiguous' ? target.choices : [])
 }
 

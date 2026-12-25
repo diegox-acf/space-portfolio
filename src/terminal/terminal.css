@@ -30,7 +30,6 @@
   position: absolute;
   inset: 0;
   background-color: color-mix(in srgb, var(--color-sky) 50%, transparent);
-  animation: terminal-fade var(--terminal-time-power-on-delay) linear;
 }
 
 /* The housing. */
@@ -41,7 +40,6 @@
   flex-direction: column;
   background-color: var(--terminal-glass);
   color: var(--color-ink);
-  animation: terminal-rise var(--duration-open) var(--ease-slide);
 
   @variant terminal-laptop {
     inset: auto auto var(--terminal-size-bottom) var(--terminal-size-left);
@@ -129,8 +127,6 @@
   /* "fi" as one letter would break the columns (research R8). */
   font-variant-ligatures: none;
   text-shadow: 0 0 var(--terminal-size-glow) var(--terminal-glow);
-  animation: terminal-power-on var(--terminal-time-power-on) var(--ease-slide)
-    var(--terminal-time-power-on-delay) backwards;
 
   @variant terminal-laptop {
     font-size: var(--terminal-size-text);
@@ -478,6 +474,20 @@
   background-color: var(--terminal-bezel);
 }
 
+/* Coming on: it rises, the world dims, and the picture lights up. */
+.terminal:not([data-entered]) {
+  & .terminal-dim {
+    animation: terminal-fade var(--terminal-time-power-on-delay) linear;
+  }
+  & .terminal-console {
+    animation: terminal-rise var(--duration-open) var(--ease-slide);
+  }
+  & .terminal-picture {
+    animation: terminal-power-on var(--terminal-time-power-on) var(--ease-slide)
+      var(--terminal-time-power-on-delay) backwards;
+  }
+}
+
 /* Powering off: the picture goes, then the console sinks. */
 .terminal[data-phase='closing'] {
   pointer-events: none;
@@ -543,15 +553,15 @@
 }
 
 /* Reduced motion: it fades in and out, and nothing moves. */
-.terminal-console,
-.terminal-dim {
+.terminal:not([data-entered]) {
   @variant calm {
-    animation: terminal-fade var(--duration-reduced) linear;
-  }
-}
-.terminal-picture {
-  @variant calm {
-    animation: none;
+    & .terminal-console,
+    & .terminal-dim {
+      animation: terminal-fade var(--duration-reduced) linear;
+    }
+    & .terminal-picture {
+      animation: none;
+    }
   }
 }
 .terminal[data-phase='closing'] {

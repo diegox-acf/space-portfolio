@@ -90,7 +90,7 @@
 - [x] T038 [US1] Build `src/terminal/panel.tsx` and the S2 look in `src/terminal/terminal.css`: housing with grain, name plate, vents, power key, screen with glow and scan lines, ADDRESS, DATA and switches; short windows; forced colours (contracts/terminal-dom.md › Layouts, Forced colours; D-109)
 - [x] T039 [US1] Give `src/terminal/console.tsx` its motion: rise, power-on, power-off, sink, the boot log with `patch`, and the reduced-motion versions, also when switched while open (contracts/terminal-dom.md › Motion; contracts/shell.md › Boot log) until T028 passes
 - [ ] T040 [US1] Run the checks as in T022, then terminal, a11y, security, failure, flight and cards one at a time. Compare screenshots with the study at S2
-- [ ] T041 [US1] Review: `ecc:typescript-reviewer` and `ecc:react-reviewer` in parallel (report only); fix in the main session
+- [x] T041 [US1] Review: `ecc:typescript-reviewer` and `ecc:react-reviewer` in parallel (report only); fix in the main session
 
 **Checkpoint**: the whole site can be read as text on a laptop. On a phone it works, without its own layout yet.
 

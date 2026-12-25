@@ -10,6 +10,7 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
+  type AnimationEvent,
   type KeyboardEvent,
   type MouseEvent,
   type PointerEvent,
@@ -74,10 +75,21 @@ export function Console({ phase, onExit, onGone }: ConsoleProps) {
     target.current?.focus({ preventScroll: true })
   }, [])
 
+  // Also when it is opened again while it powers off.
   useLayoutEffect(() => {
+    if (phase !== 'open') return
     if (!dialog.current?.open) dialog.current?.showModal()
     rest()
-  }, [rest])
+  }, [phase, rest])
+
+  /** It has come on: switching reduced motion must not play that again. */
+  const [entered, setEntered] = useState(false)
+  const onAnimation = (event: AnimationEvent) => {
+    const { animationName: name, type } = event
+    if (type === 'animationstart' && name === 'terminal-power-off') setEntered(false)
+    if (type !== 'animationend') return
+    if (name === 'terminal-power-on' || (still && name === 'terminal-fade')) setEntered(true)
+  }
 
   // What is on the line is there again on the next opening.
   const draft = useRef(typed)
@@ -174,6 +186,9 @@ export function Console({ phase, onExit, onGone }: ConsoleProps) {
       data-entry={TERMINAL_MARKER}
       data-booting={boot.booting || undefined}
       data-cwd={cwd}
+      data-entered={entered || undefined}
+      onAnimationStart={onAnimation}
+      onAnimationEnd={onAnimation}
       onKeyDownCapture={onKeyDownCapture}
       onKeyDown={onKeyDown}
       onKeyUp={(event) => event.stopPropagation()}
@@ -211,6 +226,7 @@ export function Console({ phase, onExit, onGone }: ConsoleProps) {
               <CommandLine
                 ref={line}
                 prompt={prompt(cwd, phone)}
+                folder={cwd}
                 typed={typed}
                 more={more && !boot.booting}
                 onType={setTyped}
