@@ -229,7 +229,11 @@ export function Console({ phase, onExit, onGone }: ConsoleProps) {
                 folder={cwd}
                 typed={typed}
                 more={more && !boot.booting}
-                onType={setTyped}
+                onType={(text) => {
+                  // Dictation and some phone keyboards write without a key press.
+                  boot.finish()
+                  setTyped(text)
+                }}
                 onRun={() => {
                   execute(typed)
                   setTyped('')

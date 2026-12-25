@@ -117,7 +117,7 @@ Phase 0 of [plan.md](./plan.md). Each entry says what was decided, why, and what
 
 ## R8 · Drawings
 
-**Decision:** the study's formulas, as pure functions of the number of columns. `plot` is at most 62 columns wide and scales down. `patch` is 37 wide, and drops its margin and rule under 40 columns (33 wide), so it fits a 320 px screen.
+**Decision:** the study's formulas, as pure functions of the number of columns. `plot` is at most 62 columns wide and scales down. `patch` is 36 wide and drops its rule under 40 columns; under 36 it is one line, `* DIEGO *`. It starts at the left edge, in line with the text under it (the study had one column of margin).
 
 **VT323's ligatures** ("fi", "ff") break the grid. They must be turned off after the `font` shorthand, which resets them. Found in the study.
 

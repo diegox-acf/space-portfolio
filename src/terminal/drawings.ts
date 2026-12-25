@@ -8,9 +8,9 @@ const LETTERS = [
 ]
 const LETTERS_WIDTH = Math.max(...LETTERS.map((row) => row.length))
 
-/** DIEGO✦ in big letters (M2): with a margin and a rule where there is room. */
+/** DIEGO✦ in big letters (M2), with a rule where there is room. */
 export function patch(columns: number): string[] {
-  if (columns >= 40) return [...LETTERS, '-'.repeat(LETTERS_WIDTH)].map((row) => ` ${row}`)
+  if (columns >= 40) return [...LETTERS, '-'.repeat(LETTERS_WIDTH)]
   return columns >= LETTERS_WIDTH ? LETTERS : ['* DIEGO *']
 }
 

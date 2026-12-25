@@ -15,19 +15,19 @@ describe('patch', () => {
     expect(rows.every((row) => row === row.trimEnd())).toBe(true)
   })
 
-  test('the picked letters, with their margin and rule from 40 columns', () => {
+  test('the picked letters, with a rule from 40 columns', () => {
     expect(patch(80)).toEqual([
-      ' ####   ###  #####  ####   ###',
-      ' #   #   #   #     #      #   #    *',
-      ' #   #   #   ####  #  ##  #   #   ***',
-      ' #   #   #   #     #   #  #   #    *',
-      ' ####   ###  #####  ####   ###',
-      ' ------------------------------------',
+      '####   ###  #####  ####   ###',
+      '#   #   #   #     #      #   #    *',
+      '#   #   #   ####  #  ##  #   #   ***',
+      '#   #   #   #     #   #  #   #    *',
+      '####   ###  #####  ####   ###',
+      '------------------------------------',
     ])
     expect(patch(40)).toEqual(patch(80))
   })
 
-  test('without them on a phone, and only a line where the letters no longer fit', () => {
+  test('without it on a narrow phone, and only a line where the letters no longer fit', () => {
     expect(patch(39)).toHaveLength(5)
     expect(patch(39)[0]).toBe('####   ###  #####  ####   ###')
     expect(patch(36)).toEqual(patch(39))

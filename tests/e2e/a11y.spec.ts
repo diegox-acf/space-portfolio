@@ -485,6 +485,8 @@ universeTest.describe('the terminal', () => {
         await line.press('Enter')
       }
       await expect(page.locator('.terminal')).not.toHaveAttribute('data-booting')
+      // The power-on squeezes the picture: only after it does the text have its size.
+      await expect(page.locator('.terminal')).toHaveAttribute('data-entered')
       // Axe reads the unforced colours, as on the hero above.
       const axe = new AxeBuilder({ page }).include('.terminal')
       const results = await (forced ? axe.disableRules(['color-contrast']) : axe).analyze()
@@ -510,6 +512,7 @@ universeTest.describe('the terminal', () => {
         await line.fill(command)
         await line.press('Enter')
       }
+      await expect(page.locator('.terminal')).toHaveAttribute('data-entered')
       const small = await page
         .locator('.terminal :is(button, a)')
         .evaluateAll((all) => all.filter((el) => el.getBoundingClientRect().height < 24).length)

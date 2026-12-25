@@ -305,6 +305,15 @@ describe('the boot log', () => {
     expect(lit()).toBe(false)
   })
 
+  test('text that comes without a key finishes it too, and Enter then runs it', async () => {
+    move()
+    show()
+    fireEvent.change(line(), { target: { value: 'whoami' } })
+    expect(lit()).toBe(false)
+    await userEvent.keyboard('{Enter}')
+    expect(last()).toHaveTextContent(profile.fullName)
+  })
+
   test('Enter only finishes it, a tap too, and Esc closes', async () => {
     move()
     const { unmount } = show()

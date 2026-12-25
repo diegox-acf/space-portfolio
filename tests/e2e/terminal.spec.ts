@@ -494,8 +494,9 @@ test.describe('reading the site', () => {
   })
 })
 
-test('with motion on, the narrow layout is there on every opening', async ({ page, isMobile }) => {
-  if (!isMobile) await page.setViewportSize({ width: 360, height: 800 })
+test('with motion on, the narrow layout is there on every opening', async ({ page }) => {
+  // Under 48 columns.
+  await page.setViewportSize({ width: 360, height: 800 })
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await ready(page)
   await page.keyboard.press('Escape')
