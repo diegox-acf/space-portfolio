@@ -2,6 +2,8 @@
 
 **Tier:** must · **Depends on:** 03 · **Milestone:** M3 Flyable
 
+> **Built and merged (PR #5).**
+
 ## Goal
 
 Turn the world into a portfolio. First, replace feature 03's made-up system with the **real solar system** ([D-084](../decisions.md) to [D-086](../decisions.md), [D-088](../decisions.md)). Then hovering, approaching and landing on any destination opens its content card, and every destination has its own shareable URL.

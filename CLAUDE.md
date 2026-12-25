@@ -27,7 +27,7 @@ Owner: Diego Adrian Charca Flores ("Diegox"). Solo project, built with Claude.
   - Reviewers **report only**; the main session makes the fixes. Tell every agent: pnpm only (some ECC prompts say `npx`/`npm`), and `docs/` is the source of truth.
   - At most two builder agents, only for `[P]` tasks in separate folders. Only one agent runs tests at a time. One feature at a time.
 - Spec Kit's CLI for this repo is pinned: `uvx --from specify-cli==1.5.1 specify …`. The global `specify` is an older version used by other projects: don't use or upgrade it here.
-- Status: features 01 (plain view and foundation), 02 (loading and Observatory hero) and 03 (launch and flight) are approved by Diego and merged into `main` (PR #1, 2026-12-19; PR #3, 2026-12-22; PR #4, 2026-12-23). Feature 04 (real solar system, landing and cards) is approved by Diego (2026-12-25) on branch `004-landing-and-cards`, with a pull request into `main`.
+- Status: features 01 (plain view and foundation), 02 (loading and Observatory hero), 03 (launch and flight) and 04 (real solar system, landing and cards) are approved by Diego and merged into `main` (PR #1, 2026-12-19; PR #3, 2026-12-22; PR #4, 2026-12-23; PR #5, 2026-12-25). Feature 05 (terminal) has started on branch `005-terminal`.
 
 ## Stack (details and reasons: `docs/engineering/stack.md`)
 

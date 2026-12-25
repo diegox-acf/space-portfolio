@@ -129,7 +129,8 @@ Anatomy (all variants):
 
 - Lamps: unlit = dark orange, lit = sun with a small glow; DATA = bits of the last key, ADDRESS = history position.
 - Switches flick when a command runs.
-- Phones: the console fills the lower part of the screen; only the DATA lamps; quick-command chips above the keyboard.
+- Laptop: 800 px wide, screen 430 px high, VT323 at 21/23 px (S2, [D-101](../decisions.md)).
+- Phones: only the amber screen, edge to edge and full height, without the housing; name plate and Off at the top, one row of quick-command chips, a thin orange strip with the DATA lamps, then the keyboard (P2, [D-101](../decisions.md)).
 - Input: labelled text field; output: `aria-live="polite"` log; lamps/switches `aria-hidden`.
 
 ## Mobile controls

@@ -639,3 +639,26 @@ Study pages referenced below live in [explorations/](explorations/).
 - **Decided (Diego approved):** on a narrow screen under 352 px high, which is what 400 % zoom leaves, the bottom sheet also covers the HUD bar and drops its drag handle. Take off, Share and Plain view are in the card. Every larger screen keeps the bar in view.
 - **Why:** under the bar almost no room was left to read the card (WCAG 1.4.10 asks for 400 % zoom).
 - **Amends** D-097 (the HUD while landed), only at that size.
+
+## The terminal
+
+**D-100 · In the terminal, `cat` reads and `open` travels (T1)** · 2026-12-25 · Picked by Diego in [space-terminal-console-study.html](explorations/space-terminal-console-study.html)
+- **Decided:** `cat <name>` prints the content as text and stays in the terminal. `open <name>` powers the console off, then the ship flies there, lands and the card opens. From the hero, `open` crossfades into the system and lands, without the warp. Over a plain page, `open` goes to that page. A phone does the same.
+- **Why:** the card and the console would cover each other, and the same text would show twice. Each verb now has one meaning.
+- **Rejected:** T2, the console stays and prints while the ship lands behind it; T3, a small console beside the card (laptop only).
+- **Replaces** "`open`/`cat` both print and land" in feature 05, and its default for plain view (print the text and offer a link).
+
+**D-101 · The terminal's size: S2 on a laptop, P2 on a phone** · 2026-12-25 · Picked by Diego in the same study
+- **Decided:** on a laptop the T4 console (D-014) is 800 px wide with a 430 px high screen and 21 px letters: 16 lines of about 80 characters. On a phone it is only the amber screen, edge to edge and full height: the name plate and Off at the top, then the text, one row of command chips that slides sideways, a thin strip with the DATA lamps, and the phone's keyboard.
+- **Long text** stays at its first line. "MORE" shows there is more; Space on an empty line, PageDown, the wheel or a finger moves on.
+- **Why:** a project takes about 26 lines; the first drawing showed 7. A phone has no room to spare for the housing.
+- **Rejected:** S1, 540 px as first drawn; P1, the whole console above the keyboard; P3, big command keys before the keyboard.
+
+**D-102 · The terminal's drawings: a turning black hole and big letters (L3, M2)** · 2026-12-25 · Picked by Diego in the same study
+- **Decided:** `plot` prints the shaded black hole and its disk turns for six seconds; it stays still under reduced motion. `patch` prints DIEGO✦ in big letters, with the year and "software developer" under it; the boot log prints it too. A drawing is never wider than the screen.
+- **Rejected:** L1, always still; L2, a line drawing; M1, the round patch.
+
+**D-103 · In the terminal, `cd` only changes the folder** · 2026-12-25 · Confirmed by Diego after the terminal study
+- **Decided:** `cd` never moves the ship or changes the page. Only `open` travels (D-100).
+- **Why:** a folder such as `projects` isn't a place in the real solar system (D-084), and a real shell's `cd` does nothing else.
+- **Replaces** "in the universe, the autopilot flies there" in feature 05.
