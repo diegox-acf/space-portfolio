@@ -27,6 +27,10 @@ interface Tag {
   y: number
   shown: boolean
   near: boolean
+  pointed: boolean
+  /** Its size, measured when it first shows and when its kind comes or goes. */
+  width: number
+  height: number
 }
 
 export interface Labels {
@@ -39,11 +43,13 @@ export interface Labels {
     scratch: Vector3,
     /** The newest mission's ring: how far into its pulse (0 to 1, 0 holds it still), or none. */
     pulse: number | null,
+    /** What the reticle is on: its own label is there instead (hud/reticle.tsx). */
+    pointed: string | null,
     /** What the land prompt names: it carries the kind line, before whatever is nearest. */
     inRange: string | null,
   ) => void
-  /** The destination whose label is under a point, in client coordinates (a click on a label). */
-  hit: (clientX: number, clientY: number) => string | null
+  /** The place whose name is under a point of the layer. */
+  hit: (x: number, y: number) => string | null
   dispose: () => void
 }
 
@@ -75,11 +81,21 @@ export function createLabels(
     element.append(name, kind)
     element.hidden = true
     layer.append(element)
-    return { element, kind, x: NaN, y: NaN, shown: false, near: false }
+    return {
+      element,
+      kind,
+      x: NaN,
+      y: NaN,
+      shown: false,
+      near: false,
+      pointed: false,
+      width: 0,
+      height: 0,
+    }
   })
 
   return {
-    place: (camera, placed, ship, width, height, scratch, pulse, inRange) => {
+    place: (camera, placed, ship, width, height, scratch, pulse, pointed, inRange) => {
       /** World units to pixels at a distance of 1. */
       const scale = height / 2 / Math.tan(MathUtils.degToRad(camera.fov / 2))
       const pixels = (p: Placed) =>
@@ -146,25 +162,31 @@ export function createLabels(
           tag.y = y
           tag.element.style.translate = `${x.toFixed(1)}px ${y.toFixed(1)}px`
         }
+        const isPointed = p.id === pointed
+        if (isPointed !== tag.pointed) {
+          tag.pointed = isPointed
+          // Out of sight, but still there: the pointer may be on the name itself.
+          tag.element.toggleAttribute('data-pointed', isPointed)
+        }
         const near = i === nearest
         if (near !== tag.near) {
           tag.near = near
+          tag.width = 0
           tag.kind.hidden = !near
           tag.element.toggleAttribute('data-near', near)
         }
       }
     },
-    hit: (clientX, clientY) => {
+    hit: (x, y) => {
       for (let i = tags.length - 1; i >= 0; i--) {
         const tag = tags[i]!
         if (!tag.shown) continue
-        const box = tag.element.getBoundingClientRect()
-        if (
-          clientX >= box.left &&
-          clientX <= box.right &&
-          clientY >= box.top &&
-          clientY <= box.bottom
-        )
+        // It sits centred over its point. Asked every frame, so it isn't measured every time.
+        if (tag.width === 0) {
+          tag.width = tag.element.offsetWidth
+          tag.height = tag.element.offsetHeight
+        }
+        if (Math.abs(x - tag.x) <= tag.width / 2 && y <= tag.y && y >= tag.y - tag.height)
           return tag.element.dataset.dest ?? null
       }
       return null

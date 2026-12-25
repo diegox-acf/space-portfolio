@@ -12,6 +12,7 @@ import {
   PointLight,
   Points,
 } from 'three'
+import { motion } from '../../../tokens/generated/tokens.ts'
 import { missions } from '../../lib/missions.ts'
 import type { RunningTier } from '../../state/universe-types.ts'
 import { createClocks, type Clocks } from '../logic/clocks.ts'
@@ -40,6 +41,8 @@ import { createSun } from './sun.ts'
 
 /** Light colour, not a palette colour: the toon ramp and the materials give the colour. */
 const WHITE = new Color(1, 1, 1)
+/** How fast a place grows when pointed at (per second, exponential): about 0.2 s, as in the study. */
+const GROW_EASE = 17
 
 export interface SystemWorld {
   root: Group
@@ -57,6 +60,8 @@ export interface SystemWorld {
   nearEarth: readonly Collider[]
   /** Bodies that step out of view (FR-019): filled by the scene, shown from the next frame. */
   hidden: Set<BodyId>
+  /** The place or body the visitor points at: it grows a little and its orbit lights (FR-012). */
+  point: (id: string | null) => void
   /** Runs the clocks for one frame and moves everything to where it is then. */
   place: (frame: Pick<FrameContext, 'dt' | 'time' | 'reduced' | 'camera'>) => void
   setPixelRatio: (dpr: number) => void
@@ -96,10 +101,10 @@ export function buildSystemWorld(
   const satellites = partsOf('satellites')
   if (satellites > 0) add(createSatellites(satellites))
   add(createCraft(missions(lists.projects), idsOf('probe')))
-  const belts = add(createBelts(idsOf('asteroid').length, tier))
+  const belts = add(createBelts(idsOf('asteroid'), tier))
   add(createComet(date))
   add(createBlackHole())
-  add(createOrbitLines())
+  const orbits = add(createOrbitLines())
   const ship = createShip()
   const exhaust = createExhaust()
   const path = createPathLine()
@@ -123,6 +128,20 @@ export function buildSystemWorld(
   ]
   const nearEarth = solid.filter((s) => s.id === 'earth' || s.id === 'moon').map((s) => s.collider)
   const hidden = new Set<BodyId>()
+  const swell = new Map<string, number>()
+  const byId = new Map(destinations.map((d) => [d.id, d]))
+  let pointed: string | null = null
+  /** What grows for it: the body a mission is on, or the place itself. */
+  let growing: string | null = null
+  const grow = (dt: number, reduced: boolean) => {
+    if (growing && !swell.has(growing)) swell.set(growing, 1)
+    for (const [key, size] of swell) {
+      const want = key === growing && !reduced ? motion.pointing.grow : 1
+      const next = reduced ? want : want + (size - want) * Math.exp(-GROW_EASE * dt)
+      if (key !== growing && Math.abs(next - 1) < 0.001) swell.delete(key)
+      else swell.set(key, next)
+    }
+  }
   // One frame context, filled in place each frame.
   let context: FrameContext | null = null
 
@@ -138,7 +157,18 @@ export function buildSystemWorld(
     colliders,
     nearEarth,
     hidden,
+    point: (id) => {
+      if (id === pointed) return
+      pointed = id
+      const place = id ? byId.get(id) : undefined
+      // Another planet, or the Moon: a body with no mission of its own.
+      const body = id && !place && id in BODIES ? (id as BodyId) : null
+      const onBody = place && (place.kind === 'mission' || place.kind === 'earth')
+      growing = onBody ? place.host : id
+      orbits.light(place ?? (body && { kind: 'mission', host: body }))
+    },
     place: ({ dt, time, reduced, camera }) => {
+      grow(dt, reduced)
       clocks.step(dt, reduced)
       const { planetDate, localDate } = clocks
       places.update(planetDate, localDate)
@@ -150,7 +180,7 @@ export function buildSystemWorld(
         const at = places.placed[i]!
         anchors[i]!.position.set(at.x, at.y, at.z)
       }
-      context ??= { dt, time, reduced, camera, places, planetDate, localDate, hidden }
+      context ??= { dt, time, reduced, camera, places, planetDate, localDate, hidden, swell }
       context.dt = dt
       context.time = time
       context.reduced = reduced

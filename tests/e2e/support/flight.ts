@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test'
 import { destinations } from '../../../src/lib/destinations.ts'
+import type { Touch } from './touch.ts'
 import { expect, flightHud, launch, skipWarp, TEST_DATE, waitForUniverse } from './universe.ts'
 
 // Shared by the flight specs (feature 003): pause the fake clock, step it until the flight reaches
@@ -74,6 +75,19 @@ export async function labelCentre(page: Page, id: string) {
   const box = await page.locator(`.flight-label[data-dest="${id}"]`).boundingBox()
   expect(box, `label for ${id}`).not.toBeNull()
   return { x: box!.x + box!.width / 2, y: box!.y + box!.height / 2 }
+}
+
+/** Goes to a place by pressing it: a click, or a finger's two taps (FR-015). */
+export async function goByPressing(page: Page, id: string, touch: Touch | null): Promise<void> {
+  const at = await labelCentre(page, id)
+  if (!touch) await page.mouse.click(at.x, at.y)
+  else {
+    await touch.tap(at)
+    await page.clock.runFor(50)
+    await expect(flightHud(page)).toHaveAttribute('data-hover', id)
+    await touch.tap(await labelCentre(page, id))
+  }
+  await expect(flightHud(page)).toHaveAttribute('data-target', id)
 }
 
 /** Opens the autopilot if it is closed, and picks a destination in it (opening its group). */

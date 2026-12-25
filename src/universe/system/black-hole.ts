@@ -56,7 +56,8 @@ export function createBlackHole(): Body {
   group.scale.setScalar(LAYOUT.blackHole.scale)
   return {
     object: group,
-    tick: ({ places }) => {
+    tick: ({ places, swell }) => {
+      group.scale.setScalar(LAYOUT.blackHole.scale * (swell.get('/dev/null') ?? 1))
       // It never moves: placed and turned toward the sun once.
       if (group.position.lengthSq() > 0) return
       const at = places.scenery.find((s) => s.id === 'black-hole')

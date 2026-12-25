@@ -91,6 +91,13 @@ export function cometAt(days: number, out: { x: number; z: number }): void {
   onPlane(longitude, distanceFromSun(Math.max(C.nearest, distance)), out)
 }
 
+/** A point of the comet's path, by eccentric anomaly (radians), so the points spread evenly. */
+export function cometOrbit(anomaly: number, out: { x: number; z: number }): void {
+  const period = YEAR * Math.pow(C.au, 1.5)
+  const mean = anomaly - C.eccentricity * Math.sin(anomaly)
+  cometAt((mean / TAU) * period + C.perihelionIn * YEAR, out)
+}
+
 export interface Places {
   bodies: Record<BodyId, Spot>
   /** Radians each belt has turned, for `rotation.y`. */

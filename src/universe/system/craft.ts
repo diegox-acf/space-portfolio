@@ -150,14 +150,16 @@ export function createCraft(missions: readonly Mission[], probeIds: readonly str
 
   return {
     object,
-    tick: ({ places, localDate, time, reduced, hidden }) => {
+    tick: ({ places, localDate, time, reduced, hidden, swell }) => {
       used.clear()
       for (const spot of spots) {
         const body = BODIES[spot.body]
         const centre = places.bodies[spot.body]
         const spin = spot.body === 'moon' ? moonTurn(places) : spinOf(body.dayHours, localDate)
         placeCraft(spot, localDate, spin, body.tilt * RAD, at)
-        p.set(centre.x + at.x, centre.y + at.y, centre.z + at.z)
+        // On a body that grows, a lander stays on its ground.
+        const k = swell.get(spot.body) ?? 1
+        p.set(centre.x + at.x * k, centre.y + at.y * k, centre.z + at.z * k)
         q.setFromUnitVectors(up, top.set(at.ux, at.uy, at.uz))
         q.multiply(turn.setFromAxisAngle(up, at.turn))
         m.compose(p, q, s.setScalar(hidden.has(spot.body) ? 0 : spot.scale))
@@ -170,7 +172,7 @@ export function createCraft(missions: readonly Mission[], probeIds: readonly str
         const bob = reduced ? 0 : Math.sin((time + i * 2) * motion.ambient.probeBob) * 0.3
         p.set(probe.x, bob, probe.z)
         q.setFromUnitVectors(up, top.set(-probe.x, 0, -probe.z).normalize())
-        m.compose(p, q, s.setScalar(1.4))
+        m.compose(p, q, s.setScalar(1.4 * (swell.get(probe.id) ?? 1)))
         put('flyby')
       }
       for (const mesh of meshes.values()) mesh.instanceMatrix.needsUpdate = true

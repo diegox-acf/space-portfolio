@@ -17,6 +17,11 @@ export interface FrameContext {
   localDate: number
   /** Bodies out of view while a landing looks past them (FR-019), with all that is on or around them. */
   hidden: ReadonlySet<BodyId>
+  /**
+   * What the visitor points at grows a little (FR-012): its size now, by the body a place is on, or
+   * by the place itself. Nothing in it is at its own size.
+   */
+  swell: ReadonlyMap<string, number>
 }
 
 /** A built object of the System, and its per-frame update. */

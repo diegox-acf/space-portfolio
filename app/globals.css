@@ -844,6 +844,11 @@
     color: var(--color-sun);
   }
 
+  /* Pointed at: the reticle's label is there instead. */
+  .flight-label[data-pointed] {
+    visibility: hidden;
+  }
+
   /* The dashed ring around the newest mission, until the visit's first Land (FR-010): it pulses, and
      holds still under reduced motion. */
   .flight-newest {
@@ -1150,6 +1155,67 @@
     font-size: var(--text-small);
     text-align: center;
     pointer-events: none;
+  }
+
+  /* The reticle and the printed label of the place pointed at (landing-dom.md, motion.md › World
+     hover): placed with transforms, never in the way of the pointer. */
+  .reticle-layer,
+  .reticle-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .reticle-under,
+  .reticle-line {
+    fill: none;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .reticle-under {
+    stroke: var(--color-ink);
+    stroke-width: var(--offset-large);
+  }
+  .reticle-line {
+    stroke: var(--color-sun);
+    stroke-width: var(--border-thin);
+  }
+  .reticle {
+    animation: reticle-snap var(--duration-hover) var(--ease-arrive);
+  }
+  .reticle[data-free] {
+    animation: none;
+  }
+  .place-label {
+    position: absolute;
+    top: 0;
+    left: 0;
+    padding: 0 var(--offset-small) var(--offset-small) 0;
+  }
+  .place-label-card {
+    display: flex;
+    flex-direction: column;
+    max-width: calc(100vw - var(--spacing-6));
+    padding: var(--spacing-1) var(--spacing-3);
+    border: var(--border-thick) solid var(--color-ink);
+    border-radius: var(--radius-field);
+    background: var(--color-cream);
+    box-shadow: var(--offset-small) var(--offset-small) 0 var(--color-ink);
+    color: var(--color-ink);
+    animation: place-label-pop var(--duration-hover) var(--ease-arrive);
+  }
+  .place-label-name {
+    font-size: var(--text-name);
+    font-weight: var(--font-weight-bold);
+  }
+  .place-label-kind,
+  .place-label-go {
+    font-size: var(--text-label);
+  }
+  .place-label-go {
+    font-weight: var(--font-weight-bold);
   }
 
   .flight-tool:disabled {
@@ -1834,6 +1900,18 @@ html[data-universe='ready'] .universe-scene {
   }
   to {
     clip-path: circle(var(--iris-r, 150%) at var(--iris-x, 0) var(--iris-y, 50%));
+  }
+}
+@keyframes reticle-snap {
+  from {
+    transform: scale(1.45);
+    opacity: 0.2;
+  }
+}
+@keyframes place-label-pop {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
   }
 }
 @keyframes land-print {

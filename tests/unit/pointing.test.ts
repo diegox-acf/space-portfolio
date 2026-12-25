@@ -2,12 +2,13 @@ import { describe, expect, test } from 'vitest'
 import { pickSpot, type ScreenSpot } from '../../src/universe/logic/pointing.ts'
 
 // Which destination a press is on (FR-013; data-model.md › Pointing).
-const spot = (id: string, x: number, radius: number, inner = 0): ScreenSpot => ({
+const spot = (id: string, x: number, radius: number, inner = 0, depth = 10): ScreenSpot => ({
   id,
   x,
   y: 0,
   radius,
   inner,
+  depth,
 })
 
 describe('pickSpot', () => {
@@ -25,6 +26,15 @@ describe('pickSpot', () => {
     const spots = [spot('/planet', 0, 100), spot('/small', 60, 8)]
     expect(pickSpot(spots, 62, 0)).toBe('/small')
     expect(pickSpot(spots, 20, 0)).toBe('/planet')
+  })
+
+  test('what a nearer body hides entirely is not there to point at', () => {
+    const sun = spot('/sun', 0, 100, 0, 5)
+    expect(pickSpot([sun, spot('/hidden', 50, 20, 0, 90)], 50, 0)).toBe('/sun')
+    expect(pickSpot([sun, spot('/peeking', 90, 20, 0, 90)], 95, 0)).toBe('/peeking')
+    // A ring of satellites hides nothing.
+    const ring = spot('/ring', 0, 100, 20, 5)
+    expect(pickSpot([ring, spot('/far', 50, 5, 0, 90)], 50, 0)).toBe('/far')
   })
 
   test('the middle of a ring belongs to the body inside it', () => {

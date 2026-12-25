@@ -127,10 +127,11 @@ export function createComet(
   let at: Placed | undefined
   return {
     object,
-    tick: ({ places, camera, planetDate }) => {
+    tick: ({ places, camera, planetDate, swell }) => {
       at ??= places.placed.find((d) => d.id === '/now')
       if (!at) return
       head.position.set(at.x, at.y, at.z)
+      head.scale.setScalar(swell.get('/now') ?? 1)
       coma.quaternion.copy(camera.quaternion)
       away.copy(head.position).normalize()
       facing.subVectors(camera.position, head.position)

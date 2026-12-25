@@ -11,7 +11,8 @@ function setup(pick: string | null = null, flies = true) {
   document.body.append(area)
   const handlers = {
     pick: vi.fn(() => pick),
-    fly: vi.fn(() => flies),
+    tap: vi.fn((id: string | null) => id !== null && flies),
+    settle: vi.fn(),
     hold: vi.fn(),
     steer: vi.fn(),
   }
@@ -53,9 +54,21 @@ describe('attachPress', () => {
     area.dispatchEvent(pointer('pointerdown', 1, 10, 10))
     area.dispatchEvent(pointer('pointerdown', 2, 50, 50))
     area.dispatchEvent(pointer('pointerup', 2, 50, 50))
-    expect(handlers.fly).toHaveBeenCalledWith('/about')
+    expect(handlers.tap).toHaveBeenCalledWith('/about', true)
     expect(handlers.steer).toHaveBeenLastCalledWith(null)
     area.dispatchEvent(pointer('pointermove', 1, 30, 10))
+    expect(handlers.steer).toHaveBeenLastCalledWith(null)
+  })
+
+  test('a hold that had only just begun stays let go after the tap flies', () => {
+    vi.useFakeTimers()
+    const { area, handlers } = setup('/about')
+    area.dispatchEvent(pointer('pointerdown', 1, 10, 10))
+    area.dispatchEvent(pointer('pointerdown', 2, 50, 50))
+    area.dispatchEvent(pointer('pointerup', 2, 50, 50))
+    handlers.hold.mockClear()
+    vi.advanceTimersByTime(500)
+    expect(handlers.hold).not.toHaveBeenCalled()
     expect(handlers.steer).toHaveBeenLastCalledWith(null)
   })
 
@@ -75,7 +88,29 @@ describe('attachPress', () => {
     area.dispatchEvent(pointer('pointerdown', 1, 10, 10))
     area.dispatchEvent(pointer('pointerdown', 2, 90, 90))
     area.dispatchEvent(pointer('pointerup', 2, 90, 90))
-    expect(handlers.fly).toHaveBeenCalledWith('uranus')
+    expect(handlers.tap).toHaveBeenCalledWith('uranus', true)
     expect(handlers.steer).toHaveBeenLastCalledWith({ x: 10, y: 10 })
+  })
+
+  test('a tap on the empty sky says so, and settles nothing', () => {
+    const { area, handlers } = setup(null, false)
+    area.dispatchEvent(pointer('pointerdown', 1, 10, 10))
+    area.dispatchEvent(pointer('pointerup', 1, 10, 10))
+    expect(handlers.tap).toHaveBeenCalledWith(null, true)
+    expect(handlers.settle).not.toHaveBeenCalled()
+  })
+
+  test('a finger settles into steering once it has moved or stayed too long for a tap', () => {
+    vi.useFakeTimers()
+    const { area, handlers } = setup('/about')
+    area.dispatchEvent(pointer('pointerdown', 1, 10, 10))
+    expect(handlers.settle).not.toHaveBeenCalled()
+    area.dispatchEvent(pointer('pointermove', 1, 40, 10))
+    expect(handlers.settle).toHaveBeenCalledOnce()
+    area.dispatchEvent(pointer('pointerup', 1, 40, 10))
+    area.dispatchEvent(pointer('pointerdown', 2, 10, 10))
+    vi.advanceTimersByTime(200)
+    expect(handlers.settle).toHaveBeenCalledTimes(2)
+    expect(handlers.tap).not.toHaveBeenCalled()
   })
 })

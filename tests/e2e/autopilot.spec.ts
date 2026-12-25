@@ -6,7 +6,7 @@ import {
   expectAirborne,
   expectLanded,
   flyPaused,
-  labelCentre,
+  goByPressing,
   landAt,
   stepUntilAttr,
 } from './support/flight.ts'
@@ -147,7 +147,7 @@ test('phone: the round Land button sits at the bottom right and lands', async ({
   await expectLanded(page, '/contact')
 })
 
-test('a click or a quick tap on a destination in view starts the autopilot (D-077)', async ({
+test('a click, or two quick taps, on a destination in view starts the autopilot (FR-015)', async ({
   page,
   isMobile,
   touch,
@@ -157,10 +157,7 @@ test('a click or a quick tap on a destination in view starts the autopilot (D-07
     await page.getByRole('button', { name: 'Autopilot', exact: true }).click()
   await expect(flightHud(page)).toHaveAttribute('data-autopilot', 'closed')
   // Earth is ahead at the start.
-  const contact = await labelCentre(page, '/contact')
-  if (isMobile) await touch.tap(contact)
-  else await page.mouse.click(contact.x, contact.y)
-  await expect(flightHud(page)).toHaveAttribute('data-target', '/contact')
+  await goByPressing(page, '/contact', isMobile ? touch : null)
 })
 
 test('steering hands control back: a flight key or holding the sky (D-077)', async ({

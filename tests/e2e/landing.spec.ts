@@ -7,7 +7,7 @@ import {
   expectLanded,
   flyPaused,
   foldAutopilot,
-  labelCentre,
+  goByPressing,
   landAt,
   pickInAutopilot,
   stepUntilAttr,
@@ -95,7 +95,7 @@ test('E or Land lands within 3 s, once even when pressed twice (SC-004)', async 
   await expect(area(page)).toBeFocused()
 })
 
-test('a click, or a tap, on a destination flies there and lands', async ({
+test('a click, or two taps, on a destination flies there and lands', async ({
   page,
   isMobile,
   touch,
@@ -103,10 +103,7 @@ test('a click, or a tap, on a destination flies there and lands', async ({
   test.slow()
   await flyPaused(page)
   await foldAutopilot(page)
-  const at = await labelCentre(page, '/contact')
-  if (isMobile) await touch.tap(at)
-  else await page.mouse.click(at.x, at.y)
-  await expect(flightHud(page)).toHaveAttribute('data-target', '/contact')
+  await goByPressing(page, '/contact', isMobile ? touch : null)
   await expectLanded(page, '/contact')
 })
 

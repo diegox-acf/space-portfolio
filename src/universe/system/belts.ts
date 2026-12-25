@@ -60,6 +60,8 @@ interface RockBelt {
   group: Group
   setTier: (tier: RunningTier) => void
   tumble: (dt: number) => void
+  /** The size of the named asteroid `i`, 1 being its own. */
+  swell: (i: number, size: number) => void
 }
 
 function rockBelt(
@@ -114,7 +116,18 @@ function rockBelt(
     }
   }
   place((set) => set.rocks.length)
+  const swell = (i: number, size: number) => {
+    const set = sets[i % SHAPES]!
+    const at = Math.floor(i / SHAPES)
+    const rock = set.rocks[at]!
+    if (rock.scale === NAMED_SCALE * size) return
+    rock.scale = NAMED_SCALE * size
+    q.setFromEuler(rock.rot)
+    set.mesh.setMatrixAt(at, m.compose(rock.p, q, s.setScalar(rock.scale)))
+    set.mesh.instanceMatrix.needsUpdate = true
+  }
   return {
+    swell,
     group,
     setTier: (next) => {
       const plain = Math.ceil(belt.rocks[next] / SHAPES)
@@ -133,10 +146,11 @@ function rockBelt(
   }
 }
 
-export function createBelts(asteroids: number, tier: RunningTier): BeltsBody {
+/** `asteroids`: the destinations that are named asteroids, in order. */
+export function createBelts(asteroids: readonly string[], tier: RunningTier): BeltsBody {
   const shapes = Array.from({ length: SHAPES }, (_, k) => rockShape(k))
   const { angles, colours } = LAYOUT.belt
-  const named = Array.from({ length: asteroids }, (_, i) => ({
+  const named = asteroids.map((_, i) => ({
     angle: asteroidAngle(i),
     colour: colours[i % angles.length]!,
   }))
@@ -153,7 +167,8 @@ export function createBelts(asteroids: number, tier: RunningTier): BeltsBody {
   return {
     object,
     setTier,
-    tick: ({ dt, reduced, places }) => {
+    tick: ({ dt, reduced, places, swell }) => {
+      for (let i = 0; i < asteroids.length; i++) main.swell(i, swell.get(asteroids[i]!) ?? 1)
       main.group.rotation.y = places.belt
       kuiper.group.rotation.y = places.kuiper
       if (!reduced && dt > 0) main.tumble(dt)

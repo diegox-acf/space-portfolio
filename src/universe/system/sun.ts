@@ -43,7 +43,8 @@ export function createSun(): Body {
   group.add(sun, corona)
   return {
     object: group,
-    tick: ({ camera }) => {
+    tick: ({ camera, swell }) => {
+      group.scale.setScalar(swell.get('/about') ?? 1)
       corona.quaternion.copy(camera.quaternion)
       sun.quaternion.copy(camera.quaternion)
     },

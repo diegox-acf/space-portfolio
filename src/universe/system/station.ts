@@ -60,9 +60,10 @@ export function createStation(modules: number): Body {
   let at: Placed | undefined
   return {
     object: station,
-    tick: ({ dt, reduced, places }) => {
+    tick: ({ dt, reduced, places, swell }) => {
       at ??= places.placed.find((d) => d.id === '/experience')
       if (at) station.position.set(at.x, at.y, at.z)
+      station.scale.setScalar(LAYOUT.station.scale * (swell.get('/experience') ?? 1))
       if (!reduced) station.rotation.y += dt * motion.ambient.stationSpin
     },
   }

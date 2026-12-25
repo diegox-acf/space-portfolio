@@ -12,7 +12,16 @@ export interface ScreenSpot {
   radius: number
   /** For a ring: the radius of the body inside it, which owns the middle. */
   inner: number
+  /** How far away it is. */
+  depth: number
 }
+
+/** Behind a nearer body, all of it: nothing of it to point at. A ring hides nothing. */
+const covered = (s: ScreenSpot, spots: readonly ScreenSpot[]) =>
+  spots.some(
+    (o) =>
+      o.inner === 0 && o.depth < s.depth && Math.hypot(o.x - s.x, o.y - s.y) + s.radius <= o.radius,
+  )
 
 /** The spot nearest the point relative to its own size, so small things in front stay reachable. */
 export function pickSpot(
@@ -27,7 +36,7 @@ export function pickSpot(
     const gap = Math.hypot(s.x - x, s.y - y)
     if (s.inner > 0 && gap < s.inner + P.innerPad) continue
     const share = gap / Math.max(minReach, s.radius + P.pad)
-    if (share < best || (share === best && !found)) {
+    if ((share < best || (share === best && !found)) && !covered(s, spots)) {
       found = s.id
       best = share
     }

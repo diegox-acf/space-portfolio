@@ -69,11 +69,12 @@ export function createPlanets(): Body {
   const s = new Vector3()
   return {
     object,
-    tick: ({ places, localDate, hidden }) => {
+    tick: ({ places, localDate, hidden, swell }) => {
       for (const { body, group, ball } of planets) {
         const at = places.bodies[body.id]
         group.visible = !hidden.has(body.id)
         group.position.set(at.x, at.y, at.z)
+        group.scale.setScalar(swell.get(body.id) ?? 1)
         ball.rotation.y = spinOf(body.dayHours, localDate)
       }
       for (let i = 0; i < moons.length; i++) {

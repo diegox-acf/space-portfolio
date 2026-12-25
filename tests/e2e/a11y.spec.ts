@@ -2,7 +2,15 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import { destinations } from '../../src/lib/destinations.ts'
 import { sitePages } from '../../src/lib/site-map.ts'
-import { expectAirborne, flyPaused, landAt, pauseClock } from './support/flight.ts'
+import { contrastRatio } from '../../scripts/tokens.ts'
+import {
+  expectAirborne,
+  flyPaused,
+  foldAutopilot,
+  labelCentre,
+  landAt,
+  pauseClock,
+} from './support/flight.ts'
 import { rememberPlain } from './support/plain.ts'
 import { settled, test as universeTest, waitForUniverse } from './support/universe.ts'
 
@@ -379,6 +387,32 @@ universeTest.describe('the flight HUD', () => {
     expect(small).toBe(0)
   })
 })
+
+// Feature 004 (T084): pointing is for the eye; the autopilot tells the same to everyone else.
+universeTest(
+  'the reticle and the names are hidden from assistive technology, and the label reads well',
+  async ({ page, isMobile, touch }) => {
+    await flyPaused(page)
+    await foldAutopilot(page)
+    const at = await labelCentre(page, '/contact')
+    if (isMobile) await touch.tap(at)
+    else await page.mouse.move(at.x, at.y)
+    await page.clock.runFor(400)
+    await expect(page.locator('.place-label')).toBeVisible()
+    for (const layer of ['.place-label', '.reticle', '.flight-label'])
+      await expect(
+        page.locator(layer).first().locator('xpath=ancestor::*[@aria-hidden="true"]'),
+      ).not.toHaveCount(0)
+    const colours = await page.locator('.place-label-card').evaluate((card) => {
+      const { color, backgroundColor } = getComputedStyle(card)
+      return [color, backgroundColor].map((c) => c.match(/\d+/g)!.slice(0, 3).map(Number))
+    })
+    const [ink, cream] = colours.map(
+      (rgb) => '#' + rgb.map((v) => v.toString(16).padStart(2, '0')).join(''),
+    )
+    expect(contrastRatio(ink!, cream!)).toBeGreaterThanOrEqual(4.5)
+  },
+)
 
 // Feature 004 (T058, SC-010): one card of each kind, at both sizes, and in forced colours.
 const oneOfEach = [

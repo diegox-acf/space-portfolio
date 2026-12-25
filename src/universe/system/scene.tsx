@@ -11,7 +11,7 @@ import { MathUtils, Vector3, type PerspectiveCamera } from 'three'
 import { experiments, extras, projects, roles, stack } from '../../../content/index.ts'
 import { layout, motion } from '../../../tokens/generated/tokens.ts'
 import { reducedMotion } from '../../plain/motion-preference.ts'
-import { atPlace, journeyStore, type JourneyState } from '../../state/journey-store.ts'
+import { atPlace, inFlight, journeyStore, type JourneyState } from '../../state/journey-store.ts'
 import { modeStore } from '../../state/mode-store.ts'
 import type { RunningTier } from '../../state/universe-types.ts'
 import {
@@ -31,8 +31,10 @@ import {
   type LandingRun,
   type TakeOffRun,
 } from '../logic/landing.ts'
+import { onLabel, onLeader } from '../logic/label-place.ts'
 import { pickSpot, type ScreenSpot } from '../logic/pointing.ts'
 import { createRangeTracker, keepsRange, type Placed } from '../logic/range.ts'
+import { reticleOn, reticleToward } from '../logic/reticle.ts'
 import { startSpot } from '../logic/start.ts'
 import { steerToward } from '../logic/steer.ts'
 import { buildScenery } from '../logic/world.ts'
@@ -40,7 +42,7 @@ import type { Stage } from '../stage-driver.ts'
 import { buildSystemWorld, type SystemWorld } from './assemble.ts'
 import { BODIES, type BodyId } from './bodies.ts'
 import { NOZZLE } from './ship.ts'
-import { resetRuntime } from './runtime.ts'
+import { resetRuntime, showPointing, type PointingView } from './runtime.ts'
 import { createLabels, type Named } from './labels.ts'
 
 export interface SystemSceneProps {
@@ -124,6 +126,7 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
     ]
     const spots = [...placed, ...scenery.filter((s) => s.id !== 'black-hole')]
     const newest = world.destinations.find((d) => d.kind === 'mission')?.id ?? null
+    const newestKind = `${named.find((d) => d.id === newest)?.label ?? ''} · newest`
     const tags = labelLayer ? createLabels(labelLayer, named, newest) : null
     const earth = placed.find((d) => d.id === '/contact')
     const stationId = world.destinations.find((d) => d.kind === 'station')?.id
@@ -293,31 +296,109 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
     }
     const blocker = { x: 0, y: 0, z: 0, radius: 0 }
 
-    // A press picks what is under it: a label, or the body nearest relative to its size (FR-013).
-    runtime.pick = (clientX, clientY) => {
-      const fromLabel = tags?.hit(clientX, clientY)
-      if (fromLabel) return fromLabel
-      const box = canvas.getBoundingClientRect()
-      const px = clientX - box.left
-      const py = clientY - box.top
+    // Pointing (FR-012 to FR-016): where everything is on screen, projected once a frame.
+    const pool: ScreenSpot[] = spots.map((d) => ({
+      id: d.id,
+      x: 0,
+      y: 0,
+      radius: 0,
+      inner: 0,
+      depth: 0,
+    }))
+    const onScreen: ScreenSpot[] = []
+    const project = () => {
       const scale = height / 2 / Math.tan(MathUtils.degToRad(camera.fov / 2))
-      const pixels = (d: (typeof spots)[number]) =>
+      const pixels = (d: Placed) =>
         (d.radius / point.set(d.x, d.y, d.z).distanceTo(camera.position)) * scale
-      const inFront: ScreenSpot[] = []
-      for (const d of spots) {
-        const radius = pixels(d)
-        const inner = d.inside > 0 && earth ? pixels(earth) : 0
+      onScreen.length = 0
+      for (let i = 0; i < spots.length; i++) {
+        const d = spots[i]!
+        const spot = pool[i]!
+        spot.radius = pixels(d)
+        spot.depth = point.distanceTo(camera.position)
+        spot.inner = d.inside > 0 && earth ? pixels(earth) : 0
         point.set(d.x, d.y, d.z).project(camera)
         if (point.z > 1) continue
-        inFront.push({
-          id: d.id,
-          x: ((point.x + 1) / 2) * width,
-          y: ((1 - point.y) / 2) * height,
-          radius,
-          inner,
-        })
+        spot.x = ((point.x + 1) / 2) * width
+        spot.y = ((1 - point.y) / 2) * height
+        onScreen.push(spot)
       }
-      return pickSpot(inFront, px, py, motion.touch.hitPx)
+    }
+    /**
+     * What a point is on, for the pointer and for a press: the printed label, a name, the body
+     * nearest for its size, or the line up to the label.
+     */
+    const under = (x: number, y: number, reach: number) => {
+      const { label } = runtime
+      if (label && onLabel(label, x, y)) return label.id
+      const id = tags?.hit(x, y) ?? pickSpot(onScreen, x, y, reach)
+      return id ?? (label && onLeader(label, x, y) ? label.id : null)
+    }
+    runtime.pick = (clientX, clientY, finger) => {
+      project()
+      const reach = finger ? motion.touch.hitPx : motion.pointing.minReach
+      return under(clientX - box.left, clientY - box.top, reach)
+    }
+    const nameOf = new Map(named.map((d) => [d.id, d]))
+    const pointing: PointingView = {
+      id: null,
+      name: '',
+      kind: '',
+      held: false,
+      reticle: { x: 0, y: 0, size: 0, stretch: 1, angle: 0 },
+      width: 0,
+      height: 0,
+    }
+    const pointer = { x: 0, y: 0 }
+    /** What the reticle is on this frame, drawn; the camera and the matrices are this frame's. */
+    const stepPointing = (free: boolean, reduced: boolean): string | null => {
+      const { keys, steer, boost } = runtime.controls
+      if (!free || keys.thrust !== 0 || keys.turn !== 0 || boost) runtime.held = null
+      const mouse = free && !steer ? runtime.pointer : null
+      if (!mouse && !runtime.held) {
+        showPointing(null)
+        return null
+      }
+      project()
+      if (mouse) {
+        pointer.x = mouse.x - box.left
+        pointer.y = mouse.y - box.top
+      }
+      const id =
+        runtime.held ?? (mouse ? under(pointer.x, pointer.y, motion.pointing.minReach) : null)
+      if (id !== runtime.dismissed) runtime.dismissed = null
+      else if (id) {
+        showPointing(null)
+        return null
+      }
+      const spot = id ? onScreen.find((s) => s.id === id) : undefined
+      // It drifted out of view, so there is nothing left to tap again.
+      if (
+        runtime.held &&
+        (!spot || spot.x < 0 || spot.x > width || spot.y < 0 || spot.y > height)
+      ) {
+        runtime.held = null
+        showPointing(null)
+        return null
+      }
+      const about = id ? nameOf.get(id) : undefined
+      let shown = false
+      if (spot && about) {
+        reticleOn(spot, pointing.reticle)
+        pointing.id = about.id
+        pointing.name = about.name
+        pointing.kind = about.id === newest ? newestKind : about.label
+        shown = true
+      } else if (mouse && !id) {
+        const hole = onScreen.find((s) => s.id === '/dev/null')
+        pointing.id = null
+        shown = hole !== undefined && reticleToward(pointer, hole, reduced, pointing.reticle)
+      }
+      pointing.held = runtime.held !== null
+      pointing.width = width
+      pointing.height = height
+      showPointing(shown ? pointing : null)
+      return shown ? pointing.id : null
     }
 
     const relayout = () => {
@@ -500,6 +581,10 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
           camera.updateProjectionMatrix()
         }
         advance(now)
+        // In free flight only: on the way somewhere, or at a place, there is nothing to choose.
+        const free = moving && !landed && !run && inFlight(latest.phase)
+        const pointed = stepPointing(free && latest.autopilot.target === null, reduced)
+        world.point(pointed)
         const beat = ((time * 1000) / motion.ambient.pulse) % 1
         const pulse = journey.hasLanded ? null : reduced ? 0 : beat
         if (landed) {
@@ -508,7 +593,8 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
           spot.x = box.left + ((point.x + 1) / 2) * width
           spot.y = box.top + ((1 - point.y) / 2) * height
           runtime.spot = spot
-        } else tags?.place(camera, spots, flight, width, height, point, pulse, latest.inRange)
+        } else
+          tags?.place(camera, spots, flight, width, height, point, pulse, pointed, latest.inRange)
         if (!drawn) {
           drawn = true
           drawnRef.current()
@@ -520,6 +606,7 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
       unregister()
       canvas.style.opacity = ''
       runtime.pick = () => null
+      showPointing(null)
       runtime.spot = null
       controls.current = null
       tags?.dispose()

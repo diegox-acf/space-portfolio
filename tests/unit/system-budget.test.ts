@@ -11,7 +11,10 @@ import {
 } from 'three'
 import { describe, expect, test, vi } from 'vitest'
 import { experiments, extras, projects, roles, stack } from '../../content/index.ts'
+import { aroundEarth, satelliteAngles } from '../../src/universe/logic/places.ts'
+import { LAYOUT } from '../../src/universe/system/layout.ts'
 import { buildSystemWorld } from '../../src/universe/system/assemble.ts'
+import { motion } from '../../tokens/generated/tokens.ts'
 
 // contracts/world.md › Checks: the whole System scene, every tier (research R1).
 const lists = { projects, experiments, extras, roles, stack }
@@ -136,5 +139,82 @@ describe('memory (FR-011)', () => {
     world.dispose()
     expect(waiting.size).toBe(0)
     expect(freed).toHaveBeenCalledTimes(copies)
+  })
+})
+
+describe('pointing at a place (FR-012)', () => {
+  const step = { ...frame, dt: 1 }
+  const build = () => buildSystemWorld(lists, 'high', DATE)
+  /** Where the first satellite is, around Earth. */
+  const satellite = (world: ReturnType<typeof build>) => {
+    const on = { node: 0, angle: 0 }
+    satelliteAngles(0, world.clocks.localDate, on)
+    const at = aroundEarth(LAYOUT.satellites, on.node, on.angle, { x: 0, y: 0, z: 0 })
+    const { earth } = world.places.bodies
+    return { x: at.x + earth.x, y: at.y + earth.y, z: at.z + earth.z }
+  }
+  const scaleOf = (world: ReturnType<typeof build>, name: string) =>
+    world.root.getObjectByName(name)!.scale.x
+
+  test('it grows a little and goes back; its orbit lights while it is pointed at', () => {
+    const world = build()
+    const lit = world.root.getObjectByName('orbit-lit')!
+    world.point('/contact')
+    world.place(step)
+    expect(scaleOf(world, 'body:earth')).toBeCloseTo(motion.pointing.grow, 3)
+    expect(lit.visible).toBe(true)
+    world.point(null)
+    world.place(step)
+    expect(scaleOf(world, 'body:earth')).toBe(1)
+    expect(lit.visible).toBe(false)
+    world.dispose()
+  })
+
+  test('nothing grows under reduced motion; the orbit still lights', () => {
+    const world = build()
+    world.point('/contact')
+    world.place({ ...step, reduced: true })
+    expect(scaleOf(world, 'body:earth')).toBe(1)
+    expect(world.root.getObjectByName('orbit-lit')!.visible).toBe(true)
+    world.dispose()
+  })
+
+  test('the lit orbit passes through the place, for everything that moves around something', () => {
+    const world = build()
+    const lit = world.root.getObjectByName('orbit-lit') as Line
+    const moonId = world.destinations.find((d) => d.host === 'moon')?.id
+    const ids = [
+      ...world.destinations.filter((d) => !['sun', 'probe', 'black-hole'].includes(d.kind)),
+      { id: 'pluto', kind: 'body' },
+    ]
+    for (const { id, kind } of ids) {
+      world.point(id)
+      world.place(frame)
+      expect(lit.visible, id).toBe(true)
+      // The satellites share Earth's centre, so look where one of them is.
+      const at =
+        kind === 'satellites'
+          ? satellite(world)
+          : [...world.places.placed, ...world.places.scenery].find((d) => d.id === id)!
+      const { array } = lit.geometry.getAttribute('position')
+      let nearest = Infinity
+      for (let i = 0; i < lit.geometry.drawRange.count * 3; i += 3)
+        nearest = Math.min(
+          nearest,
+          Math.hypot(
+            array[i]! + lit.position.x - at.x,
+            array[i + 1]! + lit.position.y - at.y,
+            array[i + 2]! + lit.position.z - at.z,
+          ),
+        )
+      // No farther than a step along the line, which is tiny around Earth.
+      const near = kind === 'satellites' || kind === 'station' || id === moonId
+      expect(nearest, id).toBeLessThan(near ? 0.1 : 1.5)
+    }
+    for (const kind of ['sun', 'probe', 'black-hole']) {
+      world.point(world.destinations.find((d) => d.kind === kind)!.id)
+      expect(lit.visible, kind).toBe(false)
+    }
+    world.dispose()
   })
 })

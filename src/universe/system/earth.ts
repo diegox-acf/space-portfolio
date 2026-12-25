@@ -147,9 +147,10 @@ export function createEarth(tier: RunningTier): EarthBody {
     setPixelRatio: (dpr) => {
       cities.uniforms.dpr!.value = dpr
     },
-    tick: ({ places, planetDate, localDate }) => {
+    tick: ({ places, planetDate, localDate, swell }) => {
       const at = places.bodies.earth
       object.position.set(at.x, at.y, at.z)
+      object.scale.setScalar(swell.get('earth') ?? 1)
       turning.rotation.y = earthSpin(planetDate, localDate)
       clouds.rotation.y = spinOf(DRIFT_DAYS * 24, localDate)
       ;(cities.uniforms.sunDirection!.value as Vector3).set(-at.x, -at.y, -at.z).normalize()

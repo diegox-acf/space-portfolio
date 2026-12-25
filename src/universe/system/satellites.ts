@@ -23,7 +23,8 @@ export function createSatellites(count: number): Body {
   const on = { node: 0, angle: 0 }
   return {
     object: mesh,
-    tick: ({ places, localDate }) => {
+    tick: ({ places, localDate, swell }) => {
+      s.setScalar(LAYOUT.satellites.scale * (swell.get('/stack') ?? 1))
       const { earth } = places.bodies
       for (let i = 0; i < count; i++) {
         satelliteAngles(i, localDate, on)

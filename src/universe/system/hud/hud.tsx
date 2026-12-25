@@ -32,10 +32,11 @@ import { attachPress } from '../../input/press.ts'
 import { buildScenery } from '../../logic/world.ts'
 import { TITLE_ID } from '../card/contents.tsx'
 import { LandCard } from '../card/land-card.tsx'
-import { flightRuntime } from '../runtime.ts'
+import { flightRuntime, showPointing } from '../runtime.ts'
 import { AutopilotMenu } from './autopilot.tsx'
 import { BoostButton, CameraButton, FlightHint } from './controls.tsx'
 import { LandPrompt } from './land-prompt.tsx'
+import { Reticle } from './reticle.tsx'
 
 export interface HudActions {
   onObservatory: () => void
@@ -127,9 +128,13 @@ export function SystemHud({ onObservatory, onTerminal, onPlain, onPage }: HudAct
   useEffect(() => {
     if (held) return
     if (keys.current.release()) keys.current.read(flightRuntime().controls.keys)
-    const controls = flightRuntime().controls
-    controls.steer = null
-    controls.boost = false
+    const runtime = flightRuntime()
+    runtime.controls.steer = null
+    runtime.controls.boost = false
+    // Nor does anything stay pointed at; the mouse counts again from its next move.
+    runtime.pointer = null
+    runtime.held = null
+    showPointing(null)
   }, [held])
 
   // Esc takes off from anywhere, or calls a landing off.
@@ -152,6 +157,20 @@ export function SystemHud({ onObservatory, onTerminal, onPlain, onPage }: HudAct
     return () => clearTimeout(timer)
   }, [hint, flying, hideHint])
 
+  // Esc puts the printed label away, wherever the focus is (WCAG 1.4.13); an open menu closes first.
+  useEffect(() => {
+    if (!flying) return
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      const runtime = flightRuntime()
+      if (event.key !== 'Escape' || event.defaultPrevented || !runtime.label) return
+      event.preventDefault()
+      runtime.dismissed = runtime.label.id
+      runtime.held = null
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [flying])
+
   // Focus returns to the flight area when the menu closes (a choice, Esc, the close button).
   const wasOpen = useRef(autopilot.open)
   useEffect(() => {
@@ -168,19 +187,31 @@ export function SystemHud({ onObservatory, onTerminal, onPlain, onPage }: HudAct
       area.current?.focus({ preventScroll: true })
   }, [autopilot.open])
 
-  // Presses on the sky: a tap on a destination flies there, on a place with no mission it shows a
-  // note; a hold takes the controls.
+  // Presses on the sky: a click on a destination flies there; a finger's first tap shows its label and
+  // the second flies (FR-015). A place with no mission shows a note. A hold takes the controls.
   useEffect(() => {
     const element = area.current
     if (!element) return
     return attachPress(element, {
-      pick: (x, y) => flightRuntime().pick(x, y),
-      fly: (id) => {
-        if (!inFlight(journeyStore().getState().phase)) return false
+      pick: (x, y, finger) => flightRuntime().pick(x, y, finger),
+      settle: () => {
+        flightRuntime().held = null
+      },
+      tap: (id, finger) => {
+        const runtime = flightRuntime()
+        const again = runtime.held === id
+        runtime.held = null
+        runtime.dismissed = null
+        if (!id || !inFlight(journeyStore().getState().phase)) return false
         const about = NOTES.get(id)
         if (about) {
           showNote(about, motion.hud.note)
           announce(about)
+          return false
+        }
+        if (finger && !again) {
+          // Another finger is steering, and steering clears it.
+          if (!runtime.controls.steer) runtime.held = id
           return false
         }
         journeyStore().getState().fly(id)
@@ -314,6 +345,13 @@ export function SystemHud({ onObservatory, onTerminal, onPlain, onPage }: HudAct
         onMouseDown={(event) => {
           if (phase === 'landed') event.preventDefault()
         }}
+        onPointerMove={(event) => {
+          if (event.pointerType !== 'mouse') return
+          flightRuntime().pointer = { x: event.clientX, y: event.clientY }
+        }}
+        onPointerLeave={(event) => {
+          if (event.pointerType === 'mouse') flightRuntime().pointer = null
+        }}
         onKeyDown={onKeyDown}
         onKeyUp={onKeyUp}
         onBlur={releaseKeys}
@@ -321,6 +359,7 @@ export function SystemHud({ onObservatory, onTerminal, onPlain, onPage }: HudAct
       <p id="flight-help" className="sr-only">
         {coarse ? HELP.coarse : HELP.fine}
       </p>
+      <Reticle />
       {/* The bar and, under it, the first flight's hint: the hint follows however the bar wraps. */}
       <div className="flight-top">
         <div className="flight-bar">
