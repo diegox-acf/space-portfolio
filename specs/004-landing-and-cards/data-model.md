@@ -82,9 +82,9 @@ Bodies with no mission. `{ id, name, note }`: a click or tap shows the note for 
 
 | Field | Type | Rule |
 |---|---|---|
-| `spots` | list of `{ id, x, y, radius, inner? }` | Screen positions of what is in front of the camera |
-| `target` | id or none | Smallest `distance ÷ max(14, radius + 8)`, at or under 1; a ring gives way inside its `inner` body's disc + `innerPad` |
-| `held` | id or none | On a phone: the destination whose label shows after the first tap; cleared by a tap elsewhere, steering or a landing |
+| `spots` | list of `{ id, x, y, radius, inner, depth }` | Screen positions of what is in front of the camera |
+| `target` | id or none | Smallest `distance ÷ max(14, radius + 8)`, at or under 1; a ring gives way inside its `inner` body's disc + `innerPad`. A place hidden entirely behind a nearer body is skipped. A visible name under the pointer counts as its place and wins over bodies; so do the printed label and its leader line. Esc puts the label away until the pointer is on something else (WCAG 1.4.13) |
+| `held` | id or none | On a phone: the destination whose label shows after the first tap; cleared by a tap elsewhere, steering, a landing, or the place leaving the screen |
 | `reticle` | `{ x, y, size, stretch }` | `size = max(reticleMin, radius × 2 + reticlePad)`; stretch only within 170 px of the black hole |
 | `label` | `{ x, y, side }` | Above when it fits, else below; 26 px gap; at least 8 px inside the screen |
 

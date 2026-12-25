@@ -168,17 +168,17 @@
 
 ### Tests first ⚠️
 
-- [ ] T078 [P] [US4] Write failing tests in `tests/unit/pointing.test.ts`, `tests/unit/label-place.test.ts` and `tests/unit/reticle.test.ts` for data-model.md › Pointing: the nearest for its size wins; small things in front of a planet stay reachable; Earth's disc is Contact and the ring around it Stack; the label above, else below, always inside the screen at 320 px; the reticle's size, and its stretch only near the black hole
-- [ ] T079 [P] [US4] Write failing browser tests in `tests/e2e/pointing.spec.ts`: on a laptop the reticle, the label with name and kind, growth and lit orbit for each kind of destination, gone while landed; on a phone the first tap, a tap elsewhere, steering, and the second tap that lands (FR-015); reduced motion without snap or growth
+- [x] T078 [P] [US4] Write failing tests in `tests/unit/pointing.test.ts`, `tests/unit/label-place.test.ts` and `tests/unit/reticle.test.ts` for data-model.md › Pointing: the nearest for its size wins; small things in front of a planet stay reachable; Earth's disc is Contact and the ring around it Stack; the label above, else below, always inside the screen at 320 px; the reticle's size, and its stretch only near the black hole
+- [x] T079 [P] [US4] Write failing browser tests in `tests/e2e/pointing.spec.ts`: on a laptop the reticle, the label with name and kind, growth and lit orbit for each kind of destination, gone while landed; on a phone the first tap, a tap elsewhere, steering, and the second tap that lands (FR-015); reduced motion without snap or growth
 
 ### Implementation
 
-- [ ] T080 [P] [US4] Implement `src/universe/logic/pointing.ts`, `src/universe/logic/label-place.ts` and `src/universe/logic/reticle.ts` (data-model.md › Pointing: `Pointing.spots`, `Pointing.target`, `Pointing.reticle`, `Pointing.label`) until T078 passes; use the target rule for clicks and taps too, in place of `labels.ts`'s hit test
-- [ ] T081 [US4] Feed them each frame from `src/universe/system/scene.tsx`: project the destinations without allocating, grow the target by `pointing.grow`, light its orbit line (T029); write `data-hover` only on change
-- [ ] T082 [US4] Draw the reticle, the label and its leader line in `src/universe/system/hud/reticle.tsx` and `app/globals.css` (contracts/landing-dom.md › Reticle and label), moved by transforms only
-- [ ] T083 [US4] Two taps on a phone in `src/universe/input/press.ts` and `src/universe/system/hud/hud.tsx` (data-model.md › Pointing: `Pointing.held`): label with "Tap again to go", then fly there and land; cleared by a tap elsewhere, steering or a landing. Holding still steers. This replaces D-077's single tap; update the tests that used it
-- [ ] T084 [US4] Extend `tests/e2e/a11y.spec.ts` (reticle and labels hidden from assistive technology, label contrast). Run the checks as in T035, then pointing, landing, autopilot, flight and a11y one at a time with `--workers=1`
-- [ ] T085 [US4] Review: `ecc:typescript-reviewer` and `ecc:react-reviewer` in parallel (report only); fix in the main session
+- [x] T080 [P] [US4] Implement `src/universe/logic/pointing.ts`, `src/universe/logic/label-place.ts` and `src/universe/logic/reticle.ts` (data-model.md › Pointing: `Pointing.spots`, `Pointing.target`, `Pointing.reticle`, `Pointing.label`) until T078 passes; use the target rule for clicks and taps too; a visible name still counts as its place, through `labels.ts`'s hit test
+- [x] T081 [US4] Feed them each frame from `src/universe/system/scene.tsx`: project the destinations without allocating, grow the target by `pointing.grow`, light its orbit line (T029); write `data-hover` only on change
+- [x] T082 [US4] Draw the reticle, the label and its leader line in `src/universe/system/hud/reticle.tsx` and `app/globals.css` (contracts/landing-dom.md › Reticle and label), moved by transforms only
+- [x] T083 [US4] Two taps on a phone in `src/universe/input/press.ts` and `src/universe/system/hud/hud.tsx` (data-model.md › Pointing: `Pointing.held`): label with "Tap again to go", then fly there and land; cleared by a tap elsewhere, steering or a landing. Holding still steers. This replaces D-077's single tap; update the tests that used it
+- [x] T084 [US4] Extend `tests/e2e/a11y.spec.ts` (reticle and labels hidden from assistive technology, label contrast). Run the checks as in T035, then pointing, landing, autopilot, flight and a11y one at a time with `--workers=1`
+- [x] T085 [US4] Review: `ecc:typescript-reviewer` and `ecc:react-reviewer` in parallel (report only); fix in the main session
 
 **Checkpoint**: nobody travels blind.
 
