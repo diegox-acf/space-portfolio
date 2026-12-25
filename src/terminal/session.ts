@@ -86,3 +86,13 @@ export function createSession(): SessionStore {
     }
   })
 }
+
+let visit: SessionStore | undefined
+
+/** The visit's session: it outlives the console, which is mounted anew on each opening. */
+export const visitSession = (): SessionStore => (visit ??= createSession())
+
+/** For tests: start the next test with a fresh visit. */
+export function resetVisitSession(): void {
+  visit = undefined
+}

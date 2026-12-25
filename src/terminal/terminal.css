@@ -1,5 +1,6 @@
 /* The terminal's own styles and font, downloaded with it on the first opening (D-111). Its colours,
-   sizes and times are variables on .terminal, from tokens/terminal.json (D-109). */
+   sizes and times are variables on .terminal, from tokens/terminal.json (D-109). The look is the
+   picked study, docs/explorations/space-terminal-console-study.html: S2 on a laptop (D-101). */
 @import '../../tokens/generated/terminal.css';
 @reference '../../app/globals.css';
 
@@ -29,64 +30,566 @@
   position: absolute;
   inset: 0;
   background-color: color-mix(in srgb, var(--color-sky) 50%, transparent);
+  animation: terminal-fade var(--terminal-time-power-on-delay) linear;
 }
+
+/* The housing. */
 .terminal-console {
   position: absolute;
   inset: 0;
   display: flex;
   flex-direction: column;
   background-color: var(--terminal-glass);
-  color: var(--terminal-amber);
+  color: var(--color-ink);
+  animation: terminal-rise var(--duration-open) var(--ease-slide);
 
   @variant terminal-laptop {
     inset: auto auto var(--terminal-size-bottom) var(--terminal-size-left);
     width: min(var(--terminal-size-console), calc(100% - var(--terminal-size-left) * 2));
+    max-height: calc(100% - var(--terminal-size-bottom) * 2);
+    gap: var(--spacing-3);
+    padding: var(--spacing-3);
+    background-color: var(--color-cream);
+    border: var(--border-thick) solid var(--color-ink);
+    border-radius: var(--radius-sheet);
+    box-shadow: var(--offset-large) var(--offset-large) 0
+      color-mix(in srgb, var(--color-void) 35%, transparent);
   }
 }
-.terminal-screen {
-  flex: 1;
+/* The site's paper grain, which a modal dialog covers. The screen stands above it. */
+.terminal-grain {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0.14;
+  mix-blend-mode: overlay;
+  background-image: url('/grain.svg');
+}
+.terminal-bezel {
+  flex: 1 1 auto;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  padding: var(--spacing-3);
+
+  @variant terminal-laptop {
+    padding: var(--spacing-3);
+    background-color: var(--terminal-bezel);
+    border: var(--border-thick) solid var(--color-ink);
+    border-radius: var(--radius-sheet);
+  }
+}
+
+/* The glass: the picture under its scan lines, the darker edge and a soft gloss. */
+.terminal-screen {
+  position: relative;
+  z-index: 2;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  background-color: var(--terminal-glass);
+
+  @variant terminal-laptop {
+    flex: 0 1 var(--terminal-size-screen);
+    border: var(--border-thick) solid var(--color-ink);
+    border-radius: var(--terminal-size-curve);
+  }
+}
+.terminal-screen::before,
+.terminal-screen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.terminal-screen::before {
+  background-image: repeating-linear-gradient(
+    180deg,
+    var(--terminal-scan) 0 calc(var(--terminal-size-scan) / 3),
+    transparent calc(var(--terminal-size-scan) / 3) var(--terminal-size-scan)
+  );
+}
+.terminal-screen::after {
+  background-image:
+    radial-gradient(ellipse at center, transparent 70%, var(--terminal-edge) 115%),
+    linear-gradient(155deg, var(--terminal-gloss), transparent 30%);
+}
+.terminal-picture {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: var(--spacing-3) var(--spacing-2) var(--spacing-2) var(--spacing-4);
+  color: var(--terminal-amber);
   font-family: 'VT323', var(--font-mono);
   font-size: var(--terminal-size-phone-text);
   line-height: var(--terminal-size-phone-line);
+  /* "fi" as one letter would break the columns (research R8). */
+  font-variant-ligatures: none;
+  text-shadow: 0 0 var(--terminal-size-glow) var(--terminal-glow);
+  animation: terminal-power-on var(--terminal-time-power-on) var(--ease-slide)
+    var(--terminal-time-power-on-delay) backwards;
 
   @variant terminal-laptop {
-    height: var(--terminal-size-screen);
     font-size: var(--terminal-size-text);
     line-height: var(--terminal-size-line);
   }
 }
+.terminal-picture ::selection {
+  background-color: var(--terminal-amber);
+  color: var(--terminal-glass);
+  text-shadow: none;
+}
+.terminal-probe {
+  position: absolute;
+  visibility: hidden;
+  white-space: pre;
+  pointer-events: none;
+}
+
+/* The text. */
 .terminal-output {
+  position: relative;
   flex: 1;
   min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--terminal-lamp-off) transparent;
 }
-.terminal-line {
+.terminal-output:focus-visible {
+  outline: var(--border-thin) dashed var(--terminal-bright);
+  outline-offset: calc(var(--border-thin) * -1);
+  box-shadow: none;
+}
+.terminal-block {
+  flex: none;
+}
+/* Little text sits at the bottom, right above the command line. */
+.terminal-block:first-child {
+  margin-top: auto;
+}
+.terminal-text,
+.terminal-row {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.terminal-text[data-tone='bright'],
+.terminal-prompt {
+  color: var(--terminal-bright);
+}
+.terminal-text[data-tone='dim'] {
+  color: var(--terminal-dim);
+}
+.terminal-text[data-caps] {
+  text-transform: uppercase;
+}
+.terminal-text[data-indent='1'] {
+  padding-left: 2ch;
+}
+.terminal-text[data-indent='2'] {
+  padding-left: 4ch;
+}
+.terminal-text[data-item] {
   display: flex;
-  min-height: var(--touch);
+}
+.terminal-mark {
+  flex: none;
+  min-width: 2ch;
+}
+.terminal-gap {
+  height: 1lh;
+  margin: 0;
+}
+.terminal-drawing pre {
+  margin: 0;
+  font: inherit;
+  font-variant-ligatures: none;
+  overflow: hidden;
+}
+
+/* A name and what it is: side by side, or one above the other where it is narrow. */
+.terminal-row {
+  display: flex;
+  gap: 2ch;
+}
+.terminal-row-name {
+  flex: none;
+  min-width: 20ch;
+  max-width: 100%;
+}
+.terminal-row-note {
+  min-width: 0;
+}
+.terminal-row[data-narrow='true'] {
+  flex-direction: column;
+  gap: 0;
+
+  & .terminal-row-note {
+    padding-left: 2ch;
+    color: var(--terminal-dim);
+  }
+}
+.terminal-name {
+  display: inline-block;
+  min-width: var(--terminal-size-row);
+  min-height: var(--terminal-size-row);
+  max-width: 100%;
+  padding: 0;
+  background: transparent;
+  color: var(--terminal-bright);
+  font: inherit;
+  text-align: left;
+  text-shadow: inherit;
+  text-decoration-line: underline;
+  text-decoration-thickness: var(--underline-rest);
+  text-underline-offset: var(--border-thin);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.terminal-name:hover {
+  background-color: var(--terminal-amber);
+  color: var(--terminal-glass);
+  text-shadow: none;
+}
+.terminal-name:focus-visible {
+  outline: var(--border-thin) dashed var(--terminal-bright);
+  outline-offset: calc(var(--border-thin) * -1);
+  box-shadow: none;
+}
+
+/* The command line. */
+.terminal-line {
+  flex: none;
+  display: flex;
   align-items: center;
+  min-height: var(--touch);
+
+  @variant terminal-laptop {
+    min-height: var(--control-small);
+  }
+}
+.terminal-field {
+  flex: 1;
+  min-width: 0;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  gap: 1ch;
+}
+.terminal-field .terminal-prompt {
+  flex: none;
+  white-space: pre;
 }
 .terminal-input {
   flex: 1;
   min-width: 0;
+  align-self: stretch;
+  padding: 0;
+  border: 0;
   background: transparent;
   color: inherit;
   font: inherit;
+  text-shadow: inherit;
   caret-color: currentColor;
+  caret-shape: block;
 }
-.terminal-chin {
+/* The caret shows the focus, as on every command line. */
+.terminal-input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+.terminal-more {
+  flex: none;
+  padding-inline: var(--spacing-2);
+  color: var(--terminal-bright);
+}
+.terminal-more[data-on='false'] {
+  visibility: hidden;
+}
+
+/* The orange panel (D-050). */
+.terminal-panel {
+  flex: none;
+  display: none;
+  grid-template-columns: auto auto;
+  justify-content: space-between;
+  gap: var(--spacing-2) var(--spacing-4);
+  padding: var(--spacing-2) var(--spacing-3);
+  background-color: var(--color-orange);
+  border: var(--border-thick) solid var(--color-ink);
+  border-radius: var(--radius-field);
+
+  @variant terminal-laptop {
+    display: grid;
+  }
+}
+.terminal-lamps,
+.terminal-switches {
   display: flex;
-  justify-content: flex-end;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+.terminal-switches {
+  grid-column: 1 / -1;
+}
+.terminal-label {
+  min-width: 8em;
+  font-size: var(--text-label);
+  font-weight: var(--font-weight-heavy);
+  line-height: var(--leading-none);
+  letter-spacing: var(--tracking-label);
+}
+.terminal-lamps[data-name='DATA'] .terminal-label {
+  min-width: 5em;
+}
+.terminal-lamp {
+  width: var(--terminal-size-lamp);
+  height: var(--terminal-size-lamp);
+  border: var(--border-thin) solid var(--color-ink);
+  border-radius: var(--radius-pill);
+  background-color: var(--terminal-lamp-off);
+}
+.terminal-lamp[data-on='true'] {
+  background-color: var(--color-sun);
+  box-shadow: 0 0 var(--terminal-size-glow) var(--color-sun);
+}
+/* In threes, as on the machines it recalls; DATA is two, three, three. */
+.terminal-lamps[data-name='ADDRESS'] .terminal-lamp:nth-of-type(3n + 4),
+.terminal-lamps[data-name='DATA'] .terminal-lamp:nth-of-type(3n + 3),
+.terminal-switch:nth-of-type(3n + 4) {
+  margin-left: var(--spacing-2);
+}
+.terminal-switch {
+  width: var(--terminal-size-lamp);
+  height: var(--terminal-size-switch);
+  border: var(--border-thin) solid var(--color-ink);
+  border-radius: var(--spacing-1);
+  background-color: var(--color-cream);
+  box-shadow: 0 var(--border-thick) 0 var(--color-ink);
+}
+.terminal-switch:nth-of-type(6n + 1),
+.terminal-switch:nth-of-type(6n + 2),
+.terminal-switch:nth-of-type(6n + 3) {
+  background-color: var(--color-red);
+}
+.terminal-switch[data-down='true'] {
+  transform: translateY(var(--border-thick));
+  box-shadow: none;
+}
+
+/* The chin: name plate, stripes, vents and the power key. */
+.terminal-chin {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-3);
+  padding-inline: var(--spacing-2);
+  background-color: var(--color-cream);
+}
+.terminal-plate {
+  padding: var(--spacing-2);
+  border-radius: var(--radius-key);
+  background-color: var(--color-ink);
+  color: var(--color-cream);
+  font-size: var(--text-label);
+  font-weight: var(--font-weight-heavy);
+  line-height: var(--leading-none);
+  letter-spacing: var(--tracking-name);
+}
+.terminal-stripes,
+.terminal-vents {
+  display: none;
+}
+.terminal-stripes {
+  gap: var(--border-thin);
+  width: var(--spacing-12);
+
+  @variant terminal-laptop {
+    display: grid;
+  }
+}
+.terminal-stripes i {
+  height: var(--spacing-1);
+  border-radius: var(--border-thin);
+  background-color: var(--color-orange);
+}
+.terminal-stripes i:nth-child(2) {
+  background-color: var(--color-sun);
+}
+.terminal-stripes i:nth-child(3) {
+  background-color: var(--color-red);
+}
+.terminal-stripes i:nth-child(4) {
+  background-color: var(--color-teal);
+}
+.terminal-vents {
+  flex: 1;
+  height: var(--spacing-4);
+  opacity: 0.5;
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--color-ink) 0 var(--border-thick),
+    transparent var(--border-thick) calc(var(--border-thick) + var(--spacing-2))
+  );
+
+  @variant terminal-laptop {
+    display: block;
+  }
 }
 .terminal-off {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
   min-height: var(--touch);
   padding-inline: var(--spacing-3);
+  border-radius: var(--radius-key);
+  background: transparent;
+  color: var(--color-ink);
+  font-size: var(--text-label);
+  font-weight: var(--font-weight-heavy);
+  letter-spacing: var(--tracking-label);
+  white-space: pre;
+  cursor: pointer;
+
+  @variant terminal-laptop {
+    min-height: var(--control-small);
+  }
+}
+.terminal-off::before {
+  content: '';
+  width: var(--spacing-3);
+  height: var(--spacing-3);
+  margin-right: var(--spacing-2);
+  border: var(--border-thin) solid var(--color-ink);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-orange);
+}
+.terminal-off:hover {
+  background-color: var(--terminal-bezel);
+}
+
+/* Powering off: the picture goes, then the console sinks. */
+.terminal[data-phase='closing'] {
+  pointer-events: none;
+
+  & .terminal-dim {
+    opacity: 0;
+    transition: opacity var(--terminal-time-power-off) linear;
+  }
+  & .terminal-picture {
+    animation: terminal-power-off var(--terminal-time-power-off) var(--ease-linear) forwards;
+  }
+  & .terminal-console {
+    animation: terminal-sink var(--terminal-time-power-off) var(--ease-leave)
+      var(--terminal-time-sink-delay) forwards;
+  }
+}
+
+@keyframes terminal-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes terminal-rise {
+  from {
+    transform: translateY(115%);
+  }
+}
+@keyframes terminal-sink {
+  to {
+    transform: translateY(120%);
+  }
+}
+/* A dot, a line, the picture. It brightens once; nothing flashes. */
+@keyframes terminal-power-on {
+  0% {
+    transform: scale(0, 0.006);
+    filter: brightness(7);
+  }
+  30% {
+    transform: scale(1, 0.006);
+    filter: brightness(7);
+  }
+  70% {
+    transform: none;
+    filter: brightness(2);
+  }
+}
+@keyframes terminal-power-off {
+  0% {
+    transform: none;
+  }
+  45% {
+    transform: scale(1, 0.006);
+    filter: brightness(6);
+  }
+  85% {
+    transform: scale(0.02, 0.006);
+    filter: brightness(9);
+  }
+  100% {
+    transform: scale(0, 0);
+  }
+}
+
+/* Reduced motion: it fades in and out, and nothing moves. */
+.terminal-console,
+.terminal-dim {
+  @variant calm {
+    animation: terminal-fade var(--duration-reduced) linear;
+  }
+}
+.terminal-picture {
+  @variant calm {
+    animation: none;
+  }
 }
 .terminal[data-phase='closing'] {
-  opacity: 0;
-  transition: opacity var(--duration-reduced) linear;
+  @variant calm {
+    opacity: 0;
+    transition: opacity var(--duration-reduced) linear;
+
+    & .terminal-console,
+    & .terminal-picture {
+      animation: none;
+    }
+  }
+}
+
+/* The visitor's own colours: no glow, scan lines or gloss, and lamps show by filling. */
+@media (forced-colors: active) {
+  .terminal-screen::before,
+  .terminal-screen::after,
+  .terminal-grain {
+    display: none;
+  }
+  .terminal-picture {
+    text-shadow: none;
+  }
+  .terminal-screen,
+  .terminal-console,
+  .terminal-off {
+    border: var(--border-thin) solid CanvasText;
+  }
+  .terminal-lamp,
+  .terminal-switch {
+    forced-color-adjust: none;
+    background-color: Canvas;
+    border-color: CanvasText;
+    box-shadow: none;
+  }
+  .terminal-lamp[data-on='true'],
+  .terminal-switch[data-down='true'] {
+    background-color: CanvasText;
+  }
 }

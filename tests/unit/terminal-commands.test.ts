@@ -139,9 +139,9 @@ describe('names that lead nowhere', () => {
     ])
   })
   test('what was typed is only ever text', () => {
-    const typed = '<img src=x onerror=alert(1)>x'
-    const { lines } = run(`cat ${typed}`, laptop)
-    expect(lines).toMatchObject([{ kind: 'text', parts: [expect.any(String)] }])
+    const typed = '<img src=x onerror=alert(1)>'
+    const { lines } = run(`cat "${typed}"`, laptop)
+    expect(lines).toMatchObject([{ kind: 'text', parts: [`cat: ${typed}: not found. Try ls`] }])
   })
 })
 

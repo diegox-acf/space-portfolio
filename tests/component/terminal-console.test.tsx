@@ -1,0 +1,372 @@
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { StrictMode } from 'react'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { profile, projects } from '../../content/index.ts'
+import { Console } from '../../src/terminal/console.tsx'
+import { resetVisitSession } from '../../src/terminal/session.ts'
+import { terminal } from '../../tokens/generated/terminal.ts'
+
+// contracts/terminal-dom.md and contracts/shell.md › Keys, Boot log. What needs real sizes (columns,
+// scrolling, both layouts) is in tests/e2e/terminal.spec.ts.
+vi.mock('next/navigation', () => ({ usePathname: () => '/about', useRouter: () => ({}) }))
+
+let device = { laptop: true, touch: false, reduce: true }
+const listeners = new Set<() => void>()
+const matches = (query: string) =>
+  query === terminal.laptop
+    ? device.laptop
+    : query.includes('coarse')
+      ? device.touch
+      : query.includes('reduced-motion') && device.reduce
+const change = (next: Partial<typeof device>) =>
+  act(() => {
+    device = { ...device, ...next }
+    listeners.forEach((listener) => listener())
+  })
+
+const onExit = vi.fn()
+const onGone = vi.fn()
+const show = () => render(<Console phase="open" onExit={onExit} onGone={onGone} />)
+const line = () => screen.getByRole<HTMLInputElement>('textbox', { name: 'Command' })
+const output = () => screen.getByRole('log', { name: 'Output' })
+const typeIn = (text: string) => userEvent.type(line(), text)
+const blocks = () => [...output().querySelectorAll<HTMLElement>('.terminal-block')]
+const last = () => blocks().at(-1)!
+
+/** A screen of 100 px with 300 px of text, which jsdom doesn't lay out. */
+function withMore() {
+  const size = (name: string, value: number) =>
+    vi.spyOn(output(), name as 'scrollHeight', 'get').mockReturnValue(value)
+  size('scrollHeight', 300)
+  size('clientHeight', 100)
+  output().scrollTop = 0
+  fireEvent.scroll(output())
+}
+
+beforeEach(() => {
+  device = { laptop: true, touch: false, reduce: true }
+  listeners.clear()
+  vi.stubGlobal('matchMedia', (query: string) => ({
+    get matches() {
+      return matches(query)
+    },
+    addEventListener: (_: string, listener: () => void) => listeners.add(listener),
+    removeEventListener: (_: string, listener: () => void) => listeners.delete(listener),
+  }))
+  // The preference keeps its first query for the whole page.
+  document.documentElement.dataset.motion = 'reduce'
+  resetVisitSession()
+  onExit.mockReset()
+  onGone.mockReset()
+})
+afterEach(() => {
+  vi.useRealTimers()
+  vi.unstubAllGlobals()
+  delete document.documentElement.dataset.motion
+})
+
+describe('typing', () => {
+  test('the command line has the focus; Enter runs the line and empties it', async () => {
+    show()
+    expect(line()).toHaveFocus()
+    await typeIn('whoami{Enter}')
+    expect(line()).toHaveValue('')
+    expect(within(last()).getByText(profile.fullName)).toBeInTheDocument()
+    expect(last()).toHaveTextContent('whoami')
+  })
+
+  test('↑ and ↓ go through the commands and give back what was being typed', async () => {
+    show()
+    await typeIn('ls{Enter}date{Enter}hal')
+    await userEvent.keyboard('{ArrowUp}')
+    expect(line()).toHaveValue('date')
+    await userEvent.keyboard('{ArrowUp}{ArrowUp}')
+    expect(line()).toHaveValue('ls')
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}')
+    expect(line()).toHaveValue('hal')
+  })
+
+  test('a letter typed on the text goes to the command line', async () => {
+    show()
+    act(() => output().focus())
+    await userEvent.keyboard('l')
+    expect(line()).toHaveFocus()
+    expect(line()).toHaveValue('l')
+  })
+
+  test('not a shortcut, and not while an accent is being composed', () => {
+    show()
+    act(() => output().focus())
+    fireEvent.keyDown(output(), { key: 'c', ctrlKey: true })
+    expect(output()).toHaveFocus()
+    act(() => line().focus())
+    fireEvent.keyDown(line(), { key: 'Escape', isComposing: true })
+    expect(onExit).not.toHaveBeenCalled()
+  })
+
+  test('what is typed, the text and the folder are kept over closing', async () => {
+    const { unmount } = show()
+    await typeIn('cd projects{Enter}cat pro')
+    unmount()
+    show()
+    expect(line()).toHaveValue('cat pro')
+    expect(last()).toHaveTextContent('cd projects')
+    expect(screen.getByRole('dialog')).toHaveAttribute('data-cwd', '/projects')
+  })
+
+  test('exit and Esc close it, clear empties the text', async () => {
+    show()
+    await typeIn('clear{Enter}')
+    expect(blocks()).toHaveLength(0)
+    await typeIn('exit{Enter}')
+    expect(onExit).toHaveBeenCalledTimes(1)
+    await userEvent.keyboard('{Escape}')
+    expect(onExit).toHaveBeenCalledTimes(2)
+  })
+
+  test('nothing typed reaches the page', async () => {
+    const page = vi.fn()
+    window.addEventListener('keydown', page)
+    show()
+    await typeIn('ls{Enter}')
+    window.removeEventListener('keydown', page)
+    expect(page).not.toHaveBeenCalled()
+  })
+})
+
+describe('more text than the screen', () => {
+  const at = () => output().scrollTop
+  test('MORE shows; Space on an empty line and the paging keys turn the page', async () => {
+    show()
+    const more = () => document.querySelector('.terminal-more')
+    expect(more()).toHaveAttribute('data-on', 'false')
+    withMore()
+    expect(more()).toHaveAttribute('data-on', 'true')
+    await userEvent.keyboard(' ')
+    expect(at()).toBeGreaterThan(0)
+    expect(line()).toHaveValue('')
+    const first = at()
+    await userEvent.keyboard('{PageDown}')
+    expect(at()).toBeGreaterThan(first)
+    await userEvent.keyboard('{PageUp}{PageUp}')
+    expect(at()).toBe(0)
+  })
+
+  test('Space on a typed line types', async () => {
+    show()
+    withMore()
+    await typeIn('cat about')
+    expect(line()).toHaveValue('cat about')
+    expect(at()).toBe(0)
+  })
+
+  test('without MORE, Space types', async () => {
+    show()
+    await userEvent.keyboard(' ')
+    expect(line()).toHaveValue(' ')
+  })
+})
+
+describe('names to press', () => {
+  test('one runs its command, and the focus goes to the command line', async () => {
+    show()
+    await typeIn('ls{Enter}')
+    await userEvent.click(within(last()).getByRole('button', { name: 'projects/' }))
+    expect(last()).toHaveTextContent('cd projects')
+    expect(screen.getByRole('dialog')).toHaveAttribute('data-cwd', '/projects')
+    expect(line()).toHaveFocus()
+  })
+
+  test('on touch the text gets the focus, so the keyboard stays closed', async () => {
+    device = { laptop: false, touch: true, reduce: true }
+    show()
+    expect(output()).toHaveFocus()
+    await typeIn('ls{Enter}')
+    await userEvent.click(within(last()).getByRole('button', { name: 'about' }))
+    expect(output()).toHaveFocus()
+  })
+
+  test('only those of the last command are in the Tab order', async () => {
+    show()
+    await typeIn('ls{Enter}ls projects{Enter}')
+    const [before, now] = blocks().slice(-2)
+    const stops = (block: HTMLElement) =>
+      within(block)
+        .getAllByRole('button')
+        .map((button) => button.tabIndex)
+    expect(new Set(stops(before!))).toEqual(new Set([-1]))
+    expect(stops(now!)).toEqual(projects.map(() => 0))
+  })
+
+  test('a placeholder address is text', async () => {
+    show()
+    await typeIn('cat contact{Enter}')
+    expect(last()).toHaveTextContent(profile.links[0]!.label)
+    expect(within(last()).queryAllByRole('link')).toHaveLength(0)
+  })
+
+  test('what was typed is only ever text', async () => {
+    show()
+    await userEvent.click(line())
+    await userEvent.paste('cat "<img src=x>"')
+    await userEvent.keyboard('{Enter}')
+    expect(output().querySelector('img')).toBeNull()
+    expect(last()).toHaveTextContent('cat: <img src=x>: not found. Try ls')
+  })
+})
+
+test('each result joins the live region once, whole', async () => {
+  show()
+  expect(output()).toHaveAttribute('aria-live', 'polite')
+  const added: Node[] = []
+  const watch = new MutationObserver((changes) =>
+    changes.forEach((c) => added.push(...c.addedNodes)),
+  )
+  watch.observe(output(), { childList: true, subtree: true, characterData: true })
+  await typeIn('whoami{Enter}')
+  await typeIn('abc')
+  await act(async () => {})
+  watch.disconnect()
+  expect(added).toEqual([last()])
+})
+
+describe('the boot log', () => {
+  const end = 'TYPE help FOR COMMANDS'
+  const lit = () => screen.getByRole('dialog').hasAttribute('data-booting')
+  const move = () => {
+    device.reduce = false
+    delete document.documentElement.dataset.motion
+  }
+
+  /** In small steps, so each line is drawn before the next one is due. */
+  const pass = (ms: number) => {
+    for (let t = 0; t < ms; t += 10) act(() => void vi.advanceTimersByTime(10))
+  }
+
+  test('with reduced motion it prints whole, hidden from screen readers, once a visit', () => {
+    const { unmount } = show()
+    expect(screen.getByText(end).closest('[aria-hidden="true"]')).not.toBeNull()
+    expect(lit()).toBe(false)
+    unmount()
+    show()
+    expect(screen.getAllByText(end)).toHaveLength(1)
+  })
+
+  test('line by line, within 4 s', () => {
+    vi.useFakeTimers()
+    move()
+    show()
+    expect(lit()).toBe(true)
+    expect(screen.queryByText(end)).toBeNull()
+    pass(1500)
+    expect(screen.getByText(/MEMORY 64K/)).toBeInTheDocument()
+    expect(screen.queryByText(end)).toBeNull()
+    pass(2500)
+    expect(screen.getByText(end)).toBeInTheDocument()
+    expect(lit()).toBe(false)
+  })
+
+  test('it plays in strict mode too', () => {
+    move()
+    render(
+      <StrictMode>
+        <Console phase="open" onExit={onExit} onGone={onGone} />
+      </StrictMode>,
+    )
+    expect(lit()).toBe(true)
+    expect(blocks()).toHaveLength(1)
+  })
+
+  test('a letter finishes it and is typed; Enter only finishes it', async () => {
+    move()
+    show()
+    await userEvent.keyboard('l')
+    expect(screen.getByText(end)).toBeInTheDocument()
+    expect(line()).toHaveValue('l')
+    expect(lit()).toBe(false)
+  })
+
+  test('Enter only finishes it, a tap too, and Esc closes', async () => {
+    move()
+    const { unmount } = show()
+    await userEvent.keyboard('{Enter}')
+    expect(lit()).toBe(false)
+    expect(blocks()).toHaveLength(1)
+    unmount()
+    resetVisitSession()
+    const second = show()
+    fireEvent.pointerDown(output())
+    expect(lit()).toBe(false)
+    second.unmount()
+    resetVisitSession()
+    show()
+    await userEvent.keyboard('{Escape}')
+    expect(onExit).toHaveBeenCalled()
+  })
+
+  test('reduced motion switched on while it plays: whole at once', () => {
+    move()
+    show()
+    expect(lit()).toBe(true)
+    document.documentElement.dataset.motion = 'reduce'
+    change({ reduce: true })
+    expect(lit()).toBe(false)
+    expect(screen.getByText(end)).toBeInTheDocument()
+  })
+})
+
+describe('lamps, switches and Off', () => {
+  const shown = (name: string) =>
+    document.querySelector(`.terminal-lamps[data-name="${name}"]`)!.getAttribute('data-bits')
+
+  test('DATA shows the last character, ADDRESS the place in the history', async () => {
+    show()
+    await typeIn('ls{Enter}s')
+    expect(shown('DATA')).toBe('01110011')
+    expect(shown('ADDRESS')).toBe('000000000001')
+    await userEvent.keyboard('{ArrowUp}')
+    expect(shown('ADDRESS')).toBe('000000000000')
+    expect(document.querySelector('.terminal-panel')).toHaveAttribute('aria-hidden', 'true')
+  })
+
+  test('three switches flick on a command, none with reduced motion', async () => {
+    vi.useFakeTimers()
+    const down = () => document.querySelectorAll('.terminal-switch[data-down="true"]').length
+    const enter = () => {
+      fireEvent.change(line(), { target: { value: 'ls' } })
+      fireEvent.submit(line().closest('form')!)
+    }
+    show()
+    enter()
+    expect(down()).toBe(0)
+    delete document.documentElement.dataset.motion
+    change({ reduce: false })
+    enter()
+    expect(down()).toBe(3)
+    act(() => void vi.advanceTimersByTime(terminal.time.switch))
+    expect(down()).toBe(0)
+  })
+
+  test('Off names what it does after its own text', async () => {
+    show()
+    const off = screen.getByRole('button', { name: 'OFF · ESC, turn off the terminal' })
+    await userEvent.click(off)
+    expect(onExit).toHaveBeenCalled()
+    change({ laptop: false })
+    expect(screen.getByRole('button', { name: 'OFF, turn off the terminal' })).toBeInTheDocument()
+  })
+})
+
+test('another layout keeps the text, the typed line and the focus', async () => {
+  show()
+  await typeIn('ls{Enter}cat pro')
+  const text = output().textContent
+  change({ laptop: false })
+  expect(line()).toHaveValue('cat pro')
+  expect(line()).toHaveFocus()
+  expect(blocks()).toHaveLength(2)
+  expect(output().textContent).not.toBe('')
+  change({ laptop: true })
+  expect(output().textContent).toBe(text)
+})

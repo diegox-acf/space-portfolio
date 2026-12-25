@@ -23,6 +23,9 @@
   --terminal-size-short: 260px;
   --terminal-size-scan: 3px;
   --terminal-size-glow: 9px;
+  --terminal-size-curve: 26px;
+  --terminal-size-lamp: 13px;
+  --terminal-size-switch: 20px;
   --terminal-time-power-on: 750ms;
   --terminal-time-power-on-delay: 300ms;
   --terminal-time-power-off: 400ms;

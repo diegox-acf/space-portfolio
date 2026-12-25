@@ -3,30 +3,88 @@
 // The console (contracts/terminal-dom.md), downloaded on its first opening (D-111). A native modal
 // dialog as large as the window: the browser keeps everything behind out of reach. The host
 // (plain/terminal-host.tsx) opens it, and hears here that it wants to close and that it is off.
-import { useEffect, useLayoutEffect, useRef, type FormEvent, type KeyboardEvent } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type KeyboardEvent,
+  type MouseEvent,
+  type PointerEvent,
+} from 'react'
+import { useStore } from 'zustand'
+import {
+  experiments,
+  extras,
+  nowItems,
+  profile,
+  projects,
+  roles,
+  stack,
+} from '../../content/index.ts'
 import { motion } from '../../tokens/generated/tokens.ts'
 import { terminal } from '../../tokens/generated/terminal.ts'
-import { reducedMotion } from '../plain/motion-preference.ts'
+import { onReducedMotionChange, reducedMotion } from '../plain/motion-preference.ts'
 import type { ConsoleProps } from '../plain/terminal-host.tsx'
-import { parse } from './parse.ts'
+import { CommandLine } from './command-line.tsx'
+import { prompt, run } from './commands.ts'
+import { Output } from './output.tsx'
+import { Panel } from './panel.tsx'
+import { visitSession } from './session.ts'
+import { buildTree } from './tree.ts'
+import { useBoot } from './use-boot.ts'
+import { useMedia } from './use-media.ts'
+import { PROBE, useScreen } from './use-screen.ts'
 import './terminal.css'
 
 /** Finds this chunk in the build (scripts/check-size.ts). */
 export const TERMINAL_MARKER = 'sp:terminal-entry'
 
+const tree = buildTree({ projects, experiments, extras, roles, stack, nowItems })
 const touch = () => window.matchMedia('(pointer: coarse)').matches
 
+/** Keys that would do something else than finish the boot log. */
+const ONLY_FINISH = ['Enter', ' ', 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown']
+
 export function Console({ phase, onExit, onGone }: ConsoleProps) {
+  const [session] = useState(visitSession)
+  const { cwd, blocks, position } = useStore(session)
+  const phone = !useMedia(terminal.laptop)
+  const still = useSyncExternalStore(onReducedMotionChange, reducedMotion)
+  const [typed, setTyped] = useState(() => session.getState().draft)
+  const [commands, setCommands] = useState(0)
+  const boot = useBoot(session, { phone, still })
+
   const dialog = useRef<HTMLDialogElement>(null)
   const output = useRef<HTMLDivElement>(null)
   const line = useRef<HTMLInputElement>(null)
+  const probe = useRef<HTMLSpanElement>(null)
+  const pressedBy = useRef('mouse')
+  const { columns, more, turn } = useScreen(output, probe, {
+    last: blocks.at(-1)?.id,
+    step: boot.step,
+    phone,
+  })
+
+  /** On touch the text gets the focus, so the phone's keyboard stays closed (D-107). */
+  const rest = useCallback(() => {
+    const target = touch() ? output : line
+    target.current?.focus({ preventScroll: true })
+  }, [])
 
   useLayoutEffect(() => {
     if (!dialog.current?.open) dialog.current?.showModal()
-    // On touch the text gets the focus, so the phone's keyboard stays closed (D-107).
-    const first = touch() ? output : line
-    first.current?.focus({ preventScroll: true })
-  }, [])
+    rest()
+  }, [rest])
+
+  // What is on the line is there again on the next opening.
+  const draft = useRef(typed)
+  useEffect(() => {
+    draft.current = typed
+  }, [typed])
+  useEffect(() => () => session.getState().leave(draft.current), [session])
 
   // Powering off: the picture goes, then the console sinks.
   useEffect(() => {
@@ -38,21 +96,72 @@ export function Console({ phase, onExit, onGone }: ConsoleProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- one timer per power-off
   }, [phase])
 
+  // The host makes `onExit` anew on every render; the printed blocks must not be drawn again for it.
+  const exit = useRef(onExit)
+  useEffect(() => {
+    exit.current = onExit
+  }, [onExit])
+
+  const execute = useCallback(
+    (command: string) => {
+      const { history, cwd: folder, ran, goTo, read, clear } = session.getState()
+      const { lines, effect } = run(command, {
+        tree,
+        cwd: folder,
+        phone,
+        today: new Date(),
+        history,
+      })
+      ran(command, lines)
+      setCommands((count) => count + 1)
+      if (effect?.do === 'cd') goTo(effect.to)
+      if (effect?.do === 'read') read(effect.place)
+      if (effect?.do === 'clear') clear()
+      if (effect?.do === 'exit') exit.current()
+    },
+    [session, phone],
+  )
+  const onName = useCallback(
+    (command: string) => {
+      execute(command)
+      // The pressed name leaves the Tab order.
+      rest()
+    },
+    [execute, rest],
+  )
+
+  const onKeyDownCapture = (event: KeyboardEvent) => {
+    if (!boot.booting) return
+    boot.finish()
+    if (!ONLY_FINISH.includes(event.key)) return
+    event.preventDefault()
+    event.stopPropagation()
+  }
   const onKeyDown = (event: KeyboardEvent) => {
     // Nothing typed here reaches the page or the flight.
     event.stopPropagation()
-    if (event.key !== 'Escape' || event.nativeEvent.isComposing) return
-    event.preventDefault()
-    onExit()
+    const { key, ctrlKey, altKey, metaKey, target, nativeEvent } = event
+    if (nativeEvent.isComposing) return
+    if (key === 'Escape') {
+      event.preventDefault()
+      onExit()
+      return
+    }
+    // A letter typed on the text belongs on the command line; Space stays with names and scrolling.
+    const types = key.length === 1 && key !== ' ' && !ctrlKey && !altKey && !metaKey
+    if (types && output.current?.contains(target as Node)) line.current?.focus()
   }
 
-  const onSubmit = (event: FormEvent) => {
-    event.preventDefault()
-    const typed = line.current
-    if (!typed) return
-    const { verb } = parse(typed.value)
-    typed.value = ''
-    if (verb === 'exit') onExit()
+  const onPointerDown = (event: PointerEvent) => {
+    pressedBy.current = event.pointerType
+    if (boot.booting) boot.finish()
+  }
+  /** A click on empty glass goes to the command line, unless it selected text. */
+  const onGlass = (event: MouseEvent) => {
+    if (pressedBy.current === 'touch') return
+    if ((event.target as Element).closest('button, a, input')) return
+    if (window.getSelection()?.isCollapsed === false) return
+    line.current?.focus({ preventScroll: true })
   }
 
   return (
@@ -63,6 +172,9 @@ export function Console({ phase, onExit, onGone }: ConsoleProps) {
       aria-describedby="terminal-hint"
       data-phase={phase}
       data-entry={TERMINAL_MARKER}
+      data-booting={boot.booting || undefined}
+      data-cwd={cwd}
+      onKeyDownCapture={onKeyDownCapture}
       onKeyDown={onKeyDown}
       onKeyUp={(event) => event.stopPropagation()}
       // Android's back gesture, and any other close request.
@@ -82,35 +194,54 @@ export function Console({ phase, onExit, onGone }: ConsoleProps) {
       </p>
       <div className="terminal-dim" />
       <div className="terminal-console">
-        <div className="terminal-screen">
-          <div
-            ref={output}
-            className="terminal-output"
-            role="log"
-            aria-label="Output"
-            aria-live="polite"
-            tabIndex={0}
-          />
-          <form className="terminal-line" onSubmit={onSubmit}>
-            <input
-              ref={line}
-              className="terminal-input"
-              type="text"
-              aria-label="Command"
-              maxLength={terminal.limit.characters}
-              autoComplete="off"
-              autoCapitalize="none"
-              autoCorrect="off"
-              spellCheck={false}
-              enterKeyHint="go"
-            />
-          </form>
+        <div className="terminal-bezel">
+          <div className="terminal-screen" onPointerDown={onPointerDown} onClick={onGlass}>
+            <div className="terminal-picture">
+              <span ref={probe} className="terminal-probe" aria-hidden="true">
+                {PROBE}
+              </span>
+              <Output
+                ref={output}
+                blocks={blocks}
+                upTo={boot.upTo}
+                phone={phone}
+                columns={columns}
+                onRun={onName}
+              />
+              <CommandLine
+                ref={line}
+                prompt={prompt(cwd, phone)}
+                typed={typed}
+                more={more && !boot.booting}
+                onType={setTyped}
+                onRun={() => {
+                  execute(typed)
+                  setTyped('')
+                }}
+                onHistory={(way) => setTyped(session.getState()[way](typed))}
+                onTurn={turn}
+              />
+            </div>
+          </div>
         </div>
+        <Panel position={position} typed={typed} commands={commands} still={still} />
         <div className="terminal-chin">
+          <span className="terminal-plate" aria-hidden="true">
+            {profile.nickname.toUpperCase()}·1
+          </span>
+          <span className="terminal-stripes" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+            <i />
+          </span>
+          <span className="terminal-vents" aria-hidden="true" />
           <button type="button" className="terminal-off" onClick={onExit}>
-            OFF<span className="sr-only">, turn off the terminal</span>
+            OFF{phone ? '' : ' · ESC'}
+            <span className="sr-only">, turn off the terminal</span>
           </button>
         </div>
+        <div className="terminal-grain" aria-hidden="true" />
       </div>
     </dialog>
   )

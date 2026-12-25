@@ -21,7 +21,7 @@ import {
 } from 'react'
 import { usePathname } from 'next/navigation'
 import type { PerspectiveCamera } from 'three'
-import { onMotionChange, reducedMotion } from '../plain/motion-preference.ts'
+import { onReducedMotionChange, reducedMotion } from '../plain/motion-preference.ts'
 import { swapTo, switchToPlain } from '../plain/switch-view.ts'
 import { destinations } from '../lib/destinations.ts'
 import {
@@ -204,19 +204,6 @@ function findWordmark(): Wordmark | null {
   const glyphs = wordmark ? [...wordmark.querySelectorAll<HTMLElement>('[data-glyph]')] : []
   if (!hero || !wordmark || !baseline || glyphs.length !== GLYPHS) return null
   return { hero, wordmark, baseline, glyphs }
-}
-
-const REDUCE = '(prefers-reduced-motion: reduce)'
-
-/** Calls `listener` when reduced motion changes: the device setting or the site's switch. */
-function subscribeMotion(listener: () => void) {
-  const media = window.matchMedia(REDUCE)
-  media.addEventListener('change', listener)
-  const stop = onMotionChange(listener)
-  return () => {
-    media.removeEventListener('change', listener)
-    stop()
-  }
 }
 
 /** Puts the HTML name back whole and at rest: on reduced motion, on unmount. */
@@ -492,7 +479,7 @@ function ObservatoryScene({ tier, trail, ink, onFirstFrame, onDrawn, onFail }: S
     })
 
     // Reduced motion changed: the name is whole at once; turning it off starts from `whole`.
-    const stopMotion = subscribeMotion(() => {
+    const stopMotion = onReducedMotionChange(() => {
       loopTime.current = 0
       tagline.reset()
       restore(mark)
@@ -533,7 +520,7 @@ function ObservatoryScene({ tier, trail, ink, onFirstFrame, onDrawn, onFail }: S
   // Lowers the tier one step when the frame rate stays low (data-model.md › Device tier). Only
   // while the loop moves (held still, frames are sparse and would read as slow), and started
   // over after every pause, whose gap would otherwise count as one very slow sample.
-  const still = useSyncExternalStore(subscribeMotion, reducedMotion, () => true)
+  const still = useSyncExternalStore(onReducedMotionChange, reducedMotion, () => true)
   return still ? null : (
     <PerformanceMonitor key={resumes} onDecline={() => modeStore().getState().dropTier()} />
   )

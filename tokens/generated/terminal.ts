@@ -26,6 +26,9 @@ export const terminal = {
     short: 260,
     scan: 3,
     glow: 9,
+    curve: 26,
+    lamp: 13,
+    switch: 20,
   },
   time: {
     powerOn: 750,
