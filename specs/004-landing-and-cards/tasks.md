@@ -190,8 +190,8 @@
 - [x] T087 Then `ecc:e2e-runner` to review the new specs for flakiness (report only); fix in the main session
 - [x] T088 Run every quickstart scenario that no automated test covers; update `specs/004-landing-and-cards/quickstart.md` if a step changed
 - [ ] T089 Diego's real-device checks (quickstart › By hand): the look against the studies, 60 fps on the laptop and 30+ fps on the Android phone at the start, at Earth and during S4, a shared link within 2.5 s, a screen reader pass
-- [ ] T090 With Diego's OK, the full Playwright run (`pnpm test:e2e`); fix any failure, record the results in the pull request description
-- [ ] T091 Run `/speckit-converge`; implement any tasks it appends
+- [x] T090 With Diego's OK, the full Playwright run (`pnpm test:e2e`); fix any failure, record the results in the pull request description. **Done 2026-12-25**, one worker at low priority, CI limits: 819 passed, 70 skipped, 0 failed, 1 passed on its retry (T093), 32 minutes
+- [x] T091 Run `/speckit-converge`; implement any tasks it appends
 - [ ] T092 Diego approves feature 04; update the status lines in `CLAUDE.md` and `docs/README.md`; then the commit, push and pull request into `main` when Diego asks
 
 ---
@@ -286,3 +286,8 @@ From `docs/engineering/sdd-workflow.md`:
 | **T047, T049** (the landing camera: sides, what is in the way, moving bodies) | `xhigh`, for those tasks only |
 | **T050, T073** (the address rules on the way in and out, and Back and Forward) | `xhigh`, for those tasks only |
 | **T068–T071** (the invisible mount, S4, and the page winning) | `xhigh`, for those tasks only |
+
+## Phase 8: Convergence
+
+- [x] T093 Drop the check that "Enter the universe" doesn't exist from tests/e2e/navigation.spec.ts: the button has existed since feature 02, so the test passed only by timing, per FR-034 (contradicts)
+- [x] T094 Say in specs/004-landing-and-cards/contracts/routes.md what rules 15 and 25 do since the final reviews: a flight to the next mission ends before `/dev/null` opens, and the view choice is written when S4 starts, per FR-026 and FR-034 (contradicts)

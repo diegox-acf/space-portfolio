@@ -58,7 +58,6 @@ test('home sections link to their item pages', async ({ page }) => {
 test('no links to things that do not exist yet (FR-007)', async ({ page }) => {
   for (const path of ['/', '/about', '/system']) {
     await page.goto(path)
-    await expect(page.getByText(/enter the universe/i)).toHaveCount(0)
     await expect(page.getByRole('link', { name: /terminal|cursor/i })).toHaveCount(0)
   }
 })
