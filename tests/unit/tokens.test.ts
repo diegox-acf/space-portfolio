@@ -3,8 +3,13 @@ import { join } from 'node:path'
 import { describe, expect, test } from 'vitest'
 import {
   CSS_OUT,
+  TERMINAL_CSS_OUT,
+  TERMINAL_TS_OUT,
   TS_OUT,
+  blend,
   buildCss,
+  buildTerminalCss,
+  buildTerminalTs,
   buildTs,
   contrastRatio,
   readTokens,
@@ -260,10 +265,116 @@ describe('feature 02 motion tokens (data-model.md › New tokens, D-062)', () =>
   })
 })
 
+describe("the terminal's own tokens (feature 005, D-109)", () => {
+  const { terminal } = tokens
+  const css = buildTerminalCss(tokens)
+  const ts = buildTerminalTs(tokens)
+
+  test('hold the picked console: S2, P2, T1, with the lighter dim amber', () => {
+    expect(terminal.colors).toMatchObject({
+      glass: '#170e03',
+      amber: '#ffb347',
+      bright: '#ffe2a8',
+      dim: '#e0a54e',
+      lampOff: '#7d3a10',
+      bezel: '#dccca6',
+    })
+    expect(terminal.size).toMatchObject({
+      console: 800,
+      screen: 430,
+      text: 21,
+      line: 23,
+      phoneText: 20,
+      phoneLine: 22,
+      row: 24,
+      left: 28,
+      bottom: 22,
+      short: 260,
+    })
+    expect(terminal.time).toEqual({
+      powerOn: 750,
+      powerOnDelay: 300,
+      powerOff: 400,
+      sinkDelay: 300,
+      switch: 180,
+      bootLine: 230,
+      drawingLine: 45,
+      plot: 6000,
+      plotFrame: 90,
+      panicStep: 420,
+      panicEnd: 900,
+      beforeTravel: 400,
+    })
+    expect(terminal.limit).toEqual({
+      characters: 200,
+      blocks: 200,
+      commands: 200,
+      plotMin: 24,
+      plotMax: 62,
+    })
+  })
+
+  test('every colour, size, time and limit reaches its own files', () => {
+    for (const [name, value] of Object.entries(terminal.colors)) {
+      expect(css).toContain(`--terminal-${name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}:`)
+      expect(css).toContain(value)
+      expect(ts).toContain(`${name}: '${value}'`)
+    }
+    expect(css).toContain('--terminal-size-console: 800px;')
+    expect(css).toContain('--terminal-size-phone-text: 20px;')
+    expect(css).toContain('--terminal-time-power-on: 750ms;')
+    for (const group of [terminal.size, terminal.time, terminal.limit])
+      for (const [name, value] of Object.entries(group)) expect(ts).toContain(`${name}: ${value}`)
+  })
+
+  test('the variables exist only inside the terminal, and in no other generated file', () => {
+    expect(css).toContain('.terminal {')
+    expect(css).not.toContain(':root')
+    for (const other of [buildCss(tokens), buildTs(tokens)]) {
+      expect(other).not.toContain('terminal')
+      for (const value of Object.values(terminal.colors)) expect(other).not.toContain(value)
+    }
+  })
+
+  test('the laptop layout needs 760 px of width and 600 px of height', () => {
+    expect(css).toContain('@custom-variant terminal-laptop {')
+    expect(css).toContain('@media (min-width: 760px) and (min-height: 600px) {')
+    expect(ts).toContain("laptop: '(min-width: 760px) and (min-height: 600px)'")
+  })
+
+  test('blend lays a see-through colour over another', () => {
+    expect(blend('#00000080', '#ffffff')).toBe('#7f7f7f')
+    expect(blend('#00000000', '#ffb347')).toBe('#ffb347')
+  })
+
+  const colours = { ...tokens.palette.colors, ...terminal.colors }
+  for (const pair of terminal.pairs) {
+    test(`${pair.fg} on ${pair.bg} (${pair.use}) reaches ${pair.min}:1`, () => {
+      const [fg, bg] = [colours[pair.fg], colours[pair.bg]]
+      expect(fg, `unknown colour ${pair.fg}`).toBeDefined()
+      expect(bg, `unknown colour ${pair.bg}`).toBeDefined()
+      expect(contrastRatio(fg!, bg!)).toBeGreaterThanOrEqual(pair.min)
+      // The hardest spot: a scan line crosses the letter, and the glass beside it is clear.
+      if (pair.bg === 'glass')
+        expect(contrastRatio(blend(terminal.colors.scan!, fg!), bg!)).toBeGreaterThanOrEqual(
+          pair.min,
+        )
+    })
+  }
+
+  test('the three ambers and the housing are all checked', () => {
+    expect(terminal.pairs.map((p) => `${p.fg}/${p.bg}`)).toEqual(
+      expect.arrayContaining(['amber/glass', 'bright/glass', 'dim/glass', 'ink/bezel']),
+    )
+  })
+})
+
 describe('generated files', () => {
   test('are up to date with tokens/*.json (run pnpm tokens)', () => {
     expect(readFileSync(CSS_OUT, 'utf8')).toBe(buildCss(tokens))
     expect(readFileSync(TS_OUT, 'utf8')).toBe(buildTs(tokens))
+    expect(readFileSync(TERMINAL_CSS_OUT, 'utf8')).toBe(buildTerminalCss(tokens))
+    expect(readFileSync(TERMINAL_TS_OUT, 'utf8')).toBe(buildTerminalTs(tokens))
   })
 })
 

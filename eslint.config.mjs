@@ -55,6 +55,18 @@ const universePatterns = [
   { regex: '(^|/)universe(/|$)', message: universeMessage },
 ]
 
+// The terminal is downloaded on its first opening, and its ambers belong to its screen (D-109, D-111).
+const terminalPatterns = [
+  {
+    regex: '(^|/)terminal/',
+    message: 'The terminal loads only through a dynamic import() of src/terminal/ (D-111).',
+  },
+  {
+    regex: 'generated/terminal(\\.|$)',
+    message: "The terminal's own tokens are only for src/terminal/ (D-109).",
+  },
+]
+
 export default defineConfig([
   ...nextVitals,
   ...nextTs,
@@ -73,7 +85,7 @@ export default defineConfig([
       'no-restricted-syntax': ['error', ...rawValues],
       // No style attributes: the page policy blocks inline styles (research R1).
       'react/forbid-dom-props': ['error', { forbid: ['style'] }],
-      'no-restricted-imports': ['error', { paths: policyPaths }],
+      'no-restricted-imports': ['error', { paths: policyPaths, patterns: terminalPatterns }],
     },
   },
   {
@@ -85,7 +97,28 @@ export default defineConfig([
       'src/lib/**/*.{ts,tsx}',
     ],
     rules: {
-      'no-restricted-imports': ['error', { paths: policyPaths, patterns: universePatterns }],
+      'no-restricted-imports': [
+        'error',
+        { paths: policyPaths, patterns: [...universePatterns, ...terminalPatterns] },
+      ],
+    },
+  },
+  {
+    files: ['src/terminal/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: policyPaths,
+          patterns: [
+            ...universePatterns,
+            {
+              group: ['react-markdown', 'remark*', 'rehype*'],
+              message: 'Half the budget: use src/terminal/markdown.ts (D-111).',
+            },
+          ],
+        },
+      ],
     },
   },
   {

@@ -22,9 +22,9 @@
 
 **Purpose**: the terminal's own tokens and font, and the import rules that keep it apart.
 
-- [ ] T001 Write failing tests in `tests/unit/tokens.test.ts` for data-model.md › Tokens: every colour, size, time and limit of `tokens/terminal.json` reaches `tokens/generated/terminal.css` and `terminal.ts` and no other generated file; the contrast pairs hold 4.5:1 on clear glass and under a scan line. Then add `tokens/terminal.json`, teach `scripts/tokens.ts` the new file, and run `pnpm tokens`
-- [ ] T002 [P] Add the font: `src/terminal/vt323.woff2` (Google Fonts VT323 v18, Latin, `https://fonts.gstatic.com/s/vt323/v18/pxiKyp0ihIEF2isfFJU.woff2`, 17,936 bytes, SHA-256 `8ddbebcc1048154132e1d78eb9b1f7850bca1b7d857035ccf1cb4318ebc615b6`) and its licence as `src/terminal/VT323-OFL.txt`. Credit it in `content/colophon.ts` next to "Type", with its licence and source, and run `pnpm check:content`
-- [ ] T003 [P] Give `src/terminal/` the plain code's import rules in `eslint.config.mjs`, plus `react-markdown`, and allow `tokens/generated/terminal` only there (contracts/commands.md › `pnpm lint`)
+- [x] T001 Write failing tests in `tests/unit/tokens.test.ts` for data-model.md › Tokens: every colour, size, time and limit of `tokens/terminal.json` reaches `tokens/generated/terminal.css` and `terminal.ts` and no other generated file; the contrast pairs hold 4.5:1 on clear glass and under a scan line. Then add `tokens/terminal.json`, teach `scripts/tokens.ts` the new file, and run `pnpm tokens`
+- [x] T002 [P] Add the font: `src/terminal/vt323.woff2` (Google Fonts VT323 v18, Latin, `https://fonts.gstatic.com/s/vt323/v18/pxiKyp0ihIEF2isfFJU.woff2`, 17,936 bytes, SHA-256 `8ddbebcc1048154132e1d78eb9b1f7850bca1b7d857035ccf1cb4318ebc615b6`) and its licence as `src/terminal/VT323-OFL.txt`. Credit it in `content/colophon.ts` next to "Type", with its licence and source, and run `pnpm check:content`
+- [x] T003 [P] Give `src/terminal/` the plain code's import rules in `eslint.config.mjs`, plus `react-markdown`, and allow `tokens/generated/terminal` only there (contracts/commands.md › `pnpm lint`)
 
 ---
 

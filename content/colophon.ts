@@ -62,7 +62,14 @@ export const colophon: Colophon = {
     },
     {
       title: 'Credits',
-      items: [{ label: 'Type', note: 'the system fonts of your device' }],
+      items: [
+        { label: 'Type', note: 'the system fonts of your device' },
+        {
+          label: 'VT323',
+          note: 'the font of the terminal, by Peter Hull, under the SIL Open Font License 1.1',
+          href: 'https://fonts.google.com/specimen/VT323',
+        },
+      ],
     },
     {
       title: 'Licences',
