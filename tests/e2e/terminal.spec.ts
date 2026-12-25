@@ -1,10 +1,12 @@
 import type { Page } from '@playwright/test'
+import { projects } from '../../content/index.ts'
 import { destinations } from '../../src/lib/destinations.ts'
 import { flightHud, expect, test, waitForUniverse } from './support/universe.ts'
 import { HELD_BACK, landAt, pickInAutopilot } from './support/flight.ts'
 
 // Feature 005, contracts/overlay.md: opening and closing over every page and scene, and the history
-// step that lets Back close it (O1 to O12).
+// step that lets Back close it (O1 to O12). Then contracts/shell.md and terminal-dom.md: reading the
+// site as text (US1).
 test.use({ patient: true })
 
 const terminal = (page: Page) => page.getByRole('dialog', { name: 'Terminal' })
@@ -338,5 +340,238 @@ test.describe('its files don’t arrive', () => {
     await page.unroute(chunks)
     await open(page)
     await expect(notice).toHaveCount(0)
+  })
+})
+
+const commandLine = (page: Page) => page.getByRole('textbox', { name: 'Command' })
+const output = (page: Page) => page.getByRole('log', { name: 'Output' })
+const lastBlock = (page: Page) => page.locator('.terminal-block').last()
+const more = (page: Page) => page.locator('.terminal-more')
+async function run(page: Page, command: string) {
+  const blocks = await page.locator('.terminal-block').count()
+  await commandLine(page).fill(command)
+  await commandLine(page).press('Enter')
+  await expect(page.locator('.terminal-block')).toHaveCount(blocks + 1)
+}
+/** Open over a plain page, with the boot log over. */
+async function ready(page: Page, path = '/colophon') {
+  await page.goto(path)
+  await open(page)
+  await page.keyboard.press('Shift')
+  await expect(terminal(page)).not.toHaveAttribute('data-booting')
+}
+
+test.describe('the first opening', () => {
+  test('takes typing within 1.5 s, and within 1 s later (SC-001)', async ({ page, isMobile }) => {
+    test.skip(isMobile || Boolean(process.env.CI), 'the time is for the test laptop')
+    await page.goto('/colophon')
+    await page.waitForLoadState('networkidle')
+    for (const limit of [1500, 1000]) {
+      const started = Date.now()
+      await opener(page).click()
+      await expect(commandLine(page)).toBeFocused()
+      expect(Date.now() - started).toBeLessThan(limit)
+      await page.keyboard.press('Escape')
+      await expectClosed(page)
+    }
+  })
+
+  test('the boot log plays once, within 4 s (quickstart 8)', async ({ page }) => {
+    await page.goto('/colophon')
+    await open(page)
+    await expect(terminal(page)).toHaveAttribute('data-booting', 'true')
+    await expect(terminal(page)).not.toHaveAttribute('data-booting', { timeout: 5000 })
+    await expect(output(page)).toContainText('LOADING UNIVERSE.......... OK')
+    await expect(output(page).getByText('SOFTWARE DEVELOPER')).toBeInViewport()
+    await page.keyboard.press('Escape')
+    await expectClosed(page)
+    await open(page)
+    await expect(terminal(page)).not.toHaveAttribute('data-booting')
+    await expect(page.locator('.terminal-block')).toHaveCount(1)
+  })
+
+  test('typing at once finishes the log and loses nothing (quickstart 8)', async ({ page }) => {
+    await page.goto('/colophon')
+    await open(page)
+    await commandLine(page).focus()
+    await page.keyboard.type('ls')
+    await expect(terminal(page)).not.toHaveAttribute('data-booting')
+    await expect(commandLine(page)).toHaveValue('ls')
+    await page.keyboard.press('Enter')
+    await expect(lastBlock(page)).toContainText('projects/')
+  })
+})
+
+test.describe('reading the site', () => {
+  test('ls, cd and cat, by typing and by pressing names (quickstart 9)', async ({ page }) => {
+    await ready(page)
+    await run(page, 'ls')
+    await lastBlock(page).getByRole('button', { name: 'projects/' }).click()
+    await expect(terminal(page)).toHaveAttribute('data-cwd', '/projects')
+    await run(page, 'ls')
+    await expect(lastBlock(page).getByRole('button')).toHaveCount(projects.length)
+    await lastBlock(page).getByRole('button', { name: projects[0]!.slug }).click()
+    await expect(lastBlock(page)).toContainText(projects[0]!.role)
+    await run(page, 'cat ../about')
+    await expect(lastBlock(page)).toContainText('the sun')
+  })
+
+  test('a long text starts at its first line, and MORE goes on to its end', async ({ page }) => {
+    await ready(page)
+    await run(page, 'cat experience')
+    const inside = (name: string) =>
+      lastBlock(page)
+        .locator('p')
+        [name as 'first' | 'last']()
+        .evaluate((element) => {
+          const box = element.getBoundingClientRect()
+          const screen = element.closest('.terminal-output')!.getBoundingClientRect()
+          return box.top >= screen.top - 1 && box.bottom <= screen.bottom + 1
+        })
+    expect(await inside('first')).toBe(true)
+    await expect(more(page)).toHaveAttribute('data-on', 'true')
+    await commandLine(page).focus()
+    for (let i = 0; i < 60 && (await more(page).getAttribute('data-on')) === 'true'; i++)
+      await page.keyboard.press(i % 2 ? 'Space' : 'PageDown')
+    await expect(more(page)).toHaveAttribute('data-on', 'false')
+    expect(await inside('last')).toBe(true)
+    await expect(commandLine(page)).toHaveValue('')
+  })
+
+  test('another size keeps the text, the line and the place being read', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'a window that changes size')
+    await ready(page)
+    await run(page, 'cat experience')
+    await page.keyboard.press('PageDown')
+    await commandLine(page).fill('cat pro')
+    /** The first line on the screen. */
+    const reading = () =>
+      output(page).evaluate((element) => {
+        const { top } = element.getBoundingClientRect()
+        const lines = [...element.querySelectorAll('.terminal-block:last-child > *')]
+        return lines.findIndex((line) => line.getBoundingClientRect().bottom > top + 2)
+      })
+    const before = await reading()
+    expect(before).toBeGreaterThan(0)
+    for (const width of [900, 600, 1280]) {
+      await page.setViewportSize({ width, height: 800 })
+      await expect.poll(reading, `${width} px wide`).toBe(before)
+      await expect(commandLine(page)).toHaveValue('cat pro')
+      await expect(commandLine(page)).toBeFocused()
+    }
+  })
+
+  test('a laptop shows 16 lines of 80 characters (SC-006)', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'the laptop layout')
+    await ready(page)
+    await page.evaluate(() => document.fonts.ready)
+    const fits = await output(page).evaluate((element) => {
+      const probe = document.querySelector('.terminal-probe')!.getBoundingClientRect()
+      const letters = document.querySelector('.terminal-probe')!.textContent!.length
+      return {
+        lines: Math.floor(element.clientHeight / parseFloat(getComputedStyle(element).lineHeight)),
+        columns: Math.floor(element.clientWidth / (probe.width / letters)),
+      }
+    })
+    expect(fits.lines).toBeGreaterThanOrEqual(16)
+    expect(fits.columns).toBeGreaterThanOrEqual(80)
+  })
+
+  test('nothing scrolls sideways, at any width', async ({ page }) => {
+    await ready(page)
+    for (const command of ['help', 'ls projects', 'cat project-1', 'colophon', 'x'.repeat(200)])
+      await run(page, command)
+    for (const width of [1280, 760, 412, 320]) {
+      await page.setViewportSize({ width, height: 800 })
+      const wide = await page
+        .locator('.terminal, .terminal-console, .terminal-output')
+        .evaluateAll((all) => all.filter((el) => el.scrollWidth > el.clientWidth).length)
+      expect(wide, `${width} px`).toBe(0)
+    }
+  })
+})
+
+test.describe('typing', () => {
+  test('is only ever text, cut at 200 characters (quickstart 19)', async ({ page }) => {
+    await ready(page)
+    await run(page, 'cat "<img src=x onerror=alert(1)>"')
+    await expect(lastBlock(page)).toContainText('<img src=x onerror=alert(1)>: not found')
+    await expect(output(page).locator('img')).toHaveCount(0)
+    await run(page, 'WHOAMI')
+    await expect(lastBlock(page)).toContainText('Diego Adrian Charca Flores')
+    await run(page, 'cat “about”')
+    await expect(lastBlock(page)).toContainText('the sun')
+    await commandLine(page).focus()
+    await page.keyboard.insertText('a'.repeat(300))
+    expect((await commandLine(page).inputValue()).length).toBe(200)
+  })
+
+  test('asks the network for nothing (quickstart 25, SC-007)', async ({ page }) => {
+    await ready(page)
+    await page.waitForLoadState('networkidle')
+    const asked: string[] = []
+    page.on('request', (request) => asked.push(request.url()))
+    for (const command of ['ls', 'cat project-1', 'cat contact', 'cd extras', 'nope', 'history'])
+      await run(page, command)
+    await commandLine(page).pressSequentially('half a line')
+    await page.waitForTimeout(500)
+    expect(asked).toEqual([])
+  })
+
+  test('history, lamps and switches (quickstart 26)', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'the panel is on the laptop')
+    await ready(page)
+    for (const command of ['ls', 'date', 'whoami']) await run(page, command)
+    await commandLine(page).pressSequentially('ca')
+    const address = page.locator('.terminal-lamps[data-name="ADDRESS"]')
+    const data = page.locator('.terminal-lamps[data-name="DATA"]')
+    await expect(address).toHaveAttribute('data-bits', '000000000011')
+    await expect(data).toHaveAttribute('data-bits', '01100001')
+    for (const command of ['whoami', 'date', 'ls']) {
+      await page.keyboard.press('ArrowUp')
+      await expect(commandLine(page)).toHaveValue(command)
+    }
+    await expect(address).toHaveAttribute('data-bits', '000000000000')
+    for (const command of ['date', 'whoami', 'ca', 'ca']) {
+      await page.keyboard.press('ArrowDown')
+      await expect(commandLine(page)).toHaveValue(command)
+    }
+  })
+})
+
+test('what assistive technology gets (quickstart 27)', async ({ page }) => {
+  await ready(page)
+  await expect(terminal(page)).toHaveAccessibleDescription(/Type help for commands/)
+  await run(page, 'whoami')
+  await run(page, 'ls dev')
+  await expect(terminal(page)).toMatchAriaSnapshot(`
+    - dialog "Terminal":
+      - paragraph: Type help for commands. Escape closes the terminal.
+      - log "Output":
+        - paragraph: whoami
+        - paragraph: Diego Adrian Charca Flores
+        - paragraph: Diegox
+        - paragraph: /Software developer/
+        - paragraph: ls dev
+        - paragraph:
+          - button "null"
+          - text: /black hole/
+      - textbox "Command"
+      - button /OFF.*turn off the terminal/
+  `)
+})
+
+test.describe('without its font', () => {
+  test.use({ allowedConsoleErrors: [HELD_BACK] })
+
+  test('it works in the system monospace (quickstart 22)', async ({ page }) => {
+    await page.route('**/*.woff2', (route) => route.abort())
+    await ready(page)
+    await run(page, 'ls')
+    await lastBlock(page).getByRole('button', { name: 'about' }).click()
+    await expect(lastBlock(page)).toContainText('the sun')
   })
 })

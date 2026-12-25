@@ -75,8 +75,8 @@
 - [x] T026 [P] [US1] Write failing tests in `tests/unit/terminal-session.test.ts` (data-model.md › Session: ↑ and ↓, the draft, the limits) and `tests/unit/terminal-lamps.test.ts` (data-model.md › Lamps)
 - [x] T027 [P] [US1] Write failing tests in `tests/unit/terminal-fit.test.ts` (columns, a row on one line or two, where the screen starts, when MORE shows; research R7) and `tests/unit/terminal-drawings.test.ts` (`patch` at every width from 24 to 80 columns; research R8)
 - [x] T028 [P] [US1] Write failing tests in `tests/component/terminal-console.test.tsx`: typing and Enter; keys on the command line except Tab; MORE with Space, PageDown and PageUp; pressing a name; only the last command's names in the Tab order; each result announced once; the boot log finishing at a key, with the letter typed; reduced motion, also switched on while open; unsafe and placeholder links as text
-- [ ] T029 [P] [US1] Extend `tests/e2e/terminal.spec.ts` with quickstart 8, 9, 19, 25, 26 and 27, ready to type in 1.5 s and then 1 s (SC-001), and 16 lines of 80 characters (SC-006); `tests/e2e/a11y.spec.ts` with axe on the open console, 200 % and 400 % zoom and forced colours (quickstart 21); `tests/e2e/security.spec.ts` with a session under the page policy
-- [ ] T030 [P] [US1] Add quickstart 22 and 23 to `tests/e2e/failure.spec.ts` (files held back, the font blocked, the graphics context lost), and quickstart 24 to `tests/e2e/flight.spec.ts` (ten openings, memory as after the first)
+- [x] T029 [P] [US1] Extend `tests/e2e/terminal.spec.ts` with quickstart 8, 9, 19, 25, 26 and 27, ready to type in 1.5 s and then 1 s (SC-001), and 16 lines of 80 characters (SC-006); `tests/e2e/a11y.spec.ts` with axe on the open console, 200 % and 400 % zoom and forced colours (quickstart 21); `tests/e2e/security.spec.ts` with a session under the page policy
+- [x] T030 [P] [US1] Add quickstart 22 and 23 to `tests/e2e/failure.spec.ts` (the graphics context lost; the held-back files and the blocked font are in `tests/e2e/terminal.spec.ts`), and quickstart 24 beside the other memory tests there (ten openings, memory as after the first)
 
 ### Implementation
 

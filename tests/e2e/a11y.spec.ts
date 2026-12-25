@@ -462,3 +462,74 @@ universeTest.describe('the landing cards', () => {
       },
     )
 })
+
+// Feature 005 (quickstart 21, SC-008): the open console over a plain page. At 200 % zoom a
+// 1280 × 800 window is 640 × 400 CSS px, at 400 % it is 320 × 200.
+universeTest.describe('the terminal', () => {
+  const VIEWS = [
+    { label: 'as it is' },
+    { label: 'at 200 % zoom', size: { width: 640, height: 400 } },
+    { label: 'at 400 % zoom', size: { width: 320, height: 200 } },
+    { label: 'in forced colours', forced: true },
+  ]
+  for (const { label, size, forced } of VIEWS)
+    universeTest(`axe finds nothing ${label}`, async ({ page, isMobile }) => {
+      universeTest.skip(isMobile && Boolean(size), 'browser zoom on a laptop window')
+      if (size) await page.setViewportSize(size)
+      if (forced) await page.emulateMedia({ forcedColors: 'active' })
+      await page.goto('/colophon')
+      await page.keyboard.press('Control+Backquote')
+      const line = page.getByRole('textbox', { name: 'Command' })
+      for (const command of ['ls', 'cat project-1', 'help']) {
+        await line.fill(command)
+        await line.press('Enter')
+      }
+      await expect(page.locator('.terminal')).not.toHaveAttribute('data-booting')
+      // Axe reads the unforced colours, as on the hero above.
+      const axe = new AxeBuilder({ page }).include('.terminal')
+      const results = await (forced ? axe.disableRules(['color-contrast']) : axe).analyze()
+      expect(
+        results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`),
+      ).toEqual([])
+      const off = page.getByRole('button', { name: /^OFF/ })
+      for (const control of [line, off]) await expect(control).toBeInViewport({ ratio: 1 })
+      const text = await page.getByRole('log').evaluate((el) => {
+        const row = parseFloat(getComputedStyle(el).lineHeight)
+        return el.clientHeight / row
+      })
+      expect(text, 'lines of text').toBeGreaterThanOrEqual(3)
+    })
+
+  universeTest(
+    'names in the text are 24 px high, and Tab reaches every control',
+    async ({ page }) => {
+      await page.goto('/colophon')
+      await page.keyboard.press('Control+Backquote')
+      const line = page.getByRole('textbox', { name: 'Command' })
+      for (const command of ['ls', 'ls dev']) {
+        await line.fill(command)
+        await line.press('Enter')
+      }
+      const small = await page
+        .locator('.terminal :is(button, a)')
+        .evaluateAll((all) => all.filter((el) => el.getBoundingClientRect().height < 24).length)
+      expect(small).toBe(0)
+      await page.getByRole('log').focus()
+      const stops: string[] = []
+      for (let i = 0; i < 3; i++) {
+        await page.keyboard.press('Tab')
+        stops.push(await page.evaluate(() => document.activeElement!.className))
+      }
+      expect(stops).toEqual(['terminal-name', 'terminal-input', 'terminal-off'])
+      // Nothing behind the console can be reached.
+      for (let i = 0; i < 4; i++) {
+        await page.keyboard.press('Tab')
+        const outside = await page.evaluate(() => {
+          const now = document.activeElement!
+          return now !== document.body && !now.closest('.terminal')
+        })
+        expect(outside).toBe(false)
+      }
+    },
+  )
+})
