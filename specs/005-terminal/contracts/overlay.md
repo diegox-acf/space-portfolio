@@ -7,13 +7,19 @@ How the terminal sits on top of the site. It adds to [feature 004's routes](../.
 | # | Where | How | What happens |
 |---|---|---|---|
 | O1 | Hero, flight or open card, plain page | `>_` button | The world pauses, the console rises and powers on. One history step is added at the same address |
-| O2 | Anywhere | Ctrl + backtick: the key that types a backtick, or the key left of 1 | As O1; if it is open, it closes |
-| O3 | The flight area has the focus | Backtick alone | As O1. The backtick isn't typed |
-| O4 | Loading screen, warp, print-in, landing, take-off, return, poster swap, page change under way | Any | Nothing, and the press isn't kept |
+| O2 | Anywhere, also inside the console | Ctrl + backtick: the key left of 1, or the key that types a backtick. Never with Alt or AltGr | As O1; if it is open, it closes |
+| O3 | The flight area has the focus | The same keys alone | As O1. The backtick isn't typed |
+| O4 | Loading screen, warp, print-in, landing, take-off, return, poster swap, the journey's own address change under way | Any | Nothing, and the press isn't kept |
 | O5 | A page whose 3D is still loading | Any | The 3D is given up: the page stays plain, "Enter the universe" is on offer |
 | O6 | First press of the visit | Any | The files load first; the button is marked busy. A second press cancels |
 
-On opening: held keys and touches are let go, the autopilot menu closes, an autopilot flight pauses where it is, and an open card becomes invisible.
+**In the universe view, below the hero,** no `>_` is on screen: the plain header is hidden there. The hero's button is a scroll away, and the shortcut works.
+
+**Keys inside the console** don't reach the page or the flight, except the shortcut, which is heard first.
+
+**The page behind** neither scrolls nor shifts, with the wheel, a finger or keys, also when the text is at its end.
+
+On opening: held keys and touches are let go, the autopilot menu closes, an autopilot flight pauses where it is, the first flight's hint waits, and an open card becomes invisible.
 
 ## Closing
 
@@ -25,6 +31,8 @@ On opening: held keys and touches are let go, the autopilot menu closes, an auto
 | O10 | Forward afterwards | Nothing: the terminal stays closed | 0 |
 | O11 | Reload while open | The page loads with the terminal closed; the left-over step is removed | −1 |
 | O12 | The address changes under it for another reason | It closes at once, without touching the history | – |
+
+Opening again while it closes waits until the step is gone.
 
 After O7 and O8 the address, the title, `sp:view`, `sp:last`, the place, the card with its scroll position and role tab, and the scroll of the page are as before.
 
@@ -45,7 +53,7 @@ After O7 and O8 the address, the title, `sp:view`, `sp:last`, the place, the car
 | O19 | Plain page, already that page | `› YOU ARE HERE` | Closes; focus on its heading |
 
 - **Hero on screen** means that at least half of the hero's stage is visible.
-- **Order:** 0.4 s after the line, the console powers off and its history step is removed; when it is gone, the trip starts. A key or tap can't start a second trip meanwhile.
+- **Order:** 0.4 s after the line the console powers off, and its history step is removed. When both are done, the trip starts. Until then everything behind stays paused, and no key or tap can start a second trip. The console does the waiting and tells the host when it is off.
 - **Links in the text:** a site address that is a place acts like `open`. Another page of the site opens as O18, or by rule 16 in the universe. Other addresses open as on the pages.
 
 ## Failure notice

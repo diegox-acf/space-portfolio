@@ -17,7 +17,7 @@ A working 70s **front-panel console (T4)** that navigates the whole site by comm
 
 **Opening and closing**
 - `>_` button in the hero, the HUD and the header of every plain page (only the icon on a phone, [D-105](../decisions.md)), or **Ctrl + backtick** everywhere. The backtick alone (`` ` ``) works only in flight, like F, E and C ([D-106](../decisions.md)).
-- The console rises from the bottom, the world dims, and the CRT powers on: dot → line → picture. `exit`, Esc, the power key, Ctrl + backtick or the browser's Back reverses it and leaves everything as it was: same address, same place, and an open card comes back ([D-104](../decisions.md)). Forward doesn't open it again ([D-110](../decisions.md)).
+- The console rises from the bottom, the world dims, and the CRT powers on: dot → line → picture. `exit`, Esc, the power key, Ctrl + backtick or the browser's Back reverses it and leaves everything as it was: same address, same place, and an open card comes back ([D-104](../decisions.md)). The page behind doesn't scroll meanwhile ([D-112](../decisions.md)). Forward doesn't open it again ([D-110](../decisions.md)).
 - Works in every mode: hero, flight, landed, and plain view (where it opens over the page).
 
 **The console (T4)** — visual spec in [design/components.md](../design/components.md)
@@ -89,7 +89,7 @@ A working 70s **front-panel console (T4)** that navigates the whole site by comm
 
 ## Mobile
 
-Only the amber screen, edge to edge and full height (P2, [D-101](../decisions.md)): name plate and Off at the top, the text, the chips, a thin strip with the **DATA** lamps. The phone's keyboard opens only when the command line is tapped ([D-107](../decisions.md)). **Quick-command chips** in one row that slides sideways: `help`, `ls`, `whoami`, `plot`, `exit`, plus context chips (current folder's items).
+Only the amber screen, edge to edge and full height (P2, [D-101](../decisions.md)): name plate and Off at the top, the text, the chips, a thin strip with the **DATA** lamps. The phone's keyboard opens only when the command line is tapped ([D-107](../decisions.md)); on its side with the keyboard open, Off moves next to the command line ([D-112](../decisions.md)). **Quick-command chips** in one row that slides sideways: `help`, `ls`, `whoami`, `plot`, `exit`, plus context chips (current folder's items).
 
 ## Reduced motion
 

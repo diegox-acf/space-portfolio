@@ -69,6 +69,8 @@ Phase 0 of [plan.md](./plan.md). Each entry says what was decided, why, and what
 
 - The driver's own resume step already restarts the clocks and the frame-rate monitor, so the pause isn't counted as a slow frame.
 - Held keys and touches are let go, with the code that landing uses.
+- With `open`, the pause lasts until the trip starts. The console takes 0.7 s to switch off, and an autopilot flight that went on meanwhile could land somewhere else; the journey then refuses the new trip.
+- A modal dialog doesn't stop the page behind it from scrolling, so the page's scrolling is locked too, without its scrollbar's space changing.
 - An open card is made invisible, not removed, so it keeps its scroll position, role tab and state.
 - The console's animations are CSS transforms and opacity, and the 3D draws nothing while they run (FR-028).
 
@@ -154,7 +156,7 @@ The study's secondary colour, `#d79a45`, falls to 4.3:1 under a scan line, below
 - On a touch screen, focus goes to the text when the terminal opens, not to the command line, so the keyboard stays closed (D-107). Chips don't take the focus.
 - The dialog follows `visualViewport` (its height and offset), so the command line and chips sit right above the keyboard. It doesn't while the visitor has pinch-zoomed, or zooming would shrink the console.
 - The reading place is kept: if the last line was visible, it stays visible; otherwise the first visible line stays.
-- Under 260 px of visible height (a phone on its side with the keyboard open) the chips and the lamp strip step aside.
+- Under 260 px of visible height (a phone on its side with the keyboard open) the chips and the lamp strip step aside, and Off moves to the end of the command line's row. Three lines then need about 125 px instead of 180.
 - The text is 20 px, so iPhones don't zoom in on the command line.
 
 **Turned down:** `interactive-widget=resizes-content` in the page's viewport tag (it changes every page, and not every browser follows it).

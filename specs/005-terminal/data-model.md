@@ -9,6 +9,7 @@ What the terminal keeps and works with. Reasons are in [research.md](./research.
 | Field | Type | Meaning |
 |---|---|---|
 | `phase` | `closed` · `loading` · `open` · `closing` | `loading` is only the first press of a visit, until the files are here |
+| `paused` | boolean | Everything behind waits: from opening until closing starts or, when `open` closed the console, until the trip starts |
 | `failed` | boolean | The last try to load, or the console itself, failed: the notice shows |
 | `port` | `Port` or null | How the universe answers, while its scene is mounted |
 
@@ -19,15 +20,15 @@ closed ──toggle──► loading ──files here──► open ──close�
 ```
 
 - `toggle()` in `closed` does nothing when the terminal may not open (below).
-- **Open** means `phase` is `open`: the 3D is paused, `html[data-terminal]` is set and an open card is invisible. All three end when `closing` starts.
-- The last thing asked for wins: a toggle while `loading` cancels, a toggle while `closing` opens again.
+- **While `paused`:** the 3D doesn't draw, `html[data-terminal]` is set, an open card is invisible, the first flight's hint waits, and the page neither scrolls nor shifts.
+- The last thing asked for wins: a toggle while `loading` cancels, a toggle while `closing` opens again, once the history step is gone.
 
 ### May it open?
 
 No, and the press is forgotten, while any of these is true:
 - the home page's loading screen is up;
 - the journey is `warping`, `printing`, `landing`, `takingOff` or `returning`;
-- a page change or a poster swap (S3) is still running.
+- a poster swap (S3), or an address change that the journey asked for, is still running. On a plain page, another page may be loading: the terminal opens, and closes when that page arrives (O12).
 
 If the 3D is loading behind a page (a shared link, or "Enter the universe" was pressed), opening gives that up: the page stays plain (D-091).
 
@@ -35,7 +36,7 @@ If the 3D is loading behind a page (a shared link, or "Enter the universe" was p
 
 | Member | Answer |
 |---|---|
-| `ready()` | Whether the journey and the address are at rest, so the terminal may open |
+| `ready()` | Whether the journey and the address are at rest, so the terminal may open. `src/universe/address.ts` answers for the address |
 | `go(id)` | Starts the trip to a place and returns true, or returns false when the visitor is on a plain page |
 | `showMap()` | Parks the flight and shows the plain map (the failure notice's link). False when not flying |
 

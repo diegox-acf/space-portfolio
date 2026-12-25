@@ -61,7 +61,7 @@ One set of elements; styles decide from the window's size, not the visible heigh
 | DATA lamps | In the orange panel | In a thin orange strip at the bottom |
 
 - **Above the keyboard:** the dialog takes the visible height and offset from `visualViewport`, except while pinch-zoomed.
-- **Under 260 px of visible height** in the phone layout, the chips and the strip aren't shown; the text keeps at least three lines, with the command line and Off.
+- **Under 260 px of visible height** in the phone layout, the chips, the strip and the name plate aren't shown, and Off sits at the end of the command line's row. The text keeps at least three lines.
 - **Safe areas** (notch, home bar) are kept free.
 - **Nothing scrolls sideways** but the chips.
 

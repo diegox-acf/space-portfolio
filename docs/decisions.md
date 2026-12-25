@@ -716,3 +716,13 @@ Study pages referenced below live in [explorations/](explorations/).
   - **VT323** (Google Fonts version 18, Latin, 17.9 KB) is in the repo with its SIL OFL 1.1 licence, and credited in the colophon.
 - **Why:** whole sentences for screen readers, and text that wraps again by itself on a resize. No new library and no page policy change.
 - **Rejected:** `next/font` (its rules would load on every page); the `@fontsource/vt323` package (a dependency for one file that never changes); shipping `react-markdown`.
+
+**D-112 · Fixes from the analysis of feature 005** · 2026-12-25 · From `/speckit-analyze` on feature 005
+- **Decided (Diego):**
+  - The page behind the terminal neither scrolls nor shifts while it is open.
+  - When `open` closes the console, everything behind it stays paused until the trip starts. Otherwise an autopilot flight about to arrive could land first, and `open` would be ignored.
+  - On a phone with very little height left (on its side with the keyboard open), Off sits at the end of the command line's row instead of at the top, so three lines of text fit.
+  - The shortcut ignores AltGr, which some browsers report as Ctrl + Alt, so typing a backtick never closes the terminal. Where the backtick is a dead key, the shortcut is the key left of 1.
+  - Reopening while it closes waits until the first history step is gone.
+- **Accepted:** in the universe view, below the hero, there is no `>_` button on screen. The hero's button is a scroll away, and the shortcut works.
+- **Amends** D-101 (Off on a short phone screen), D-106 (AltGr and dead keys) and D-110 (the pause).

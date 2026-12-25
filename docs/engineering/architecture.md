@@ -71,7 +71,8 @@ Hot per-frame data (ship transform, pointer) lives in refs or transient store re
 ## URL ⇄ world sync
 
 - Landing → `router.push(route)` when the card opens (the page changes under the flight; the layout and canvas persist). Taking off → back to the `/system` behind it, or `/system` replaces the card's address ([D-095](../decisions.md)). All rules: `specs/004-landing-and-cards/contracts/routes.md`.
-- Route change from outside (Back/Forward, terminal `open`, a link) → the store sees the new destination → autopilot hop + landing.
+- Route change from outside (Back or Forward) → the store sees the new destination → autopilot hop + landing.
+- Terminal `open` in the universe works the other way round: the ship goes first, as an autopilot pick, and the address follows when the card opens. On a plain page it is a link ([D-110](../decisions.md)).
 - First load on a destination route → the plain page, then the deep link path (S4 print-in, mount in orbit), unless the visitor has started to use the page or loading took over 8 s ([D-091](../decisions.md), [D-096](../decisions.md)).
 - A link followed from plain content stays plain ([D-092](../decisions.md)).
 - **Feature 03 ([D-081](../decisions.md)):** the journey decides the scene and the address follows. Launch pushes `/system` at the warp's swap point; `/` while the System shows plays the return; the Terminal stand-in **parks** the flight (hidden, paused) until feature 05 (which opens the real one over the flight instead, [D-110](../decisions.md)), and `/dev/null` until feature 06 ([D-090](../decisions.md)); arriving at `/system` through history or a link never launches on its own.

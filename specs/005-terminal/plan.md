@@ -2,7 +2,7 @@
 
 **Branch**: `005-terminal` | **Date**: 2026-12-25 | **Spec**: [spec.md](./spec.md) (approved 2026-12-25, after clarify D-104 to D-108)
 
-**Status**: Approved by Diego, 2026-12-25 (recorded as D-109 to D-111)
+**Status**: Approved by Diego, 2026-12-25 (recorded as D-109 to D-111; amended after the analysis by D-112)
 
 ## Summary
 
@@ -99,6 +99,7 @@ tokens/terminal.json         NEW: the screen's colours, sizes, times and limits
 content/colophon.ts          + VT323 and its licence
 scripts/                     tokens.ts + the new file; check-size.ts + the terminal
 app/layout.tsx               + the host
+app/globals.css              + the header button, the failure notice, the page and the card while it is open
 src/
 ├── lib/
 │   ├── labels.ts            NEW: kinds, levels, categories, section and link names (from the cards)
@@ -111,6 +112,8 @@ src/
 │   └── home/hero-actions.tsx   Terminal becomes a button
 ├── universe/
 │   ├── universe.tsx         + registers the port; idle while the terminal is open
+│   ├── address.ts           + says when the address is at rest
+│   ├── input/keys.ts        + the backtick
 │   └── system/hud/hud.tsx   Terminal opens it; backtick in the flight area; the card can turn invisible
 └── terminal/                NEW, loaded on the first press
     ├── parse.ts, tree.ts, commands.ts, place-text.ts, markdown.ts, complete.ts, chips.ts,
@@ -128,11 +131,11 @@ tests/                       unit, component and e2e as listed in quickstart.md
 ```text
 >_ | Ctrl+` | ` in flight ─► may it open? ─ no ─► nothing
                                 └ yes ─► first time: load script, styles, font ─ fails ─► notice, "Open the map"
-open: + history step · 3D idle · card invisible · keys let go · dialog on top · focus inside
+open: + history step · 3D idle · page locked · card invisible · keys let go · dialog on top · focus inside
   line ─► parse ─► run (pure) ─► text on screen + at most one effect
 close: exit | Esc | Off | shortcut ─► history.back() ─┐
        browser Back ──────────────────────────────────┴► power off ─► 3D goes on · card back · focus back
-open <place>: print ─► power off, step removed ─► port.go(id)
+open <place>: print ─► power off, step removed, still paused ─► port.go(id)
      hero: crossfade, fly, land · flight: fly, land · card: take off, fly, land · /dev/null: its page
      no port, or it says no ─► the plain page, focus on its heading
 ```

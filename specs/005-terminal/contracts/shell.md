@@ -4,7 +4,7 @@ What each command prints. Names are resolved as in [data-model.md](../data-model
 
 ## Prompt
 
-`diegox@space:~$` on a laptop, `~$` on a phone, with the folder after `~`: `~/projects$`.
+`diegox@space:~$` on a laptop, `~$` on a phone, with the folder after `~`: `~/projects$`. The name is the nickname from the content, in small letters.
 
 ## Commands
 
@@ -17,10 +17,10 @@ What each command prints. Names are resolved as in [data-model.md](../data-model
 | `open <name>` | [O13 to O19](./overlay.md#travelling) |
 | `whoami` | **Full name** · nickname · the still tagline |
 | `plot` | The black hole; the disk turns for six seconds |
-| `patch` | DIEGO✦ in big letters, `EST. <year> - SOFTWARE DEVELOPER` |
+| `patch` | DIEGO✦ in big letters, then `EST. <year> - SOFTWARE DEVELOPER`; the year and the job title come from the content |
 | `echo <text>` | The text |
 | `echo <text> > /dev/null` | `› the void accepts your offering.` then `[ok] 0 bytes kept` |
-| `date` | Today, as `2026-12-25` |
+| `date` | Today on the visitor's device, as `2026-12-25` |
 | `colophon` | The text of the `/colophon` page |
 | `history` | The commands of this visit, numbered from 1, this one included |
 | `clear` | Empties the screen |
@@ -70,6 +70,8 @@ PATCH..................... OK
 TYPE help FOR COMMANDS          (phone: TAP A KEY, OR TYPE help)
 ```
 
+The first line uses the nickname from the content.
+
 Any key or tap finishes it at once. A letter that finishes it is also typed, so nothing typed is lost; Esc closes the terminal. With reduced motion it prints whole.
 
 ## Keys on the command line
@@ -94,4 +96,4 @@ A folder's chip runs `cd`, a place's chip runs `cat`. A chip runs at once, print
 
 ## Tests
 
-Unit, written first: `terminal-parse`, `terminal-tree`, `terminal-commands` (every row above, on a laptop and a phone, plain and universe), `terminal-complete`, `terminal-session` (history, draft, limits), `terminal-lamps`, `terminal-drawings` (every width from 24 to 80 columns), `terminal-markdown`, `terminal-chips`. Component: `terminal-text` compares `cat` with the rendered plain page of **every** place.
+Unit, written first: `terminal-parse`, `terminal-tree`, `terminal-commands` (every row above, on a laptop and a phone, plain and universe), `terminal-complete`, `terminal-session` (history, draft, limits), `terminal-lamps`, `terminal-drawings` (every width from 24 to 80 columns), `terminal-markdown`, `terminal-chips`. Component: `terminal-text` compares `cat` with the rendered plain page of **every** place, and `colophon` with its page. Left out of the comparison, because only one side has them: where a place lives in space, the last line that offers `open`, link addresses, and the pages' own intro lines, patch and navigation.

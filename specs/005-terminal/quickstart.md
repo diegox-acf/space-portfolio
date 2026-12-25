@@ -38,9 +38,9 @@ New specs, which cover FR-032: `terminal.spec.ts`, `terminal-travel.spec.ts`, `t
 | 10 | `cat` for every place, compared with its plain page | The same content | FR-013, FR-026, SC-002 |
 | 11 | `open` one place of each kind from the hero, the flight and a card | Hero: crossfade, no warp. Then fly, land, card within 7 s. Back and address as for an autopilot pick | US2, FR-015, FR-016, O13 to O16, SC-004 |
 | 12 | `open /dev/null` in flight, then Back | Its plain page with the poster swap; the flight again | FR-018, O17 |
-| 13 | `open project-1` on a plain page, and on the home page scrolled past the hero | The page within 2 s, focus on its heading, no 3D, the view choice unchanged | O18, FR-017 |
+| 13 | `open project-1` on a plain page, and on the home page scrolled past the hero (opened with the shortcut) | The page within 2 s, focus on its heading, no 3D, the view choice unchanged | O18, FR-017 |
 | 14 | Phone: tap `>_`, `projects/`, `project-1`, `open project-1` | Four taps, no keyboard, the card open | US3, FR-021, SC-003 |
-| 15 | Phone: tap the command line, with the visible height shrunk as a keyboard does; turn the phone | Command line and chips right above it, reading place kept; on its side three lines, command line and Off | FR-009, SC-006 |
+| 15 | Phone: tap the command line, with the visible height shrunk as a keyboard does; turn the phone | Command line and chips right above it, reading place kept; on its side three lines, and Off next to the command line | FR-009, SC-006 |
 | 16 | 320 px wide: `ls`, `cat`, `plot`, `patch` | Nothing scrolls sideways but the chips | FR-014 |
 | 17 | Each fun command from FR-012 | As in [shell.md](./contracts/shell.md#commands); the disk stops after 6 s, or at a key | US4 |
 | 18 | Tab after `cat p`, twice after `open e`; Tab and Shift+Tab on an empty line | Completes; lists; moves the focus | FR-020 |
@@ -53,6 +53,9 @@ New specs, which cover FR-032: `terminal.spec.ts`, `terminal-travel.spec.ts`, `t
 | 25 | Type for a minute with the network list open | No request | SC-007 |
 | 26 | Type three commands and half of a fourth; ↑ three times, ↓ four times | Each comes back, then the half-typed one. ADDRESS lamps show the position, DATA lamps the last letter; switches flick on Enter | FR-007, FR-008, FR-019 |
 | 27 | Read the accessibility tree while it opens, runs `cat` and `plot`, and closes | Its name, the labelled command line, each text once and in order, one description for the drawing, nothing about lamps or the turning disk | FR-023, FR-024 |
+| 28 | On a long plain page, turn the wheel and drag over the dim part and past the end of the text | The page behind doesn't move, open or closed | FR-003 |
+| 29 | Send the autopilot to one place, open the terminal just before it arrives, and `open` another | The ship goes to the second place only | FR-015 |
+| 30 | Close it and press the shortcut again at once; type a backtick with AltGr | Open again with one history step; typed, and it stays open | O2, FR-004 |
 
 ## By hand, on real devices
 

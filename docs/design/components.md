@@ -130,7 +130,7 @@ Anatomy (all variants):
 - Lamps: unlit = dark orange, lit = sun with a small glow; DATA = bits of the last key, ADDRESS = history position.
 - Switches flick when a command runs.
 - Laptop: 800 px wide, screen 430 px high, VT323 at 21/23 px (S2, [D-101](../decisions.md)).
-- Phones: only the amber screen, edge to edge and full height, without the housing; name plate and Off at the top, one row of quick-command chips, a thin orange strip with the DATA lamps (P2, [D-101](../decisions.md)). The phone's keyboard opens only on a tap on the command line, and everything moves above it ([D-107](../decisions.md)).
+- Phones: only the amber screen, edge to edge and full height, without the housing; name plate and Off at the top, one row of quick-command chips, a thin orange strip with the DATA lamps (P2, [D-101](../decisions.md)). The phone's keyboard opens only on a tap on the command line, and everything moves above it ([D-107](../decisions.md)). When less than 260 px of height is left, the chips and the strip step aside and Off sits at the end of the command line's row ([D-112](../decisions.md)).
 - Input: labelled text field; output: `aria-live="polite"` log; lamps/switches `aria-hidden`.
 - Colours ([D-109](../decisions.md)): text `#ffb347`, bright `#ffe2a8`, dim `#e0a54e` on glass `#170e03`, from `tokens/terminal.json`, used only here.
 - The phone layout also shows under 760 × 600 px, so at 200 % and 400 % zoom. Phone text is 20/22 px.

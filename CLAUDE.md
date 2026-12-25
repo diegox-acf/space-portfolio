@@ -64,7 +64,7 @@ Contracts for these commands and their output: `specs/001-plain-view/contracts/c
 - **Content first:** every destination exists as HTML; the canvas is `aria-hidden`; everything works by keyboard; WCAG 2.2 AA for all DOM UI.
 - **Reduced motion:** every animation has its calm version from `docs/design/motion.md`.
 - **Privacy:** no cookies, no trackers, no runtime CDNs (self-host fonts and libraries). Location and "feed the void" text never leave the browser.
-- **Look:** retro screen-print poster everywhere: P1 palette only, 3-step toon shading, ink outlines, paper grain, no glass, blur or neon.
+- **Look:** retro screen-print poster everywhere: P1 palette only, 3-step toon shading, ink outlines, paper grain, no glass, blur or neon. The terminal's screen is the one exception: its own ambers, a glow and scan lines (D-109).
 - **3D code:** follow the `r3f-scene` project skill (`.claude/skills/r3f-scene/`).
 - **Content:** placeholders in brackets (`[Project 1]`) until the real content arrives. English only. ISO dates.
 
