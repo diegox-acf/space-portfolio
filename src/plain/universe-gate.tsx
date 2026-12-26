@@ -51,20 +51,45 @@ function whenIdle(run: () => void): () => void {
   return () => clearTimeout(id)
 }
 
+const FIRST_TEXT = 'first-contentful-paint'
+
 /**
- * Runs `run` once the page has painted, then at idle (FR-003: the name paints before any universe
- * file). An idle callback alone can fire before the first paint; the second animation frame
- * starts only after a frame has been drawn.
+ * Runs `run` once the page's text is on screen, then at idle (feature 002 FR-004: the name paints
+ * before any universe file). An idle callback alone can fire before the first paint, and the second
+ * animation frame starts once the first is drawn, which can be before it is on screen. So where the
+ * browser reports its paints, that report decides; it is not waited for longer than one scene.
  */
 function afterFirstPaint(run: () => void): () => void {
+  let stopWaiting = () => {}
   let cancelIdle = () => {}
+  const painted = () => {
+    stopWaiting()
+    cancelIdle = whenIdle(run)
+  }
   let frame = requestAnimationFrame(() => {
     frame = requestAnimationFrame(() => {
-      cancelIdle = whenIdle(run)
+      if (
+        typeof PerformanceObserver === 'undefined' ||
+        !PerformanceObserver.supportedEntryTypes?.includes('paint')
+      ) {
+        painted()
+        return
+      }
+      const timer = setTimeout(painted, motion.duration.scene)
+      const observer = new PerformanceObserver((list) => {
+        if (list.getEntriesByName(FIRST_TEXT).length > 0) painted()
+      })
+      stopWaiting = () => {
+        clearTimeout(timer)
+        observer.disconnect()
+      }
+      // Buffered: the paint may already have been reported.
+      observer.observe({ type: 'paint', buffered: true })
     })
   })
   return () => {
     cancelAnimationFrame(frame)
+    stopWaiting()
     cancelIdle()
   }
 }
