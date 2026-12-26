@@ -2,7 +2,14 @@ import type { Page } from '@playwright/test'
 import { projects } from '../../content/index.ts'
 import { destinations } from '../../src/lib/destinations.ts'
 import { flightHud, expect, test, waitForUniverse } from './support/universe.ts'
-import { HELD_BACK, landAt, pickInAutopilot } from './support/flight.ts'
+import {
+  HELD_BACK,
+  expectLanded,
+  flyPaused,
+  landAt,
+  pickInAutopilot,
+  stepUntilAttr,
+} from './support/flight.ts'
 import {
   commandLine,
   expectClosed,
@@ -271,6 +278,23 @@ test.describe('in flight', () => {
     await page.keyboard.press('Escape')
     await expectClosed(page)
     await expect(flightHud(page)).toHaveAttribute('data-journey', 'landed', { timeout: 90_000 })
+  })
+
+  test('nothing during a landing or a take-off, then or later (O4)', async ({ page }) => {
+    test.slow()
+    await flyPaused(page)
+    await pickInAutopilot(page, '/contact')
+    await stepUntilAttr(page, 'data-journey', 'landing')
+    await page.keyboard.press('Control+Backquote')
+    await expectLanded(page, '/contact')
+    await expect(terminal(page)).toHaveCount(0)
+    await page.keyboard.press('Escape')
+    await expect(flightHud(page)).toHaveAttribute('data-journey', 'takingOff')
+    await page.keyboard.press('Control+Backquote')
+    await stepUntilAttr(page, 'data-journey', /flying|approaching/)
+    await page.clock.runFor(1000)
+    await expect(terminal(page)).toHaveCount(0)
+    expect(await step(page)).toBe(false)
   })
 
   test('over a card: it steps aside and comes back; Back twice then takes off (O9)', async ({

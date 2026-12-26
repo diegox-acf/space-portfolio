@@ -79,14 +79,14 @@ A working 70s **front-panel console (T4)** that navigates the whole site by comm
 
 ## Acceptance criteria
 
-- [ ] Opens with the button and Ctrl + backtick (the backtick alone in flight); closes with `exit`, Esc, the power key, Ctrl + backtick and Back; focus, address, an open card and where Back leads are as before.
-- [ ] Power-on and power-off animations play; reduced motion uses a 250 ms fade.
-- [ ] All commands in the table work; unknown input prints `?SYNTAX ERROR`.
-- [ ] `open` powers the console off, then lands with the card open in the universe, and goes to the page in plain view; `cat` prints and stays; `cd` only changes the folder.
-- [ ] DATA lamps reflect each key's bits; ADDRESS reflects history position.
-- [ ] VT323 is not downloaded until the terminal opens; the terminal chunk is lazy-loaded.
+- [x] Opens with the button and Ctrl + backtick (the backtick alone in flight); closes with `exit`, Esc, the power key, Ctrl + backtick and Back; focus, address, an open card and where Back leads are as before.
+- [x] Power-on and power-off animations play; reduced motion uses a 250 ms fade.
+- [x] All commands in the table work; unknown input prints `?SYNTAX ERROR`.
+- [x] `open` powers the console off, then lands with the card open in the universe, and goes to the page in plain view; `cat` prints and stays; `cd` only changes the folder.
+- [x] DATA lamps reflect each key's bits; ADDRESS reflects history position.
+- [x] VT323 is not downloaded until the terminal opens; the terminal chunk is lazy-loaded.
 - [ ] Screen readers hear command output; keyboard only is enough for everything.
-- [ ] Unit tests cover the command parser and the file system.
+- [x] Unit tests cover the command parser and the file system.
 
 ## Mobile
 
