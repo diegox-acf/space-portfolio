@@ -111,3 +111,15 @@ test('remembers the place just read, until the next command', () => {
   now().ran('ls', [])
   expect(now().lastRead).toBeNull()
 })
+
+test('names listed by Tab: printed with the line, and nothing else changes', () => {
+  run('one', 'cat about')
+  now().read('/about')
+  now().earlier('half')
+  const { blocks: _, ...before } = now()
+  now().list('cat ap', [text('apollo  apogee')])
+  const { blocks, ...after } = now()
+  expect(after).toEqual(before)
+  expect(blocks.at(-1)).toMatchObject({ cwd: '/', command: 'cat ap' })
+  expect(blocks).toHaveLength(3)
+})

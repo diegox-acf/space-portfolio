@@ -1,7 +1,7 @@
 // What each command prints and does (contracts/shell.md). Pure: the date, the folder and what was
 // typed before are handed in, and the console carries out the effect.
 import { profile, taglineLine } from '../../content/index.ts'
-import { PATCH_ALT } from './drawings.ts'
+import { PATCH_ALT, PLOT_ALT } from './drawings.ts'
 import { GAP, text, type Line } from './lines.ts'
 import type { Here } from '../state/terminal-store.ts'
 import { parse, type Command } from './parse.ts'
@@ -20,11 +20,16 @@ export interface Context {
   here: Here
 }
 
+/** What moves once it is printed. */
+export type Show = 'plot' | 'panic'
+
 export type Effect =
   | { do: 'cd'; to: string }
   | { do: 'read'; place: string }
   | { do: 'open'; to: string }
   | { do: 'clear' }
+  | { do: 'reboot' }
+  | { do: 'animate'; what: Show }
   | { do: 'exit' }
 
 export interface Result {
@@ -83,8 +88,9 @@ const cd: Runner = ({ text: typed }, { tree, cwd }) => {
   return notOne('cd', typed, target.kind === 'ambiguous' ? target.choices : [])
 }
 
+const VOID = '/dev/null'
 /** Until feature 06 the ship can't go there: its page opens (D-090). */
-const FAR = '/dev/null'
+const FAR = VOID
 const flies = (path: string, { space }: Here) => space && path !== FAR
 
 export const opening = (path: string) => text(`› OPENING ${path}`)
@@ -132,16 +138,50 @@ const help: Runner = (_, { phone, here }) => {
     ['cat <name>', 'read it here'],
     ['open <name>', here.space ? 'fly there and land' : 'go to its page'],
     ['whoami', 'who built this'],
+    ['plot · patch', 'drawings'],
     ['date', 'today'],
     ['colophon', 'how it is built'],
     ['history · clear', 'your commands'],
-    ['exit', 'power off'],
+    ['echo "…" > /dev/null', 'feed the void'],
+    ['reboot · exit', 'start again · power off'],
   ]
   return say(
     ...list.map(([name, note]): Line => ({ kind: 'row', name, note })),
-    ...(phone ? [] : [GAP, text('Ctrl + backtick opens and closes.', 'dim')]),
+    ...(phone ? [] : [GAP, text('Tab completes names. Ctrl + backtick opens and closes.', 'dim')]),
   )
 }
+
+const echo: Runner = ({ text: typed, redirect }, { tree, cwd }) => {
+  if (redirect === null) return say(typed || GAP)
+  const target = resolve(tree, redirect, cwd)
+  if (target.kind !== 'place' || target.item.path !== VOID) return say(SYNTAX_ERROR)
+  return say('› the void accepts your offering.', text('[ok] 0 bytes kept', 'dim'))
+}
+
+export const PANIC: readonly Line[] = [
+  text('PANIC: UNLINKING /universe', 'dim'),
+  text('/planets ....... gone'),
+  text('/satellites .... gone'),
+  text('/you ...........'),
+  text('nice try.', 'bright'),
+]
+const rm: Runner = ({ args }) =>
+  /^-(rf|fr) \/\*?$/i.test(args.join(' '))
+    ? { lines: [...PANIC], effect: { do: 'animate', what: 'panic' } }
+    : say(SYNTAX_ERROR)
+
+const year = String(profile.careerStartYear)
+
+/** DIEGO✦ in big letters, then a line to read (D-102). */
+const patchLines = (): Line[] => [
+  { kind: 'drawing', name: 'patch', alt: PATCH_ALT },
+  text(`EST. ${year} - ${profile.tagline.lead.toUpperCase()}`, 'dim'),
+]
+
+/** Left to be found: neither `help` nor Tab gives them away. */
+export const UNLISTED: ReadonlySet<string> = new Set(['sudo', 'rm'])
+/** They read what follows `>` themselves. */
+const REDIRECTED = new Set(['echo', 'sudo'])
 
 export const COMMANDS: Record<string, Runner> = {
   help,
@@ -150,29 +190,31 @@ export const COMMANDS: Record<string, Runner> = {
   cat,
   open,
   whoami: () => say(text(profile.fullName, 'bright'), text(profile.nickname, 'dim'), taglineLine()),
+  plot: () => ({
+    lines: [{ kind: 'drawing', name: 'plot', alt: PLOT_ALT }],
+    effect: { do: 'animate', what: 'plot' },
+  }),
+  patch: () => ({ lines: patchLines() }),
   date: (_, { today }) => say(isoDay(today)),
   colophon: () => ({ lines: colophonText() }),
   history: (_, { history }) =>
     say(...[...history, 'history'].map((typed, i) => `${String(i + 1).padStart(3)}  ${typed}`)),
   clear: () => ({ lines: [], effect: { do: 'clear' } }),
+  echo,
+  reboot: () => ({ lines: [], effect: { do: 'reboot' } }),
   exit: () => ({ lines: [], effect: { do: 'exit' } }),
+  sudo: () => say('diego is not in the sudoers file. This incident will be reported.'),
+  rm,
 }
 
 export function run(line: string, context: Context): Result {
   const command = parse(line)
   if (!command.verb) return { lines: [] }
   const runner = Object.hasOwn(COMMANDS, command.verb) ? COMMANDS[command.verb] : undefined
-  if (!runner || command.redirect !== null) return say(SYNTAX_ERROR)
+  if (!runner) return say(SYNTAX_ERROR)
+  if (command.redirect !== null && !REDIRECTED.has(command.verb)) return say(SYNTAX_ERROR)
   return runner(command, context)
 }
-
-const year = String(profile.careerStartYear)
-
-/** DIEGO✦ in big letters, then a line to read (D-102). */
-export const patchLines = (): Line[] => [
-  { kind: 'drawing', name: 'patch', alt: PATCH_ALT },
-  text(`EST. ${year} - ${profile.tagline.lead.toUpperCase()}`, 'dim'),
-]
 
 const check = (name: string) => text(`${name.padEnd(26, '.')} OK`)
 

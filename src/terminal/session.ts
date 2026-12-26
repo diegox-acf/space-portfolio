@@ -28,6 +28,8 @@ export interface SessionState {
 
   boot: (lines: Line[]) => void
   ran: (command: string, lines: Line[]) => void
+  /** What Tab found, under the line it was pressed on. That line isn't run. */
+  list: (typed: string, lines: Line[]) => void
   goTo: (folder: string) => void
   read: (place: string) => void
   clear: () => void
@@ -68,6 +70,7 @@ export function createSession(): SessionStore {
           lastRead: null,
         })
       },
+      list: (command, lines) => set({ blocks: print({ cwd: get().cwd, command, lines }) }),
       goTo: (cwd) => set({ cwd }),
       read: (lastRead) => set({ lastRead }),
       clear: () => set({ blocks: [] }),

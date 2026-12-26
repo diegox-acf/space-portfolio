@@ -14,6 +14,7 @@ import { COMMANDS, bootLog, prompt, run, type Context } from '../../src/terminal
 import { lineText, type Line } from '../../src/terminal/lines.ts'
 import { colophonText, placeText } from '../../src/terminal/place-text.ts'
 import { buildTree, type Place } from '../../src/terminal/tree.ts'
+import { terminal } from '../../tokens/generated/terminal.ts'
 
 // contracts/shell.md.
 const lists = { projects, experiments, extras, roles, stack, nowItems }
@@ -53,8 +54,15 @@ describe('help', () => {
     expect(words().filter((word) => !(word in COMMANDS))).toEqual([])
     expect(words()).not.toContain('sudo')
     expect(words()).not.toContain('rm')
-    expect(words().slice(0, 4)).toEqual(['ls', 'cd', 'cat', 'open'])
-    expect(words().at(-1)).toBe('exit')
+    expect(words()).toEqual(
+      'ls cd cat open whoami plot patch date colophon history clear echo reboot exit'.split(' '),
+    )
+    // Everything else is there.
+    expect(Object.keys(COMMANDS).filter((name) => !words().includes(name))).toEqual([
+      'help',
+      'sudo',
+      'rm',
+    ])
   })
 
   test('open says what it does here', () => {
@@ -65,7 +73,7 @@ describe('help', () => {
   })
 
   test('the keys on a laptop only', () => {
-    expect(said('help').at(-1)).toContain('Ctrl + backtick opens and closes.')
+    expect(said('help').at(-1)).toBe('Tab completes names. Ctrl + backtick opens and closes.')
     expect(said('help', { phone: true }).join()).not.toContain('Ctrl')
   })
 })
@@ -239,6 +247,100 @@ test.each([
 ])('%s: ?SYNTAX ERROR', (line) =>
   expect(run(line, laptop).lines.map(lineText)).toEqual(['?SYNTAX ERROR']),
 )
+
+describe('the fun ones', () => {
+  test('plot: the black hole, and its disk turns', () => {
+    expect(run('plot', laptop)).toEqual({
+      lines: [
+        {
+          kind: 'drawing',
+          name: 'plot',
+          alt: 'The black hole with its bright disk, drawn in characters',
+        },
+      ],
+      effect: { do: 'animate', what: 'plot' },
+    })
+  })
+
+  test('patch: the letters, then the year and the job from the content', () => {
+    expect(said('patch')).toEqual([
+      'DIEGO and a spark in big letters',
+      `EST. ${profile.careerStartYear} - ${profile.tagline.lead.toUpperCase()}`,
+    ])
+    expect(effect('patch')).toBeUndefined()
+  })
+
+  test('echo: the text as typed', () => {
+    expect(said('echo "hello   there"')).toEqual(['hello   there'])
+    expect(said('echo "<b>hi</b>"')).toEqual(['<b>hi</b>'])
+    expect(run('echo', laptop).lines).toEqual([{ kind: 'gap' }])
+  })
+
+  test('echo into the void keeps nothing', () => {
+    const kept = ['› the void accepts your offering.', '[ok] 0 bytes kept']
+    for (const line of [
+      'echo "my bug" > /dev/null',
+      'echo my bug>/DEV/NULL',
+      'echo > /dev/null',
+      'echo “a > b” > /dev/null',
+    ])
+      expect(run(line, laptop).lines.map(lineText), line).toEqual(kept)
+    expect(said('echo x > null', { cwd: '/dev' })).toEqual(kept)
+    expect(effect('echo x > /dev/null')).toBeUndefined()
+  })
+
+  test('echo anywhere else is an error', () => {
+    for (const line of ['echo x > file', 'echo x >', 'echo x > /about', 'echo x > /dev'])
+      expect(said(line), line).toEqual(['?SYNTAX ERROR'])
+  })
+
+  test('reboot', () => {
+    expect(run('reboot', laptop)).toEqual({ lines: [], effect: { do: 'reboot' } })
+  })
+
+  test('sudo, with anything', () => {
+    for (const line of [
+      'sudo',
+      'sudo rm -rf /',
+      'sudo ls > /etc/passwd',
+      'SUDO make me a sandwich',
+    ])
+      expect(said(line), line).toEqual([
+        'diego is not in the sudoers file. This incident will be reported.',
+      ])
+  })
+
+  test('rm -rf /: a panic, and only that', () => {
+    const panic = [
+      'PANIC: UNLINKING /universe',
+      '/planets ....... gone',
+      '/satellites .... gone',
+      '/you ...........',
+      'nice try.',
+    ]
+    for (const line of ['rm -rf /', 'rm -fr /', 'rm -rf /*', 'RM -RF /']) {
+      expect(said(line), line).toEqual(panic)
+      expect(effect(line), line).toEqual({ do: 'animate', what: 'panic' })
+    }
+    const { panicStep, panicEnd } = terminal.time
+    expect(panicStep * (panic.length - 2) + panicEnd).toBeLessThanOrEqual(3000)
+  })
+
+  test('other uses of rm', () => {
+    for (const line of [
+      'rm',
+      'rm about',
+      'rm -rf about',
+      'rm /',
+      'rm -rf',
+      'rm -rf / > x',
+      'rm -rf / x',
+    ])
+      expect(run(line, laptop), line).toEqual({
+        lines: [expect.objectContaining({ parts: ['?SYNTAX ERROR'] })],
+      })
+  })
+})
 
 describe('the boot log', () => {
   test('starts with the nickname, draws the patch, ends with what to do', () => {

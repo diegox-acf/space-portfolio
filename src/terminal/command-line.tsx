@@ -12,6 +12,7 @@ export function CommandLine({
   onType,
   onRun,
   onHistory,
+  onComplete,
   onTurn,
 }: {
   ref: Ref<HTMLInputElement>
@@ -24,6 +25,7 @@ export function CommandLine({
   onType: (typed: string) => void
   onRun: () => void
   onHistory: (way: 'earlier' | 'later') => void
+  onComplete: () => void
   onTurn: (way: 1 | -1) => void
 }) {
   const keys: Record<string, () => void> = {
@@ -34,8 +36,14 @@ export function CommandLine({
     ...(more && typed === '' ? { ' ': () => onTurn(1) } : {}),
   }
   const onKeyDown = (event: KeyboardEvent) => {
-    const { ctrlKey, altKey, metaKey, nativeEvent } = event
+    const { ctrlKey, altKey, metaKey, shiftKey, nativeEvent } = event
     if (ctrlKey || altKey || metaKey || nativeEvent.isComposing) return
+    // On an empty line, and back with Shift, it moves the focus as everywhere.
+    if (event.key === 'Tab' && !shiftKey && typed.trim() !== '') {
+      event.preventDefault()
+      if (!event.repeat) onComplete()
+      return
+    }
     const act = Object.hasOwn(keys, event.key) ? keys[event.key] : undefined
     if (!act) return
     event.preventDefault()

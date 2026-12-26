@@ -708,3 +708,250 @@ test('another layout keeps the text, the typed line and the focus', async () => 
   change({ laptop: true })
   expect(output().textContent).toBe(text)
 })
+
+describe('what moves after a command', () => {
+  const enter = (command: string) => {
+    fireEvent.change(line(), { target: { value: command } })
+    fireEvent.submit(line())
+  }
+  /** In small steps, so each change is drawn before the next one is due. */
+  const pass = (ms: number) => {
+    for (let t = 0; t < ms; t += 10) act(() => void vi.advanceTimersByTime(10))
+  }
+  const disk = () => output().querySelector('.terminal-block:last-child pre')!.textContent
+  /** It changes within a second, or it doesn't. */
+  const turns = () => {
+    const before = disk()
+    pass(1000)
+    return disk() !== before
+  }
+  const { plot, panicStep, panicEnd } = terminal.time
+  const PANIC = 'nice try.'
+
+  beforeEach(() => {
+    vi.useFakeTimers()
+    // The boot log is over.
+    show().unmount()
+    device.reduce = false
+    delete document.documentElement.dataset.motion
+  })
+
+  test('the disk turns for six seconds, then stays as it is', () => {
+    show()
+    enter('plot')
+    expect(turns()).toBe(true)
+    pass(plot - 1000 - 500)
+    expect(turns()).toBe(true)
+    expect(turns()).toBe(false)
+  })
+
+  test.each<[string, () => void]>([
+    ['a key', () => fireEvent.keyDown(line(), { key: 'a' })],
+    ['a tap', () => fireEvent.pointerDown(output())],
+    ['text that comes without a key', () => fireEvent.change(line(), { target: { value: 'a' } })],
+    [
+      'a hidden tab',
+      () => {
+        const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true)
+        fireEvent(document, new Event('visibilitychange'))
+        hidden.mockRestore()
+        fireEvent(document, new Event('visibilitychange'))
+      },
+    ],
+  ])('%s stops it where it is', (_, stop) => {
+    show()
+    enter('plot')
+    expect(turns()).toBe(true)
+    const before = disk()
+    stop()
+    expect(disk()).toBe(before)
+    expect(turns()).toBe(false)
+  })
+
+  test('a new command stops it, and a second plot turns by itself', () => {
+    show()
+    enter('plot')
+    pass(500)
+    enter('plot')
+    const [one, two] = [...output().querySelectorAll('.terminal-block pre')].slice(-2)
+    const still = one!.textContent
+    const moving = two!.textContent
+    pass(1000)
+    expect(one!.textContent).toBe(still)
+    expect(two!.textContent).not.toBe(moving)
+  })
+
+  test('closing stops it, and it does not go on when opened again', () => {
+    const { rerender } = show()
+    enter('plot')
+    expect(turns()).toBe(true)
+    rerender(view('closing'))
+    expect(turns()).toBe(false)
+    rerender(view())
+    expect(turns()).toBe(false)
+  })
+
+  test('the turning disk announces nothing: only hidden text changes', async () => {
+    show()
+    enter('plot')
+    const changed: Node[] = []
+    const watch = new MutationObserver((all) => changed.push(...all.map((one) => one.target)))
+    watch.observe(output(), { childList: true, subtree: true, characterData: true })
+    expect(turns()).toBe(true)
+    await act(async () => {})
+    watch.disconnect()
+    expect(changed.length).toBeGreaterThan(0)
+    for (const node of changed)
+      expect(
+        (node.parentElement ?? (node as Element)).closest('[aria-hidden="true"]'),
+      ).not.toBeNull()
+    expect(screen.getByRole('img', { name: /^The black hole/ })).toBeInTheDocument()
+  })
+
+  test('the panic comes line by line and ends within 3 s', () => {
+    show()
+    enter('rm -rf /')
+    expect(last()).toHaveTextContent('PANIC: UNLINKING /universe')
+    expect(last()).not.toHaveTextContent('/planets')
+    pass(panicStep + 50)
+    expect(last()).toHaveTextContent('/planets')
+    expect(last()).not.toHaveTextContent('/satellites')
+    pass(2 * panicStep + 100)
+    expect(last()).toHaveTextContent('/you')
+    expect(last()).not.toHaveTextContent(PANIC)
+    pass(panicEnd + 100)
+    expect(last()).toHaveTextContent(PANIC)
+  })
+
+  test('a key ends the panic at once, and is typed', () => {
+    show()
+    enter('rm -rf /')
+    fireEvent.keyDown(line(), { key: 'l' })
+    expect(last()).toHaveTextContent(PANIC)
+    enter('date')
+    expect(blocks().at(-2)).toHaveTextContent(PANIC)
+    expect(last()).not.toHaveTextContent(PANIC)
+  })
+
+  test('Enter still held down from the command itself stops nothing', () => {
+    show()
+    enter('rm -rf /')
+    fireEvent.keyDown(line(), { key: 'Enter', repeat: true })
+    expect(last()).not.toHaveTextContent(PANIC)
+  })
+
+  test('with reduced motion: the disk still, the panic whole', () => {
+    document.documentElement.dataset.motion = 'reduce'
+    device.reduce = true
+    show()
+    enter('plot')
+    expect(turns()).toBe(false)
+    enter('rm -rf /')
+    expect(last()).toHaveTextContent(PANIC)
+  })
+
+  test('reduced motion switched on meanwhile stops both for good', () => {
+    show()
+    enter('plot')
+    expect(turns()).toBe(true)
+    document.documentElement.dataset.motion = 'reduce'
+    change({ reduce: true })
+    expect(turns()).toBe(false)
+    delete document.documentElement.dataset.motion
+    change({ reduce: false })
+    expect(turns()).toBe(false)
+  })
+
+  test('reboot empties the screen and plays the log; folder and history stay', () => {
+    show()
+    enter('cd projects')
+    enter('reboot')
+    const dialog = screen.getByRole('dialog')
+    expect(dialog).toHaveAttribute('data-booting')
+    expect(blocks()).toHaveLength(1)
+    expect(output()).not.toHaveTextContent('cd projects')
+    pass(4000)
+    expect(dialog).not.toHaveAttribute('data-booting')
+    expect(output()).toHaveTextContent('TYPE help FOR COMMANDS')
+    expect(dialog).toHaveAttribute('data-cwd', '/projects')
+    expect(visitSession().getState().history).toEqual(['cd projects', 'reboot'])
+    // Again, and a key finishes it.
+    enter('reboot')
+    expect(dialog).toHaveAttribute('data-booting')
+    fireEvent.keyDown(line(), { key: 'l' })
+    expect(output()).toHaveTextContent('TYPE help FOR COMMANDS')
+  })
+
+  test('reboot with reduced motion prints the log whole', () => {
+    document.documentElement.dataset.motion = 'reduce'
+    device.reduce = true
+    show()
+    enter('reboot')
+    expect(blocks()).toHaveLength(1)
+    expect(output()).toHaveTextContent('TYPE help FOR COMMANDS')
+  })
+
+  test('on a phone, plot has its chip', () => {
+    device = { laptop: false, touch: true, reduce: false }
+    show()
+    fireEvent.click(screen.getByRole('button', { name: 'plot' }))
+    expect(turns()).toBe(true)
+  })
+})
+
+describe('Tab', () => {
+  test('completes what is typed and leaves the focus on the line', async () => {
+    show()
+    await typeIn('who{Tab}')
+    expect(line()).toHaveValue('whoami ')
+    expect(line()).toHaveFocus()
+    await userEvent.clear(line())
+    await typeIn('cat ab{Tab}{Enter}')
+    expect(last()).toHaveTextContent(profile.fullName)
+  })
+
+  test('several: their common part, and the second Tab lists them', async () => {
+    show()
+    const before = blocks().length
+    await typeIn('open expe{Tab}')
+    expect(line()).toHaveValue('open experi')
+    expect(blocks()).toHaveLength(before)
+    await userEvent.keyboard('{Tab}')
+    expect(last()).toHaveTextContent('experience experiments/')
+    expect(line()).toHaveValue('open experi')
+    expect(visitSession().getState().history).toEqual([])
+  })
+
+  test('the first Tab never lists, also when there is nothing to add', async () => {
+    show()
+    const before = blocks().length
+    await typeIn('p{Tab}')
+    expect(blocks()).toHaveLength(before)
+    await userEvent.keyboard('{Tab}')
+    expect(last()).toHaveTextContent('plot patch')
+    // Another line starts over.
+    await typeIn('l{Backspace}a{Backspace}')
+    await userEvent.clear(line())
+    await typeIn('c{Tab}')
+    expect(blocks()).toHaveLength(before + 1)
+  })
+
+  test('no match: nothing, and the focus stays', async () => {
+    show()
+    await typeIn('cat zzz{Tab}{Tab}')
+    expect(line()).toHaveValue('cat zzz')
+    expect(line()).toHaveFocus()
+    expect(blocks()).toHaveLength(1)
+  })
+
+  test('on an empty line, and Shift+Tab always, it moves the focus', async () => {
+    show()
+    await userEvent.keyboard('{Tab}')
+    expect(screen.getByRole('button', { name: /^OFF/ })).toHaveFocus()
+    act(() => line().focus())
+    await typeIn('who')
+    await userEvent.keyboard('{Shift>}{Tab}{/Shift}')
+    expect(output()).toHaveFocus()
+    expect(line()).toHaveValue('who')
+  })
+})

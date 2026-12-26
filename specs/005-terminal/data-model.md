@@ -123,7 +123,7 @@ One command and its result, or the boot log.
 | `clear` · `reboot` | The screen empties; `reboot` plays the boot log |
 | `open` + address | Print, wait, power off, travel ([travel](./contracts/overlay.md#travelling)) |
 | `exit` | Power off |
-| `animate` + `plot` or `panic` | The lines come in steps |
+| `animate` + `plot` or `panic` | The disk turns, or the lines come in steps |
 
 `run` is pure: the date, the content, the current folder and where the visitor is (`here`: in space or not, and the place) are handed in.
 

@@ -34,6 +34,8 @@ import { ChipRow } from './chip-row.tsx'
 import { chips } from './chips.ts'
 import { CommandLine } from './command-line.tsx'
 import { opening, prompt, run } from './commands.ts'
+import { complete } from './complete.ts'
+import { text } from './lines.ts'
 import { Output } from './output.tsx'
 import { Panel } from './panel.tsx'
 import { visitSession } from './session.ts'
@@ -41,6 +43,7 @@ import { buildTree } from './tree.ts'
 import { useBoot } from './use-boot.ts'
 import { useMedia } from './use-media.ts'
 import { PROBE, useScreen } from './use-screen.ts'
+import { useShow } from './use-show.ts'
 import { useVisibleHeight } from './use-visible-height.ts'
 import './terminal.css'
 
@@ -61,6 +64,8 @@ export function Console({ phase, here, onExit, onGone, onTravel }: ConsoleProps)
   const [typed, setTyped] = useState(() => session.getState().draft)
   const [commands, setCommands] = useState(0)
   const boot = useBoot(session, { phone, still })
+  const { again } = boot
+  const { play, stop, turning, ...show } = useShow(still || phase === 'closing')
 
   const dialog = useRef<HTMLDialogElement>(null)
   const output = useRef<HTMLDivElement>(null)
@@ -74,7 +79,7 @@ export function Console({ phase, here, onExit, onGone, onTravel }: ConsoleProps)
   )
   const { columns, more, turn } = useScreen(output, probe, {
     last: blocks.at(-1)?.id,
-    step: boot.step,
+    step: boot.step + show.step,
     phone,
   })
 
@@ -161,15 +166,18 @@ export function Console({ phase, here, onExit, onGone, onTravel }: ConsoleProps)
         here: host.current.here(),
       })
       ran(command, lines)
+      stop()
       setCommands((count) => count + 1)
       if (effect?.do === 'cd') goTo(effect.to)
       if (effect?.do === 'read') read(effect.place)
       if (effect?.do === 'clear') clear()
+      if (effect?.do === 'reboot') again()
+      if (effect?.do === 'animate') play(effect.what)
       if (effect?.do === 'open') depart(effect.to)
       if (effect?.do === 'exit') host.current.onExit()
       return true
     },
-    [session, phone, depart],
+    [session, phone, depart, again, play, stop],
   )
   const onName = useCallback(
     (command: string) => {
@@ -194,7 +202,19 @@ export function Console({ phase, here, onExit, onGone, onTravel }: ConsoleProps)
     [execute, session, depart, rest],
   )
 
+  /** The line after the last Tab: the next one on it lists the matches. */
+  const tabbed = useRef<string | null>(null)
+  const onComplete = () => {
+    const { line: completed, matches } = complete(typed, { tree, cwd })
+    if (completed === typed && tabbed.current === typed && matches.length > 1)
+      session.getState().list(typed, [text(matches.join('  '), 'dim')])
+    tabbed.current = completed
+    setTyped(completed)
+  }
+
   const onKeyDownCapture = (event: KeyboardEvent) => {
+    // Enter held down is still the command that started it.
+    if (!event.repeat) stop()
     if (!boot.booting) return
     boot.finish()
     if (!ONLY_FINISH.includes(event.key)) return
@@ -218,6 +238,7 @@ export function Console({ phase, here, onExit, onGone, onTravel }: ConsoleProps)
 
   const onPointerDown = (event: PointerEvent) => {
     pressedBy.current = event.pointerType
+    stop()
     if (boot.booting) boot.finish()
   }
   /** A click on empty glass goes to the command line, unless it selected text. */
@@ -272,7 +293,8 @@ export function Console({ phase, here, onExit, onGone, onTravel }: ConsoleProps)
               <Output
                 ref={output}
                 blocks={blocks}
-                upTo={boot.upTo}
+                upTo={boot.upTo ?? show.upTo}
+                turning={turning}
                 phone={phone}
                 columns={columns}
                 onRun={onName}
@@ -284,15 +306,18 @@ export function Console({ phase, here, onExit, onGone, onTravel }: ConsoleProps)
                 folder={cwd}
                 typed={typed}
                 more={more && !boot.booting}
-                onType={(text) => {
+                onType={(line) => {
                   // Dictation and some phone keyboards write without a key press.
                   boot.finish()
-                  setTyped(text)
+                  stop()
+                  tabbed.current = null
+                  setTyped(line)
                 }}
                 onRun={() => {
                   if (execute(typed)) setTyped('')
                 }}
                 onHistory={(way) => setTyped(session.getState()[way](typed))}
+                onComplete={onComplete}
                 onTurn={turn}
               />
             </div>

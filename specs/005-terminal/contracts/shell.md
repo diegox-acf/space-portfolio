@@ -18,7 +18,7 @@ What each command prints. Names are resolved as in [data-model.md](../data-model
 | `whoami` | **Full name** · nickname · the still tagline |
 | `plot` | The black hole; the disk turns for six seconds |
 | `patch` | DIEGO✦ in big letters, then `EST. <year> - SOFTWARE DEVELOPER`; the year and the job title come from the content |
-| `echo <text>` | The text |
+| `echo <text>` | The text; an empty line without one |
 | `echo <text> > /dev/null` | `› the void accepts your offering.` then `[ok] 0 bytes kept` |
 | `date` | Today on the visitor's device, as `2026-12-25` |
 | `colophon` | The text of the `/colophon` page |
@@ -31,9 +31,9 @@ What each command prints. Names are resolved as in [data-model.md](../data-model
 | Nothing | A new prompt |
 | Anything else, also other uses of `rm` and `>` | `?SYNTAX ERROR` |
 
-**`help`** lists, in this order: `ls [folder]` what is here · `cd <folder>` change folder · `cat <name>` read it here · `open <name>` fly there and land (`go to its page` on a plain page) · `whoami` who built this · `plot` · `patch` drawings · `date` today · `colophon` how it is built · `history` · `clear` your commands · `echo "…" > /dev/null` feed the void · `reboot` · `exit`. It ends with `Tab completes names. Ctrl + backtick opens and closes.` on a laptop. `sudo` and `rm` aren't listed.
+**`help`** lists, in this order: `ls [folder]` what is here · `cd <folder>` change folder · `cat <name>` read it here · `open <name>` fly there and land (`go to its page` on a plain page) · `whoami` who built this · `plot` · `patch` drawings · `date` today · `colophon` how it is built · `history` · `clear` your commands · `echo "…" > /dev/null` feed the void · `reboot` · `exit` start again · power off. It ends with `Tab completes names. Ctrl + backtick opens and closes.` on a laptop. `sudo` and `rm` aren't listed, and Tab doesn't offer them either: they are left to be found.
 
-**The panic**, one line every 0.42 s, at most 3 s, all at once with reduced motion:
+**The panic**, one line every 0.42 s and the last after 0.9 s, at most 3 s, all at once with reduced motion. Like the turning disk, it ends at a key, a tap, a new command, a hidden tab or closing, and then shows whole:
 
 ```text
 PANIC: UNLINKING /universe
@@ -80,13 +80,13 @@ Any key or tap finishes it at once. A letter that finishes it is also typed, so 
 |---|---|
 | Enter | Runs the line |
 | ↑ · ↓ | Earlier and later commands; ↓ past the last gives back what was being typed |
-| Tab, with something typed | Completes a command, or a name after `ls`, `cd`, `cat`, `open`. Several matches: the common part, and a second Tab lists them. No match: nothing. A place completes with a space after it, a folder with `/` |
+| Tab, with something typed | Completes a command, or a name after `ls`, `cd`, `cat`, `open`. Several matches: the common part, and a second Tab lists them. No match: nothing. A command or a place completes with a space after it, a folder with `/`. The list shows the line it was asked for, but nothing runs: history and chips stay as they are |
 | Tab on an empty line, Shift+Tab | Moves the focus |
 | Space on an empty line, with MORE showing | The next screen |
 | PageDown · PageUp | The next or previous screen |
 | Esc · Ctrl + backtick | Closes |
 
-After `cd`, only folders are offered. Completion also offers names from other folders when nothing in this one matches, as resolving does.
+After `cd`, only folders are offered. Completion also offers names from other folders when nothing in this one matches, as resolving does. There a folder completes to its whole path (`cd /extras/`), since a name with a `/` is looked for in the current folder, and a name in two folders is listed with both paths.
 
 ## Chips (phone layout)
 

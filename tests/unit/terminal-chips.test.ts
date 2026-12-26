@@ -17,7 +17,7 @@ test('at the top: the first commands, what is there with the projects first, and
   const others = items.filter((item) => item !== 'projects/')
   expect(others).toHaveLength(items.length - 1)
   expect(others).toContain('about')
-  expect(labels('/')).toEqual(['help', 'ls', 'whoami', 'projects/', ...others, 'exit'])
+  expect(labels('/')).toEqual(['help', 'ls', 'whoami', 'projects/', ...others, 'plot', 'exit'])
 })
 
 test('in a folder: what is there, the way up, help, ls, and exit last', () => {

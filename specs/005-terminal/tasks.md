@@ -154,17 +154,17 @@
 
 ### Tests first ⚠️
 
-- [ ] T060 [P] [US4] Extend `tests/unit/terminal-drawings.test.ts` with `plot` at every width from 24 to 80 columns and at several moments, and `tests/unit/terminal-chips.test.ts` with the `plot` chip at the top folder, and `tests/unit/terminal-commands.test.ts` with `plot`, `patch`, `echo` with and without `> /dev/null`, `reboot`, `sudo`, the panic, and other uses of `rm` and `>`
-- [ ] T061 [P] [US4] Write failing tests in `tests/unit/terminal-complete.test.ts` for contracts/shell.md › Keys: one match, a common part, the list on the second Tab, folders only after `cd`, names from other folders, no match
-- [ ] T062 [P] [US4] Extend `tests/component/terminal-console.test.tsx`: the disk stops after six seconds, at a key, a tap, a new command, a hidden tab and closing, and announces nothing; the panic's steps; Tab on a typed line and on an empty one, Shift+Tab; all of it with reduced motion
-- [ ] T063 [P] [US4] Extend `tests/e2e/terminal.spec.ts` with quickstart 17, 18 and 20
+- [x] T060 [P] [US4] Extend `tests/unit/terminal-drawings.test.ts` with `plot` at every width from 24 to 80 columns and at several moments, and `tests/unit/terminal-chips.test.ts` with the `plot` chip at the top folder, and `tests/unit/terminal-commands.test.ts` with `plot`, `patch`, `echo` with and without `> /dev/null`, `reboot`, `sudo`, the panic, and other uses of `rm` and `>`
+- [x] T061 [P] [US4] Write failing tests in `tests/unit/terminal-complete.test.ts` for contracts/shell.md › Keys: one match, a common part, the list on the second Tab, folders only after `cd`, names from other folders, no match
+- [x] T062 [P] [US4] Extend `tests/component/terminal-console.test.tsx`: the disk stops after six seconds, at a key, a tap, a new command, a hidden tab and closing, and announces nothing; the panic's steps; Tab on a typed line and on an empty one, Shift+Tab; all of it with reduced motion
+- [x] T063 [P] [US4] Extend `tests/e2e/terminal.spec.ts` with quickstart 17, 18 and 20
 
 ### Implementation
 
-- [ ] T064 [P] [US4] Add `plot` to `src/terminal/drawings.ts` (research R8)
-- [ ] T065 [P] [US4] Implement `src/terminal/complete.ts` until T061 passes
-- [ ] T066 [US4] Add the remaining commands and the effects `reboot` and `animate` (data-model.md › Command: `Result.animate`) to `src/terminal/commands.ts`, and the `plot` chip to `src/terminal/chips.ts`, until T060 passes
-- [ ] T067 [US4] Play the disk and the panic in `src/terminal/output.tsx`, and complete with Tab in `src/terminal/command-line.tsx`, until T062 passes
+- [x] T064 [P] [US4] Add `plot` to `src/terminal/drawings.ts` (research R8)
+- [x] T065 [P] [US4] Implement `src/terminal/complete.ts` until T061 passes
+- [x] T066 [US4] Add the remaining commands and the effects `reboot` and `animate` (data-model.md › Command: `Result.animate`) to `src/terminal/commands.ts`, and the `plot` chip to `src/terminal/chips.ts`, until T060 passes
+- [x] T067 [US4] Play the disk and the panic in `src/terminal/output.tsx`, and complete with Tab in `src/terminal/command-line.tsx`, until T062 passes
 - [ ] T068 [US4] Run the checks as in T022, then terminal, terminal-phone and a11y one at a time
 - [ ] T069 [US4] Review: `ecc:typescript-reviewer` and `ecc:react-reviewer` in parallel (report only); fix in the main session
 

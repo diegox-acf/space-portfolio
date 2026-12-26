@@ -1,15 +1,18 @@
 // The text (contracts/terminal-dom.md › Structure): one block per command. A block never changes
-// once it is printed, so it is drawn once and announced once.
-import { memo, type Ref } from 'react'
+// once it is printed, so it is drawn once and announced once. Only a turning disk is redrawn, and
+// that is hidden from screen readers.
+import { memo, useEffect, useState, type Ref } from 'react'
 import { isExternal, plainClick } from '../lib/links.ts'
+import { terminal } from '../../tokens/generated/terminal.ts'
 import { prompt } from './commands.ts'
-import { patch } from './drawings.ts'
+import { patch, plot } from './drawings.ts'
 import { isNarrow } from './fit.ts'
 import type { Line, Part } from './lines.ts'
 import type { Block } from './session.ts'
 
 /** Before the first measure, and where nothing is laid out. */
 const USUAL_COLUMNS = 80
+const { plotFrame } = terminal.time
 
 interface Printing {
   phone: boolean
@@ -52,21 +55,40 @@ function PartView({ part, reachable, onRun, onLink }: { part: Part } & Printing)
   )
 }
 
-function LineView({ line, rows, ...printing }: { line: Line; rows?: number } & Printing) {
+/** The black hole. Once its disk stops, it stays as it is. */
+function Plot({ columns, turning }: { columns: number; turning: boolean }) {
+  const [turned, setTurned] = useState(0)
+  useEffect(() => {
+    if (!turning) return
+    const timer = setInterval(() => setTurned((ms) => ms + plotFrame), plotFrame)
+    return () => clearInterval(timer)
+  }, [turning])
+  return plot(columns, turned / 1000).join('\n')
+}
+
+function LineView({
+  line,
+  rows,
+  turning,
+  ...printing
+}: { line: Line; rows?: number; turning: boolean } & Printing) {
+  const columns = printing.columns || USUAL_COLUMNS
   if (line.kind === 'gap') return <p className="terminal-gap" aria-hidden="true" />
   if (line.kind === 'drawing')
     return (
       <div role="img" aria-label={line.alt} className="terminal-drawing">
         <pre aria-hidden="true">
-          {patch(printing.columns || USUAL_COLUMNS)
-            .slice(0, rows)
-            .join('\n')}
+          {line.name === 'plot' ? (
+            <Plot columns={columns} turning={turning} />
+          ) : (
+            patch(columns).slice(0, rows).join('\n')
+          )}
         </pre>
       </div>
     )
   if (line.kind === 'row')
     return (
-      <p className="terminal-row" data-narrow={isNarrow(printing.columns || USUAL_COLUMNS)}>
+      <p className="terminal-row" data-narrow={isNarrow(columns)}>
         <span className="terminal-row-name">
           <PartView part={line.name} {...printing} />
         </span>{' '}
@@ -95,7 +117,7 @@ function LineView({ line, rows, ...printing }: { line: Line; rows?: number } & P
   )
 }
 
-/** How much of the boot log is printed: its last line, and how much of a drawing. */
+/** How much of a block is printed so far: its last line, and how much of a drawing. */
 export interface Step {
   line: number
   rows?: number
@@ -104,8 +126,9 @@ export interface Step {
 const BlockView = memo(function BlockView({
   block,
   upTo,
+  turning,
   ...printing
-}: { block: Block; upTo?: Step } & Printing) {
+}: { block: Block; upTo?: Step; turning: boolean } & Printing) {
   const lines = upTo ? block.lines.slice(0, upTo.line + 1) : block.lines
   return (
     <div className="terminal-block" aria-hidden={block.cwd === null || undefined}>
@@ -122,6 +145,7 @@ const BlockView = memo(function BlockView({
           key={i}
           line={line}
           rows={upTo && i === upTo.line ? upTo.rows : undefined}
+          turning={turning}
           {...printing}
         />
       ))}
@@ -133,11 +157,15 @@ export function Output({
   ref,
   blocks,
   upTo,
+  turning,
   ...printing
 }: {
   ref: Ref<HTMLDivElement>
   blocks: readonly Block[]
+  /** Of the last block; all of it when undefined. */
   upTo: Step | undefined
+  /** The disk in the last block turns. */
+  turning: boolean
 } & Omit<Printing, 'reachable'>) {
   const last = blocks.length - 1
   return (
@@ -154,6 +182,7 @@ export function Output({
           key={block.id}
           block={block}
           upTo={i === last ? upTo : undefined}
+          turning={i === last && turning}
           reachable={i === last}
           {...printing}
         />

@@ -24,7 +24,7 @@ export function chips(tree: Tree, cwd: string, lastRead: string | null): Chip[] 
     .map(itemChip)
   const here =
     cwd === TOP
-      ? [...['help', 'ls', 'whoami'].map(same), ...items]
+      ? [...['help', 'ls', 'whoami'].map(same), ...items, same('plot')]
       : [...items, ...['cd ..', 'help', 'ls'].map(same)]
   const all = [...here, same('exit')]
   const read = lastRead === null ? undefined : tree.places.get(lastRead)

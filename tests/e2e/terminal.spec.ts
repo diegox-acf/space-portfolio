@@ -10,6 +10,7 @@ import {
   open,
   opener,
   run,
+  send,
   step,
   terminal,
 } from './support/terminal.ts'
@@ -551,6 +552,109 @@ test.describe('typing', () => {
     for (const command of ['date', 'whoami', 'ca', 'ca']) {
       await page.keyboard.press('ArrowDown')
       await expect(commandLine(page)).toHaveValue(command)
+    }
+  })
+})
+
+test.describe('the fun commands (quickstart 17, 18, 20)', () => {
+  const disk = (page: Page) => lastBlock(page).locator('pre')
+  /** The disk's next picture, or the same one a moment later. */
+  const turned = async (page: Page, wait = 600) => {
+    const before = await disk(page).textContent()
+    await page.waitForTimeout(wait)
+    return (await disk(page).textContent()) !== before
+  }
+
+  test('plot turns for six seconds, whole on the screen', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await ready(page)
+    await expect(terminal(page)).toHaveAttribute('data-entered')
+    await run(page, 'plot')
+    expect(await turned(page)).toBe(true)
+    const sizes = await disk(page).evaluate((el) => [el.scrollWidth, el.clientWidth])
+    expect(sizes[0]).toBeLessThanOrEqual(sizes[1]!)
+    await expect(disk(page)).toBeInViewport({ ratio: 1 })
+    await expect.poll(() => turned(page), { timeout: 15_000 }).toBe(false)
+  })
+
+  test('a key stops it at once', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await ready(page)
+    await run(page, 'plot')
+    expect(await turned(page)).toBe(true)
+    await commandLine(page).press('l')
+    expect(await turned(page)).toBe(false)
+    await expect(commandLine(page)).toHaveValue('l')
+  })
+
+  test('the panic ends with nice try, and nothing is gone', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await ready(page)
+    const url = page.url()
+    await run(page, 'rm -rf /')
+    await expect(lastBlock(page)).toContainText('PANIC')
+    await expect(lastBlock(page)).toContainText('nice try.', { timeout: 5000 })
+    await run(page, 'ls')
+    await expect(lastBlock(page)).toContainText('projects/')
+    expect(page.url()).toBe(url)
+  })
+
+  test('patch, echo, sudo and reboot', async ({ page }) => {
+    await ready(page)
+    await run(page, 'patch')
+    await expect(lastBlock(page)).toContainText('SOFTWARE DEVELOPER')
+    await run(page, 'echo "my bug" > /dev/null')
+    await expect(lastBlock(page)).toContainText('[ok] 0 bytes kept')
+    await run(page, 'sudo make me a sandwich')
+    await expect(lastBlock(page)).toContainText('This incident will be reported.')
+    await send(page, 'reboot')
+    await expect(page.locator('.terminal-block')).toHaveCount(1)
+    await expect(lastBlock(page)).toContainText('MONITOR')
+  })
+
+  test('Tab completes, lists, and on an empty line moves the focus', async ({ page }) => {
+    await ready(page)
+    const line = commandLine(page)
+    await line.focus()
+    await page.keyboard.type('cat pro')
+    await page.keyboard.press('Tab')
+    await expect(line).toHaveValue('cat projects/')
+    await line.fill('open expe')
+    await page.keyboard.press('Tab')
+    await expect(line).toHaveValue('open experi')
+    await page.keyboard.press('Tab')
+    await expect(lastBlock(page)).toContainText('experience  experiments/')
+    await expect(line).toBeFocused()
+    await line.fill('')
+    await page.keyboard.press('Tab')
+    await expect(line).not.toBeFocused()
+    await line.focus()
+    await page.keyboard.type('ls')
+    await page.keyboard.press('Shift+Tab')
+    await expect(line).not.toBeFocused()
+    await expect(line).toHaveValue('ls')
+  })
+
+  test('with reduced motion the disk is still and the panic whole', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await ready(page)
+    await run(page, 'plot')
+    expect(await turned(page)).toBe(false)
+    await run(page, 'rm -rf /')
+    expect(await lastBlock(page).textContent()).toContain('nice try.')
+    await send(page, 'reboot')
+    await expect(output(page)).toContainText('LOADING UNIVERSE.......... OK')
+    await expect(terminal(page)).not.toHaveAttribute('data-booting')
+  })
+
+  test('at 320 px the drawings fit (quickstart 16)', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 })
+    await ready(page)
+    await expect(terminal(page)).toHaveAttribute('data-entered')
+    for (const command of ['plot', 'patch']) {
+      await run(page, command)
+      const [all, seen] = await disk(page).evaluate((el) => [el.scrollWidth, el.clientWidth])
+      expect(all, command).toBeLessThanOrEqual(seen!)
     }
   })
 })
