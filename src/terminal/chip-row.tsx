@@ -2,6 +2,9 @@
 import { useLayoutEffect, useRef } from 'react'
 import type { Chip } from './chips.ts'
 
+/** All of it: a browser is content when a part of it shows. */
+const show = (chip: Element) => chip.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+
 export function ChipRow({
   chips,
   onRun,
@@ -15,7 +18,7 @@ export function ChipRow({
   useLayoutEffect(() => {
     const list = row.current
     const focused = list?.querySelector(':focus')
-    if (focused) focused.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    if (focused) show(focused)
     else if (list) list.scrollLeft = 0
   }, [chips])
   return (
@@ -27,6 +30,7 @@ export function ChipRow({
       aria-label="Commands"
       // The focus stays where it is, and with it the phone's keyboard, open or closed (D-107).
       onMouseDown={(event) => event.preventDefault()}
+      onFocus={(event) => show(event.target)}
     >
       {chips.map(({ label, run }) => (
         <li key={run}>

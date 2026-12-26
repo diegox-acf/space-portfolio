@@ -7,6 +7,9 @@ export interface Chip {
   run: string
 }
 
+/** In view without sliding, as in the picked study; the rest is in the order of `ls`. */
+const FIRST = '/projects'
+
 const same = (command: string): Chip => ({ label: command, run: command })
 
 const itemChip = (item: Item): Chip =>
@@ -16,7 +19,9 @@ const itemChip = (item: Item): Chip =>
 
 /** `lastRead`: the place the last command read, which `open` then offers first. */
 export function chips(tree: Tree, cwd: string, lastRead: string | null): Chip[] {
-  const items = (tree.folders.get(cwd)?.items ?? []).map(itemChip)
+  const items = [...(tree.folders.get(cwd)?.items ?? [])]
+    .sort((a, b) => Number(b.path === FIRST) - Number(a.path === FIRST))
+    .map(itemChip)
   const here =
     cwd === TOP
       ? [...['help', 'ls', 'whoami'].map(same), ...items]

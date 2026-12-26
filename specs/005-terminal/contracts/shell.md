@@ -90,7 +90,7 @@ After `cd`, only folders are offered. Completion also offers names from other fo
 
 ## Chips (phone layout)
 
-In order, sliding sideways: `open <lastRead>` (only right after a `cat`) · at the top folder `help`, `ls`, `whoami`, the folder's items, `plot` · in a folder its items, `cd ..`, `help`, `ls` · always last, `exit`.
+In order, sliding sideways: `open <lastRead>` (only right after a `cat`) · at the top folder `help`, `ls`, `whoami`, the folder's items with `projects/` first, `plot` · in a folder its items, `cd ..`, `help`, `ls` · always last, `exit`.
 
 A folder's chip runs `cd`, a place's chip runs `cat`. `open` uses the place's name, or its whole path where the name alone means another place. A chip runs at once, prints its command, and never opens the keyboard.
 

@@ -12,11 +12,12 @@ const labels = (cwd: string, lastRead: string | null = null) =>
 const top = tree.folders.get('/')!.items
 const first = `/projects/${projects[0]!.slug}`
 
-test('at the top: the first commands, what is there, and exit last', () => {
+test('at the top: the first commands, what is there with the projects first, and exit last', () => {
   const items = top.map((item) => (isFolder(item) ? `${item.name}/` : item.name))
-  expect(labels('/')).toEqual(['help', 'ls', 'whoami', ...items, 'exit'])
-  expect(items).toContain('projects/')
-  expect(items).toContain('about')
+  const others = items.filter((item) => item !== 'projects/')
+  expect(others).toHaveLength(items.length - 1)
+  expect(others).toContain('about')
+  expect(labels('/')).toEqual(['help', 'ls', 'whoami', 'projects/', ...others, 'exit'])
 })
 
 test('in a folder: what is there, the way up, help, ls, and exit last', () => {

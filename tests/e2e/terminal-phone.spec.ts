@@ -153,6 +153,8 @@ test.describe('on a phone', () => {
   }) => {
     await page.setViewportSize({ width: 320, height: 640 })
     await ready(page)
+    // The way to the projects shows without sliding.
+    await expect(chip(page, 'projects/')).toBeInViewport({ ratio: 1 })
     await chip(page, 'projects/').tap()
     const last = chip(page, 'exit')
     await last.scrollIntoViewIfNeeded()

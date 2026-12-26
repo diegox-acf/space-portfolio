@@ -26,6 +26,9 @@ const change = (next: Partial<typeof device>) =>
     listeners.forEach((listener) => listener())
   })
 
+/** jsdom has none. */
+const intoView = vi.fn()
+Element.prototype.scrollIntoView = intoView
 const onExit = vi.fn()
 const onGone = vi.fn()
 const onTravel = vi.fn()
@@ -63,6 +66,7 @@ beforeEach(() => {
   // The preference keeps its first query for the whole page.
   document.documentElement.dataset.motion = 'reduce'
   resetVisitSession()
+  intoView.mockReset()
   onExit.mockReset()
   onGone.mockReset()
   onTravel.mockReset()
@@ -504,12 +508,8 @@ describe('the phone layout', () => {
     within(row()!)
       .getAllByRole('button')
       .map((button) => button.textContent)
-  const intoView = vi.fn()
   beforeEach(() => {
     device = { laptop: false, touch: true, reduce: true }
-    // jsdom has none.
-    Element.prototype.scrollIntoView = intoView
-    intoView.mockReset()
   })
 
   test('chips there, none on a laptop', () => {
@@ -568,11 +568,13 @@ describe('the phone layout', () => {
     show()
     await typeIn('cat about{Enter}')
     act(() => chip('ls').focus())
+    expect(intoView.mock.contexts).toEqual([chip('ls')])
+    intoView.mockReset()
     row()!.scrollLeft = 200
     await userEvent.keyboard('{Enter}')
     expect(names()[0]).toBe('help')
     expect(chip('ls')).toHaveFocus()
-    expect(intoView).toHaveBeenCalled()
+    expect(intoView.mock.contexts).toEqual([chip('ls')])
     expect(row()!.scrollLeft).toBe(200)
   })
 
