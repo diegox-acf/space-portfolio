@@ -5,6 +5,7 @@ import {
   missions as missionsOf,
   type Mission,
 } from '../../lib/missions.ts'
+import { whereIs } from '../../lib/where.ts'
 import { motion } from '../../../tokens/generated/tokens.ts'
 import { BODIES, type BodyId } from '../system/bodies.ts'
 import { LAYOUT } from '../system/layout.ts'
@@ -69,17 +70,6 @@ export type WorldLists = {
   stack: readonly { category: string }[]
 }
 
-const LABEL: Record<Exclude<DestinationKind, 'mission'>, string> = {
-  sun: 'the sun',
-  earth: 'Earth · home',
-  station: 'space station · in Earth orbit',
-  satellites: 'satellites around Earth',
-  asteroid: 'asteroid · main belt',
-  probe: 'probe · leaving the solar system',
-  comet: 'comet · passing through',
-  'black-hole': 'black hole · far beyond the system',
-}
-
 const A = motion.autopilot
 const F = motion.framing
 
@@ -101,7 +91,7 @@ export function buildWorld(lists: WorldLists): Destination[] {
     ): Destination => ({
       ...entry,
       kind,
-      label: LABEL[kind],
+      label: whereIs(entry, lists.projects) ?? '',
       host: null,
       radius,
       reach: openReach(radius),
@@ -154,7 +144,6 @@ export function buildWorld(lists: WorldLists): Destination[] {
           {
             ...make('sun', radius),
             kind: 'mission',
-            label: mission.kicker,
             host,
             reach: isMoon ? 1.2 : openReach(radius),
             framing: isMoon

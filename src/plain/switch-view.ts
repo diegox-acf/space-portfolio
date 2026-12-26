@@ -38,7 +38,7 @@ async function arrived(path: string) {
 }
 
 /** Focus on the page's h1 (the hero's on the home page), focusable without joining the tab order. */
-function focusHeading(heading = document.querySelector<HTMLElement>('main h1')) {
+export function focusHeading(heading = document.querySelector<HTMLElement>('main h1')) {
   if (!heading) return
   if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1')
   heading.focus()
@@ -83,7 +83,7 @@ export function switchToUniverse({ navigate }: { navigate?: (href: string) => vo
   )
 }
 
-/** A page change with S3 that writes nothing (Terminal, D-056). */
+/** A page change with S3 that writes nothing (/dev/null, a link in a card). */
 export function swapTo(href: string, navigate: (href: string) => void) {
   return once(() =>
     s3Swap(

@@ -1,0 +1,59 @@
+{
+  "colors": {
+    "glass": "#170e03",
+    "amber": "#ffb347",
+    "bright": "#ffe2a8",
+    "dim": "#e0a54e",
+    "lampOff": "#7d3a10",
+    "bezel": "#dccca6",
+    "glow": "#ff961e80",
+    "scan": "#00000047",
+    "edge": "#00000080",
+    "gloss": "#ffffff17"
+  },
+  "pairs": [
+    { "fg": "amber", "bg": "glass", "use": "text", "min": 4.5 },
+    { "fg": "bright", "bg": "glass", "use": "headings, prompt and names", "min": 4.5 },
+    { "fg": "dim", "bg": "glass", "use": "secondary text", "min": 4.5 },
+    { "fg": "ink", "bg": "bezel", "use": "text on the housing", "min": 4.5 }
+  ],
+  "size": {
+    "console": 800,
+    "screen": 430,
+    "text": 21,
+    "line": 23,
+    "phoneText": 20,
+    "phoneLine": 22,
+    "row": 24,
+    "left": 28,
+    "bottom": 22,
+    "short": 260,
+    "scan": 3,
+    "glow": 9,
+    "curve": 26,
+    "lamp": 13,
+    "switch": 20
+  },
+  "time": {
+    "powerOn": 750,
+    "powerOnDelay": 300,
+    "powerOff": 400,
+    "sinkDelay": 300,
+    "switch": 180,
+    "bootLine": 230,
+    "drawingLine": 45,
+    "plot": 6000,
+    "plotFrame": 90,
+    "panicStep": 420,
+    "panicEnd": 900,
+    "beforeTravel": 400
+  },
+  "limit": {
+    "characters": 200,
+    "blocks": 200,
+    "commands": 200,
+    "plotMin": 24,
+    "plotMax": 62
+  },
+  "laptop": { "width": 760, "height": 600 }
+}

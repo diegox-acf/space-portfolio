@@ -13,6 +13,7 @@ import {
 } from './support/flight.ts'
 import { rememberPlain } from './support/plain.ts'
 import { settled, test as universeTest, waitForUniverse } from './support/universe.ts'
+import { useWideFonts } from './support/fonts.ts'
 
 // FR-014, SC-006. Every route at both sizes.
 const routes = [...sitePages.map((p) => p.path), '/nope']
@@ -72,16 +73,7 @@ for (const path of routes) {
         document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet]
       })
       expect(await fits()).toBe(true)
-      // The fonts are the system's (tokens/typography): Linux falls back to DejaVu Sans, which is
-      // wider than Segoe UI or San Francisco. Verdana has about its width, so the check also holds
-      // with Linux metrics on Windows and macOS.
-      await page.evaluate(() => {
-        const sheet = new CSSStyleSheet()
-        sheet.replaceSync(
-          ':root { --font-body: Verdana, "DejaVu Sans", sans-serif; --font-display: Verdana, "DejaVu Sans", sans-serif; }',
-        )
-        document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet]
-      })
+      await useWideFonts(page)
       expect(await fits()).toBe(true)
     })
   })
@@ -230,9 +222,8 @@ universeTest.describe('the universe screens', () => {
         await page.goto('/')
         await waitForUniverse(page, 'ready')
         await settled(page)
-        for (const name of ['Launch', 'plain view'])
+        for (const name of ['Launch', 'Terminal', 'plain view'])
           await expect(page.getByRole('button', { name })).toBeVisible()
-        await expect(page.getByRole('link', { name: 'Terminal' })).toBeVisible()
         expect(await sizeless(page)).toBe(0)
         expect(await fits(page)).toBe(true)
         // In forced colours the visitor's theme sets the contrast, and axe reads Chromium's unforced
@@ -462,4 +453,88 @@ universeTest.describe('the landing cards', () => {
         }
       },
     )
+})
+
+// Feature 005 (quickstart 21, SC-008): the open console over a plain page. At 200 % zoom a
+// 1280 × 800 window is 640 × 400 CSS px, at 400 % it is 320 × 200.
+universeTest.describe('the terminal', () => {
+  const VIEWS = [
+    { label: 'as it is' },
+    { label: 'at 200 % zoom', size: { width: 640, height: 400 } },
+    { label: 'at 400 % zoom', size: { width: 320, height: 200 } },
+    { label: 'in forced colours', forced: true },
+  ]
+  for (const { label, size, forced } of VIEWS)
+    universeTest(`axe finds nothing ${label}`, async ({ page, isMobile }) => {
+      universeTest.skip(isMobile && Boolean(size), 'browser zoom on a laptop window')
+      if (size) await page.setViewportSize(size)
+      if (forced) await page.emulateMedia({ forcedColors: 'active' })
+      await page.goto('/colophon')
+      await page.keyboard.press('Control+Backquote')
+      const line = page.getByRole('textbox', { name: 'Command' })
+      for (const command of ['ls', 'cat project-1', 'help']) {
+        await line.fill(command)
+        await line.press('Enter')
+      }
+      await expect(page.locator('.terminal')).not.toHaveAttribute('data-booting')
+      // The power-on squeezes the picture: only after it does the text have its size.
+      await expect(page.locator('.terminal')).toHaveAttribute('data-entered')
+      // Axe reads the unforced colours, as on the hero above.
+      const axe = new AxeBuilder({ page }).include('.terminal')
+      const results = await (forced ? axe.disableRules(['color-contrast']) : axe).analyze()
+      expect(
+        results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`),
+      ).toEqual([])
+      const off = page.getByRole('button', { name: /^OFF/ })
+      for (const control of [line, off]) await expect(control).toBeInViewport({ ratio: 1 })
+      const text = await page.getByRole('log').evaluate((el) => {
+        const row = parseFloat(getComputedStyle(el).lineHeight)
+        return el.clientHeight / row
+      })
+      expect(text, 'lines of text').toBeGreaterThanOrEqual(3)
+    })
+
+  universeTest(
+    'names in the text are 24 px high, chips 44 px, and Tab reaches every control',
+    async ({ page, isMobile }) => {
+      await page.goto('/colophon')
+      await page.keyboard.press('Control+Backquote')
+      const line = page.getByRole('textbox', { name: 'Command' })
+      for (const command of ['ls', 'ls dev']) {
+        await line.fill(command)
+        await line.press('Enter')
+      }
+      await expect(page.locator('.terminal')).toHaveAttribute('data-entered')
+      const small = await page
+        .locator('.terminal :is(button, a)')
+        .evaluateAll((all) => all.filter((el) => el.getBoundingClientRect().height < 24).length)
+      expect(small).toBe(0)
+      const chips = page.locator('.terminal-chip')
+      expect((await chips.count()) > 0).toBe(isMobile)
+      const low = await page
+        .locator('.terminal-chip, .terminal-off')
+        .evaluateAll((all) => all.filter((el) => el.getBoundingClientRect().height < 44).length)
+      if (isMobile) expect(low).toBe(0)
+      await page.getByRole('log').focus()
+      const stops: string[] = []
+      for (let i = 0; i < 3 + (await chips.count()); i++) {
+        await page.keyboard.press('Tab')
+        stops.push(await page.evaluate(() => document.activeElement!.className))
+      }
+      const order = ['terminal-name', 'terminal-input', 'terminal-chip', 'terminal-off']
+      expect([...new Set(stops)]).toEqual(
+        order.filter((stop) => isMobile || stop !== 'terminal-chip'),
+      )
+      expect(stops.at(-1)).toBe('terminal-off')
+      // Nothing behind the console can be reached.
+      for (let i = 0; i < 4; i++) {
+        await page.keyboard.press('Tab')
+        const outside = await page.evaluate(() => {
+          const now = document.activeElement!
+          return now !== document.body && !now.closest('.terminal')
+        })
+        expect(outside).toBe(false)
+      }
+    },
+  )
 })

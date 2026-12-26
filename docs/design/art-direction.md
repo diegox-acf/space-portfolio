@@ -11,7 +11,7 @@ References: `explorations/space-mood-study.html` (mood C), `space-type-and-color
 1. **Limited palette.** Only P1 tokens (15 colours, [D-051](../decisions.md)). No gradients except the sky (navy → horizon) and the black hole disk bands.
 2. **Flat shading in 3 steps.** Shadow, mid, light: no smooth gradients on objects.
 3. **Ink outlines** on every object and card (ink colour, consistent weight).
-4. **Paper, not glass.** No blur, no glassmorphism, no glossy highlights, no neon glow. Bloom only on the high tier and only on the sun and black-hole disk.
+4. **Paper, not glass.** No blur, no glassmorphism, no glossy highlights, no neon glow (the terminal's screen is the one exception, [D-109](../decisions.md)). Bloom only on the high tier and only on the sun and black-hole disk.
 5. **Print texture** over everything: paper grain always; halftone dots for shading, haze and exhaust.
 6. **Misregistration is an accent,** not a default: hover states and the black-hole tug only.
 
@@ -92,5 +92,5 @@ Toon material with a 3-step ramp from palette colours, inverted-hull ink outline
 ## Don'ts
 
 - No neon wireframe (dropped with mood D), no photoreal textures, no glass, no drop-shadow blur (use hard offset shadows).
-- No colours outside P1; no extra fonts beyond VT323 in the terminal.
+- No colours outside P1; no extra fonts beyond VT323 in the terminal. **One exception:** the terminal's screen and lamps have their own ambers, a soft glow and scan lines ([D-109](../decisions.md)). They live in `tokens/terminal.json` and are used nowhere else.
 - No decorative motion that carries no meaning (see [motion.md](motion.md)).

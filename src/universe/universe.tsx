@@ -21,8 +21,8 @@ import {
 } from 'react'
 import { usePathname } from 'next/navigation'
 import type { PerspectiveCamera } from 'three'
-import { onMotionChange, reducedMotion } from '../plain/motion-preference.ts'
-import { swapTo, switchToPlain } from '../plain/switch-view.ts'
+import { onReducedMotionChange, reducedMotion } from '../plain/motion-preference.ts'
+import { focusHeading, swapTo, switchToPlain } from '../plain/switch-view.ts'
 import { destinations } from '../lib/destinations.ts'
 import {
   atPlace,
@@ -34,6 +34,7 @@ import {
   type Warp,
 } from '../state/journey-store.ts'
 import { modeStore, useMode } from '../state/mode-store.ts'
+import { terminalStore } from '../state/terminal-store.ts'
 import { announce } from '../ui/announcer.tsx'
 import { s3Swap } from '../ui/s3-swap.ts'
 import { DPR_CAP } from '../state/tier.ts'
@@ -42,6 +43,7 @@ import { damp } from 'maath/easing'
 import { motion } from '../../tokens/generated/tokens.ts'
 import { useAddress } from './address.ts'
 import { createDriver, createStage, type Stage } from './stage-driver.ts'
+import { createPort } from './terminal-port.ts'
 import { createDrag } from './input/drag.ts'
 import { createPointer } from './input/pointer.ts'
 import { createTilt } from './input/tilt.ts'
@@ -155,14 +157,18 @@ function StageDriver({
     }
     const driver = createDriver({
       target,
+      // Under the terminal it holds still; a resize clears the canvas and still gets its one frame.
       // A warp plays every frame, even under reduced motion (its crossfade).
-      still: () => !stage.busy() && reducedMotion(),
+      still: () => terminalStore().getState().paused || (!stage.busy() && reducedMotion()),
       idle: stage.idle,
       frame: stage.frame,
       onResume: stage.resume,
       onError: () => fail.current(),
     })
     stage.attach(driver)
+    const stopTerminal = terminalStore().subscribe((state, previous) => {
+      if (previous.paused && !state.paused) driver.invalidate()
+    })
     // A lost context (a GPU reset, a driver crash, the browser reclaiming memory) can't be drawn
     // through: the failure path takes over (FR-024).
     const { gl } = get()
@@ -175,6 +181,7 @@ function StageDriver({
     if (gl.getContext().isContextLost()) onContextLost()
     return () => {
       gl.domElement.removeEventListener('webglcontextlost', onContextLost)
+      stopTerminal()
       driver.dispose()
       stage.attach(null)
     }
@@ -198,19 +205,6 @@ function findWordmark(): Wordmark | null {
   const glyphs = wordmark ? [...wordmark.querySelectorAll<HTMLElement>('[data-glyph]')] : []
   if (!hero || !wordmark || !baseline || glyphs.length !== GLYPHS) return null
   return { hero, wordmark, baseline, glyphs }
-}
-
-const REDUCE = '(prefers-reduced-motion: reduce)'
-
-/** Calls `listener` when reduced motion changes: the device setting or the site's switch. */
-function subscribeMotion(listener: () => void) {
-  const media = window.matchMedia(REDUCE)
-  media.addEventListener('change', listener)
-  const stop = onMotionChange(listener)
-  return () => {
-    media.removeEventListener('change', listener)
-    stop()
-  }
 }
 
 /** Puts the HTML name back whole and at rest: on reduced motion, on unmount. */
@@ -486,7 +480,7 @@ function ObservatoryScene({ tier, trail, ink, onFirstFrame, onDrawn, onFail }: S
     })
 
     // Reduced motion changed: the name is whole at once; turning it off starts from `whole`.
-    const stopMotion = subscribeMotion(() => {
+    const stopMotion = onReducedMotionChange(() => {
       loopTime.current = 0
       tagline.reset()
       restore(mark)
@@ -527,7 +521,7 @@ function ObservatoryScene({ tier, trail, ink, onFirstFrame, onDrawn, onFail }: S
   // Lowers the tier one step when the frame rate stays low (data-model.md › Device tier). Only
   // while the loop moves (held still, frames are sparse and would read as slow), and started
   // over after every pause, whose gap would otherwise count as one very slow sample.
-  const still = useSyncExternalStore(subscribeMotion, reducedMotion, () => true)
+  const still = useSyncExternalStore(onReducedMotionChange, reducedMotion, () => true)
   return still ? null : (
     <PerformanceMonitor key={resumes} onDecline={() => modeStore().getState().dropTier()} />
   )
@@ -716,11 +710,14 @@ const underway = ({ scene, phase }: Pick<JourneyState, 'scene' | 'phase'>) =>
   (phase === 'warping' || phase === 'printing' || inFlight(phase) || atPlace(phase))
 
 /** Focus on the plain page's heading, once a poster swap has shown it. */
-function focusPage() {
-  const heading = document.querySelector<HTMLElement>('main h1')
-  if (!heading) return
-  if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1')
-  heading.focus()
+const focusPage = () => focusHeading()
+
+/** At least half of the hero shows: of the screen, when the hero is taller (feature 005, O13). */
+function heroOnScreen(): boolean {
+  const box = document.querySelector('.hero')?.getBoundingClientRect()
+  if (!box) return false
+  const screen = window.innerHeight
+  return Math.min(box.bottom, screen) - Math.max(box.top, 0) >= Math.min(box.height, screen) / 2
 }
 
 const coarsePointer = () => window.matchMedia(COARSE).matches
@@ -939,20 +936,10 @@ export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
   const hud = useMemo(
     () => ({
       onObservatory: address.goHome,
-      // Parks the flight and shows the plain map at /system (rule 14), until feature 05; an open card
-      // closes first.
-      onTerminal: () =>
-        address.whenFlying(
-          () =>
-            void s3Swap(() => journeyStore().getState().park(), {
-              reduced: reducedMotion(),
-              onChanged: focusPage,
-            }),
-        ),
       onPlain: () => void switchToPlain(),
       // Another page of the site with S3, writing nothing: /dev/null's until feature 06 (rule 15), a
       // link in a card (rule 16). The address change parks the flight, and Back brings it back.
-      // Focus moves to the page's heading, as after Terminal (the HUD that held it is hidden).
+      // Focus moves to the page's heading: the HUD that held it is hidden.
       onPage: (href: string) => {
         const go = () => void swapTo(href, address.push).then(focusPage)
         // Picked on the way to another place, that flight ends first, so Back finds the map (rule 13).
@@ -962,6 +949,30 @@ export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
     }),
     [address],
   )
+
+  // How the terminal asks the universe (feature 005).
+  useEffect(() => {
+    const { setPort } = terminalStore().getState()
+    setPort(
+      createPort({
+        journey: () => journeyStore().getState(),
+        settled: address.settled,
+        heroOnScreen,
+        openPage: hud.onPage,
+        // An open card closes first.
+        parkOnMap: () =>
+          address.whenFlying(
+            () =>
+              void s3Swap(() => journeyStore().getState().park(), {
+                reduced: reducedMotion(),
+                onChanged: focusPage,
+              }),
+          ),
+        focusFlight: () => document.getElementById('flight-area')?.focus({ preventScroll: true }),
+      }),
+    )
+    return () => setPort(null)
+  }, [address, hud])
 
   const Hud = system?.SystemHud
   const SystemScene = system?.SystemScene

@@ -61,7 +61,7 @@ Source of truth: `tokens/motion.json` (feature 01), exported to CSS custom prope
 
 **World hover** — the reticle locks onto the destination (snap), the destination scales up ~6%, its orbit line lights up, a printed label pops out on a leader line (`arrive`). Near the black hole the reticle stretches toward it.
 
-**Terminal** — the console rises (`slide`), the world dims, the CRT powers on: dot → horizontal line → picture. Power-off reverses it. Switch flicks on Enter.
+**Terminal** — the console rises (`slide`, `open`), the world dims, the CRT powers on: dot → horizontal line → picture (750 ms, from 300 ms). Power-off reverses it in 400 ms, and the console sinks (`leave`). The boot log takes at most 4 s. These times are in `tokens/terminal.json`. Switch flicks on Enter. `plot`: the black hole's disk turns for six seconds ([D-102](../decisions.md)).
 
 **Hero name loop** — see [features/02-loading-and-hero.md](../features/02-loading-and-hero.md): 12 s loop, readable ≥ 1/3, spaghettification (the ✦ first), then the asteroid return ([D-055](../decisions.md)).
 
@@ -99,6 +99,7 @@ Offset = −pointer (−1…1) × factor × max, with max **28 px** horizontal a
 | Parallax, ship trail, stretch effects | Off |
 | Hover scale, stamps | Off; colour and outline changes stay |
 | Terminal power-on | Fade |
+| Terminal `plot` | Still drawing |
 | Ambient world loops | Orbits continue very slowly (they show position); tumbling and blinking stop |
 
 ## Engineering rules

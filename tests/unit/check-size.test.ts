@@ -8,12 +8,14 @@ import {
   HERO_LIMIT,
   LIMIT,
   SYSTEM_ONLY,
+  TERMINAL_LIMIT,
   WORLD_LIMIT,
   firstLoad3d,
   formatSizeReport,
   measureExport,
   measureHero,
   measureSystem,
+  measureTerminal,
   misplacedSystem,
   pageScripts,
   pageType,
@@ -385,5 +387,92 @@ describe('strayCode', () => {
     expect(report.exitCode).toBe(1)
     expect(report.text).toContain("Hero: the land map is in the hero's files (/a.js)")
     expect(report.text).toContain('First load: Markdown code found in about.html (/b.js)')
+  })
+})
+
+// Feature 005, contracts/commands.md › pnpm check:size: the terminal's own line.
+describe('the terminal', () => {
+  const chunk = (name: string) => `_next/static/chunks/${name}`
+  const code = 'let m="sp:terminal-entry";' + 'cat '.repeat(300)
+  const styles = '.terminal-console{color:red}@font-face{src:url(../media/vt323.ab.woff2)}'
+  const font = 'wOF2' + 'glyph'.repeat(200)
+  const page = (more = '') =>
+    html(
+      `<link rel="stylesheet" href="/${chunk('site.css')}"/><script src="/${chunk('site.js')}"></script>${more}`,
+    )
+  beforeEach(() => {
+    write(chunk('terminal.js'), code)
+    write(chunk('terminal.css'), styles)
+    write('_next/static/media/vt323.ab.woff2', font)
+    // The host asks for them, together with a chunk that every page has already.
+    const list = ['site.js', 'terminal.js', 'terminal.css'].map((n) => `"static/chunks/${n}"`)
+    write(chunk('site.js'), `load([${list.join(',')}])`)
+    write(chunk('site.css'), 'body{margin:0}')
+    withSystem({ [chunk('scene.js')]: 'x' }, { [chunk('system.js')]: 'y' })
+    write('index.html', page())
+    write('about.html', page())
+  })
+
+  test('its code, styles and font, without what every page has', () => {
+    expect(measureTerminal(out)).toEqual({
+      code: brotli(code),
+      styles: brotli(styles),
+      font: brotli(font),
+      upFront: [],
+      heavy: [],
+    })
+  })
+
+  test('in a first load (script, style or preloaded font), or in the universe list, it is found', () => {
+    write('about.html', page(`<script src="/${chunk('terminal.js')}"></script>`))
+    write('contact.html', page(`<link rel="stylesheet" href="/${chunk('terminal.css')}"/>`))
+    const media = '/_next/static/media/vt323.ab.woff2'
+    write('now.html', page(`<link rel="preload" as="font" href="${media}"/>`))
+    withSystem(
+      { [chunk('scene.js')]: 'x', [chunk('terminal.js')]: code },
+      { [chunk('system.js')]: 'y' },
+    )
+    expect(measureTerminal(out).upFront).toEqual([
+      { page: 'about.html', file: `/${chunk('terminal.js')}` },
+      { page: 'contact.html', file: `/${chunk('terminal.css')}` },
+      { page: 'now.html', file: media },
+      { page: 'universe/files.json', file: `/${chunk('terminal.js')}` },
+    ])
+  })
+
+  test('3D code or the Markdown library in it is found', () => {
+    write(chunk('terminal.js'), `${code} WebGLRenderer ${SYSTEM_ONLY[0].sign}`)
+    expect(measureTerminal(out).heavy.map(({ what }) => what)).toEqual(['3D code', 'Markdown code'])
+  })
+
+  test('stops when its files cannot be found', () => {
+    write(chunk('terminal.js'), 'let m="something else"')
+    expect(() => measureTerminal(out)).toThrow(/Terminal: .*sp:terminal-entry/)
+  })
+
+  const report = (terminal: Partial<ReturnType<typeof measureTerminal>>) =>
+    formatSizeReport([{ page: 'index.html', type: 'Home', bytes: 1000 }], {
+      hero: { bytes: 1000, chunks: 900, benchmark: 100 },
+      firstLoad3d: [],
+      terminal: { code: 20_070, styles: 3789, font: 18_330, upFront: [], heavy: [], ...terminal },
+    })
+
+  test('prints its line', () => {
+    expect(report({}).exitCode).toBe(0)
+    expect(report({}).text).toContain(
+      'Terminal: 41.2 KB (Brotli) of 60 KB · code 19.6 KB + styles 3.7 KB + font 17.9 KB',
+    )
+  })
+
+  test('over 60 KB, up front, or with heavy code, it fails and says why', () => {
+    const over = report({ code: TERMINAL_LIMIT })
+    expect(over.exitCode).toBe(1)
+    expect(over.text).toMatch(/^Terminal: 81\.6 KB is over 60 KB$/m)
+    const early = report({ upFront: [{ page: 'about.html', file: '/t.js' }] })
+    expect(early.exitCode).toBe(1)
+    expect(early.text).toContain("First load: the terminal's /t.js is in about.html")
+    const heavy = report({ heavy: [{ what: '3D code', file: '/t.js' }] })
+    expect(heavy.exitCode).toBe(1)
+    expect(heavy.text).toContain('Terminal: 3D code found in /t.js')
   })
 })

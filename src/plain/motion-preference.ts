@@ -52,6 +52,7 @@ export function onMotionChange(listener: () => void): () => void {
   return () => window.removeEventListener(CHANGE, listener)
 }
 
+const REDUCE = '(prefers-reduced-motion: reduce)'
 let systemQuery: MediaQueryList | null | undefined
 
 /** Whether motion is reduced right now: the site's switch, or the system setting (FR-016). The
@@ -59,9 +60,17 @@ let systemQuery: MediaQueryList | null | undefined
 export function reducedMotion(): boolean {
   if (currentMotion() === 'reduce') return true
   if (systemQuery === undefined)
-    systemQuery =
-      typeof window.matchMedia === 'function'
-        ? window.matchMedia('(prefers-reduced-motion: reduce)')
-        : null
+    systemQuery = typeof window.matchMedia === 'function' ? window.matchMedia(REDUCE) : null
   return systemQuery?.matches ?? false
+}
+
+/** Calls `listener` when reduced motion changes: the device setting or the site's switch. */
+export function onReducedMotionChange(listener: () => void): () => void {
+  const media = window.matchMedia(REDUCE)
+  media.addEventListener('change', listener)
+  const stop = onMotionChange(listener)
+  return () => {
+    media.removeEventListener('change', listener)
+    stop()
+  }
 }

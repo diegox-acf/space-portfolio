@@ -384,3 +384,72 @@ test('ten landings and take-offs leave the GPU memory as after the first (SC-009
   expect(last.geometries).toBe(first.geometries)
   expect(last.textures).toBe(first.textures)
 })
+
+// Feature 005 (quickstart 23, 24).
+const openTerminal = async (page: Page) => {
+  await page.keyboard.press('Control+Backquote')
+  await expect(page.locator('.terminal')).toBeVisible()
+}
+const closeTerminal = async (page: Page) => {
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.terminal')).toHaveCount(0)
+}
+
+test('a lost context while the terminal is open: it stays, and the notice waits behind it', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await waitForUniverse(page, 'ready')
+  await expect(page.locator('.universe-scene')).toHaveCSS('opacity', '1')
+  await openTerminal(page)
+  await loseContext(page)
+  await expect(page.locator('html')).toHaveAttribute('data-universe', 'failed')
+  const line = page.getByRole('textbox', { name: 'Command' })
+  await line.fill('whoami')
+  await line.press('Enter')
+  await expect(page.locator('.terminal-block').last()).toContainText('Diego Adrian')
+  await closeTerminal(page)
+  await expectFallback(page, '/')
+})
+
+test('ten openings in flight leave memory and listeners as after the first (SC-010)', async ({
+  page,
+}) => {
+  test.slow()
+  await watchRenderers(page)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/system')
+  await expect(page.locator('.flight-hud')).toHaveAttribute('data-journey', 'flying', {
+    timeout: 60_000,
+  })
+  const browser = await page.context().newCDPSession(page)
+  await browser.send('Performance.enable')
+  const measure = async () => {
+    await browser.send('HeapProfiler.collectGarbage')
+    const { metrics } = await browser.send('Performance.getMetrics')
+    const value = (name: string) => metrics.find((metric) => metric.name === name)!.value
+    const { geometries, textures } = await renderers(page)
+    return {
+      geometries,
+      textures,
+      listeners: value('JSEventListeners'),
+      nodes: value('Nodes'),
+      heap: value('JSHeapUsedSize'),
+    }
+  }
+  const once = async () => {
+    await openTerminal(page)
+    await closeTerminal(page)
+  }
+  // The first ones download it and warm the page up.
+  for (let i = 0; i < 3; i++) await once()
+  const first = await measure()
+  for (let i = 0; i < 10; i++) await once()
+  const last = await measure()
+  expect(last.geometries).toBe(first.geometries)
+  expect(last.textures).toBe(first.textures)
+  // React keeps the last tree it removed, so a few may come and go: far fewer than ten openings.
+  expect(last.listeners - first.listeners).toBeLessThan(20)
+  expect(last.nodes - first.nodes).toBeLessThan(100)
+  expect(last.heap - first.heap).toBeLessThan(3 * 1024 * 1024)
+})

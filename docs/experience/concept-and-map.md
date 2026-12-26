@@ -9,7 +9,7 @@
 
 Two more ways in, always available:
 
-- **Terminal** (`>_`): a 70s front-panel console. Commands such as `ls`, `cd` and `open` navigate the same destinations.
+- **Terminal** (`>_`): a 70s front-panel console. Commands such as `ls`, `cat` and `open` list, read and visit the same destinations.
 - **Plain view**: the same content as ordinary HTML pages, no 3D. It is also the fallback for devices without WebGL and what search engines index.
 
 ## The map, centre outward

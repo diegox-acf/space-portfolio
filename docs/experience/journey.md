@@ -61,7 +61,7 @@ The path from first paint to reading content, with timings. Each step names the 
 
 ## Terminal at any time · feature 05
 
-- `>_` (or the backtick key) opens the console: it rises, the world dims, the CRT powers on. `cd`, `open` and `ls` drive the same destinations. `exit` or Esc powers it off.
+- `>_`, in the hero, the HUD and every plain page's header, or Ctrl + backtick opens the console: it rises, the world dims, the CRT powers on. `ls` and `cd` look around, `cat` reads a place as text, and `open` flies there and lands ([D-100](../decisions.md), [D-103](../decisions.md)). `exit`, Esc or Back powers it off, and everything behind it is as it was ([D-104](../decisions.md)).
 
 ## Fallbacks and preferences
 
@@ -81,7 +81,7 @@ Nearly everything works on phones. Differences:
 - Tilt instead of pointer parallax (permission asked at the first tap).
 - Touch to steer, with Boost and Land buttons ([D-074](../decisions.md)); autopilot is the main way to travel.
 - Cards are bottom sheets (C2).
-- Terminal shows only the DATA lamps and adds quick-command chips above the keyboard.
+- Terminal is only the amber screen, full height, with the DATA lamps and quick-command chips; the phone's keyboard opens only on a tap on the command line ([D-101](../decisions.md), [D-107](../decisions.md)).
 - No ship cursor (touch has no pointer). The first tap on a destination shows its label, the second flies there and lands ([D-089](../decisions.md)).
 - Lower device tier by default: fewer stars and asteroids, no bloom.
 

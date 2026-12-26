@@ -57,7 +57,7 @@ Ship a complete, fast, accessible content site, with no 3D, that every later fea
 
 **Layout:** retro poster style in DOM: the layout of screen 10 of `space-design-drafts.html` on the site mock's night look, a navy page with grain and cream cards with ink borders and hard shadows, built with the UI kit's components ([D-051](../decisions.md), [D-052](../decisions.md); details in [design/components.md](../design/components.md)). A header with the patch, the nickname and a "**Enter the universe**" link (hidden until feature 02 exists; afterwards it plays the S3 poster swap).
 
-**Header links** ([D-042](../decisions.md)): on a laptop, Projects (that section of the home page), Experience, About, Contact and Map. On a phone, Map only. The footer has contact, map and colophon links on both.
+**Header links** ([D-042](../decisions.md)): on a laptop, Projects (that section of the home page), Experience, About, Contact and Map. On a phone, Map only. Feature 05 adds a `>_` Terminal button, only the icon on a phone ([D-105](../decisions.md)). The footer has contact, map and colophon links on both.
 
 **Reduced-motion switch:** in the footer, with two choices: follow the system setting, or always reduce. It is remembered locally (`sp:motion`). Without JavaScript, the system setting still works.
 
@@ -83,7 +83,7 @@ Ship a complete, fast, accessible content site, with no 3D, that every later fea
 
 ## Mobile
 
-Single column, generous tap targets (≥ 44 px), cards full width. Same content. The header shows only the Map link; the map and the footer lead to everything else.
+Single column, generous tap targets (≥ 44 px), cards full width. Same content. The header shows only the Map link (and `>_` from feature 05); the map and the footer lead to everything else.
 
 ## Reduced motion
 

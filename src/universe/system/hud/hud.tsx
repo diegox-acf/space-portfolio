@@ -18,6 +18,7 @@ import { profile, projects } from '../../../../content/index.ts'
 import { motion } from '../../../../tokens/generated/tokens.ts'
 import { destinations } from '../../../lib/destinations.ts'
 import { reducedMotion } from '../../../plain/motion-preference.ts'
+import { useTerminalButton } from '../../../plain/terminal-button.tsx'
 import {
   atPlace,
   CAMERA_NAMES,
@@ -25,6 +26,7 @@ import {
   journeyStore,
   useJourney,
 } from '../../../state/journey-store.ts'
+import { terminalStore, useTerminal } from '../../../state/terminal-store.ts'
 import { announce } from '../../../ui/announcer.tsx'
 import { MissionPatch } from '../../../ui/mission-patch.tsx'
 import { createKeys } from '../../input/keys.ts'
@@ -40,7 +42,6 @@ import { Reticle } from './reticle.tsx'
 
 export interface HudActions {
   onObservatory: () => void
-  onTerminal: () => void
   onPlain: () => void
   /** Opens another page of the site and parks the flight: /dev/null until feature 06 (D-090), and a
    * link in a card. */
@@ -56,6 +57,9 @@ function subscribeCoarse(listener: () => void) {
 }
 const isCoarse = () => window.matchMedia(COARSE).matches
 
+/** Esc is the terminal's, wherever the browser left the focus. */
+const underTerminal = () => terminalStore().getState().paused
+
 export const HELP = {
   fine: 'W A S D or the arrow keys fly, Shift boosts, F opens the autopilot, E lands, C changes the camera.',
   coarse: 'Hold a finger on the sky to steer.',
@@ -67,7 +71,7 @@ const NOTES = new Map(
   buildScenery({ projects }).map((s) => [s.id === 'black-hole' ? '/dev/null' : s.id, s.note]),
 )
 
-export function SystemHud({ onObservatory, onTerminal, onPlain, onPage }: HudActions) {
+export function SystemHud({ onObservatory, onPlain, onPage }: HudActions) {
   const phase = useJourney((state) => state.phase)
   const camera = useJourney((state) => state.camera)
   const autopilot = useJourney((state) => state.autopilot)
@@ -75,6 +79,8 @@ export function SystemHud({ onObservatory, onTerminal, onPlain, onPage }: HudAct
   const at = useJourney((state) => state.at)
   const fromAddress = useJourney((state) => state.printedIn)
   const coarse = useSyncExternalStore(subscribeCoarse, isCoarse, () => false)
+  const paused = useTerminal((state) => state.paused)
+  const terminalButton = useTerminalButton()
   const area = useRef<HTMLDivElement>(null)
   const autopilotButton = useRef<HTMLButtonElement>(null)
   const previous = useRef(phase)
@@ -122,9 +128,9 @@ export function SystemHud({ onObservatory, onTerminal, onPlain, onPage }: HudAct
       area.current?.focus({ preventScroll: true })
   }, [phase])
 
-  // Parked (Terminal, Back) or landing: every held control lets go, so the ship never flies by itself
+  // Parked (a page, Back), landing, or under the terminal: every held control lets go, so the ship never flies by itself
   // when it comes back.
-  const held = inFlight(phase)
+  const held = inFlight(phase) && !paused
   useEffect(() => {
     if (held) return
     if (keys.current.release()) keys.current.read(flightRuntime().controls.keys)
@@ -137,11 +143,17 @@ export function SystemHud({ onObservatory, onTerminal, onPlain, onPage }: HudAct
     showPointing(null)
   }, [held])
 
+  // The terminal opened: the autopilot's menu closes.
+  useEffect(() => {
+    if (paused && journeyStore().getState().autopilot.open)
+      journeyStore().getState().toggleAutopilot(false)
+  }, [paused])
+
   // Esc takes off from anywhere, or calls a landing off.
   useEffect(() => {
     if (phase !== 'landing' && phase !== 'landed') return
     const onKey = (event: globalThis.KeyboardEvent) => {
-      if (event.key !== 'Escape' || event.defaultPrevented) return
+      if (event.key !== 'Escape' || event.defaultPrevented || underTerminal()) return
       event.preventDefault()
       journeyStore().getState().takeOff()
     }
@@ -149,20 +161,21 @@ export function SystemHud({ onObservatory, onTerminal, onPlain, onPage }: HudAct
     return () => window.removeEventListener('keydown', onKey)
   }, [phase])
 
-  // The hint fades after `hud.hint`, or at the first flight input.
+  // The hint fades after `hud.hint` (the terminal stops the clock), or at the first flight input.
   const flying = inFlight(phase)
   useEffect(() => {
-    if (!hint || !flying) return
+    if (!hint || !flying || paused) return
     const timer = setTimeout(hideHint, motion.hud.hint)
     return () => clearTimeout(timer)
-  }, [hint, flying, hideHint])
+  }, [hint, flying, paused, hideHint])
 
   // Esc puts the printed label away, wherever the focus is (WCAG 1.4.13); an open menu closes first.
   useEffect(() => {
     if (!flying) return
     const onKey = (event: globalThis.KeyboardEvent) => {
       const runtime = flightRuntime()
-      if (event.key !== 'Escape' || event.defaultPrevented || !runtime.label) return
+      if (event.key !== 'Escape' || event.defaultPrevented || underTerminal()) return
+      if (!runtime.label) return
       event.preventDefault()
       runtime.dismissed = runtime.label.id
       runtime.held = null
@@ -300,7 +313,8 @@ export function SystemHud({ onObservatory, onTerminal, onPlain, onPage }: HudAct
     if (result.command === 'autopilot') {
       if (journeyStore().getState().autopilot.open) setFocusRequest((n) => n + 1)
       else openMenu(true)
-    } else if (result.command === 'camera') changeCamera()
+    } else if (result.command === 'terminal') terminalStore().getState().toggle()
+    else if (result.command === 'camera') changeCamera()
     else if (result.command === 'land') {
       const target = journeyStore().getState().inRange
       if (target) land(target)
@@ -321,7 +335,7 @@ export function SystemHud({ onObservatory, onTerminal, onPlain, onPage }: HudAct
   return createPortal(
     <div
       className="flight-hud"
-      // Parked (Land, Terminal, another page): the plain page shows and takes the presses.
+      // Parked (the map, another page): the plain page shows and takes the presses.
       hidden={phase === 'parked'}
       data-journey={phase}
       data-camera={camera}
@@ -395,7 +409,16 @@ export function SystemHud({ onObservatory, onTerminal, onPlain, onPage }: HudAct
           </button>
           <div className="flight-tools">
             <CameraButton view={camera} disabled={busy} onNext={changeCamera} />
-            <button type="button" className="flight-tool" tabIndex={stop} onClick={onTerminal}>
+            <button
+              type="button"
+              className="flight-tool"
+              tabIndex={stop}
+              // A press beside an open card leaves the focus in it.
+              onMouseDown={(event) => {
+                if (phase === 'landed') event.preventDefault()
+              }}
+              {...terminalButton}
+            >
               <span aria-hidden="true">&gt;_</span> Terminal
             </button>
             <button

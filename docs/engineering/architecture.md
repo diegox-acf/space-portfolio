@@ -60,7 +60,7 @@ terminal is an overlay flag, not a state
 | `mode` | plain / universe, device tier, reduced motion, pointer type |
 | `journey` | state machine value, current scene, current and previous destination. Feature 03: `src/state/journey-store.ts` holds scene, phase (`hero`, `warping`, `flying`, `approaching`, `returning`, `parked`), camera view, autopilot, in range and last destination ([D-080](../decisions.md)). Feature 04 adds the phases `printing`, `landing`, `landed` and `takingOff`, where the visit is landed, and the last place asked for ([D-095](../decisions.md)) |
 | `flight` | ship position/velocity (kept outside React renders; read in `useFrame`) |
-| `ui` | card open, terminal open. From feature 03, the autopilot and the first-flight hint live in the journey store ([D-080](../decisions.md)) |
+| `ui` | card open. The terminal's open flag has its own small store (`src/state/terminal-store.ts`), and the universe registers there how `open` travels ([D-110](../decisions.md)). From feature 03, the autopilot and the first-flight hint live in the journey store ([D-080](../decisions.md)) |
 | `prefs` | muted, ship cursor on, plain view chosen, reduced motion chosen (persisted) |
 | `progress` | Planet 404 found (persisted). From feature 03, the last destination lives in the journey store (`sp:last`) |
 
@@ -71,10 +71,11 @@ Hot per-frame data (ship transform, pointer) lives in refs or transient store re
 ## URL ⇄ world sync
 
 - Landing → `router.push(route)` when the card opens (the page changes under the flight; the layout and canvas persist). Taking off → back to the `/system` behind it, or `/system` replaces the card's address ([D-095](../decisions.md)). All rules: `specs/004-landing-and-cards/contracts/routes.md`.
-- Route change from outside (Back/Forward, terminal `cd`, a link) → the store sees the new destination → autopilot hop + landing.
+- Route change from outside (Back or Forward) → the store sees the new destination → autopilot hop + landing.
+- Terminal `open` in the universe works the other way round: the ship goes first, as an autopilot pick, and the address follows when the card opens. On a plain page it is a link ([D-110](../decisions.md)).
 - First load on a destination route → the plain page, then the deep link path (S4 print-in, mount in orbit), unless the visitor has started to use the page or loading took over 8 s ([D-091](../decisions.md), [D-096](../decisions.md)).
 - A link followed from plain content stays plain ([D-092](../decisions.md)).
-- **Feature 03 ([D-081](../decisions.md)):** the journey decides the scene and the address follows. Launch pushes `/system` at the warp's swap point; `/` while the System shows plays the return; the Terminal stand-in **parks** the flight (hidden, paused) until feature 05, and `/dev/null` until feature 06 ([D-090](../decisions.md)); arriving at `/system` through history or a link never launches on its own.
+- **Feature 03 ([D-081](../decisions.md)):** the journey decides the scene and the address follows. Launch pushes `/system` at the warp's swap point; `/` while the System shows plays the return; the Terminal stand-in **parks** the flight (hidden, paused) until feature 05 (which opens the real one over the flight instead, [D-110](../decisions.md)), and `/dev/null` until feature 06 ([D-090](../decisions.md)); arriving at `/system` through history or a link never launches on its own.
 
 ## Content pipeline
 
@@ -96,7 +97,7 @@ content/*.ts  ──(zod validation at build)──►  typed content
 2. After first paint (idle callback): the capability chunk (WebGL2, detect-gpu with self-hosted data, connection) decides → if universe, the loader streams the files listed in `universe/files.json` (written by the finalize step) for real byte progress, then imports the R3F chunk + Observatory from the browser cache ([D-062](../decisions.md)).
 3. While the hero is showing (idle, once ready): `import()` the System scene chunk (marker `sp:system-entry`); it only defines functions, so nothing is built until Launch. The finalize step lists its files as a `system` group in `universe/files.json`, and `check:size` adds them to the whole-world line ([D-080](../decisions.md)).
 4. On a destination's address or `/system` ([D-096](../decisions.md)): the page paints and stays; after the same check, the hero's and the System's files load, and the layer mounts invisible but full size with the System as its first scene. S4 plays after its first frame. The System's chunk also holds the cards, which reuse `src/ui/cards/` ([D-095](../decisions.md)).
-5. On demand: terminal chunk + VT323 font; ambient audio after the first click; star catalogue with the hero.
+5. On demand: terminal chunk + VT323 font, on the first press of `>_` and at most 60 KB ([D-111](../decisions.md)); ambient audio after the first click; star catalogue with the hero.
 
 ## Folder structure
 
@@ -114,12 +115,12 @@ space-portfolio/
 │   ├── ui/                DOM pieces shared by plain view and the universe (patch, buttons, cards)
 │   ├── plain/             plain view only: header, footer, home sections, motion switch
 │   ├── lib/               page metadata, JSON-LD, dates
-│   ├── terminal/          parser, file system, console UI
+│   ├── terminal/          parser, file system, console UI, its font; loaded on demand, never imports universe/
 │   ├── cursor/            ship cursor
 │   ├── sky/               astronomy wrappers, catalogue loader
 │   ├── audio/             Web Audio helpers
 │   └── state/             zustand store, state machine
-├── public/                fonts (VT323), patch images, star data
+├── public/                patch images, star data
 └── tests/                 unit, component, e2e
 ```
 

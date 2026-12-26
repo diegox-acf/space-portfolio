@@ -27,7 +27,7 @@ Owner: Diego Adrian Charca Flores ("Diegox"). Solo project, built with Claude.
   - Reviewers **report only**; the main session makes the fixes. Tell every agent: pnpm only (some ECC prompts say `npx`/`npm`), and `docs/` is the source of truth.
   - At most two builder agents, only for `[P]` tasks in separate folders. Only one agent runs tests at a time. One feature at a time.
 - Spec Kit's CLI for this repo is pinned: `uvx --from specify-cli==1.5.1 specify …`. The global `specify` is an older version used by other projects: don't use or upgrade it here.
-- Status: features 01 (plain view and foundation), 02 (loading and Observatory hero) and 03 (launch and flight) are approved by Diego and merged into `main` (PR #1, 2026-12-19; PR #3, 2026-12-22; PR #4, 2026-12-23). Feature 04 (real solar system, landing and cards) is approved by Diego (2026-12-25) on branch `004-landing-and-cards`, with a pull request into `main`.
+- Status: features 01 (plain view and foundation), 02 (loading and Observatory hero), 03 (launch and flight) and 04 (real solar system, landing and cards) are approved by Diego and merged into `main` (PR #1, 2026-12-19; PR #3, 2026-12-22; PR #4, 2026-12-23; PR #5, 2026-12-25). Feature 05 (terminal) is approved by Diego (2026-12-26) and waits for its merge from branch `005-terminal`.
 
 ## Stack (details and reasons: `docs/engineering/stack.md`)
 
@@ -50,7 +50,7 @@ Constraints that shape every change:
 | `pnpm test:e2e` | Playwright, laptop and phone, against `pnpm start` (`BASE_URL=…` points it at a deploy). Ask Diego before a full run |
 | `pnpm lint`, `pnpm format`, `pnpm format:check`, `pnpm typecheck` | Code quality |
 | `pnpm check:content` | Checks `content/` (rules V1–V13, no phone numbers) and lists the placeholders |
-| `pnpm check:size` | Brotli size after a build: fails if a plain page's first load is over 150 KB, the hero over 1 MB, or a plain page loads 3D code |
+| `pnpm check:size` | Brotli size after a build: fails if a plain page's first load is over 150 KB, the hero over 1 MB, the terminal over 60 KB, or a plain page loads 3D or terminal code up front |
 | `pnpm tokens` | Regenerates `tokens/generated/` from `tokens/*.json` |
 
 Contracts for these commands and their output: `specs/001-plain-view/contracts/commands.md`.
@@ -64,7 +64,7 @@ Contracts for these commands and their output: `specs/001-plain-view/contracts/c
 - **Content first:** every destination exists as HTML; the canvas is `aria-hidden`; everything works by keyboard; WCAG 2.2 AA for all DOM UI.
 - **Reduced motion:** every animation has its calm version from `docs/design/motion.md`.
 - **Privacy:** no cookies, no trackers, no runtime CDNs (self-host fonts and libraries). Location and "feed the void" text never leave the browser.
-- **Look:** retro screen-print poster everywhere: P1 palette only, 3-step toon shading, ink outlines, paper grain, no glass, blur or neon.
+- **Look:** retro screen-print poster everywhere: P1 palette only, 3-step toon shading, ink outlines, paper grain, no glass, blur or neon. The terminal's screen is the one exception: its own ambers, a glow and scan lines (D-109).
 - **3D code:** follow the `r3f-scene` project skill (`.claude/skills/r3f-scene/`).
 - **Content:** placeholders in brackets (`[Project 1]`) until the real content arrives. English only. ISO dates.
 

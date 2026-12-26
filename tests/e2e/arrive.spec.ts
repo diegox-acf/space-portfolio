@@ -1,12 +1,13 @@
 import type { Page } from '@playwright/test'
 import { destinations } from '../../src/lib/destinations.ts'
 import { motion } from '../../tokens/generated/tokens.ts'
-import { pickInAutopilot } from './support/flight.ts'
+import { HELD_BACK, parkOnMap, pickInAutopilot } from './support/flight.ts'
 import { expect, flightHud, readManifest, test, waitForUniverse } from './support/universe.ts'
 
 // US3: shared links (FR-032 to FR-035, contracts/routes.md rules 20 to 27 and › The page wins).
 // Real time: downloads, software rendering and the print-in all run as a visitor would see them.
 test.describe.configure({ timeout: 90_000 })
+test.use({ allowedConsoleErrors: [HELD_BACK] })
 test.use({ patient: true })
 
 const MANIFEST = '**/universe/files.json'
@@ -252,10 +253,7 @@ test('from the map while the flight is paused: it goes on where it was (rule 26)
 }) => {
   await page.goto('/system')
   await expect(flightHud(page)).toHaveAttribute('data-journey', 'flying', { timeout: 60_000 })
-  await page.getByRole('button', { name: 'Terminal' }).click()
-  await expect(page.locator('.universe-layer')).toHaveAttribute('data-journey', 'parked', {
-    timeout: 15_000,
-  })
+  await parkOnMap(page)
   const before = (await three.transform('ship'))!
   await enter(page).click()
   await expect(flightHud(page)).toHaveAttribute('data-journey', 'flying', { timeout: 60_000 })
@@ -310,10 +308,7 @@ test('a flight paused beside a place still offers to land there (rule 26)', asyn
   await expectCard(page, '/contact')
   await page.keyboard.press('Escape')
   await expect(page).toHaveURL(/\/system$/, { timeout: 30_000 })
-  await page.getByRole('button', { name: 'Terminal' }).click()
-  await expect(page.locator('.universe-layer')).toHaveAttribute('data-journey', 'parked', {
-    timeout: 15_000,
-  })
+  await parkOnMap(page)
   await enter(page).click()
   await expect(flightHud(page)).toHaveAttribute('data-journey', 'approaching', { timeout: 60_000 })
   await page.getByRole('button', { name: /^Land/ }).click()

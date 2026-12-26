@@ -129,8 +129,12 @@ Anatomy (all variants):
 
 - Lamps: unlit = dark orange, lit = sun with a small glow; DATA = bits of the last key, ADDRESS = history position.
 - Switches flick when a command runs.
-- Phones: the console fills the lower part of the screen; only the DATA lamps; quick-command chips above the keyboard.
+- Laptop: 800 px wide, screen 430 px high, VT323 at 21/23 px (S2, [D-101](../decisions.md)).
+- Phones: only the amber screen, edge to edge and full height, without the housing; name plate and Off at the top, one row of quick-command chips, a thin orange strip with the DATA lamps (P2, [D-101](../decisions.md)). The phone's keyboard opens only on a tap on the command line, and everything moves above it ([D-107](../decisions.md)). When less than 260 px of height is left, the chips and the strip step aside and Off sits at the end of the command line's row ([D-112](../decisions.md)).
 - Input: labelled text field; output: `aria-live="polite"` log; lamps/switches `aria-hidden`.
+- Colours ([D-109](../decisions.md)): text `#ffb347`, bright `#ffe2a8`, dim `#e0a54e` on glass `#170e03`, from `tokens/terminal.json`, used only here.
+- The phone layout also shows under 760 × 600 px, so at 200 % and 400 % zoom. Phone text is 20/22 px.
+- It opens from three buttons named "Terminal": hero, flight's bar and plain header. Structure, focus and layouts: `specs/005-terminal/contracts/terminal-dom.md`.
 
 ## Mobile controls
 
@@ -157,7 +161,7 @@ The `···` HUD button opens a cream paper panel (as the autopilot) headed "Set
 Built from what is approved ([D-052](../decisions.md)): the layout of drafts screen 10, the components of `explorations/ui-kit.html` ([D-051](../decisions.md)) and the night look of `explorations/site-mock.html`. Screen 5 is the item card and screen 2 the hero. A dedicated design round is in [later.md](../later.md).
 
 - **Page:** the navy `sky` with paper grain, as in the site mock. Content sits on cream paper cards; text directly on navy is `cream` (13.5:1), section labels `orange` label caps (6.7:1).
-- **Header:** the patch and "Diegox" lead home. Page links on the right: Projects, Experience, About, Contact and Map on a laptop; Map only on a phone ([D-042](../decisions.md)). Cream text and a 3 px cream line under it; the current page has the 4 px `orange` bar. "Enter the universe" joins the links in feature 02.
+- **Header:** the patch and "Diegox" lead home. Page links on the right: Projects, Experience, About, Contact and Map on a laptop; Map only on a phone ([D-042](../decisions.md)). From feature 05 a `>_` button opens the terminal: "`>_` Terminal" on a laptop, only the icon on a phone ([D-105](../decisions.md)). Cream text and a 3 px cream line under it; the current page has the 4 px `orange` bar. "Enter the universe" joins the links in feature 02; under 900 px it shows only "Enter" ([D-113](../decisions.md), [D-115](../decisions.md)). The header stays on one row from 320 px up.
 - **Footer:** navy, with a 3 px cream line above it; contact, map and colophon links, the reduced-motion switch, and the ship-cursor toggle from feature 08.
 
 - **Grid:** item cards in 3 columns on a laptop (screen 10), one full-width column under 760 px (FR-012).

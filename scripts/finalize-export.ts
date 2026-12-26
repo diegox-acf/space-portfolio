@@ -13,6 +13,7 @@ import {
 } from 'node:fs'
 import { join, sep } from 'node:path'
 import { pageScripts } from './check-size.ts'
+import { findGroup, readChunks, type FileGroup } from './chunks.ts'
 import { scriptElements, startTags } from './html-tags.ts'
 
 export interface FinalizeResult {
@@ -157,29 +158,13 @@ export function addPolicies(dir: string): number {
 // code such as the tokens) are not universe files: they are left out (FR-003, FR-021).
 
 export const UNIVERSE_MARKER = 'sp:universe-entry'
-const CHUNKS = '_next/static/chunks'
 const NOT_FOUND =
   `Finalize: universe chunks not found (marker "${UNIVERSE_MARKER}"). ` +
   'The loading ring would have no real progress.'
 
-export interface FileGroup {
-  files: { path: string; bytes: number }[]
-  /** Total raw bytes: streaming reads count decoded bytes. */
-  bytes: number
-}
-
 /** The hero's files, plus the System scene's own chunks as a second group (feature 003, D-080). */
 export interface UniverseManifest extends FileGroup {
   system: FileGroup
-}
-
-/** Every chunk list in a chunk's code: arrays made only of "static/chunks/…" strings. */
-function chunkLists(code: string): string[][] {
-  const lists: string[][] = []
-  for (const match of code.matchAll(/\[((?:"static\/chunks\/[^"]+"\s*,?\s*)+)\]/g)) {
-    lists.push([...(match[1] ?? '').matchAll(/"(static\/chunks\/[^"]+)"/g)].map((m) => m[1] ?? ''))
-  }
-  return lists
 }
 
 /** Script paths the home page loads on first paint, if the export has a home page. */
@@ -191,52 +176,6 @@ function homeScripts(dir: string): Set<string> {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') return new Set()
     throw error
   }
-}
-
-/** The export's chunk code, by file name. Throws `notFound` if there is no chunk folder. */
-function readChunks(dir: string, notFound: string): Map<string, string> {
-  const root = join(dir, ...CHUNKS.split('/'))
-  let names: string[]
-  try {
-    names = entries(root).filter((name) => name.endsWith('.js'))
-  } catch {
-    throw new Error(notFound)
-  }
-  return new Map(names.map((name) => [name, readFileSync(join(root, name), 'utf8')]))
-}
-
-/**
- * The chunks an import loads: every chunk list that includes a chunk holding `marker`, minus the
- * chunks in `skip`, with their raw sizes. Throws `notFound` if none can be found.
- */
-function findGroup(
-  dir: string,
-  code: Map<string, string>,
-  marker: string,
-  notFound: string,
-  skip: Set<string>,
-): FileGroup {
-  const entryChunks = [...code.keys()].filter((name) => code.get(name)?.includes(marker))
-  if (entryChunks.length === 0) throw new Error(notFound)
-  const wanted = new Set(entryChunks.map((name) => `static/chunks/${name}`))
-  const listed = new Set<string>()
-  for (const source of code.values()) {
-    for (const list of chunkLists(source)) {
-      if (list.some((chunk) => wanted.has(chunk))) list.forEach((chunk) => listed.add(chunk))
-    }
-  }
-  if (![...wanted].every((chunk) => listed.has(chunk))) throw new Error(notFound)
-  const files = [...listed]
-    .filter((chunk) => !skip.has(`/_next/${chunk}`))
-    .map((chunk) => {
-      const path = `/_next/${chunk}`
-      try {
-        return { path, bytes: statSync(join(dir, '_next', ...chunk.split('/'))).size }
-      } catch {
-        throw new Error(`Finalize: the universe chunk ${path} is listed but not in the export`)
-      }
-    })
-  return { files, bytes: files.reduce((sum, file) => sum + file.bytes, 0) }
 }
 
 /** The files the universe import loads, with their raw sizes. Throws if they can't be found. */

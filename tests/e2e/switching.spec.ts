@@ -123,13 +123,14 @@ test('Enter the universe on /colophon: the hero on /, "Universe on", remembered'
   await axe(page)
 })
 
-test('Terminal plays S3 to the map page and writes nothing', async ({ page }) => {
+test('Terminal opens with no poster swap and writes nothing', async ({ page }) => {
   await page.goto('/')
   await waitForUniverse(page, 'ready')
   await watchSwap(page)
-  await page.getByRole('link', { name: 'Terminal' }).click()
-  await expect(page).toHaveURL(/\/system\/?$/)
-  expect((await swap(page)).moved).toBe(true)
+  await page.getByRole('button', { name: 'Terminal' }).click()
+  await expect(page.getByRole('dialog', { name: 'Terminal' })).toBeVisible()
+  await expect(page).toHaveURL(/\/$/)
+  expect((await swap(page)).moved).toBe(false)
   expect(await page.evaluate(() => localStorage.getItem('sp:view'))).toBeNull()
   await axe(page)
 })

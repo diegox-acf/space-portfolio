@@ -286,3 +286,32 @@ universeTest.describe('the flight', () => {
     },
   )
 })
+
+// Feature 005 (FR-029, SC-007): the terminal adds no policy change, and nothing typed is kept.
+universeTest.describe('the terminal', () => {
+  universeTest(
+    'no violation, no other host and nothing stored through a session',
+    async ({ page, context, baseURL }) => {
+      const violations = await watchViolations(page)
+      const other = watchOtherHosts(page, baseURL ?? '')
+      await page.goto('/about')
+      const kept = () => page.evaluate(() => Object.entries(localStorage).sort())
+      const before = await kept()
+      await page.keyboard.press('Control+Backquote')
+      const line = page.getByRole('textbox', { name: 'Command' })
+      for (const command of ['help', 'ls', 'cat project-1', 'my secret', 'cat "<b>x</b>"']) {
+        await line.fill(command)
+        await line.press('Enter')
+      }
+      await expect(page.locator('.terminal-block').last()).toContainText('<b>x</b>: not found')
+      await page.evaluate(() => document.fonts.ready)
+      await page.keyboard.press('Escape')
+      await expect(page.locator('.terminal')).toHaveCount(0)
+      expect(violations).toEqual([])
+      expect(other).toEqual([])
+      expect(await kept()).toEqual(before)
+      expect(await page.evaluate(() => sessionStorage.length)).toBe(0)
+      expect(await context.cookies()).toEqual([])
+    },
+  )
+})

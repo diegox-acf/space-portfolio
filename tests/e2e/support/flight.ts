@@ -124,3 +124,25 @@ export async function expectAirborne(page: Page, id: string): Promise<void> {
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await expect(page).toHaveURL(/\/system$/)
 }
+
+/** What the browser logs for the file `parkOnMap` holds back; tests that use it allow it. */
+export const HELD_BACK = /net::ERR_FAILED/
+
+/**
+ * Pauses the flight on the plain map at /system. The only way there from the flight is the notice of a
+ * terminal that didn't load (feature 005's overlay.md), so the terminal's code is held back.
+ */
+export async function parkOnMap(page: Page): Promise<void> {
+  const chunks = '**/_next/static/chunks/*.js'
+  await page.route(chunks, async (route) => {
+    const response = await route.fetch()
+    if ((await response.text()).includes('sp:terminal-entry')) await route.abort()
+    else await route.fulfill({ response })
+  })
+  await flightHud(page).getByRole('button', { name: 'Terminal' }).click()
+  await page.getByRole('link', { name: 'Open the map' }).click()
+  await expect(page.locator('.universe-layer')).toHaveAttribute('data-journey', 'parked', {
+    timeout: 15_000,
+  })
+  await page.unroute(chunks)
+}

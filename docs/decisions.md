@@ -639,3 +639,108 @@ Study pages referenced below live in [explorations/](explorations/).
 - **Decided (Diego approved):** on a narrow screen under 352 px high, which is what 400 % zoom leaves, the bottom sheet also covers the HUD bar and drops its drag handle. Take off, Share and Plain view are in the card. Every larger screen keeps the bar in view.
 - **Why:** under the bar almost no room was left to read the card (WCAG 1.4.10 asks for 400 % zoom).
 - **Amends** D-097 (the HUD while landed), only at that size.
+
+## The terminal
+
+**D-100 · In the terminal, `cat` reads and `open` travels (T1)** · 2026-12-25 · Picked by Diego in [space-terminal-console-study.html](explorations/space-terminal-console-study.html)
+- **Decided:** `cat <name>` prints the content as text and stays in the terminal. `open <name>` powers the console off, then the ship flies there, lands and the card opens. From the hero, `open` crossfades into the system and lands, without the warp. Over a plain page, `open` goes to that page. A phone does the same.
+- **Why:** the card and the console would cover each other, and the same text would show twice. Each verb now has one meaning.
+- **Rejected:** T2, the console stays and prints while the ship lands behind it; T3, a small console beside the card (laptop only).
+- **Replaces** "`open`/`cat` both print and land" in feature 05, and its default for plain view (print the text and offer a link).
+
+**D-101 · The terminal's size: S2 on a laptop, P2 on a phone** · 2026-12-25 · Picked by Diego in the same study
+- **Decided:** on a laptop the T4 console (D-014) is 800 px wide with a 430 px high screen and 21 px letters: 16 lines of about 80 characters. On a phone it is only the amber screen, edge to edge and full height: the name plate and Off at the top, then the text, one row of command chips that slides sideways, a thin strip with the DATA lamps, and the phone's keyboard.
+- **Long text** stays at its first line. "MORE" shows there is more; Space on an empty line, PageDown, the wheel or a finger moves on.
+- **Why:** a project takes about 26 lines; the first drawing showed 7. A phone has no room to spare for the housing.
+- **Rejected:** S1, 540 px as first drawn; P1, the whole console above the keyboard; P3, big command keys before the keyboard.
+
+**D-102 · The terminal's drawings: a turning black hole and big letters (L3, M2)** · 2026-12-25 · Picked by Diego in the same study
+- **Decided:** `plot` prints the shaded black hole and its disk turns for six seconds; it stays still under reduced motion. `patch` prints DIEGO✦ in big letters, with the year and "software developer" under it; the boot log prints it too. A drawing is never wider than the screen.
+- **Rejected:** L1, always still; L2, a line drawing; M1, the round patch.
+
+**D-103 · In the terminal, `cd` only changes the folder** · 2026-12-25 · Confirmed by Diego after the terminal study
+- **Decided:** `cd` never moves the ship or changes the page. Only `open` travels (D-100).
+- **Why:** a folder such as `projects` isn't a place in the real solar system (D-084), and a real shell's `cd` does nothing else.
+- **Replaces** "in the universe, the autopilot flies there" in feature 05.
+
+**D-104 · Closing the terminal, with Back too, leaves everything as it was** · 2026-12-25 · From `/speckit-clarify` on feature 005
+- **Decided (Diego):** while the terminal is open, the browser's Back button or the phone's back swipe closes it and does nothing else, on phones and laptops. The address never changes, and once the terminal is closed, Back leads where it led before. A card that was open steps aside and comes back where the visitor was reading it.
+- **Why:** on a phone the terminal fills the screen, so Back is how many people will leave it; one swipe shouldn't also lose the place behind it. Back on a card already takes off instead of leaving the site.
+- **Rejected:** Back acting on what is behind the terminal; closing it with Back on phones only.
+- **Replaces** "Terminal closes the card first" in D-097.
+
+**D-105 · Every plain page has a `>_` button in its header** · 2026-12-25 · From `/speckit-clarify` on feature 005
+- **Decided (Diego):** "`>_` Terminal" on a laptop, only the icon on a phone.
+- **Why:** the terminal works over plain pages, and without a button nothing there opens it by touch.
+- **Rejected:** a button in the footer (few would find it); only the keyboard shortcut.
+- **Amends** D-042 (the header's links).
+
+**D-106 · The terminal's shortcut is Ctrl + backtick, and the backtick alone in flight** · 2026-12-25 · From `/speckit-clarify` on feature 005
+- **Decided (Diego):** Ctrl + backtick opens and closes the terminal everywhere. The backtick alone opens it only while the flight area has the focus, like F, E and C.
+- **Why:** WCAG 2.1.4 doesn't allow a single-key shortcut on every page unless it can be turned off. Ctrl + backtick is what VS Code uses for its terminal, so developers know it.
+- **Rejected:** the backtick alone everywhere with a switch in the footer; Ctrl + backtick only; no shortcut.
+- **Replaces** the backtick alone everywhere (feature 05, the key table in quality.md).
+
+**D-107 · On a phone, the keyboard opens only when the command line is tapped** · 2026-12-25 · From `/speckit-clarify` on feature 005
+- **Decided (Diego):** the terminal opens with the phone's keyboard closed. Tapping the command line opens it; tapping a chip never does.
+- **Why:** the chips open, read and travel without typing, and the text gets the whole screen. It also behaves the same on every phone: iPhones often don't let a page open the keyboard by itself after loading something.
+- **Rejected:** the keyboard open from the start, as the study drew it. The layout stays P2 (D-101).
+
+**D-108 · Tab completion is in the first version of the terminal** · 2026-12-25 · From `/speckit-clarify` on feature 005
+- **Decided (Diego):** Tab completes commands, folders and names; with several matches it completes the common part, and a second Tab lists them. On an empty command line Tab moves the focus, as everywhere else.
+- **Why:** developers press Tab within seconds, and it is little work.
+- **Rejected:** completing only a single match; leaving it for later.
+
+**D-109 · The terminal's screen may use amber, a glow and scan lines** · 2026-12-25 · From `/speckit-plan` on feature 005
+- **Decided (Diego approved the plan):** an exception to "no colours outside P1" and to constitution II's "no glow or gloss", for the terminal's screen and its lamps only.
+  - Glass `#170e03`; text `#ffb347`, bright `#ffe2a8`, dim `#e0a54e`; housing shade `#dccca6`; unlit lamp `#7d3a10`; a soft glow, scan lines and a darker edge.
+  - The values live in `tokens/terminal.json`, and only the terminal loads them.
+  - Text keeps 4.5:1 also where a scan line crosses a letter. The dim amber is slightly lighter than in the study (`#d79a45`), which fell to 4.3:1 there.
+- **Why:** it is the console Diego picked twice from renders (D-014, D-101), and a glowing screen is what makes it a 1970s monitor. The constitution's text doesn't change: it allows exceptions recorded with a plan.
+- **Rejected:** P1's `sun` on `void` without a glow (readable, but not the picked look); adding the ambers to P1 (then the whole site could use them).
+
+**D-110 · How the terminal sits on top of the site** · 2026-12-25 · From `/speckit-plan` on feature 005
+- **Decided (Diego approved the plan):** all rules are in `specs/005-terminal/contracts/overlay.md`.
+  - Opening adds **one history step at the same address**, so Back closes the terminal and nothing else. Closing any other way removes the step first. Tried in a browser on a plain page, in flight and on a card: feature 004's address rules hold.
+  - The console is the browser's own modal dialog. While it is open the 3D stops drawing and the journey doesn't change; an open card turns invisible and keeps its place.
+  - `open` removes the history step and then travels the ways that exist: Continue flight's crossfade from the hero, an autopilot pick in flight, Next mission's take-off from a card, a plain link on a page.
+- **Accepted:** after closing, Forward does nothing; and opening the terminal forgets any page Forward could have reached, as following a link does.
+- **Rejected:** an address of its own (D-104 says it doesn't change); parking the flight as the stand-in did (it hides the scene, and the address rules act on it).
+- **Ends** the Terminal stand-ins of D-056 and D-081. **Replaces** rule 14 of feature 004's routes.md.
+
+**D-111 · How the terminal is built** · 2026-12-25 · From `/speckit-plan` on feature 005
+- **Decided (Diego approved the plan):**
+  - One script, one stylesheet and one font, downloaded on the first press: at most 60 KB (about 36 KB expected), and nothing before it. `pnpm check:size` enforces both.
+  - `cat` is built from the same content and labels as the cards. A small Markdown reader of our own replaces `react-markdown` there (30 KB); tests compare it with the library, and every place with its plain page.
+  - The browser wraps the text. Our code decides columns, drawings, "MORE" and the reading place, and only that part has unit tests.
+  - **VT323** (Google Fonts version 18, Latin, 17.9 KB) is in the repo with its SIL OFL 1.1 licence, and credited in the colophon.
+- **Why:** whole sentences for screen readers, and text that wraps again by itself on a resize. No new library and no page policy change.
+- **Rejected:** `next/font` (its rules would load on every page); the `@fontsource/vt323` package (a dependency for one file that never changes); shipping `react-markdown`.
+
+**D-112 · Fixes from the analysis of feature 005** · 2026-12-25 · From `/speckit-analyze` on feature 005
+- **Decided (Diego):**
+  - The page behind the terminal neither scrolls nor shifts while it is open.
+  - When `open` closes the console, everything behind it stays paused until the trip starts. Otherwise an autopilot flight about to arrive could land first, and `open` would be ignored.
+  - On a phone with very little height left (on its side with the keyboard open), Off sits at the end of the command line's row instead of at the top, so three lines of text fit.
+  - The shortcut ignores AltGr, which some browsers report as Ctrl + Alt, so typing a backtick never closes the terminal. Where the backtick is a dead key, the shortcut is the key left of 1.
+  - Reopening while it closes waits until the first history step is gone.
+- **Accepted:** in the universe view, below the hero, there is no `>_` button on screen. The hero's button is a scroll away, and the shortcut works.
+- **Amends** D-101 (Off on a short phone screen), D-106 (AltGr and dead keys) and D-110 (the pause).
+
+**D-113 · "Enter" on phones** · 2026-12-25 · From the first browser run of feature 005
+- **Problem:** with the `>_` button (D-105), the plain header no longer fits on one row at 360 to 390 px. "Enter the universe" arrives a moment after the page, so it started a second row and pushed the page down by 52 px.
+- **Decided (Diego):** under 760 px the button shows only "Enter", as the flight's button shows "Start" (D-097). Laptops show "Enter the universe", and screen readers hear it everywhere.
+- **Follows from it:** while it loads behind a page, a phone shows only the count ("45%"). Screen readers still hear "Entering… press to stop".
+
+**D-114 · Lines of text on small phones** · 2026-12-26 · From `/speckit-converge` on feature 005
+- **Problem:** the spec promised at least 18 lines on any phone in portrait, or 10 with its keyboard open. That holds at a Pixel 7's size (29 and 16), but not on smaller phones: about 16 on an iPhone SE, and about 5 or 6 with the keyboard on an iPhone.
+- **Decided (Diego):** at least 15 lines on a phone in portrait, or 5 with its keyboard open. The layout stays P2 (D-101).
+- **Why:** the chips need no keyboard, and long text scrolls with "MORE".
+- **Measured at** an iPhone SE's width, 375 px, with 553 px of height and 300 px above the keyboard. Real keyboards differ in height, and tests can't open one.
+- **Rejected:** hiding the name plate and the lamp strip above the keyboard. It gains about 3 lines, so an iPhone would still miss 10.
+
+**D-115 · "Enter" on tablets too** · 2026-12-26 · From the CI runs of feature 005
+- **Problem:** with a wide system font, as on Linux, the plain header needs about 780 px for its links and both buttons. Between 760 and about 830 px, "Enter the universe" dropped to a second row.
+- **Decided (Diego):** the button shows only "Enter" under 900 px, not only under 760 px. Phones and laptops look the same as before, and screen readers still hear "Enter the universe" everywhere.
+- **Follows from it:** while it loads behind a page, a tablet shows only the count, as a phone does.
+- **Amends** D-113.

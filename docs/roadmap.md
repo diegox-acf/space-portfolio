@@ -44,7 +44,7 @@ Estimates are guesses for a solo developer working with Claude; total roughly 4�
 
 - **If behind after M3:** ship M1–M3 + 05 (terminal) + 12 (launch) as v1. Move 06–11 to v1.1 in that order.
 - **Never cut:** plain view, reduced-motion paths, keyboard access, the budgets in [engineering/quality.md](engineering/quality.md).
-- **Cut inside features first:** each feature file marks its own optional parts (for example terminal tab completion, the comet's graduation moment).
+- **Cut inside features first:** each feature file marks its own optional parts (for example the comet's graduation moment).
 
 ## Before public launch
 

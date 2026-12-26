@@ -12,6 +12,13 @@ const SLIDE = '6%'
 /** The easings S3 uses; each has a CSS curve, so a token losing it fails the type check. */
 const easing = (name: 'leave' | 'slide' | 'linear') => motion.easing[name].css
 
+type Change = () => void | Promise<void>
+type Options = { reduced: boolean; onChanged?: () => void }
+
+let running = 0
+/** A poster swap is on, whoever asked for it: the terminal waits (feature 005, O4). */
+export const swapping = () => running > 0
+
 function parts(): HTMLElement[] {
   return [...document.querySelectorAll<HTMLElement>(POSTER)].filter(
     (element) => typeof element.animate === 'function',
@@ -31,10 +38,16 @@ function play(elements: HTMLElement[], keyframes: Keyframe[], options: KeyframeA
  * poster has finished arriving), so focus and announcements don't wait for the animation. Resolves
  * once the next poster is in place; rejects with `change`'s error after the poster is back.
  */
-export async function s3Swap(
-  change: () => void | Promise<void>,
-  { reduced, onChanged }: { reduced: boolean; onChanged?: () => void },
-): Promise<void> {
+export async function s3Swap(change: Change, options: Options): Promise<void> {
+  running++
+  try {
+    await swap(change, options)
+  } finally {
+    running--
+  }
+}
+
+async function swap(change: Change, { reduced, onChanged }: Options): Promise<void> {
   const half = (reduced ? motion.duration.reduced : motion.duration.scene) / 2
   const shown: Keyframe = reduced ? { opacity: 1 } : { opacity: 1, transform: 'translateX(0)' }
   const off: Keyframe = reduced

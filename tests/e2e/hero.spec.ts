@@ -206,7 +206,7 @@ test.describe('the hero page', () => {
     const actions = page.locator('.hero-actions')
     for (const control of [
       actions.getByRole('button', { name: 'Launch' }),
-      actions.getByRole('link', { name: 'Terminal' }),
+      actions.getByRole('button', { name: 'Terminal' }),
       actions.getByRole('button', { name: 'plain view' }),
     ]) {
       await page.keyboard.press('Tab')
@@ -232,7 +232,7 @@ test.describe('the hero page', () => {
   })
 
   // Feature 003 replaced Launch's scroll to Projects (D-057) with the warp: launch.spec.ts.
-  test('Launch starts the warp; Terminal opens the map; the hero still opens next time', async ({
+  test('Launch starts the warp; Terminal opens over the hero; the hero still opens next time', async ({
     page,
   }) => {
     await page.goto('/')
@@ -241,8 +241,9 @@ test.describe('the hero page', () => {
     await expect(page.locator('.universe-layer')).toHaveAttribute('data-journey', /warping|flying/)
     await page.goto('/')
     await waitForUniverse(page, 'ready')
-    await page.getByRole('link', { name: 'Terminal' }).click()
-    await expect(page).toHaveURL(/\/system$/)
+    await page.getByRole('button', { name: 'Terminal' }).click()
+    await expect(page.getByRole('dialog', { name: 'Terminal' })).toBeVisible()
+    await expect(page).toHaveURL(/\/$/)
     await page.goto('/')
     await expect(page.locator('html')).toHaveAttribute('data-view', 'universe')
     await waitForUniverse(page, 'ready')

@@ -1,9 +1,10 @@
 // pnpm check:size: the Brotli size of the scripts each exported page loads (contracts/commands.md).
 // Budget from docs/engineering/quality.md: under 150 KB for the plain view. Runs after `pnpm build`.
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
-import { join, sep } from 'node:path'
+import { join, posix, sep } from 'node:path'
 import { brotliCompressSync, constants } from 'node:zlib'
 import { LAND } from '../src/universe/system/earth-land.ts'
+import { findGroup, readChunks } from './chunks.ts'
 import { scriptElements, startTags } from './html-tags.ts'
 
 /** 150 KB, in bytes. */
@@ -12,6 +13,8 @@ export const LIMIT = 150 * 1024
 export const HERO_LIMIT = 1024 * 1024
 /** The whole world's budget (quality.md): 4 MB Brotli, the hero plus the System. */
 export const WORLD_LIMIT = 4 * 1024 * 1024
+/** The terminal's budget (quality.md, D-111): 60 KB Brotli for its code, styles and font. */
+export const TERMINAL_LIMIT = 60 * 1024
 /** A string only three.js's renderer carries: in a first-load script, it means 3D leaked in. */
 const THREE_SIGN = 'WebGLRenderer'
 /** Code only the System may carry (feature 004), each by a string that survives the build. */
@@ -19,6 +22,13 @@ export const SYSTEM_ONLY = [
   { what: 'Markdown code', sign: 'Cannot close `' },
   { what: 'the land map', sign: LAND.slice(LAND.length / 4, LAND.length / 4 + 60) },
 ] as const
+
+/** The terminal's entry chunk (src/terminal/console.tsx), and what its styles alone hold. */
+export const TERMINAL_MARKER = 'sp:terminal-entry'
+const TERMINAL_STYLES = '.terminal-console'
+const TERMINAL_NOT_FOUND =
+  `Terminal: its files were not found (marker "${TERMINAL_MARKER}"). ` +
+  "The size check couldn't measure it."
 
 export type PageSize = { page: string; type: string; bytes: number }
 
@@ -224,6 +234,87 @@ export function misplacedSystem(dir: string): SystemPlace {
   }
 }
 
+export interface TerminalSize {
+  code: number
+  styles: number
+  font: number
+  /** Where the terminal's files must not be: a page's first load, or the universe's file list. */
+  upFront: { page: string; file: string }[]
+  /** What the terminal's own code must not hold. */
+  heavy: { what: string; file: string }[]
+}
+
+/** The stylesheets a page loads and the fonts it preloads. */
+function pageStyles(html: string): string[] {
+  return startTags(html, 'link').flatMap(({ attributes }) => {
+    const rel = (attributes.get('rel') ?? '').toLowerCase().split(/\s+/)
+    const wanted =
+      rel.includes('stylesheet') ||
+      (rel.includes('preload') && ['style', 'font'].includes(attributes.get('as') ?? ''))
+    const href = attributes.get('href')
+    return wanted && href ? [href] : []
+  })
+}
+
+/** The terminal's download, and whether it stays out of everything else (feature 005). */
+export function measureTerminal(dir: string): TerminalSize {
+  const read = scriptReader(dir)
+  const pages = posixFiles(dir)
+    .filter((page) => page.endsWith('.html'))
+    .sort()
+    .map((page) => {
+      const html = readFileSync(join(dir, page), 'utf8')
+      return { page, files: [...pageScripts(html), ...pageStyles(html)] }
+    })
+  // What every page has already is not the terminal's download.
+  const shared = new Set(
+    (pages[0]?.files ?? []).filter((file) => pages.every(({ files }) => files.includes(file))),
+  )
+  const group = findGroup(
+    dir,
+    readChunks(dir, TERMINAL_NOT_FOUND),
+    TERMINAL_MARKER,
+    TERMINAL_NOT_FOUND,
+    new Set(),
+  ).files.map((file) => file.path)
+  const holds = (file: string, sign: string) => read(file, 'the terminal').body.includes(sign)
+  const styles = group.filter((file) => file.endsWith('.css'))
+  const fonts = styles
+    .filter((file) => holds(file, TERMINAL_STYLES))
+    .flatMap((file) =>
+      [
+        ...read(file, 'the terminal')
+          .body.toString('utf8')
+          .matchAll(/url\(["']?([^"')]+)["']?\)/g),
+      ]
+        .map((match) => match[1] ?? '')
+        .filter((url) => /\.woff2?($|\?)/.test(url))
+        .map((url) => posix.join('/', posix.dirname(file), url)),
+    )
+  const own = new Set([
+    ...group.filter((file) => holds(file, TERMINAL_MARKER) || holds(file, TERMINAL_STYLES)),
+    ...fonts,
+  ])
+  const total = (files: string[]) =>
+    [...new Set(files)]
+      .filter((file) => own.has(file) || !shared.has(file))
+      .reduce((sum, file) => sum + brotli(read(file, 'the terminal').body), 0)
+  const code = group.filter((file) => file.endsWith('.js'))
+  const { hero, system } = systemPaths(dir)
+  const banned = [{ what: '3D code', sign: THREE_SIGN }, SYSTEM_ONLY[0]]
+  return {
+    code: total(code),
+    styles: total(styles),
+    font: total(fonts),
+    upFront: [...pages, { page: 'universe/files.json', files: [...hero, ...system] }].flatMap(
+      ({ page, files }) => files.filter((file) => own.has(file)).map((file) => ({ page, file })),
+    ),
+    heavy: code.flatMap((file) =>
+      banned.filter(({ sign }) => holds(file, sign)).map(({ what }) => ({ what, file })),
+    ),
+  }
+}
+
 const kb = (bytes: number) => (bytes / 1024).toFixed(1)
 
 /**
@@ -237,6 +328,7 @@ export function formatSizeReport(
     firstLoad3d: Found3d[]
     system?: SystemPlace & { bytes: number }
     stray?: Stray[]
+    terminal?: TerminalSize
   },
 ): { text: string; exitCode: 0 | 1 } {
   const lines = [`Scripts (Brotli), limit ${kb(LIMIT).replace(/\.0$/, '')} KB:`]
@@ -248,7 +340,7 @@ export function formatSizeReport(
     lines.push(`  ${type.padEnd(12)}${kb(largest.bytes).padStart(5)} KB  ${largest.page}${over}`)
   }
   if (universe) {
-    const { hero, firstLoad3d: found, system, stray = [] } = universe
+    const { hero, firstLoad3d: found, system, stray = [], terminal } = universe
     if (hero.bytes > HERO_LIMIT) {
       failed = true
       lines.push(`Hero: ${kb(hero.bytes)} KB is over 1 MB`)
@@ -275,6 +367,20 @@ export function formatSizeReport(
       for (const { page, script } of system.firstLoad)
         lines.push(`First load: system chunk ${script} in ${page}`)
     }
+    if (terminal) {
+      const { code, styles, font, upFront, heavy } = terminal
+      const bytes = code + styles + font
+      if (bytes > TERMINAL_LIMIT || upFront.length > 0 || heavy.length > 0) failed = true
+      lines.push(
+        bytes > TERMINAL_LIMIT
+          ? `Terminal: ${kb(bytes)} KB is over 60 KB`
+          : `Terminal: ${kb(bytes)} KB (Brotli) of 60 KB · code ${kb(code)} KB + ` +
+              `styles ${kb(styles)} KB + font ${kb(font)} KB`,
+      )
+      for (const { page, file } of upFront)
+        lines.push(`First load: the terminal's ${file} is in ${page}`)
+      for (const { what, file } of heavy) lines.push(`Terminal: ${what} found in ${file}`)
+    }
     if (stray.length > 0) failed = true
     for (const { what, script, page } of stray)
       lines.push(
@@ -296,6 +402,7 @@ if (import.meta.main) {
     firstLoad3d: firstLoad3d('out'),
     system: { bytes: measureSystem('out'), ...misplacedSystem('out') },
     stray: strayCode('out'),
+    terminal: measureTerminal('out'),
   })
   if (exitCode === 0) console.log(text)
   else console.error(text)

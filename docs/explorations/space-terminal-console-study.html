@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Terminal console study · feature 05</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&display=swap">
+<style>
+  :root{
+    --n8:#141c38;--n7:#1b2340;--n6:#2f3f6e;--cream:#f3e6c8;--paper:#fbf3df;--orange:#f08a3c;--sun:#ffd27a;
+    --red:#d9483b;--teal:#3fb8b0;--ink:#141a2e;--void:#05060c;--otext:#9a4310;--muted:#5a5560;
+    --slide:cubic-bezier(.2,.9,.25,1);--leave:cubic-bezier(.5,0,.75,0);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#e9e4da;color:#1d1d24;font:15px/1.5 system-ui,"Segoe UI",sans-serif}
+  .wrap{max-width:1840px;margin:0 auto;padding:28px 22px 80px}
+  h1{font-size:28px;margin:0 0 6px} h2{font-size:20px;margin:34px 0 8px}
+  p{margin:0 0 8px;max-width:1000px} .mut{color:#57545f}
+  code,kbd{font:600 13px ui-monospace,Consolas,monospace;background:#fff;border:1px solid #cfc8ba;border-radius:5px;padding:1px 5px}
+
+  /* ---------- options ---------- */
+  .opts{position:sticky;top:0;z-index:90;background:#e9e4da;padding:10px 0;border-bottom:1.5px solid #1d1d24;margin:14px 0 18px;display:flex;flex-wrap:wrap;gap:8px 20px}
+  .opts fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+  .opts legend{float:left;font-weight:700;font-size:13px;margin-right:6px;padding:0}
+  .opts button{font:600 13px system-ui,sans-serif;min-height:32px;padding:0 11px;border-radius:999px;border:1.5px solid #1d1d24;background:#fff;color:#1d1d24;cursor:pointer}
+  .opts button[aria-pressed=true]{background:#1d1d24;color:#fff}
+  .opts label{font-size:13px;font-weight:600;display:inline-flex;gap:6px;align-items:center;min-height:32px}
+  #about{background:#fff;border:1.5px solid #1d1d24;border-radius:12px;padding:12px 16px;margin:0 0 18px;max-width:1240px}
+  #about b.k{color:#b01549}
+
+  /* ---------- the two devices ---------- */
+  .devs{display:flex;gap:26px;align-items:flex-start}
+  .lapw{flex:1 1 0;min-width:0} .phw{flex:0 0 390px}
+  .bar{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px;gap:10px}
+  .bar b{font-size:14px} .bar span{display:flex;gap:6px;flex-wrap:wrap}
+  .bar button{font:600 12.5px system-ui,sans-serif;min-height:30px;padding:0 11px;border-radius:999px;border:1.5px solid #1d1d24;background:#fff;cursor:pointer}
+  .hold{position:relative;overflow:hidden;border-radius:12px;background:#000}
+  .phw .hold{border:9px solid #1d1d24;border-radius:44px}
+  .dev{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;color:var(--cream);background:linear-gradient(var(--n8) 38%,var(--n6))}
+  .hold:fullscreen{border:0;border-radius:0;display:grid;place-items:center}
+  @media (max-width:1100px){.devs{flex-direction:column}.lapw{width:100%;flex:none}.phw{flex:none;width:min(390px,100%)}}
+
+  /* ---------- scenes behind the console ---------- */
+  .scene{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .45s,visibility .45s}
+  .dev[data-s=hero] .s-hero,.dev[data-s=flight] .s-flight,.dev[data-s=place] .s-place,.dev[data-s=plain] .s-plain{opacity:1;visibility:visible}
+  .scene svg.sky{position:absolute;inset:0;width:100%;height:100%}
+  .s-hero{display:grid;place-items:center;text-align:center}
+  .s-hero .in{position:relative;margin-top:22%}
+  .word{font:900 92px/1 system-ui,sans-serif;letter-spacing:.02em;text-shadow:4px 4px 0 var(--red)}
+  .dev.ph .word{font-size:60px} .full{font:800 15px system-ui;letter-spacing:.16em;color:var(--sun)}
+  .hb{display:flex;gap:12px;justify-content:center;margin-top:20px;flex-wrap:wrap}
+  .btn{font:800 15px system-ui,sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:3px solid var(--ink);background:var(--cream);color:var(--ink);box-shadow:0 5px 0 var(--ink);cursor:pointer}
+  .btn.pri{background:var(--orange)} .btn.sm{min-height:36px;font-size:13px;padding:0 14px;box-shadow:0 4px 0 var(--ink)}
+  .hudb{position:absolute;right:16px;top:12px;display:flex;gap:8px;z-index:3}
+  .hudb button{font:700 13px ui-monospace,Consolas,monospace;min-height:44px;padding:0 13px;border-radius:999px;border:2px solid var(--cream);background:var(--n8);color:var(--cream);cursor:pointer}
+  .streak{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:2;background:repeating-linear-gradient(90deg,transparent 0 70px,rgba(243,230,200,.55) 70px 150px,transparent 150px 260px);background-size:520px 23px;-webkit-mask:repeating-linear-gradient(180deg,#000 0 2px,transparent 2px 46px);mask:repeating-linear-gradient(180deg,#000 0 2px,transparent 2px 46px)}
+  .dev.fly .streak{animation:streak 1.1s linear}
+  @keyframes streak{0%{opacity:0;background-position:0 0}20%,80%{opacity:1}100%{opacity:0;background-position:-1900px 0}}
+  .globe{position:absolute;left:10%;top:18%;height:64%;aspect-ratio:1}
+  .dev.ph .globe{left:22%;top:5%;height:auto;width:56%}
+  /* card */
+  .card{position:absolute;right:20px;top:76px;width:388px;max-height:calc(100% - 100px);display:none;flex-direction:column;background:var(--cream);color:var(--ink);border:3px solid var(--ink);border-radius:14px;box-shadow:6px 6px 0 var(--ink);z-index:4}
+  .dev.card-on .card{display:flex;animation:up .5s var(--slide)}
+  .card .body{overflow:auto;padding:16px 16px 8px} .card h3{margin:2px 0 4px;font:900 24px/1.15 system-ui}
+  .card .kick{font:800 12px system-ui;letter-spacing:.1em;color:var(--otext);text-transform:uppercase}
+  .card .meta{font-size:13px;color:var(--muted)} .card p{font-size:14px;margin:8px 0} .card ul{margin:4px 0 8px;padding-left:18px;font-size:14px}
+  .card h4{margin:10px 0 2px;font:800 12px system-ui;letter-spacing:.08em;color:var(--otext)}
+  .card footer{border-top:2px solid var(--ink);padding:10px 14px 14px;display:flex;gap:10px}
+  .dev.ph .card{left:0;right:0;top:auto;bottom:0;width:auto;max-height:66%;border-radius:22px 22px 0 0;box-shadow:none}
+  @keyframes up{from{transform:translateY(60px);opacity:0}}
+  /* plain page */
+  .s-plain{overflow:hidden;padding:0 7%} .s-plain header{display:flex;justify-content:space-between;align-items:center;height:68px;font-weight:800}
+  .s-plain header nav{display:flex;gap:18px;font-weight:600;font-size:15px} .dev.ph .s-plain header nav span:not(:last-child){display:none}
+  .s-plain h3{font:900 44px/1.1 system-ui;margin:24px 0 6px} .dev.ph .s-plain h3{font-size:32px}
+  .s-plain .sheet{background:var(--cream);color:var(--ink);border:3px solid var(--ink);border-radius:14px;padding:18px 20px;margin-top:16px;max-width:820px}
+  .s-plain .sheet p{margin:6px 0} .s-plain .kick{color:var(--sun);font:800 13px system-ui;letter-spacing:.1em;text-transform:uppercase}
+
+  /* ---------- the console (T4, exact values of the site mock) ---------- */
+  .tov{position:absolute;inset:0;z-index:30;display:none} .tov.on{display:block}
+  .tov .dim{position:absolute;inset:0;background:rgba(16,22,45,.5);animation:fadein .3s}
+  .tov.off .dim{opacity:0;transition:opacity .4s}
+  @keyframes fadein{from{opacity:0}}
+  .t4{position:absolute;left:28px;bottom:22px;width:540px;color:var(--ink);background:var(--cream);border:3px solid var(--ink);border-radius:22px;box-shadow:6px 6px 0 rgba(0,0,0,.35);padding:14px 14px 10px;animation:rise .55s var(--slide);transition:width .4s var(--slide)}
+  .tov.off .t4{animation:sink .4s .3s var(--leave) forwards}
+  @keyframes rise{from{transform:translateY(115%)}} @keyframes sink{to{transform:translateY(120%)}}
+  .bz{background:#dccca6;border:3px solid var(--ink);border-radius:18px;padding:10px}
+  .scr{position:relative;height:212px;border:3px solid var(--ink);border-radius:26px/32px;background:#170e03;overflow:hidden;transition:height .4s var(--slide)}
+  .crt{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;padding:12px 8px 10px 20px;animation:on .75s .3s cubic-bezier(.2,.7,.2,1) backwards;font:19px/21px "VT323",ui-monospace,monospace;color:#ffb347;text-shadow:0 0 1px #ffb347,0 0 9px rgba(255,150,30,.5)}
+  .tov.off .crt{animation:off .4s ease-in forwards}
+  @keyframes on{0%{transform:scale(0,.006);filter:brightness(7)}30%{transform:scale(1,.006);filter:brightness(7)}70%{transform:none;filter:brightness(2)}}
+  @keyframes off{0%{transform:none}45%{transform:scale(1,.006);filter:brightness(6)}85%{transform:scale(.02,.006);filter:brightness(9)}100%{transform:scale(0,0)}}
+  .out{flex:1;min-height:0;overflow-y:auto;white-space:pre;scrollbar-width:thin;scrollbar-color:#7d4a10 transparent;display:flex;flex-direction:column}
+  .out::before{content:"";margin-top:auto} .out div{min-height:21px;flex:none}
+  .out .p{color:#ffe2a8} .out .c{color:#d79a45} .out .h{color:#ffe2a8}
+  .out button{all:unset;cursor:pointer;text-decoration:underline;color:#ffe2a8} .out button:focus-visible{outline:2px dashed #ffd27a}
+  .tl{flex:none;display:flex;gap:9px;padding-top:3px} .tl .p{color:#ffe2a8;white-space:pre}
+  .tl input{all:unset;flex:1;min-width:0;font:inherit;color:#ffb347;caret-color:#ffb347;text-shadow:inherit}
+  .crt,.crt *{font-variant-ligatures:none}
+  .more{color:#ffe2a8;padding-right:12px;visibility:hidden} .more.on{visibility:visible}
+  .scr::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:repeating-linear-gradient(180deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px)}
+  .scr::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 60%,rgba(0,0,0,.5) 100%),linear-gradient(155deg,rgba(255,255,255,.09) 0,transparent 30%)}
+  .pnl{margin-top:10px;background:var(--orange);border:3px solid var(--ink);border-radius:12px;padding:8px 12px;display:grid;gap:6px}
+  .lr{display:flex;align-items:center;gap:6px} .lr b{font:800 9.5px/1 system-ui,sans-serif;letter-spacing:.16em;width:74px}
+  .lp{width:13px;height:13px;border-radius:50%;border:2.5px solid var(--ink);background:#7d3a10} .lp.on{background:var(--sun);box-shadow:0 0 9px var(--sun)}
+  .tg{width:13px;height:20px;border:2.5px solid var(--ink);border-radius:4px;background:var(--cream);box-shadow:0 3px 0 var(--ink);transition:transform .08s} .tg.r{background:var(--red)} .tg.dn{transform:translateY(3px);box-shadow:none}
+  .g{margin-left:9px}
+  .chin{display:flex;align-items:center;gap:12px;margin-top:9px;padding:0 4px}
+  .plate{background:var(--ink);color:var(--cream);font:800 11px/1 system-ui;letter-spacing:.22em;padding:6px 9px;border-radius:6px}
+  .stp{display:grid;gap:2px;width:56px} .stp i{height:4px;border-radius:2px}
+  .vents{flex:1;height:16px;background:repeating-linear-gradient(90deg,var(--ink) 0 3px,transparent 3px 10px);opacity:.5}
+  .pow{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:0 10px;border-radius:8px;font:800 11px system-ui;letter-spacing:.08em} .pow i{width:12px;height:12px;border-radius:50%;border:2px solid var(--ink);background:var(--orange);box-shadow:0 0 10px var(--orange)}
+  .pow:focus-visible{outline:3px dashed var(--otext)}
+  /* size S2: room to read */
+  .dev.lap[data-size=s2] .t4{width:800px} .dev.lap[data-size=s2] .scr{height:min(430px,calc(100vh))} .dev.lap[data-size=s2] .crt{font-size:21px;line-height:23px} .dev.lap[data-size=s2] .out div{min-height:23px}
+  .dev.lap[data-size=s2] .pnl{grid-template-columns:auto auto;justify-content:space-between} .dev.lap[data-size=s2] .pnl .lr:last-child{grid-column:1/-1}
+  /* T3: side by side with a card */
+  .dev.lap.split .t4{width:540px} .dev.lap.split .scr{height:212px} .dev.split .tov{pointer-events:none} .dev.split .t4{pointer-events:auto} .dev.split .tov .dim{display:none}
+  .dev.lap.split .crt{font-size:19px;line-height:21px} .dev.lap.split .globe{top:2%;height:48%;left:14%}
+  .dev.split .card{z-index:31} .dev.lap.split[data-size] .pnl{grid-template-columns:auto}
+
+  /* ---------- phone ---------- */
+  .chips{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;flex:none}
+  .chip{font:700 14px system-ui,sans-serif;min-height:44px;padding:0 15px;border-radius:999px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);white-space:nowrap;cursor:pointer;flex:none}
+  .chip.run{background:var(--sun)}
+  .kbd{display:none;position:absolute;left:0;right:0;bottom:0;height:292px;background:#c9ccd3;padding:9px 4px;z-index:40;gap:9px;flex-direction:column}
+  .dev.ph.kb .kbd{display:flex} .kbd div{display:flex;gap:5px;justify-content:center} .kbd button{all:unset;background:#fff;border-radius:6px;flex:1;max-width:34px;height:44px;text-align:center;font:500 20px/44px system-ui;color:#111;cursor:pointer;box-shadow:0 1px 0 #888} .kbd .sp{max-width:190px} .kbd .en{max-width:90px;background:#2f6fd6;color:#fff;font-size:16px} .kbd .hd{max-width:52px;font-size:15px}
+  .kbd small{color:#444;text-align:center}
+  .dev.ph .t4{left:0;right:0;width:auto;bottom:0;border-radius:22px 22px 0 0;border-width:3px 0 0;box-shadow:none;padding:12px 12px 14px;display:flex;flex-direction:column;gap:9px}
+  .dev.ph .pnl{margin:0;padding:6px 10px} .dev.ph .pnl>.lr:not(.data){display:none} .dev.ph .chin{margin:0} .dev.ph .vents{display:none} .dev.ph .chin{justify-content:space-between}
+  .dev.ph .pow{min-height:44px} .dev.ph .crt{font-size:20px;line-height:22px;padding-left:14px} .dev.ph .out div{min-height:22px}
+  .dev.ph .bz{flex:1;min-height:0} .dev.ph .scr{height:100%}
+  .dev.ph.kb .t4{bottom:292px}
+  .keys{display:none}
+  /* P1 whole console */
+  .dev.ph[data-ph=p1] .t4{top:96px} 
+  /* P2 screen only */
+  .dev.ph[data-ph=p2] .t4{top:0;padding:0;border:0;border-radius:0;background:#170e03;gap:0} .dev.ph[data-ph=p2] .bz{padding:0;border:0;border-radius:0;background:none} .dev.ph[data-ph=p2] .scr{border:0;border-radius:0}
+  .dev.ph[data-ph=p2] .crt{padding-top:58px} .dev.ph[data-ph=p2] .chin{position:absolute;top:0;left:0;right:0;z-index:5;padding:4px 10px} .dev.ph[data-ph=p2] .chin .stp{display:none} .dev.ph[data-ph=p2] .pow{color:var(--cream)}
+  .dev.ph[data-ph=p2] .pnl{border-width:3px 0;border-radius:0} .dev.ph[data-ph=p2] .chips{padding:8px 10px}
+  /* P3 keys first */
+  .dev.ph[data-ph=p3] .t4{top:110px} .dev.ph[data-ph=p3]:not(.kb) .chips{flex-wrap:wrap;overflow:visible;max-height:204px;overflow-y:auto} .dev.ph[data-ph=p3]:not(.kb) .chip{border-radius:8px;box-shadow:0 4px 0 var(--ink);margin-bottom:4px}
+  .dev.ph[data-ph=p3] .keys{display:inline-flex;align-items:center} .dev.ph[data-ph=p3].kb .t4{top:44px}
+
+  .rm .t4,.rm .tov .dim,.rm.dev.card-on .card{animation:fadein .25s!important} .rm .crt{animation:none!important} .rm .tov.off .t4{opacity:0;transition:opacity .25s;animation:none!important} .rm .streak{animation:none!important} .rm .tg{transition:none}
+
+  table{border-collapse:collapse;background:#fff;max-width:1240px} td,th{border:1.5px solid #1d1d24;padding:8px 11px;text-align:left;vertical-align:top;font-size:14px}
+  .arts{display:flex;flex-wrap:wrap;gap:16px} .art{background:#170e03;color:#ffb347;border:3px solid var(--ink);border-radius:16px;padding:14px 18px;font:19px/21px "VT323",monospace;white-space:pre;overflow:auto;max-width:100%;font-variant-ligatures:none}
+  figure{margin:0;max-width:100%} figcaption{font-weight:700;margin-bottom:6px;font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>The terminal console, with real content</h1>
+  <p>The look is already picked: T4, the amber screen in VT323, the lamps and the switches (D-014). This page settles what was never drawn. Both devices are live: click one and type. Try <code>help</code>, <code>ls projects</code>, <code>cat project-1</code>, <code>open project-1</code>, <code>cat experience</code>, <code>plot</code>, <code>patch</code>, <code>rm -rf /</code>. <kbd>↑</kbd> <kbd>↓</kbd> go through your commands, <kbd>Tab</kbd> completes, <kbd>Esc</kbd> powers it off, <kbd>`</kbd> opens it again.</p>
+  <div class="opts" id="opts"></div>
+  <div id="about" aria-live="polite"></div>
+  <div class="devs">
+    <div class="lapw"><div class="bar"><b>Laptop</b><span><button type="button" data-open="lap">Open the terminal</button><button type="button" data-full="lap">Full screen</button></span></div><div class="hold" id="lapHold"></div></div>
+    <div class="phw"><div class="bar"><b>Phone</b><span><button type="button" data-open="ph">Open the terminal</button><button type="button" data-full="ph">Full screen</button></span></div><div class="hold" id="phHold"></div></div>
+  </div>
+  <h2>The ASCII drawings side by side</h2>
+  <p class="mut">Printed by <code>plot</code> and <code>patch</code>. They are drawn to the width of the screen, so the phone gets a smaller one, never a broken one.</p>
+  <div class="arts" id="arts"></div>
+  <h2>The questions</h2>
+  <p><b>Picked by Diego, 2026-12-25: T1, S2, P2, L3, M2</b> (D-100 to D-103). The page opens with them. The last column is what I had recommended before.</p>
+  <table>
+    <tr><th>Question</th><th>Options</th><th>My pick, and why</th></tr>
+    <tr><td><b>1. Travelling with <code>open</code></b><br>The docs say it both prints the text and lands. The card and the console would cover each other.</td><td><b>T1</b> the console powers off, the ship lands, the card opens. <code>cat</code> prints the text and goes nowhere.<br><b>T2</b> the console stays and prints; the ship lands behind it. The card opens when you power off.<br><b>T3</b> both at once: a small console on the left, the card on the right (laptop only; a phone does T1).</td><td><b>T1.</b> Two verbs with two clear meanings: <code>cat</code> reads here, <code>open</code> goes there. Nothing says the same text twice, and it works the same on a phone.</td></tr>
+    <tr><td><b>2. Size on a laptop</b></td><td><b>S1</b> as drawn: 540 px wide, 7 lines of text.<br><b>S2</b> bigger: 800 px wide, 16 lines, larger letters.</td><td><b>S2.</b> A project takes about 26 lines. S1 shows a quarter of it at a time, S2 more than half.</td></tr>
+    <tr><td><b>3. The phone</b></td><td><b>P1</b> the whole console, with its frame, above the keyboard.<br><b>P2</b> only the screen, edge to edge.<br><b>P3</b> the console opens with big command keys instead of the phone's keyboard; "type" brings the keyboard.</td><td><b>P3.</b> Most people will tap, not type. The keyboard never covers half the console unless you ask for it.</td></tr>
+    <tr><td><b>4. <code>plot</code></b> (the black hole)</td><td><b>L1</b> shaded · <b>L2</b> line drawing · <b>L3</b> shaded, and the disk turns for a few seconds</td><td><b>L3.</b> Still under reduced motion.</td></tr>
+    <tr><td><b>5. <code>patch</code></b></td><td><b>M1</b> the round patch, with your name in straight lines so it can be read · <b>M2</b> big letters</td><td><b>M1.</b> It is recognisably your patch.</td></tr>
+  </table>
+  <h2>Also shown, no choice needed</h2>
+  <ul>
+    <li><b>Long text:</b> it stays at its first line, so you read from the top. "MORE" shows there is more; <kbd>Space</kbd> on an empty line, <kbd>PageDown</kbd>, the wheel or a finger moves on.</li>
+    <li><b>From the hero,</b> <code>open</code> crossfades into the system and lands, like Continue flight. No warp.</li>
+    <li><b>Over a plain page,</b> <code>open</code> goes to that page. Same look, no 3D.</li>
+    <li><b><code>cd projects</code></b> only changes the folder, as in a real shell. The docs said the ship flies there, but a folder is not a place in the real solar system. <b>Confirmed by Diego</b> (D-103).</li>
+  </ul>
+</div>
+<script>
+const DATA = {"places":[{"path":"/about","title":"Diego Adrian Charca Flores","kicker":"The Sun · About","where":"the sun","colour":"#ffd27a","sections":[{"name":"Links","items":["Email: [Email address]","GitHub: [GitHub URL]","LinkedIn: [LinkedIn URL]"]}],"meta":"Diegox · [City, Country]","text":"[Short bio: who Diego is, what he builds and what he is curious about.]","lead":"Software developer · [builds systems from cloud to pixels] · [Java & Spring backends] · [React & Next.js frontends] · [AWS infrastructure as code]"},{"path":"/stack","title":"Stack","kicker":"Satellites around Earth","where":"the satellites","colour":"#3fb8b0","sections":[{"name":"Every day","items":["language: Java, TypeScript","frontend: React","backend: Node.js, Spring","infra: AWS, Terraform"]},{"name":"Often","items":["frontend: Next.js, Tailwind CSS","backend: Express","infra: Docker, Kubernetes, Terragrunt","data: NoSQL, SQL","tool: Linux"]},{"name":"Sometimes","items":["language: Go"]}]},{"path":"/experience","title":"Experience","kicker":"Space station · mission log","where":"the station","colour":"#3f8fb8","sections":[{"name":"[Role title] · [Company 1] · [2023-05] - present","items":["[What the team did and what Diego owned.]","[Shipped 1]","[Shipped 2]","Tools: Java, Spring, AWS, Kubernetes"]},{"name":"[Role title] · [Company 2] · [2021-08] - [2023-04]","items":["[What the team did and what Diego owned.]","[Shipped 1]","[Shipped 2]","Tools: Node.js, Express, React, Docker"]},{"name":"[Role title] · [Company 3] · [2020-02] - [2021-07]","items":["[What the team did and what Diego owned.]","[Shipped 1]","[Shipped 2]","Tools: Java, SQL, Terraform"]},{"name":"[Role title] · [Company 4] · [2019-03] - [2020-01]","items":["[What the team did and what Diego owned.]","[Shipped 1]","[Shipped 2]","Tools: React, TypeScript, NoSQL"]},{"name":"[Role title] · [Company 5] · [2018-01] - [2019-02]","items":["[What the team did and what Diego owned.]","[Shipped 1]","[Shipped 2]","Tools: Java, Linux"]}]},{"path":"/contact","title":"Contact","kicker":"Earth · home · contact","where":"Earth","colour":"#3fb8b0","sections":[{"name":"Links","items":["Email: [Email address]","GitHub: [GitHub URL]","LinkedIn: [LinkedIn URL]"]}]},{"path":"/projects/project-1","title":"[Project 1]","kicker":"The Moon · lander mission · newest","where":"the Moon","colour":"#c9c3b4","sections":[{"name":"Highlights","items":["[Highlight 1]","[Highlight 2]","[Highlight 3]"]},{"name":"Instruments","items":["[Sub-feature 1] [What it does]","[Sub-feature 2] [What it does]"]},{"name":"Stack","items":["Java, Spring, AWS, Terraform"]},{"name":"Links","items":["live: [Live URL]","repo: [Repository URL]"]}],"meta":"[2025-09] · [What Diego did] · [team / size]","lead":"[One-line tagline]","text":"[Summary: the problem, what was built and what changed.]"},{"path":"/projects/project-2","title":"[Project 2]","kicker":"Venus · orbiter mission","where":"Venus","colour":"#ffd27a","sections":[{"name":"Highlights","items":["[Highlight 1]","[Highlight 2]"]},{"name":"Instruments","items":["[Sub-feature 1] [What it does]"]},{"name":"Stack","items":["React, Next.js, TypeScript, Tailwind CSS"]},{"name":"Links","items":["live: [Live URL]"]}],"meta":"[2025-03] · [What Diego did] · [team / size]","lead":"[One-line tagline]","text":"[Summary: the problem, what was built and what changed.]"},{"path":"/projects/project-3","title":"[Project 3]","kicker":"Mars · orbiter mission","where":"Mars","colour":"#d9483b","sections":[{"name":"Highlights","items":["[Highlight 1]","[Highlight 2]","[Highlight 3]","[Highlight 4]"]},{"name":"Stack","items":["Node.js, Express, Docker, Kubernetes"]},{"name":"Links","items":["repo: [Repository URL]","writeup: [Write-up URL]"]}],"meta":"[2024-10] · [What Diego did] · [team / size]","lead":"[One-line tagline]","text":"[Summary: the problem, what was built and what changed.]"},{"path":"/projects/project-4","title":"[Project 4]","kicker":"Mercury · flyby mission","where":"Mercury","colour":"#b8a98a","sections":[{"name":"Highlights","items":["[Highlight 1]","[Highlight 2]"]},{"name":"Instruments","items":["[Sub-feature 1] [What it does]"]},{"name":"Stack","items":["AWS, Terraform, Terragrunt"]}],"meta":"[2024-04] · [What Diego did] · [team / size]","lead":"[One-line tagline]","text":"[Summary: the problem, what was built and what changed.]"},{"path":"/projects/project-5","title":"[Project 5]","kicker":"Jupiter · orbiter and probe mission","where":"Jupiter","colour":"#f08a3c","sections":[{"name":"Highlights","items":["[Highlight 1]","[Highlight 2]","[Highlight 3]"]},{"name":"Stack","items":["Java, SQL, NoSQL, Linux"]},{"name":"Links","items":["repo: [Repository URL]"]}],"meta":"[2023-08] · [What Diego did] · [team / size]","lead":"[One-line tagline]","text":"[Summary: the problem, what was built and what changed.]"},{"path":"/projects/project-6","title":"[Project 6]","kicker":"Saturn · flyby mission","where":"Saturn","colour":"#ffd27a","sections":[{"name":"Highlights","items":["[Highlight 1]","[Highlight 2]"]},{"name":"Instruments","items":["[Sub-feature 1] [What it does]"]},{"name":"Stack","items":["TypeScript, React, Node.js"]},{"name":"Links","items":["live: [Live URL]"]}],"meta":"[2022-11] · [What Diego did] · [team / size]","lead":"[One-line tagline]","text":"[Summary: the problem, what was built and what changed.]"},{"path":"/experiments/experiment-1","title":"[Experiment 1]","kicker":"Asteroid · experiment","where":"main belt","colour":"#b8a98a","sections":[{"name":"Stack","items":["Go"]}],"meta":"[2025]","text":"[One or two lines about it.]"},{"path":"/experiments/experiment-2","title":"[Experiment 2]","kicker":"Asteroid · experiment","where":"main belt","colour":"#b8a98a","sections":[{"name":"Stack","items":["TypeScript"]}],"meta":"[2024]","text":"[One or two lines about it.]"},{"path":"/experiments/experiment-3","title":"[Experiment 3]","kicker":"Asteroid · experiment","where":"main belt","colour":"#b8a98a","sections":[{"name":"Stack","items":["Docker, Linux"]}],"meta":"[2023]","text":"[One or two lines about it.]"},{"path":"/experiments/experiment-4","title":"[Experiment 4]","kicker":"Asteroid · experiment","where":"main belt","colour":"#b8a98a","sections":[{"name":"Stack","items":["React"]}],"meta":"[2022]","text":"[One or two lines about it.]"},{"path":"/extras/extra-1","title":"[Certification]","kicker":"Probe · certification","where":"past the Kuiper belt","colour":"#f3e6c8","sections":[],"meta":"[Issuer] · [2025-02]","text":"[What it covers.]"},{"path":"/extras/extra-2","title":"[Talk title]","kicker":"Probe · talk","where":"past the Kuiper belt","colour":"#f3e6c8","sections":[],"meta":"[Venue] · [2024-09]","text":"[What the talk was about.]"},{"path":"/extras/extra-3","title":"[Open-source contribution]","kicker":"Probe · open-source","where":"past the Kuiper belt","colour":"#f3e6c8","sections":[],"meta":"[Project] · [2024-01]","text":"[What changed.]"},{"path":"/extras/extra-4","title":"[Article title]","kicker":"Probe · writing","where":"past the Kuiper belt","colour":"#f3e6c8","sections":[],"meta":"[Publication] · [2023-06]","text":"[What it argues.]"},{"path":"/now","title":"Passing through","kicker":"Comet · now","where":"the comet","colour":"#3fb8b0","sections":[{"name":"[Learning 1] · learning · since [2026-10]","items":["[What and why.]","[Where it stands]"]},{"name":"[Building 1] · building · since [2026-09]","items":["[What and why.]"]},{"name":"[Learning 2] · learning · since [2026-11]","items":["[What and why.]"]}],"meta":"Updated [2026-12-17]"},{"path":"/dev/null","title":"/dev/null","kicker":"Black hole · things that fell in","where":"far beyond","colour":"#05060c","sections":[{"name":"[Abandoned project 1] · [2021–2022]","items":["[Why it stopped.]","Learned: [Lesson 1]","Learned: [Lesson 2]"]},{"name":"[Abandoned project 2] · [2020]","items":["[Why it stopped.]","Learned: [Lesson 1]"]},{"name":"[Abandoned project 3] · [2019–2020]","items":["[Why it stopped.]","Learned: [Lesson 1]","Learned: [Lesson 2]","Learned: [Lesson 3]"]}]}],"name":"Diego Adrian Charca Flores","nick":"Diegox","tag":"Software developer · [builds systems from cloud to pixels] · [Java & Spring backends] · [React & Next.js frontends] · [AWS infrastructure as code]"};
+const $ = (s, r = document) => r.querySelector(s), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const opt = { travel: 't1', size: 's2', phone: 'p2', plot: 'l3', patch: 'm2', back: 'flight', rm: false };
+const sysRM = matchMedia('(prefers-reduced-motion: reduce)');
+const calm = () => opt.rm || sysRM.matches;
+
+/* ---------- content as text ---------- */
+const SAMPLE = '[Sample text at real length, not your words. The problem in a sentence or two, what you built and how the parts fit together, and what changed for the people who use it. A real summary will take about four or five lines on this screen, so this one does too.]';
+const long = t => t.startsWith('[Summary') || t.startsWith('[Short bio') || t.startsWith('[What the team') ? SAMPLE : t;
+const wrap = (t, cols, pad = '') => { const out = []; let line = ''; for (const w of String(t).split(' ')) { if ((line + ' ' + w).trim().length + pad.length > cols && line) { out.push(pad + line); line = w; } else line = (line ? line + ' ' : '') + w; } out.push(pad + line); return out; };
+const PLACES = DATA.places;
+const FOLDERS = { '': ['about', 'stack', 'experience', 'contact', 'projects/', 'experiments/', 'extras/', 'now', 'dev/'], projects: [], experiments: [], extras: [], dev: ['null'] };
+for (const p of PLACES) { const m = p.path.match(/^\/(projects|experiments|extras)\/(.+)$/); if (m) FOLDERS[m[1]].push(m[2]); }
+function resolve(arg, cwd) {
+  if (!arg || arg === '~') return { folder: '' };
+  let s = arg.replace(/^~/, ''); let parts = s.startsWith('/') ? [] : cwd ? [cwd] : [];
+  for (const q of s.split('/')) { if (!q || q === '.') continue; if (q === '..') parts.pop(); else parts.push(q); }
+  const path = parts.join('/'); if (path in FOLDERS) return { folder: path };
+  const hit = PLACES.find(p => p.path === '/' + path) ?? (parts.length === 1 || !s.includes('/') ? PLACES.find(p => p.path.endsWith('/' + arg)) : null);
+  return hit ? { place: hit } : {};
+}
+function asText(p, cols) {
+  const L = []; const add = (t, c) => L.push([t, c]); const para = (t, pad = '') => wrap(long(t), cols, pad).forEach(x => add(x));
+  add(p.title, 'h'); wrap(p.kicker.toUpperCase(), cols).forEach(x => add(x, 'c')); if (p.meta) wrap(p.meta, cols).forEach(x => add(x, 'c'));
+  if (p.lead) { add(''); para(p.lead); } if (p.text) { add(''); para(p.text); }
+  for (const s of p.sections) { add(''); add(s.name.toUpperCase(), 'c'); for (const i of s.items) { const w = wrap(long(i), cols - 2); w.forEach((x, k) => add((k ? '  ' : '* ') + x)); } }
+  return L;
+}
+
+/* ---------- ASCII art ---------- */
+const RAMP = ' .:-=+*#%@';
+function hole(cols, t = 0, small = 1) {
+  const u = .362, A = cols * u / 2 * .97 * small, R = A / 2.75, H = Math.ceil(R * 1.75), rows = [];
+  for (let j = -H; j <= H; j++) { let s = '';
+    for (let i = 0; i < cols; i++) {
+      const x = (i - (cols - 1) / 2) * u, y = j * .98, r = Math.hypot(x, y); let v = 0;
+      const dop = .78 - .22 * x / A;
+      const dy = y / Math.max(.2, 1.5 / A), d = Math.hypot(x, dy);
+      if (r > R * 1.12 && r < R * 1.68) { const a = Math.atan2(y, x); v = (y < 0 ? .9 : .34) * dop * (.9 + .1 * Math.sin(a * 5 - t * 2.2)); }
+      if (r <= R * 1.12 && r > R * .98) v = y < 0 ? 1 : .55;
+      const front = y >= -.12 * R; if (d > R * 1.2 && d < A && (front || r > R * 1.68)) { const a = Math.atan2(dy, x), band = .84 + .16 * Math.sin(a * 4 + t * 2.6 - d * 1.4); v = Math.max(v, (1.45 - .85 * d / A) * dop * band); }
+      else if (r < R * .98) v = 0;
+      s += RAMP[Math.max(0, Math.min(9, Math.round(v * 9)))];
+    } rows.push(s.trimEnd()); }
+  while (rows.length && !rows[0]) rows.shift(); while (rows.length && !rows.at(-1)) rows.pop();
+  return rows;
+}
+const LINE = [
+  "                .-'''''''''-.",
+  "             .-'  .-------.  '-.",
+  "            /   .'         '.   \\",
+  "   ________/___/             \\___\\________",
+  "  /  - - -  - -\\             /- -  - - -  \\",
+  " (  - - - -  - - '-_______-' - -  - - - -  )",
+  "  \\________________________________________/",
+  "            \\   '.         .'   /",
+  "             '-.  '-------'  .-'",
+  "                '-.........-'"];
+function badge(cols) {
+  const small = cols < 46, W = small ? 35 : 43, m = hole(small ? 19 : 23).map(x => x);
+  const body = [small ? 'DIEGO ADRIAN' : 'D I E G O   A D R I A N', small ? 'CHARCA FLORES' : 'C H A R C A   F L O R E S', '', ...m.map(x => x.padEnd(small ? 19 : 23)), '', '* DIEGO *', 'EST. [YEAR]'];
+  const H = body.length + 2, ry = H / 2, rx = W / 2, rows = [];
+  const half = j => Math.round(rx * Math.sqrt(Math.max(0, 1 - ((j + .5 - ry) / ry) ** 2)));
+  for (let j = 0; j < H; j++) {
+    const h = half(j), l = Math.round(rx - h), w = Math.max(3, h * 2), up = j < ry;
+    const next = half(up ? j - 1 : j + 1), edge = j === 0 || j === H - 1 ? w - 2 : Math.max(0, h - next - 1);
+    const text = body[j - 1] ?? '', room = w - 2;
+    let mid = j === 0 || j === H - 1 ? '='.repeat(room) : text.padStart(Math.floor((room + text.length) / 2)).padEnd(room);
+    if (edge > 0 && j > 0 && j < H - 1) { const e = Math.min(edge, Math.floor((room - text.trim().length) / 2) - 1); if (e > 0) mid = '='.repeat(e) + mid.slice(e, room - e) + '='.repeat(e); }
+    rows.push((' '.repeat(Math.max(0, l)) + (up ? '/' : '\\') + mid + (up ? '\\' : '/')).trimEnd());
+  }
+  return rows;
+}
+const BIG = [' ####   ###  #####  ####   ###', ' #   #   #   #     #      #   #    *', ' #   #   #   ####  #  ##  #   #   ***', ' #   #   #   #     #   #  #   #    *', ' ####   ###  #####  ####   ###', ' ------------------------------------', ' EST. [YEAR] - SOFTWARE DEVELOPER'];
+
+/* ---------- scenes ---------- */
+const stars = (n, seed) => { let s = seed; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; return Array.from({ length: n }, () => `<circle cx="${(r() * 1280).toFixed(0)}" cy="${(r() * 800).toFixed(0)}" r="${(r() * 1.4 + .4).toFixed(1)}"/>`).join(''); };
+const HOLE = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M-170 0A170 44 0 0 1 170 0" fill="none" stroke="#9a4310" stroke-width="30"/><circle r="84" fill="none" stroke="#141a2e" stroke-width="34"/><circle r="84" fill="none" stroke="#f08a3c" stroke-width="22"/><circle r="66" fill="none" stroke="#ffd27a" stroke-width="8"/><circle r="60" fill="#05060c"/><path d="M-190 0A190 46 0 0 0 190 0" fill="none" stroke="#141a2e" stroke-width="44"/><path d="M-190 0A190 46 0 0 0 190 0" fill="none" stroke="#f08a3c" stroke-width="34"/><path d="M-160 0A160 34 0 0 0 160 0" fill="none" stroke="#ffd27a" stroke-width="10"/></g>`;
+const SKY = (inner, n = 90) => `<svg class="sky" viewBox="0 0 1280 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="#f3e6c8">${stars(n, 77)}</g>${inner}</svg>`;
+const BALL = c => `<svg class="globe" viewBox="-110 -110 220 220" aria-hidden="true"><defs><clipPath id="gc"><circle r="96"/></clipPath></defs><circle r="101" fill="#141a2e"/><g clip-path="url(#gc)"><circle r="96" fill="${c}"/><path d="M-100-26Q0-6 100-34V-8Q0 16-100 0Z" fill="#f3e6c8" opacity=".7"/><path d="M20-100A110 110 0 0 1 20 100L110 110V-110Z" fill="#141a2e" opacity=".34"/></g></svg>`;
+const orbit = (rx, ry) => `<ellipse cx="640" cy="330" rx="${rx}" ry="${ry}" fill="none" stroke="#f3e6c8" stroke-opacity=".25" stroke-width="1.5"/>`;
+const dot = (x, y, r, c) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="#141a2e" stroke-width="4"/>`;
+
+/* ---------- one device ---------- */
+class Device {
+  constructor(hold, phone) {
+    this.phone = phone; this.hold = hold; this.w = phone ? 372 : 1280; this.h = phone ? 780 : 800;
+    this.at = null; this.cwd = ''; this.hist = []; this.pos = 0; this.booted = false; this.token = 0; this.place = PLACES.find(p => p.path === '/projects/project-1');
+    const d = this.d = el('div', 'dev ' + (phone ? 'ph' : 'lap')); d.dataset.s = 'flight'; hold.append(d);
+    d.innerHTML = `
+      <div class="scene s-hero">${SKY(HOLE(640, phone ? 270 : 250, phone ? .95 : 1.35))}<div class="in"><div class="full">DIEGO ADRIAN CHARCA FLORES</div><div class="word">DIEGO✦</div><div class="hb"><button class="btn pri" type="button">▶ Launch</button><button class="btn" type="button" data-term>&gt;_ Terminal</button></div></div></div>
+      <div class="scene s-flight">${SKY(orbit(210, 44) + orbit(330, 74) + orbit(480, 112) + orbit(660, 160) + dot(640, 330, 62, '#ffd27a') + dot(850, 340, 16, '#f08a3c') + dot(400, 382, 24, '#3fb8b0') + dot(980, 402, 20, '#d9483b') + dot(230, 420, 44, '#f3e6c8') + '<path d="M640 610l-26 58 26-12 26 12z" fill="#f3e6c8" stroke="#141a2e" stroke-width="5"/>')}<div class="hudb"><button type="button" data-term>&gt;_ Terminal</button></div></div>
+      <div class="scene s-place">${SKY('', 120)}<div class="ball"></div><div class="hudb"><button type="button" data-term>&gt;_ Terminal</button></div></div>
+      <div class="scene s-plain">${SKY('', 60)}<div class="pg" style="position:relative"></div></div>
+      <div class="streak"></div>
+      <div class="card" role="group"><div class="body"></div><footer><button class="btn pri sm" type="button" data-off>Take off</button><button class="btn sm" type="button">Share</button></footer></div>
+      <div class="tov"><div class="dim"></div><div class="t4" role="dialog" aria-label="Terminal">
+        <div class="bz"><div class="scr"><div class="crt"><div class="out" role="log" aria-live="polite" tabindex="0"></div><label class="tl"><span class="p"></span><input autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Command"><span class="more" aria-hidden="true">v MORE</span></label></div></div></div>
+        ${phone ? '<div class="chips"></div>' : ''}
+        <div class="pnl" aria-hidden="true"><div class="lr"><b>ADDRESS</b><span class="lr la"></span></div><div class="lr data"><b>DATA</b><span class="lr ld"></span></div><div class="lr"><b>SWITCHES</b><span class="lr ls"></span></div></div>
+        <div class="chin"><span class="plate">DIEGOX·1</span><span class="stp"><i style="background:var(--orange)"></i><i style="background:var(--sun)"></i><i style="background:var(--red)"></i><i style="background:var(--teal)"></i></span><span class="vents"></span>${phone ? '<button class="chip keys" type="button">Type</button>' : ''}<button class="pow" type="button"><i></i>OFF${phone ? '' : ' · ESC'}</button></div>
+      </div></div>
+      ${phone ? '<div class="kbd"></div>' : ''}`;
+    this.out = $('.out', d); this.in = $('.tl input', d); this.tov = $('.tov', d); this.ps = $('.tl .p', d); this.more = $('.more', d);
+    const row = (h, n, gs, c) => { for (let i = 0; i < n; i++) h.append(el('i', c + (gs.includes(i) ? ' g' : ''))); return [...h.children]; };
+    this.la = row($('.la', d), 12, [3, 6, 9], 'lp'); this.ld = row($('.ld', d), 8, [2, 5], 'lp'); this.sw = row($('.ls', d), 12, [3, 6, 9], 'tg'); this.sw.forEach((s, i) => s.classList.toggle('r', i % 6 < 3));
+    d.addEventListener('click', e => { if (e.target.closest('[data-term]')) this.open(); if (e.target.closest('[data-off]')) this.takeOff(); });
+    $('.pow', d).onclick = () => this.close(); $('.scr', d).addEventListener('click', e => { if (!e.target.closest('button') && !getSelection().toString() && !(phone && opt.phone === 'p3' && !d.classList.contains('kb'))) this.focus(); });
+    this.in.addEventListener('keydown', e => this.key(e)); this.out.addEventListener('scroll', () => this.mark());
+    this.in.addEventListener('focus', () => { if (phone) { d.classList.add('kb'); this.settle(); } });
+    if (phone) { $('.keys', d).onclick = () => { if (d.classList.contains('kb')) this.hideKeys(); else this.focus(); }; this.keyboard(); }
+    this.page(); this.fit(); new ResizeObserver(() => this.fit()).observe(hold.parentElement); document.addEventListener('fullscreenchange', () => this.fit());
+  }
+  fit() {
+    const full = document.fullscreenElement === this.hold;
+    let w = this.w, h = this.h, k;
+    if (full && !this.phone) { w = innerWidth; h = innerHeight; k = 1; } else if (full) k = Math.min(innerWidth / w, innerHeight / h, 1.6); else { k = this.phone ? Math.min(1, (this.hold.parentElement.clientWidth - 18) / w) : this.hold.parentElement.clientWidth / w; this.hold.style.height = h * k + (this.phone ? 18 : 0) + 'px'; }
+    if (full) this.hold.style.height = '';
+    Object.assign(this.d.style, { width: w + 'px', height: h + 'px', transform: `scale(${k})`, left: full && this.phone ? (innerWidth - w * k) / 2 + 'px' : 0, top: full && this.phone ? (innerHeight - h * k) / 2 + 'px' : 0 });
+  }
+  sync() { this.d.dataset.size = opt.size; this.d.dataset.ph = opt.phone; this.d.classList.toggle('rm', calm()); }
+  scene(s) { this.d.dataset.s = s; if (s !== 'place') this.d.classList.remove('card-on', 'split'); }
+  page() { const p = this.place, h = $('.pg', this.d); h.textContent = ''; const hd = el('header'); hd.append(el('span', '', 'Diegox')); const n = el('nav'); ['Projects', 'Experience', 'About', '>_'].forEach(t => n.append(el('span', '', t))); hd.append(n); h.append(hd, el('div', 'kick', p.kicker), el('h3', '', p.title)); const s = el('div', 'sheet'); this.fill(s, p, true); h.append(s); }
+  fill(b, p, plain) { if (!plain) b.append(el('div', 'kick', p.kicker), el('h3', '', p.title)); if (p.meta) b.append(el('div', 'meta', p.meta)); for (const t of [p.lead, p.text]) if (t) b.append(el('p', '', long(t))); for (const s of p.sections) { b.append(el('h4', '', s.name)); const u = el('ul'); s.items.forEach(i => u.append(el('li', '', long(i)))); b.append(u); } }
+  async land(p, card) {
+    const my = ++this.token; this.place = p; if (this.d.dataset.s === 'plain') { this.page(); return; }
+    this.d.classList.remove('card-on'); if (this.d.dataset.s === 'hero') { this.scene('flight'); await wait(calm() ? 60 : 450); }
+    this.d.classList.add('fly'); await wait(calm() ? 60 : 1050); this.d.classList.remove('fly'); if (my !== this.token) return;
+    $('.ball', this.d).innerHTML = BALL(p.colour); this.scene('place'); if (card) this.card(p);
+  }
+  card(p) { const b = $('.card .body', this.d); b.textContent = ''; this.fill(b, p); b.scrollTop = 0; this.d.classList.add('card-on'); }
+  takeOff() { this.token++; this.scene('flight'); this.pending = null; }
+
+  /* console */
+  get cols() { const s = el('span', '', 'M'.repeat(50)); s.style.cssText = 'position:absolute;visibility:hidden'; this.out.append(s); const w = s.offsetWidth / 50; s.remove(); return Math.max(24, Math.floor((this.out.clientWidth - 14) / w)); }
+  prompt() { return this.phone ? `~${this.cwd ? '/' + this.cwd : ''}$` : `diegox@space:~${this.cwd ? '/' + this.cwd : ''}$`; }
+  print(t, c) { const L = String(t).split('\n').map(x => { const e = el('div', c, x); this.out.append(e); return e; }); while (this.out.childElementCount > 400) this.out.firstElementChild.remove(); this.out.scrollTop = 1e6; this.mark(); return L; }
+  para(t, c) { wrap(t, this.cols).forEach(x => this.print(x, c)); }
+  mark() { this.more.classList.toggle('on', this.out.scrollHeight - this.out.scrollTop - this.out.clientHeight > 8); }
+  settle() { requestAnimationFrame(() => { if (this.head?.isConnected) this.top(this.head); this.mark(); }); }
+  top(e) { this.out.scrollTop = e.offsetTop - this.out.offsetTop; this.mark(); }
+  bits(a, v) { a.forEach((l, i) => l.classList.toggle('on', !!(v >> (a.length - 1 - i) & 1))); }
+  flick() { if (calm()) return; const s = [...this.sw].sort(() => Math.random() - .5).slice(0, 3); s.forEach(x => x.classList.toggle('dn')); setTimeout(() => s.forEach(x => x.classList.toggle('dn')), 180); }
+  focus() { this.in.focus({ preventScroll: true }); }
+  hideKeys() { this.in.blur(); this.d.classList.remove('kb'); this.settle(); }
+  open() {
+    if (this.on) return; this.on = true; active = this; this.sync(); this.tov.classList.remove('off'); this.tov.classList.add('on'); this.ps.textContent = this.prompt(); this.chips();
+    if (this.d.classList.contains('card-on')) { this.d.classList.remove('card-on'); this.pending = this.place; }
+    if (!this.booted) this.boot(); if (!(this.phone && opt.phone === 'p3')) setTimeout(() => this.focus(), 60);
+  }
+  async close() {
+    if (!this.on) return; this.on = false; this.anim = null; this.d.classList.remove('kb'); this.in.blur(); this.tov.classList.add('off'); await wait(calm() ? 250 : 720); if (this.on) return; this.tov.classList.remove('on', 'off'); this.d.classList.remove('split');
+    if (this.pending && this.d.dataset.s === 'place') this.card(this.pending); this.pending = null;
+  }
+  async boot() {
+    this.booted = true; this.booting = true; this.out.textContent = ''; this.head = null; if (!calm()) await wait(800);
+    const w = this.cols, seq = [['DIEGOX·1 MONITOR · REV 1.0', 'p'], ['MEMORY 64K'.padEnd(26, '.') + ' OK'], ['LOADING UNIVERSE'.padEnd(26, '.') + ' OK'], ['PATCH'.padEnd(26, '.') + ' OK'], [''], ...(opt.patch === 'm2' ? BIG : badge(w)).map(x => [x, 'c']), [''], [this.phone ? 'TAP A KEY, OR TYPE help' : 'TYPE help FOR COMMANDS', 'p']];
+    for (const [t, c] of seq) { this.print(t, c); if (this.booting && !calm()) await wait(c === 'c' ? 45 : 230); } this.booting = false;
+  }
+  chips() {
+    if (!this.phone) return; const h = $('.chips', this.d); h.textContent = '';
+    const c = (t, run, cls) => { const b = el('button', 'chip' + (cls ? ' ' + cls : ''), t); b.type = 'button'; b.onmousedown = e => e.preventDefault(); b.onclick = () => { this.booting = false; this.run(run ?? t); }; h.append(b); };
+    if (this.last && opt.travel !== 't2') c('open ' + this.last, null, 'run');
+    if (this.cwd) { FOLDERS[this.cwd].forEach(f => c(f, 'cat ' + f)); c('cd ..'); } else ['help', 'ls', 'whoami', 'projects/', 'experience', 'stack', 'contact', 'plot', 'patch'].forEach(t => c(t, t === 'projects/' ? 'cd projects' : ['experience', 'stack', 'contact'].includes(t) ? 'cat ' + t : t)); c('exit');
+    h.scrollLeft = 0; h.scrollTop = 0;
+  }
+  keyboard() { const k = $('.kbd', this.d); for (const r of ['qwertyuiop', 'asdfghjkl', 'zxcvbnm-/', '']) { const v = el('div'); const key = (t, f, c) => { const b = el('button', c, t); b.type = 'button'; b.tabIndex = -1; b.onmousedown = e => e.preventDefault(); b.onclick = f; v.append(b); }; [...r].forEach(ch => key(ch, () => { this.in.value += ch; this.bits(this.ld, ch.charCodeAt(0)); })); if (!r) { key('▾', () => this.hideKeys(), 'hd'); key('space', () => { this.in.value += ' '; this.bits(this.ld, 32); }, 'sp'); key('⌫', () => { this.in.value = this.in.value.slice(0, -1); }, 'hd'); key('enter', () => { const x = this.in.value; this.in.value = ''; this.run(x); }, 'en'); } k.append(v); } k.append(el('small', '', "your phone's own keyboard")); }
+  key(e) {
+    e.stopPropagation(); this.anim = null; if (this.booting) { this.booting = false; if (e.key !== 'Escape') { e.preventDefault(); return; } }
+    if (e.key.length === 1) this.bits(this.ld, e.key.charCodeAt(0) & 255);
+    const pg = () => { this.out.scrollTop += this.out.clientHeight - 24; };
+    if (e.key === 'Enter') { const v = this.in.value; this.in.value = ''; this.run(v); }
+    else if (e.key === 'Escape') { e.preventDefault(); this.close(); }
+    else if (e.key === '`' && !this.in.value) { e.preventDefault(); this.close(); }
+    else if (e.key === 'PageDown' || (e.key === ' ' && !this.in.value && this.more.classList.contains('on'))) { e.preventDefault(); pg(); }
+    else if (e.key === 'PageUp') { e.preventDefault(); this.out.scrollTop -= this.out.clientHeight - 24; }
+    else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); this.pos = Math.max(0, Math.min(this.hist.length, this.pos + (e.key === 'ArrowUp' ? -1 : 1))); this.in.value = this.hist[this.pos] ?? ''; this.bits(this.la, this.pos); }
+    else if (e.key === 'Tab' && !e.shiftKey && this.in.value) { e.preventDefault(); this.complete(); }
+  }
+  complete() {
+    const v = this.in.value, m = v.match(/^(\S+)\s+(.*)$/); let list, stem, pre;
+    if (!m) { list = CMDS; stem = v; pre = ''; } else { const i = m[2].lastIndexOf('/'); const dir = i < 0 ? '' : m[2].slice(0, i + 1); stem = m[2].slice(i + 1); pre = m[1] + ' ' + dir; const r = dir ? resolve(dir, this.cwd) : { folder: this.cwd }; list = r.folder !== undefined ? [...FOLDERS[r.folder]] : []; if (!dir && !list.some(x => x.startsWith(stem))) for (const f of ['projects', 'experiments', 'extras']) list.push(...FOLDERS[f]); }
+    const hit = list.filter(x => x.startsWith(stem)); if (!hit.length) return; let c = hit[0]; for (const h of hit) while (!h.startsWith(c)) c = c.slice(0, -1);
+    if (hit.length > 1 && c === stem) { this.print(hit.join('  '), 'c'); return; } this.in.value = pre + c + (hit.length === 1 && !c.endsWith('/') ? ' ' : '');
+  }
+  async run(raw) {
+    const cmd = raw.trim(), cols = this.cols; this.head = this.print(this.prompt() + ' ' + raw, 'p')[0]; if (!cmd) return;
+    this.hist.push(cmd); this.pos = this.hist.length; this.bits(this.la, this.hist.length); this.flick(); this.last = null; this.anim = null;
+    const [c, ...rest] = cmd.split(/\s+/), arg = rest.join(' ');
+    const echo = cmd.match(/^echo\s+(.*?)\s*>\s*\/dev\/null$/);
+    if (echo) { this.print('› the void accepts your offering.'); this.print('[ok] 0 bytes kept', 'c'); }
+    else switch (c) {
+      case 'help': [['ls [folder]', 'what is here'], ['cd <folder>', 'change folder'], ['cat <name>', 'read it here'], ['open <name>', opt.travel === 't2' ? 'read it, and fly there' : 'fly there and land'], ['whoami', 'who built this'], ['plot · patch', 'drawings'], ['date · colophon', 'today · how it is built'], ['history · clear', 'your commands'], ['echo "…" > /dev/null', 'feed the void'], ['reboot · exit', 'again · power off']].forEach(([a, b]) => this.print(cols < 48 ? a.padEnd(17) + b.slice(0, Math.max(0, cols - 17)) : '  ' + a.padEnd(26) + b)); break;
+      case 'ls': { const r = resolve(arg, this.cwd); const f = arg ? r.folder : this.cwd; if (f === undefined) { this.print(r.place ? arg : `ls: ${arg}: no such folder`); break; }
+        for (const n of FOLDERS[f]) { const p = PLACES.find(x => x.path === '/' + (f ? f + '/' : '') + n); const name = n.padEnd(cols < 48 ? 14 : 18); const L = this.print('')[0]; const b = el('button', '', n); b.type = 'button'; b.onclick = () => { this.run((n.endsWith('/') ? 'cd ' : 'cat ') + (f && f !== this.cwd ? f + '/' : '') + n.replace(/\/$/, '')); }; L.append(b, name.slice(n.length) + (p ? (p.title + ' · ' + p.where).slice(0, cols - name.length) : `${FOLDERS[n.slice(0, -1)].length} inside`)); } break; }
+      case 'cd': { const r = resolve(arg, this.cwd); if (r.folder !== undefined) { this.cwd = r.folder; this.ps.textContent = this.prompt(); } else this.para(r.place ? `cd: ${arg}: not a folder. Try open ${arg}` : `cd: ${arg}: no such folder`); break; }
+      case 'cat': case 'open': {
+        const r = resolve(arg, this.cwd); if (!r.place) { this.print(r.folder !== undefined ? `${c}: ${arg || 'what?'}${arg ? ' is a folder' : ''}` : `${c}: ${arg}: not found`); break; }
+        const p = r.place, name = p.path === '/dev/null' ? '/dev/null' : p.path.split('/').pop(); const text = () => asText(p, cols).forEach(([t, k]) => this.print(t, k));
+        const split = opt.travel === 't3' && !this.phone && this.d.dataset.s !== 'plain';
+        if (c === 'cat') { text(); this.last = name; this.print(''); this.print(`open ${name}  ` + (this.d.dataset.s === 'plain' ? 'goes to its page' : 'flies there'), 'c'); }
+        else if (opt.travel === 't2') { this.print('› AUTOPILOT ENGAGED', 'c'); text(); this.print(''); this.print(this.d.dataset.s === 'plain' ? 'exit  shows the page' : 'exit  shows the card', 'c'); this.pending = p; this.land(p, false); }
+        else { this.print(this.d.dataset.s === 'plain' ? `› OPENING ${p.path}` : '› AUTOPILOT ENGAGED', 'c'); await wait(500);
+          if (split) { this.d.classList.add('split'); await this.land(p, true); this.d.classList.add('split'); this.print(`› LANDED: ${p.where.toUpperCase()}`); this.head = null; } else { this.pending = null; this.close(); this.land(p, true); } }
+        break; }
+      case 'whoami': this.print(DATA.name, 'h'); this.print(DATA.nick, 'c'); this.para(DATA.tag); break;
+      case 'plot': { const w = Math.min(cols, 62); if (opt.plot === 'l2') { LINE.forEach(x => this.print(x)); break; } const L = hole(w).map(x => this.print(x)[0]); if (opt.plot === 'l3' && !calm()) { const me = this.anim = {}, t0 = performance.now(); (async () => { while (this.anim === me && performance.now() - t0 < 6000) { await wait(90); const f = hole(w, (performance.now() - t0) / 1000); L.forEach((e, i) => { e.textContent = f[i] ?? ''; }); } })(); } break; }
+      case 'patch': (opt.patch === 'm2' ? BIG : badge(cols)).forEach(x => this.print(x)); break;
+      case 'date': this.print(new Date().toISOString().slice(0, 10)); this.print("tonight's sky arrives with feature 09", 'c'); break;
+      case 'colophon': this.para('Next.js as a static export, React Three Fiber for the universe, GSAP for the motion. No cookies, no trackers. The planets are where they really are today.'); break;
+      case 'history': this.hist.forEach((h, i) => this.print(String(i + 1).padStart(3) + '  ' + h)); break;
+      case 'clear': this.out.textContent = ''; this.head = null; break;
+      case 'reboot': this.boot(); return;
+      case 'exit': this.close(); return;
+      case 'sudo': this.para('diego is not in the sudoers file. This incident will be reported.'); break;
+      case 'rm': if (/^rm\s+-rf\s+\/$/.test(cmd)) { this.print('PANIC: UNLINKING /universe', 'c'); for (const x of ['/planets ....... gone', '/satellites .... gone', '/you ........... ']) { await wait(calm() ? 0 : 420); this.print(x); } await wait(calm() ? 0 : 900); this.print('nice try.', 'h'); } else this.print('?SYNTAX ERROR'); break;
+      default: this.print('?SYNTAX ERROR');
+    }
+    this.chips(); this.settle();
+  }
+}
+const CMDS = ['help', 'ls', 'cd', 'cat', 'open', 'whoami', 'plot', 'patch', 'date', 'colophon', 'history', 'clear', 'reboot', 'exit', 'echo', 'sudo'];
+
+/* ---------- the options ---------- */
+const GROUPS = [
+  ['travel', '1 · open', [['t1', 'T1 powers off'], ['t2', 'T2 stays'], ['t3', 'T3 side by side']]],
+  ['size', '2 · Laptop size', [['s1', 'S1 as drawn'], ['s2', 'S2 bigger']]],
+  ['phone', '3 · Phone', [['p1', 'P1 whole console'], ['p2', 'P2 screen only'], ['p3', 'P3 keys first']]],
+  ['plot', '4 · plot', [['l1', 'L1 shaded'], ['l2', 'L2 lines'], ['l3', 'L3 turning']]],
+  ['patch', '5 · patch', [['m1', 'M1 round'], ['m2', 'M2 letters']]],
+  ['back', 'Behind it', [['hero', 'Hero'], ['flight', 'Flight'], ['plain', 'Plain page']]],
+];
+const ABOUT = {
+  t1: '<b class="k">T1</b> · Type <code>open project-1</code>: the console powers off, the ship flies there and the card opens. <code>cat project-1</code> prints the text and stays.',
+  t2: '<b class="k">T2</b> · Type <code>open project-1</code>: the text prints while the ship lands behind the console. Power it off and the card opens.',
+  t3: '<b class="k">T3</b> · Type <code>open project-1</code>: the console shrinks to the left and the card opens on the right. On a phone there is no room, so it does T1.',
+  s1: '<b class="k">S1</b> · 540 px, exactly as in the drafts. Try <code>cat project-1</code> to see how much fits.', s2: '<b class="k">S2</b> · 800 px and larger letters. Try <code>cat project-1</code>.',
+  p1: '<b class="k">P1</b> · The console with its frame, above the keyboard. The commands are one row you slide sideways.', p2: '<b class="k">P2</b> · Only the amber screen, edge to edge, with a thin strip of lamps. The most text, the least console.', p3: '<b class="k">P3</b> · Opens with command keys and no keyboard. "Type" brings the keyboard.',
+  l1: '<b class="k">L1</b> · Type <code>plot</code>.', l2: '<b class="k">L2</b> · Type <code>plot</code>.', l3: '<b class="k">L3</b> · Type <code>plot</code>: the disk turns for six seconds.',
+  m1: '<b class="k">M1</b> · Type <code>patch</code>. The boot log prints it too: type <code>reboot</code>.', m2: '<b class="k">M2</b> · Type <code>patch</code>, or <code>reboot</code>.',
+  hero: 'From the hero, <code>open</code> crossfades into the system and lands.', flight: 'Over the flight.', plain: 'Over a plain page, <code>open</code> goes to that page.',
+};
+let active = null;
+const lap = new Device($('#lapHold'), false), ph = new Device($('#phHold'), true); active = lap;
+function draw() {
+  const h = $('#opts'); h.textContent = '';
+  for (const [k, name, list] of GROUPS) { const f = el('fieldset'); f.append(el('legend', '', name)); for (const [v, t] of list) { const b = el('button', '', t); b.type = 'button'; b.setAttribute('aria-pressed', opt[k] === v); b.dataset.v = v; b.onclick = () => pick(k, v); f.append(b); } h.append(f); }
+  const l = el('label'); const c = el('input'); c.type = 'checkbox'; c.checked = opt.rm; c.onchange = () => { opt.rm = c.checked; lap.sync(); ph.sync(); }; l.append(c, 'Reduced motion'); h.append(l);
+}
+function pick(k, v) {
+  opt[k] = v; draw(); $(`#opts [data-v=${v}]`).focus({ preventScroll: true }); $('#about').innerHTML = ABOUT[v];
+  for (const d of [lap, ph]) { d.sync(); if (k === 'back') { d.token++; d.pending = null; d.scene(v); } if (k === 'travel') d.scene(opt.back); if (d.on) { d.chips(); d.settle(); } if (k === 'phone' && d.phone) { d.d.classList.toggle('kb', d.on && v !== 'p3'); d.settle(); } }
+}
+document.addEventListener('click', e => { const o = e.target.closest('[data-open]'), f = e.target.closest('[data-full]'); if (o) (o.dataset.open === 'lap' ? lap : ph).open(); if (f) { const d = f.dataset.full === 'lap' ? lap : ph; active = d; d.hold.requestFullscreen?.(); d.open(); } });
+document.addEventListener('keydown', e => { if (e.key === '`' && !e.target.closest('input')) { e.preventDefault(); active.on ? active.close() : active.open(); } if (e.key === 'Escape' && active.on) active.close(); });
+draw(); $('#about').innerHTML = ABOUT.t1; lap.sync(); ph.sync();
+for (const [t, a] of [['L1 and L3 · shaded', hole(60)], ['L2 · line drawing', LINE], ['M1 · round', badge(48)], ['M2 · letters', BIG], ['L1 and L3 on a phone', hole(40)], ['M1 on a phone', badge(40)]]) { const f = el('figure'); f.append(el('figcaption', '', t), el('div', 'art', a.join('\n'))); $('#arts').append(f); }
+document.fonts.ready.then(() => { lap.open(); setTimeout(() => { ph.open(); active = lap; }, 200); });
+</script>
+</body>
+</html>
