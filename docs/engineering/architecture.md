@@ -34,7 +34,7 @@ On the home page in universe mode, the Observatory hero is the first screen and 
 | `/experiments/[slug]` | Experiment | Landed on the asteroid |
 | `/extras/[slug]` | Extra | Landed on the probe |
 | `/now` | Now | Landed at the comet |
-| `/dev/null` | Graveyard | Landed at the black hole (feature 06; its plain page until then, [D-090](../decisions.md)) |
+| `/dev/null` | Graveyard | Landed at the black hole, after a short warp ([D-119](../decisions.md)) |
 | `/colophon` | How the site is built | None: always a plain page (the terminal prints the same text) |
 | `/projects`, `/experiments`, `/extras` | Forward to that section of the home page | The same forward ([D-093](../decisions.md)) |
 | not found (`404.html`) | Planet 404 poster | Planet 404 |

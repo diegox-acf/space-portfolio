@@ -58,6 +58,7 @@ The system is the real one ([D-084](../decisions.md)); the bends below keep it f
 - **The comet is made up** ([D-097](../decisions.md)): a long ellipse (18 AU, eccentricity 0.965) that reaches the sun 1.4 years after the visit's date, so it is always on its way in. The colophon says so.
 - **Derived from content:** missions go to the bodies nearest home, newest first (the Moon, Venus, Mars, Mercury, Jupiter, Saturn, then Uranus, Neptune); the craft comes from `scope`; asteroid names from experiments; probe count from extras; one satellite per stack category.
 - **The black hole** is drawn far beyond the edge (about 300 units) in the real direction of the galactic centre (ecliptic longitude 266.8°, latitude −5.5°).
+- **Beside the black hole** ([D-119](../decisions.md), [D-121](../decisions.md)): a second area of the same scene, reached by a short warp. The hole has a radius of 4 units and its disk one of 16.8; the pull begins at 24, unmarked; the ship rests at 29; the edge is at 70. The whole sky moves instead of the ship, so the solar system hangs 300 units away in its true direction. Its small bodies aren't drawn from there.
 
 ## Text in 3D
 

@@ -770,3 +770,20 @@ Study pages referenced below live in [explorations/](explorations/).
 - **Decided (Diego):** a small black hole made of characters appears on the amber screen, like `plot` (D-102); the letters circle it and fall in; the drawing goes away and `[ok] 0 bytes kept` prints.
 - **Why on the screen itself:** the scene behind the terminal is dimmed and paused (D-110), so an effect there would not be seen. It also works over the plain pages.
 - **Rejected:** C1 (a hole in the glass), C3 (the letters fade to dots).
+
+**D-119 · The black hole is a second area of the same scene** · 2026-12-26 · From `/speckit-plan` on feature 006; Diego asked to finish the feature on the recommended choices
+- **Decided:**
+  - The System scene has two areas, the solar system and the black hole's surroundings. The trip's warp changes the area; the scene, the ship, the cameras, the HUD and the card stay.
+  - The ship always flies near the origin of its area: beside the hole, the whole sky moves instead, so the solar system hangs 300 units away in its true direction, and the ship comes out of the warp on that side.
+  - The trip changes no address: the address follows when the card opens, as for every place (D-095). Reloading `/system` always starts beside Earth.
+- **Why:** a second scene would load again at every trip and copy the flight. Flying 300 units through the real coordinates would leave the ship's plane (D-079).
+- **Ends** the stand-in of D-090.
+
+**D-120 · What a visitor feeds the void lives only in memory** · 2026-12-26 · From `/speckit-plan` on feature 006; as D-119
+- **Decided:** one field for the card and the plain page, without a name or an address to send to, with completion, correction and spell checking off (some browsers' spell checkers send text away). It exists only once the page's code runs. At most three texts are held, and each is forgotten when it is eaten.
+- **The words are drawn** on the canvas over the 3D that the hero uses for its letters, along the same path into the disk.
+
+**D-121 · The trap in numbers** · 2026-12-26 · From `/speckit-plan` on feature 006; as D-119
+- **Decided:** the pull begins 24 units from the hole (the disk ends at 16.8), the land prompt shows within 36, the autopilot rests at 29. A fall takes 3 to 5 seconds from any speed. Only thrust carries a ship in: one that coasts stops short.
+- **S2:** 2.05 seconds in all, not skippable. It writes nothing: the address, the history and the last destination stay.
+- **The warp by hand:** the prompt offers it near the edge of the solar system on the hole's side, and near the edge of the hole's surroundings.
