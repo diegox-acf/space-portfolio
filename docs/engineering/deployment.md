@@ -27,6 +27,8 @@ On every pull request and push to `main`:
 5. Build (static export) + bundle-size check
 6. Playwright e2e with axe (Chromium, laptop and phone) against the built site
 
+Steps 2 to 5 run on one machine. Step 6 runs at the same time on ten, each with its own build and every tenth test, because the browser tests alone take about 50 minutes on one. The check `check` passes only when all of them do.
+
 Vercel builds and deploys separately; a failing CI check blocks merging.
 
 ## Branches

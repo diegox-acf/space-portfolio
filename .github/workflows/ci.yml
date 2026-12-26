@@ -13,7 +13,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  check:
+  # Order: contracts/commands.md › CI. One failing step fails the run.
+  quality:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -22,7 +23,6 @@ jobs:
         with:
           node-version: 26
           cache: pnpm
-      # Order: contracts/commands.md › CI. One failing step fails the run; the branch rule blocks the merge.
       - run: pnpm install --frozen-lockfile
       - run: pnpm audit --audit-level high
       - run: pnpm lint
@@ -31,15 +31,60 @@ jobs:
       - run: pnpm test
       - run: pnpm build
       - run: pnpm check:size
+
+  # Both projects (laptop and phone) against `pnpm start`, axe included, on ten machines at once.
+  e2e:
+    runs-on: ubuntu-latest
+    strategy:
+      # Every failure shows in one run.
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
-      # Both projects (laptop and phone) against `pnpm start`, axe included.
-      - run: pnpm test:e2e
+      - run: pnpm build
+      # Dealt out like cards, one test to each machine in turn: the slow 3D specs are next to each
+      # other, and Playwright's own --shard would give most of them to one machine.
+      - name: Pick this machine's tests
+        shell: bash
+        env:
+          PART: ${{ matrix.part }}
+          PARTS: ${{ strategy.job-total }}
+        run: |
+          pnpm exec playwright test --list | grep ' › ' > all-tests.txt
+          awk -v part="$PART" -v parts="$PARTS" 'NR % parts == part' all-tests.txt > my-tests.txt
+          count=$(wc -l < my-tests.txt)
+          echo "$count of $(wc -l < all-tests.txt) tests"
+          # Playwright must find each one again by its name, or a test would be skipped in silence.
+          pnpm exec playwright test --test-list my-tests.txt --list | grep "^Total: $count tests"
+      - run: pnpm test:e2e --test-list my-tests.txt
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.part }}
           path: |
             playwright-report/
             test-results/
           retention-days: 14
           if-no-files-found: ignore
+
+  # The one check the branch rule asks for. It always runs: a skipped check would allow the merge.
+  check:
+    if: always()
+    needs: [quality, e2e]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Everything passed
+        env:
+          QUALITY: ${{ needs.quality.result }}
+          E2E: ${{ needs.e2e.result }}
+        run: |
+          echo "quality: $QUALITY, e2e: $E2E"
+          test "$QUALITY" = success && test "$E2E" = success
