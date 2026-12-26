@@ -47,7 +47,7 @@ export function EnterUniverse({ places = [] }: { places?: readonly string[] }) {
           <span aria-hidden="true">{count}%</span> <span className="sr-only">press to stop</span>
         </>
       ) : (
-        // A phone shows "Enter": the header stays on one row beside `>_` (D-113).
+        // A phone or a tablet shows "Enter": the header stays on one row beside `>_` (D-113, D-115).
         <span>
           Enter <span className="enter-rest">the universe</span>
         </span>

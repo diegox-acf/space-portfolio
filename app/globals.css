@@ -8,6 +8,8 @@
 @custom-variant short (@media (max-height: 37.5rem));
 /* The smallest phones, under 360 px: wide system fonts need every pixel. */
 @custom-variant narrow (@media (width < 22.5rem));
+/* From 900 px the plain header has room for "Enter the universe" with any system font (D-115). */
+@custom-variant wide (@media (width >= 56.25rem));
 
 @layer base {
   html {
@@ -126,7 +128,7 @@
     padding-block-end: var(--spacing-2);
   }
   /* `>_` (D-105): the icon alone on a phone, and nothing without scripting. "Enter the universe" is
-     "Enter" there (D-113), so the header keeps one row when it arrives late. */
+     "Enter" there and on a tablet (D-113, D-115), so the header keeps one row when it arrives late. */
   html:not([data-js]) .terminal-button {
     display: none;
   }
@@ -135,11 +137,17 @@
       padding-inline: var(--spacing-3);
     }
   }
-  .terminal-button-name,
-  .enter-rest {
+  .terminal-button-name {
     @apply sr-only;
 
     @variant laptop {
+      @apply not-sr-only;
+    }
+  }
+  .enter-rest {
+    @apply sr-only;
+
+    @variant wide {
       @apply not-sr-only;
     }
   }

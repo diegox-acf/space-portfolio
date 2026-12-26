@@ -229,12 +229,14 @@ test.describe('over a plain page', () => {
         })
         expect(new Set(await Promise.all(rows)).size, `rows at ${width} px, ${fonts}`).toBe(1)
         const label = (await enter.innerText()).trim()
-        if (width >= 760) expect(label).toBe('Enter the universe')
+        if (width >= 900) expect(label).toBe('Enter the universe')
       }
     }
-    await fits([320, 360, 390, 412, 768, 1280], 'own fonts')
+    // Both sides of every width where the header changes.
+    const widths = [320, 359, 360, 412, 759, 760, 768, 899, 900, 1280]
+    await fits(widths, 'own fonts')
     await useWideFonts(page)
-    await fits([320, 360, 390, 412], 'wide fonts')
+    await fits(widths, 'wide fonts')
   })
 
   test('the button fits the header at 320 px', async ({ page }) => {

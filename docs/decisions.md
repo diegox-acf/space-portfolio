@@ -738,3 +738,9 @@ Study pages referenced below live in [explorations/](explorations/).
 - **Why:** the chips need no keyboard, and long text scrolls with "MORE".
 - **Measured at** an iPhone SE's width, 375 px, with 553 px of height and 300 px above the keyboard. Real keyboards differ in height, and tests can't open one.
 - **Rejected:** hiding the name plate and the lamp strip above the keyboard. It gains about 3 lines, so an iPhone would still miss 10.
+
+**D-115 · "Enter" on tablets too** · 2026-12-26 · From the CI runs of feature 005
+- **Problem:** with a wide system font, as on Linux, the plain header needs about 780 px for its links and both buttons. Between 760 and about 830 px, "Enter the universe" dropped to a second row.
+- **Decided (Diego):** the button shows only "Enter" under 900 px, not only under 760 px. Phones and laptops look the same as before, and screen readers still hear "Enter the universe" everywhere.
+- **Follows from it:** while it loads behind a page, a tablet shows only the count, as a phone does.
+- **Amends** D-113.
