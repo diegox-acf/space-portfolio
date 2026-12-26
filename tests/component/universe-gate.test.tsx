@@ -54,6 +54,58 @@ describe('UniverseGate', () => {
     expect(html.dataset.view).toBe('universe')
   })
 
+  // FR-004: two frames can pass before the first one is on screen, so the browser's own report counts.
+  describe('where the browser reports its first paint', () => {
+    let report: (name: string) => void
+    beforeEach(() => {
+      vi.stubGlobal(
+        'PerformanceObserver',
+        class {
+          static supportedEntryTypes = ['paint']
+          constructor(callback: (list: { getEntriesByName: (n: string) => object[] }) => void) {
+            report = (name) => callback({ getEntriesByName: (n) => (n === name ? [{ name }] : []) })
+          }
+          observe() {}
+          disconnect() {
+            report = () => {}
+          }
+        },
+      )
+    })
+    afterEach(() => vi.unstubAllGlobals())
+    const later = (ms: number) => act(() => new Promise((resolve) => setTimeout(resolve, ms)))
+
+    test('nothing loads until the page’s text is on screen', async () => {
+      at('/')
+      const check = device()
+      render(<UniverseGate check={check} load={hold} />)
+      await later(150)
+      act(() => report('first-paint'))
+      await later(50)
+      expect(check).not.toHaveBeenCalled()
+      act(() => report('first-contentful-paint'))
+      await waitFor(() => expect(check).toHaveBeenCalledOnce())
+    })
+
+    test('a report that never comes does not hold the universe back', async () => {
+      at('/')
+      const check = device()
+      render(<UniverseGate check={check} load={hold} />)
+      await waitFor(() => expect(check).toHaveBeenCalledOnce(), { timeout: 3000 })
+    })
+
+    test('nothing starts after leaving', async () => {
+      at('/')
+      const check = device()
+      const { unmount } = render(<UniverseGate check={check} load={hold} />)
+      await later(50)
+      unmount()
+      report('first-contentful-paint')
+      await later(1400)
+      expect(check).not.toHaveBeenCalled()
+    })
+  })
+
   test('another page → stays plain and offers "Enter the universe" (FR-003)', async () => {
     at('/about', 'plain')
     render(<UniverseGate check={device()} load={hold} />)

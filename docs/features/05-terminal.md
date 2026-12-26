@@ -2,6 +2,8 @@
 
 **Tier:** must · **Depends on:** 04 (cards and destinations) · **Milestone:** M4 Dev toys
 
+> **Built and merged (PR #6).**
+
 ## Goal
 
 A working 70s **front-panel console (T4)** that navigates the whole site by commands, tells developer jokes, and doubles as a text-only way through the content.
