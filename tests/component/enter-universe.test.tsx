@@ -132,10 +132,20 @@ describe('Enter the universe on a place’s own page (feature 004, routes.md rul
 
   test('a page that is no place opens the hero', async () => {
     at('/colophon')
-    render(<EnterUniverse places={places} />)
+    render(
+      <>
+        <EnterUniverse places={places} />
+        <main>
+          <h1 id="hero-name">DIEGO</h1>
+        </main>
+      </>,
+    )
     act(() => store().stayPlain(true))
     await userEvent.click(control()!)
     expect(store().arrival).toBeNull()
     expect(push).toHaveBeenCalledWith('/')
+    // It waits for the hero's page on a timer, which must not outlive this test.
+    at('/')
+    await vi.waitFor(() => expect(screen.getByRole('heading', { name: 'DIEGO' })).toHaveFocus())
   })
 })
