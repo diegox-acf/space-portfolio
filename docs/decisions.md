@@ -731,3 +731,10 @@ Study pages referenced below live in [explorations/](explorations/).
 - **Problem:** with the `>_` button (D-105), the plain header no longer fits on one row at 360 to 390 px. "Enter the universe" arrives a moment after the page, so it started a second row and pushed the page down by 52 px.
 - **Decided (Diego):** under 760 px the button shows only "Enter", as the flight's button shows "Start" (D-097). Laptops show "Enter the universe", and screen readers hear it everywhere.
 - **Follows from it:** while it loads behind a page, a phone shows only the count ("45%"). Screen readers still hear "Entering… press to stop".
+
+**D-114 · Lines of text on small phones** · 2026-12-26 · From `/speckit-converge` on feature 005
+- **Problem:** the spec promised at least 18 lines on any phone in portrait, or 10 with its keyboard open. That holds at a Pixel 7's size (29 and 16), but not on smaller phones: about 16 on an iPhone SE, and about 5 or 6 with the keyboard on an iPhone.
+- **Decided (Diego):** at least 15 lines on a phone in portrait, or 5 with its keyboard open. The layout stays P2 (D-101).
+- **Why:** the chips need no keyboard, and long text scrolls with "MORE".
+- **Measured at** an iPhone SE's width, 375 px, with 553 px of height and 300 px above the keyboard. Real keyboards differ in height, and tests can't open one.
+- **Rejected:** hiding the name plate and the lamp strip above the keyboard. It gains about 3 lines, so an iPhone would still miss 10.

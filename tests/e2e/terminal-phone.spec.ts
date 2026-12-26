@@ -73,7 +73,7 @@ test.describe('on a phone', () => {
     await expectLanded(page, `/projects/${first}`)
   })
 
-  test('the screen goes from edge to edge, with 18 lines or more (SC-006)', async ({ page }) => {
+  test('the screen goes from edge to edge, with 18 lines or more', async ({ page }) => {
     await ready(page)
     const { width, height } = page.viewportSize()!
     const screen = await box(page, page.locator('.terminal-screen'))
@@ -120,6 +120,20 @@ test.describe('on a phone', () => {
     await showOnly(page, above)
     await expect.poll(async () => (await box(page, strip(page))).bottom).toBeCloseTo(above, 0)
     await expect.poll(() => endShows(page)).toBe(true)
+  })
+
+  test('a small phone shows 15 lines, and 5 above its keyboard (SC-006, D-114)', async ({
+    page,
+  }) => {
+    // An iPhone SE between Safari's bars.
+    await page.setViewportSize({ width: 375, height: 553 })
+    await ready(page)
+    expect(await lines(page)).toBeGreaterThanOrEqual(15)
+    await commandLine(page).tap()
+    await showOnly(page, 300)
+    await expect.poll(async () => (await box(page, strip(page))).bottom).toBeCloseTo(300, 0)
+    for (const part of [commandLine(page), chips(page), off(page)]) await expect(part).toBeVisible()
+    expect(await lines(page)).toBeGreaterThanOrEqual(5)
   })
 
   test('on its side: everything; with the keyboard three lines, and Off beside the command line (D-112)', async ({

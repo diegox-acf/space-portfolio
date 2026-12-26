@@ -248,7 +248,7 @@ A curious developer types `plot` and gets the black hole in characters, with its
 - **SC-003**: On a phone, a visitor can open the terminal, read a project and fly to it with at most four taps and no typing.
 - **SC-004**: After `open`, the card is readable within 7 seconds from the flight, and the plain page within 2 seconds on a plain page.
 - **SC-005**: In every test run, closing the terminal leaves the address, the place, the card and the focus as they were before it opened.
-- **SC-006**: A laptop shows at least 16 lines of about 80 characters, and a phone in portrait at least 18 lines, or 10 with its keyboard open.
+- **SC-006**: A laptop shows at least 16 lines of about 80 characters, and a phone in portrait at least 15 lines, or 5 with its keyboard open ([D-114](../../docs/decisions.md)).
 - **SC-007**: The terminal adds at most 60 KB compressed, 0 KB of it before the first opening, and typing causes no network requests.
 - **SC-008**: Automated checks find no WCAG 2.2 AA violations in the open terminal at laptop and phone size, and every command works by keyboard alone.
 - **SC-009**: With reduced motion, nothing moves except fades of at most 250 ms.

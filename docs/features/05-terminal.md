@@ -90,7 +90,7 @@ A working 70s **front-panel console (T4)** that navigates the whole site by comm
 
 ## Mobile
 
-Only the amber screen, edge to edge and full height (P2, [D-101](../decisions.md)): name plate and Off at the top, the text, the chips, a thin strip with the **DATA** lamps. The phone's keyboard opens only when the command line is tapped ([D-107](../decisions.md)); on its side with the keyboard open, Off moves next to the command line ([D-112](../decisions.md)). **Quick-command chips** in one row that slides sideways: `help`, `ls`, `whoami`, `plot`, `exit`, plus context chips (current folder's items).
+Only the amber screen, edge to edge and full height (P2, [D-101](../decisions.md)): name plate and Off at the top, the text, the chips, a thin strip with the **DATA** lamps. The phone's keyboard opens only when the command line is tapped ([D-107](../decisions.md)); on its side with the keyboard open, Off moves next to the command line ([D-112](../decisions.md)). Upright it shows at least 15 lines of text, or 5 with the keyboard open ([D-114](../decisions.md)). **Quick-command chips** in one row that slides sideways: `help`, `ls`, `whoami`, `plot`, `exit`, plus context chips (current folder's items).
 
 ## Reduced motion
 
