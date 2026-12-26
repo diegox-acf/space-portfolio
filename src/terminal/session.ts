@@ -23,6 +23,7 @@ export interface SessionState {
   /** 0 to `history.length`, which is the new line. */
   position: number
   draft: string
+  /** The place the last command read. */
   lastRead: string | null
 
   boot: (lines: Line[]) => void
@@ -64,6 +65,7 @@ export function createSession(): SessionStore {
           history,
           position: history.length,
           draft: '',
+          lastRead: null,
         })
       },
       goTo: (cwd) => set({ cwd }),

@@ -503,8 +503,8 @@ universeTest.describe('the terminal', () => {
     })
 
   universeTest(
-    'names in the text are 24 px high, and Tab reaches every control',
-    async ({ page }) => {
+    'names in the text are 24 px high, chips 44 px, and Tab reaches every control',
+    async ({ page, isMobile }) => {
       await page.goto('/colophon')
       await page.keyboard.press('Control+Backquote')
       const line = page.getByRole('textbox', { name: 'Command' })
@@ -517,13 +517,23 @@ universeTest.describe('the terminal', () => {
         .locator('.terminal :is(button, a)')
         .evaluateAll((all) => all.filter((el) => el.getBoundingClientRect().height < 24).length)
       expect(small).toBe(0)
+      const chips = page.locator('.terminal-chip')
+      expect((await chips.count()) > 0).toBe(isMobile)
+      const low = await page
+        .locator('.terminal-chip, .terminal-off')
+        .evaluateAll((all) => all.filter((el) => el.getBoundingClientRect().height < 44).length)
+      if (isMobile) expect(low).toBe(0)
       await page.getByRole('log').focus()
       const stops: string[] = []
-      for (let i = 0; i < 3; i++) {
+      for (let i = 0; i < 3 + (await chips.count()); i++) {
         await page.keyboard.press('Tab')
         stops.push(await page.evaluate(() => document.activeElement!.className))
       }
-      expect(stops).toEqual(['terminal-name', 'terminal-input', 'terminal-off'])
+      const order = ['terminal-name', 'terminal-input', 'terminal-chip', 'terminal-off']
+      expect([...new Set(stops)]).toEqual(
+        order.filter((stop) => isMobile || stop !== 'terminal-chip'),
+      )
+      expect(stops.at(-1)).toBe('terminal-off')
       // Nothing behind the console can be reached.
       for (let i = 0; i < 4; i++) {
         await page.keyboard.press('Tab')

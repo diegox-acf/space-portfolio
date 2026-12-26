@@ -44,7 +44,7 @@ dialog.terminal  aria-label="Terminal"  aria-describedby=hint
 | It opens with touch as the main pointer | The text (`role="log"`), so the keyboard stays closed |
 | A key is typed while the text has the focus | Goes to the command line |
 | A press on empty glass | The command line; on touch only a tap on the command line's row |
-| A chip or a name is pressed | Stays where it was; if a pressed name leaves the Tab order, the command line, or the text on touch |
+| A chip or a name is pressed | Stays where it was; if a pressed name leaves the Tab order, or the chip is gone, the command line, or the text on touch |
 | It closes | See [overlay.md](./overlay.md#closing) |
 
 Tab order, in both layouts: text, its names, command line, chips, Off. Nothing outside can be reached.
@@ -63,7 +63,8 @@ One set of elements; styles decide from the window's size, not the visible heigh
 | DATA lamps | In the orange panel | In a thin orange strip at the bottom |
 
 - **Above the keyboard:** the dialog takes the visible height and offset from `visualViewport`, except while pinch-zoomed.
-- **Under 260 px of visible height** in the phone layout, the chips, the strip and the name plate aren't shown, and Off sits at the end of the command line's row. The text keeps at least three lines.
+- **Under 260 px of visible height** in the phone layout, the chips, the strip and the name plate aren't shown, and Off sits at the end of the command line's row. The text keeps at least three lines, down to about 125 px.
+- **Another set of chips** starts at its first one, so `open` is in view right after a `cat`.
 - **Safe areas** (notch, home bar) are kept free.
 - **Nothing scrolls sideways** but the chips.
 
@@ -86,7 +87,7 @@ System colours for text, borders and buttons. Glow, scan lines and gloss are gon
 
 ## Test hooks
 
-`dialog.terminal[data-phase]` (`open`, `closing`), `[data-booting]`, `[data-entered]` (it has come on), `[data-cwd]`, `html[data-terminal]`, `.terminal-panel [data-bits]`.
+`dialog.terminal[data-phase]` (`open`, `closing`), `[data-booting]`, `[data-entered]` (it has come on), `[data-cwd]`, `[data-short]` (under 260 px), `html[data-terminal]`, `.terminal-panel [data-bits]`.
 
 ## Tests
 

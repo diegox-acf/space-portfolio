@@ -24,6 +24,7 @@ import {
   expectClosed,
   lastBlock,
   open,
+  poweredOff,
   send,
   step,
   terminal,
@@ -46,20 +47,6 @@ const KINDS = [...new Map(destinations.map((d) => [d.group, d])).values()].filte
   (d) => d.id !== '/dev/null',
 )
 
-/** Steps the paused clock until the console is off and its history step gone. */
-async function poweredOff(page: Page) {
-  await expect
-    .poll(
-      async () => {
-        const left = await terminal(page).count()
-        if (left) await page.clock.runFor(50)
-        return left
-      },
-      { intervals: [0], timeout: 15_000 },
-    )
-    .toBe(0)
-  await expectClosed(page)
-}
 /** `open <name>` in the console, up to the start of the trip. */
 async function travel(page: Page, name: string, says = '› AUTOPILOT ENGAGED') {
   await open(page)

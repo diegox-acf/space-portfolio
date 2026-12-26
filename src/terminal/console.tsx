@@ -7,6 +7,7 @@ import {
   useCallback,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   useSyncExternalStore,
@@ -29,6 +30,8 @@ import { motion } from '../../tokens/generated/tokens.ts'
 import { terminal } from '../../tokens/generated/terminal.ts'
 import { onReducedMotionChange, reducedMotion } from '../plain/motion-preference.ts'
 import type { ConsoleProps } from '../plain/terminal-host.tsx'
+import { ChipRow } from './chip-row.tsx'
+import { chips } from './chips.ts'
 import { CommandLine } from './command-line.tsx'
 import { opening, prompt, run } from './commands.ts'
 import { Output } from './output.tsx'
@@ -38,6 +41,7 @@ import { buildTree } from './tree.ts'
 import { useBoot } from './use-boot.ts'
 import { useMedia } from './use-media.ts'
 import { PROBE, useScreen } from './use-screen.ts'
+import { useVisibleHeight } from './use-visible-height.ts'
 import './terminal.css'
 
 /** Finds this chunk in the build (scripts/check-size.ts). */
@@ -51,7 +55,7 @@ const ONLY_FINISH = ['Enter', ' ', 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown']
 
 export function Console({ phase, here, onExit, onGone, onTravel }: ConsoleProps) {
   const [session] = useState(visitSession)
-  const { cwd, blocks, position } = useStore(session)
+  const { cwd, blocks, position, lastRead } = useStore(session)
   const phone = !useMedia(terminal.laptop)
   const still = useSyncExternalStore(onReducedMotionChange, reducedMotion)
   const [typed, setTyped] = useState(() => session.getState().draft)
@@ -63,6 +67,11 @@ export function Console({ phase, here, onExit, onGone, onTravel }: ConsoleProps)
   const line = useRef<HTMLInputElement>(null)
   const probe = useRef<HTMLSpanElement>(null)
   const pressedBy = useRef('mouse')
+  const short = useVisibleHeight(dialog) && phone
+  const row = useMemo(
+    () => (phone && !short ? chips(tree, cwd, lastRead) : null),
+    [phone, short, cwd, lastRead],
+  )
   const { columns, more, turn } = useScreen(output, probe, {
     last: blocks.at(-1)?.id,
     step: boot.step,
@@ -81,6 +90,11 @@ export function Console({ phase, here, onExit, onGone, onTravel }: ConsoleProps)
     if (!dialog.current?.open) dialog.current?.showModal()
     rest()
   }, [phase, rest])
+
+  // The chip that had the focus is gone: with its folder, or for want of space.
+  useLayoutEffect(() => {
+    if (phase === 'open' && !dialog.current?.contains(document.activeElement)) rest()
+  }, [phase, row, rest])
 
   /** It has come on: switching reduced motion must not play that again. */
   const [entered, setEntered] = useState(false)
@@ -224,6 +238,7 @@ export function Console({ phase, here, onExit, onGone, onTravel }: ConsoleProps)
       data-entry={TERMINAL_MARKER}
       data-booting={boot.booting || undefined}
       data-cwd={cwd}
+      data-short={short || undefined}
       data-entered={entered || undefined}
       onAnimationStart={onAnimation}
       onAnimationEnd={onAnimation}
@@ -282,6 +297,15 @@ export function Console({ phase, here, onExit, onGone, onTravel }: ConsoleProps)
             </div>
           </div>
         </div>
+        {row && (
+          <ChipRow
+            chips={row}
+            onRun={(command) => {
+              boot.finish()
+              execute(command)
+            }}
+          />
+        )}
         <Panel position={position} typed={typed} commands={commands} still={still} />
         <div className="terminal-chin">
           <span className="terminal-plate" aria-hidden="true">

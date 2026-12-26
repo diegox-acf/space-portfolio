@@ -496,6 +496,172 @@ describe('lamps, switches and Off', () => {
   })
 })
 
+describe('the phone layout', () => {
+  const first = projects[0]!.slug
+  const row = () => screen.queryByRole('list', { name: 'Commands' })
+  const chip = (name: string) => within(row()!).getByRole('button', { name })
+  const names = () =>
+    within(row()!)
+      .getAllByRole('button')
+      .map((button) => button.textContent)
+  beforeEach(() => {
+    device = { laptop: false, touch: true, reduce: true }
+  })
+
+  test('chips there, none on a laptop', () => {
+    show()
+    expect(names()).toContain('projects/')
+    expect(names().at(-1)).toBe('exit')
+    change({ laptop: true })
+    expect(row()).toBeNull()
+  })
+
+  test('from the top to a project in three chips, and the command line never has the focus (D-107)', async () => {
+    show()
+    expect(output()).toHaveFocus()
+    for (const [name, printed] of [
+      ['projects/', 'cd projects'],
+      [first, `cat ${first}`],
+      [`open ${first}`, `open ${first}`],
+    ]) {
+      await userEvent.click(chip(name!))
+      expect(last()).toHaveTextContent(printed!)
+      expect(line()).not.toHaveFocus()
+    }
+    expect(last()).toHaveTextContent(`› OPENING /projects/${first}`)
+  })
+
+  test('open is first right after a cat, and gone after another command', async () => {
+    show()
+    await userEvent.click(chip('about'))
+    expect(names()[0]).toBe('open about')
+    await userEvent.click(chip('ls'))
+    expect(names()[0]).toBe('help')
+  })
+
+  test('with the keyboard up a chip leaves it up, and what is typed stays', async () => {
+    show()
+    await typeIn('cat pro')
+    await userEvent.click(chip('ls'))
+    expect(line()).toHaveFocus()
+    expect(line()).toHaveValue('cat pro')
+    expect(last()).toHaveTextContent('ls')
+  })
+
+  test('by keyboard: a chip that stays keeps the focus; one that goes gives it back', async () => {
+    device.touch = false
+    show()
+    act(() => chip('help').focus())
+    await userEvent.keyboard('{Enter}')
+    expect(chip('help')).toHaveFocus()
+    act(() => chip('projects/').focus())
+    await userEvent.keyboard('{Enter}')
+    expect(line()).toHaveFocus()
+  })
+
+  test('another set of chips starts at its first one', async () => {
+    show()
+    row()!.scrollLeft = 200
+    await userEvent.click(chip('about'))
+    expect(row()!.scrollLeft).toBe(0)
+  })
+
+  test('a chip ends the boot log and runs at once', () => {
+    device.reduce = false
+    delete document.documentElement.dataset.motion
+    show()
+    expect(screen.getByRole('dialog')).toHaveAttribute('data-booting')
+    fireEvent.click(chip('whoami'))
+    expect(screen.getByRole('dialog')).not.toHaveAttribute('data-booting')
+    expect(last()).toHaveTextContent(profile.fullName)
+  })
+
+  test('a tap on the glass opens no keyboard', () => {
+    show()
+    fireEvent.pointerDown(output(), { pointerType: 'touch' })
+    fireEvent.click(output())
+    expect(line()).not.toHaveFocus()
+  })
+})
+
+describe('the visible height (research R11)', () => {
+  /** What the browser says is visible, as when a phone's keyboard comes up. */
+  function screenOf(height: number) {
+    const view = Object.assign(new EventTarget(), { height, offsetTop: 0, scale: 1 })
+    vi.stubGlobal('visualViewport', view)
+    return (next: Partial<typeof view>, type = 'resize') =>
+      act(() => {
+        Object.assign(view, next)
+        view.dispatchEvent(new Event(type))
+      })
+  }
+  const dialog = () => screen.getByRole('dialog')
+  const place = () => [dialog().style.top, dialog().style.height]
+  const chipRow = () => screen.queryByRole('list', { name: 'Commands' })
+  beforeEach(() => {
+    device = { laptop: false, touch: true, reduce: true }
+  })
+
+  test('the console is as high as what is visible, and moves with it', () => {
+    const now = screenOf(800)
+    show()
+    expect(place()).toEqual(['0px', '800px'])
+    now({ height: 480 })
+    expect(place()).toEqual(['0px', '480px'])
+    now({ offsetTop: 60 }, 'scroll')
+    expect(place()).toEqual(['60px', '480px'])
+    now({ height: 800, offsetTop: 0 })
+    expect(place()).toEqual(['0px', '800px'])
+  })
+
+  test('pinch-zoom shows less of it, it does not shrink', () => {
+    const now = screenOf(800)
+    show()
+    now({ height: 400, offsetTop: 100, scale: 2 })
+    expect(place()).toEqual(['0px', '800px'])
+    expect(chipRow()).not.toBeNull()
+  })
+
+  test('too low for everything: the chips step aside, and come back', () => {
+    const now = screenOf(terminal.size.short)
+    show()
+    expect(chipRow()).not.toBeNull()
+    expect(dialog()).not.toHaveAttribute('data-short')
+    now({ height: terminal.size.short - 1 })
+    expect(chipRow()).toBeNull()
+    expect(dialog()).toHaveAttribute('data-short')
+    expect(screen.getByRole('button', { name: /^OFF/ })).toBeInTheDocument()
+    now({ height: 700 })
+    expect(chipRow()).not.toBeNull()
+  })
+
+  test('the chip that had the focus steps aside: it goes back to the console', () => {
+    const now = screenOf(700)
+    show()
+    act(() => within(chipRow()!).getByRole('button', { name: 'ls' }).focus())
+    now({ height: 200 })
+    expect(output()).toHaveFocus()
+  })
+
+  test('a laptop layout follows it too, without the short one', () => {
+    device = { laptop: true, touch: true, reduce: true }
+    const now = screenOf(1100)
+    show()
+    now({ height: 240 })
+    expect(place()).toEqual(['0px', '240px'])
+    expect(dialog()).not.toHaveAttribute('data-short')
+  })
+
+  test('nothing is followed once it is gone', () => {
+    const now = screenOf(800)
+    const { unmount } = show()
+    const element = dialog()
+    unmount()
+    now({ height: 300 })
+    expect(element.style.height).toBe('800px')
+  })
+})
+
 test('another layout keeps the text, the typed line and the focus', async () => {
   show()
   await typeIn('ls{Enter}cat pro')

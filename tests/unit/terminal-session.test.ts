@@ -102,7 +102,12 @@ describe('earlier commands', () => {
   })
 })
 
-test('remembers the last place read', () => {
+test('remembers the place just read, until the next command', () => {
+  now().ran('cat about', [])
   now().read('/about')
   expect(now().lastRead).toBe('/about')
+  now().leave('')
+  expect(now().lastRead).toBe('/about')
+  now().ran('ls', [])
+  expect(now().lastRead).toBeNull()
 })

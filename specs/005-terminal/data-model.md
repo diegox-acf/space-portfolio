@@ -65,7 +65,7 @@ Invariants:
 | `history` | list of strings | Commands as typed, trimmed; empty lines aren't kept; at most 200 |
 | `position` | number | 0 to `history.length`; `history.length` is the new line |
 | `draft` | string | What was being typed before ↑, given back by ↓; also kept over closing |
-| `lastRead` | place path or null | The place of the last `cat`: the first chip on a phone |
+| `lastRead` | place path or null | The place the last command read, null after any other command: `open` with it is the first chip on a phone |
 
 ## Block
 

@@ -1,6 +1,7 @@
 /* The terminal's own styles and font, downloaded with it on the first opening (D-111). Its colours,
    sizes and times are variables on .terminal, from tokens/terminal.json (D-109). The look is the
-   picked study, docs/explorations/space-terminal-console-study.html: S2 on a laptop (D-101). */
+   picked study, docs/explorations/space-terminal-console-study.html: S2 on a laptop, and P2 on a
+   phone, which is only the screen (D-101). */
 @import '../../tokens/generated/terminal.css';
 @reference '../../app/globals.css';
 
@@ -32,12 +33,14 @@
   background-color: color-mix(in srgb, var(--color-sky) 50%, transparent);
 }
 
-/* The housing. */
+/* The housing. A phone has none: the glass goes from edge to edge, clear of notch and home bar. */
 .terminal-console {
   position: absolute;
   inset: 0;
   display: flex;
   flex-direction: column;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
   background-color: var(--terminal-glass);
   color: var(--color-ink);
 
@@ -119,7 +122,8 @@
   inset: 0;
   display: flex;
   flex-direction: column;
-  padding: var(--spacing-3) var(--spacing-2) var(--spacing-2) var(--spacing-4);
+  /* The name plate and Off are above the text. */
+  padding: calc(var(--touch) + var(--spacing-3)) var(--spacing-2) 0 var(--spacing-4);
   color: var(--terminal-amber);
   font-family: 'VT323', var(--font-mono);
   font-size: var(--terminal-size-phone-text);
@@ -129,6 +133,7 @@
   text-shadow: 0 0 var(--terminal-size-glow) var(--terminal-glow);
 
   @variant terminal-laptop {
+    padding-block: var(--spacing-3) var(--spacing-2);
     font-size: var(--terminal-size-text);
     line-height: var(--terminal-size-line);
   }
@@ -310,20 +315,55 @@
   visibility: hidden;
 }
 
-/* The orange panel (D-050). */
+/* The commands to tap, on a phone: one row that slides sideways. */
+.terminal-chips {
+  flex: none;
+  display: flex;
+  gap: var(--spacing-2);
+  margin: 0;
+  padding: var(--spacing-2);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  list-style: none;
+
+  & li {
+    flex: none;
+  }
+}
+.terminal-chip {
+  min-width: var(--touch);
+  min-height: var(--touch);
+  padding-inline: var(--spacing-4);
+  border: var(--border-thin) solid var(--color-ink);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-size: var(--text-chip);
+  font-weight: var(--font-weight-bold);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.terminal-chip:active {
+  background-color: var(--color-sun);
+}
+
+/* The orange panel (D-050); on a phone a thin strip with the DATA lamps. */
 .terminal-panel {
   flex: none;
-  display: none;
-  grid-template-columns: auto auto;
-  justify-content: space-between;
-  gap: var(--spacing-2) var(--spacing-4);
-  padding: var(--spacing-2) var(--spacing-3);
+  padding: var(--spacing-1) var(--spacing-3);
   background-color: var(--color-orange);
   border: var(--border-thick) solid var(--color-ink);
-  border-radius: var(--radius-field);
+  border-inline: 0;
 
   @variant terminal-laptop {
     display: grid;
+    grid-template-columns: auto auto;
+    justify-content: space-between;
+    gap: var(--spacing-2) var(--spacing-4);
+    padding-block: var(--spacing-2);
+    border-inline: var(--border-thick) solid var(--color-ink);
+    border-radius: var(--radius-field);
   }
 }
 .terminal-lamps,
@@ -331,6 +371,14 @@
   display: flex;
   align-items: center;
   gap: var(--spacing-2);
+}
+.terminal-lamps[data-name='ADDRESS'],
+.terminal-switches {
+  display: none;
+
+  @variant terminal-laptop {
+    display: flex;
+  }
 }
 .terminal-switches {
   grid-column: 1 / -1;
@@ -380,16 +428,28 @@
   box-shadow: none;
 }
 
-/* The chin: name plate, stripes, vents and the power key. */
+/* The chin: name plate, stripes, vents and the power key. A phone has it on top, on the glass; it
+   stays last in the Tab order. */
 .terminal-chin {
-  position: relative;
-  flex: none;
+  position: absolute;
+  top: env(safe-area-inset-top);
+  right: env(safe-area-inset-right);
+  left: env(safe-area-inset-left);
+  z-index: 3;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--spacing-3);
-  padding-inline: var(--spacing-2);
-  background-color: var(--color-cream);
+  padding: var(--spacing-1) var(--spacing-2);
+
+  @variant terminal-laptop {
+    position: relative;
+    inset: auto;
+    z-index: auto;
+    flex: none;
+    padding-block: 0;
+    background-color: var(--color-cream);
+  }
 }
 .terminal-plate {
   padding: var(--spacing-2);
@@ -450,7 +510,7 @@
   padding-inline: var(--spacing-3);
   border-radius: var(--radius-key);
   background: transparent;
-  color: var(--color-ink);
+  color: var(--color-cream);
   font-size: var(--text-label);
   font-weight: var(--font-weight-heavy);
   letter-spacing: var(--tracking-label);
@@ -459,6 +519,11 @@
 
   @variant terminal-laptop {
     min-height: var(--control-small);
+    color: var(--color-ink);
+
+    @media (pointer: coarse) {
+      min-height: var(--touch);
+    }
   }
 }
 .terminal-off::before {
@@ -472,6 +537,27 @@
 }
 .terminal-off:hover {
   background-color: var(--terminal-bezel);
+  color: var(--color-ink);
+}
+
+/* A phone on its side with its keyboard up: only the text, and Off beside the command line (D-112). */
+.terminal[data-short] {
+  & .terminal-panel,
+  & .terminal-plate {
+    display: none;
+  }
+  & .terminal-picture {
+    padding-top: var(--spacing-1);
+  }
+  & .terminal-line {
+    padding-right: calc(var(--touch) * 2);
+  }
+  & .terminal-chin {
+    top: auto;
+    bottom: env(safe-area-inset-bottom);
+    left: auto;
+    padding-block: 0;
+  }
 }
 
 /* Coming on: it rises, the world dims, and the picture lights up. */

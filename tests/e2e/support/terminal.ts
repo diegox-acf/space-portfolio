@@ -36,3 +36,33 @@ export async function run(page: Page, command: string) {
   await send(page, command)
   await expect(page.locator('.terminal-block')).toHaveCount(blocks + 1)
 }
+
+/** Steps the paused clock until the console is off and its history step gone. */
+export async function poweredOff(page: Page) {
+  await expect
+    .poll(
+      async () => {
+        const left = await terminal(page).count()
+        if (left) await page.clock.runFor(50)
+        return left
+      },
+      { intervals: [0], timeout: 15_000 },
+    )
+    .toBe(0)
+  await expectClosed(page)
+}
+
+/** A command to tap, on a phone. */
+export const chip = (page: Page, name: string) =>
+  page.getByRole('list', { name: 'Commands' }).getByRole('button', { name, exact: true })
+
+/**
+ * Makes `height` px of the page visible, as a phone's keyboard does: Playwright can't open one.
+ * The window keeps its size.
+ */
+export async function showOnly(page: Page, height: number) {
+  await page.evaluate((visible) => {
+    Object.defineProperty(window.visualViewport!, 'height', { value: visible, configurable: true })
+    window.visualViewport!.dispatchEvent(new Event('resize'))
+  }, height)
+}

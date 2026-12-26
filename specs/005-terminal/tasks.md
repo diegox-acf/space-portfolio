@@ -128,16 +128,16 @@
 
 ### Tests first ⚠️
 
-- [ ] T050 [P] [US3] Write failing tests in `tests/unit/terminal-chips.test.ts` for contracts/shell.md › Chips: the order at the top, in a folder and after a `cat`
-- [ ] T051 [P] [US3] Extend `tests/component/terminal-console.test.tsx` with a stand-in for `visualViewport`: the height follows it, not while pinch-zoomed; the reading place stays; under 260 px chips and strip step aside and Off joins the command line's row; a chip runs at once and never focuses the command line; opening by touch focuses the text
-- [ ] T052 [P] [US3] Write failing browser tests in `tests/e2e/terminal-phone.spec.ts`: four taps to a landing without the keyboard (SC-003); quickstart 15 and 16; 18 lines, or 10 above a keyboard (SC-006); landscape; a tablet with touch; laptop to phone size and back keeping text, typed line and focus; back closing only the terminal; axe on the phone layout
+- [x] T050 [P] [US3] Write failing tests in `tests/unit/terminal-chips.test.ts` for contracts/shell.md › Chips: the order at the top, in a folder and after a `cat`. The `plot` chip comes with its command (T060, T066)
+- [x] T051 [P] [US3] Extend `tests/component/terminal-console.test.tsx` with a stand-in for `visualViewport`: the height follows it, not while pinch-zoomed (that the reading place stays needs real sizes: T052); under 260 px chips and strip step aside and Off joins the command line's row; a chip runs at once and never focuses the command line; opening by touch focuses the text
+- [x] T052 [P] [US3] Write failing browser tests in `tests/e2e/terminal-phone.spec.ts`: four taps to a landing without the keyboard (SC-003); quickstart 15 and 16; 18 lines, or 10 above a keyboard (SC-006); landscape; a tablet with touch; laptop to phone size and back keeping text, typed line and focus; back closing only the terminal; axe on the phone layout
 
 ### Implementation
 
-- [ ] T053 [P] [US3] Implement `src/terminal/chips.ts` until T050 passes
-- [ ] T054 [US3] Build the chip row in `src/terminal/chip-row.tsx` and place it in `src/terminal/console.tsx` (contracts/terminal-dom.md › Structure)
-- [ ] T055 [US3] Add the P2 layout to `src/terminal/terminal.css`: edge to edge, name plate and Off on top, the lamp strip, safe areas, 20/22 px text, the short screen with Off beside the command line (D-112), zoom (contracts/terminal-dom.md › Layouts)
-- [ ] T056 [US3] Implement `src/terminal/use-visible-height.ts` (research R11) until T051 passes
+- [x] T053 [P] [US3] Implement `src/terminal/chips.ts` until T050 passes
+- [x] T054 [US3] Build the chip row in `src/terminal/chip-row.tsx` and place it in `src/terminal/console.tsx` (contracts/terminal-dom.md › Structure)
+- [x] T055 [US3] Add the P2 layout to `src/terminal/terminal.css`: edge to edge, name plate and Off on top, the lamp strip, safe areas, 20/22 px text, the short screen with Off beside the command line (D-112), zoom (contracts/terminal-dom.md › Layouts)
+- [x] T056 [US3] Implement `src/terminal/use-visible-height.ts` (research R11) until T051 passes
 - [ ] T057 [US3] Run the checks as in T022, then terminal-phone, terminal, terminal-travel, a11y and navigation one at a time. Compare screenshots with the study at P2
 - [ ] T058 [US3] Review: `ecc:typescript-reviewer` and `ecc:react-reviewer` in parallel (report only); fix in the main session
 - [ ] T059 [US3] **Gate.** With Diego's OK, push `005-terminal`; Diego tries the preview on a laptop and a phone (quickstart › By hand): the look against S2 and P2, the phone's own keyboard, the back swipe, `open`. Changes go docs first, then code
@@ -154,7 +154,7 @@
 
 ### Tests first ⚠️
 
-- [ ] T060 [P] [US4] Extend `tests/unit/terminal-drawings.test.ts` with `plot` at every width from 24 to 80 columns and at several moments, and `tests/unit/terminal-commands.test.ts` with `plot`, `patch`, `echo` with and without `> /dev/null`, `reboot`, `sudo`, the panic, and other uses of `rm` and `>`
+- [ ] T060 [P] [US4] Extend `tests/unit/terminal-drawings.test.ts` with `plot` at every width from 24 to 80 columns and at several moments, and `tests/unit/terminal-chips.test.ts` with the `plot` chip at the top folder, and `tests/unit/terminal-commands.test.ts` with `plot`, `patch`, `echo` with and without `> /dev/null`, `reboot`, `sudo`, the panic, and other uses of `rm` and `>`
 - [ ] T061 [P] [US4] Write failing tests in `tests/unit/terminal-complete.test.ts` for contracts/shell.md › Keys: one match, a common part, the list on the second Tab, folders only after `cd`, names from other folders, no match
 - [ ] T062 [P] [US4] Extend `tests/component/terminal-console.test.tsx`: the disk stops after six seconds, at a key, a tap, a new command, a hidden tab and closing, and announces nothing; the panic's steps; Tab on a typed line and on an empty one, Shift+Tab; all of it with reduced motion
 - [ ] T063 [P] [US4] Extend `tests/e2e/terminal.spec.ts` with quickstart 17, 18 and 20
@@ -163,7 +163,7 @@
 
 - [ ] T064 [P] [US4] Add `plot` to `src/terminal/drawings.ts` (research R8)
 - [ ] T065 [P] [US4] Implement `src/terminal/complete.ts` until T061 passes
-- [ ] T066 [US4] Add the remaining commands and the effects `reboot` and `animate` (data-model.md › Command: `Result.animate`) to `src/terminal/commands.ts` until T060 passes
+- [ ] T066 [US4] Add the remaining commands and the effects `reboot` and `animate` (data-model.md › Command: `Result.animate`) to `src/terminal/commands.ts`, and the `plot` chip to `src/terminal/chips.ts`, until T060 passes
 - [ ] T067 [US4] Play the disk and the panic in `src/terminal/output.tsx`, and complete with Tab in `src/terminal/command-line.tsx`, until T062 passes
 - [ ] T068 [US4] Run the checks as in T022, then terminal, terminal-phone and a11y one at a time
 - [ ] T069 [US4] Review: `ecc:typescript-reviewer` and `ecc:react-reviewer` in parallel (report only); fix in the main session
