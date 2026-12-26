@@ -47,7 +47,7 @@ function linkParts(label: string, href: string | undefined): Part[] {
 
 function heading(title: string, kicker: string | undefined, meta = ''): Line[] {
   return [
-    text(title, 'bright'),
+    text(title, 'bright', { heading: 2 }),
     ...(kicker ? [text(kicker, 'dim', { caps: true })] : []),
     ...(meta ? [text(meta, 'dim')] : []),
   ]
@@ -58,13 +58,14 @@ function entry(kicker: string, title: string, meta: string): Line[] {
   return [
     GAP,
     text(kicker, 'dim', { caps: true }),
-    text(title, 'bright'),
+    text(title, 'bright', { heading: 3 }),
     ...(meta ? [text(meta, 'dim')] : []),
   ]
 }
 
-function section(label: string, lines: Line[]): Line[] {
-  return lines.length > 0 ? [GAP, text(label, 'dim', { caps: true }), ...lines] : []
+/** `heading`: 4 inside one of several. */
+function section(label: string, lines: Line[], heading: 3 | 4 = 3): Line[] {
+  return lines.length > 0 ? [GAP, text(label, 'dim', { caps: true, heading }), ...lines] : []
 }
 
 const bullets = (items: readonly (string | Part[])[]) =>
@@ -124,8 +125,8 @@ function roleText(role: Role): Line[] {
     ),
     GAP,
     ...readMarkdown(role.summary),
-    ...section(SECTIONS.shipped, bullets(role.shipped)),
-    ...section(SECTIONS.stack, together(role.stack)),
+    ...section(SECTIONS.shipped, bullets(role.shipped), 4),
+    ...section(SECTIONS.stack, together(role.stack), 4),
   ]
 }
 
@@ -176,7 +177,7 @@ const PAGES: Record<string, (place: Place) => Line[]> = {
       ...entry(FELL_IN, item.name, dots([item.years, lastCommit(item.lastCommit)])),
       GAP,
       text(item.whyAbandoned),
-      ...section(SECTIONS.lessons, bullets(item.lessons)),
+      ...section(SECTIONS.lessons, bullets(item.lessons), 4),
     ]),
   ],
 }
@@ -204,7 +205,7 @@ export function placeText(place: Place): Line[] {
 
 export function colophonText(): Line[] {
   return [
-    text('Colophon', 'bright'),
+    text('Colophon', 'bright', { heading: 2 }),
     ...colophon.sections.flatMap(({ title, items }) =>
       section(
         title,

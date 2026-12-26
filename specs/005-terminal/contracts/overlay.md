@@ -59,7 +59,7 @@ After O7 and O8 the address, the title, `sp:view`, `sp:last`, the place, the car
 
 ## Failure notice
 
-- **Text:** "The terminal didn't load." with a link, "Open the map". It is an alert, shown at the bottom of the window in every mode, and goes away on the next press of `>_`, a page change or its close button.
+- **Text:** "The terminal didn't load." with a link, "Open the map". It is an alert, shown at the bottom of the window in every mode, and goes away on the next press of `>_`, a page change or its close button, which gives the focus back as closing the console does.
 - **The link** goes to `/system`. From the flight or a card it does what rule 14 did: a card closes first, the flight parks, S3 to the plain map.
 
 ## Tests

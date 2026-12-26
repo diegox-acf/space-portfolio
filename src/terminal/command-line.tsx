@@ -1,7 +1,6 @@
 // The line one types on (contracts/shell.md › Keys on the command line).
 import type { KeyboardEvent, Ref } from 'react'
 import { terminal } from '../../tokens/generated/terminal.ts'
-import { TOP } from './tree.ts'
 
 export function CommandLine({
   ref,
@@ -17,7 +16,7 @@ export function CommandLine({
 }: {
   ref: Ref<HTMLInputElement>
   prompt: string
-  /** Where it runs, for screen readers: the prompt is only for the eyes. */
+  /** Where it runs, in words, for screen readers: the prompt is only for the eyes. */
   folder: string
   typed: string
   /** There is text below the screen. */
@@ -79,7 +78,7 @@ export function CommandLine({
         />
       </label>
       <span id="terminal-folder" hidden>
-        {folder === TOP ? 'In the top folder' : `In the folder ${folder.slice(1)}`}
+        {folder}
       </span>
       <span className="terminal-more" data-on={more} aria-hidden="true">
         v MORE

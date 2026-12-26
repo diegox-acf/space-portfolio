@@ -11,8 +11,8 @@ import { isFolder, resolve, TOP, type Item, type Tree } from './tree.ts'
 export interface Context {
   tree: Tree
   cwd: string
-  /** The phone layout: shorter words. */
-  phone: boolean
+  /** A finger is the main pointer: no help about keys. */
+  touch: boolean
   today: Date
   /** The commands before this one. */
   history: readonly string[]
@@ -125,13 +125,15 @@ const cat: Runner = ({ text: typed }, { tree, cwd, here }) => {
   return notOne('cat', typed, target.kind === 'ambiguous' ? target.choices : [])
 }
 
+const KEYS = 'Tab completes names; on an empty line it moves on. Ctrl + backtick opens and closes.'
+
 /** `2026-12-25`, on the visitor's own clock. */
 function isoDay(date: Date): string {
   const two = (n: number) => String(n).padStart(2, '0')
   return `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}`
 }
 
-const help: Runner = (_, { phone, here }) => {
+const help: Runner = (_, { touch, here }) => {
   const list: [name: string, note: string][] = [
     ['ls [folder]', 'what is here'],
     ['cd <folder>', 'change folder'],
@@ -147,7 +149,7 @@ const help: Runner = (_, { phone, here }) => {
   ]
   return say(
     ...list.map(([name, note]): Line => ({ kind: 'row', name, note })),
-    ...(phone ? [] : [GAP, text('Tab completes names. Ctrl + backtick opens and closes.', 'dim')]),
+    ...(touch ? [] : [GAP, text(KEYS, 'dim')]),
   )
 }
 

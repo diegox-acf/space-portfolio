@@ -22,7 +22,7 @@ const tree = buildTree(lists)
 const laptop: Context = {
   tree,
   cwd: '/',
-  phone: false,
+  touch: false,
   today: new Date(2026, 11, 25, 23, 59),
   history: [],
   here: { space: false, at: null },
@@ -72,9 +72,11 @@ describe('help', () => {
     expect(note({})).toBe('open <name>  go to its page')
   })
 
-  test('the keys on a laptop only', () => {
-    expect(said('help').at(-1)).toBe('Tab completes names. Ctrl + backtick opens and closes.')
-    expect(said('help', { phone: true }).join()).not.toContain('Ctrl')
+  test('the keys, but not on a touch screen', () => {
+    expect(said('help').at(-1)).toBe(
+      'Tab completes names; on an empty line it moves on. Ctrl + backtick opens and closes.',
+    )
+    expect(said('help', { touch: true }).join()).not.toContain('Ctrl')
   })
 })
 

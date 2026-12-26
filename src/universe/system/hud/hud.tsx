@@ -57,6 +57,9 @@ function subscribeCoarse(listener: () => void) {
 }
 const isCoarse = () => window.matchMedia(COARSE).matches
 
+/** Esc is the terminal's, wherever the browser left the focus. */
+const underTerminal = () => terminalStore().getState().paused
+
 export const HELP = {
   fine: 'W A S D or the arrow keys fly, Shift boosts, F opens the autopilot, E lands, C changes the camera.',
   coarse: 'Hold a finger on the sky to steer.',
@@ -150,7 +153,7 @@ export function SystemHud({ onObservatory, onPlain, onPage }: HudActions) {
   useEffect(() => {
     if (phase !== 'landing' && phase !== 'landed') return
     const onKey = (event: globalThis.KeyboardEvent) => {
-      if (event.key !== 'Escape' || event.defaultPrevented) return
+      if (event.key !== 'Escape' || event.defaultPrevented || underTerminal()) return
       event.preventDefault()
       journeyStore().getState().takeOff()
     }
@@ -171,7 +174,8 @@ export function SystemHud({ onObservatory, onPlain, onPage }: HudActions) {
     if (!flying) return
     const onKey = (event: globalThis.KeyboardEvent) => {
       const runtime = flightRuntime()
-      if (event.key !== 'Escape' || event.defaultPrevented || !runtime.label) return
+      if (event.key !== 'Escape' || event.defaultPrevented || underTerminal()) return
+      if (!runtime.label) return
       event.preventDefault()
       runtime.dismissed = runtime.label.id
       runtime.held = null

@@ -9,7 +9,9 @@ import { usePathname, useRouter } from 'next/navigation'
 import { Component, useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react'
 import { modeStore } from '../state/mode-store.ts'
 import { terminalStore, useTerminal, type Here } from '../state/terminal-store.ts'
+import { announce } from '../ui/announcer.tsx'
 import { Button, ButtonLink } from '../ui/button.tsx'
+import { motion } from '../../tokens/generated/tokens.ts'
 import { focusHeading } from './switch-view.ts'
 
 export interface ConsoleProps {
@@ -35,11 +37,12 @@ function isShortcut(event: KeyboardEvent): boolean {
   return event.key === '`' || (event.code === 'Backquote' && !event.shiftKey)
 }
 
-/** The page behind stays still. Its scrollbar's space is kept, so nothing shifts (D-112). */
+/** The page behind stays still, a playing clip too. Its scrollbar's space is kept, so nothing shifts (D-112). */
 function lockPage(on: boolean) {
   if (!on) return html().removeAttribute('data-terminal')
   const scrollbar = window.innerWidth > html().clientWidth
   html().setAttribute('data-terminal', scrollbar ? 'scrollbar' : '')
+  document.querySelectorAll('video').forEach((video) => video.pause())
 }
 
 function reachable(element: HTMLElement | null): element is HTMLElement {
@@ -75,7 +78,7 @@ class ConsoleBoundary extends Component<{ children: ReactNode; onCrash: () => vo
   }
 }
 
-function Notice() {
+function Notice({ onClose }: { onClose: () => void }) {
   const dismiss = () => terminalStore().getState().dismiss()
   return (
     <div role="alert" className="failure-notice terminal-notice">
@@ -91,7 +94,13 @@ function Notice() {
       >
         Open the map
       </ButtonLink>
-      <Button small onClick={dismiss}>
+      <Button
+        small
+        onClick={() => {
+          onClose()
+          dismiss()
+        }}
+      >
         Close
       </Button>
     </div>
@@ -110,6 +119,8 @@ export function TerminalHost({ load = loadConsole }: { load?: LoadConsole }) {
   const refocus = useRef(false)
   /** Where `open` leads, until that trip starts. */
   const trip = useRef<string | null>(null)
+  /** A step back is on its way: one at a time, or the visitor would leave the page. */
+  const leaving = useRef(false)
   /** The page it opened: its heading gets the focus when it arrives. */
   const awaited = useRef<string | null>(null)
 
@@ -117,12 +128,9 @@ export function TerminalHost({ load = loadConsole }: { load?: LoadConsole }) {
     const store = terminalStore()
     let files: Promise<void> | null = null
     let disposed = false
-    /** A step back is on its way: one at a time, or the visitor would leave the page. */
-    let leaving = false
-
     const leaveStep = () => {
-      if (leaving) return
-      leaving = true
+      if (leaving.current) return
+      leaving.current = true
       window.history.back()
     }
     const fetchFiles = () => {
@@ -154,7 +162,7 @@ export function TerminalHost({ load = loadConsole }: { load?: LoadConsole }) {
     })
 
     const onPopState = () => {
-      leaving = false
+      leaving.current = false
       const { phase, stepped, stepGone, close } = store.getState()
       if (marked()) {
         // Forward, to the step of a terminal that is closed (O10).
@@ -183,6 +191,13 @@ export function TerminalHost({ load = loadConsole }: { load?: LoadConsole }) {
       window.removeEventListener('keydown', onKeyDown, true)
     }
   }, [load])
+
+  // A slow download says so; `aria-busy` alone isn't read out.
+  useEffect(() => {
+    if (phase !== 'loading') return
+    const timer = setTimeout(() => announce('Loading the terminal'), motion.duration.open)
+    return () => clearTimeout(timer)
+  }, [phase])
 
   // Another page arrived (O12).
   const page = useRef(pathname)
@@ -225,7 +240,7 @@ export function TerminalHost({ load = loadConsole }: { load?: LoadConsole }) {
 
   return (
     <>
-      {failed && <Notice />}
+      {failed && <Notice onClose={() => returnFocus(opener.current)} />}
       {Console && (phase === 'open' || phase === 'closing') ? (
         <ConsoleBoundary onCrash={() => leave('crashed')}>
           <Console

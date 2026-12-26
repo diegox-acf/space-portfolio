@@ -104,6 +104,8 @@ function LineView({
       data-indent={line.indent}
       data-caps={line.caps}
       data-item={line.mark !== undefined || undefined}
+      role={line.heading && 'heading'}
+      aria-level={line.heading}
     >
       {line.mark !== undefined && (
         <span className="terminal-mark" aria-hidden={line.mark === '*' || undefined}>
@@ -125,6 +127,27 @@ export interface Step {
   rows?: number
 }
 
+interface Placed {
+  line: Line
+  /** Which one of the block. */
+  at: number
+}
+
+/** The lines as they are read: items next to each other are one list, and the rest is by itself. */
+function inLists(lines: readonly Line[]): (Placed | Placed[][])[] {
+  const out: (Placed | Placed[][])[] = []
+  lines.forEach((line, at) => {
+    const mark = line.kind === 'text' ? line.mark : undefined
+    if (mark === undefined) return out.push({ line, at })
+    let list = out.at(-1)
+    if (!Array.isArray(list)) out.push((list = []))
+    // Without a mark of its own it goes on with the item before.
+    if (mark === '' && list.length > 0) list.at(-1)!.push({ line, at })
+    else list.push([{ line, at }])
+  })
+  return out
+}
+
 const BlockView = memo(function BlockView({
   block,
   upTo,
@@ -132,6 +155,15 @@ const BlockView = memo(function BlockView({
   ...printing
 }: { block: Block; upTo?: Step; turning: boolean } & Printing) {
   const lines = upTo ? block.lines.slice(0, upTo.line + 1) : block.lines
+  const draw = ({ line, at }: Placed) => (
+    <LineView
+      key={at}
+      line={line}
+      rows={upTo && at === upTo.line ? upTo.rows : undefined}
+      turning={turning}
+      {...printing}
+    />
+  )
   return (
     <div className="terminal-block" aria-hidden={block.cwd === null || undefined}>
       {block.cwd !== null && (
@@ -142,15 +174,19 @@ const BlockView = memo(function BlockView({
           <span>{block.command}</span>
         </p>
       )}
-      {lines.map((line, i) => (
-        <LineView
-          key={i}
-          line={line}
-          rows={upTo && i === upTo.line ? upTo.rows : undefined}
-          turning={turning}
-          {...printing}
-        />
-      ))}
+      {inLists(lines).map((part) =>
+        Array.isArray(part) ? (
+          <div key={part[0]![0]!.at} role="list">
+            {part.map((item) => (
+              <div key={item[0]!.at} role="listitem">
+                {item.map(draw)}
+              </div>
+            ))}
+          </div>
+        ) : (
+          draw(part)
+        ),
+      )}
     </div>
   )
 })

@@ -18,6 +18,8 @@ export interface TextLine {
   caps?: boolean
   /** A bullet or a number, hanging at the left. */
   mark?: string
+  /** A heading, for screen readers: its level under the terminal's own name. */
+  heading?: 2 | 3 | 4
 }
 
 export type Line =
@@ -31,7 +33,7 @@ export const GAP: Line = { kind: 'gap' }
 export function text(
   parts: string | Part[],
   tone: Tone = 'normal',
-  more: Partial<Pick<TextLine, 'indent' | 'caps' | 'mark'>> = {},
+  more: Partial<Pick<TextLine, 'indent' | 'caps' | 'mark' | 'heading'>> = {},
 ): TextLine {
   return {
     kind: 'text',

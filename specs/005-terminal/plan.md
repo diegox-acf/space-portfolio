@@ -121,6 +121,7 @@ src/
     │   session.ts, lamps.ts, drawings.ts, fit.ts                       pure logic, tested first
     ├── console.tsx, output.tsx, command-line.tsx, chip-row.tsx, panel.tsx   the console
     ├── use-visible-height.ts                                           the phone's keyboard
+    ├── use-screen.ts, use-boot.ts, use-show.ts, use-media.ts           columns and scrolling, the boot log, what moves
     └── terminal.css, vt323.woff2, VT323-OFL.txt
 tests/                       unit, component and e2e as listed in quickstart.md
 ```

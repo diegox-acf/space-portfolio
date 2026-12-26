@@ -1,4 +1,5 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { StrictMode } from 'react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import {
   TerminalHost,
@@ -7,6 +8,8 @@ import {
 } from '../../src/plain/terminal-host.tsx'
 import { TerminalButton } from '../../src/plain/terminal-button.tsx'
 import { modeStore, resetModeStore } from '../../src/state/mode-store.ts'
+import { Announcer } from '../../src/ui/announcer.tsx'
+import { motion } from '../../tokens/generated/tokens.ts'
 import { resetTerminalStore, terminalStore, type Port } from '../../src/state/terminal-store.ts'
 
 // contracts/overlay.md O4 to O12 and the failure notice, with a stand-in console. jsdom's history is
@@ -125,6 +128,41 @@ describe('opening', () => {
     await act(async () => here({ Console: Stand }))
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(marked()).toBe(false)
+  })
+
+  test('a slow download says so; a quick one does not', async () => {
+    render(<Announcer />)
+    const said = () => document.getElementById('announcer')!.textContent
+    const wait = (ms: number) => act(async () => void (await vi.advanceTimersByTimeAsync(ms)))
+    vi.useFakeTimers()
+    let here = (_: { Console: typeof Stand }) => {}
+    render(page(() => new Promise((done) => (here = done))))
+    await click('Terminal')
+    await wait(motion.duration.open - 50)
+    expect(said()).toBe('')
+    await wait(100)
+    expect(said()).toBe('Loading the terminal')
+    await click('Terminal')
+    vi.useRealTimers()
+    await act(async () => here({ Console: Stand }))
+  })
+
+  test('a playing clip behind it stops', async () => {
+    const pause = vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {})
+    render(<video />)
+    await opened()
+    expect(pause).toHaveBeenCalledOnce()
+    pause.mockRestore()
+  })
+
+  test('in strict mode a reload while it was open goes back once (O11)', async () => {
+    history.pushState({ spTerminal: true }, '')
+    const back = vi.spyOn(history, 'back')
+    render(<StrictMode>{page()}</StrictMode>)
+    await settle()
+    expect(back).toHaveBeenCalledOnce()
+    expect(history.state).toMatchObject({ from: 'here' })
+    back.mockRestore()
   })
 
   test('not while the journey moves, and the press is forgotten (O4)', async () => {
@@ -483,6 +521,16 @@ describe('the failure notice', () => {
     path = '/contact'
     rerender(page(bad))
     expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  test('closing it gives the focus back to `>_`', async () => {
+    render(page(() => Promise.reject(new Error('offline'))))
+    const button = screen.getByRole('button', { name: 'Terminal' })
+    button.focus()
+    await click('Terminal')
+    screen.getByRole('button', { name: 'Close' }).focus()
+    await click('Close')
+    expect(button).toHaveFocus()
   })
 
   test('a console that crashes closes, and its step goes', async () => {

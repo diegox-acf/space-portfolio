@@ -264,6 +264,13 @@
       box-shadow var(--duration-hover) var(--ease-arrive),
       background-color var(--duration-hover) var(--ease-arrive);
   }
+  /* The terminal's files are on their way: `>_` dims, but only when they take long. */
+  .btn[aria-busy='true'],
+  .flight-tool[aria-busy='true'] {
+    opacity: 0.6;
+    cursor: progress;
+    transition: opacity 0s var(--duration-open);
+  }
   .btn-face::before,
   .btn-face::after {
     content: '';

@@ -56,6 +56,8 @@ export interface TerminalState {
 export type TerminalStore = StoreApi<TerminalState>
 
 export interface OpenInput {
+  /** At the home page: only there does the loading screen cover anything. */
+  home: boolean
   view: ViewChoice
   universe: UniverseStatus
   /** The 3D loads behind a page that can be read. */
@@ -66,10 +68,10 @@ export interface OpenInput {
 }
 
 /** data-model.md › May it open? A press while it may not is forgotten (O4). */
-export function mayOpen({ view, universe, arriving, swapping, port }: OpenInput): boolean {
+export function mayOpen({ home, view, universe, arriving, swapping, port }: OpenInput): boolean {
   if (swapping) return false
   const loadingScreen =
-    view === 'universe' && !arriving && (universe === 'checking' || universe === 'loading')
+    home && view === 'universe' && !arriving && (universe === 'checking' || universe === 'loading')
   return !loadingScreen && (port?.ready() ?? true)
 }
 
@@ -149,7 +151,9 @@ let shared: TerminalStore | undefined
 export function terminalStore(): TerminalStore {
   return (shared ??= createTerminalStore((port) => {
     const { view, universe, arrival } = modeStore().getState()
-    return mayOpen({ view, universe, arriving: arrival !== null, swapping: swapping(), port })
+    const home = window.location.pathname === '/'
+    const arriving = arrival !== null
+    return mayOpen({ home, view, universe, arriving, swapping: swapping(), port })
   }))
 }
 

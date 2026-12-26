@@ -12,14 +12,14 @@ Structure, focus, layouts and what assistive technology gets. Reasons: [research
 
 Beside it, "Enter the universe" shows only "Enter" under 760 px (D-113), so the header keeps one row from 320 px up.
 
-All three have `aria-haspopup="dialog"`, `aria-keyshortcuts="Control+`"`, a tooltip with the shortcut, and `aria-busy` while the files load. Without JavaScript the header's button isn't shown.
+All three have `aria-haspopup="dialog"`, `aria-keyshortcuts="Control+`"`, a tooltip with the shortcut, and `aria-busy` while the files load. When that takes over 0.55 s, it dims and "Loading the terminal" is announced. Without JavaScript the header's button isn't shown.
 
 ## Structure
 
 ```text
 dialog.terminal  aria-label="Terminal"  aria-describedby=hint
-├── p#hint.sr-only        "Type help for commands. Escape closes the terminal."
-├── p.sr-only role="status"  what Tab completed; empty otherwise
+├── p#hint.sr-only        "Type help for commands. Escape closes the terminal." ("Off closes…" on touch)
+├── p.sr-only role="status"  what Tab completed, and what `cd`, `clear` and `reboot` did; empty otherwise
 ├── .terminal-dim         a press here does nothing
 └── .terminal-console
     ├── .terminal-screen
@@ -34,7 +34,8 @@ dialog.terminal  aria-label="Terminal"  aria-describedby=hint
 - **Input:** `type="text"`, at most 200 characters, no autocomplete, capitals, correction or spell check, `enterkeyhint="go"`.
 - **Pressable names** are buttons and links in the text, at least 24 px high. Only those of the last command are in the Tab order.
 - **A drawing** has its description as hidden text, so the live region reads it (T069) ("The black hole with its bright disk, drawn in characters", "DIEGO and a spark in big letters"); its characters are `aria-hidden`. The line under the patch is text.
-- **The boot log** is `aria-hidden`.
+- **A page as text** has its headings (`role="heading"`: its title 2, one of several 3, sections 3 or 4), and items next to each other are one list.
+- **The boot log** is `aria-hidden`. Enter, Space and the paging keys only finish it, except on Off and the chips, which do what they say.
 - **The Off button** (the power key) reads "OFF · ESC" on a laptop and "OFF" on a phone. Its name starts with that text and goes on ", turn off the terminal", so voice control and screen readers agree.
 
 ## Focus
@@ -43,7 +44,7 @@ dialog.terminal  aria-label="Terminal"  aria-describedby=hint
 |---|---|
 | It opens with a mouse or trackpad | The command line |
 | It opens with touch as the main pointer | The text (`role="log"`), so the keyboard stays closed |
-| A key is typed while the text has the focus | Goes to the command line |
+| A key is typed while the text has the focus, or after a press on the housing | Goes to the command line |
 | A press on empty glass | The command line; on touch only a tap on the command line's row |
 | A chip or a name is pressed | Stays where it was; if a pressed name leaves the Tab order, or the chip is gone, the command line, or the text on touch |
 | It closes | See [overlay.md](./overlay.md#closing) |

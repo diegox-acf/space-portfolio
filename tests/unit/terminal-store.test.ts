@@ -197,6 +197,7 @@ describe('may it open?', () => {
     showMap: vi.fn(),
   })
   const input = (more: Partial<OpenInput> = {}): OpenInput => ({
+    home: false,
     view: 'plain',
     universe: 'off',
     arriving: false,
@@ -213,7 +214,12 @@ describe('may it open?', () => {
 
   test('not under the loading screen', () => {
     for (const universe of ['checking', 'loading'] as const)
-      expect(mayOpen(input({ view: 'universe', universe })), universe).toBe(false)
+      expect(mayOpen(input({ home: true, view: 'universe', universe })), universe).toBe(false)
+  })
+
+  test('over a page one went back to while the hero was loading: nothing covers it', () => {
+    for (const universe of ['checking', 'loading'] as const)
+      expect(mayOpen(input({ view: 'universe', universe })), universe).toBe(true)
   })
 
   test('not during a poster swap', () => {

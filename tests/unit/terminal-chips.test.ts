@@ -68,7 +68,7 @@ describe('after a cat', () => {
       const { effect } = run(open!.run, {
         tree: twice,
         cwd: cwd!,
-        phone: true,
+        touch: true,
         today: new Date(),
         history: [],
         here: { space: false, at: null },
@@ -88,7 +88,7 @@ test('every chip works where it shows, and no two are the same', () => {
         const { lines } = run(chip.run, {
           tree,
           cwd,
-          phone: true,
+          touch: true,
           today: new Date(),
           history: [],
           here: { space: true, at: null },

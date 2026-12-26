@@ -159,7 +159,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  scrollbar-color: var(--terminal-lamp-off) transparent;
+  scrollbar-color: var(--terminal-dim) transparent;
 }
 .terminal-output:focus-visible {
   outline: var(--border-thin) dashed var(--terminal-bright);
@@ -325,7 +325,7 @@
   /* Room for the focus ring of a chip at the edge. */
   scroll-padding-inline: var(--spacing-2);
   scrollbar-width: none;
-  scrollbar-color: var(--terminal-lamp-off) transparent;
+  scrollbar-color: var(--terminal-dim) transparent;
   list-style: none;
 
   /* A mouse can't slide it. */
@@ -349,6 +349,11 @@
   font-weight: var(--font-weight-bold);
   white-space: nowrap;
   cursor: pointer;
+}
+@media (hover: hover) {
+  .terminal-chip:hover {
+    background-color: var(--color-sun);
+  }
 }
 .terminal-chip:active {
   background-color: var(--color-sun);

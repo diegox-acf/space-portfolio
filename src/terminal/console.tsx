@@ -33,13 +33,13 @@ import type { ConsoleProps } from '../plain/terminal-host.tsx'
 import { ChipRow } from './chip-row.tsx'
 import { chips } from './chips.ts'
 import { CommandLine } from './command-line.tsx'
-import { opening, prompt, run } from './commands.ts'
+import { opening, prompt, run, type Result } from './commands.ts'
 import { complete } from './complete.ts'
 import { text } from './lines.ts'
 import { Output } from './output.tsx'
 import { Panel } from './panel.tsx'
 import { visitSession } from './session.ts'
-import { buildTree } from './tree.ts'
+import { buildTree, TOP } from './tree.ts'
 import { useBoot } from './use-boot.ts'
 import { useMedia } from './use-media.ts'
 import { PROBE, useScreen } from './use-screen.ts'
@@ -54,7 +54,17 @@ const tree = buildTree({ projects, experiments, extras, roles, stack, nowItems }
 /** No line of text: the matches are listed already. */
 const LISTED = '\n'
 
-const touch = () => window.matchMedia('(pointer: coarse)').matches
+const COARSE = '(pointer: coarse)'
+const touch = () => window.matchMedia(COARSE).matches
+
+const inFolder = (path: string) =>
+  path === TOP ? 'In the top folder' : `In the folder ${path.slice(1)}`
+/** What some commands did, for screen readers: these print nothing. */
+function outcome(effect: Result['effect']): string {
+  if (effect?.do === 'cd') return inFolder(effect.to)
+  if (effect?.do === 'clear') return 'Screen cleared'
+  return effect?.do === 'reboot' ? 'Started again' : ''
+}
 
 /** Keys that would do something else than finish the boot log. */
 const ONLY_FINISH = ['Enter', ' ', 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown']
@@ -63,6 +73,7 @@ export function Console({ phase, here, onExit, onGone, onTravel }: ConsoleProps)
   const [session] = useState(visitSession)
   const { cwd, blocks, position, lastRead } = useStore(session)
   const phone = !useMedia(terminal.laptop)
+  const coarse = useMedia(COARSE)
   const still = useSyncExternalStore(onReducedMotionChange, reducedMotion)
   const [typed, setTyped] = useState(() => session.getState().draft)
   const [commands, setCommands] = useState(0)
@@ -155,6 +166,9 @@ export function Console({ phase, here, onExit, onGone, onTravel }: ConsoleProps)
     setTrip(path)
   }, [])
 
+  /** What screen readers hear without its being printed: they don't see the line or the folder change. */
+  const [said, setSaid] = useState('')
+
   /** False when nothing runs any more. */
   const execute = useCallback(
     (command: string): boolean => {
@@ -163,7 +177,7 @@ export function Console({ phase, here, onExit, onGone, onTravel }: ConsoleProps)
       const { lines, effect } = run(command, {
         tree,
         cwd: folder,
-        phone,
+        touch: coarse,
         today: new Date(),
         history,
         here: host.current.here(),
@@ -171,6 +185,7 @@ export function Console({ phase, here, onExit, onGone, onTravel }: ConsoleProps)
       ran(command, lines)
       stop()
       setCommands((count) => count + 1)
+      setSaid(outcome(effect))
       if (effect?.do === 'cd') goTo(effect.to)
       if (effect?.do === 'read') read(effect.place)
       if (effect?.do === 'clear') clear()
@@ -180,7 +195,7 @@ export function Console({ phase, here, onExit, onGone, onTravel }: ConsoleProps)
       if (effect?.do === 'exit') host.current.onExit()
       return true
     },
-    [session, phone, depart, again, play, stop],
+    [session, coarse, depart, again, play, stop],
   )
   const onName = useCallback(
     (command: string) => {
@@ -207,14 +222,12 @@ export function Console({ phase, here, onExit, onGone, onTravel }: ConsoleProps)
 
   /** The line after a first Tab: a second one on it lists the matches, once. */
   const tabbed = useRef<string | null>(null)
-  /** What Tab made of the line, for screen readers: they don't hear it change by itself. */
-  const [completion, setCompletion] = useState('')
   const onComplete = () => {
     const { line: completed, matches } = complete(typed, { tree, cwd })
     if (completed !== typed) {
       tabbed.current = completed
       setTyped(completed)
-      setCompletion(completed.trim())
+      setSaid(completed.trim())
     } else if (tabbed.current === null) tabbed.current = typed
     else if (tabbed.current === typed && matches.length > 1) {
       session.getState().list(typed, [text(matches.join('  '), 'dim')])
@@ -224,7 +237,7 @@ export function Console({ phase, here, onExit, onGone, onTravel }: ConsoleProps)
   /** Another line: Tab starts over. */
   const setLine = (line: string) => {
     tabbed.current = null
-    setCompletion('')
+    setSaid('')
     setTyped(line)
   }
 
@@ -242,7 +255,8 @@ export function Console({ phase, here, onExit, onGone, onTravel }: ConsoleProps)
     stop()
     if (!boot.booting) return
     boot.finish()
-    if (!ONLY_FINISH.includes(event.key)) return
+    // Off and the chips do what they say.
+    if (!ONLY_FINISH.includes(event.key) || (event.target as Element).closest('button')) return
     event.preventDefault()
     event.stopPropagation()
   }
@@ -256,9 +270,11 @@ export function Console({ phase, here, onExit, onGone, onTravel }: ConsoleProps)
       onExit()
       return
     }
-    // A letter typed on the text belongs on the command line; Space stays with names and scrolling.
+    // A letter typed on the text, or after a press on the housing, belongs on the command line;
+    // Space stays with names and scrolling.
     const types = key.length === 1 && key !== ' ' && !ctrlKey && !altKey && !metaKey
-    if (types && output.current?.contains(target as Node)) line.current?.focus()
+    const onText = target === dialog.current || output.current?.contains(target as Node)
+    if (types && onText) line.current?.focus()
   }
 
   const onPointerDown = (event: PointerEvent) => {
@@ -306,10 +322,10 @@ export function Console({ phase, here, onExit, onGone, onTravel }: ConsoleProps)
       }}
     >
       <p id="terminal-hint" className="sr-only">
-        Type help for commands. Escape closes the terminal.
+        Type help for commands. {coarse ? 'Off' : 'Escape'} closes the terminal.
       </p>
       <p role="status" className="sr-only">
-        {completion}
+        {said}
       </p>
       <div className="terminal-dim" />
       <div className="terminal-console">
@@ -332,7 +348,7 @@ export function Console({ phase, here, onExit, onGone, onTravel }: ConsoleProps)
               <CommandLine
                 ref={line}
                 prompt={prompt(cwd, phone)}
-                folder={cwd}
+                folder={inFolder(cwd)}
                 typed={typed}
                 more={more && !boot.booting}
                 onType={(line) => {
@@ -342,7 +358,9 @@ export function Console({ phase, here, onExit, onGone, onTravel }: ConsoleProps)
                   setLine(line)
                 }}
                 onRun={() => {
-                  if (execute(typed)) setLine('')
+                  if (!execute(typed)) return
+                  tabbed.current = null
+                  setTyped('')
                 }}
                 onHistory={(way) => setLine(session.getState()[way](typed))}
                 onComplete={onComplete}

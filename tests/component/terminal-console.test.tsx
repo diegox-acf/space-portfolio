@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { StrictMode } from 'react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
-import { profile, projects } from '../../content/index.ts'
+import { profile, projects, roles } from '../../content/index.ts'
 import { Console } from '../../src/terminal/console.tsx'
 import { text, type Part } from '../../src/terminal/lines.ts'
 import { resetVisitSession, visitSession } from '../../src/terminal/session.ts'
@@ -442,6 +442,16 @@ describe('the boot log', () => {
     expect(onExit).toHaveBeenCalled()
   })
 
+  test('Enter on Off closes at once', async () => {
+    change({ reduce: false })
+    delete document.documentElement.dataset.motion
+    show()
+    const off = screen.getByRole('button', { name: /^OFF/ })
+    act(() => off.focus())
+    await userEvent.keyboard('{Enter}')
+    expect(onExit).toHaveBeenCalledOnce()
+  })
+
   test('reduced motion switched on while it plays: whole at once', () => {
     move()
     show()
@@ -456,6 +466,53 @@ describe('the boot log', () => {
     expect(lit()).toBe(false)
     expect(screen.getByText(end)).toBeInTheDocument()
   })
+})
+
+describe('for screen readers', () => {
+  const said = () => screen.getByRole('status').textContent
+
+  test('commands that print nothing say what they did', async () => {
+    show()
+    await typeIn('cd projects{Enter}')
+    expect(said()).toBe('In the folder projects')
+    await typeIn('cd{Enter}')
+    expect(said()).toBe('In the top folder')
+    await typeIn('clear{Enter}')
+    expect(said()).toBe('Screen cleared')
+    await typeIn('whoami{Enter}')
+    expect(said()).toBe('')
+    await typeIn('reboot{Enter}')
+    expect(said()).toBe('Started again')
+  })
+
+  test('a page as text has its headings, and its items are lists', async () => {
+    show()
+    await typeIn('cat experience{Enter}')
+    const page = within(last())
+    expect(page.getByRole('heading', { level: 2 })).toHaveTextContent('Experience')
+    expect(page.getAllByRole('heading', { level: 3 })).toHaveLength(roles.length)
+    expect(page.getAllByRole('heading', { level: 4, name: 'Shipped' }).length).toBeGreaterThan(0)
+    const [list] = page.getAllByRole('list')
+    expect(within(list!).getAllByRole('listitem').length).toBeGreaterThan(0)
+    expect(last().querySelectorAll('[data-item]:not([role="listitem"] *)')).toHaveLength(0)
+  })
+
+  test('how to close it: Escape, or Off on a touch screen', () => {
+    show()
+    const dialog = screen.getByRole('dialog')
+    expect(dialog).toHaveAccessibleDescription(/Escape closes/)
+    change({ touch: true })
+    expect(dialog).toHaveAccessibleDescription(/Off closes/)
+  })
+})
+
+test('after a press on the housing, a letter still goes to the command line', async () => {
+  show()
+  const dialog = screen.getByRole('dialog')
+  dialog.tabIndex = -1
+  act(() => dialog.focus())
+  await userEvent.keyboard('l')
+  expect(line()).toHaveValue('l')
 })
 
 describe('lamps, switches and Off', () => {

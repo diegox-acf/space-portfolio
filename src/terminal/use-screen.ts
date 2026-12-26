@@ -13,12 +13,15 @@ interface View {
   more: boolean
 }
 
+/** A line of a block, also inside a list. */
+const LINE = 'p, .terminal-drawing'
+
 /** The first line that shows, and how far it is scrolled past. */
 function firstLine(output: HTMLElement) {
   const shows = (element: HTMLElement) =>
     element.offsetTop + element.offsetHeight > output.scrollTop + 1
   const block = ([...output.children] as HTMLElement[]).find(shows)
-  const line = ([...(block?.children ?? [])] as HTMLElement[]).find(shows) ?? block
+  const line = [...(block?.querySelectorAll<HTMLElement>(LINE) ?? [])].find(shows) ?? block
   return line ? { line, past: output.scrollTop - line.offsetTop } : null
 }
 

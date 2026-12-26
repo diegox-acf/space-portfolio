@@ -1,5 +1,5 @@
 import { useId } from 'react'
-import { profile } from '../../content/index.ts'
+import { profile } from '../../content/profile.ts'
 import { palette } from '../../tokens/generated/tokens.ts'
 
 const SIZES = { small: 'patch-small', medium: 'patch-medium', large: 'patch-large' } as const
