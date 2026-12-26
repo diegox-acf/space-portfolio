@@ -269,7 +269,12 @@ test.describe('the hero page', () => {
     test.skip(isMobile, 'starts at laptop size')
     await openHero(page)
     await syncToPull(page)
+    const ink = page.locator('canvas.universe-ink')
+    const laid = () => ink.evaluate((canvas: HTMLCanvasElement) => canvas.width)
+    const before = await laid()
     await page.setViewportSize({ width: 412, height: 860 })
+    // The scene lays itself out in real time, which the fake clock doesn't wait for.
+    await expect.poll(laid).toBeLessThan(before)
     await page.clock.runFor(500)
     expect(await voidAt(page, 0.5, 0.17)).toBe(true)
     await page.clock.runFor(3500) // 9.0–9.1 s
