@@ -114,6 +114,9 @@ test.describe('over a plain page', () => {
       await page.goto('/experience')
       const title = await page.title()
       await page.evaluate(() => window.scrollTo({ top: 20, behavior: 'instant' }))
+      // The scroll gives up the 3D behind the page, so this joins the header and moves `>_`. Pressed
+      // meanwhile, Playwright tries again from another scroll place.
+      await expect(page.getByRole('button', { name: 'Enter the universe' })).toBeVisible()
       const entries = await page.evaluate(() => history.length)
       await open(page)
       expect(await page.evaluate(() => history.length)).toBe(entries + 1)
