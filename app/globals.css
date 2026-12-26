@@ -6,6 +6,8 @@
    screen's links follow the tagline in the page flow instead of sitting at a fixed height, so they
    never cover the name (WCAG 1.4.4, 1.4.10). The hero grows past the screen if it must. */
 @custom-variant short (@media (max-height: 37.5rem));
+/* The smallest phones, under 360 px: wide system fonts need every pixel. */
+@custom-variant narrow (@media (width < 22.5rem));
 
 @layer base {
   html {
@@ -127,6 +129,11 @@
      "Enter" there (D-113), so the header keeps one row when it arrives late. */
   html:not([data-js]) .terminal-button {
     display: none;
+  }
+  .site-nav :is(.terminal-button, .enter-universe) .btn-face {
+    @variant narrow {
+      padding-inline: var(--spacing-3);
+    }
   }
   .terminal-button-name,
   .enter-rest {

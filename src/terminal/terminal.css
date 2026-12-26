@@ -328,6 +328,11 @@
   scrollbar-color: var(--terminal-dim) transparent;
   list-style: none;
 
+  /* `projects/` shows without sliding, with wide system fonts too. */
+  @variant narrow {
+    gap: var(--spacing-1);
+  }
+
   /* A mouse can't slide it. */
   @media (pointer: fine) {
     scrollbar-width: thin;
@@ -344,6 +349,10 @@
   border: var(--border-thin) solid var(--color-ink);
   border-radius: var(--radius-pill);
   background-color: var(--color-paper);
+
+  @variant narrow {
+    padding-inline: var(--spacing-3);
+  }
   color: var(--color-ink);
   font-size: var(--text-chip);
   font-weight: var(--font-weight-bold);

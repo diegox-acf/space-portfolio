@@ -10,7 +10,7 @@ Structure, focus, layouts and what assistive technology gets. Reasons: [research
 | Flight's top bar | Button, as today | Terminal | `>_ Terminal` |
 | Header of every plain page (D-105) | Button after the links, before "Enter the universe" | Terminal | `>_ Terminal`; under 760 px only `>_`, 44 × 44 px |
 
-Beside it, "Enter the universe" shows only "Enter" under 760 px (D-113), so the header keeps one row from 320 px up.
+Beside it, "Enter the universe" shows only "Enter" under 760 px (D-113), so the header keeps one row from 320 px up. Under 360 px both buttons have less padding, which leaves room for wide system fonts, as on Linux.
 
 All three have `aria-haspopup="dialog"`, `aria-keyshortcuts="Control+`"`, a tooltip with the shortcut, and `aria-busy` while the files load. When that takes over 0.55 s, it dims and "Loading the terminal" is announced. Without JavaScript the header's button isn't shown.
 
@@ -66,7 +66,7 @@ One set of elements; styles decide from the window's size, not the visible heigh
 
 - **Above the keyboard:** the dialog takes the visible height and offset from `visualViewport`. While pinch-zoomed it has the height it would have without the zoom.
 - **Under 260 px of visible height** in the phone layout, the chips, the strip and the name plate aren't shown, and Off sits at the end of the command line's row. The text keeps at least three lines, down to about 125 px.
-- **Another set of chips** starts at its first one, so `open` is in view right after a `cat`.
+- **Another set of chips** starts at its first one, so `open` is in view right after a `cat`. At the top folder `projects/` shows without sliding from 320 px up: under 360 px the chips sit closer, for wide system fonts.
 - **Safe areas** (notch, home bar) are kept free by the browser: the page doesn't ask to go under them.
 - **Nothing scrolls sideways** but the chips.
 

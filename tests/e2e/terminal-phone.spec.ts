@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test'
 import { projects } from '../../content/index.ts'
 import { expect, test } from './support/universe.ts'
+import { useWideFonts } from './support/fonts.ts'
 import { expectLanded, flyPaused } from './support/flight.ts'
 import {
   chip,
@@ -168,6 +169,8 @@ test.describe('on a phone', () => {
     await page.setViewportSize({ width: 320, height: 640 })
     await ready(page)
     // The way to the projects shows without sliding.
+    await expect(chip(page, 'projects/')).toBeInViewport({ ratio: 1 })
+    await useWideFonts(page)
     await expect(chip(page, 'projects/')).toBeInViewport({ ratio: 1 })
     await chip(page, 'projects/').tap()
     const last = chip(page, 'exit')

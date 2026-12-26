@@ -13,6 +13,7 @@ import {
 } from './support/flight.ts'
 import { rememberPlain } from './support/plain.ts'
 import { settled, test as universeTest, waitForUniverse } from './support/universe.ts'
+import { useWideFonts } from './support/fonts.ts'
 
 // FR-014, SC-006. Every route at both sizes.
 const routes = [...sitePages.map((p) => p.path), '/nope']
@@ -72,16 +73,7 @@ for (const path of routes) {
         document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet]
       })
       expect(await fits()).toBe(true)
-      // The fonts are the system's (tokens/typography): Linux falls back to DejaVu Sans, which is
-      // wider than Segoe UI or San Francisco. Verdana has about its width, so the check also holds
-      // with Linux metrics on Windows and macOS.
-      await page.evaluate(() => {
-        const sheet = new CSSStyleSheet()
-        sheet.replaceSync(
-          ':root { --font-body: Verdana, "DejaVu Sans", sans-serif; --font-display: Verdana, "DejaVu Sans", sans-serif; }',
-        )
-        document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet]
-      })
+      await useWideFonts(page)
       expect(await fits()).toBe(true)
     })
   })

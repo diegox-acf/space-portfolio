@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test'
 import { projects } from '../../content/index.ts'
 import { destinations } from '../../src/lib/destinations.ts'
 import { flightHud, expect, readManifest, test, waitForUniverse } from './support/universe.ts'
+import { useWideFonts } from './support/fonts.ts'
 import {
   HELD_BACK,
   expectLanded,
@@ -219,16 +220,21 @@ test.describe('over a plain page', () => {
     await page.goto('/about')
     const enter = page.getByRole('button', { name: 'Enter the universe' })
     await expect(enter).toBeVisible()
-    for (const width of [320, 360, 390, 412, 768, 1280]) {
-      await page.setViewportSize({ width, height: 800 })
-      const rows = [enter, opener(page), page.locator('.home-link')].map(async (item) => {
-        const box = (await item.boundingBox())!
-        return Math.round(box.y + box.height / 2)
-      })
-      expect(new Set(await Promise.all(rows)).size, `rows at ${width} px`).toBe(1)
-      const label = (await enter.innerText()).trim()
-      if (width >= 760) expect(label).toBe('Enter the universe')
+    const fits = async (widths: number[], fonts: string) => {
+      for (const width of widths) {
+        await page.setViewportSize({ width, height: 800 })
+        const rows = [enter, opener(page), page.locator('.home-link')].map(async (item) => {
+          const box = (await item.boundingBox())!
+          return Math.round(box.y + box.height / 2)
+        })
+        expect(new Set(await Promise.all(rows)).size, `rows at ${width} px, ${fonts}`).toBe(1)
+        const label = (await enter.innerText()).trim()
+        if (width >= 760) expect(label).toBe('Enter the universe')
+      }
     }
+    await fits([320, 360, 390, 412, 768, 1280], 'own fonts')
+    await useWideFonts(page)
+    await fits([320, 360, 390, 412], 'wide fonts')
   })
 
   test('the button fits the header at 320 px', async ({ page }) => {
