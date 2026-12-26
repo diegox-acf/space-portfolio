@@ -222,7 +222,8 @@ export function Console({ phase, here, onExit, onGone, onTravel }: ConsoleProps)
   }
   /** A click on empty glass goes to the command line, unless it selected text. */
   const onGlass = (event: MouseEvent) => {
-    if (pressedBy.current === 'touch') return
+    // A finger or a pen: that would open the keyboard (D-107).
+    if (pressedBy.current !== 'mouse') return
     if ((event.target as Element).closest('button, a, input')) return
     if (window.getSelection()?.isCollapsed === false) return
     line.current?.focus({ preventScroll: true })

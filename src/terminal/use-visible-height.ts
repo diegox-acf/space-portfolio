@@ -9,11 +9,12 @@ const ZOOMED = 1.01
 /** Keeps `element` over the visible part of the page, until the returned function is called. */
 function follow(element: HTMLElement, view: VisualViewport, onHeight: (height: number) => void) {
   const place = () => {
-    // Zoomed in, less is visible because it is larger: shrinking the console would undo that.
-    if (view.scale > ZOOMED) return
-    element.style.top = `${view.offsetTop}px`
-    element.style.height = `${view.height}px`
-    onHeight(view.height)
+    // Zoomed in, less is visible because it is larger: the console keeps the height it has without
+    // the zoom, and the visitor moves over it.
+    const height = view.height * view.scale
+    element.style.top = `${view.scale > ZOOMED ? 0 : view.offsetTop}px`
+    element.style.height = `${height}px`
+    onHeight(height)
   }
   place()
   view.addEventListener('resize', place)

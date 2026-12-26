@@ -154,7 +154,7 @@ The study's secondary colour, `#d79a45`, falls to 4.3:1 under a scan line, below
 
 **Decision:**
 - On a touch screen, focus goes to the text when the terminal opens, not to the command line, so the keyboard stays closed (D-107). Chips don't take the focus.
-- The dialog follows `visualViewport` (its height and offset), so the command line and chips sit right above the keyboard. It doesn't while the visitor has pinch-zoomed, or zooming would shrink the console.
+- The dialog follows `visualViewport` (its height and offset), so the command line and chips sit right above the keyboard. While the visitor has pinch-zoomed it takes the height without the zoom, or zooming would shrink the console.
 - The reading place is kept: if the last line was visible, it stays visible; otherwise the first visible line stays.
 - Under 260 px of visible height (a phone on its side with the keyboard open) the chips and the lamp strip step aside, and Off moves to the end of the command line's row. Three lines then need about 125 px instead of 180.
 - The text is 20 px, so iPhones don't zoom in on the command line.

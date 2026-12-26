@@ -10,22 +10,27 @@ export function ChipRow({
   onRun: (command: string) => void
 }) {
   const row = useRef<HTMLUListElement>(null)
-  // Other chips: from the first one, unless someone is going through them with the keyboard.
+  // Other chips: from the first one, unless someone is going through them with the keyboard. Then the
+  // one with the focus stays in view.
   useLayoutEffect(() => {
     const list = row.current
-    if (list && !list.contains(document.activeElement)) list.scrollLeft = 0
+    const focused = list?.querySelector(':focus')
+    if (focused) focused.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    else if (list) list.scrollLeft = 0
   }, [chips])
   return (
-    <ul ref={row} className="terminal-chips" aria-label="Commands">
+    <ul
+      ref={row}
+      className="terminal-chips"
+      // Without bullets, Safari takes it for no list and drops its name.
+      role="list"
+      aria-label="Commands"
+      // The focus stays where it is, and with it the phone's keyboard, open or closed (D-107).
+      onMouseDown={(event) => event.preventDefault()}
+    >
       {chips.map(({ label, run }) => (
         <li key={run}>
-          <button
-            type="button"
-            className="terminal-chip"
-            // The focus stays where it is, and with it the phone's keyboard, open or closed (D-107).
-            onMouseDown={(event) => event.preventDefault()}
-            onClick={() => onRun(run)}
-          >
+          <button type="button" className="terminal-chip" onClick={() => onRun(run)}>
             {label}
           </button>
         </li>

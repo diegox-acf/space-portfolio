@@ -96,7 +96,9 @@ test.describe('on a phone', () => {
     const { height } = page.viewportSize()!
     const above = height - 300
     await run(page, 'cat experience')
-    await output(page).evaluate((el) => el.scrollBy(0, el.clientHeight * 1.5))
+    // Somewhere in the middle: at the end, the end would stay in view instead.
+    await output(page).evaluate((el) => el.scrollBy(0, el.clientHeight / 2))
+    await expect(page.locator('.terminal-more')).toHaveAttribute('data-on', 'true')
     const before = await reading(page)
     expect(before).toBeGreaterThan(0)
     await commandLine(page).tap()

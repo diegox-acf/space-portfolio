@@ -62,10 +62,10 @@ One set of elements; styles decide from the window's size, not the visible heigh
 | Chips | No | One row, sliding sideways, 44 px high |
 | DATA lamps | In the orange panel | In a thin orange strip at the bottom |
 
-- **Above the keyboard:** the dialog takes the visible height and offset from `visualViewport`, except while pinch-zoomed.
+- **Above the keyboard:** the dialog takes the visible height and offset from `visualViewport`. While pinch-zoomed it has the height it would have without the zoom.
 - **Under 260 px of visible height** in the phone layout, the chips, the strip and the name plate aren't shown, and Off sits at the end of the command line's row. The text keeps at least three lines, down to about 125 px.
 - **Another set of chips** starts at its first one, so `open` is in view right after a `cat`.
-- **Safe areas** (notch, home bar) are kept free.
+- **Safe areas** (notch, home bar) are kept free by the browser: the page doesn't ask to go under them.
 - **Nothing scrolls sideways** but the chips.
 
 ## Motion

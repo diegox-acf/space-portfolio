@@ -139,7 +139,7 @@
 - [x] T055 [US3] Add the P2 layout to `src/terminal/terminal.css`: edge to edge, name plate and Off on top, the lamp strip, safe areas, 20/22 px text, the short screen with Off beside the command line (D-112), zoom (contracts/terminal-dom.md › Layouts)
 - [x] T056 [US3] Implement `src/terminal/use-visible-height.ts` (research R11) until T051 passes
 - [ ] T057 [US3] Run the checks as in T022, then terminal-phone, terminal, terminal-travel, a11y and navigation one at a time. Compare screenshots with the study at P2
-- [ ] T058 [US3] Review: `ecc:typescript-reviewer` and `ecc:react-reviewer` in parallel (report only); fix in the main session
+- [x] T058 [US3] Review: `ecc:typescript-reviewer` and `ecc:react-reviewer` in parallel (report only); fix in the main session
 - [ ] T059 [US3] **Gate.** With Diego's OK, push `005-terminal`; Diego tries the preview on a laptop and a phone (quickstart › By hand): the look against S2 and P2, the phone's own keyboard, the back swipe, `open`. Changes go docs first, then code
 
 **Checkpoint**: all three P1 stories work, on both devices.

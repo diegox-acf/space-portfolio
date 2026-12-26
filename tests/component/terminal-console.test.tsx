@@ -504,8 +504,12 @@ describe('the phone layout', () => {
     within(row()!)
       .getAllByRole('button')
       .map((button) => button.textContent)
+  const intoView = vi.fn()
   beforeEach(() => {
     device = { laptop: false, touch: true, reduce: true }
+    // jsdom has none.
+    Element.prototype.scrollIntoView = intoView
+    intoView.mockReset()
   })
 
   test('chips there, none on a laptop', () => {
@@ -559,6 +563,26 @@ describe('the phone layout', () => {
     expect(line()).toHaveFocus()
   })
 
+  test('by keyboard: the chip that keeps the focus stays in view when others come or go', async () => {
+    device.touch = false
+    show()
+    await typeIn('cat about{Enter}')
+    act(() => chip('ls').focus())
+    row()!.scrollLeft = 200
+    await userEvent.keyboard('{Enter}')
+    expect(names()[0]).toBe('help')
+    expect(chip('ls')).toHaveFocus()
+    expect(intoView).toHaveBeenCalled()
+    expect(row()!.scrollLeft).toBe(200)
+  })
+
+  test('a tap between two chips leaves the keyboard as it is', async () => {
+    show()
+    await userEvent.click(line())
+    await userEvent.click(row()!)
+    expect(line()).toHaveFocus()
+  })
+
   test('another set of chips starts at its first one', async () => {
     show()
     row()!.scrollLeft = 200
@@ -576,9 +600,12 @@ describe('the phone layout', () => {
     expect(last()).toHaveTextContent(profile.fullName)
   })
 
-  test('a tap on the glass opens no keyboard', () => {
+  test.each(['touch', 'pen'])('a tap on the glass by %s opens no keyboard', (pointerType) => {
     show()
-    fireEvent.pointerDown(output(), { pointerType: 'touch' })
+    // jsdom's own pointer events have no type.
+    const down = new MouseEvent('pointerdown', { bubbles: true })
+    Object.defineProperty(down, 'pointerType', { value: pointerType })
+    fireEvent(output(), down)
     fireEvent.click(output())
     expect(line()).not.toHaveFocus()
   })
@@ -620,6 +647,11 @@ describe('the visible height (research R11)', () => {
     now({ height: 400, offsetTop: 100, scale: 2 })
     expect(place()).toEqual(['0px', '800px'])
     expect(chipRow()).not.toBeNull()
+    // Turned while zoomed: it fits the window it is in now.
+    now({ height: 190 })
+    expect(place()).toEqual(['0px', '380px'])
+    now({ height: 380, offsetTop: 0, scale: 1 })
+    expect(place()).toEqual(['0px', '380px'])
   })
 
   test('too low for everything: the chips step aside, and come back', () => {
