@@ -17,6 +17,7 @@ import {
   lastBlock,
   open,
   opener,
+  pressShortcut,
   run,
   send,
   step,
@@ -70,7 +71,7 @@ test.describe('a reload while it is open (O11)', () => {
     await page.goto('/about')
     await page.goto('/projects/project-1')
     // Over the page, before or during its 3D: the 3D is given up (O5).
-    await page.keyboard.press('Control+Backquote')
+    await pressShortcut(page)
     await expect(terminal(page)).toBeVisible()
     await page.reload()
     await expectClosed(page)

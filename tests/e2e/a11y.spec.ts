@@ -12,6 +12,7 @@ import {
   pauseClock,
 } from './support/flight.ts'
 import { rememberPlain } from './support/plain.ts'
+import { pressShortcut } from './support/terminal.ts'
 import { settled, test as universeTest, waitForUniverse } from './support/universe.ts'
 import { useWideFonts } from './support/fonts.ts'
 
@@ -470,7 +471,7 @@ universeTest.describe('the terminal', () => {
       if (size) await page.setViewportSize(size)
       if (forced) await page.emulateMedia({ forcedColors: 'active' })
       await page.goto('/colophon')
-      await page.keyboard.press('Control+Backquote')
+      await pressShortcut(page)
       const line = page.getByRole('textbox', { name: 'Command' })
       for (const command of ['ls', 'cat project-1', 'help']) {
         await line.fill(command)
@@ -498,7 +499,7 @@ universeTest.describe('the terminal', () => {
     'names in the text are 24 px high, chips 44 px, and Tab reaches every control',
     async ({ page, isMobile }) => {
       await page.goto('/colophon')
-      await page.keyboard.press('Control+Backquote')
+      await pressShortcut(page)
       const line = page.getByRole('textbox', { name: 'Command' })
       for (const command of ['ls', 'ls dev']) {
         await line.fill(command)
