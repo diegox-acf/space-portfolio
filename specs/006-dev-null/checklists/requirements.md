@@ -31,8 +31,6 @@
 
 ## Notes
 
-- No [NEEDS CLARIFICATION] markers: every open point has a default. Five are listed under Assumptions › "Open for clarify" for `/speckit-clarify`.
-- One default differs from the docs: a trapped ship comes back beside Earth, not at the sun (D-005, the feature file). If Diego agrees, clarify records it as a decision and corrects the docs.
-- The looks of the warp, the stream, the feeding and the trap need a rendered comparison before the plan (constitution, principle II).
+- Clarified 2026-12-26: seven looks picked in `docs/explorations/space-dev-null-study.html` and four questions answered (D-116 to D-118). The docs and the spec say the same.
 - "Design E", "S2", "S3", draw calls and the size budgets name things the docs already define for Diego; they describe results to check, not how to build them.
 - Items marked incomplete require spec updates before `/speckit-clarify` or `/speckit-plan`

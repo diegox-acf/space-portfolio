@@ -143,7 +143,7 @@ Anatomy (all variants):
 
 ## Feed the void input
 
-Single-line field with a monospace placeholder ("type anything; the void will take it") and the note "nothing is sent anywhere". Enter submits; max ~60 characters.
+Single-line field with a monospace placeholder ("type anything; the void will take it") and the note "nothing is sent anywhere". Enter submits; max ~60 characters. On a phone the keyboard closes after each text. On the plain page a small hole opens at the end of the field and swallows the letters ([D-116](../decisions.md)).
 
 ## Form controls
 

@@ -744,3 +744,29 @@ Study pages referenced below live in [explorations/](explorations/).
 - **Decided (Diego):** the button shows only "Enter" under 900 px, not only under 760 px. Phones and laptops look the same as before, and screen readers still hear "Enter the universe" everywhere.
 - **Follows from it:** while it loads behind a page, a tablet shows only the count, as a phone does.
 - **Amends** D-113.
+
+## /dev/null
+
+**D-116 · The trip, the stream and feeding the void (W1, V2, E2, K1, P2)** · 2026-12-26 · Picked by Diego in [space-dev-null-study.html](explorations/space-dev-null-study.html)
+- **Decided (Diego):**
+  - **W1 trip:** the launch warp's streaks again, in 2 seconds instead of 3, between the solar system and the black hole.
+  - **V2 stream:** old commits and abandoned projects drift in level and readable, and break up letter by letter at the disk's edge.
+  - **E2 feeding:** a fed text stays one line and is slurped in like a noodle, from its front end. It is no longer eaten letter by letter.
+  - **K1 phone:** the keyboard closes after each text and the sheet comes back, so the effect can be seen.
+  - **P2 plain page:** a small hole opens at the end of the text field and swallows the letters. No drawing on the page.
+- **Rejected:** W2 (into the hole), W3 (tunnel); V1 (curved lines), V3 (rings); E1 (letter by letter), E3 (paper slip); K2 (the sheet shrinks to the field and the keyboard stays); P1 (a small poster), P3 (message only).
+
+**D-117 · The gravity trap has no ring and no escape by hand (G2)** · 2026-12-26 · From the study and `/speckit-clarify` on feature 006
+- **Decided (Diego):**
+  - **No danger ring.** The pull begins before the disk, in empty space, and only the warning tells.
+  - **No escape by hand:** once pulled, neither steering nor boost helps. Picking a destination in the autopilot still frees the ship.
+  - **G2:** the ship stretches like the hero's letters on its way in, then S2 closes as picked (D-020).
+  - **It comes back beside Earth**, where every flight starts (D-097), not at the sun.
+- **Follows from it:** the ship slows down as it enters, so a fall takes 3 to 5 seconds at any speed and there is time to reach the autopilot; the warning names it. On the study page, a ship with boost fell in after 1.3 seconds. The land prompt shows farther out than the pull, and a ship nobody flies never drifts in.
+- **Rejected:** R1 (dashed ring), R2 (hazard tape), R3 (ring with arrows); the pull starting at the disk's edge; escaping with boost, always or from the outer half; G1 (S2 without the stretch).
+- **Amends** D-005 (respawn at the sun) and the ring in `design/world-3d.md`.
+
+**D-118 · `echo "…" > /dev/null` is drawn in characters (C2)** · 2026-12-26 · Picked by Diego in [space-dev-null-study.html](explorations/space-dev-null-study.html)
+- **Decided (Diego):** a small black hole made of characters appears on the amber screen, like `plot` (D-102); the letters circle it and fall in; the drawing goes away and `[ok] 0 bytes kept` prints.
+- **Why on the screen itself:** the scene behind the terminal is dimmed and paused (D-110), so an effect there would not be seen. It also works over the plain pages.
+- **Rejected:** C1 (a hole in the glass), C3 (the letters fade to dots).

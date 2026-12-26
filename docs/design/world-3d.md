@@ -26,7 +26,6 @@ Every model is generated in TypeScript from primitives and simple procedural geo
 | Skill constellations (Observatory) | `Points` for the skill stars (size by tier) + `LineSegments` for the `orange` joins; labels are DOM | – |
 | Orbit lines | One thin line per orbit: the real ellipse drawn through the log scale, faint `cream` | – |
 | Kuiper belt | `InstancedMesh` of the asteroid variants past Neptune | as the asteroids |
-| Gravity-trap ring | Flat dashed ring around the black hole (ring geometry + dash shader), `red` | < 200 |
 | Planet 404 (Planet Nine, [D-086](../decisions.md)) | Lumpy sphere + little flag | 1k |
 
 Total in view stays well under the 150k-triangle budget. Effects (warp streaks, ship exhaust, eaten letters, the hero asteroid's trail and shards) are not models; the hero asteroid itself is one asteroid variant; they live in their feature files.
