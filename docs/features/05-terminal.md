@@ -85,7 +85,7 @@ A working 70s **front-panel console (T4)** that navigates the whole site by comm
 - [x] `open` powers the console off, then lands with the card open in the universe, and goes to the page in plain view; `cat` prints and stays; `cd` only changes the folder.
 - [x] DATA lamps reflect each key's bits; ADDRESS reflects history position.
 - [x] VT323 is not downloaded until the terminal opens; the terminal chunk is lazy-loaded.
-- [ ] Screen readers hear command output; keyboard only is enough for everything.
+- [x] Screen readers hear command output; keyboard only is enough for everything.
 - [x] Unit tests cover the command parser and the file system.
 
 ## Mobile

@@ -175,8 +175,8 @@
 - [x] T070 [P] Final reviews in parallel: `ecc:code-reviewer`, `ecc:a11y-architect` (dialog, live region, focus, touch, zoom) and `ecc:performance-optimizer` (first load, the pause, memory, the turning disk). Report only; pnpm only; `docs/` is the source of truth; no Playwright. Fix in the main session
 - [x] T071 Then `ecc:e2e-runner` to review the new specs for flakiness (report only); fix in the main session
 - [x] T072 Run every quickstart scenario that no automated test covers; update `specs/005-terminal/quickstart.md` if a step changed. Tick the acceptance criteria in `docs/features/05-terminal.md`, and update `pnpm check:size` in `CLAUDE.md` and the pause rule in `.claude/skills/r3f-scene/SKILL.md`
-- [ ] T073 Diego's device checks on the preview (quickstart › By hand), with an OK to push first: the look (SC-011), a screen reader pass, the flight as smooth after closing as before (FR-028)
-- [ ] T074 With Diego's OK, the full Playwright run (`pnpm test:e2e`), with low resources if the PC is in use; fix any failure and record the results for the pull request
+- [x] T073 Diego's device checks on the preview (quickstart › By hand), with an OK to push first: the look (SC-011), a screen reader pass, the flight as smooth after closing as before (FR-028)
+- [x] T074 With Diego's OK, the full Playwright run (`pnpm test:e2e`), with low resources if the PC is in use; fix any failure and record the results for the pull request. **2026-12-26:** 953 passed, 87 skipped by design (laptop-only or phone-only), and one test in `terminal.spec.ts` passed only on its second try, at both sizes. The test pressed `>_` while "Enter the universe" joined the header; it now waits for that button, and passes 80 times in a row
 - [ ] T075 Run `/speckit-converge`; implement any tasks it appends
 - [ ] T076 Diego approves feature 05; update the status lines in `CLAUDE.md` and `docs/README.md`; then the commit, push and pull request into `main` when Diego asks
 
@@ -266,3 +266,9 @@ From `docs/engineering/sdd-workflow.md`:
 | **T017, T018** (the history step, and the universe stepping aside) | `xhigh`, for those tasks only |
 | **T046, T047** (`open` from every state) | `xhigh`, for those tasks only |
 | **T055, T056** (the phone layout above its keyboard) | `xhigh`, for those tasks only |
+
+---
+
+## Phase 8: Convergence
+
+- [ ] T077 Settle the lines of text on small phones, before T076: SC-006 asks for 18, or 10 with the keyboard open, on any phone in portrait. Measured at a Pixel 7's size: 29, and 16 with 300 px of keyboard. At an iPhone 15's: 21, and 6 with an assumed 336 px. An iPhone SE has about 16 without the keyboard once Safari's bars are counted. With Diego's choice, change SC-006 (docs first) or the layout, with a test at that size, per SC-006 (partial)
