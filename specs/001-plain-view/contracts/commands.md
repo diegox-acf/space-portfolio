@@ -42,4 +42,4 @@ One line per page type with its Brotli script size. Exit code 1 if any page is o
 
 ## CI
 
-One workflow, on pull requests and on pushes to `main`, in this order: install with the frozen lockfile, audit, lint and format, type check, unit and component tests, build, size check, Playwright with axe. One failing step fails the run, and the branch rule blocks the merge.
+One workflow, on pull requests and on pushes to `main`, in this order: install with the frozen lockfile, audit, lint and format, type check, unit and component tests, build, size check, Playwright with axe. Playwright runs beside the other steps, on ten machines with a tenth of the tests each. One failing step fails the run: the last job, `check`, then fails, and the branch rule blocks the merge.
