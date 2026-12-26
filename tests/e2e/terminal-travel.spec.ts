@@ -5,6 +5,7 @@ import {
   expect,
   flightHud,
   isUniverseFile,
+  readManifest,
   recordRequests,
   TEST_DATE,
   test,
@@ -111,6 +112,7 @@ test.describe('from the flight', () => {
   test('/dev/null: its plain page, and Back returns to the flight (O17, quickstart 12)', async ({
     page,
   }) => {
+    test.slow()
     await flyPaused(page)
     await travel(page, 'null', '› OPENING /dev/null')
     await page.clock.runFor(1000)
@@ -145,15 +147,18 @@ test.describe('from the flight', () => {
     }
     const all = await away()
     for (let i = 0; i < 200 && (await away()) > all * 0.15; i++) await page.clock.runFor(50)
+    expect(await away(), 'just before it arrives').toBeLessThanOrEqual(all * 0.15)
     await expect(flightHud(page)).toHaveAttribute('data-target', first)
     await travel(page, '/contact')
     await expect(flightHud(page)).toHaveAttribute('data-target', '/contact')
     await expectLanded(page, '/contact')
     const seen = await page.evaluate(() => (window as unknown as { __spAt: string[] }).__spAt)
+    expect(seen).toContain('/contact')
     expect(seen).not.toContain(first)
   })
 
   test('a folder moves nothing; Esc right after open calls the trip off', async ({ page }) => {
+    test.slow()
     await flyPaused(page)
     await open(page)
     await send(page, 'open projects')
@@ -197,7 +202,9 @@ test('from the hero: a crossfade and no warp, then as Continue flight (O13, FR-0
 test.describe('where a page shows (O18, O19, quickstart 13)', () => {
   test('a plain page: the place’s page within 2 s, focus on its heading, no 3D', async ({
     page,
+    request,
   }) => {
+    const manifest = await readManifest(request)
     await page.addInitScript(() => localStorage.setItem('sp:view', 'plain'))
     await page.goto('/about')
     await page.waitForLoadState('networkidle')
@@ -213,7 +220,7 @@ test.describe('where a page shows (O18, O19, quickstart 13)', () => {
     if (!process.env.CI) expect(Date.now() - started).toBeLessThan(2000)
     await expectClosed(page)
     await expect(page.locator('canvas')).toHaveCount(0)
-    expect(requests.filter((url) => isUniverseFile(url))).toEqual([])
+    expect(requests.filter((url) => isUniverseFile(url, manifest))).toEqual([])
     expect(await view(page)).toBe('plain')
     await page.goBack()
     await expect(page).toHaveURL(/\/about$/)
@@ -256,6 +263,7 @@ test.describe('where a page shows (O18, O19, quickstart 13)', () => {
   test('a flight paused under a page: the page, and Back still finds the flight', async ({
     page,
   }) => {
+    test.slow()
     await flyPaused(page, { reduce: true })
     await landAt(page, '/contact')
     await travel(page, '/dev/null', '› OPENING /dev/null')

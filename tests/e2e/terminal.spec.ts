@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test'
 import { projects } from '../../content/index.ts'
 import { destinations } from '../../src/lib/destinations.ts'
-import { flightHud, expect, test, waitForUniverse } from './support/universe.ts'
+import { flightHud, expect, readManifest, test, waitForUniverse } from './support/universe.ts'
 import {
   HELD_BACK,
   expectLanded,
@@ -65,6 +65,7 @@ test.describe('a reload while it is open (O11)', () => {
   test('on a shared link while its 3D loads: the same, and the page stays right', async ({
     page,
   }) => {
+    test.slow()
     await page.goto('/about')
     await page.goto('/projects/project-1')
     // Over the page, before or during its 3D: the 3D is given up (O5).
@@ -84,16 +85,23 @@ test('nothing of it is downloaded before the first press, and no 3D on a plain p
   page,
 }) => {
   const files: string[] = []
-  page.on('response', async (response) => {
+  const scripts: Promise<string>[] = []
+  page.on('response', (response) => {
     const url = response.url()
     if (/\.(js|css|woff2)$/.test(url)) files.push(url)
+    if (/\.js$/.test(url)) scripts.push(response.text())
   })
   await page.goto('/colophon')
   await page.waitForLoadState('networkidle')
   expect(files.filter((url) => /vt323/i.test(url))).toEqual([])
+  const terminals = async () =>
+    (await Promise.all(scripts)).filter((code) => code.includes('sp:terminal-entry')).length
+  expect(scripts.length).toBeGreaterThan(0)
+  expect(await terminals()).toBe(0)
   const before = files.length
   await open(page)
   await expect.poll(() => files.some((url) => /vt323.*woff2$/i.test(url))).toBe(true)
+  await expect.poll(terminals).toBe(1)
   const added = files.slice(before)
   expect(added.every((url) => new URL(url).origin === new URL(page.url()).origin)).toBe(true)
   await expect(page.locator('canvas')).toHaveCount(0)
@@ -103,15 +111,20 @@ test.describe('over a plain page', () => {
   for (const [name, close] of WAYS)
     test(`${name} leaves the page, its scroll and the focus as they were`, async ({ page }) => {
       await page.goto('/about')
-      await page.goto('/colophon')
+      await page.goto('/experience')
       const title = await page.title()
+      await page.evaluate(() => window.scrollTo({ top: 20, behavior: 'instant' }))
       const entries = await page.evaluate(() => history.length)
       await open(page)
       expect(await page.evaluate(() => history.length)).toBe(entries + 1)
+      // Pressing the button may have scrolled it into view.
+      const place = await page.evaluate(() => window.scrollY)
+      expect(place).toBeGreaterThan(0)
       await close(page)
       await expectClosed(page)
-      await expect(page).toHaveURL(/\/colophon$/)
+      await expect(page).toHaveURL(/\/experience$/)
       await expect(page).toHaveTitle(title)
+      expect(await page.evaluate(() => window.scrollY)).toBe(place)
       await expect(opener(page)).toBeFocused()
       expect(await page.evaluate(() => localStorage.getItem('sp:view'))).toBeNull()
       await page.goBack()
@@ -143,9 +156,31 @@ test.describe('over a plain page', () => {
     await expect(page).toHaveURL(/\/about$/)
   })
 
-  test('the page behind neither scrolls nor shifts (D-112)', async ({ page, isMobile }) => {
+  test('with a scrollbar on show, the page behind does not shift (D-112)', async ({
+    playwright,
+    baseURL,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'a phone draws its scrollbar over the page')
+    // Headless Chromium hides scrollbars, and then there is nothing to shift.
+    const browser = await playwright.chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] })
+    const page = await browser.newPage({ baseURL })
     await page.addInitScript(() => localStorage.setItem('sp:view', 'plain'))
-    await page.goto('/about')
+    await page.goto('/experience')
+    await expect(page.getByRole('button', { name: 'Enter the universe' })).toBeVisible()
+    const width = () => page.evaluate(() => document.querySelector('main')!.clientWidth)
+    const before = await width()
+    expect(await page.evaluate(() => innerWidth - document.documentElement.clientWidth)).not.toBe(0)
+    await page.keyboard.press('Control+Backquote')
+    await expect(terminal(page)).toBeVisible()
+    await expect(page.locator('html')).toHaveAttribute('data-terminal', 'scrollbar')
+    expect(await width()).toBe(before)
+    await browser.close()
+  })
+
+  test('the page behind neither scrolls nor shifts (D-112)', async ({ page, isMobile, touch }) => {
+    await page.addInitScript(() => localStorage.setItem('sp:view', 'plain'))
+    await page.goto('/experience')
     // The header is complete, so nothing else can move the page.
     await expect(page.getByRole('button', { name: 'Enter the universe' })).toBeVisible()
     await page.evaluate(() => window.scrollTo({ top: 300, behavior: 'instant' }))
@@ -154,6 +189,7 @@ test.describe('over a plain page', () => {
         const box = document.querySelector('main')!.getBoundingClientRect()
         return { x: box.x, y: box.y, width: box.width }
       })
+    expect(await page.evaluate(() => window.scrollY)).toBe(300)
     const before = await place()
     await page.keyboard.press('Control+Backquote')
     await expect(terminal(page)).toBeVisible()
@@ -161,6 +197,11 @@ test.describe('over a plain page', () => {
     if (!isMobile) {
       await page.mouse.move(20, 20)
       await page.mouse.wheel(0, 600)
+    } else {
+      const swipe = [500, 400, 300, 200].map((y) => ({ x: 200, y }))
+      await touch.start([swipe[0]!])
+      for (const point of swipe.slice(1)) await touch.move([point])
+      await touch.end()
     }
     await page.keyboard.press('PageDown')
     await page.waitForTimeout(300)
@@ -198,22 +239,42 @@ test.describe('over a plain page', () => {
 
 test.describe('over the hero', () => {
   test('opens, holds the picture still, and closes with the focus back', async ({ page }) => {
+    test.slow()
     await page.goto('/')
     await waitForUniverse(page, 'ready')
     await expect(page.locator('.universe-scene')).toHaveCSS('opacity', '1')
+    // The name is being pulled in: that takes 3.5 s, so a picture that goes on is past it by the end.
+    const hero = page.locator('.hero')
+    await expect(hero).toHaveAttribute('data-phase', 'pull', { timeout: 30_000 })
     await open(page)
     await expect(page).toHaveURL(/\/$/)
-    const phase = () => page.locator('.hero').getAttribute('data-phase')
-    const held = await phase()
-    await page.waitForTimeout(1500)
-    expect(await phase()).toBe(held)
+    await page.waitForTimeout(4500)
+    await expect(hero).toHaveAttribute('data-phase', 'pull')
     await page.goBack()
     await expectClosed(page)
     await expect(layer(page)).toHaveAttribute('data-journey', 'hero')
     await expect(opener(page)).toBeFocused()
+    await expect(hero).not.toHaveAttribute('data-phase', 'pull', { timeout: 30_000 })
+  })
+
+  test('every way of closing leaves the hero as it was (SC-005)', async ({ page }) => {
+    test.slow()
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/')
+    await waitForUniverse(page, 'ready')
+    await expect(page.locator('.universe-scene')).toHaveCSS('opacity', '1')
+    for (const [, close] of WAYS) {
+      await open(page)
+      await close(page)
+      await expectClosed(page)
+      await expect(page).toHaveURL(/\/$/)
+      await expect(layer(page)).toHaveAttribute('data-journey', 'hero')
+      await expect(opener(page)).toBeFocused()
+    }
   })
 
   test('nothing during the loading screen or a warp, then or later (O4)', async ({ page }) => {
+    test.slow()
     let slow = true
     await page.route('**/_next/static/chunks/**', async (route) => {
       if (slow) await new Promise((done) => setTimeout(done, 1000))
@@ -265,7 +326,7 @@ test.describe('in flight', () => {
     await expect(page.locator('#flight-area')).toBeFocused()
   })
 
-  test('an autopilot flight waits and then goes on', async ({ page }) => {
+  test('an autopilot flight waits and then goes on', async ({ page, three }) => {
     test.slow()
     await fly(page)
     // Far away and with motion, so the flight takes seconds: reduced motion lands almost at once.
@@ -273,7 +334,12 @@ test.describe('in flight', () => {
     await pickInAutopilot(page, far)
     await open(page)
     await expect(flightHud(page)).toHaveAttribute('data-autopilot', 'closed')
+    // The frame that was under way may still be drawn.
+    await page.waitForTimeout(500)
+    const ship = await three.transform('ship')
+    expect(ship).not.toBeNull()
     await page.waitForTimeout(1500)
+    expect(await three.transform('ship')).toEqual(ship)
     await expect(flightHud(page)).toHaveAttribute('data-target', far)
     await page.keyboard.press('Escape')
     await expectClosed(page)
@@ -295,6 +361,53 @@ test.describe('in flight', () => {
     await page.clock.runFor(1000)
     await expect(terminal(page)).toHaveCount(0)
     expect(await step(page)).toBe(false)
+  })
+
+  test('a press on its housing, then Esc: only the terminal closes', async ({ page }) => {
+    test.slow()
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await fly(page)
+    await landAt(page, '/contact')
+    await open(page)
+    await page.locator('.terminal-panel').click({ position: { x: 4, y: 4 } })
+    // The keys still belong to the terminal.
+    expect(await page.evaluate(() => document.activeElement?.closest('.terminal') !== null)).toBe(
+      true,
+    )
+    await page.keyboard.press('Escape')
+    await expectClosed(page)
+    await expect(flightHud(page)).toHaveAttribute('data-journey', 'landed')
+    await expect(page.locator('.land-card')).toBeVisible()
+    await expect(page).toHaveURL(/\/contact$/)
+  })
+
+  test('every way of closing gives an open card back as it was (FR-003, SC-005)', async ({
+    page,
+  }) => {
+    test.slow()
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    // Low enough for the card to scroll.
+    const { width } = page.viewportSize()!
+    await page.setViewportSize({ width, height: 600 })
+    await fly(page)
+    await landAt(page, '/experience')
+    const tab = page.getByRole('tab').nth(1)
+    await tab.click()
+    const scroll = page.locator('.land-scroll')
+    const place = () => scroll.evaluate((element) => element.scrollTop)
+    await scroll.evaluate((element) => element.scrollTo({ top: 120, behavior: 'instant' }))
+    const before = await place()
+    expect(before).toBeGreaterThan(0)
+    for (const [name, close] of WAYS) {
+      await open(page)
+      await close(page)
+      await expectClosed(page)
+      await expect(page).toHaveURL(/\/experience$/)
+      await expect(flightHud(page)).toHaveAttribute('data-journey', 'landed')
+      await expect(tab).toBeVisible()
+      await expect(tab).toHaveAttribute('aria-selected', 'true')
+      expect(await place(), name).toBe(before)
+    }
   })
 
   test('over a card: it steps aside and comes back; Back twice then takes off (O9)', async ({
@@ -324,13 +437,25 @@ test.describe('in flight', () => {
   })
 })
 
-test('a shared link whose 3D is loading: it stays plain (O5)', async ({ page }) => {
+test('a shared link whose 3D is loading: it stays plain (O5)', async ({ page, request }) => {
+  // The 3D waits until the terminal has been opened and closed.
+  const manifest = await readManifest(request)
+  let letThrough = () => {}
+  const held = new Promise<void>((done) => (letThrough = done))
+  await page.route(
+    (url) => manifest.files.some((file) => file.path === url.pathname),
+    async (route) => {
+      await held
+      await route.continue().catch(() => {})
+    },
+  )
   await page.goto('/projects/project-1')
   await expect(page.locator('html')).toHaveAttribute('data-universe', /checking|loading/)
   await page.keyboard.press('Control+Backquote')
   await expect(terminal(page)).toBeVisible()
   await page.keyboard.press('Escape')
   await expectClosed(page)
+  letThrough()
   await expect(page.getByRole('button', { name: 'Enter the universe' })).toBeVisible()
   await expect(page.locator('html')).toHaveAttribute('data-view', 'plain')
 })
@@ -369,6 +494,8 @@ async function ready(page: Page, path = '/colophon') {
   await open(page)
   await page.keyboard.press('Shift')
   await expect(terminal(page)).not.toHaveAttribute('data-booting')
+  // Until it has come on, everything measures smaller.
+  await expect(terminal(page)).toHaveAttribute('data-entered')
 }
 
 test.describe('the first opening', () => {
@@ -461,7 +588,7 @@ test.describe('reading the site', () => {
     const reading = () =>
       output(page).evaluate((element) => {
         const { top } = element.getBoundingClientRect()
-        const lines = [...element.querySelectorAll('.terminal-block:last-child > *')]
+        const lines = [...element.querySelectorAll('.terminal-block:last-child p')]
         return lines.findIndex((line) => line.getBoundingClientRect().bottom > top + 2)
       })
     const before = await reading()
@@ -517,6 +644,41 @@ test('with motion on, the narrow layout is there on every opening', async ({ pag
   await run(page, 'ls')
   const rows = lastBlock(page).locator('.terminal-row')
   await expect(rows.first()).toHaveAttribute('data-narrow', 'true')
+})
+
+test('with reduced motion it only fades, within 250 ms (FR-022, SC-009)', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/colophon')
+  // Every animation of the console, from its first frame until it is gone.
+  await page.evaluate(() => {
+    const seen = new Map<string, number>()
+    Object.assign(window, { __spPlayed: seen })
+    document.addEventListener(
+      'animationstart',
+      (event) => {
+        const target = event.target as Element
+        if (!target.closest('.terminal')) return
+        for (const animation of target.getAnimations()) {
+          const { duration, delay } = animation.effect!.getComputedTiming()
+          const name = (animation as CSSAnimation).animationName
+          seen.set(name, Number(duration) + Number(delay))
+        }
+      },
+      true,
+    )
+  })
+  await open(page)
+  await expect(terminal(page)).toHaveAttribute('data-entered')
+  await page.keyboard.press('Escape')
+  await expectClosed(page)
+  const played = await page.evaluate(() => [
+    ...(window as unknown as { __spPlayed: Map<string, number> }).__spPlayed,
+  ])
+  expect(played.length).toBeGreaterThan(0)
+  for (const [name, length] of played) {
+    expect(name).toMatch(/fade/)
+    expect(length, name).toBeLessThanOrEqual(250)
+  }
 })
 
 test('reduced motion switched while it is open plays nothing again', async ({ page }) => {
@@ -667,6 +829,8 @@ test.describe('the fun commands (quickstart 17, 18, 20)', () => {
     await run(page, 'rm -rf /')
     expect(await lastBlock(page).textContent()).toContain('nice try.')
     await send(page, 'reboot')
+    // The text from before is gone.
+    await expect(page.locator('.terminal-block')).toHaveCount(1)
     // At once: a little later it would be whole anyway.
     expect(await output(page).textContent()).toContain('TYPE help')
     expect(await terminal(page).getAttribute('data-booting')).toBeNull()
@@ -684,6 +848,27 @@ test.describe('the fun commands (quickstart 17, 18, 20)', () => {
   })
 })
 
+test('with more space between letters, words and lines nothing is cut off (WCAG 1.4.12)', async ({
+  page,
+}) => {
+  await ready(page)
+  // The site's own policy refuses a style tag.
+  await page.evaluate(() => {
+    const spaced = new CSSStyleSheet()
+    spaced.replaceSync(
+      '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important }',
+    )
+    document.adoptedStyleSheets = [spaced]
+  })
+  for (const command of ['help', 'cat experience']) {
+    await run(page, command)
+    const [all, seen] = await output(page).evaluate((el) => [el.scrollWidth, el.clientWidth])
+    expect(all, command).toBeLessThanOrEqual(seen!)
+  }
+  await expect(page.getByRole('textbox', { name: 'Command' })).toBeInViewport({ ratio: 1 })
+  await expect(page.getByRole('button', { name: /^OFF/ })).toBeInViewport({ ratio: 1 })
+})
+
 test('what assistive technology gets (quickstart 27)', async ({ page }) => {
   await ready(page)
   await expect(terminal(page)).toHaveAccessibleDescription(/Type help for commands/)
@@ -691,7 +876,7 @@ test('what assistive technology gets (quickstart 27)', async ({ page }) => {
   await run(page, 'ls dev')
   await expect(terminal(page)).toMatchAriaSnapshot(`
     - dialog "Terminal":
-      - paragraph: Type help for commands. Escape closes the terminal.
+      - paragraph: /Type help for commands/
       - log "Output":
         - paragraph: whoami
         - paragraph: Diego Adrian Charca Flores

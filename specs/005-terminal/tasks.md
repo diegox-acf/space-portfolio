@@ -173,7 +173,7 @@
 ## Phase 7: Polish & cross-cutting
 
 - [x] T070 [P] Final reviews in parallel: `ecc:code-reviewer`, `ecc:a11y-architect` (dialog, live region, focus, touch, zoom) and `ecc:performance-optimizer` (first load, the pause, memory, the turning disk). Report only; pnpm only; `docs/` is the source of truth; no Playwright. Fix in the main session
-- [ ] T071 Then `ecc:e2e-runner` to review the new specs for flakiness (report only); fix in the main session
+- [x] T071 Then `ecc:e2e-runner` to review the new specs for flakiness (report only); fix in the main session
 - [x] T072 Run every quickstart scenario that no automated test covers; update `specs/005-terminal/quickstart.md` if a step changed. Tick the acceptance criteria in `docs/features/05-terminal.md`, and update `pnpm check:size` in `CLAUDE.md` and the pause rule in `.claude/skills/r3f-scene/SKILL.md`
 - [ ] T073 Diego's device checks on the preview (quickstart › By hand), with an OK to push first: the look (SC-011), a screen reader pass, the flight as smooth after closing as before (FR-028)
 - [ ] T074 With Diego's OK, the full Playwright run (`pnpm test:e2e`), with low resources if the PC is in use; fix any failure and record the results for the pull request
