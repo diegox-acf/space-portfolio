@@ -748,6 +748,10 @@ describe('what moves after a command', () => {
   test.each<[string, () => void]>([
     ['a key', () => fireEvent.keyDown(line(), { key: 'a' })],
     ['a tap', () => fireEvent.pointerDown(output())],
+    [
+      'a tap beside the screen',
+      () => fireEvent.pointerDown(document.querySelector('.terminal-panel')!),
+    ],
     ['text that comes without a key', () => fireEvent.change(line(), { target: { value: 'a' } })],
     [
       'a hidden tab',
@@ -805,7 +809,8 @@ describe('what moves after a command', () => {
       expect(
         (node.parentElement ?? (node as Element)).closest('[aria-hidden="true"]'),
       ).not.toBeNull()
-    expect(screen.getByRole('img', { name: /^The black hole/ })).toBeInTheDocument()
+    // Text, so that it is read when it joins the live region.
+    expect(screen.getByText(/^The black hole with its bright disk/)).toHaveClass('sr-only')
   })
 
   test('the panic comes line by line and ends within 3 s', () => {
@@ -836,8 +841,12 @@ describe('what moves after a command', () => {
   test('Enter still held down from the command itself stops nothing', () => {
     show()
     enter('rm -rf /')
-    fireEvent.keyDown(line(), { key: 'Enter', repeat: true })
+    // Unless it is prevented, the browser submits the line again.
+    expect(fireEvent.keyDown(line(), { key: 'Enter', repeat: true })).toBe(false)
     expect(last()).not.toHaveTextContent(PANIC)
+    enter('reboot')
+    fireEvent.keyDown(line(), { key: 'Enter', repeat: true })
+    expect(screen.getByRole('dialog')).toHaveAttribute('data-booting')
   })
 
   test('with reduced motion: the disk still, the panic whole', () => {
@@ -891,11 +900,28 @@ describe('what moves after a command', () => {
     expect(output()).toHaveTextContent('TYPE help FOR COMMANDS')
   })
 
-  test('on a phone, plot has its chip', () => {
+  test('on a phone, plot has its chip, and each one turns for its whole time', () => {
     device = { laptop: false, touch: true, reduce: false }
     show()
-    fireEvent.click(screen.getByRole('button', { name: 'plot' }))
+    const chip = () => screen.getByRole('button', { name: 'plot' })
+    fireEvent.click(chip())
+    pass(plot - 500)
+    fireEvent.click(chip())
+    pass(plot - 1500)
     expect(turns()).toBe(true)
+    pass(500)
+    expect(turns()).toBe(false)
+  })
+
+  test('PageUp during the panic only ends it: the text stays where it comes', () => {
+    show()
+    withMore()
+    enter('rm -rf /')
+    const page = vi.fn()
+    screen.getByRole('dialog').parentElement!.addEventListener('keydown', page)
+    expect(fireEvent.keyDown(line(), { key: 'PageUp' })).toBe(false)
+    expect(last()).toHaveTextContent(PANIC)
+    expect(page).not.toHaveBeenCalled()
   })
 })
 
@@ -929,11 +955,27 @@ describe('Tab', () => {
     expect(blocks()).toHaveLength(before)
     await userEvent.keyboard('{Tab}')
     expect(last()).toHaveTextContent('plot patch')
-    // Another line starts over.
-    await typeIn('l{Backspace}a{Backspace}')
+    // Listed: once is enough.
+    await userEvent.keyboard('{Tab}{Tab}')
+    expect(blocks()).toHaveLength(before + 1)
+    // Another line starts over, also one that comes back.
     await userEvent.clear(line())
     await typeIn('c{Tab}')
     expect(blocks()).toHaveLength(before + 1)
+    await userEvent.keyboard('{Enter}{ArrowUp}{Tab}')
+    expect(line()).toHaveValue('c')
+    expect(blocks()).toHaveLength(before + 2)
+  })
+
+  test('says what it completed, for those who can’t see the line change', async () => {
+    show()
+    const says = () => screen.getByRole('status').textContent
+    await typeIn('who')
+    expect(says()).toBe('')
+    await userEvent.keyboard('{Tab}')
+    expect(says()).toBe('whoami')
+    await userEvent.keyboard('x')
+    expect(says()).toBe('')
   })
 
   test('no match: nothing, and the focus stays', async () => {

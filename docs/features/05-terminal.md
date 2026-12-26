@@ -57,6 +57,7 @@ A working 70s **front-panel console (T4)** that navigates the whole site by comm
 | `whoami` | Short profile: full name, nickname, tagline |
 | `plot` | Draw the black hole as shaded ASCII art; its disk turns for six seconds ([D-102](../decisions.md)) |
 | `patch` | Draw DIEGO✦ in big ASCII letters, with the year ([D-102](../decisions.md)) |
+| `echo "…"` | Print the text |
 | `echo "…" > /dev/null` | The text is eaten by the black hole (feature 06 effect; never leaves the browser) |
 | `date` | Date, and tonight's sky summary once feature 09 exists |
 | `colophon` | How the site is built: the same text as the `/colophon` page (feature 01) |

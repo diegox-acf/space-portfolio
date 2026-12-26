@@ -166,7 +166,7 @@
 - [x] T066 [US4] Add the remaining commands and the effects `reboot` and `animate` (data-model.md › Command: `Result.animate`) to `src/terminal/commands.ts`, and the `plot` chip to `src/terminal/chips.ts`, until T060 passes
 - [x] T067 [US4] Play the disk and the panic in `src/terminal/output.tsx`, and complete with Tab in `src/terminal/command-line.tsx`, until T062 passes
 - [ ] T068 [US4] Run the checks as in T022, then terminal, terminal-phone and a11y one at a time
-- [ ] T069 [US4] Review: `ecc:typescript-reviewer` and `ecc:react-reviewer` in parallel (report only); fix in the main session
+- [x] T069 [US4] Review: `ecc:typescript-reviewer` and `ecc:react-reviewer` in parallel (report only); fix in the main session
 
 ---
 

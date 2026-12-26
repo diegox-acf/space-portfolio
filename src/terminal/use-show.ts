@@ -10,25 +10,26 @@ const LAST = PANIC.length - 1
 
 /** `still`: nothing may move, for reduced motion or because it powers off. */
 export function useShow(still: boolean) {
-  const [show, setShow] = useState<Show | null>(null)
+  /** A new object each time: a second `plot` has its own six seconds. */
+  const [show, setShow] = useState<{ what: Show } | null>(null)
   /** The last line of the panic that is printed. */
   const [at, setAt] = useState(LAST)
   // It ends for good: it doesn't go on when motion is allowed again.
   if (show && still) setShow(null)
 
   const play = useCallback((what: Show) => {
-    setShow(what)
+    setShow({ what })
     setAt(0)
   }, [])
   const stop = useCallback(() => setShow(null), [])
 
   useEffect(() => {
-    if (show !== 'plot') return
+    if (show?.what !== 'plot') return
     const timer = setTimeout(stop, plot)
     return () => clearTimeout(timer)
   }, [show, stop])
   useEffect(() => {
-    if (show !== 'panic') return
+    if (show?.what !== 'panic') return
     const next = at + 1
     const timer = setTimeout(
       () => (next < LAST ? setAt(next) : stop()),
@@ -43,11 +44,11 @@ export function useShow(still: boolean) {
     return () => document.removeEventListener('visibilitychange', onHidden)
   }, [show, stop])
 
-  const upTo: Step | undefined = show === 'panic' && !still ? { line: at } : undefined
+  const upTo: Step | undefined = show?.what === 'panic' && !still ? { line: at } : undefined
   return {
     play,
     stop,
-    turning: show === 'plot' && !still,
+    turning: show?.what === 'plot' && !still,
     /** What is printed of the last block; all of it when undefined. */
     upTo,
     step: upTo?.line ?? LAST,

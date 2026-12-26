@@ -179,6 +179,7 @@ A curious developer types `plot` and gets the black hole in characters, with its
 | `whoami` | Full name, nickname and the still tagline |
 | `plot` | The shaded black hole; the disk turns for six seconds ([D-102](../../docs/decisions.md)) |
 | `patch` | DIEGO✦ in big letters with the year ([D-102](../../docs/decisions.md)) |
+| `echo "…"` | The text |
 | `echo "…" > /dev/null` | `[ok] 0 bytes kept` |
 | `date` | Today's date |
 | `colophon` | The same text as the `/colophon` page |

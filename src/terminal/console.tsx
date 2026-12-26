@@ -51,6 +51,9 @@ import './terminal.css'
 export const TERMINAL_MARKER = 'sp:terminal-entry'
 
 const tree = buildTree({ projects, experiments, extras, roles, stack, nowItems })
+/** No line of text: the matches are listed already. */
+const LISTED = '\n'
+
 const touch = () => window.matchMedia('(pointer: coarse)').matches
 
 /** Keys that would do something else than finish the boot log. */
@@ -202,19 +205,41 @@ export function Console({ phase, here, onExit, onGone, onTravel }: ConsoleProps)
     [execute, session, depart, rest],
   )
 
-  /** The line after the last Tab: the next one on it lists the matches. */
+  /** The line after a first Tab: a second one on it lists the matches, once. */
   const tabbed = useRef<string | null>(null)
+  /** What Tab made of the line, for screen readers: they don't hear it change by itself. */
+  const [completion, setCompletion] = useState('')
   const onComplete = () => {
     const { line: completed, matches } = complete(typed, { tree, cwd })
-    if (completed === typed && tabbed.current === typed && matches.length > 1)
+    if (completed !== typed) {
+      tabbed.current = completed
+      setTyped(completed)
+      setCompletion(completed.trim())
+    } else if (tabbed.current === null) tabbed.current = typed
+    else if (tabbed.current === typed && matches.length > 1) {
       session.getState().list(typed, [text(matches.join('  '), 'dim')])
-    tabbed.current = completed
-    setTyped(completed)
+      tabbed.current = LISTED
+    }
+  }
+  /** Another line: Tab starts over. */
+  const setLine = (line: string) => {
+    tabbed.current = null
+    setCompletion('')
+    setTyped(line)
   }
 
   const onKeyDownCapture = (event: KeyboardEvent) => {
-    // Enter held down is still the command that started it.
-    if (!event.repeat) stop()
+    // Enter held down is still the command that started all this.
+    if (event.repeat && event.key === 'Enter') {
+      event.preventDefault()
+      return
+    }
+    // The rest of the panic comes into view: turning the page as well would be undone.
+    if (show.upTo && event.key.startsWith('Page')) {
+      event.preventDefault()
+      event.stopPropagation()
+    }
+    stop()
     if (!boot.booting) return
     boot.finish()
     if (!ONLY_FINISH.includes(event.key)) return
@@ -266,6 +291,7 @@ export function Console({ phase, here, onExit, onGone, onTravel }: ConsoleProps)
       onAnimationEnd={onAnimation}
       onKeyDownCapture={onKeyDownCapture}
       onKeyDown={onKeyDown}
+      onPointerDown={onPointerDown}
       onKeyUp={(event) => event.stopPropagation()}
       // Android's back gesture, and any other close request.
       onCancel={(event) => {
@@ -282,10 +308,13 @@ export function Console({ phase, here, onExit, onGone, onTravel }: ConsoleProps)
       <p id="terminal-hint" className="sr-only">
         Type help for commands. Escape closes the terminal.
       </p>
+      <p role="status" className="sr-only">
+        {completion}
+      </p>
       <div className="terminal-dim" />
       <div className="terminal-console">
         <div className="terminal-bezel">
-          <div className="terminal-screen" onPointerDown={onPointerDown} onClick={onGlass}>
+          <div className="terminal-screen" onClick={onGlass}>
             <div className="terminal-picture">
               <span ref={probe} className="terminal-probe" aria-hidden="true">
                 {PROBE}
@@ -310,13 +339,12 @@ export function Console({ phase, here, onExit, onGone, onTravel }: ConsoleProps)
                   // Dictation and some phone keyboards write without a key press.
                   boot.finish()
                   stop()
-                  tabbed.current = null
-                  setTyped(line)
+                  setLine(line)
                 }}
                 onRun={() => {
-                  if (execute(typed)) setTyped('')
+                  if (execute(typed)) setLine('')
                 }}
-                onHistory={(way) => setTyped(session.getState()[way](typed))}
+                onHistory={(way) => setLine(session.getState()[way](typed))}
                 onComplete={onComplete}
                 onTurn={turn}
               />

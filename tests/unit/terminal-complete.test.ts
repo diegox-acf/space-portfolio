@@ -27,6 +27,15 @@ describe('commands', () => {
     expect(tab('hi').line).toBe('history ')
     expect(tab('c').matches).toEqual(['cd', 'cat', 'colophon', 'clear'])
   })
+  test('with nothing to add the line stays as typed', () => {
+    expect(tab('  P')).toEqual({ line: '  P', matches: ['plot', 'patch'] })
+    expect(tab('cat SAME').line).toBe('cat SAME')
+  })
+  test('never longer than the line may be', () => {
+    const line = `ls ${'-a '.repeat(65)}ab`
+    expect(line.length).toBe(200)
+    expect(tab(line)).toEqual({ line, matches: [] })
+  })
   test('sudo and rm are left to be found', () => {
     expect(COMMANDS).toHaveProperty('sudo')
     expect(tab('su')).toEqual({ line: 'su', matches: [] })

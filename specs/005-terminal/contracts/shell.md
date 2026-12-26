@@ -80,7 +80,7 @@ Any key or tap finishes it at once. A letter that finishes it is also typed, so 
 |---|---|
 | Enter | Runs the line |
 | ↑ · ↓ | Earlier and later commands; ↓ past the last gives back what was being typed |
-| Tab, with something typed | Completes a command, or a name after `ls`, `cd`, `cat`, `open`. Several matches: the common part, and a second Tab lists them. No match: nothing. A command or a place completes with a space after it, a folder with `/`. The list shows the line it was asked for, but nothing runs: history and chips stay as they are |
+| Tab, with something typed | Completes a command, or a name after `ls`, `cd`, `cat`, `open`. Several matches: the common part, and a second Tab lists them, once. No match: nothing. A command or a place completes with a space after it, a folder with `/`. The list shows the line it was asked for, but nothing runs: history and chips stay as they are |
 | Tab on an empty line, Shift+Tab | Moves the focus |
 | Space on an empty line, with MORE showing | The next screen |
 | PageDown · PageUp | The next or previous screen |

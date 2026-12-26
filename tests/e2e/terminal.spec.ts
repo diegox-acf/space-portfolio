@@ -643,8 +643,9 @@ test.describe('the fun commands (quickstart 17, 18, 20)', () => {
     await run(page, 'rm -rf /')
     expect(await lastBlock(page).textContent()).toContain('nice try.')
     await send(page, 'reboot')
-    await expect(output(page)).toContainText('LOADING UNIVERSE.......... OK')
-    await expect(terminal(page)).not.toHaveAttribute('data-booting')
+    // At once: a little later it would be whole anyway.
+    expect(await output(page).textContent()).toContain('TYPE help')
+    expect(await terminal(page).getAttribute('data-booting')).toBeNull()
   })
 
   test('at 320 px the drawings fit (quickstart 16)', async ({ page }) => {

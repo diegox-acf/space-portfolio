@@ -76,7 +76,9 @@ function LineView({
   if (line.kind === 'gap') return <p className="terminal-gap" aria-hidden="true" />
   if (line.kind === 'drawing')
     return (
-      <div role="img" aria-label={line.alt} className="terminal-drawing">
+      <div className="terminal-drawing">
+        {/* Text, not a label: a live region reads what is added to it. */}
+        <span className="sr-only">{line.alt}</span>
         <pre aria-hidden="true">
           {line.name === 'plot' ? (
             <Plot columns={columns} turning={turning} />

@@ -1,4 +1,5 @@
 // What Tab makes of the line (contracts/shell.md › Keys on the command line).
+import { terminal } from '../../tokens/generated/terminal.ts'
 import { COMMANDS, UNLISTED } from './commands.ts'
 import { isFolder, resolve, type Item, type Tree } from './tree.ts'
 
@@ -20,7 +21,20 @@ function common(names: readonly string[]): string {
 
 const shown = (item: Item, name = item.name) => (isFolder(item) ? `${name}/` : name)
 
-export function complete(line: string, { tree, cwd }: { tree: Tree; cwd: string }): Completion {
+interface Where {
+  tree: Tree
+  cwd: string
+}
+
+export function complete(line: string, where: Where): Completion {
+  const found = find(line, where)
+  if (found.line.length > terminal.limit.characters) return { line, matches: [] }
+  // Nothing to add: the line stays as typed, with its capitals and spaces.
+  const same = found.line.toLowerCase().trim() === line.toLowerCase().trim()
+  return same && found.matches.length > 1 ? { ...found, line } : found
+}
+
+function find(line: string, { tree, cwd }: Where): Completion {
   const nothing = { line, matches: [] }
   const [, verb = '', rest] = /^\s*(\S+)(\s[\s\S]*)?$/.exec(line) ?? []
   const command = verb.toLowerCase()

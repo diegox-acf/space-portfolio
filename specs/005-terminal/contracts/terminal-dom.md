@@ -19,6 +19,7 @@ All three have `aria-haspopup="dialog"`, `aria-keyshortcuts="Control+`"`, a tool
 ```text
 dialog.terminal  aria-label="Terminal"  aria-describedby=hint
 ├── p#hint.sr-only        "Type help for commands. Escape closes the terminal."
+├── p.sr-only role="status"  what Tab completed; empty otherwise
 ├── .terminal-dim         a press here does nothing
 └── .terminal-console
     ├── .terminal-screen
@@ -32,7 +33,7 @@ dialog.terminal  aria-label="Terminal"  aria-describedby=hint
 
 - **Input:** `type="text"`, at most 200 characters, no autocomplete, capitals, correction or spell check, `enterkeyhint="go"`.
 - **Pressable names** are buttons and links in the text, at least 24 px high. Only those of the last command are in the Tab order.
-- **A drawing** is `role="img"` with a label ("The black hole with its bright disk, drawn in characters", "DIEGO and a spark in big letters"); its characters are `aria-hidden`. The line under the patch is text.
+- **A drawing** has its description as hidden text, so the live region reads it (T069) ("The black hole with its bright disk, drawn in characters", "DIEGO and a spark in big letters"); its characters are `aria-hidden`. The line under the patch is text.
 - **The boot log** is `aria-hidden`.
 - **The Off button** (the power key) reads "OFF · ESC" on a laptop and "OFF" on a phone. Its name starts with that text and goes on ", turn off the terminal", so voice control and screen readers agree.
 
