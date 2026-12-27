@@ -84,7 +84,7 @@ Offset = −pointer (−1…1) × factor × max, with max **28 px** horizontal a
 
 **Ship cursor** — faces its direction of travel, halftone dot trail, settles to −125° (arrow angle) when still, docks on buttons. See [features/08-ship-cursor.md](../features/08-ship-cursor.md).
 
-**Ambient world motion** — planets spin and orbit slowly, asteroids tumble, station lights blink, probes drift. All `linear` loops, paused when the tab is hidden.
+**Ambient world motion** — planets spin and orbit slowly, asteroids tumble, station lights blink, probes drift. The breaks in the comet's tail lines drift away from its head, with a denser puff about every ten seconds ([D-123](../decisions.md)). All `linear` loops, paused when the tab is hidden.
 
 ## Reduced motion
 
@@ -100,7 +100,7 @@ Offset = −pointer (−1…1) × factor × max, with max **28 px** horizontal a
 | Hover scale, stamps | Off; colour and outline changes stay |
 | Terminal power-on | Fade |
 | Terminal `plot` | Still drawing |
-| Ambient world loops | Orbits continue very slowly (they show position); tumbling and blinking stop |
+| Ambient world loops | Orbits continue very slowly (they show position); tumbling and blinking stop, and the comet's tails hold still |
 
 ## Engineering rules
 

@@ -128,7 +128,7 @@ Fixed in the feature 01 plan. `app/`, `content/`, `tokens/`, `scripts/`, `src/ui
 
 ## Persistence
 
-`localStorage` only, prefixed `sp:` — `sp:view`, `sp:motion`, `sp:muted`, `sp:cursor`, `sp:camera`, `sp:last`, `sp:found404`, `sp:hints`. No cookies; no backend.
+`localStorage` only, prefixed `sp:` — `sp:view`, `sp:motion`, `sp:muted`, `sp:cursor`, `sp:camera`, `sp:last`, `sp:found404`, `sp:hints`, `sp:now` (the slugs of the now items seen on this device, [D-124](../decisions.md)). No cookies; no backend.
 
 ## Failure handling
 

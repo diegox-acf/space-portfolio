@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Comet study · feature 07</title>
+<style>
+  :root{
+    --sky:#141c38;--horizon:#2f3f6e;--cream:#f3e6c8;--paper:#fff7e6;--orange:#f08a3c;--sun:#ffd27a;
+    --red:#d9483b;--teal:#3fb8b0;--ink:#141a2e;--oink:#9a4310;--muted:#57545f;
+    --slide:cubic-bezier(.2,.7,.2,1);--arrive:cubic-bezier(.2,1.25,.35,1);--mono:ui-monospace,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#e9e4da;color:#1d1d24;font:15px/1.5 system-ui,"Segoe UI",sans-serif}
+  .wrap{max-width:1840px;margin:0 auto;padding:28px 22px 80px}
+  h1{font-size:28px;margin:0 0 6px} h2{font-size:20px;margin:34px 0 8px}
+  p{margin:0 0 8px;max-width:1000px}
+  code,kbd{font:600 13px var(--mono);background:#fff;border:1px solid #cfc8ba;border-radius:5px;padding:1px 5px}
+  .opts{position:sticky;top:0;z-index:90;background:#e9e4da;padding:10px 0;border-bottom:1.5px solid #1d1d24;margin:14px 0 14px}
+  .opts>div{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center} .opts>div+div{margin-top:8px}
+  fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:5px;align-items:center} legend{float:left;font-weight:700;font-size:13px;margin-right:7px;padding:0}
+  .opts button,.bar button{font:600 13px system-ui,sans-serif;min-height:34px;padding:0 12px;border-radius:999px;border:1.5px solid #1d1d24;background:#fff;color:#1d1d24;cursor:pointer}
+  .opts button[aria-pressed=true]{background:#1d1d24;color:#fff} .tabs button{font-weight:800;border-radius:9px}
+  .opts label{font-size:13px;font-weight:600;display:inline-flex;gap:8px;align-items:center;min-height:32px} .opts input[type=range]{width:260px} .opts output{min-width:250px;font-weight:500}
+  #about{background:#fff;border:1.5px solid #1d1d24;border-radius:12px;padding:12px 16px;margin:0 0 18px;max-width:1240px} #about b.k{color:#b01549} #about p:last-child{margin:0}
+  .devs{display:flex;gap:26px;align-items:flex-start} .lapw{flex:1 1 0;min-width:0} .phw{flex:0 0 412px}
+  .bar{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px;gap:10px;min-height:34px} .bar b{font-size:14px} .bar span{display:flex;gap:6px;flex-wrap:wrap}
+  .bar button.go{background:var(--orange)}
+  .hold{position:relative;overflow:hidden;border-radius:12px;background:#000} .phw .hold{border:9px solid #1d1d24;border-radius:44px} .hold:fullscreen{border:0;border-radius:0}
+  @media (max-width:1100px){.devs{flex-direction:column}.lapw{width:100%;flex:none}.phw{flex:none;width:min(412px,100%)}}
+  table{border-collapse:collapse;background:#fff;max-width:1240px} td,th{border:1.5px solid #1d1d24;padding:8px 11px;text-align:left;vertical-align:top;font-size:14px}
+
+  /* ---------- one device ---------- */
+  .dev{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;color:var(--cream);background:linear-gradient(var(--sky) 38%,var(--horizon));outline:0;user-select:none}
+  .dev:focus-visible{box-shadow:inset 0 0 0 4px var(--sun)} .dev[data-m=look]{cursor:grab;touch-action:none}
+  .dev canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .grain{position:absolute;inset:0;pointer-events:none;opacity:.13;mix-blend-mode:overlay;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.4 -.3'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E")}
+  .hud{position:absolute;top:12px;z-index:6;display:flex;gap:8px;align-items:center} .hud.l{left:14px;font-weight:800} .hud.r{right:14px} .hud svg{width:34px;height:34px}
+  .pill{font:700 13px var(--mono);min-height:44px;padding:0 13px;border-radius:999px;border:2px solid var(--cream);display:inline-flex;align-items:center} .dev.card-on .pill.t{opacity:.45} .pv{font:700 13px var(--mono);text-decoration:underline;text-underline-offset:4px;padding:0 10px}
+  .dev.ph .hud .tx{display:none} .dev.ph .pv{position:absolute;right:0;top:56px;padding:0 12px}
+  .lab{position:absolute;left:0;top:0;z-index:4;text-align:center;font:600 12px/14px var(--mono);white-space:nowrap;color:var(--cream);text-shadow:0 0 3px var(--ink),0 0 3px var(--ink);display:none} .lab i{display:block;font-style:normal;color:var(--sun)}
+  .lab.plate{background:var(--sky);border:2px solid var(--cream);border-radius:10px;padding:5px 10px;text-shadow:none} .lab.on{display:block}
+  .toast{position:absolute;z-index:20;left:50%;top:70px;transform:translate(-50%,-14px);opacity:0;transition:opacity .2s,transform .3s var(--arrive);pointer-events:none;background:var(--cream);color:var(--ink);border:3px solid var(--ink);border-radius:10px;box-shadow:4px 4px 0 var(--ink);padding:7px 13px;font-weight:600;font-size:14px;width:max-content;max-width:88%} .toast.on{opacity:1;transform:translate(-50%,0)} .dev.ph .toast{top:104px}
+  .dev.lap .free{position:absolute}
+
+  /* card */
+  .card{position:absolute;right:17px;top:120px;width:390px;max-height:640px;display:none;flex-direction:column;background:var(--cream);color:var(--ink);border:3px solid var(--ink);border-radius:14px;box-shadow:6px 6px 0 var(--ink);z-index:8;user-select:text}
+  .dev.card-on .card{display:flex} .dev.opening .card{animation:c1 .55s var(--slide)} .dev.ph.opening .card{animation:c2 .55s var(--slide)}
+  @keyframes c1{from{clip-path:circle(0 at -120px 45%)}to{clip-path:circle(900px at -120px 45%)}} @keyframes c2{from{transform:translateY(100%)}}
+  .body{flex:1;overflow:auto;padding:16px 16px 10px;scrollbar-width:thin} .kick{font:800 12px system-ui;letter-spacing:.1em;text-transform:uppercase;color:var(--oink)} .card h3{margin:2px 0 6px;font:900 25px/1.15 system-ui} .meta{color:var(--muted);font-size:14px;margin:0 0 6px}
+  .ent{border-top:2px solid var(--ink);padding:14px 0 12px} .ent b{font-size:16px;display:block;margin:1px 0 4px} .ent p{margin:8px 0 0}
+  .card footer{border-top:2px solid var(--ink);padding:9px 14px 12px;display:flex;gap:12px;align-items:center} .card footer u{font-weight:600;font-size:14px;text-underline-offset:4px}
+  .btn{font:800 13px system-ui,sans-serif;min-height:38px;padding:0 16px;border-radius:999px;border:3px solid var(--ink);background:var(--cream);color:var(--ink);box-shadow:0 4px 0 var(--ink);display:inline-flex;align-items:center} .btn.pri{background:var(--orange)}
+  .dev.ph .card{left:3px;right:3px;top:auto;bottom:0;width:auto;height:584px;max-height:none;border-radius:22px 22px 0 0;border-width:3px 3px 0;box-shadow:none} .dev.ph .card::before{content:"";width:44px;height:5px;border-radius:9px;background:var(--muted);margin:13px auto 5px;flex:none}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0} .chips span{border:2px solid var(--ink);border-radius:999px;padding:1px 10px;font-size:13px;font-weight:600} .sec{font:800 12px system-ui;letter-spacing:.08em;text-transform:uppercase;margin:12px 0 2px} .card ul{margin:0;padding-left:20px}
+  .from{display:flex;gap:8px;align-items:center;font-weight:700;font-size:14px;margin:0 0 8px} .from svg{width:46px;height:20px;flex:none}
+  .stamp{position:absolute;right:14px;top:58px;transform:rotate(-7deg);border:3px solid var(--red);color:var(--oink);border-radius:8px;padding:3px 9px;font:900 13px/1.25 system-ui;text-align:center;letter-spacing:.05em} .dev.ph .stamp{top:66px}
+</style>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js" } }
+</script>
+</head>
+<body>
+<div class="wrap">
+  <h1>/now: the comet</h1>
+  <p>The comet's shape, colours and path are already picked (D-086, D-097). This page settles how it is printed, how it moves, how you see it on a phone, and what happens when something on it ships. Pick a moment and try its options; the buttons above a device play it. In the first moment, <b>drag</b> to look around the comet.</p>
+  <div class="opts"><div class="tabs" id="tabs"></div><div id="opts"></div></div>
+  <div id="about" aria-live="polite"></div>
+  <div class="devs">
+    <div class="lapw"><div class="bar"><b>Laptop</b><span data-bar="lap"></span></div><div class="hold" id="lapHold"></div></div>
+    <div class="phw"><div class="bar"><b>Phone</b><span data-bar="ph"></span></div><div class="hold" id="phHold"></div></div>
+  </div>
+  <h2>The questions</h2>
+  <p>Picked by Diego on 2026-12-26: <b>T3, H0, M2, F2, I0, N0, L3, Q1</b> (D-123, D-124). The page opens with them.</p>
+  <table id="qs"></table>
+  <h2>Simplified on this page</h2>
+  <ul>
+    <li>The solar system is only the sun, some orbits and the stars. The comet's path, speed and distances are the real site's.</li>
+    <li>The items are the placeholders of <code>content/now.ts</code>. "[Building 1]" has shipped only in the fourth moment.</li>
+    <li>The Moon and its orbiter are stand-ins for the built ones.</li>
+  </ul>
+</div>
+<script type="module">
+import * as THREE from 'three';
+
+/* ============ palette, options ============ */
+const H = { sky:'#141c38', horizon:'#2f3f6e', cream:'#f3e6c8', ink:'#141a2e', orange:'#f08a3c', sun:'#ffd27a', red:'#d9483b', teal:'#3fb8b0', paper:'#fff7e6', tealInk:'#1d6f69' };
+const $ = (s, r = document) => r.querySelector(s), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+
+const MOMENTS = {
+  look: { name: '1 · The look', rows: ['t', 'h', 'm'], time: true, text: 'Close by, in free flight. Drag to look around it. The tails always point away from the sun and grow near it: move the slider, or press "Fall past the sun".' },
+  land: { name: '2 · Landed', rows: ['f', 'i'], time: true, text: 'The card is open. Its first line now carries the date. How much of the comet is left to see, above all on a phone?' },
+  fly: { name: '3 · Flying by', rows: ['n'], time: true, text: 'Free flight, from the three cameras. The comet\'s name sits on the yellow tail in nearly the same yellow.' },
+  ship: { name: '4 · It shipped', rows: ['l', 'q'], text: '"[Building 1]" is done. It has left the comet and is the newest mission, at the Moon. How does its card say where it came from?' },
+};
+const OPT = {
+  t: { name: 'Tails', o: { t0: ['T0 Flat bands', 'As built today and in the picked study: three see-through steps.'], t1: ['T1 Fading dots', 'Halftone dots that shrink toward the tip and the edges. No hard outline.'], t2: ['T2 Cut paper with dots', 'The cut-paper shape stays, printed in three steps: solid, big dots, small dots.'], t3: ['T3 Printed lines', 'Fine lines that fan out and get thinner. Real dust tails show streaks like these.'] } },
+  h: { name: 'Head', o: { h0: ['H0 Flat discs', 'As built today.'], h1: ['H1 Dotted glow', 'The green glow fades out in dots, and the rock\'s ink outline is whole.'], h2: ['H2 Two lobes', 'The dotted glow around a two-lobed core that turns slowly, like comet 67P, which Rosetta visited.'] } },
+  m: { name: 'Movement', o: { m0: ['M0 Still', 'Only the comet itself moves along its path.'], m1: ['M1 Drift', 'The print drifts slowly away from the head.'], m2: ['M2 Drift and puffs', 'The same, and every few seconds a denser puff travels down the tails.'] } },
+  f: { name: 'View when landed', o: { f0: ['F0 As today', 'One fixed distance. On a phone the sheet and the screen\'s edge cut the comet.'], f1: ['F1 Whole comet', 'The camera keeps just enough distance for the whole comet to fit, also when the tails are longest.'], f2: ['F2 From the front', 'Also whole, but seen from ahead: the head is bigger and the tails run away behind it.'] } },
+  i: { name: 'Your items in space', o: { i0: ['I0 Comet alone', 'The items are only on the card.'], i1: ['I1 Jets', 'One jet of gas from the core for each item: orange for building, cream for learning. Real comets have jets.'], i2: ['I2 Fragments', 'One small piece for each item flies ahead, like the string of pieces of comet Shoemaker-Levy 9.'] } },
+  n: { name: 'Its name', o: { n0: ['N0 As today', 'Above the head, on the tail when the tail is there.'], n1: ['N1 On the sun\'s side', 'Always on the side without tails.'], n2: ['N2 On a plate', 'Above the head, on a small navy plate like the flight buttons.'] } },
+  l: { name: 'On the mission\'s card', o: { l1: ['L1 In the date line', 'A few more words after the date.'], l2: ['L2 Its own line', 'With a small comet, under the date line.'], l3: ['L3 Stamp', 'An ink stamp in the corner.'] } },
+  q: { name: 'Returning visitors', o: { q0: ['Q0 Nothing more', 'The line on the card tells everyone.'], q1: ['Q1 A message', 'Whoever saw the item on /now before gets one message in flight. The site has to remember on their device what they saw.'] } },
+};
+const REC = { t: 't2', h: 'h2', m: 'm1', f: 'f1', i: 'i0', n: 'n1', l: 'l2', q: 'q0' };
+/** Diego's picks, 2026-12-26 (D-123, D-124): the page opens with them. */
+const PICKED = { t: 't3', h: 'h0', m: 'm2', f: 'f2', i: 'i0', n: 'n0', l: 'l3', q: 'q1' };
+const S = { ...PICKED, m: 'look', min: 1, calm: matchMedia('(prefers-reduced-motion:reduce)').matches };
+for (const [k, v] of new URLSearchParams(location.hash.slice(1))) if (k === 'calm') S.calm = v === '1'; else if (k === 'min') S.min = clamp(+v || 0, 0, 20); else if (k === 'm' && MOMENTS[v]) S.m = v; else if (OPT[k]?.o[v] && k !== 'm') S[k] = v; else if (k === 'mv' && OPT.m.o[v]) S.mv = v;
+// `m` is the moment in the address, so the movement option travels as `mv`.
+S.mv ??= PICKED.m;
+const get = (k) => (k === 'm' ? S.mv : S[k]), set = (k, v) => { if (k === 'm') S.mv = v; else S[k] = v; };
+const ITEMS = [['learning', '[Learning 1]', '[2026-10] · [Where it stands]'], ['building', '[Building 1]', '[2026-09]'], ['learning', '[Learning 2]', '[2026-11]']];
+
+/* ============ the comet's path: the site's own (places.ts) ============ */
+const DEG = Math.PI / 180, AUR = (au) => 7 + 14.5 * Math.log(au / .2), YEAR = 365.25, A = 18, E = .965, PERI = 200 * DEG, IN = 1.4 * YEAR, PERSEC = 87.969 / 120;
+function cometAt(days, out) {
+  let M = Math.PI * 2 / (YEAR * Math.pow(A, 1.5)) * (days - IN); M = Math.atan2(Math.sin(M), Math.cos(M));
+  let e = M < 0 ? -Math.PI : Math.PI; for (let k = 0; k < 40; k++) e -= (e - E * Math.sin(e) - M) / (1 - E * Math.cos(e));
+  const nu = 2 * Math.atan2(Math.sqrt(1 + E) * Math.sin(e / 2), Math.sqrt(1 - E) * Math.cos(e / 2)), r = AUR(Math.max(A * (1 - E * Math.cos(e)), .25)), a = PERI + nu;
+  return out.set(Math.cos(a) * r, 0, -Math.sin(a) * r);
+}
+
+/* ============ print shaders ============ */
+const VERT = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }';
+// Dots live on the tail itself, anchored at the head, so they turn with it; `cell` keeps them the same size on screen.
+const DOTS = `
+  const mat2 R = mat2(.7071, .7071, -.7071, .7071);
+  float dotMask(vec2 p, float r) { float f = fwidth(p.x) + fwidth(p.y); float d = length(fract(p) - .5), w = max(f * .45, .001);
+    return smoothstep(.0, .1, r) * mix(1. - smoothstep(r - w, r + w, d), min(1., 3.1416 * r * r), smoothstep(.55, 1.1, f)); }`;
+const tailMat = (hex, w, steps, lines) => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexShader: VERT,
+  uniforms: { color: { value: new THREE.Color(hex) }, bend: { value: 0 }, w: { value: new THREE.Vector2(...w) }, steps: { value: new THREE.Vector2(...steps) }, L: { value: 1 }, B: { value: 1 }, cell: { value: .1 }, t: { value: 0 }, mode: { value: 0 }, puff: { value: 0 }, lines: { value: lines } },
+  fragmentShader: `uniform vec3 color; uniform float bend, L, B, cell, t, puff, lines; uniform vec2 w, steps; uniform int mode; varying vec2 vUv; ${DOTS}
+    float wide(float x) { float k = mix(w.x, w.y, pow(max(x, 0.), .55)); if (x > .9) k *= sqrt(max(0., 1. - pow((x - .9) / .1, 2.))); return max(k, .0001); }
+    float hash(float n) { return fract(sin(n * 127.1 + 11.7) * 43758.5453); }
+    float wave(float x) { return 1. + puff * .5 * pow(max(0., sin(x * L * 1.25 - t * 2.6)), 3.); }
+    void main() {
+      float x = vUv.x, y = vUv.y * 2. - 1. - bend * x * x, e = abs(y) / wide(x), a;
+      if (mode == 0) { if (e > 1.) discard; a = x < steps.x ? .9 : (x < steps.y ? .55 : .28); }
+      else if (mode == 3) {
+        if (e > 1.) discard;
+        float v = (y / wide(x) * .5 + .5) * lines, id = floor(v), f = abs(fract(v) - .5) * 2., fw = fwidth(v) * 1.6;
+        float th = mix(.98, .2, pow(x, .6)) * wave(x), gap = fract(x * L * .34 - t * .34 + hash(id));
+        th *= smoothstep(.0, .05, gap) * (1. - smoothstep(.86, .93, gap) * step(.2, x));
+        a = (1. - smoothstep(th - fw, th + fw, f)) * step(x, .68 + .32 * hash(id + 5.));
+      } else {
+        vec2 p = R * vec2(x * L - t, y * B) / cell, q = (floor(p) + .5) * R * cell; q.x += t;
+        float xc = q.x / L, ec = abs(q.y / B) / wide(xc), r;
+        if (mode == 1) r = xc < 0. || xc > 1. ? 0. : .78 * sqrt(pow(1. - xc, 1.05) * (1. - smoothstep(.45, 1.1, ec)));
+        else { if (e > 1.) discard; r = xc < steps.x ? .8 : (xc < steps.y ? .45 : .29); }
+        a = dotMask(p, r * wave(xc));
+      }
+      if (a < .01) discard;
+      gl_FragColor = vec4(color, a);
+      #include <colorspace_fragment>
+    }` });
+const comaMat = () => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, vertexShader: VERT,
+  uniforms: { teal: { value: new THREE.Color(H.teal) }, paper: { value: new THREE.Color(H.paper) }, cell: { value: .1 }, mode: { value: 0 }, core: { value: .36 }, axis: { value: 0 }, breathe: { value: 0 } },
+  // One unit across the plane is 1.2 world units each way.
+  fragmentShader: `uniform vec3 teal, paper; uniform float cell, core, axis, breathe; uniform int mode; varying vec2 vUv; ${DOTS}
+    void main() {
+      vec2 q = (vUv * 2. - 1.) * 1.2; float d = length(q);
+      if (mode == 0) { if (d > .6) discard; gl_FragColor = d < .36 ? vec4(mix(teal, paper, .86), .87) : vec4(teal, .32); }
+      else {
+        vec2 p = R * q / cell, c = (floor(p) + .5) * R * cell; float dc = length(c), edge = .82 + .25 * axis;
+        float r = .8 * sqrt(clamp(1. - (dc - .36) / (edge - .36), 0., 1.)) * (1. + breathe);
+        float a = d < core + .06 ? 1. : dotMask(p, r), f = fwidth(d);
+        if (a < .01) discard;
+        gl_FragColor = vec4(mix(paper, teal, smoothstep(core - f, core + f, d)), a);
+      }
+      #include <colorspace_fragment>
+    }` });
+
+/* ============ models ============ */
+const ramp = new THREE.DataTexture(new Uint8Array([90, 90, 90, 255, 170, 170, 170, 255, 255, 255, 255, 255]), 3, 1); ramp.needsUpdate = true;
+const toon = (c, o = {}) => new THREE.MeshToonMaterial({ color: c, gradientMap: ramp, ...o }), flat = (c, o = {}) => new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide, ...o });
+const inkM = new THREE.MeshBasicMaterial({ color: H.ink, side: THREE.BackSide });
+function part(geo, c, th = .05) {
+  const m = new THREE.Mesh(geo, toon(c)), h = geo.clone(), p = h.attributes.position; h.computeBoundingSphere(); const s = 1 + th / h.boundingSphere.radius, o = h.boundingSphere.center;
+  if (geo.type === 'IcosahedronGeometry') for (let i = 0; i < p.count; i++) p.setXYZ(i, o.x + (p.getX(i) - o.x) * s, o.y + (p.getY(i) - o.y) * s, o.z + (p.getZ(i) - o.z) * s);
+  else { const n = h.attributes.normal; for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i) + n.getX(i) * th, p.getY(i) + n.getY(i) * th, p.getZ(i) + n.getZ(i) * th); }
+  m.add(new THREE.Mesh(h, inkM)); return m;
+}
+function rocket() {
+  const r = new THREE.Group(), fin = new THREE.Shape(); fin.moveTo(.4, -.45); fin.lineTo(1.08, -1.72); fin.lineTo(.98, -1.95); fin.lineTo(.32, -1.42); fin.closePath();
+  r.add(part(new THREE.LatheGeometry([[0, -1.5], [.3, -1.5], [.44, -1.15], [.52, -.45], [.5, .3], [.42, .85], [.27, 1.3], [.1, 1.62], [0, 1.72]].map(([x, y]) => new THREE.Vector2(x, y)), 28), H.cream));
+  for (let i = 0; i < 3; i++) { const g = new THREE.ExtrudeGeometry(fin, { depth: .1, bevelEnabled: false }); g.translate(0, 0, -.05); const f = part(g, H.red); f.rotation.y = i * Math.PI * 2 / 3 + Math.PI / 2; r.add(f); }
+  for (const z of [.47, -.47]) { const w = part(new THREE.CylinderGeometry(.17, .17, .08, 24), H.teal, .04); w.rotation.x = Math.PI / 2; w.position.set(0, .55, z); r.add(w); }
+  r.rotation.x = -Math.PI / 2; const s = new THREE.Group(); s.add(r); s.scale.setScalar(.6); return s;
+}
+function stars(n) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 32; const c = cv.getContext('2d'); c.fillStyle = '#fff'; c.arc(16, 16, 14, 0, 7); c.fill();
+  const g = new THREE.Group(), map = new THREE.CanvasTexture(cv); let s = 7; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647;
+  for (const [k, size, col] of [[.75, 2.2, H.cream], [.25, 3.2, H.cream]]) { const p = []; for (let i = 0; i < n * k; i++) { const a = rnd() * 6.283, y = rnd() * 1.9 - .95, q = Math.sqrt(1 - y * y); p.push(Math.cos(a) * q * 420, y * 420, Math.sin(a) * q * 420); }
+    g.add(new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(p, 3)), new THREE.PointsMaterial({ color: col, size, sizeAttenuation: false, map, alphaTest: .5, transparent: true }))); }
+  return g;
+}
+const line = (pts, o) => new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: H.cream, transparent: true, opacity: o }));
+function sunModel() {
+  const g = new THREE.Group(), R = 6.53; g.add(part(new THREE.SphereGeometry(R, 40, 28), H.orange, .22)); g.children[0].material = flat(H.orange);
+  const halo = new THREE.Group(); for (const [r, c, z] of [[R * 1.32, H.ink, -.03], [R * 1.26, H.sun, -.02], [R * 1.13, H.ink, -.01]]) { const m = new THREE.Mesh(new THREE.CircleGeometry(r, 56), flat(c)); m.position.z = z - .5; halo.add(m); }
+  g.add(halo); g.halo = halo; return g;
+}
+/** The nucleus: one icy rock, or the two lobes of 67P. */
+function rock() { return part(new THREE.IcosahedronGeometry(.22, 1), H.cream, .03); }
+function lobes() {
+  const g = new THREE.Group(), lump = (r, sx, sy, sz, seed) => { const q = new THREE.IcosahedronGeometry(r, 2), p = q.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + .09 * Math.sin(x * 31 + seed) * Math.cos(y * 27 + seed * 2) + .05 * Math.sin(z * 43); p.setXYZ(i, x * k * sx, y * k * sy, z * k * sz); } q.computeVertexNormals(); return q; };
+  const body = part(lump(.25, 1.12, .8, .95, 1), H.cream, .035), head = part(lump(.17, 1, .95, .9, 4), H.cream, .035), neck = part(lump(.13, 1, 1, 1, 2), H.cream, .03);
+  body.position.x = -.13; head.position.set(.24, .1, 0); neck.position.set(.1, .05, 0); g.add(body, neck, head); return g;
+}
+
+/* ============ the comet ============ */
+const ION = { hex: H.teal, w: [.08, .26], s: [.35, .7], long: 1, broad: 1, fine: .62, lines: 3 }, DUST = { hex: H.sun, w: [.12, .5], s: [.25, .55], long: .8, broad: 2.2, fine: 1, lines: 9 };
+const TG = new THREE.PlaneGeometry(1, 1).translate(.5, 0, 0);
+class Comet {
+  constructor(scene, small) {
+    this.small = small; this.g = new THREE.Group(); scene.add(this.g); this.head = new THREE.Group(); this.g.add(this.head); this.t = 0;
+    this.rock = rock(); this.lobes = lobes(); this.coma = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.4), comaMat()); this.coma.renderOrder = 3; this.head.add(this.rock, this.lobes, this.coma);
+    this.tails = [DUST, ION].map((look, i) => { const m = new THREE.Mesh(TG, tailMat(look.hex, look.w, look.s, look.lines)); m.renderOrder = 1 + i; this.g.add(m); return { look, m }; });
+    this.pos = new THREE.Vector3(); this.away = new THREE.Vector3(1, 0, 0); this.vel = new THREE.Vector3(); this.ray = new THREE.Vector3(); this.f = new THREE.Vector3(); this.ac = new THREE.Vector3(); this.b = new THREE.Matrix4(); this.len = 5;
+  }
+  /** px: CSS pixels per world unit at the head. */
+  tick(dt, cam, px, days) {
+    const u = S; if (!u.calm && u.mv !== 'm0') this.t += dt * .22;
+    cometAt(days, this.pos); cometAt(days + 5, this.vel).sub(this.pos); this.away.copy(this.pos).normalize(); this.len = clamp(300 / this.pos.length(), 4, 12);
+    this.head.position.copy(this.pos); this.vel.addScaledVector(this.away, -this.vel.dot(this.away)).normalize();
+    this.ray.subVectors(this.pos, cam.position).normalize(); this.f.subVectors(cam.position, this.pos); const dist = this.f.length(); this.f.addScaledVector(this.away, -this.f.dot(this.away)); const side = this.f.length() / dist; this.f.normalize();
+    this.ac.crossVectors(this.f, this.away); this.b.makeBasis(this.away, this.ac, this.f);
+    // The bend follows how much of the sideways motion this view shows, so it turns over smoothly.
+    const lag = clamp(this.vel.dot(this.ac) * 2.2, -1, 1), old = u.t === 't0', pitch = (this.small ? 6.5 : 8) / px;
+    for (const { look, m } of this.tails) {
+      const q = m.material.uniforms, L = this.len * look.long, broad = look.broad * (old ? 1 : look === ION ? 1.25 : 1.1);
+      m.renderOrder = (look === ION) === old ? 1 : 2; m.position.copy(this.pos); if (!old) m.position.addScaledVector(this.ray, .42); m.quaternion.setFromRotationMatrix(this.b); m.scale.set(L, broad * (old ? 1 : smooth(0, .3, side)), 1);
+      q.mode.value = +u.t[1]; q.bend.value = look === DUST ? -(old ? Math.sign(this.vel.dot(this.ac)) : lag) * .55 : 0; q.L.value = L; q.B.value = broad / 2; q.cell.value = pitch * look.fine; q.t.value = this.t; q.puff.value = u.mv === 'm2' && !u.calm ? 1 : 0;
+    }
+    const two = u.h === 'h2', dots = u.h !== 'h0'; this.rock.visible = !two; this.lobes.visible = two; this.rock.rotation.y = this.lobes.rotation.y = this.t * 1.1; this.lobes.rotation.z = .5; this.rock.scale.setScalar(dots ? 1.15 : 1);
+    this.coma.quaternion.copy(cam.quaternion); this.coma.position.copy(this.ray).multiplyScalar(dots ? .45 : -.01);
+    const c = this.coma.material.uniforms; c.mode.value = dots ? 1 : 0; c.core.value = two ? .4 : .36; c.cell.value = pitch * .8; c.axis.value = 1 - smooth(0, .3, side); c.breathe.value = u.mv === 'm2' && !u.calm ? .12 * Math.sin(this.t * 6) : 0;
+  }
+  /** Points around the whole comet, for the framing. */
+  outline(cam, front) {
+    const r = new THREE.Vector3(1, 0, 0).applyQuaternion(cam.quaternion), u = new THREE.Vector3(0, 1, 0).applyQuaternion(cam.quaternion), R = S.h === 'h0' ? .62 : .84, out = [];
+    for (const [x, y] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) out.push(this.pos.clone().addScaledVector(r, x * R).addScaledVector(u, y * R));
+    for (const { look, m } of this.tails) { const b = m.material.uniforms.bend.value; for (const [x, y] of [[1, b], [.9, b * .81 + look.w[1]], [.9, b * .81 - look.w[1]], [.5, b * .25 + .4 * look.w[1] + .1], [.5, b * .25 - .4 * look.w[1] - .1]]) out.push(this.pos.clone().addScaledVector(this.away, x * m.scale.x).addScaledVector(this.ac, y * m.scale.y / 2)); }
+    if (front) out.push(this.pos.clone().addScaledVector(this.away, -front)); return out;
+  }
+}
+
+/* ============ items in space ============ */
+function jets() {
+  const g = new THREE.Group(); ITEMS.forEach(([kind], i) => {
+    const m = new THREE.Mesh(TG, tailMat(kind === 'building' ? H.orange : H.cream, [.1, .62], [.3, .6], 3)); m.scale.set(1.75, 1.1, 1); m.rotation.z = (i - 1) * .8; m.renderOrder = 4; g.add(m);
+  }); return g;
+}
+function fragments() {
+  const g = new THREE.Group(); ITEMS.forEach((_, i) => { const k = new THREE.Group(), r = part(new THREE.IcosahedronGeometry([.15, .12, .13][i], 1), H.cream, .028), c = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.1), comaMat()); c.renderOrder = 3; k.add(r, c); k.rock = r; k.coma = c; k.tail = new THREE.Mesh(TG, tailMat(H.teal, [.12, .3], [.4, .7], 2)); k.tail.renderOrder = 2; k.add(k.tail); g.add(k); }); return g;
+}
+const AHEAD = [1.9, 3, 4];
+
+/* ============ one device ============ */
+const PATCH = '<svg viewBox="-50 -50 100 100"><circle r="44" fill="#141a2e" stroke="#f3e6c8" stroke-width="5"/><circle r="31" fill="none" stroke="#f08a3c" stroke-width="3" stroke-dasharray="2 5"/><path d="M0-24C3-6 6-3 24 0 6 3 3 6 0 24-3 6-6 3-24 0-6-3-3-6 0-24Z" fill="#ffd27a"/></svg>';
+const ICON = '<svg viewBox="0 0 46 20" aria-hidden="true"><path d="M12 5C24 1 34 1 44 4 34 9 24 14 12 15Z" fill="#ffd27a" stroke="#141a2e" stroke-width="1.6"/><path d="M12 8 L45 12 12 13Z" fill="#3fb8b0" stroke="#141a2e" stroke-width="1.2"/><circle cx="10" cy="10" r="7.5" fill="#3fb8b0" stroke="#141a2e" stroke-width="2"/><circle cx="10" cy="10" r="3.4" fill="#fff7e6"/></svg>';
+const nowCard = `<div class="body"><div class="kick">Comet · now · updated [2026-12-17]</div><h3>Passing through</h3>${ITEMS.map(([k, n, s]) => `<div class="ent"><div class="kick">${k}</div><b>${n}</b><div class="meta">since ${s}</div><p>[What and why.]</p></div>`).join('')}</div>`;
+const shipCard = () => `<div class="body"><div class="kick">The Moon · orbiter mission · newest</div><h3>[Building 1]</h3>
+  <p class="meta">[2026-12] · [Role] · [Scope note]${S.l === 'l1' ? ' · started on /now in [2026-09]' : ''}</p>${S.l === 'l2' ? `<p class="from">${ICON}<span>Started on /now in [2026-09]</span></p>` : ''}${S.l === 'l3' ? '<div class="stamp">FROM /NOW<br>[2026-09]</div>' : ''}
+  <p><b>[One line about what it does.]</b></p><p>[What the problem was, what I built and what came out of it.]</p><div class="sec">Highlights</div><ul><li>[Result 1]</li><li>[Result 2]</li></ul><div class="sec">Instruments</div><p>[Sub-feature]: [what it does].</p><div class="chips"><span>Java</span><span>Spring</span><span>AWS</span></div></div>`;
+const FOOT = (phone) => `<footer><span class="btn pri">Take off${phone ? '' : ' · Esc'}</span><span class="btn">Share</span><u>Plain view</u></footer>`;
+
+class Dev {
+  constructor(phone) {
+    this.phone = phone; this.W = phone ? 412 : 1280; this.H = phone ? 839 : 800; this.k = phone ? 'ph' : 'lap'; this.token = 0; this.view = { az: .5, el: .42, d: phone ? 11 : 8, along: false }; this.camName = 'high';
+    this.hold = $(`#${this.k}Hold`); const d = this.d = el('div', `dev ${this.k}`); d.tabIndex = 0; d.setAttribute('aria-label', `${phone ? 'Phone' : 'Laptop'} preview`);
+    d.innerHTML = `<canvas class="gl"></canvas><div class="grain"></div><div class="hud l">${PATCH}<span class="tx">Diegox</span></div><div class="hud r"><span class="pill t">Autopilot</span><span class="pill t">Camera</span><span class="pill">&gt;_${phone ? '' : ' Terminal'}</span><span class="pv">plain view</span></div>
+      <div class="lab main">Now<i>comet · passing through</i></div>${ITEMS.map(([, n]) => `<div class="lab it">${n}</div>`).join('')}<section class="card"></section><div class="toast" role="status"></div>`;
+    this.hold.append(d); d.style.width = this.W + 'px'; d.style.height = this.H + 'px'; this.card = $('.card', d); this.lab = $('.lab.main', d); this.its = [...d.querySelectorAll('.it')];
+    this.gl = new THREE.WebGLRenderer({ canvas: $('.gl', d), alpha: true, antialias: true }); this.gl.setPixelRatio(Math.min(2, devicePixelRatio || 1)); this.gl.setSize(this.W, this.H, false);
+    this.cam = new THREE.PerspectiveCamera(50, this.W / this.H, .1, 900); this.build(); this.wire(); this.fit();
+  }
+  build() {
+    const s = this.scene = new THREE.Scene(); this.space = new THREE.Group(); s.add(this.space); this.stars = stars(900); s.add(this.stars); s.add(new THREE.AmbientLight('#fff', 1.1)); this.sunLight = new THREE.DirectionalLight('#fff', 2.4); s.add(this.sunLight, this.sunLight.target);
+    this.sun = sunModel(); this.space.add(this.sun);
+    for (const au of [.39, .72, 1, 1.52, 5.2, 9.5]) this.space.add(line(Array.from({ length: 181 }, (_, i) => new THREE.Vector3(Math.cos(i * 2 * DEG) * AUR(au), 0, Math.sin(i * 2 * DEG) * AUR(au))), .16));
+    this.space.add(line(Array.from({ length: 500 }, (_, i) => cometAt(i / 499 * 1500, new THREE.Vector3())), .3));
+    this.comet = new Comet(this.space, this.phone); this.jets = jets(); this.frag = fragments(); this.space.add(this.jets, this.frag); this.ship = rocket(); this.space.add(this.ship);
+    this.moon = new THREE.Group(); s.add(this.moon); const ball = part(new THREE.SphereGeometry(1.5, 40, 28), '#d9ceb4', .05); this.moon.add(ball);
+    for (const [a, b, r] of [[.3, .5, .42], [-.35, .35, .3], [.05, -.1, .24], [-.6, -.3, .2], [.6, -.45, .16]]) { const m = new THREE.Mesh(new THREE.CircleGeometry(r, 24), flat('#a89c88')); const v = new THREE.Vector3(Math.sin(a) * Math.cos(b), Math.sin(b), Math.cos(a) * Math.cos(b)); m.position.copy(v).multiplyScalar(1.512); m.lookAt(v.multiplyScalar(5)); this.moon.add(m); }
+    const o = this.orb = new THREE.Group(); o.add(part(new THREE.BoxGeometry(.3, .3, .42), H.sun, .025)); for (const x of [-1, 1]) { const p = part(new THREE.BoxGeometry(.5, .03, .26), H.teal, .02); p.position.x = x * .45; o.add(p); } this.moon.add(o);
+  }
+  wire() {
+    let from = null; const d = this.d;
+    d.addEventListener('pointerdown', (e) => { if (S.m !== 'look') return; from = [e.clientX, e.clientY, this.view.az, this.view.el]; d.setPointerCapture(e.pointerId); this.token++; });
+    d.addEventListener('pointermove', (e) => { if (!from) return; const k = .006; this.view.az = from[2] - (e.clientX - from[0]) * k; this.view.el = clamp(from[3] + (e.clientY - from[1]) * k, -1.45, 1.45); this.view.along = false; });
+    d.addEventListener('pointerup', () => (from = null)); d.addEventListener('pointercancel', () => (from = null));
+    d.addEventListener('keydown', (e) => { const k = { ArrowLeft: ['az', -.12], ArrowRight: ['az', .12], ArrowUp: ['el', .1], ArrowDown: ['el', -.1] }[e.key]; if (!k || S.m !== 'look') return; e.preventDefault(); this.view[k[0]] = k[0] === 'el' ? clamp(this.view.el + k[1], -1.45, 1.45) : this.view.az + k[1]; });
+  }
+  fit() { const full = document.fullscreenElement === this.hold, w = this.hold.clientWidth, h = full ? innerHeight : 1e9, s = Math.min(w / this.W, h / this.H); this.d.style.transform = `translate(${full ? (w - this.W * s) / 2 : 0}px,0) scale(${s})`; if (!full) this.hold.style.height = this.H * s + (this.phone ? 18 : 0) + 'px'; }
+  toast(x) { const t = $('.toast', this.d); t.textContent = x; t.classList.add('on'); clearTimeout(this.tt); this.tt = setTimeout(() => t.classList.remove('on'), 4200); }
+  open(html) { this.card.innerHTML = html + FOOT(this.phone); this.d.classList.add('card-on'); if (!S.calm) { this.d.classList.remove('opening'); void this.d.offsetWidth; this.d.classList.add('opening'); } }
+  /** Shows the moment as it stands, without playing it. */
+  reset() { this.token++; this.d.dataset.m = S.m; this.d.classList.remove('card-on', 'opening'); this.swoop = 1; $('.toast', this.d).classList.remove('on'); if (S.m === 'land') this.open(nowCard); if (S.m === 'ship') this.open(shipCard()); }
+  play(what) {
+    const v = this.view, me = ++this.token, go = (az, el, d) => { const a0 = v.az, e0 = v.el, d0 = v.d, t0 = performance.now(); const f = (n) => { if (me !== this.token) return; const p = S.calm ? 1 : smooth(0, 1, (n - t0) / 900); v.az = a0 + Math.atan2(Math.sin(az - a0), Math.cos(az - a0)) * p; v.el = e0 + (el - e0) * p; v.d = d0 + (d - d0) * p; if (p < 1) requestAnimationFrame(f); }; f(t0); }, D = this.phone ? 11 : 8;
+    if (what === 'side') go(.5, .42, D); if (what === 'above') go(.2, 1.45, D * 1.1); if (what === 'front') go(Math.PI / 2 + .02, .06, D * .75); if (what === 'tail') go(-Math.PI / 2 - .03, .12, D * 1.6);
+    if (what === 'chase' || what === 'high' || what === 'top') this.camName = what;
+    if (what === 'land') { this.reset(); this.d.classList.remove('card-on'); this.swoop = S.calm ? 1 : 0; const m2 = this.token; setTimeout(() => m2 === this.token && this.open(nowCard), S.calm ? 0 : 1500); }
+    if (what === 'open') { this.reset(); if (S.q === 'q1') { this.d.classList.remove('card-on'); this.toast('New mission: [Building 1] was on /now last time you were here.'); const m2 = this.token; setTimeout(() => m2 === this.token && this.open(shipCard()), 3200); } }
+  }
+  /** Puts the camera so that the points fill the free part of the screen. */
+  frame(points, look, dir, rect) {
+    const c = this.cam, v = new THREE.Vector3(); let d = 9, box; c.clearViewOffset();
+    for (let k = 0; k < 7; k++) { c.position.copy(look).addScaledVector(dir, d); c.lookAt(look); c.updateMatrixWorld(); box = [1e9, 1e9, -1e9, -1e9]; for (const p of points()) { v.copy(p).project(c); const x = (v.x + 1) / 2 * this.W, y = (1 - v.y) / 2 * this.H; box = [Math.min(box[0], x), Math.min(box[1], y), Math.max(box[2], x), Math.max(box[3], y)]; } d = Math.max(5.5, d * Math.max((box[2] - box[0]) / rect[2], (box[3] - box[1]) / rect[3])); }
+    c.setViewOffset(this.W, this.H, (box[0] + box[2]) / 2 - (rect[0] + rect[2] / 2), (box[1] + box[3]) / 2 - (rect[1] + rect[3] / 2), this.W, this.H); c.updateMatrixWorld();
+  }
+  tick(dt, days) {
+    const c = this.cam, K = this.comet, m = S.m, up = new THREE.Vector3(0, 1, 0), p = cometAt(days, new THREE.Vector3()), away = p.clone().normalize(), flank = new THREE.Vector3(-p.z, 0, p.x).normalize(), len = clamp(300 / p.length(), 4, 12);
+    this.space.visible = m !== 'ship'; this.moon.visible = m === 'ship'; this.ship.visible = m === 'fly'; if (m !== 'land') c.clearViewOffset();
+    if (m === 'ship') {
+      this.sunLight.position.set(-6, 5, 7); this.sunLight.target.position.set(0, 0, 0); const o = performance.now() / 1000 * (S.calm ? .05 : .35); this.orb.position.set(Math.cos(o) * 2.3, Math.sin(o) * .5, Math.sin(o) * 2.3); this.orb.rotation.set(.75, -o, .35);
+      c.position.set(0, .4, 7.4 * (this.phone ? 1.6 : 1)); c.lookAt(0, 0, 0); c.setViewOffset(this.W, this.H, this.phone ? 0 : 195, this.phone ? 245 : 0, this.W, this.H); c.updateMatrixWorld();
+    } else {
+      this.sunLight.position.set(0, 3, 0); this.sunLight.target.position.copy(p); this.sun.halo.quaternion.copy(c.quaternion);
+      if (m === 'look') {
+        const v = this.view, look = p.clone().addScaledVector(away, len * .36 * Math.abs(Math.cos(v.az)) * Math.cos(v.el * .3)), dir = flank.clone().multiplyScalar(Math.cos(v.az) * Math.cos(v.el)).addScaledVector(away, -Math.sin(v.az) * Math.cos(v.el)).addScaledVector(up, Math.sin(v.el));
+        c.position.copy(look).addScaledVector(dir, v.d * Math.max(1, len / (this.phone ? 5.6 : 7))); c.lookAt(look);
+      } else if (m === 'fly') {
+        const s = this.ship, h = away.clone().multiplyScalar(-1).applyAxisAngle(up, .75); s.position.copy(p).addScaledVector(h, 5.4); const fwd = h.clone().multiplyScalar(-1); s.lookAt(s.position.clone().sub(fwd)); // the rocket's nose is at -z
+        const [back, high, ahead] = { chase: [7.5, 3.15, 5], high: [14, 16.8, 3], top: [5, 30, 0] }[this.camName]; c.position.copy(s.position).addScaledVector(fwd, -back).addScaledVector(up, high); c.lookAt(s.position.clone().addScaledVector(fwd, ahead));
+      } else if (S.f === 'f0') {
+        const k = Math.tan(25 * DEG), d = 11.44 * (this.phone ? 1.25 : 1), a = Math.atan2(p.x, -p.z), rise = .5, cx = Math.cos(a), sx = Math.sin(a), down = (this.phone ? .46 : 0) * k * d, right = this.phone ? 0 : .42 * k * d * c.aspect;
+        c.clearViewOffset(); c.position.set(p.x + cx * Math.cos(rise) * d, Math.sin(rise) * d, p.z + sx * Math.cos(rise) * d); c.lookAt(p.x + cx * Math.sin(rise) * down + sx * right, -Math.cos(rise) * down, p.z + sx * Math.sin(rise) * down - cx * right);
+      } else {
+        const a = S.f === 'f2' ? .95 : .12, dir = flank.clone().multiplyScalar(Math.cos(a)).addScaledVector(away, -Math.sin(a)); dir.multiplyScalar(Math.cos(.42)).addScaledVector(up, Math.sin(.42));
+        K.tick(0, c, this.px ?? 60, days);
+        this.frame(() => { K.tick(0, c, this.px ?? 60, days); return K.outline(c, S.i === 'i2' ? AHEAD[2] + .5 : S.i === 'i1' ? 1.7 : 0); }, p.clone().addScaledVector(away, len * .4), dir, this.phone ? [22, 104, 368, 136] : [56, 150, 770, 500]);
+      }
+      if (m === 'land' && this.swoop < 1) { this.swoop = Math.min(1, this.swoop + dt / 2); const q = 1 - smooth(0, 1, this.swoop); c.position.addScaledVector(away, -9 * q).addScaledVector(up, 6 * q); }
+      c.updateMatrixWorld(); const px = this.H / 2 / Math.tan(25 * DEG) / c.position.distanceTo(p); this.px = px; K.tick(dt, c, px, days);
+    }
+    this.stars.position.copy(c.position); this.extras(m, c, K); this.labels(m, c, K); this.gl.render(this.scene, c);
+  }
+  extras(m, c, K) {
+    const on = m === 'land' || m === 'fly'; this.jets.visible = on && S.i === 'i1' && m === 'land'; this.frag.visible = on && S.i === 'i2' && m === 'land';
+    if (this.jets.visible) { const s = K.away.clone().multiplyScalar(-1).transformDirection(c.matrixWorldInverse); this.jets.position.copy(K.pos).add(new THREE.Vector3(0, 0, -.3).applyQuaternion(c.quaternion)); this.jets.quaternion.copy(c.quaternion).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.atan2(s.y, s.x))); this.jets.children.forEach((j, i) => { const q = j.material.uniforms; q.mode.value = Math.max(1, +S.t[1]); q.bend.value = (i - 1) * .3; q.L.value = 1.75; q.B.value = .55; q.cell.value = (this.phone ? 5 : 6.5) / this.px; q.t.value = K.t * 1.6; }); }
+    if (this.frag.visible) this.frag.children.forEach((k, i) => { k.position.copy(K.pos).addScaledVector(K.away, -AHEAD[i]).addScaledVector(K.vel, [.12, -.1, .06][i]); k.rock.rotation.y = K.t * (1 + i * .4); k.coma.quaternion.copy(c.quaternion); k.coma.position.set(0, 0, -.25).applyQuaternion(c.quaternion); const u = k.coma.material.uniforms; u.mode.value = 1; u.core.value = .5; u.cell.value = 2.4 / 1.1 * 5 / this.px; u.axis.value = 0; k.tail.quaternion.setFromRotationMatrix(K.b); k.tail.scale.set(.85, .5, 1); const q = k.tail.material.uniforms; q.mode.value = +S.t[1]; q.L.value = .85; q.B.value = .25; q.cell.value = 5 / this.px; q.t.value = K.t; });
+  }
+  labels(m, c, K) {
+    const at = (p) => { const v = p.clone().project(c); return [(v.x + 1) / 2 * this.W, (1 - v.y) / 2 * this.H]; }, put = (e, x, y) => { const w = e.offsetWidth / 2 + 8; e.style.transform = `translate(${clamp(x, w, this.W - w)}px,${y}px) translate(-50%,-50%)`; };
+    this.lab.classList.toggle('on', m === 'fly'); this.lab.classList.toggle('plate', S.n === 'n2');
+    if (m === 'fly') { const [x, y] = at(K.pos), R = K.g && this.px * .95; if (S.n === 'n1') { const [tx, ty] = at(K.pos.clone().addScaledVector(K.away, K.len * .5)), a = Math.atan2(y - ty, x - tx), lx = x + Math.cos(a) * (R + 96), tight = lx < 104 || lx > this.W - 104; put(this.lab, tight ? (lx < 104 ? 0 : this.W) : lx, y + (tight ? (Math.sin(a) < -.2 ? -1 : 1) * R : Math.sin(a) * (R + 26))); } else put(this.lab, x, y - this.px * .6 - 24); }
+    const show = m === 'land' && S.i !== 'i0' && (this.swoop ?? 1) >= 1; this.its.forEach((e, i) => { e.classList.toggle('on', show); if (!show) return;
+      if (S.i === 'i2') { const [x, y] = at(this.frag.children[i].position); put(e, x, y + (i % 2 ? 1 : -1) * (this.px * .5 + 13)); }
+      else { const j = this.jets.children[i], v = new THREE.Vector3(1.8, (i - 1) * .17, 0).applyEuler(j.rotation).applyQuaternion(this.jets.quaternion).add(this.jets.position), [x, y] = at(v), [hx, hy] = at(K.pos); put(e, x + Math.sign(x - hx) * (Math.abs(x - hx) > 30 ? 44 : 0), y + Math.sign(y - hy) * 12); } });
+  }
+}
+
+/* ============ the page ============ */
+const PLAY = { look: [['fall', 'Fall past the sun'], ['side', 'From the side'], ['above', 'From above'], ['front', 'From ahead'], ['tail', 'From behind']], land: [['land', 'Land on it'], ['near', 'Near the sun']], fly: [['chase', 'Chase'], ['high', 'High chase'], ['top', 'Top-down']], ship: [['open', 'Open its card']] };
+const QS = [
+  ['t', 'The tails', 'It keeps the shape you picked and adds the poster print the art direction asks for. The two colours stay clean where they cross, instead of turning grey.'],
+  ['h', 'The head', 'It is a real comet\'s shape, and it makes the comet more than a ball when you come close.'],
+  ['m', 'Movement', 'Enough to see that gas is streaming away. Puffs pull the eye from the card while you read.'],
+  ['f', 'The view when landed', 'It is the only one that shows the comet as you know it, whole, on both screens and at every distance.'],
+  ['i', 'Your items in space', 'The comet stays easy to read. The jets need a legend, and the fragments push the comet away, most of all on a phone.'],
+  ['n', 'Its name', 'Nothing new to look at, and it never sits on the tails.'],
+  ['l', 'The line on the mission\'s card', 'Easy to spot without shouting, and it works the same on the plain page.'],
+  ['q', 'Returning visitors', 'Few people come back between two updates, and the site would have to store what they saw.'],
+];
+$('#qs').innerHTML = '<tr><th>Question</th><th>Options</th><th>Picked</th><th>What I had suggested, and why</th></tr>' + QS.map(([k, q, why], i) => `<tr><td><b>${i + 1}. ${q}</b></td><td>${Object.values(OPT[k].o).map(([n, d]) => `<b>${n}.</b> ${d}`).join('<br>')}</td><td><b>${OPT[k].o[PICKED[k]][0]}</b></td><td><b>${OPT[k].o[REC[k]][0].slice(0, 2)}.</b> ${why}</td></tr>`).join('');
+
+let devs = [], run = 0, falling = 0;
+const where = () => { const v = cometAt(minutes() * 60 * PERSEC, new THREE.Vector3()).length(), n = minutes(); return `${n.toFixed(1)} min in the system, ${n < 10.8 ? 'falling in' : n < 12.4 ? 'passing the sun' : 'flying out'} · tails ${clamp(300 / v, 4, 12).toFixed(1)}`; };
+const minutes = () => S.min + run / 60;
+try { devs = [new Dev(false), new Dev(true)]; } catch (e) { console.error(e); $('#about').textContent = 'This page needs WebGL (3D) and an internet connection.'; }
+function render() {
+  const { m, mv, min, calm, ...o } = S; location.replace('#' + new URLSearchParams({ m, mv, ...o, min: (+min).toFixed(1), calm: calm ? 1 : 0 }));
+  const tabs = $('#tabs'); tabs.textContent = ''; for (const [k, x] of Object.entries(MOMENTS)) { const b = el('button', '', x.name); b.type = 'button'; b.setAttribute('aria-pressed', S.m === k); b.onclick = () => { S.m = k; falling = 0; render(); devs.forEach((d) => d.reset()); }; tabs.append(b); }
+  const box = $('#opts'); box.textContent = ''; for (const k of MOMENTS[S.m].rows) { const f = el('fieldset'); f.append(el('legend', '', OPT[k].name)); for (const [id, [n]] of Object.entries(OPT[k].o)) { const b = el('button', '', n); b.type = 'button'; b.setAttribute('aria-pressed', get(k) === id); b.onclick = () => { set(k, id); render(); if (S.m === 'ship') devs.forEach((d) => (k === 'q' ? d.play('open') : d.reset())); }; f.append(b); } box.append(f); }
+  if (MOMENTS[S.m].time) { const l = el('label', '', 'Time'), r = el('input'), out = el('output'); r.type = 'range'; r.min = 0; r.max = 20; r.step = .1; r.value = S.min; r.id = 'time'; r.oninput = () => { S.min = +r.value; run = 0; falling = 0; }; out.id = 'where'; l.append(r, out); box.append(l); }
+  const l = el('label'), c = el('input'); c.type = 'checkbox'; c.checked = S.calm; c.onchange = () => { S.calm = c.checked; render(); }; l.append(c, 'Reduced motion'); box.append(l);
+  $('#about').innerHTML = `<p>${MOMENTS[S.m].text}</p>` + MOMENTS[S.m].rows.map((k) => `<p><b class="k">${OPT[k].o[get(k)][0]}</b>${get(k) === PICKED[k] ? ' (picked)' : ''} · ${OPT[k].o[get(k)][1]}</p>`).join('');
+  for (const d of devs) { const bar = $(`[data-bar=${d.k}]`); bar.textContent = ''; for (const [i, [w, n]] of PLAY[S.m].entries()) { if (d.phone && ['fall', 'near'].includes(w)) continue; const b = el('button', i ? '' : 'go', n); b.type = 'button'; b.onclick = () => play(w, d); bar.append(b); } const fs = el('button', '', 'Full screen'); fs.type = 'button'; fs.onclick = () => d.hold.requestFullscreen?.(); if (!d.phone || S.m !== 'look') bar.append(fs); }
+}
+/** Time belongs to both devices; everything else to the one whose button was pressed. */
+function play(w, d) { if (w === 'fall') { S.min = 8.5; run = 0; falling = 1; } else if (w === 'near') { S.min = 11.6; run = 0; render(); } else (d ? [d] : devs).forEach((x) => x.play(w)); }
+addEventListener('resize', () => devs.forEach((d) => d.fit())); document.addEventListener('fullscreenchange', () => devs.forEach((d) => d.fit()));
+render(); devs.forEach((d) => d.reset());
+let last = performance.now(); const seen = new Map(devs.map((d) => [d.hold, true])), io = new IntersectionObserver((es) => es.forEach((e) => seen.set(e.target, e.isIntersecting))); devs.forEach((d) => io.observe(d.hold));
+(function raf(now) {
+  const dt = Math.min(.05, Math.max(0, (now - last) / 1000)); last = now; run += dt * (falling ? 25 : S.calm ? .15 : 1); if (falling && minutes() > 14.5) falling = 0;
+  for (const d of devs) if (seen.get(d.hold)) d.tick(dt, minutes() * 60 * PERSEC); const w = $('#where'); if (w) { w.textContent = where(); if (falling) $('#time').value = minutes(); } requestAnimationFrame(raf);
+})(last);
+window.study = { S, devs, render, play, set: (o) => { Object.assign(S, o); run = 0; render(); devs.forEach((d) => d.reset()); } };
+</script>
+</body>
+</html>

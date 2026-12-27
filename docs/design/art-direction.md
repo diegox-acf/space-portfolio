@@ -81,7 +81,7 @@ Note: on Mac the system stack becomes SF Pro and on Android Roboto. Accepted for
 
 **Paper grain.** A fine noise overlay on every screen (DOM: an SVG/PNG noise layer with `mix-blend-mode`; 3D: the same page overlay covers the canvas until a feature adds the post-processing pass, [D-060](../decisions.md)). Subtle: it should be felt, not seen.
 
-**Halftone.** Dots for 3D shading transitions, the comet's tails, the ship exhaust, the S4 print-in transition.
+**Halftone.** Dots for 3D shading transitions, the ship exhaust, the S4 print-in transition. The comet's tails are fine printed lines instead ([D-123](../decisions.md)).
 
 **Riso misregistration.** Two ink layers (`red` and `teal`) offset by 2–3 px: B4 button hover, link hover, and the letter at the moment the black hole tugs it.
 

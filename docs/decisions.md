@@ -792,3 +792,26 @@ Study pages referenced below live in [explorations/](explorations/).
 - **Decided:** the whole Playwright suite runs only in GitHub Actions, on the pull request. On Diego's machine only the specs a change touches run, with one worker.
 - **Why:** ten machines need about 8 minutes; Diego's PC needs 40 to 60, and is in use. It replaces the full local run that features 03 to 05 did before their pull requests.
 - **How:** [quality.md](engineering/quality.md) › The full browser run.
+
+**D-123 · The comet's look and view (T3, H0, M2, F2, I0, N0)** · 2026-12-26 · Picked by Diego in [space-comet-study.html](explorations/space-comet-study.html)
+- **Decided (Diego):**
+  - **T3 tails:** fine printed lines that fan out, get thinner and break up toward the tip. They replace the flat bands of the first study.
+  - **H0 head:** as built: the icy rock and two flat discs (`teal` outside, `paper` inside).
+  - **M2 movement:** the breaks in the lines drift away from the head, and about every ten seconds a denser puff travels down the tails.
+  - **F2 view when landed:** from ahead and a little above, with the head in front and the tails running away behind it. The camera keeps the distance at which the whole comet fits beside the card or above the sheet, also at its nearest to the sun.
+  - **I0:** the comet flies alone; the now items are only on the card.
+  - **N0:** its name stays above the head, as for every destination, also when a tail is behind it.
+- **Follows from it:** yellow letters over yellow lines are hard to read, so the labels get a stronger ink edge. Their place doesn't change.
+- **Rejected:** T0 (flat bands), T1 (fading dots), T2 (cut paper with dots); H1 (dotted glow), H2 (two lobes); M0 (still), M1 (drift only); F0 (one fixed distance), F1 (from the side); I1 (jets), I2 (fragments); N1 (on the sun's side), N2 (on a plate).
+- **Amends** the halftone tails in `design/art-direction.md` and the tails' look of D-086.
+
+**D-124 · A shipped item leaves a stamp and a message (L3, Q1)** · 2026-12-26 · Picked by Diego in [space-comet-study.html](explorations/space-comet-study.html)
+- **Decided (Diego):**
+  - **L3:** the mission's card carries an ink stamp, "From /now [month]", with the month the item started there.
+  - **Q1:** a returning visitor who saw the item on `/now` gets one message in flight: "New mission: [title] was on /now last time you were here."
+- **Follows from it:**
+  - The stamp's frame is `red` and its letters `orangeInk`: red letters of that size on cream reach only 3.4 : 1.
+  - The site remembers which now items this device has seen (`sp:now`): only their slugs, never sent, and forgotten once the message was shown or the item is gone.
+  - "Saw" means that the card, the plain page or the terminal's `/now` text was open. The message is for flight only; in plain view the stamp tells it.
+- **Rejected:** L1 (in the date line), L2 (a line of its own), Q0 (no message).
+- **Brings in** the graduation moment that the feature file marked as the first thing to cut.

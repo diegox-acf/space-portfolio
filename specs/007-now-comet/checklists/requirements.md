@@ -32,4 +32,4 @@
 ## Notes
 
 - Draw calls, triangles and palette names are the project's own budgets and tokens (constitution V and III), not a choice of technology.
-- Three choices are written as assumptions and wait for Diego: halftone or flat bands, the comet alone or with something per item, and the project line instead of the "new mission" moment.
+- Checked again after the picks of 2026-12-26 (D-123, D-124): the three choices that waited for Diego are settled, and all items still pass.
