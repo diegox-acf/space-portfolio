@@ -89,16 +89,13 @@ const cd: Runner = ({ text: typed }, { tree, cwd }) => {
 }
 
 const VOID = '/dev/null'
-/** Until feature 06 the ship can't go there: its page opens (D-090). */
-const FAR = VOID
-const flies = (path: string, { space }: Here) => space && path !== FAR
 
 export const opening = (path: string) => text(`› OPENING ${path}`)
 
 /** What `open` says before it leaves (contracts/overlay.md › Travelling). */
 function departure(path: string, here: Here): Line {
   if (here.at === path) return text('› YOU ARE HERE')
-  return flies(path, here) ? text('› AUTOPILOT ENGAGED') : opening(path)
+  return here.space ? text('› AUTOPILOT ENGAGED') : opening(path)
 }
 
 const open: Runner = ({ text: typed }, { tree, cwd, here }) => {
@@ -118,7 +115,7 @@ const cat: Runner = ({ text: typed }, { tree, cwd, here }) => {
   if (target.kind === 'folder') return say(`cat: ${typed} is a folder. Try ls ${typed}`)
   if (target.kind === 'place') {
     const { path } = target.item
-    const then = flies(path, here) ? 'flies there and lands' : 'goes to its page'
+    const then = here.space ? 'flies there and lands' : 'goes to its page'
     const offer = text([{ run: `open ${path}`, text: `open ${typed}` }, `  ${then}`], 'dim')
     return { lines: [...placeText(target.item), GAP, offer], effect: { do: 'read', place: path } }
   }

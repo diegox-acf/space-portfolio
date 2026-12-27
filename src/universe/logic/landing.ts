@@ -1,6 +1,7 @@
 import { motion } from '../../../tokens/generated/tokens.ts'
 import type { CameraPose } from './cameras.ts'
 import type { Places, Spot } from './places.ts'
+import type { Placed } from './range.ts'
 import type { Destination, Framing } from './world.ts'
 
 // The landing camera (data-model.md › Framing, research R6): a swoop into a slow orbit around the
@@ -9,7 +10,6 @@ import type { Destination, Framing } from './world.ts'
 
 const L = motion.landing
 const F = motion.framing
-const RISE = F.rise
 const HALF = Math.tan((motion.cameras.fov * Math.PI) / 360)
 /** The Moon's mission is seen from this far around from Earth, on the lander's side. */
 const BESIDE_MOON = 1.3
@@ -22,6 +22,8 @@ export interface View {
 
 export interface Scene {
   places: Places
+  /** The black hole in its own area, where the ship lands at it (feature 006). */
+  beside?: Placed
 }
 
 export interface LandingRun {
@@ -40,7 +42,8 @@ export interface LandingRun {
 }
 
 const turnBetween = (a: number) => Math.atan2(Math.sin(a), Math.cos(a))
-const placeOf = (d: Destination, { places }: Scene) => places.placed.find((p) => p.id === d.id)!
+const placeOf = (d: Destination, { places, beside }: Scene) =>
+  beside?.id === d.id ? beside : places.placed.find((p) => p.id === d.id)!
 
 /**
  * The direction a place's view turns with: the sun's for Earth, Earth's for the Moon, outward for
@@ -127,29 +130,36 @@ export function framePose(
   view: View,
   out: CameraPose,
 ): CameraPose {
+  const { hole } = F
   const scale = view.phone ? F.phoneDistance : 1
-  const d = Math.max(framing.radius * F.distance, framing.min) * scale
+  const d = !framing.hole
+    ? Math.max(framing.radius * F.distance, framing.min) * scale
+    : view.phone
+      ? hole.phoneDistance
+      : hole.distance
+  const rise = framing.hole ? hole.rise : F.rise
   const cos = Math.cos(theta)
   const sin = Math.sin(theta)
-  const flat = Math.cos(RISE)
-  const up = Math.sin(RISE)
+  const flat = Math.cos(rise)
+  const up = Math.sin(rise)
   out.px = at.x + cos * flat * d
   out.py = at.y + up * d
   out.pz = at.z + sin * flat * d
   const half = HALF * d
-  if (view.phone) {
-    // Aimed below it along the camera's own up, so it stands above the sheet.
-    const down = F.phoneRaise * half
-    out.lx = at.x + cos * up * down
-    out.ly = at.y - flat * down
-    out.lz = at.z + sin * up * down
-  } else {
-    // Aimed to its right, so it stands left of centre.
-    const right = F.shift * half * view.aspect
-    out.lx = at.x + sin * right
-    out.ly = at.y
-    out.lz = at.z - cos * right
-  }
+  // Aimed below it along the camera's own up, so it stands above a phone's sheet; and to its right,
+  // so it stands left of a laptop's card.
+  const raise = framing.hole
+    ? view.phone
+      ? hole.phoneRaise
+      : hole.raise
+    : view.phone
+      ? F.phoneRaise
+      : 0
+  const down = raise * half
+  const right = view.phone ? 0 : (framing.hole ? hole.shift : F.shift) * half * view.aspect
+  out.lx = at.x + cos * up * down + sin * right
+  out.ly = at.y - flat * down
+  out.lz = at.z + sin * up * down - cos * right
   return out
 }
 

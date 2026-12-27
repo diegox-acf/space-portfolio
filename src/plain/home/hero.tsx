@@ -6,7 +6,7 @@ import {
   taglineLine,
   taglineSpoken,
 } from '../../../content/index.ts'
-import { landablePaths } from '../../lib/destinations.ts'
+import { destinationPaths } from '../../lib/destinations.ts'
 import { Spark } from '../../ui/spark.tsx'
 import { HeroActions } from './hero-actions.tsx'
 import { LoadingScreen } from './loading-screen.tsx'
@@ -47,7 +47,7 @@ export function Hero() {
         <span className="tagline-type" aria-hidden="true" />
       </p>
       {/* The destination paths, from the content at build time, for Continue flight (FR-032). */}
-      <HeroActions paths={landablePaths({ projects, experiments, extras })} />
+      <HeroActions paths={destinationPaths({ projects, experiments, extras })} />
       <LoadingScreen />
     </section>
   )

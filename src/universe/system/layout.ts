@@ -48,8 +48,31 @@ export const LAYOUT = {
     nearest: 0.25,
     radius: 0.9,
   },
-  /** Far beyond the system, in the real direction of the galactic centre (ecliptic, degrees). */
-  blackHole: { distance: 300, longitude: 266.8, latitude: -5.5, scale: 5, radius: 11 },
+  /**
+   * Far beyond the system, in the real direction of the galactic centre (ecliptic, degrees). Its
+   * hole is `hole` across the middle seen from here; `radius` is what a pointer can hit.
+   */
+  blackHole: { distance: 300, longitude: 266.8, latitude: -5.5, hole: 5.2, radius: 11 },
+  /**
+   * Beside the black hole, which stands at the origin there (D-119, D-121; the /dev/null study).
+   * `ring`: the pull begins, unmarked. `radius` and `reach`: what the autopilot and the land prompt
+   * count it as, so the ship rests at 29 and the prompt shows within 36. `offer`: the prompt home.
+   */
+  void: {
+    hole: 4,
+    disk: 16.8,
+    ring: 24,
+    caught: 4.6,
+    radius: 18.4,
+    reach: 17.6,
+    start: { out: 42, aside: 0.2 },
+    edge: 70,
+    edgeSoft: 8,
+    edgeHard: 78,
+    offer: 62,
+  },
+  /** By hand, the warp to the black hole is offered from here, on its side (D-121). */
+  offer: { from: 92, within: 0.6, keep: 3 },
   /** The start beside Earth: this far out, this far aside, turned in these steps when not clear. */
   start: { out: 6.4, aside: 1.2, step: 15 },
   /** Past the soft edge the ship slows and turns home; it never goes past the hard limit. */

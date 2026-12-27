@@ -73,21 +73,16 @@ describe('buildWorld', () => {
     expect(world.find((d) => d.host === 'moon')?.reach).toBe(1.2)
   })
 
-  test('only /dev/null can’t be landed on (FR-026)', () => {
-    expect(world.filter((d) => !d.landable).map((d) => d.id)).toEqual(['/dev/null'])
-  })
-
   test('Planet 404 is never a destination', () => {
     expect(world.some((d) => /404/.test(d.id) || /404/.test(d.name))).toBe(false)
   })
 })
 
 describe('buildScenery (FR-009)', () => {
-  test('bodies without a mission, and the black hole, have a note', () => {
+  test('bodies without a mission have a note', () => {
     const scenery = buildScenery(lists)
-    expect(scenery.map((s) => s.id)).toEqual(['uranus', 'neptune', 'pluto', 'black-hole'])
+    expect(scenery.map((s) => s.id)).toEqual(['uranus', 'neptune', 'pluto'])
     expect(scenery[0]).toEqual({ id: 'uranus', name: 'Uranus', note: 'Uranus: no mission yet.' })
-    expect(scenery.at(-1)?.note).toBe('The black hole is far beyond the solar system.')
   })
 
   test('fewer projects leave more scenery; no project leaves the Moon too', () => {
@@ -101,7 +96,6 @@ describe('buildScenery (FR-009)', () => {
       'uranus',
       'neptune',
       'pluto',
-      'black-hole',
     ])
   })
 
@@ -177,10 +171,10 @@ describe('createPlaces', () => {
     expect([a!.x, a!.z]).toEqual([b!.x, b!.z])
   })
 
-  test('everything that can be landed on is inside the edge, on every date', () => {
+  test('everything but the black hole is inside the edge, on every date', () => {
     for (const date of DATES)
       for (const p of placesOn(date).placed)
-        if (p.landable) expect(Math.hypot(p.x, p.z)).toBeLessThan(LAYOUT.edge)
+        if (p.id !== '/dev/null') expect(Math.hypot(p.x, p.z)).toBeLessThan(LAYOUT.edge)
   })
 
   test('the black hole is 300 units out toward the centre of the galaxy', () => {
@@ -198,7 +192,7 @@ describe('reach by hand (SC-002)', () => {
       const start = startSpot(placed)
       const farthest = Math.max(
         ...placed
-          .filter((p) => p.landable)
+          .filter((p) => p.id !== '/dev/null')
           .map((p) => Math.hypot(p.x - start.x, p.z - start.z) - p.radius - p.reach),
       )
       // Straight flight at full thrust with boost, on the real flight model; a turn adds under 1 s.

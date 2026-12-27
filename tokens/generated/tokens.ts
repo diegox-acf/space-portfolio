@@ -29,10 +29,13 @@ export const motion = {
     reduced: 250,
     warpReturn: 1400,
     warpFlash: 450,
+    trip: 2000,
+    depart: 900,
     land: 2200,
     takeOff: 1300,
     printIn: 1000,
     transmission: 1600,
+    meal: 4000,
   },
   easing: {
     arrive: {
@@ -214,6 +217,14 @@ export const motion = {
     moonTurn: 1.1,
     phoneDistance: 1.25,
     phoneRaise: 0.46,
+    hole: {
+      distance: 39.5,
+      phoneDistance: 85,
+      rise: 0.154,
+      shift: 0.33,
+      raise: -0.06,
+      phoneRaise: 0.59,
+    },
   },
   pointing: {
     grow: 1.06,
@@ -237,6 +248,22 @@ export const motion = {
   },
   arrival: {
     deadline: 8000,
+  },
+  trap: {
+    brake: 14,
+    drag: 2.4,
+    pull: 2.5,
+    grow: 26,
+    power: 2.5,
+    side: 0.35,
+    stretchFrom: 0.62,
+    long: 2.6,
+    thin: 0.6,
+    close: 650,
+    hold: 700,
+    open: 700,
+    calm: 125,
+    note: 5000,
   },
 } as const
 

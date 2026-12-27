@@ -17,18 +17,18 @@
 ## Phase 1: Setup
 
 - [ ] T001 Add the tokens of data-model.md › Tokens to `tokens/motion.json` and `tokens/terminal.json` with their tests in `tests/unit/tokens.test.ts`; run `pnpm tokens`
-- [ ] T002 [P] Add the `void` area and the hole's new sizes to `src/universe/system/layout.ts` (data-model.md › Area geometry)
+- [x] T002 [P] Add the `void` area and the hole's new sizes to `src/universe/system/layout.ts` (data-model.md › Area geometry)
 
 ## Phase 2: Foundational
 
 **Purpose**: the journey, the address and the lists know the second area. **Blocks every story.**
 
-- [ ] T003 [P] Write failing tests in `tests/unit/area.test.ts`, then `src/universe/logic/area.ts`: the area of a place, the offers at both edges, the start beside the hole on the sun's side
-- [ ] T004 Write failing tests in `tests/unit/journey-store.test.ts` for data-model.md › Steps, then change `src/state/journey-store.ts`
-- [ ] T005 [P] Give `src/universe/logic/warp.ts` the directions `far` and `home` (2 s, no tilt), test-first in `tests/unit/warp.test.ts`
-- [ ] T006 [P] Make `/dev/null` a place like the others: drop `landablePaths` from `src/lib/destinations.ts` and its users, `landable()` in `src/universe/logic/address.ts`, `landable` in `src/universe/logic/world.ts`; update `tests/unit/{destinations,address,world,start-decision}.test.ts` and `tests/component/universe-gate.test.tsx`
-- [ ] T007 Address rules V5 to V8 in `src/universe/address.ts`, and the port in `src/universe/terminal-port.ts`, with `tests/unit/terminal-port.test.ts`
-- [ ] T008 `data-area` on the layer (`src/plain/universe-gate.tsx`) and on the HUD
+- [x] T003 [P] Write failing tests in `tests/unit/area.test.ts`, then `src/universe/logic/area.ts`: the area of a place, the offers at both edges, the start beside the hole on the sun's side
+- [x] T004 Write failing tests in `tests/unit/journey-store.test.ts` for data-model.md › Steps, then change `src/state/journey-store.ts`
+- [x] T005 [P] Give `src/universe/logic/warp.ts` the directions `far` and `home` (2 s, no tilt), test-first in `tests/unit/warp.test.ts`
+- [x] T006 [P] Make `/dev/null` a place like the others: drop `landablePaths` from `src/lib/destinations.ts` and its users, `landable()` in `src/universe/logic/address.ts`, `landable` in `src/universe/logic/world.ts`; update `tests/unit/{destinations,address,world,start-decision}.test.ts` and `tests/component/universe-gate.test.tsx`
+- [x] T007 Address rules V5 to V8 in `src/universe/address.ts`, and the port in `src/universe/terminal-port.ts`, with `tests/unit/terminal-port.test.ts`
+- [x] T008 `data-area` on the layer (`src/plain/universe-gate.tsx`) and on the HUD
 
 **Checkpoint**: unit and component tests pass.
 
@@ -37,18 +37,18 @@
 **Goal**: every way to pick `/dev/null` ends landed there with the card open, and back again.
 **Independent test**: quickstart 1 to 10.
 
-- [ ] T009 [P] [US1] Write failing tests in `tests/unit/departure.test.ts`, then `src/universe/logic/departure.ts`: the turn in 0.9 s from any heading, slowing down, never into the danger zone
-- [ ] T010 [P] [US1] Write failing tests in `tests/unit/autopilot.test.ts`: 100 flights at the hole from every direction, and the departures, never nearer than 24 (SC-006); the prompt's range is wider than the danger zone
-- [ ] T011 [US1] `bend` in `src/universe/shaders/disk.ts` and `src/universe/observatory/black-hole.ts` (1 in the hero); the System's black hole in `src/universe/system/black-hole.ts` from the same model, far and near
-- [ ] T012 [US1] A sky group and the area's visibility in `src/universe/system/assemble.ts`; places in area coordinates; `tests/unit/system-budget.test.ts` for both areas
-- [ ] T013 [US1] The area's edge, colliders and start in `src/universe/logic/flight.ts` and `src/universe/system/scene.tsx`; departure, trip, landing and labels in both areas
-- [ ] T014 [US1] The hole's framing in `src/universe/logic/landing.ts` and `logic/world.ts` (void-dom.md › The black hole), test-first
-- [ ] T015 [US1] Trips in `WarpDriver` and the announcements in `src/universe/universe.tsx`
-- [ ] T016 [US1] Offers: `src/universe/system/hud/land-prompt.tsx`, E and the round button in `hud.tsx`, component tests in `tests/component/land-prompt.test.tsx`
-- [ ] T017 [P] [US1] The card in `src/universe/system/card/contents.tsx` and `src/ui/cards/dev-null-entry.tsx` (levels), against the plain page in `tests/component/`
-- [ ] T018 [P] [US1] The colophon's note in `content/colophon.ts`
-- [ ] T019 [US1] `tests/e2e/void-trip.spec.ts` for quickstart 1 to 10, 27 (open) and 30; update `real-system`, `arrive`, `cards`, `pointing`, `terminal-travel` where they assert the stand-in
-- [ ] T020 [US1] Look at it: photos of the far hole, the arrival, the card on both sizes and each camera, against the study; draw calls and triangles (quickstart 32)
+- [x] T009 [P] [US1] Write failing tests in `tests/unit/departure.test.ts`, then `src/universe/logic/departure.ts`: the turn in 0.9 s from any heading, slowing down, never into the danger zone
+- [x] T010 [P] [US1] Write failing tests in `tests/unit/autopilot.test.ts`: 100 flights at the hole from every direction, and the departures, never nearer than 24 (SC-006); the prompt's range is wider than the danger zone
+- [x] T011 [US1] `bend` in `src/universe/shaders/disk.ts` and `src/universe/observatory/black-hole.ts` (1 in the hero); the System's black hole in `src/universe/system/black-hole.ts` from the same model, far and near
+- [x] T012 [US1] A sky group and the area's visibility in `src/universe/system/assemble.ts`; places in area coordinates; `tests/unit/system-budget.test.ts` for both areas
+- [x] T013 [US1] The area's edge, colliders and start in `src/universe/logic/flight.ts` and `src/universe/system/scene.tsx`; departure, trip, landing and labels in both areas
+- [x] T014 [US1] The hole's framing in `src/universe/logic/landing.ts` and `logic/world.ts` (void-dom.md › The black hole), test-first
+- [x] T015 [US1] Trips in `WarpDriver` and the announcements in `src/universe/universe.tsx`
+- [x] T016 [US1] Offers: `src/universe/system/hud/land-prompt.tsx`, E and the round button in `hud.tsx`, component tests in `tests/component/land-prompt.test.tsx`
+- [x] T017 [P] [US1] The card in `src/universe/system/card/contents.tsx` and `src/ui/cards/dev-null-entry.tsx` (levels), against the plain page in `tests/component/`
+- [x] T018 [P] [US1] The colophon's note in `content/colophon.ts`
+- [x] T019 [US1] `tests/e2e/void-trip.spec.ts` for quickstart 1 to 10, 27 (open) and 30; update `real-system`, `arrive`, `cards`, `pointing`, `terminal-travel` where they assert the stand-in
+- [x] T020 [US1] Look at it: photos of the far hole, the arrival, the card on both sizes and each camera, against the study; draw calls and triangles (quickstart 32)
 - [ ] T021 [US1] Reviews (TypeScript, React), fixes, commit
 
 **Checkpoint**: the trip works from everywhere.

@@ -29,8 +29,10 @@ import {
   CAMERA_NAMES,
   inFlight,
   journeyStore,
+  onTrip,
   useJourney,
   type JourneyState,
+  type Offer,
   type Warp,
 } from '../state/journey-store.ts'
 import { modeStore, useMode } from '../state/mode-store.ts'
@@ -530,7 +532,8 @@ function ObservatoryScene({ tier, trail, ink, onFirstFrame, onDrawn, onFail }: S
 /**
  * Plays the warp on the stage's second slot (research R3, data-model.md › Warp): it steps the
  * warp's clock each frame, swaps the scenes at the swap point, holds until the new scene has drawn,
- * then reveals it. Click, tap, Space or Esc skip it. The journey store starts it.
+ * then reveals it. Click, tap, Space or Esc skip it. The journey store starts it. A trip to the
+ * black hole and back keeps the scene and swaps the ship's area (feature 006, D-119).
  */
 function WarpDriver({
   canvas,
@@ -572,7 +575,8 @@ function WarpDriver({
     }
     const apply = (current: WarpRun, events: WarpEvents) => {
       if (events.swap) {
-        ready.current = false
+        // The same scene shows the other area from its next frame, which comes before the reveal.
+        if (current.direction === 'out' || current.direction === 'back') ready.current = false
         swap.current(current.direction)
         store.getState().swapped()
       }
@@ -707,7 +711,11 @@ function PrintDriver({
 /** The System has the screen: the plain page under it is out of reach. */
 const underway = ({ scene, phase }: Pick<JourneyState, 'scene' | 'phase'>) =>
   scene === 'system' &&
-  (phase === 'warping' || phase === 'printing' || inFlight(phase) || atPlace(phase))
+  (phase === 'warping' ||
+    phase === 'printing' ||
+    phase === 'trapped' ||
+    inFlight(phase) ||
+    atPlace(phase))
 
 /** Focus on the plain page's heading, once a poster swap has shown it. */
 const focusPage = () => focusHeading()
@@ -729,8 +737,23 @@ const NAMES = new Map(destinations.map((d) => [d.id, d.name]))
 const nameOf = (id: string) => NAMES.get(id) ?? id
 const landSays = () => (coarsePointer() ? 'Tap Land.' : 'Press E to land.')
 
+/** The trip to the black hole and back (feature 006, trip.md › Announcements). */
+const TRIP_SAYS = {
+  far: { start: 'Warping to the black hole.', end: 'Beside the black hole.' },
+  home: { start: 'Warping home.', end: 'Back beside Earth.' },
+} as const
+const offerSays = (offer: Offer) => {
+  const how = coarsePointer() ? 'Tap Warp to' : 'Press E to'
+  return `${how} ${offer === 'far' ? 'warp to the black hole' : 'warp home'}.`
+}
+
 /** The autopilot's and the range's announcements (contracts/flight-dom.md › Announcements). */
 function sayFlight(state: JourneyState, previous: JourneyState) {
+  if (onTrip(state) && state.warp && !previous.warp) {
+    announce(TRIP_SAYS[state.warp.direction as Offer].start)
+    return
+  }
+  if (state.offer && !previous.offer) announce(offerSays(state.offer))
   if (state.camera !== previous.camera) announce(`Camera: ${CAMERA_NAMES[state.camera]}.`)
   const target = state.autopilot.target
   const before = previous.autopilot.target
@@ -829,8 +852,12 @@ export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
   useEffect(
     () =>
       journeyStore().subscribe((state, previous) => {
-        if (previous.phase === 'warping' && state.phase === 'flying') {
-          if (address.onRevealed(state)) return
+        if (onTrip(previous) && state.phase === 'flying') {
+          if (address.onRevealed(state, false)) return
+          const { direction } = previous.warp!
+          if (!state.autopilot.target) announce(TRIP_SAYS[direction as Offer].end)
+        } else if (previous.phase === 'warping' && state.phase === 'flying') {
+          if (address.onRevealed(state, true)) return
           announce(coarsePointer() ? REVEAL_SAYS.coarse : REVEAL_SAYS.fine)
         }
         if (previous.phase === 'printing' && (state.phase === 'landed' || state.phase === 'flying'))
@@ -937,8 +964,7 @@ export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
     () => ({
       onObservatory: address.goHome,
       onPlain: () => void switchToPlain(),
-      // Another page of the site with S3, writing nothing: /dev/null's until feature 06 (rule 15), a
-      // link in a card (rule 16). The address change parks the flight, and Back brings it back.
+      // Another page of the site with S3, writing nothing: a link in a card (rule 16). The address change parks the flight, and Back brings it back.
       // Focus moves to the page's heading: the HUD that held it is hidden.
       onPage: (href: string) => {
         const go = () => void swapTo(href, address.push).then(focusPage)

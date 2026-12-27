@@ -149,6 +149,7 @@ export function UniverseGate({
   const universe = useMode((state) => state.universe)
   const scene = useJourney((state) => state.scene)
   const phase = useJourney((state) => state.phase)
+  const area = useJourney((state) => state.area)
   const pathname = usePathname()
   const arriving = useMode((state) => state.arrival !== null)
   usePageWins(pathname)
@@ -286,6 +287,7 @@ export function UniverseGate({
       data-arriving={arriving ? '' : undefined}
       data-scene={arriving ? 'system' : scene}
       data-journey={phase}
+      data-area={arriving ? undefined : area}
     >
       <Scene tier={tier} onFirstFrame={onFirstFrame} onFail={onFail} />
     </div>

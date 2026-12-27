@@ -3,6 +3,7 @@
 // What each place's card holds (FR-023): the same content as its plain page, through the same
 // components, one heading level down.
 import {
+  devNull,
   experimentBySlug,
   extraBySlug,
   nowItems,
@@ -18,6 +19,7 @@ import { missionFor } from '../../../lib/missions.ts'
 import { EmptyNote } from '../../../plain/empty-note.tsx'
 import { AboutCard } from '../../../ui/cards/about.tsx'
 import { ContactLinks } from '../../../ui/cards/contact-links.tsx'
+import { DevNullCard } from '../../../ui/cards/dev-null-entry.tsx'
 import { ExperimentCard } from '../../../ui/cards/experiment.tsx'
 import { ExtraCard } from '../../../ui/cards/extra.tsx'
 import { NowCard } from '../../../ui/cards/now-item.tsx'
@@ -78,6 +80,17 @@ function Now() {
   )
 }
 
+function DevNull() {
+  return (
+    <Card {...title} kicker="/dev/null" title="Things that fell in">
+      {devNull.length === 0 ? <EmptyNote>Nothing has fallen in yet.</EmptyNote> : null}
+      {devNull.map((entry) => (
+        <DevNullCard key={entry.slug} entry={entry} form="full" level={3} />
+      ))}
+    </Card>
+  )
+}
+
 /** The content of the destination at `id`, or nothing for an address without a card. */
 export function CardContents({ id }: { id: string }) {
   switch (id) {
@@ -95,6 +108,8 @@ export function CardContents({ id }: { id: string }) {
       return <Stack />
     case '/now':
       return <Now />
+    case '/dev/null':
+      return <DevNull />
   }
   const [, group, slug = ''] = id.split('/')
   if (group === 'projects') {

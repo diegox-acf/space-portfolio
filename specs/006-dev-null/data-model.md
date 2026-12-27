@@ -68,4 +68,4 @@ In `system`: `offer` from 92 units, within 0.6 rad of the hole's direction (no d
 
 ## Tokens (`tokens/motion.json`)
 
-`duration.trip` 2000, `duration.turn` 900, `duration.meal` 4000; group `trap` (iris in 650, hold 700, out 700, note 5000, warning until the fall ends); group `void` (words, noodle, field); `terminal.json`: `time.void` 3400, `time.voidFrame` 66, `time.voidFold` 45.
+`duration.trip` 2000, `duration.depart` 900, `duration.meal` 4000; group `trap` (iris in 650, hold 700, out 700, note 5000, warning until the fall ends); group `void` (words, noodle, field); `framing.hole` (the hole's own frame); `terminal.json`: `time.void` 3400, `time.voidFrame` 66, `time.voidFold` 45.

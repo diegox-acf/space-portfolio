@@ -1,4 +1,5 @@
 import { motion } from '../../../tokens/generated/tokens.ts'
+import type { Warp } from '../../state/journey-store.ts'
 
 // The warp's clock (data-model.md › Warp; research R3): the launch streaks, the return, and the
 // reduced-motion or Continue flight crossfade. The painter and the swap read it; nothing here
@@ -10,7 +11,7 @@ const D = motion.duration
 export type WarpStage = 'run' | 'hold' | 'reveal' | 'done'
 
 export interface WarpRun {
-  direction: 'out' | 'back'
+  direction: Warp['direction']
   crossfade: boolean
   stage: WarpStage
   /** Milliseconds into the run part. */
@@ -43,8 +44,11 @@ export interface WarpFrame {
   drift: number
 }
 
-export function createWarp(direction: 'out' | 'back', crossfade: boolean): WarpRun {
-  const total = crossfade ? D.reduced : direction === 'out' ? D.warp : D.warpReturn
+/** The launch, the return to the hero, and the trip to the black hole and back (D-116). */
+const LENGTH = { out: D.warp, back: D.warpReturn, far: D.trip, home: D.trip } as const
+
+export function createWarp(direction: Warp['direction'], crossfade: boolean): WarpRun {
+  const total = crossfade ? D.reduced : LENGTH[direction]
   const runMs = crossfade ? total / 2 : total - D.warpFlash
   return {
     direction,

@@ -120,17 +120,37 @@ describe('go', () => {
     expect(now()).toBe(before)
   })
 
-  test('/dev/null, and any page that is no place: the page, by poster swap (O17)', () => {
-    for (const path of ['/dev/null', '/colophon']) {
-      const before = now()
-      expect(port().go(path)).toBe(true)
-      expect(openPage).toHaveBeenLastCalledWith(path)
-      expect(now()).toBe(before)
-    }
-    fly()
+  test('a page that is no place: the page, by poster swap', () => {
+    const before = now()
+    expect(port().go('/colophon')).toBe(true)
+    expect(openPage).toHaveBeenLastCalledWith('/colophon')
+    expect(now()).toBe(before)
+  })
+
+  test('/dev/null is a place like the others (feature 006, FR-022)', () => {
     expect(port().go('/dev/null')).toBe(true)
-    expect(openPage).toHaveBeenCalledTimes(3)
-    expect(now().autopilot.target).toBeNull()
+    expect(now()).toMatchObject({ phase: 'warping', continueTo: '/dev/null' })
+    now().swapped()
+    now().revealed()
+    expect(port().go(A)).toBe(true)
+    expect(port().go('/dev/null')).toBe(true)
+    expect(now().autopilot.target).toBe('/dev/null')
+    expect(openPage).not.toHaveBeenCalled()
+  })
+
+  test('not ready during a trip or in the black hole', () => {
+    fly()
+    now().fly('/dev/null')
+    now().depart()
+    expect(port().ready()).toBe(false)
+    now().swapped()
+    now().revealed()
+    expect(port().ready()).toBe(true)
+    now().takeControl()
+    now().fall()
+    expect(port().ready()).toBe(true)
+    now().caught()
+    expect(port().ready()).toBe(false)
   })
 
   test('says no where a page shows, and moves nothing (O18)', () => {

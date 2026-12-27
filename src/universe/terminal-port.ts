@@ -2,7 +2,7 @@
 // the trip to a place. It asks the journey for what the hero, the autopilot and the cards ask for, so
 // the address, Back, the announcements and the focus follow feature 004's rules (research R5).
 import { experiments, extras, projects } from '../../content/index.ts'
-import { landablePaths } from '../lib/destinations.ts'
+import { destinationPaths } from '../lib/destinations.ts'
 import { atPlace, inFlight, type JourneyState } from '../state/journey-store.ts'
 import type { Port } from '../state/terminal-store.ts'
 
@@ -20,8 +20,8 @@ export interface PortDeps {
   focusFlight: () => void
 }
 
-/** Where the ship can land: all but /dev/null, until feature 06 (D-090). */
-const PLACES = new Set(landablePaths({ projects, experiments, extras }))
+/** Where the ship can land. */
+const PLACES = new Set(destinationPaths({ projects, experiments, extras }))
 
 export function createPort(deps: PortDeps): Port {
   const { journey, settled, heroOnScreen, openPage, parkOnMap, focusFlight } = deps

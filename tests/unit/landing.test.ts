@@ -63,7 +63,7 @@ const settle = (run: LandingRun, scene: Scene, view = LAPTOP) => {
 describe('the framing F1 (D-087)', () => {
   test('on a laptop every destination sits left of centre, at mid height', () => {
     const scene = sceneAt()
-    for (const d of world.filter((w) => w.landable)) {
+    for (const d of world.filter((w) => w.id !== '/dev/null')) {
       const at = onScreen(settle(land(scene, d), scene), spotOf(scene, d), LAPTOP)
       expect(at.x, d.id).toBeGreaterThan(-0.5)
       expect(at.x, d.id).toBeLessThan(-0.3)
@@ -73,7 +73,7 @@ describe('the framing F1 (D-087)', () => {
 
   test('on a phone it sits above the sheet, in the middle, and further away', () => {
     const scene = sceneAt()
-    for (const d of world.filter((w) => w.landable)) {
+    for (const d of world.filter((w) => w.id !== '/dev/null')) {
       const at = onScreen(settle(land(scene, d), scene, PHONE), spotOf(scene, d), PHONE)
       expect(Math.abs(at.x), d.id).toBeLessThan(0.05)
       expect(at.y, d.id).toBeGreaterThan(0.35)

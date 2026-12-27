@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, test } from 'vitest'
 import { resetJourneyStorageMemory } from '../../src/state/journey-storage.ts'
-import { createJourneyStore, type JourneyStore } from '../../src/state/journey-store.ts'
+import { createJourneyStore, onTrip, type JourneyStore } from '../../src/state/journey-store.ts'
 
 // data-model.md › Journey: phases, transitions and what is remembered.
 let store: JourneyStore
@@ -200,9 +200,9 @@ describe('landing (data-model.md › Journey, US2)', () => {
     expect(state()).toMatchObject({ phase: 'landing', at: A })
   })
 
-  test('/dev/null can’t be landed on until feature 06 (FR-026)', () => {
+  test('/dev/null is a place too (feature 006)', () => {
     state().land('/dev/null')
-    expect(state()).toMatchObject({ phase: 'flying', at: null })
+    expect(state()).toMatchObject({ phase: 'landing', at: '/dev/null' })
   })
 
   test('touchDown opens the card, and remembers the place', () => {
@@ -439,5 +439,197 @@ describe('reset', () => {
       launchedFromHero: false,
     })
     expect(state().autopilot).toEqual({ open: false, target: null })
+  })
+})
+
+// Feature 006, data-model.md › Steps.
+describe('the black hole’s area', () => {
+  const VOID = '/dev/null'
+  beforeEach(fly)
+  /** Beside the hole, in free flight. */
+  const beside = () => {
+    state().fly(VOID)
+    state().depart()
+    state().swapped()
+    state().revealed()
+    state().takeControl()
+  }
+
+  test('a pick there: the warp, the other area, and the autopilot goes on', () => {
+    state().fly(VOID, 'autopilot')
+    state().depart()
+    expect(state()).toMatchObject({ phase: 'warping', area: 'system', returnFocus: 'autopilot' })
+    expect(state().warp).toEqual({ direction: 'far', crossfade: false })
+    expect(onTrip(state())).toBe(true)
+    state().swapped()
+    expect(state()).toMatchObject({ phase: 'warping', area: 'void', scene: 'system' })
+    state().revealed()
+    expect(state()).toMatchObject({ phase: 'flying', warp: null })
+    expect(state().autopilot).toEqual({ open: false, target: VOID })
+    state().arrive(VOID)
+    state().touchDown()
+    expect(state()).toMatchObject({ phase: 'landed', at: VOID, last: VOID, area: 'void' })
+  })
+
+  test('and home again, from its card', () => {
+    beside()
+    state().land(VOID)
+    state().touchDown()
+    state().takeOff(A)
+    state().airborne()
+    state().depart({ crossfade: true })
+    expect(state().warp).toEqual({ direction: 'home', crossfade: true })
+    state().swapped()
+    state().revealed()
+    expect(state()).toMatchObject({ area: 'system', phase: 'flying', autopilot: { target: A } })
+  })
+
+  test('no warp without a reason: nothing on offer, or the target is in this area', () => {
+    state().depart()
+    expect(state().phase).toBe('flying')
+    state().fly(A)
+    state().depart()
+    expect(state().phase).toBe('flying')
+  })
+
+  test('by hand: the offer takes the ship, and leaves it in free flight', () => {
+    state().setOffer('far')
+    state().depart()
+    expect(state()).toMatchObject({ phase: 'warping', offer: null })
+    state().swapped()
+    state().revealed()
+    expect(state()).toMatchObject({ area: 'void', phase: 'flying', autopilot: { target: null } })
+    expect(localStorage.getItem('sp:last')).toBeNull()
+  })
+
+  test('an offer ends with a pick, a landing or a range', () => {
+    for (const end of [
+      () => state().fly(A),
+      () => state().land(A),
+      () => state().enterRange(A),
+      () => state().returnToHero(),
+    ]) {
+      store = createJourneyStore()
+      fly()
+      state().setOffer('far')
+      end()
+      expect(state().offer).toBeNull()
+    }
+  })
+
+  test('another place picked during the warp: the ship goes there afterwards (V6)', () => {
+    state().fly(VOID)
+    state().depart()
+    state().fly(A)
+    expect(state()).toMatchObject({ phase: 'warping', autopilot: { target: A } })
+    state().takeControl()
+    expect(state().autopilot.target).toBeNull()
+  })
+
+  test('Continue flight to the black hole leads straight there (V9)', () => {
+    store = createJourneyStore()
+    state().continueFlight(VOID)
+    state().swapped()
+    expect(state()).toMatchObject({ scene: 'system', area: 'void' })
+    state().revealed()
+    expect(state()).toMatchObject({ phase: 'flying', area: 'void', autopilot: { target: VOID } })
+  })
+
+  test('printing in: the area of the place; a paused flight stays in its own', () => {
+    state().park()
+    state().printIn(VOID)
+    expect(state().area).toBe('void')
+    state().printed()
+    state().park()
+    state().printIn(A)
+    expect(state().area).toBe('system')
+    store = createJourneyStore()
+    fly()
+    beside()
+    state().park()
+    state().printIn(null)
+    expect(state().area).toBe('void')
+    state().printed()
+    state().land(VOID)
+    state().touchDown()
+    state().park()
+    state().printIn(null)
+    expect(state().area).toBe('system')
+  })
+
+  test('going back to the hero ends in the solar system', () => {
+    beside()
+    state().returnToHero()
+    state().swapped()
+    state().revealed()
+    expect(state()).toMatchObject({ phase: 'hero', area: 'system' })
+    fly()
+    beside()
+    state().park()
+    state().returnHidden()
+    expect(state().area).toBe('system')
+    fly()
+    beside()
+    state().reset()
+    expect(state().area).toBe('system')
+  })
+
+  test('the trap: it pulls, has the ship, and lets it go beside Earth', () => {
+    beside()
+    localStorage.removeItem('sp:last')
+    const { last } = state()
+    state().fall()
+    expect(state()).toMatchObject({ phase: 'flying', falling: true, inRange: null, offer: null })
+    state().toggleAutopilot(true)
+    state().caught()
+    expect(state()).toMatchObject({ phase: 'trapped', falling: false, area: 'void' })
+    expect(state().autopilot).toEqual({ open: false, target: null })
+    state().toggleAutopilot(true)
+    expect(state().autopilot.open).toBe(false)
+    state().sent()
+    expect(state()).toMatchObject({ phase: 'trapped', area: 'system' })
+    state().released()
+    expect(state()).toMatchObject({ phase: 'flying', freed: 1, area: 'system', last })
+    expect(localStorage.getItem('sp:last')).toBeNull()
+  })
+
+  test('it never pulls in the solar system, or with the autopilot on', () => {
+    state().fall()
+    expect(state().falling).toBe(false)
+    beside()
+    state().fly(VOID)
+    state().fall()
+    expect(state().falling).toBe(false)
+    state().caught()
+    expect(state().phase).toBe('flying')
+  })
+
+  test('a pick gets the ship out; so does the Observatory; a pause keeps the fall', () => {
+    beside()
+    state().fall()
+    state().fly(A)
+    expect(state()).toMatchObject({ falling: false, autopilot: { target: A } })
+    state().takeControl()
+    state().fall()
+    state().park()
+    state().unpark()
+    expect(state()).toMatchObject({ phase: 'flying', falling: true })
+    state().park()
+    state().printIn(null)
+    state().printed()
+    expect(state()).toMatchObject({ phase: 'flying', falling: true, area: 'void' })
+    state().returnToHero()
+    expect(state()).toMatchObject({ phase: 'returning', falling: false })
+  })
+
+  test('a place picked during S2 waits for its end', () => {
+    beside()
+    state().fall()
+    state().caught()
+    state().fly(A)
+    expect(state()).toMatchObject({ phase: 'trapped', autopilot: { target: A } })
+    state().sent()
+    state().released()
+    expect(state()).toMatchObject({ phase: 'flying', autopilot: { target: A } })
   })
 })

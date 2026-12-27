@@ -1,4 +1,5 @@
 import type { Camera, Object3D } from 'three'
+import type { Area } from '../../state/journey-store.ts'
 import type { Places } from '../logic/places.ts'
 import type { BodyId } from './bodies.ts'
 
@@ -10,8 +11,10 @@ export interface FrameContext {
   time: number
   reduced: boolean
   camera: Camera
-  /** Where everything is now. */
+  /** Where everything is now, seen from the sun. */
   places: Places
+  /** Where the ship is: beside the black hole the small bodies aren't drawn (D-119). */
+  area: Area
   /** The two clocks' dates, in ms (D-085). */
   planetDate: number
   localDate: number

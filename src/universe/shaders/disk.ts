@@ -7,7 +7,7 @@ import { track } from '../materials/toon.ts'
 import { bandUniforms } from './bands.ts'
 
 const vertexShader = /* glsl */ `
-  uniform float inner, outer;
+  uniform float inner, outer, bend;
   uniform vec2 far;
   varying vec2 vP;
   varying float vK;
@@ -25,9 +25,9 @@ const vertexShader = /* glsl */ `
       // meeting the disk's outer edge at the sides (D-069).
       float a = asin(min(fa, 1.0));
       float edgeR = 1.86 + .35 * cos(a) * cos(a) + (outer - 2.21) * exp(-a / .15);
-      vK = clamp((edgeR - inner) / (outer - inner), 0.0, 1.0);
+      vK = mix(1.0, clamp((edgeR - inner) / (outer - inner), 0.0, 1.0), bend);
       float rc = inner + (r - inner) * vK;
-      float ang = 1.5707963 * smoothstep(0.0, .3, fa);
+      float ang = 1.5707963 * smoothstep(0.0, .3, fa) * bend;
       p = vec3(side * (dot(d, side) * rc) + far * (fa * rc * cos(ang)), fa * rc * sin(ang));
     }
     gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
@@ -72,6 +72,9 @@ export function diskMaterial({ inner, outer, edges, swirl = 0.06, speed = 0.9 }:
       uniforms: {
         t: { value: 0 },
         flare: { value: 0 },
+        // How far the half behind the hole stands up: all the way for the hero, which is always seen
+        // from the side; it lies flat again seen from above (feature 006, research R8).
+        bend: { value: 1 },
         inner: { value: inner },
         outer: { value: outer },
         edges: { value: new Vector3(...edges) },

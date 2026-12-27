@@ -8,11 +8,18 @@ afterEach(() => cleanup())
 
 describe('LandPrompt', () => {
   const dest = { id: '/projects/two', name: '[Project 2]' }
+  const props = {
+    dest: null,
+    offer: null,
+    coarse: false,
+    onLand: () => {},
+    onWarp: () => {},
+  } as const
 
   test('laptop: the name with a "Land (E)" button that lands (D-083)', async () => {
     const user = userEvent.setup()
     const onLand = vi.fn()
-    const { container } = render(<LandPrompt dest={dest} coarse={false} onLand={onLand} />)
+    const { container } = render(<LandPrompt {...props} dest={dest} onLand={onLand} />)
     const prompt = container.querySelector('.land-prompt')
     expect(prompt).toHaveAttribute('data-dest', '/projects/two')
     expect(prompt).toHaveTextContent('[Project 2] · Land (E)')
@@ -26,13 +33,37 @@ describe('LandPrompt', () => {
   test('phone: the name with a Land button that lands', async () => {
     const user = userEvent.setup()
     const onLand = vi.fn()
-    render(<LandPrompt dest={dest} coarse onLand={onLand} />)
+    render(<LandPrompt {...props} dest={dest} coarse onLand={onLand} />)
     await user.click(screen.getByRole('button', { name: 'Land' }))
     expect(onLand).toHaveBeenCalledWith('/projects/two')
   })
 
   test('nothing when no destination is in range', () => {
-    const { container } = render(<LandPrompt dest={null} coarse={false} onLand={() => {}} />)
+    const { container } = render(<LandPrompt {...props} />)
     expect(container.querySelector('.land-prompt')).toBeNull()
+  })
+
+  // Feature 006, trip.md › Prompts.
+  test.each([
+    ['far', 'The black hole · Warp (E)', 'Warp (E)'],
+    ['home', 'The solar system · Warp home (E)', 'Warp home (E)'],
+  ] as const)('near an edge: the warp %s', async (offer, text, name) => {
+    const user = userEvent.setup()
+    const onWarp = vi.fn()
+    const { container, rerender } = render(<LandPrompt {...props} offer={offer} onWarp={onWarp} />)
+    const prompt = container.querySelector('.land-prompt')
+    expect(prompt).toHaveAttribute('data-offer', offer)
+    expect(prompt).toHaveTextContent(text)
+    await user.click(screen.getByRole('button', { name }))
+    expect(onWarp).toHaveBeenCalledOnce()
+    rerender(<LandPrompt {...props} coarse offer={offer} onWarp={onWarp} />)
+    await user.click(screen.getByRole('button', { name: 'Warp' }))
+    expect(onWarp).toHaveBeenCalledTimes(2)
+  })
+
+  test('a destination in range comes first', () => {
+    const { container } = render(<LandPrompt {...props} dest={dest} offer="far" />)
+    expect(container.querySelector('.land-prompt')).not.toHaveAttribute('data-offer')
+    expect(screen.getByRole('button', { name: 'Land (E)' })).toBeVisible()
   })
 })

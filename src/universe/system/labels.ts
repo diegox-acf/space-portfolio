@@ -36,7 +36,8 @@ interface Tag {
 export interface Labels {
   place: (
     camera: PerspectiveCamera,
-    placed: readonly Placed[],
+    /** In the labels' order; null for what isn't there to see (the other area's places). */
+    placed: readonly (Placed | null)[],
     ship: { x: number; z: number },
     width: number,
     height: number,
@@ -101,9 +102,10 @@ export function createLabels(
       const scale = height / 2 / Math.tan(MathUtils.degToRad(camera.fov / 2))
       const pixels = (p: Placed) =>
         (p.radius / Math.max(0.1, scratch.set(p.x, p.y, p.z).distanceTo(camera.position))) * scale
-      const roomAtEarth = earth >= 0 && pixels(placed[earth]!) >= P.namesFrom
+      const home = earth >= 0 ? placed[earth] : null
+      const roomAtEarth = home ? pixels(home) >= P.namesFrom : false
 
-      const target = pulse !== null && newestAt >= 0 ? placed[newestAt]! : null
+      const target = pulse !== null && newestAt >= 0 ? placed[newestAt] : null
       let ringNow = false
       if (target) {
         const size = pixels(target) * 2 + P.reticlePad
@@ -134,8 +136,8 @@ export function createLabels(
       let nearest = -1
       let best = Infinity
       for (let i = 0; i < placed.length; i++) {
-        const p = placed[i]!
-        if (!p.landable || waits(i) || stepsAside(ship, p)) continue
+        const p = placed[i]
+        if (!p?.landable || waits(i) || stepsAside(ship, p)) continue
         if (p.id === inRange) {
           nearest = i
           break
@@ -147,13 +149,18 @@ export function createLabels(
         }
       }
       for (let i = 0; i < placed.length; i++) {
-        const p = placed[i]!
+        const p = placed[i]
         const tag = tags[i]
         if (!tag) continue
         // Just over the body; small things carry their name closer.
-        scratch.set(p.x, p.y + p.radius + Math.min(0.6, p.radius * 0.6), p.z).project(camera)
+        if (p) scratch.set(p.x, p.y + p.radius + Math.min(0.6, p.radius * 0.6), p.z).project(camera)
         const show =
-          !waits(i) && scratch.z < 1 && Math.abs(scratch.x) < 1.1 && Math.abs(scratch.y) < 1.1
+          p !== null &&
+          p !== undefined &&
+          !waits(i) &&
+          scratch.z < 1 &&
+          Math.abs(scratch.x) < 1.1 &&
+          Math.abs(scratch.y) < 1.1
         if (show !== tag.shown) {
           tag.shown = show
           tag.element.hidden = !show

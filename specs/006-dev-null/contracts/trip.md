@@ -37,6 +37,8 @@ One prompt at a time. A destination in range comes first.
 
 Markup: the land prompt's own (`.land-prompt`, `data-offer="far"` or `"home"` instead of `data-dest`).
 
+While the ship turns before the warp (V1) the places have no names: seen low over the plane they would pile up on the sun.
+
 ## Attributes
 
 - `.universe-layer` and `.flight-hud`: `data-area="system"` or `"void"`; `data-journey` can be `trapped`.

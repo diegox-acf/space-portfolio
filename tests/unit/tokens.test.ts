@@ -183,6 +183,17 @@ describe('feature 02 motion tokens (data-model.md › New tokens, D-062)', () =>
     )
   })
 
+  test('the /dev/null groups hold the study’s values (feature 006, D-116, D-121)', () => {
+    expect(motion.duration).toMatchObject({ trip: 2000, depart: 900, meal: 4000 })
+    const { close, hold, open, calm, note } = motion.trap
+    expect(motion.trap).toMatchObject({ brake: 14, drag: 2.4, pull: 2.5, grow: 26, power: 2.5 })
+    // The visitor has the ship again within 3 s (SC-007), and under reduced motion no fade is longer
+    // than 250 ms.
+    expect(close + hold + open).toBeLessThan(3000)
+    expect(calm).toBeLessThanOrEqual(250)
+    expect(note).toBe(5000)
+  })
+
   test("the landing groups hold the landing studies' values (feature 004, data-model.md › Tokens)", () => {
     expect(motion.duration).toMatchObject({
       land: 2200,
@@ -206,6 +217,15 @@ describe('feature 02 motion tokens (data-model.md › New tokens, D-062)', () =>
       moonTurn: 1.1,
       phoneDistance: 1.25,
       phoneRaise: 0.46,
+      // The black hole's own (feature 006, void-dom.md).
+      hole: {
+        distance: 39.5,
+        phoneDistance: 85,
+        rise: 0.154,
+        shift: 0.33,
+        raise: -0.06,
+        phoneRaise: 0.59,
+      },
     })
     expect(motion.pointing).toEqual({
       grow: 1.06,

@@ -1,11 +1,11 @@
 import type { Page } from '@playwright/test'
 import { destinations } from '../../src/lib/destinations.ts'
+import { FELL_IN } from '../../src/lib/labels.ts'
 import { expect, flightHud, test } from './support/universe.ts'
 import { expectAirborne, expectLanded, flyPaused, landAt } from './support/flight.ts'
 
 // US2: what the cards hold and do (FR-023 to FR-025, contracts/landing-dom.md).
 const card = (page: Page) => page.locator('.land-card')
-const landable = destinations.filter((d) => d.id !== '/dev/null')
 
 /** Every text of the plain page's content, without its h1, intro line and "Next project" (FR-023). */
 async function plainTexts(page: Page, path: string): Promise<string[]> {
@@ -37,9 +37,12 @@ async function cardText(page: Page): Promise<string> {
 }
 
 for (const [part, list] of [
-  ['the fixed places', landable.filter((d) => !/^\/(projects|experiments|extras)\//.test(d.id))],
-  ['the missions', landable.filter((d) => d.group === 'Projects')],
-  ['the asteroids and probes', landable.filter((d) => /^\/(experiments|extras)\//.test(d.id))],
+  [
+    'the fixed places',
+    destinations.filter((d) => !/^\/(projects|experiments|extras)\//.test(d.id)),
+  ],
+  ['the missions', destinations.filter((d) => d.group === 'Projects')],
+  ['the asteroids and probes', destinations.filter((d) => /^\/(experiments|extras)\//.test(d.id))],
 ] as const)
   test(`${part}: each card holds all of its plain page (SC-004)`, async ({ page }) => {
     test.setTimeout(180_000)
@@ -47,7 +50,10 @@ for (const [part, list] of [
     for (const { id } of list) {
       await landAt(page, id)
       const text = await cardText(page)
-      const expected = await plainTexts(page, id)
+      // The black hole's card says "Things that fell in" once, not over each project (FR-008).
+      const expected = (await plainTexts(page, id)).filter(
+        (text) => id !== '/dev/null' || text !== FELL_IN,
+      )
       expect(expected.length, id).toBeGreaterThan(0)
       expect(
         expected.filter((t) => !text.includes(t)),
@@ -62,7 +68,7 @@ test('Next mission goes from the newest to the oldest and starts again (FR-025)'
   page,
 }) => {
   test.slow()
-  const missions = landable.filter((d) => d.group === 'Projects')
+  const missions = destinations.filter((d) => d.group === 'Projects')
   await flyPaused(page, { reduce: true })
   await landAt(page, missions[0]!.id)
   for (const next of [...missions.slice(1), missions[0]!]) {
@@ -116,7 +122,7 @@ for (const [what, width, height] of [
   }) => {
     await flyPaused(page, { reduce: true })
     await page.setViewportSize({ width, height })
-    await landAt(page, landable.find((d) => d.group === 'Projects')!.id)
+    await landAt(page, destinations.find((d) => d.group === 'Projects')!.id)
     const box = (await card(page).boundingBox())!
     expect(box.x).toBeGreaterThanOrEqual(0)
     expect(box.x + box.width).toBeLessThanOrEqual(width)
@@ -137,7 +143,7 @@ test('400 % zoom: the sheet takes the whole screen, with room to read and every 
   page,
 }) => {
   await flyPaused(page, { reduce: true })
-  await landAt(page, landable.find((d) => d.group === 'Projects')!.id)
+  await landAt(page, destinations.find((d) => d.group === 'Projects')!.id)
   // Opened: a resize would play the other size's opening.
   await expect(card(page)).not.toHaveAttribute('data-opening')
   await page.setViewportSize({ width: 320, height: 256 })

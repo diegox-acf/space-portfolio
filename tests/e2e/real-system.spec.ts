@@ -93,8 +93,8 @@ test('a dashed ring marks the newest mission until the first Land (FR-010)', asy
 test('a press on a place with no mission shows a note and flies nowhere (FR-009)', async ({
   page,
   isMobile,
-  touch,
 }) => {
+  test.skip(isMobile, 'none of them is in a phone’s narrow view at the start')
   test.slow() // three seconds of flight stepped under software WebGL
   await flyPaused(page)
   await foldAutopilot(page)
@@ -103,18 +103,13 @@ test('a press on a place with no mission shows a note and flies nowhere (FR-009)
   await camera.click()
   await camera.click()
   await page.clock.runFor(3000)
-  // Pluto is outside a phone's narrow view at the start.
-  const places = isMobile ? ['/dev/null'] : ['pluto', '/dev/null']
-  for (const id of places) {
-    const point = await labelCentre(page, id)
-    if (isMobile) await touch.tap(point)
-    else await page.mouse.click(point.x, point.y)
-    await page.clock.runFor(50)
-    const text = note(id === '/dev/null' ? 'black-hole' : id)
-    await expect(page.locator('.camera-note')).toHaveText(text)
-    await expect(page.locator('#announcer')).toHaveText(text)
-    await expect(flightHud(page)).not.toHaveAttribute('data-target')
-  }
+  const point = await labelCentre(page, 'pluto')
+  await page.mouse.click(point.x, point.y)
+  await page.clock.runFor(50)
+  const text = note('pluto')
+  await expect(page.locator('.camera-note')).toHaveText(text)
+  await expect(page.locator('#announcer')).toHaveText(text)
+  await expect(flightHud(page)).not.toHaveAttribute('data-target')
 })
 
 test('the label with the kind line is the one the land prompt names', async ({ page }) => {
@@ -146,41 +141,6 @@ test('at the station the prompt stays while it goes around Earth (D-083)', async
   await expect(flightHud(page)).toHaveAttribute('data-in-range', '/experience')
   const after = await beside()
   expect(Math.hypot(after.x - before.x, after.z - before.z)).toBeLessThan(0.05)
-})
-
-test('/dev/null in the autopilot opens its plain page, and Back returns to the flight (FR-026)', async ({
-  page,
-}) => {
-  await flyPaused(page)
-  await page.getByRole('menuitem', { name: '/dev/null' }).click()
-  await page.clock.runFor(1000)
-  await page.clock.resume()
-  await expect(page).toHaveURL(/\/dev\/null$/)
-  await expect(page.locator('main h1')).toBeFocused()
-  expect(await page.evaluate(() => localStorage.getItem('sp:view'))).toBeNull()
-  expect(await page.evaluate(() => localStorage.getItem('sp:last'))).not.toBe('/dev/null')
-  await page.goBack()
-  await expect(page).toHaveURL(/\/system$/)
-  await expect(flightHud(page)).toBeVisible()
-})
-
-test('/dev/null picked on the way to the next mission: Back still returns to the flight', async ({
-  page,
-}) => {
-  await flyPaused(page, { reduce: true })
-  await landAt(page, '/projects/project-1')
-  await page.getByRole('button', { name: /^Next mission/ }).click()
-  await stepUntilAttr(page, 'data-journey', 'flying')
-  await flightHud(page)
-    .getByRole('button', { name: /Autopilot/ })
-    .click()
-  await page.getByRole('menuitem', { name: '/dev/null' }).click()
-  await page.clock.runFor(1000)
-  await page.clock.resume()
-  await expect(page).toHaveURL(/\/dev\/null$/)
-  await page.goBack()
-  await expect(page).toHaveURL(/\/system$/)
-  await expect(flightHud(page)).toBeVisible()
 })
 
 test('under 100 draw calls and 150k triangles at the start, at Earth and at the satellites (SC-007)', async ({

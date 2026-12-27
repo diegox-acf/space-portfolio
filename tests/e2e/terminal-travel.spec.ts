@@ -15,7 +15,8 @@ import {
   expectAirborne,
   expectLanded,
   flyPaused,
-  landAt,
+  HELD_BACK,
+  parkOnMap,
   pauseClock,
   pickInAutopilot,
   stepUntilAttr,
@@ -44,9 +45,7 @@ const view = (page: Page) => page.evaluate(() => localStorage.getItem('sp:view')
 
 const project = destinations.find((d) => d.group === 'Projects')!
 /** One place of each kind the ship can land at. */
-const KINDS = [...new Map(destinations.map((d) => [d.group, d])).values()].filter(
-  (d) => d.id !== '/dev/null',
-)
+const KINDS = [...new Map(destinations.map((d) => [d.group, d])).values()]
 
 /** `open <name>` in the console, up to the start of the trip. */
 async function travel(page: Page, name: string, says = '› AUTOPILOT ENGAGED') {
@@ -107,22 +106,6 @@ test.describe('from the flight', () => {
     await page.goBack()
     await stepUntilAttr(page, 'data-at', before)
     await expectLanded(page, before)
-  })
-
-  test('/dev/null: its plain page, and Back returns to the flight (O17, quickstart 12)', async ({
-    page,
-  }) => {
-    test.slow()
-    await flyPaused(page)
-    await travel(page, 'null', '› OPENING /dev/null')
-    await page.clock.runFor(1000)
-    await page.clock.resume()
-    await expect(page).toHaveURL(/\/dev\/null$/)
-    await expect(heading(page)).toBeFocused()
-    expect(await view(page)).toBeNull()
-    await page.goBack()
-    await expect(page).toHaveURL(/\/system$/)
-    await expect(flightHud(page)).toBeVisible()
   })
 
   test('just before the autopilot arrives elsewhere: only the second place (quickstart 29)', async ({
@@ -200,6 +183,8 @@ test('from the hero: a crossfade and no warp, then as Continue flight (O13, FR-0
 })
 
 test.describe('where a page shows (O18, O19, quickstart 13)', () => {
+  test.use({ allowedConsoleErrors: [HELD_BACK] })
+
   test('a plain page: the place’s page within 2 s, focus on its heading, no 3D', async ({
     page,
     request,
@@ -265,22 +250,20 @@ test.describe('where a page shows (O18, O19, quickstart 13)', () => {
   }) => {
     test.slow()
     await flyPaused(page, { reduce: true })
-    await landAt(page, '/contact')
-    await travel(page, '/dev/null', '› OPENING /dev/null')
-    await page.clock.runFor(1000)
     await page.clock.resume()
+    await parkOnMap(page)
+    await page.locator('#main').getByRole('link', { name: 'About', exact: true }).click()
+    await expect(page).toHaveURL(/\/about$/)
+    await open(page)
+    await send(page, 'open null')
+    await expect(lastBlock(page)).toContainText('› OPENING /dev/null')
     await expect(page).toHaveURL(/\/dev\/null$/)
     await expect(heading(page)).toBeFocused()
-    await open(page)
-    await send(page, 'open about')
-    await expect(lastBlock(page)).toContainText('› OPENING /about')
-    await expect(page).toHaveURL(/\/about$/)
-    await expect(heading(page)).toBeFocused()
     expect(await step(page)).toBe(false)
+    await expect(layer(page)).toHaveAttribute('data-journey', 'parked')
     await page.goBack()
     await page.goBack()
-    await expect(page).toHaveURL(/\/contact$/)
-    await expect(flightHud(page)).toHaveAttribute('data-journey', 'landed')
-    await expect(page.locator('.land-card')).toBeVisible()
+    await expect(page).toHaveURL(/\/system$/)
+    await expect(flightHud(page)).toHaveAttribute('data-journey', 'flying')
   })
 })
