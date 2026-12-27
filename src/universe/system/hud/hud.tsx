@@ -37,6 +37,7 @@ import { LandCard } from '../card/land-card.tsx'
 import { flightRuntime, showPointing } from '../runtime.ts'
 import { AutopilotMenu } from './autopilot.tsx'
 import { BoostButton, CameraButton, FlightHint } from './controls.tsx'
+import { FREED, TrapWarning, TrapWords } from './void-notices.tsx'
 import { LandPrompt } from './land-prompt.tsx'
 import { Reticle } from './reticle.tsx'
 
@@ -93,6 +94,14 @@ export function SystemHud({ onObservatory, onPlain, onPage }: HudActions) {
     clearTimeout(noteTimer.current)
     noteTimer.current = setTimeout(() => setNote(null), ms)
   }, [])
+  // Back from the black hole (S2): what happened, for a moment.
+  const freed = useJourney((state) => state.freed)
+  const told = useRef(freed)
+  useEffect(() => {
+    if (freed === told.current) return
+    told.current = freed
+    showNote(FREED, motion.trap.note)
+  }, [freed, showNote])
   const [focusRequest, setFocusRequest] = useState(0)
   // The first flight's hint: the store marks the flight as hinted at the reveal, after this mounts.
   const [hint, setHint] = useState(() => !journeyStore().getState().hinted)
@@ -437,7 +446,7 @@ export function SystemHud({ onObservatory, onPlain, onPage }: HudActions) {
             </button>
           </div>
         </div>
-        {hint && !busy && <FlightHint coarse={coarse} />}
+        {falling ? <TrapWarning /> : hint && !busy && <FlightHint coarse={coarse} />}
       </div>
       <AutopilotMenu
         open={autopilot.open}
@@ -455,6 +464,7 @@ export function SystemHud({ onObservatory, onPlain, onPage }: HudActions) {
         onWarp={warp}
         onLeft={() => area.current?.focus({ preventScroll: true })}
       />
+      <TrapWords />
       {note && (
         <p className="camera-note" aria-hidden="true">
           {note}

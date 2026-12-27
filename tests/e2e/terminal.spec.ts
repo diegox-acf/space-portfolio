@@ -797,6 +797,33 @@ test.describe('the fun commands (quickstart 17, 18, 20)', () => {
     expect(page.url()).toBe(url)
   })
 
+  // Feature 006, terminal.md; quickstart 26 and 28.
+  for (const reduce of [false, true])
+    test(`echo into the void: eaten between its two lines${reduce ? ', still under reduced motion' : ''}`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: reduce ? 'reduce' : 'no-preference' })
+      await ready(page)
+      await run(page, 'echo "my old bug" > /dev/null')
+      const drawing = lastBlock(page).locator('.terminal-drawing')
+      await expect(drawing).toHaveAttribute('aria-hidden', 'true')
+      await expect(drawing.locator('pre')).toBeInViewport({ ratio: 1 })
+      const sizes = await drawing
+        .locator('pre')
+        .evaluate((el) => [el.scrollWidth, el.clientWidth] as const)
+      expect(sizes[0]).toBeLessThanOrEqual(sizes[1])
+      await expect(drawing).toHaveCount(0, { timeout: 8000 })
+      await expect(lastBlock(page)).toContainText('[ok] 0 bytes kept')
+      await expect(lastBlock(page)).toBeInViewport({ ratio: 1 })
+
+      // A key ends it at once, and is typed.
+      await run(page, 'echo "another one" > /dev/null')
+      await commandLine(page).press('l')
+      await expect(drawing).toHaveCount(0)
+      await expect(lastBlock(page)).toContainText('[ok] 0 bytes kept')
+      await expect(commandLine(page)).toHaveValue('l')
+    })
+
   test('patch, echo, sudo and reboot', async ({ page }) => {
     await ready(page)
     await run(page, 'patch')

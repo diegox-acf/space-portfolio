@@ -68,6 +68,8 @@ import {
   type WarpEvents,
   type WarpRun,
 } from './logic/warp.ts'
+import { watchTrap } from './iris-driver.ts'
+import { WARNING } from './system/hud/void-notices.tsx'
 import { clearPrintIn, drawPrintIn } from './print-in.ts'
 import { createWarpPainter } from './warp/painter.ts'
 import { warpShared } from './warp/state.ts'
@@ -709,6 +711,13 @@ function PrintDriver({
   return null
 }
 
+/** S2, when the black hole has the ship (feature 006, iris-driver.ts). */
+function IrisDriver({ canvas }: { canvas: RefObject<HTMLCanvasElement | null> }) {
+  const stage = useStage()
+  useEffect(() => (canvas.current ? watchTrap(stage, canvas.current) : undefined), [canvas, stage])
+  return null
+}
+
 /** The System has the screen: the plain page under it is out of reach. */
 const underway = ({ scene, phase }: Pick<JourneyState, 'scene' | 'phase'>) =>
   scene === 'system' &&
@@ -743,6 +752,11 @@ const TRIP_SAYS = {
   far: { start: 'Warping to the black hole.', end: 'Beside the black hole.' },
   home: { start: 'Warping home.', end: 'Back beside Earth.' },
 } as const
+/** The gravity trap (trap.md › Announcements). */
+const TRAP_SAYS = {
+  falling: `${WARNING}.`,
+  freed: 'Garbage-collected. You were freed from memory. Back beside Earth. Try the autopilot.',
+} as const
 const offerSays = (offer: Offer) => {
   const how = coarsePointer() ? 'Tap Warp to' : 'Press E to'
   return `${how} ${offer === 'far' ? 'warp to the black hole' : 'warp home'}.`
@@ -752,6 +766,10 @@ const offerSays = (offer: Offer) => {
 function sayFlight(state: JourneyState, previous: JourneyState) {
   if (onTrip(state) && !previous.warp) {
     announce(TRIP_SAYS[state.warp.direction].start)
+    return
+  }
+  if (state.falling && !previous.falling) {
+    announce(TRAP_SAYS.falling)
     return
   }
   if (state.offer && !previous.offer) announce(offerSays(state.offer))
@@ -856,6 +874,11 @@ export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
         if (onTrip(previous) && state.phase === 'flying') {
           if (address.onRevealed(state, false)) return
           if (!state.autopilot.target) announce(TRIP_SAYS[previous.warp.direction].end)
+        } else if (previous.phase === 'trapped' && state.phase === 'flying') {
+          // A Back or another page asked for meanwhile comes first.
+          if (address.onRevealed(state, false)) return
+          announce(TRAP_SAYS.freed)
+          return
         } else if (previous.phase === 'warping' && state.phase === 'flying') {
           if (address.onRevealed(state, true)) return
           announce(coarsePointer() ? REVEAL_SAYS.coarse : REVEAL_SAYS.fine)
@@ -1035,6 +1058,7 @@ export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
               ) : null}
               <WarpDriver canvas={warp} ready={ready} onSwap={address.onSwap} />
               <PrintDriver canvas={warp} drawn={systemDrawn} />
+              <IrisDriver canvas={warp} />
             </StageDriver>
           </Canvas>
         </UniverseBoundary>

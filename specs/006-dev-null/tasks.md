@@ -16,7 +16,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Add the tokens of data-model.md › Tokens to `tokens/motion.json` and `tokens/terminal.json` with their tests in `tests/unit/tokens.test.ts`; run `pnpm tokens`
+- [x] T001 Add the tokens of data-model.md › Tokens to `tokens/motion.json` and `tokens/terminal.json` with their tests in `tests/unit/tokens.test.ts`; run `pnpm tokens`
 - [x] T002 [P] Add the `void` area and the hole's new sizes to `src/universe/system/layout.ts` (data-model.md › Area geometry)
 
 ## Phase 2: Foundational
@@ -78,13 +78,13 @@
 **Goal**: thrust past 24 units and there is only one other way out.
 **Independent test**: quickstart 20 to 25.
 
-- [ ] T034 [P] [US3] Write failing tests in `tests/unit/trap.test.ts`, then `src/universe/logic/trap.ts` (data-model.md › Trap)
-- [ ] T035 [P] [US3] Write failing tests in `tests/unit/iris.test.ts`, then `src/universe/logic/iris.ts`
-- [ ] T036 [US3] The fall in `src/universe/system/scene.tsx`: pull, stretch, coasting stops, the way out by autopilot
-- [ ] T037 [US3] S2 in `src/universe/iris-driver.tsx`, on the warp's canvas and slot
-- [ ] T038 [US3] Warning, words and note: `src/universe/system/hud/void-notices.tsx`, `hud.tsx`, `app/globals.css`; component tests
-- [ ] T039 [US3] `tests/e2e/void-trap.spec.ts` for quickstart 20 to 25 and 28
-- [ ] T040 [US3] Reviews, fixes, commit
+- [x] T034 [P] [US3] Write failing tests in `tests/unit/trap.test.ts`, then `src/universe/logic/trap.ts` (data-model.md › Trap)
+- [x] T035 [P] [US3] Write failing tests in `tests/unit/iris.test.ts`, then `src/universe/logic/iris.ts`
+- [x] T036 [US3] The fall in `src/universe/system/scene.tsx`: pull, stretch, coasting stops, the way out by autopilot
+- [x] T037 [US3] S2 in `src/universe/iris-driver.tsx`, on the warp's canvas and slot
+- [x] T038 [US3] Warning, words and note: `src/universe/system/hud/void-notices.tsx`, `hud.tsx`, `app/globals.css`; component tests
+- [x] T039 [US3] `tests/e2e/void-trap.spec.ts` for quickstart 20 to 25 and 28
+- [x] T040 [US3] Reviews, fixes, commit
 
 **Checkpoint**: the trap closes, and always lets go.
 
@@ -93,14 +93,14 @@
 **Goal**: `echo "…" > /dev/null` shows its small black hole.
 **Independent test**: quickstart 26 and 27.
 
-- [ ] T041 [P] [US4] Write failing tests in `tests/unit/terminal-drawings.test.ts`, then the drawing in `src/terminal/drawings.ts`
-- [ ] T042 [US4] The command, `flies()` and `departure()` in `src/terminal/commands.ts`; the show in `use-show.ts` and `output.tsx`; unit and component tests
-- [ ] T043 [US4] `tests/e2e/terminal.spec.ts` and `terminal-travel.spec.ts` for quickstart 26 and 27
-- [ ] T044 [US4] Reviews, fixes, commit
+- [x] T041 [P] [US4] Write failing tests in `tests/unit/terminal-drawings.test.ts`, then the drawing in `src/terminal/drawings.ts`
+- [x] T042 [US4] The command, `flies()` and `departure()` in `src/terminal/commands.ts`; the show in `use-show.ts` and `output.tsx`; unit and component tests
+- [x] T043 [US4] `tests/e2e/terminal.spec.ts` and `terminal-travel.spec.ts` for quickstart 26 and 27
+- [x] T044 [US4] Reviews, fixes, commit
 
 ## Phase 7: Finish
 
-- [ ] T045 Ten trips (quickstart 31) in `tests/e2e/void-trip.spec.ts`; `pnpm check:size`
+- [ ] T045 Ten trips (quickstart 31) in `tests/e2e/failure.spec.ts`, beside the other memory tests; `pnpm check:size`
 - [ ] T046 Final reviews: code, accessibility, performance; then the browser-test runner; fixes
 - [ ] T047 Docs: `features/06-dev-null.md`, status lines in `CLAUDE.md` and `docs/README.md`
 - [ ] T048 The full browser run

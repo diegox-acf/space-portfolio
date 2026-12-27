@@ -1,4 +1,5 @@
-// The drawings, as rows of characters for a number of columns (research R8, D-102).
+// The drawings, as rows of characters for a number of columns (research R8, D-102; D-118).
+import { graphemes, inLine } from '../lib/graphemes.ts'
 import { terminal } from '../../tokens/generated/terminal.ts'
 
 const LETTERS = [
@@ -68,3 +69,166 @@ export function plot(columns: number, time = 0): string[] {
 }
 
 export const PLOT_ALT = 'The black hole with its bright disk, drawn in characters'
+
+/** A character is this many times as high as it is wide, in the hole that eats a text (C2). */
+const HIGH = 2.05
+/** How far round a letter goes, in radians, and how often the disk glints, per second. */
+const TURNS = 5
+const GLINT = 9
+
+/** A stretch of a row; `bright`: letters of the text. */
+export interface Run {
+  text: string
+  bright: boolean
+  /** A sign that another font draws, in a box of this many characters, so it moves nothing. */
+  box?: number
+}
+
+/** Emoji and East Asian signs are about this many of VT323's narrow characters wide. */
+const WIDE = 3
+const IS_WIDE =
+  /[\p{Extended_Pictographic}\p{RI}\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\u3000-\u303F\uFF00-\uFF60]/u
+/** A sign, or an Arabic word, which is one piece. */
+const cellsOf = (sign: string) =>
+  /^[ -~]*$/.test(sign) ? 1 : IS_WIDE.test(sign) ? WIDE : graphemes(sign).length
+
+interface Meal {
+  text: string
+  width: number
+  pieces: { sign: string; cells: number; at: number }[]
+}
+let meal: Meal | undefined
+
+/** The text as it stands on the top row, as much of it as fits; kept, for the next picture. */
+function lineUp(text: string, width: number): Meal['pieces'] {
+  if (meal?.text === text && meal.width === width) return meal.pieces
+  const signs: string[] = []
+  let room = width
+  for (const sign of graphemes(text))
+    if ((room -= cellsOf(sign)) >= 0) signs.push(sign)
+    else break
+  const pieces = inLine(signs).map((sign) => ({ sign, cells: cellsOf(sign), at: 0 }))
+  const total = pieces.reduce((sum, { cells }) => sum + cells, 0)
+  let at = Math.floor((width - total) / 2)
+  for (const piece of pieces) {
+    piece.at = at
+    at += piece.cells
+  }
+  meal = { text, width, pieces }
+  return pieces
+}
+
+/** The hole and its disk at rest, as rows of single characters. */
+function hole(columns: number, rows: number): string[][] {
+  const cx = (columns - 1) / 2
+  const cy = (rows - 1) / 2
+  const radius = cy * 0.56
+  const at = (column: number, row: number) => {
+    const x = (column - cx) / HIGH
+    const y = row - cy
+    const distance = Math.hypot(x, y)
+    // 0 in the middle of the disk, 1 at its edge.
+    const along = Math.hypot(x / (cx / HIGH), y / 1.15)
+    const shade = (shades: string) =>
+      shades[Math.min(shades.length - 1, Math.floor(((1 - along) / 0.7) * (shades.length - 0.1)))]!
+    if (y > 0.4 && along < 1 && along > 0.3) return shade('=+*#')
+    if (distance < radius) return ' '
+    if (distance < radius + 0.75) return '@'
+    if (y < 0 && distance < radius + 1.7) return '*'
+    if (along < 1) return shade('-=+*#')
+    return y > 0 && distance < radius + 1.4 ? ':' : ' '
+  }
+  return Array.from({ length: rows }, (_, row) =>
+    Array.from({ length: columns }, (__, column) => at(column, row)),
+  )
+}
+
+const resting = new Map<string, string[][]>()
+
+/**
+ * A text on its way into a black hole drawn in characters, `ms` after it was fed: its letters stand on
+ * the top row, then circle the hole and fall in, and the drawing folds up. Null once it is over. With
+ * `still` it only stands there for a moment (reduced motion). `room`: the rows that show at once; the
+ * drawing is never higher, so on a phone with its keyboard open it is a small one.
+ */
+export function feeding(
+  text: string,
+  { columns, room = Infinity, still = false }: { columns: number; room?: number; still?: boolean },
+  ms: number,
+): Run[][] | null {
+  const {
+    void: least,
+    voidFold,
+    voidCalm,
+    voidRead,
+    voidLead,
+    voidLeads,
+    voidFall,
+    voidAfter,
+  } = terminal.time
+  const { plotMin } = terminal.limit
+  const wide = columns >= 61
+  // Odd, so the hole has a middle column.
+  const width = wide ? 61 : Math.max(plotMin - 1, Math.min(39, columns - 1 + (columns % 2)))
+  const rows = Math.min(wide ? 13 : 11, Math.max(3, room - 1 + (room % 2 || 0)))
+  const cx = (width - 1) / 2
+  const cy = (rows - 1) / 2
+  const letters = lineUp(text, width)
+  const lead = Math.min(voidLead, voidLeads / Math.max(1, letters.length))
+  const over = Math.max(least, voidRead + letters.length * lead + voidAfter)
+  const folded = still ? 0 : Math.max(0, Math.ceil((ms - over) / voidFold))
+  if (still ? ms >= voidCalm : folded > cy) {
+    // Eaten: nothing of it is kept.
+    meal = undefined
+    return null
+  }
+
+  const size = `${width}x${rows}`
+  let base = resting.get(size)
+  if (!base) resting.set(size, (base = hole(width, rows)))
+  const glint = Math.floor((ms / 1000) * GLINT)
+  const cells = base.map((row) =>
+    row.map((shade, column) =>
+      !still && '-=+*#'.includes(shade) && (column * 7 + glint) % 11 === 0 ? '.' : shade,
+    ),
+  )
+  /** Which letter is where, by its first cell; the others under it are taken too. */
+  const taken = new Map<number, number>()
+  letters.forEach(({ sign, cells: wideness, at }, i) => {
+    const fallen = still ? 0 : (ms - voidRead - i * lead) / voidFall
+    if (fallen >= 1) return
+    const from = at + (wideness - 1) / 2
+    let x = at
+    let y = 0
+    if (fallen > 0) {
+      const u = fallen * fallen
+      const out = (from - cx) / HIGH
+      const radius = Math.hypot(cy, out) * (1 - u) + cy * 0.56 * 0.2 * u
+      const angle = Math.atan2(-cy, out) - u * TURNS
+      x = Math.round(cx + Math.cos(angle) * radius * HIGH - (wideness - 1) / 2)
+      y = Math.round(cy + Math.sin(angle) * radius * (1 - 0.45 * u))
+    }
+    const line = cells[y]
+    if (!line || x < 0 || x + wideness > width) return
+    // Where two meet, the one before hides the other.
+    const under = Array.from({ length: wideness }, (_, k) => y * width + x + k)
+    if (under.some((cell) => taken.has(cell))) return
+    under.forEach((cell, k) => {
+      taken.set(cell, wideness)
+      line[x + k] = k === 0 ? sign : ''
+    })
+  })
+  return cells.slice(folded, rows - folded).map((row, i) => {
+    const runs: Run[] = []
+    row.forEach((sign, column) => {
+      if (sign === '') return
+      const box = taken.get((i + folded) * width + column)
+      const bright = box !== undefined
+      const last = runs.at(-1)
+      if (bright && !/^[ -~]$/.test(sign)) runs.push({ text: sign, bright, box })
+      else if (last?.bright === bright && last.box === undefined) last.text += sign
+      else runs.push({ text: sign, bright })
+    })
+    return runs
+  })
+}

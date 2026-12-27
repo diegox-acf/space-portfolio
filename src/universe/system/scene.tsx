@@ -60,12 +60,14 @@ import { pickSpot, type ScreenSpot } from '../logic/pointing.ts'
 import { createRangeTracker, keepsRange, type Placed } from '../logic/range.ts'
 import { reticleOn, reticleToward } from '../logic/reticle.ts'
 import { steerToward } from '../logic/steer.ts'
+import { LAYOUT } from './layout.ts'
+import { enters, longer, stepFall, stretch, thinner } from '../logic/trap.ts'
 import { voidLines } from '../logic/void-lines.ts'
 import { buildScenery } from '../logic/world.ts'
 import type { Stage } from '../stage-driver.ts'
 import { systemSteps, type SystemWorld } from './assemble.ts'
 import { BODIES, type BodyId } from './bodies.ts'
-import { NOZZLE } from './ship.ts'
+import { NOZZLE, SHIP_SCALE } from './ship.ts'
 import { resetRuntime, showPointing, type PointingView } from './runtime.ts'
 import { createLabels, type Named } from './labels.ts'
 import { abandon, buildInSlices } from './slices.ts'
@@ -219,6 +221,8 @@ export function SystemScene({ tier, stage, labels, ink, onDrawn }: SystemScenePr
       let jumped = false
       /** Turning toward the other area, before the warp (R2). */
       let departure: DepartureRun | null = null
+      /** How far the black hole has the ship stretched, 0…1. */
+      let stretched = 0
       /** After an arrival: the destination the ship rests at, what it moves along with (the destination,
        * but Earth for the station, which circles it too fast to follow, D-098), and where that was. */
       const keep = { id: null as string | null, with: placed[0]!, x: 0, z: 0 }
@@ -270,6 +274,12 @@ export function SystemScene({ tier, stage, labels, ink, onDrawn }: SystemScenePr
         // Count ranges afresh from the store's own `inRange`, the truth after a flight.
         track = createRangeTracker(journeyStore().getState().inRange)
       }
+      /** The visitor stays after all: whatever is in range shows its prompt again. */
+      const endDeparture = () => {
+        if (!departure) return
+        departure = null
+        track = createRangeTracker(journeyStore().getState().inRange)
+      }
       /** The other area is on screen from this frame on: the ship starts at its own spot there. */
       const enterArea = (next: Area) => {
         area = next
@@ -280,6 +290,9 @@ export function SystemScene({ tier, stage, labels, ink, onDrawn }: SystemScenePr
         departure = null
         keep.id = null
         Object.assign(flight, startIn(area, placed), { speed: 0, bank: 0 })
+        // Home again from inside the black hole (S2).
+        stretched = 0
+        world.ship.object.visible = true
         world.exhaust.clear()
         track = createRangeTracker(journeyStore().getState().inRange)
         runtime.held = null
@@ -564,7 +577,7 @@ export function SystemScene({ tier, stage, labels, ink, onDrawn }: SystemScenePr
             const input = flight.input
             if (run) endRun()
             if (input.thrust !== 0 || input.turn !== 0) {
-              departure = null
+              endDeparture()
               journey.takeControl()
             } else {
               keep.id = null
@@ -576,7 +589,7 @@ export function SystemScene({ tier, stage, labels, ink, onDrawn }: SystemScenePr
                 if (stepDeparture(departure, flight, dt, ease, world.colliders)) journey.depart()
               }
             }
-          } else if (!between) departure = null
+          } else if (!between) endDeparture()
           const goal = target && !away ? byId.get(target) : undefined
           if (goal && run?.target !== goal.id) {
             // A new target, or another one picked mid-flight: from where the ship is now.
@@ -653,16 +666,29 @@ export function SystemScene({ tier, stage, labels, ink, onDrawn }: SystemScenePr
           }
           // At rest nothing pushes it: a push would add up, and carry it out of range.
           const adrift = moving && !run && !landed && !departure && !between
-          // Warping by hand it coasts on, under the rising streaks.
-          if (adrift || (onTrip(journey) && !departure)) {
+          // The gravity trap (D-117): inside the pull with nobody but the visitor at the controls.
+          const inside = area === 'void' && Math.hypot(flight.x, flight.z) < LAYOUT.void.ring
+          // Not on the way back to the hero: the warp has the ship then.
+          const steered = adrift && inFlight(journey.phase)
+          if (steered && inside) {
+            if (!printing) {
+              journey.fall()
+              if (stepFall(flight, dt, reduced)) {
+                journey.caught()
+                world.ship.object.visible = journeyStore().getState().phase !== 'trapped'
+              }
+            }
+          } else if (adrift || (onTrip(journey) && !departure)) {
+            // Warping by hand it coasts on, under the rising streaks.
             const solid = keep.id || area === 'void' ? NO_BODIES : world.colliders
             stepFlight(flight, dt, solid, reduced, EDGES[area])
+            if (steered && area === 'void' && enters(flight)) journey.fall()
           }
 
           // The land range (FR-027): reported to the store only when it changes.
           // Read afresh: an arrival this frame has just changed `last` and `inRange`.
           const latest = journeyStore().getState()
-          if (adrift && !printing) {
+          if (adrift && !inside && !printing && !latest.falling) {
             const change = track(flight, inReach[area], latest.last, keep.id !== null)
             if (change && 'entered' in change) latest.enterRange(change.entered)
             else if (change) latest.leaveRange()
@@ -680,6 +706,12 @@ export function SystemScene({ tier, stage, labels, ink, onDrawn }: SystemScenePr
           const ship = world.ship
           ship.object.position.set(flight.x, 0, flight.z)
           ship.object.rotation.y = flight.heading
+          // Long and thin near the hole, as the letters; on the way out by autopilot it springs back.
+          const pulled = latest.falling && !reduced ? stretch(Math.hypot(flight.x, flight.z)) : 0
+          stretched +=
+            (pulled - stretched) * (pulled > stretched ? 1 : 1 - Math.exp(-motion.trap.spring * dt))
+          const thin = SHIP_SCALE * thinner(stretched)
+          ship.object.scale.set(thin, thin, SHIP_SCALE * longer(stretched))
           ship.roll.rotation.z = reduced ? 0 : flight.bank
           // An autopilot flight burns at full flame, as in the flight study.
           const driven = run !== null || departure !== null
@@ -687,7 +719,7 @@ export function SystemScene({ tier, stage, labels, ink, onDrawn }: SystemScenePr
           const flame = !thrusting ? 0.45 : driven || flight.input.boost ? 1.6 : 1.1
           ship.flame.scale.set(1, 1, reduced ? flame : flame * (1 + Math.sin(time * 22) * 0.12))
           tip.set(0, 0, NOZZLE).applyQuaternion(ship.object.quaternion)
-          tip.multiplyScalar(ship.object.scale.x).add(ship.object.position)
+          tip.multiplyScalar(ship.object.scale.z).add(ship.object.position)
           world.exhaust.step(dt, thrusting && !reduced, tip)
 
           // The camera follows the view the visitor picked (D-073).
@@ -711,6 +743,16 @@ export function SystemScene({ tier, stage, labels, ink, onDrawn }: SystemScenePr
             camera.updateProjectionMatrix()
           }
           advance(now)
+          if (latest.phase === 'trapped') {
+            // S2 closes on the black hole, and opens on the ship.
+            if (area === 'void') point.set(0, 0, 0)
+            else point.copy(ship.object.position)
+            point.project(camera)
+            // Behind the camera there is no such point: then it closes on the middle.
+            const ahead = point.z <= 1
+            runtime.iris.x = ahead ? Math.min(1, Math.max(0, (point.x + 1) / 2)) : 0.5
+            runtime.iris.y = ahead ? Math.min(1, Math.max(0, (1 - point.y) / 2)) : 0.5
+          }
           // In free flight only: on the way somewhere, or at a place, there is nothing to choose.
           const free = adrift && inFlight(latest.phase)
           const pointed = stepPointing(free && latest.autopilot.target === null, reduced)

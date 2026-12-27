@@ -34,6 +34,8 @@ export interface FlightRuntime {
   dismissed: string | null
   /** Where the destination landed on is on screen, in client coordinates: the card opens out of it. */
   spot: { x: number; y: number } | null
+  /** The middle of S2's circle, in shares of the screen: the black hole, then the ship. */
+  iris: { x: number; y: number }
 }
 
 let current: FlightRuntime = fresh()
@@ -50,6 +52,7 @@ function fresh(start: StartSpot = { x: 0, z: 0, heading: 0 }): FlightRuntime {
     label: null,
     dismissed: null,
     spot: null,
+    iris: { x: 0.5, y: 0.5 },
   }
 }
 

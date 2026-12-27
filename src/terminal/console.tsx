@@ -79,7 +79,7 @@ export function Console({ phase, here, onExit, onGone, onTravel }: ConsoleProps)
   const [commands, setCommands] = useState(0)
   const boot = useBoot(session, { phone, still })
   const { again } = boot
-  const { play, stop, turning, ...show } = useShow(still || phase === 'closing')
+  const { play, stop, turning, ...show } = useShow(still, phase === 'closing')
 
   const dialog = useRef<HTMLDialogElement>(null)
   const output = useRef<HTMLDivElement>(null)
@@ -91,10 +91,11 @@ export function Console({ phase, here, onExit, onGone, onTravel }: ConsoleProps)
     () => (phone && !short ? chips(tree, cwd, lastRead) : null),
     [phone, short, cwd, lastRead],
   )
-  const { columns, more, turn } = useScreen(output, probe, {
+  const { columns, more, room, turn } = useScreen(output, probe, {
     last: blocks.at(-1)?.id,
     step: boot.step + show.step,
     phone,
+    feeds: show.upTo?.feed !== undefined,
   })
 
   /** On touch the text gets the focus, so the phone's keyboard stays closed (D-107). */
@@ -342,8 +343,11 @@ export function Console({ phase, here, onExit, onGone, onTravel }: ConsoleProps)
                 turning={turning}
                 phone={phone}
                 columns={columns}
+                room={room}
                 onRun={onName}
                 onLink={onLink}
+                still={still}
+                onEaten={stop}
               />
               <CommandLine
                 ref={line}

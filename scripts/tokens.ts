@@ -180,7 +180,8 @@ export interface Tokens {
     }
     /**
      * The gravity trap (feature 006, D-121): the brake on entry and the drag inside, per second; the
-     * pull in units/s; the ship's stretch; then S2 and its note, in ms.
+     * pull in units/s; how fast the nose turns to the hole, the wings level and the stretch springs
+     * back, per second; the ship's stretch; then S2 and its note, in ms.
      */
     trap: {
       brake: number
@@ -189,6 +190,9 @@ export interface Tokens {
       grow: number
       power: number
       side: number
+      turn: number
+      level: number
+      spring: number
       stretchFrom: number
       long: number
       thin: number

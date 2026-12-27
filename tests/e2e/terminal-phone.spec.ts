@@ -135,6 +135,15 @@ test.describe('on a phone', () => {
     await expect.poll(async () => (await box(page, strip(page))).bottom).toBeCloseTo(300, 0)
     for (const part of [commandLine(page), chips(page), off(page)]) await expect(part).toBeVisible()
     expect(await lines(page)).toBeGreaterThanOrEqual(5)
+
+    // What the void eats is drawn as small as there is room for (feature 006, terminal.md).
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await run(page, 'echo "🐛 my old bug" > /dev/null')
+    const drawing = output(page).locator('.terminal-feeding')
+    await expect(drawing).toBeInViewport({ ratio: 0.99 })
+    await expect(drawing).toHaveCount(0, { timeout: 8000 })
+    await expect(output(page)).toContainText('[ok] 0 bytes kept')
+    expect(await endShows(page)).toBe(true)
   })
 
   test('on its side: everything; with the keyboard three lines, and Off beside the command line (D-112)', async ({

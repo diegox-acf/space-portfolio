@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
+import { pickInAutopilot } from './support/flight.ts'
 import { expect, loseContext, readManifest, test, waitForUniverse } from './support/universe.ts'
 
 // Shared links here have to finish loading on a machine without a GPU.
@@ -451,5 +452,60 @@ test('ten openings in flight leave memory and listeners as after the first (SC-0
   // React keeps the last tree it removed, so a few may come and go: far fewer than ten openings.
   expect(last.listeners - first.listeners).toBeLessThan(20)
   expect(last.nodes - first.nodes).toBeLessThan(100)
+  expect(last.heap - first.heap).toBeLessThan(3 * 1024 * 1024)
+})
+
+// Feature 006 (quickstart 31).
+test('ten trips to the black hole and back leave memory as after the first (SC-011)', async ({
+  page,
+}) => {
+  test.setTimeout(300_000)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await watchRenderers(page)
+  await page.goto(PLACE)
+  await landed(page)
+  const browser = await page.context().newCDPSession(page)
+  await browser.send('Performance.enable')
+  const to = async (place: string) => {
+    await page.keyboard.press('Escape')
+    await expect(page.locator('.flight-hud')).toHaveAttribute('data-journey', 'approaching', {
+      timeout: 15_000,
+    })
+    await pickInAutopilot(page, place)
+    await expect(page).toHaveURL((url) => url.pathname === place, { timeout: 60_000 })
+    await landed(page)
+  }
+  const trip = async () => {
+    await to('/dev/null')
+    const field = page.getByRole('dialog').getByRole('textbox')
+    await field.fill('an old bug')
+    await field.press('Enter')
+    await expect(field).toHaveValue('')
+    await to(PLACE)
+  }
+  const measure = async () => {
+    await browser.send('HeapProfiler.collectGarbage')
+    const { metrics } = await browser.send('Performance.getMetrics')
+    const value = (name: string) => metrics.find((metric) => metric.name === name)!.value
+    const { count, geometries, textures } = await renderers(page)
+    const programs = await page.evaluate(
+      () =>
+        (
+          window as unknown as { __spRenderers: { info: { programs: unknown[] | null } }[] }
+        ).__spRenderers.at(-1)!.info.programs?.length,
+    )
+    return {
+      gpu: { count, geometries, textures, programs },
+      listeners: value('JSEventListeners'),
+      heap: value('JSHeapUsedSize'),
+    }
+  }
+  await trip()
+  const first = await measure()
+  for (let i = 1; i < 10; i++) await trip()
+  const last = await measure()
+  expect(first.gpu.programs).toBeGreaterThan(0)
+  expect(last.gpu).toEqual(first.gpu)
+  expect(last.listeners - first.listeners).toBeLessThan(20)
   expect(last.heap - first.heap).toBeLessThan(3 * 1024 * 1024)
 })

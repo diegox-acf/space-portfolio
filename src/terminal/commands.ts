@@ -21,7 +21,7 @@ export interface Context {
 }
 
 /** What moves once it is printed. */
-export type Show = 'plot' | 'panic'
+export type Show = 'plot' | 'panic' | { feed: string }
 
 export type Effect =
   | { do: 'cd'; to: string }
@@ -154,7 +154,11 @@ const echo: Runner = ({ text: typed, redirect }, { tree, cwd }) => {
   if (redirect === null) return say(typed || GAP)
   const target = resolve(tree, redirect, cwd)
   if (target.kind !== 'place' || target.item.path !== VOID) return say(SYNTAX_ERROR)
-  return say('› the void accepts your offering.', text('[ok] 0 bytes kept', 'dim'))
+  return {
+    ...say('› the void accepts your offering.', text('[ok] 0 bytes kept', 'dim')),
+    // It is eaten between the two lines (D-118).
+    ...(typed.trim() && { effect: { do: 'animate', what: { feed: typed.trim() } } }),
+  }
 }
 
 export const PANIC: readonly Line[] = [

@@ -206,6 +206,24 @@
   height: 1lh;
   margin: 0;
 }
+.terminal-drawing b {
+  color: var(--terminal-bright);
+  font-weight: inherit;
+}
+/* Its signs are already in the order they are seen: the browser must not turn them round again. */
+.terminal-drawing .terminal-feeding {
+  direction: ltr;
+  unicode-bidi: bidi-override;
+}
+/* A sign from another font, or an Arabic word, keeps its place and pushes nothing. */
+.terminal-drawing b[data-box] {
+  display: inline-flex;
+  justify-content: center;
+  height: 1lh;
+  vertical-align: top;
+  white-space: pre;
+  unicode-bidi: isolate;
+}
 .terminal-drawing pre {
   margin: 0;
   font: inherit;

@@ -287,7 +287,13 @@ describe('the fun ones', () => {
     ])
       expect(run(line, laptop).lines.map(lineText), line).toEqual(kept)
     expect(said('echo x > null', { cwd: '/dev' })).toEqual(kept)
-    expect(effect('echo x > /dev/null')).toBeUndefined()
+  })
+
+  test('the void eats what was echoed, and nothing when there is nothing', () => {
+    expect(effect('echo "my bug" > /dev/null')).toEqual({ do: 'animate', what: { feed: 'my bug' } })
+    expect(effect('echo > /dev/null')).toBeUndefined()
+    expect(effect('echo "  " > /dev/null')).toBeUndefined()
+    expect(effect('echo x')).toBeUndefined()
   })
 
   test('echo anywhere else is an error', () => {

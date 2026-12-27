@@ -311,6 +311,24 @@ test.describe('by hand, in June (quickstart 9)', () => {
   })
 })
 
+test('a trip called off while the ship turns: the land prompt is there again', async ({ page }) => {
+  test.slow()
+  await flyPaused(page)
+  await landAt(page, VOID)
+  await page.keyboard.press('Escape')
+  await expectAirborne(page, VOID)
+  await pickInAutopilot(page, '/contact')
+  await page.clock.runFor(300)
+  await expect(flightHud(page)).not.toHaveAttribute('data-in-range')
+  await page.locator('#flight-area').focus()
+  await page.keyboard.down('a')
+  await page.clock.runFor(100)
+  await page.keyboard.up('a')
+  await page.clock.runFor(300)
+  await expect(flightHud(page)).toHaveAttribute('data-in-range', VOID)
+  await expect(flightHud(page)).toHaveAttribute('data-area', 'void')
+})
+
 test('open /dev/null from the hero: there, and landed (quickstart 27)', async ({ page }) => {
   test.slow()
   await page.goto('/')

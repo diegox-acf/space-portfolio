@@ -14,7 +14,7 @@
 <p class="void-warning">Too close! Only the autopilot gets you out</p>
 ```
 
-Red, in the place of the hint, from the first pull to the pick or S2. Announced through the live region, not `role="alert"`. On a phone the Autopilot button stays in reach.
+Paper on red, 21 px bold: at the study's 15 px that pair misses AA (3.99:1), as large text it passes. It stands in the place of the hint, from the first pull to the pick or S2. Announced through the live region, not `role="alert"`. On a phone the Autopilot button stays in reach.
 
 ## S2 (`data-journey="trapped"`)
 
@@ -35,7 +35,7 @@ Red, in the place of the hint, from the first pull to the pick or S2. Announced 
 
 ## What it never does
 
-No change of address, title, history or stored value; `last` stays.
+No change of address, title, history or stored value; `last` stays. Taking off has already put the address back to `/system`, so Back during or after a fall leads to the hero, and is carried out once S2 has opened.
 
 ## Tests
 

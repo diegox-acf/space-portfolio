@@ -128,11 +128,11 @@ function* assemble(root: Group, lists: WorldLists, tier: RunningTier, date: numb
     bodies.push(body)
     return body
   }
-  /** Too small to see from beside the black hole. */
-  const small: Object3D[] = []
+  /** Too small to see from beside the black hole: there they neither show nor move. */
+  const small = new Set<Body>()
   const addSmall = <T extends Body>(name: string, body: T): T => {
     body.object.name = name
-    small.push(body.object)
+    small.add(body)
     return add(body)
   }
   const partsOf = (kind: Destination['kind']) =>
@@ -264,9 +264,8 @@ function* assemble(root: Group, lists: WorldLists, tier: RunningTier, date: numb
       context.area = area
       context.planetDate = planetDate
       context.localDate = localDate
-      for (const body of bodies) body.tick?.(context)
-      if (away !== wasAway) for (const object of small) object.visible = true
-      if (away) for (const object of small) object.visible = false
+      for (const body of bodies) if (!away || !small.has(body)) body.tick?.(context)
+      if (away !== wasAway) for (const { object } of small) object.visible = !away
       wasAway = away
     },
     setPixelRatio: (dpr) => {

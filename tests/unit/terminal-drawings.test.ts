@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { patch, plot } from '../../src/terminal/drawings.ts'
+import { feeding, patch, plot } from '../../src/terminal/drawings.ts'
 
 // Research R8. Every width from 24 to 80 columns.
 const WIDTHS = Array.from({ length: 80 - 24 + 1 }, (_, i) => 24 + i)
@@ -69,5 +69,96 @@ describe('plot', () => {
   test('the disk turns', () => {
     expect(plot(62, 1)).not.toEqual(plot(62, 0))
     expect(plot(62, 0)).toEqual(plot(62))
+  })
+})
+
+// Feature 006, terminal.md (D-118).
+describe('feeding the void', () => {
+  type Screen = Partial<Parameters<typeof feeding>[1]>
+  const at = (text: string, columns: number, ms: number, screen: Screen = {}) =>
+    feeding(text, { columns, ...screen }, ms)
+  const rowsAt = (...args: Parameters<typeof at>) =>
+    at(...args)?.map((runs) => runs.map((run) => run.text).join(''))
+  const lettersAt = (...args: Parameters<typeof at>) =>
+    at(...args)!
+      .flat()
+      .filter((run) => run.bright)
+      .map((run) => run.text)
+      .join('')
+  /** How many characters wide each row is on the screen. */
+  const widths = (...args: Parameters<typeof at>) =>
+    at(...args)!.map((runs) => runs.reduce((sum, run) => sum + (run.box ?? run.text.length), 0))
+
+  test.each(WIDTHS)('fits %i columns from the first moment to the last', (columns) => {
+    const text = 'x'.repeat(200)
+    let ms = 0
+    for (let rows = rowsAt(text, columns, 0); rows; rows = rowsAt(text, columns, (ms += 66))) {
+      expect(width(rows)).toBeLessThanOrEqual(Math.min(columns, 61))
+      expect(rows.length).toBeLessThanOrEqual(columns >= 61 ? 13 : 11)
+    }
+    expect(ms).toBeGreaterThan(3400)
+    expect(ms).toBeLessThan(5000)
+  })
+
+  test('61 by 13 where it fits, 39 by 11 on a phone', () => {
+    const size = (columns: number) => {
+      const rows = rowsAt('hi', columns, 0)!
+      return [width(rows), rows.length]
+    }
+    expect(size(80)).toEqual([61, 13])
+    expect(size(60)).toEqual([39, 11])
+    expect(size(38)).toEqual([37, 11])
+  })
+
+  test('the text stands on the top row, then all of it falls in, and the drawing folds up', () => {
+    expect(rowsAt('my old bug', 80, 0)![0]!.trim()).toBe('my old bug')
+    expect(lettersAt('my old bug', 80, 400)).toBe('my old bug')
+    // On its way, around the hole.
+    const later = at('my old bug', 80, 1500)!
+    expect(later.slice(1).some((runs) => runs.some((run) => run.bright))).toBe(true)
+    expect(lettersAt('my old bug', 80, 3300)).toBe('')
+    expect(rowsAt('my old bug', 80, 3500)!.length).toBeLessThan(13)
+    expect(rowsAt('my old bug', 80, 4200)).toBeUndefined()
+  })
+
+  test('a hole in the middle, which never changes, and a disk that glints', () => {
+    const [one, two] = [rowsAt('', 80, 0)!, rowsAt('', 80, 500)!]
+    expect(one[6]!.slice(27, 34).trim()).toBe('')
+    expect(two).not.toEqual(one)
+    expect(one.join('')).toMatch(/^[ .:\-=+*#@]+$/)
+  })
+
+  test('whole signs, and Hebrew from the right', () => {
+    expect(lettersAt('👨‍👩‍👧!', 80, 0)).toBe('👨‍👩‍👧!')
+    expect(lettersAt('שלום', 80, 0)).toBe('םולש')
+  })
+
+  test.each([
+    '🐛🐛🐛🐛',
+    '日本語のバグ',
+    'مرحبا بالعالم',
+    'שלום עולם',
+    'é, ü'.repeat(3),
+    '🐛'.repeat(60),
+  ])('signs of other fonts have a box each, so no row grows: %s', (text) => {
+    for (const columns of [38, 80])
+      for (let ms = 0; ms < 3300; ms += 66)
+        for (const row of widths(text, columns, ms)) expect(row).toBe(columns === 80 ? 61 : 37)
+  })
+
+  test('never higher than the screen: a small one above a phone’s keyboard', () => {
+    const height = (room: number) => rowsAt('hi', 40, 0, { room })!.length
+    expect([20, 11, 10, 6, 5, 3, 1].map(height)).toEqual([11, 11, 9, 5, 5, 3, 3])
+    const small = rowsAt('hi', 40, 0, { room: 5 })!
+    expect(small[0]!.trim()).toContain('hi')
+    expect(small.join('')).toContain('@')
+    expect(rowsAt('hi', 40, 4500, { room: 5 })).toBeUndefined()
+  })
+
+  test('still, under reduced motion: it stands there for a second', () => {
+    const still = true
+    expect(rowsAt('bye', 80, 900, { still })).toEqual(rowsAt('bye', 80, 0, { still }))
+    expect(rowsAt('bye', 80, 0, { still })![0]!.trim()).toBe('bye')
+    expect(at('bye', 80, 1000, { still })).toBeNull()
   })
 })

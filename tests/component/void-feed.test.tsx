@@ -51,7 +51,7 @@ describe('the field', () => {
   test('labelled, described, and nothing for the browser to keep, complete or correct', () => {
     render(<VoidFeed feed={feed} />)
     const input = field()
-    expect(input).toHaveAccessibleDescription('nothing is sent anywhere')
+    expect(input).toHaveAccessibleDescription('nothing is sent anywhere · 60 characters at most')
     expect(input).toHaveAttribute('placeholder', 'type anything; the void will take it')
     expect(input).toHaveAttribute('autocomplete', 'off')
     expect(input).toHaveAttribute('spellcheck', 'false')
@@ -183,6 +183,17 @@ describe('60 signs', () => {
     type(`${'x'.repeat(10)}y${'x'.repeat(50)}`, { caret: 11 })
     expect(field()).toHaveValue(full)
     expect(field().selectionStart).toBe(10)
+  })
+
+  test('it says so when something was left out, once for a full field', () => {
+    render(<VoidFeed feed={feed} />)
+    type(full)
+    expect(status()).toBeEmptyDOMElement()
+    type(`${full}y`)
+    expect(status()).toHaveTextContent('60 characters at most. The rest was left out.')
+    const said = status().firstChild
+    type(`${full}z`)
+    expect(status().firstChild).toBe(said)
   })
 
   test('a word still being composed is cut when it is done', () => {

@@ -183,7 +183,11 @@ test('above a phone’s keyboard: the field and its button; sent, the sheet come
   await atTheHole(page)
   const { height } = page.viewportSize()!
   const low = async () => (await card(page).boundingBox())!
-  await page.clock.runFor(motion.duration.open + 100) // the sheet slides in
+  // The sheet slides in by the browser's own clock, not the page's.
+  await page.clock.runFor(motion.duration.open + 100)
+  await card(page).evaluate((sheet) =>
+    Promise.all(sheet.getAnimations().map((animation) => animation.finished)),
+  )
   const before = await low()
   await field(page).tap()
   await showOnly(page, height - 300)

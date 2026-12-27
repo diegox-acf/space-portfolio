@@ -165,7 +165,7 @@ A developer types `echo "my bugs" > /dev/null`. The void accepts the offering: a
 
 **Feed the void**
 
-- **FR-011**: One labelled text field MUST take up to 60 characters, with the hint "type anything; the void will take it", a button and the note "nothing is sent anywhere". It MUST be in the card and on the plain `/dev/null` page, and nowhere else ([D-050](../../docs/decisions.md)).
+- **FR-011**: One labelled text field MUST take up to 60 characters, with the hint "type anything; the void will take it", a button and the note "nothing is sent anywhere · 60 characters at most". A message says when the rest of a longer text was left out. It MUST be in the card and on the plain `/dev/null` page, and nowhere else ([D-050](../../docs/decisions.md)).
 - **FR-012**: On Enter or the button, the field MUST empty and keep the focus on a laptop; on a phone its keyboard MUST close and the sheet return, so the effect can be seen (K1). The text appears beside the black hole and is slurped in as one line, the front end first, stretching and reddening, within 4 seconds (E2, [D-116](../../docs/decisions.md)). A short message says so on screen and to assistive technology.
 - **FR-013**: At most three texts MUST be eaten at the same time. A further one stays in the field until there is room, and is never dropped in silence. Holding Enter MUST NOT send more than one text.
 - **FR-014**: On the plain page a small hole MUST open at the end of the field, swallow the letters and close, without any 3D (P2, [D-116](../../docs/decisions.md)). Without JavaScript the field MUST NOT be there.

@@ -53,9 +53,11 @@ function swallow(box: HTMLElement, text: string): { done: Promise<boolean>; stop
     })
     const to = hole.getBoundingClientRect()
     const step = Math.min(F.step, F.steps / letters.length)
+    // All measured before the first one moves.
+    const places = letters.map((letter) => letter.getBoundingClientRect())
     await Promise.all(
       letters.map((letter, i) => {
-        const from = letter.getBoundingClientRect()
+        const from = places[i]!
         const dx = (to.left + to.width / 2 - from.left - from.width / 2) / press
         const dy = to.top + to.height / 2 - from.top - from.height / 2
         return play(

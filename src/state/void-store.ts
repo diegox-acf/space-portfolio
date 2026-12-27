@@ -1,5 +1,6 @@
 // What visitors feed the void (feature 006, data-model.md › Fed text; D-120). In memory only, and only
 // until it is eaten: never stored, sent, logged or put in an address (FR-015).
+import { useStore } from 'zustand'
 import { createStore, type StoreApi } from 'zustand/vanilla'
 
 export interface Meal {
@@ -16,6 +17,9 @@ export interface VoidState {
   feed: (text: string) => Promise<boolean> | null
   eaten: (id: number) => void
   clear: () => void
+  /** "garbage-collected" is on the closed picture (S2). */
+  named: boolean
+  name: (on: boolean) => void
 }
 
 /** Texts being eaten at the same time (FR-013). */
@@ -44,6 +48,8 @@ export function createVoidStore(): VoidStore {
       set({ meals: get().meals.filter((m) => m.id !== meal) })
       tell(meal, true)
     },
+    named: false,
+    name: (named) => set({ named }),
     clear: () => {
       if (get().meals.length === 0) return
       set({ meals: [] })
@@ -56,3 +62,8 @@ let shared: VoidStore | undefined
 
 /** The visit's store (client only). */
 export const voidStore = () => (shared ??= createVoidStore())
+
+/** React access to the shared store. */
+export function useVoid<T>(selector: (state: VoidState) => T): T {
+  return useStore(voidStore(), selector)
+}

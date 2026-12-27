@@ -21,6 +21,7 @@ export const LONGEST = 60
 const SAYS = {
   eaten: 'Eaten. 0 bytes kept.',
   busy: 'Still chewing. One moment.',
+  full: `${LONGEST} characters at most. The rest was left out.`,
 } as const
 
 export interface VoidFeedProps {
@@ -86,6 +87,8 @@ function Form({ feed, box, onTyped }: VoidFeedProps) {
       field.value = added ? before.current : kept
       const at = added ? start : caret
       field.setSelectionRange(at, at)
+      // Once, not at every key pressed on a full field.
+      if (says?.text !== SAYS.full) say(SAYS.full)
     }
     before.current = field.value
   }
@@ -153,7 +156,7 @@ function Form({ feed, box, onTyped }: VoidFeedProps) {
         </Button>
       </div>
       <p id={`${id}note`} className="void-note">
-        nothing is sent anywhere
+        nothing is sent anywhere · {LONGEST} characters at most
       </p>
       <p role="status" className="void-status">
         {says ? <span key={says.time}>{says.text}</span> : null}

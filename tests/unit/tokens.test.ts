@@ -329,6 +329,15 @@ describe("the terminal's own tokens (feature 005, D-109)", () => {
       plotFrame: 90,
       panicStep: 420,
       panicEnd: 900,
+      void: 3400,
+      voidFrame: 66,
+      voidFold: 45,
+      voidCalm: 1000,
+      voidRead: 500,
+      voidLead: 55,
+      voidLeads: 1500,
+      voidFall: 1350,
+      voidAfter: 1600,
       beforeTravel: 400,
     })
     expect(terminal.limit).toEqual({

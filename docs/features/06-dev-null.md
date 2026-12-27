@@ -28,8 +28,8 @@ The black hole as a destination: the Unix bin where discarded data disappears. I
 **Feed the void**
 - A single text input ("type anything; the void will take it"). On Enter, the text leaves the input, appears beside the black hole and is slurped in like a noodle, from its front end (E2, [D-116](../decisions.md)).
 - Not in the hero ([D-050](../decisions.md)); the terminal has `echo "…" > /dev/null`.
-- **Privacy:** the text never leaves the browser, is not stored, and the input says so ("nothing is sent anywhere").
-- Length limit ~60 characters; rate limit so holding Enter does not flood the scene.
+- **Privacy:** the text never leaves the browser, is not stored, and the input says so ("nothing is sent anywhere · 60 characters at most").
+- Length limit 60 characters: the note says it, and a message says when the rest was left out; rate limit so holding Enter does not flood the scene.
 
 **Gravity trap**
 - Nothing marks the danger zone. It begins before the disk; the land prompt shows farther out ([D-117](../decisions.md)).

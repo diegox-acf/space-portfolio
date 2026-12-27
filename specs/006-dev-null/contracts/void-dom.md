@@ -22,14 +22,14 @@ The plain page keeps its title and lead; the field comes after the projects.
            autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
            enterkeyhint="send" aria-describedby="void-note" />
   </div>
-  <p id="void-note">nothing is sent anywhere</p>
+  <p id="void-note">nothing is sent anywhere · 60 characters at most</p>
   <button type="submit">Feed the void</button>
   <p role="status">Eaten. 0 bytes kept.</p>
 </form>
 ```
 
 - No `name`, no `action`. Rendered once React runs, so never without JavaScript.
-- At most 60 signs as people read them, typed or pasted; more is cut.
+- At most 60 signs as people read them, typed or pasted; more is cut, and the status says "60 characters at most. The rest was left out.", once while it shows.
 - Empty or only spaces: nothing happens. A held Enter sends once.
 - Three texts are being eaten: the text stays in the field, and the status says "Still chewing. One moment."
 - The status empties itself after 4 s. The same message is said again, also while it still shows.

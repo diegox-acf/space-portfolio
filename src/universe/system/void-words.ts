@@ -173,6 +173,8 @@ export function createVoidWords(
   let limits = stream.words.map(() => ({ right: 0, bottom: 0 }))
   let still = false
   let blank = true
+  /** The last frame drew something. */
+  let inked = false
   let eating: Eaten[] = []
   let served: readonly Meal[] = []
 
@@ -201,7 +203,10 @@ export function createVoidWords(
     ctx.fillText(sign, 0, 0)
   }
 
-  const drawWord = (word: Word, slot: number, faint: number, calm: boolean) => {
+  /** Some signs are past halfway: they vanish at the hole's edge, and are drawn in a second round. */
+  let deep = false
+
+  const drawWord = (word: Word, slot: number, faint: number, calm: boolean, inside: boolean) => {
     const line = lines[word.line]
     if (!line) return
     const R = Math.hypot(E.a.x, E.a.y)
@@ -217,9 +222,9 @@ export function createVoidWords(
       const sign = line.signs[i]!
       const px = x + dx + line.xs[i]!
       const q = calm ? -1 : fallen(word.t, i)
-      if (q >= 1) continue
-      ctx.save()
+      if (q >= 1 || (inside && q < 0)) continue
       if (q < 0) {
+        ctx.save()
         ctx.globalAlpha = shown
         ctx.translate(px, y)
         glyph(sign, palette.cream, EDGE.word)
@@ -234,23 +239,26 @@ export function createVoidWords(
         planFall(at, E, fall)
       } else if (fall.disk.x !== E.c.x || fall.disk.y !== E.c.y) aimFall(px, y, E, fall)
       const u = fallEase(q)
+      if (u > 0.5) deep = true
+      if (u > 0.5 !== inside) continue
       alongFall(fall, E, u, at)
       alongFall(fall, E, Math.min(1, u + 0.01), ahead)
       const stretch = fallStretch(u)
       const small = fallSize(u)
-      if (u > 0.5) clipHole(ctx, E, width, height)
+      ctx.save()
       ctx.globalAlpha = faint * fallAlpha(u)
       ctx.translate(at.x, at.y)
       ctx.rotate(upright(ahead.x - at.x, ahead.y - at.y) * smooth(0, 0.3, u))
       ctx.scale(stretch * small, small / stretch)
       glyph(sign, COLOURS[fallStep(u)]!, EDGE.fall)
-      if (u > 0.5) ctx.restore()
       ctx.restore()
     }
   }
 
-  const drawMeal = ({ line, noodle, x, y }: Eaten, calm: boolean, right: number) => {
+  const drawMeal = (one: Eaten, calm: boolean, right: number, inside: boolean) => {
+    const { line, noodle, x, y } = one
     if (calm) {
+      if (inside) return
       // Still, so all of it has to fit.
       const fit = Math.min(1, (right - 2 * MARGIN) / line.width)
       ctx.save()
@@ -271,11 +279,11 @@ export function createVoidWords(
       const s = noodle.at[i]!
       if (s >= noodle.length) continue
       const { x: px, y: py, k, angle } = alongNoodle(noodle, s, on)
-      if (px > width + size.meal) continue
+      if (k > 0.5) deep = true
+      if (px > width + size.meal || k > 0.5 !== inside) continue
       const stretch = noodleStretch(k)
       const small = noodleSize(k)
       ctx.save()
-      if (k > 0.5) clipHole(ctx, E, width, height)
       ctx.globalAlpha = noodleAlpha(k, noodle.t)
       ctx.translate(px, py)
       ctx.rotate(angle)
@@ -286,9 +294,18 @@ export function createVoidWords(
         ctx.fillText(line.signs[i]!, RISO, RISO)
       }
       glyph(line.signs[i]!, COLOURS[noodleStep(k)]!, k < 0.3 ? 0 : EDGE.fall)
-      if (k > 0.5) ctx.restore()
       ctx.restore()
     }
+  }
+
+  const drawAll = (faint: number, reduced: boolean, right: number, inside: boolean) => {
+    ctx.font = fonts.word
+    for (let slot = 0; slot < stream.words.length; slot++) {
+      const word = stream.words[slot]!
+      if (word.line >= 0) drawWord(word, slot, faint, still, inside)
+    }
+    ctx.font = fonts.meal
+    for (const one of eating) drawMeal(one, reduced, right, inside)
   }
 
   /** Takes in what was fed since the last frame, and lets go of what a trip away ended. */
@@ -329,6 +346,7 @@ export function createVoidWords(
   const clear = () => {
     if (blank) return
     blank = true
+    inked = false
     ctx.clearRect(0, 0, width, height)
     stream = createStream(size.room)
     still = false
@@ -371,9 +389,9 @@ export function createVoidWords(
         still = false
         stepStream(stream, dt, signs)
       }
-      ctx.clearRect(0, 0, width, height)
-      if (faint <= 0) return
-      ctx.font = fonts.word
+      if (inked) ctx.clearRect(0, 0, width, height)
+      inked = faint > 0
+      if (!inked) return
       const aside = 1 - Math.exp(-ASIDE * dt)
       for (let slot = 0; slot < stream.words.length; slot++) {
         const word = stream.words[slot]!
@@ -383,10 +401,14 @@ export function createVoidWords(
         limit.right += (right - limit.right) * (fresh ? 1 : aside)
         limit.bottom += (bottom - limit.bottom) * (fresh ? 1 : aside)
         if (fresh) begun[slot] = 0
-        drawWord(word, slot, faint, still)
       }
-      ctx.font = fonts.meal
-      for (const one of eating) drawMeal(one, reduced, right)
+      deep = false
+      drawAll(faint, reduced, right, false)
+      if (!deep) return
+      // One clip for all of them: one each costs more than drawing the signs.
+      clipHole(ctx, E, width, height)
+      drawAll(faint, reduced, right, true)
+      ctx.restore()
     },
     clear,
   }

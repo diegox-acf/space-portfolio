@@ -931,7 +931,12 @@
     pointer-events: auto;
   }
   /* The HUD waits for the reveal: nothing to press during a warp or a print-in. */
-  .flight-hud:is([data-journey='warping'], [data-journey='returning'], [data-journey='printing']) {
+  .flight-hud:is(
+    [data-journey='warping'],
+    [data-journey='returning'],
+    [data-journey='printing'],
+    [data-journey='trapped']
+  ) {
     visibility: hidden;
   }
   html[data-flight] {
@@ -1207,13 +1212,13 @@
     font-family: var(--font-mono);
     font-size: var(--text-small);
     font-weight: var(--font-weight-bold);
-    white-space: nowrap;
+    /* A narrow window, as at 400 % zoom, wraps it. */
+    max-width: calc(100% - var(--spacing-6));
+    text-align: center;
     pointer-events: none;
     /* On a phone it sits between Boost and Land: a long name wraps instead of running under them. */
     @media (pointer: coarse) {
       max-width: calc(100% - 2 * (var(--touch) * 1.5 + var(--spacing-6)));
-      white-space: normal;
-      text-align: center;
     }
   }
   /* The laptop's Land button inside the prompt (D-083). */
@@ -1272,6 +1277,10 @@
     position: absolute;
     left: 50%;
     bottom: calc(var(--spacing-12) + var(--spacing-6));
+    /* Above the round Boost button. */
+    @media (pointer: coarse) {
+      bottom: calc(var(--touch) * 1.5 + var(--spacing-8));
+    }
     translate: -50% 0;
     width: max-content;
     max-width: calc(100% - var(--spacing-6));
@@ -1304,6 +1313,42 @@
     font-size: var(--text-small);
     text-align: center;
     pointer-events: none;
+  }
+
+  /* The gravity trap (feature 006, D-117): in the hint's place, while the ship falls. As large text,
+     paper on red has contrast enough (3:1). */
+  .void-warning {
+    max-width: calc(100% - var(--spacing-6));
+    padding: var(--spacing-2) var(--spacing-4);
+    border: var(--border-thick) solid var(--color-ink);
+    border-radius: var(--radius-field);
+    box-shadow: 0 var(--offset-small) 0 var(--color-ink);
+    background-color: var(--color-red);
+    color: var(--color-paper);
+    font-size: var(--text-tagline);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--leading-tight);
+    text-align: center;
+    pointer-events: none;
+  }
+  /* S2's words, on the closed picture: the HUD around them is hidden. */
+  .void-caught {
+    visibility: visible;
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: 46%;
+    margin: 0;
+    color: var(--color-red);
+    font-family: var(--font-mono);
+    font-size: var(--text-body);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: var(--tracking-label);
+    text-align: center;
+    pointer-events: none;
+    @variant card {
+      font-size: calc(var(--text-body) * 1.25);
+      letter-spacing: 0.2em;
+    }
   }
 
   /* The reticle and the printed label of the place pointed at (landing-dom.md, motion.md › World
