@@ -2,6 +2,7 @@
 
 // What each place's card holds (FR-023): the same content as its plain page, through the same
 // components, one heading level down.
+import { useMemo } from 'react'
 import {
   devNull,
   experimentBySlug,
@@ -12,12 +13,15 @@ import {
   projectBySlug,
   projects,
   roles,
+  shippedFrom,
   stack,
 } from '../../../../content/index.ts'
 import { STACK_TIERS } from '../../../lib/labels.ts'
+import { nowRead } from '../../../lib/now-read.ts'
 import { missionFor } from '../../../lib/missions.ts'
 import { voidStore } from '../../../state/void-store.ts'
 import { EmptyNote } from '../../../plain/empty-note.tsx'
+import { SeenNow } from '../../../plain/seen-now.tsx'
 import { AboutCard } from '../../../ui/cards/about.tsx'
 import { ContactLinks } from '../../../ui/cards/contact-links.tsx'
 import { DevNullCard } from '../../../ui/cards/dev-null-entry.tsx'
@@ -96,8 +100,19 @@ function DevNull() {
   )
 }
 
-/** The content of the destination at `id`, or nothing for an address without a card. */
+/** The card of the destination at `id`: reading it may say something about /now (FR-024). */
 export function CardContents({ id }: { id: string }) {
+  const read = useMemo(() => nowRead(id), [id])
+  return (
+    <>
+      <Contents id={id} />
+      <SeenNow read={read} />
+    </>
+  )
+}
+
+/** The content of the destination at `id`, or nothing for an address without a card. */
+function Contents({ id }: { id: string }) {
   switch (id) {
     case '/about':
       return <AboutCard profile={profile} form="full" kicker="The sun · about" titleId={TITLE_ID} />
@@ -124,6 +139,7 @@ export function CardContents({ id }: { id: string }) {
         project={project}
         form="full"
         kicker={missionFor(projects, slug)?.kicker}
+        startedOnNow={shippedFrom(slug)[0]?.started}
         {...title}
       />
     ) : null

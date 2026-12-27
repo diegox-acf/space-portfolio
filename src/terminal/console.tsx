@@ -28,6 +28,8 @@ import {
 } from '../../content/index.ts'
 import { motion } from '../../tokens/generated/tokens.ts'
 import { terminal } from '../../tokens/generated/terminal.ts'
+import { nowRead } from '../lib/now-read.ts'
+import { record } from '../state/seen-now.ts'
 import { onReducedMotionChange, reducedMotion } from '../plain/motion-preference.ts'
 import type { ConsoleProps } from '../plain/terminal-host.tsx'
 import { ChipRow } from './chip-row.tsx'
@@ -188,7 +190,10 @@ export function Console({ phase, here, onExit, onGone, onTravel }: ConsoleProps)
       setCommands((count) => count + 1)
       setSaid(outcome(effect))
       if (effect?.do === 'cd') goTo(effect.to)
-      if (effect?.do === 'read') read(effect.place)
+      if (effect?.do === 'read') {
+        read(effect.place)
+        record(nowRead(effect.place))
+      }
       if (effect?.do === 'clear') clear()
       if (effect?.do === 'reboot') again()
       if (effect?.do === 'animate') play(effect.what)

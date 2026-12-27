@@ -62,6 +62,7 @@ export function Card({
   titleId,
   kickerId,
   meta,
+  stamp,
   children,
 }: {
   kicker?: ReactNode
@@ -72,12 +73,13 @@ export function Card({
   /** Reads the kicker with the title: for one that says more than where the card is. */
   kickerId?: string
   meta?: ReactNode
+  /** Beside the title, or under it without room (feature 007, D-124). */
+  stamp?: ReactNode
   children?: ReactNode
 }) {
   const Heading = HEADINGS[level]
-  return (
-    <article className="card">
-      {kicker ? <Kicker id={kickerId}>{kicker}</Kicker> : null}
+  const head = (
+    <>
       <Heading
         className="card-title"
         id={titleId}
@@ -87,6 +89,19 @@ export function Card({
         {title}
       </Heading>
       {meta ? <p className="card-meta">{meta}</p> : null}
+    </>
+  )
+  return (
+    <article className="card">
+      {kicker ? <Kicker id={kickerId}>{kicker}</Kicker> : null}
+      {stamp ? (
+        <div className="card-head">
+          <div>{head}</div>
+          <p className="card-stamp">{stamp}</p>
+        </div>
+      ) : (
+        head
+      )}
       {children}
     </article>
   )

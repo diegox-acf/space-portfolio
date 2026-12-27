@@ -66,21 +66,21 @@
 
 ### The stamp
 
-- [ ] T022 [P] [US3] Write failing tests in `tests/unit/content-index.test.ts` for none, one and two items, then `shippedFrom()` in `content/index.ts`; add `now-4` to `content/now.ts` (data-model.md › Now item)
-- [ ] T023 [US3] Write failing tests in `tests/component/cards.test.tsx`, then the stamp in `src/ui/cards/parts.tsx`, `src/ui/cards/project.tsx` and `app/globals.css` (contracts/now-dom.md › The stamp); the landing card and `app/projects/[slug]/page.tsx` pass it; cards without one keep their markup
-- [ ] T024 [US3] The stamp's line in `src/terminal/place-text.ts`, with `tests/component/terminal-text.test.tsx`; one edit changes all seven places (SC-005): the shipped item is on the card, the page, the home page and in the terminal's text nowhere, and the stamp on the project's card, page and text
+- [x] T022 [P] [US3] Write failing tests in `tests/unit/content-index.test.ts` for none, one and two items, then `shippedFrom()` in `content/index.ts`; add `now-4` to `content/now.ts` (data-model.md › Now item)
+- [x] T023 [US3] Write failing tests in `tests/component/cards.test.tsx`, then the stamp in `src/ui/cards/parts.tsx`, `src/ui/cards/project.tsx` and `app/globals.css` (contracts/now-dom.md › The stamp); the landing card and `app/projects/[slug]/page.tsx` pass it; cards without one keep their markup
+- [x] T024 [US3] The stamp's line in `src/terminal/place-text.ts`, with `tests/component/terminal-text.test.tsx`; one edit changes all seven places (SC-005): the shipped item is on the card, the page, the home page and in the terminal's text nowhere, and the stamp on the project's card, page and text
 
 ### The message
 
-- [ ] T025 [P] [US3] Write failing tests in `tests/unit/seen-now.test.ts`, then `src/state/seen-now.ts`: `saw`, `told`, `news` for every mix of seen, shipped, removed and told, two items in one project, broken and blocked storage (data-model.md › Seen items, › Message)
-- [ ] T026 [US3] Call it where `/now` and the projects are read: `src/universe/system/card/contents.tsx`, `src/terminal/console.tsx`, and `src/plain/seen-now.tsx` in `app/now/page.tsx` and `app/projects/[slug]/page.tsx`, with slugs from the server; component tests
-- [ ] T027 [US3] Write failing tests in `tests/component/news-note.test.tsx`, then `src/universe/system/hud/news-note.tsx`, its place in `hud.tsx` and its styles in `app/globals.css` (contracts/now-dom.md › The message): each thing it waits for, 8 s of visible time, stepping back, one announcement, no slide under reduced motion
+- [x] T025 [P] [US3] Write failing tests in `tests/unit/seen-now.test.ts`, then `src/state/seen-now.ts`: `saw`, `told`, `news` for every mix of seen, shipped, removed and told, two items in one project, broken and blocked storage (data-model.md › Seen items, › Message)
+- [x] T026 [US3] Call it where `/now` and the projects are read: `src/universe/system/card/contents.tsx`, `src/terminal/console.tsx`, and `src/plain/seen-now.tsx` in `app/now/page.tsx` and `app/projects/[slug]/page.tsx`, with slugs from the server; component tests
+- [x] T027 [US3] Write failing tests in `tests/component/news-note.test.tsx`, then `src/universe/system/hud/news-note.tsx`, its place in `hud.tsx` and its styles in `app/globals.css` (contracts/now-dom.md › The message): each thing it waits for, 8 s of visible time, stepping back, one announcement, no slide under reduced motion
 
 ### Together
 
-- [ ] T028 [US3] `tests/e2e/now-comet.spec.ts` for quickstart 12 to 21: stamp, message once, storage, no request, blocked storage, 320 px with a wide font, axe
-- [ ] T029 [US3] Photos of the stamp (card, page, long title, 320 px) and the message at both sizes against the study
-- [ ] T030 [US3] Reviews, fixes, commit
+- [x] T028 [US3] `tests/e2e/now-shipped.spec.ts` for quickstart 12 to 21: stamp, message once, storage, no request, blocked storage, 320 px with a wide font, axe
+- [x] T029 [US3] Photos of the stamp (card, page, long title, 320 px) and the message at both sizes against the study
+- [x] T030 [US3] Reviews, fixes, commit
 
 **Checkpoint**: all three stories work.
 

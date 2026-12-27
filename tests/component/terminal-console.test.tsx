@@ -2,7 +2,8 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { StrictMode } from 'react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
-import { profile, projects, roles } from '../../content/index.ts'
+import { nowItems, nowSlugs, profile, projects, roles, shippedFrom } from '../../content/index.ts'
+import { NOW_KEY, readSeen, resetSeenMemory } from '../../src/state/seen-now.ts'
 import { Console } from '../../src/terminal/console.tsx'
 import { text, type Part } from '../../src/terminal/lines.ts'
 import { resetVisitSession, visitSession } from '../../src/terminal/session.ts'
@@ -10,6 +11,7 @@ import { terminal } from '../../tokens/generated/terminal.ts'
 
 // contracts/terminal-dom.md and contracts/shell.md › Keys, Boot log. What needs real sizes (columns,
 // scrolling, both layouts) is in tests/e2e/terminal.spec.ts.
+vi.mock('../../content/now.ts', () => import('../fixtures/now-shipped.ts'))
 vi.mock('next/navigation', () => ({ usePathname: () => '/about', useRouter: () => ({}) }))
 
 let device = { laptop: true, touch: false, reduce: true }
@@ -225,6 +227,34 @@ describe('names to press', () => {
     await userEvent.keyboard('{Enter}')
     expect(output().querySelector('img')).toBeNull()
     expect(last()).toHaveTextContent('cat: <img src=x>: not found. Try ls')
+  })
+})
+
+// Feature 007, FR-024: in the terminal, `cat` is reading.
+describe('what counts as seen on /now', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    resetSeenMemory()
+  })
+  const visible = nowItems.map((item) => item.slug)
+  const enter = (command: string) => {
+    fireEvent.change(line(), { target: { value: command } })
+    fireEvent.submit(line().form!)
+  }
+
+  test('cat now shows the items; a shipped one is told by its project', () => {
+    show()
+    enter('ls')
+    expect(readSeen()).toEqual([])
+    enter('cat now')
+    expect(readSeen()).toEqual(visible)
+    localStorage.setItem(NOW_KEY, JSON.stringify(nowSlugs))
+    const from = (shipped: boolean) =>
+      projects.find((project) => shippedFrom(project.slug).length > 0 === shipped)!.slug
+    enter(`cat ${from(false)}`)
+    expect(readSeen()).toEqual(nowSlugs)
+    enter(`cat ${from(true)}`)
+    expect(readSeen()).toEqual(visible)
   })
 })
 

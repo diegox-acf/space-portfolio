@@ -318,6 +318,7 @@ export const motion = {
   news: {
     wait: 2000,
     stay: 8000,
+    enough: 6000,
   },
 } as const
 

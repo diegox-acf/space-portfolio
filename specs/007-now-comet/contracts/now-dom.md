@@ -34,7 +34,7 @@ The title takes the focus, so it is described by the first line: the date is sti
 - Announced once through the live region.
 - Slides in from 14 px above with the arrive easing; with reduced motion it is just there.
 - **Shows when** the ship flies freely and nothing else speaks or covers it, for 2 s without a break: no target, card, prompt, menu, terminal, hint, note or warning, and the tab is visible.
-- **Stays** 8 s of visible time. Covered earlier, it steps back and shows the rest afterwards.
+- **Stays** 8 s of visible time. Covered earlier, it steps back and shows the rest afterwards, also after a trip back to the hero. Covered after 6 s, it is over: a rest of a moment would only flash.
 - **Never** stops the flight, changes the address or moves the focus.
 
 ## What is stored

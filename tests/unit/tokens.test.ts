@@ -190,9 +190,8 @@ describe('feature 02 motion tokens (data-model.md › New tokens, D-062)', () =>
       bulge: { every: 11000, amount: 0.26 },
       aside: 300,
     })
-    expect(motion.news).toEqual({ wait: 2000, stay: 8000 })
-    // At least six seconds to read it (FR-023).
-    expect(motion.news.stay).toBeGreaterThanOrEqual(6000)
+    // At least six seconds to read it (FR-023), before anything may end it.
+    expect(motion.news).toEqual({ wait: 2000, stay: 8000, enough: 6000 })
   })
 
   test('the /dev/null groups hold the study’s values (feature 006, D-116, D-121)', () => {

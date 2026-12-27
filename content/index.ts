@@ -54,6 +54,13 @@ export function visibleNow(items: readonly NowItem[]): NowItem[] {
   return items.filter((item) => item.graduatedTo === undefined)
 }
 
+/** What a project was on /now, earliest start first; most projects never were (feature 007). */
+export function shippedFrom(project: string, items: readonly NowItem[] = now.items): NowItem[] {
+  return items
+    .filter((item) => item.graduatedTo === project)
+    .sort((a, b) => sortValue(a.started).localeCompare(sortValue(b.started)))
+}
+
 /** The item after `slug`; the last one leads back to the first. */
 export function nextIn<T extends { slug: string }>(
   items: readonly T[],
@@ -71,6 +78,8 @@ export const extras = newestFirst(allExtras, (e) => e.date)
 export const stack = sortStack(allStack)
 export const coreStack = stack.filter((item) => item.tier === 'core')
 export const nowItems = visibleNow(now.items)
+/** Shipped items too. */
+export const nowSlugs = now.items.map((item) => item.slug)
 export const nowUpdatedAt = now.updatedAt
 
 export { colophon, devNull, profile, site, voidFeed }

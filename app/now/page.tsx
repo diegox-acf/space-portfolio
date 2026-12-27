@@ -1,8 +1,10 @@
 import type { Metadata } from 'next'
 import { nowItems, nowUpdatedAt } from '../../content/index.ts'
+import { nowRead } from '../../src/lib/now-read.ts'
 import { pageMetadata } from '../../src/lib/metadata.ts'
 import { EmptyNote } from '../../src/plain/empty-note.tsx'
 import { PageFrame } from '../../src/plain/page-frame.tsx'
+import { SeenNow } from '../../src/plain/seen-now.tsx'
 import { NowCard } from '../../src/ui/cards/now-item.tsx'
 import { When } from '../../src/ui/cards/parts.tsx'
 
@@ -31,6 +33,7 @@ export default function NowPage() {
           ))}
         </div>
       )}
+      <SeenNow read={nowRead('/now')} />
     </PageFrame>
   )
 }

@@ -281,7 +281,7 @@ universeTest.describe('the flight', () => {
       const keys = await page.evaluate(() => Object.keys(localStorage).sort())
       expect(
         keys.every((key) =>
-          ['sp:motion', 'sp:view', 'sp:camera', 'sp:hints', 'sp:last'].includes(key),
+          ['sp:motion', 'sp:view', 'sp:camera', 'sp:hints', 'sp:last', 'sp:now'].includes(key),
         ),
       ).toBe(true)
     },

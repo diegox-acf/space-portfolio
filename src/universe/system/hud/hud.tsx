@@ -39,6 +39,8 @@ import { AutopilotMenu } from './autopilot.tsx'
 import { BoostButton, CameraButton, FlightHint } from './controls.tsx'
 import { FREED, TrapWarning, TrapWords } from './void-notices.tsx'
 import { LandPrompt } from './land-prompt.tsx'
+import { NewsNote } from './news-note.tsx'
+import { quietFlight } from './quiet-flight.ts'
 import { Reticle } from './reticle.tsx'
 
 export interface HudActions {
@@ -115,6 +117,15 @@ export function SystemHud({ onObservatory, onPlain, onPage }: HudActions) {
   const busy = atPlace(phase)
   // Landing is flying: the first flight's hint has done its work.
   if (hint && phase === 'landing') setHint(false)
+
+  // When the message for a returning visitor may speak (feature 007, D-128).
+  const speaking = hint || note !== null
+  const terminal = useTerminal((state) => state.phase)
+  const failed = useTerminal((state) => state.failed)
+  const quiet = quietFlight({
+    ...{ phase, autopilot, inRange, offer, falling },
+    ...{ speaking, terminal, paused, failed },
+  })
 
   // After the warp's reveal or the print-in, after unparking and after take-off, focus moves to the flight area, or
   // to the Autopilot button when the landing began in the menu.
@@ -447,6 +458,7 @@ export function SystemHud({ onObservatory, onPlain, onPage }: HudActions) {
           </div>
         </div>
         {falling ? <TrapWarning /> : hint && !busy && <FlightHint coarse={coarse} />}
+        <NewsNote quiet={quiet} />
       </div>
       <AutopilotMenu
         open={autopilot.open}

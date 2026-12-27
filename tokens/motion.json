@@ -157,7 +157,7 @@
     "bulge": { "every": 11000, "amount": 0.26 },
     "aside": 300
   },
-  "news": { "wait": 2000, "stay": 8000 },
+  "news": { "wait": 2000, "stay": 8000, "enough": 6000 },
   "pointing": {
     "grow": 1.06,
     "minReach": 14,
