@@ -25,13 +25,14 @@ A change of the setting applies in the next frame. Paused, hidden or under the t
 - The rock with its outline and the trail with its longest tip lie inside the [free area](../data-model.md) at every moment.
 - The distance changes by less than 1 % a second. The camera sways by 0.15 rad around the comet; with reduced motion not at all.
 - The swoop, take-off, card, address, focus and announcements: feature 004's contracts, unchanged.
-- A planet or the Moon in front of the rock or the trail steps out of view until it has passed. At the comet this includes Earth, with its station and satellites. The sun is always behind the camera.
+- A planet or the Moon in front of the rock or the trail steps out of view until it has passed. At the comet this includes Earth, with its station and satellites, and every small thing: rocks of the belts, the experiments' asteroids, mission craft. They shrink away in 0.3 s and grow back; a hidden destination keeps its place in the autopilot. The sun is always behind the camera.
 
 ## Labels
 
-Every flight label has a hard 2 px ink edge around its letters. Place, size and colours as before. In forced colours the edge goes, as today's shadow does.
+Every flight label has a hard 2 px ink edge around its letters. Place, size and colours as before. In forced colours the browser drops the edge, as it drops today's shadow, and gives the letters its own colours.
 
 ## Tests
 
-- **Unit:** direction at 100 moments (SC-001) and length along the path; the outline's movement per small turn, at five heights and along the axis (SC-002); the view at 13 sizes over 20 minutes from five dates (SC-003); steady distance; who steps aside; the rock's points equal today's hero.
-- **Browser:** `now-comet.spec.ts`: quickstart 1 to 9.
+- **Unit:** direction at 100 moments (SC-001) and length along the path; the outline's movement per small turn, at five heights and along the axis (SC-002); the view at 13 sizes over 20 minutes from five dates (SC-003); steady distance; who steps aside, small things included, at 100 moments (SC-003); the rock's points equal today's hero.
+- **Browser:** `now-comet.spec.ts`: quickstart 2, 3, 5 and 8; `failure.spec.ts`: 22.
+- **Pictures, looked at:** 1, 6, 7 and 9. **By hand:** 4; the unit tests cover the same path.

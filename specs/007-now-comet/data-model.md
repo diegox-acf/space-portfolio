@@ -40,6 +40,8 @@ The path, its reach and what a pointer can hit don't change.
 
 `View` gains the screen's `width` and `height` in px.
 
+**In the way** (`logic/landing.ts`, only while landed on the comet): a body, a rock, a craft or a satellite is in the way when it touches the space between the camera and the rock or the trail. It fades by size in `comet.aside`, 300 ms, both ways.
+
 ## Free area (`logic/free-area.ts`)
 
 `freeArea(width, height)` → `{ left, top, right, bottom }` in px.
@@ -85,6 +87,6 @@ An item is always in one state for this device: **unseen** → **seen** → (shi
 
 | Name | Values |
 |---|---|
-| `comet` | `tumble` 32000, `stretch` 13000 and 0.05, `bulge` 11000 and 0.26 |
+| `comet` | `tumble` 32000, `stretch` 13000 and 0.05, `bulge` 11000 and 0.26, `aside` 300 |
 | `framing.ahead` | the table above |
 | `news` | `wait` 2000, `stay` 8000 |

@@ -1,6 +1,6 @@
 # Tasks: The /now comet
 
-**Input**: design documents in `specs/007-now-comet/` (spec approved 2026-12-26, D-123 to D-125; plan approved 2026-12-27, D-126 to D-128)
+**Input**: design documents in `specs/007-now-comet/` (spec approved 2026-12-26, D-123 to D-125; plan approved 2026-12-27, D-126 to D-128; analyze fixes, D-129)
 
 **Prerequisites**: [plan.md](./plan.md), [spec.md](./spec.md), [research.md](./research.md), [data-model.md](./data-model.md), [contracts/](./contracts/), [quickstart.md](./quickstart.md)
 
@@ -38,9 +38,9 @@
 - [ ] T009 [US1] Write failing tests in `tests/unit/system-budget.test.ts`, then rewrite `src/universe/system/comet.ts` as the rock and one mesh of nested cones named `comet-tail` along +X (research R2, contracts/comet.md › The model): 3 draw calls, under 2,000 triangles, the same on every tier, everything freed; add the outline's steadiness at five heights and along the axis (SC-002) to `tests/unit/comet.test.ts`
 - [ ] T010 [US1] Movement in `src/universe/system/comet.ts` (contracts/comet.md › Movement): tumble, tips, bulge from one time value; reduced motion holds it in the next frame; paused time doesn't count
 - [ ] T011 [US1] Write failing tests in `tests/unit/landing.test.ts`, then the framing `ahead` in `src/universe/logic/world.ts` and `src/universe/logic/landing.ts` (data-model.md › Framing, research R3): whole comet in the free area at the 13 sizes, 20 minutes, five start dates (SC-003); distance under 1 % a second; camera in no body; every other place framed as before
-- [ ] T012 [US1] Write failing tests in `tests/unit/landing.test.ts`, then let a body in front of the trail's middle or end step aside in `src/universe/logic/landing.ts` and `src/universe/system/scene.tsx`, Earth included at the comet only (research R4); `src/universe/system/{earth,station,satellites}.ts` respect `hidden`; the view gets the screen's width and height in `scene.tsx`
-- [ ] T013 [P] [US1] The hard ink edge of every flight label in `app/globals.css` (contracts/comet.md › Labels), also in forced colours
-- [ ] T014 [US1] `tests/e2e/now-comet.spec.ts` for quickstart 2 to 5 and 8; the trail's direction in `tests/e2e/real-system.spec.ts`; ten landings (22) in `tests/e2e/failure.spec.ts`
+- [ ] T012 [US1] Write failing tests in `tests/unit/landing.test.ts`, then let a body in front of the trail's middle or end step aside in `src/universe/logic/landing.ts` and `src/universe/system/scene.tsx`, Earth included at the comet only (research R4); `src/universe/system/{earth,station,satellites}.ts` respect `hidden`; small things in the way shrink and grow back in `src/universe/system/{belts,craft,satellites}.ts` ([D-129](../../docs/decisions.md)), checked with the real system at 100 moments of the first 20 minutes, laptop and phone (SC-003); the view gets the screen's width and height in `scene.tsx`
+- [ ] T013 [P] [US1] The hard ink edge of every flight label in `app/globals.css` (contracts/comet.md › Labels)
+- [ ] T014 [US1] `tests/e2e/now-comet.spec.ts` for quickstart 2, 3, 5 and 8; the trail's direction in `tests/e2e/real-system.spec.ts`; ten landings (22) in `tests/e2e/failure.spec.ts`
 - [ ] T015 [US1] Look at it: photos in flight from each camera, from behind, landed, near the sun, at both sizes, against the study and the plan's picture; draw calls and triangles (quickstart 23)
 - [ ] T016 [US1] Reviews (TypeScript, React), fixes, commit
 - [ ] T017 [US1] **Gate:** push with Diego's OK; Diego tries the comet on the preview, on a laptop and a phone
@@ -68,7 +68,7 @@
 
 - [ ] T022 [P] [US3] Write failing tests in `tests/unit/content-index.test.ts` for none, one and two items, then `shippedFrom()` in `content/index.ts`; add `now-4` to `content/now.ts` (data-model.md › Now item)
 - [ ] T023 [US3] Write failing tests in `tests/component/cards.test.tsx`, then the stamp in `src/ui/cards/parts.tsx`, `src/ui/cards/project.tsx` and `app/globals.css` (contracts/now-dom.md › The stamp); the landing card and `app/projects/[slug]/page.tsx` pass it; cards without one keep their markup
-- [ ] T024 [US3] The stamp's line in `src/terminal/place-text.ts`, with `tests/component/terminal-text.test.tsx`; the shipped item is in none of the four lists
+- [ ] T024 [US3] The stamp's line in `src/terminal/place-text.ts`, with `tests/component/terminal-text.test.tsx`; one edit changes all seven places (SC-005): the shipped item is on the card, the page, the home page and in the terminal's text nowhere, and the stamp on the project's card, page and text
 
 ### The message
 

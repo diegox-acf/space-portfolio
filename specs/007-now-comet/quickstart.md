@@ -13,8 +13,8 @@ pnpm test:e2e tests/e2e/now-comet.spec.ts tests/e2e/real-system.spec.ts --worker
 |---|---|---|---|
 | 1 | Watch the name come back in the hero | Exactly as before this feature | R1 |
 | 2 | Autopilot, Now | The same rock and trail; lands ahead of it | US1.1, FR-001 |
-| 3 | Look at the free part of the screen, laptop and phone | The whole comet, nothing over it | US1.3, SC-003 |
-| 4 | Stay for 12 minutes, or start near the sun | The trail grows; it turns around the sun and leaves trail first; still whole | US1.2, US1.4 |
+| 3 | Look at the free part of the screen, laptop and phone | The whole comet, nothing over it, also inside the belt | US1.3, SC-003 |
+| 4 | Stay for 13 minutes (every visit starts 11.6 minutes before the turn; by hand) | The trail grows; it turns around the sun and leaves trail first; still whole | US1.2, US1.4 |
 | 5 | Turn a tablet or a phone on its side while landed | Whole again, without a jump | FR-009 |
 | 6 | Fly once around it, and straight behind and ahead of it | No swing, no flicker; rings from behind | FR-004, SC-002 |
 | 7 | Watch for half a minute | Slow tumble, tips, about three bulges | US1.5 |

@@ -42,7 +42,9 @@ Phase 0 of [plan.md](./plan.md). Each entry says what was decided, why, and what
 
 **Decision:** while landed on the comet, the line to the trail's middle and to its end counts too, and Earth can step aside, with its station and satellites. Everywhere else feature 04's rule stays.
 
-**Turned down:** moving the camera around the planet (a jump, or a long detour); leaving it (breaks FR-009).
+**Small things too** ([D-129](../../docs/decisions.md), found by `/speckit-analyze`): rocks of the belts stood in front in 184 of 1,500 moments at 1280 × 800 and 390 of 1,500 at 390 × 844, measured roughly with bounding spheres; craft, satellites and the experiments' asteroids less often. While landed on the comet, each of them shrinks to nothing when it comes between the camera and the rock or the trail, and grows back when it has passed, over 0.3 s. The space kept free is a tapered tube from the camera to the comet, a little wider than the comet, so a rock is gone before it covers anything. With reduced motion it goes at once.
+
+**Turned down:** moving the camera around the planet (a jump, or a long detour); leaving it (breaks FR-009); hiding the whole belt (the comet would fly through nothing).
 
 ## R5 · The stamp is worked out
 

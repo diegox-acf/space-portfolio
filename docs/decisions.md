@@ -837,3 +837,7 @@ Study pages referenced below live in [explorations/](explorations/).
 - **Decided:** `sp:now` holds only slugs. Reading `/now` adds them; reading the project, or seeing the message, removes them.
 - **The message** names the project's title, waits for two quiet seconds of free flight, and stays for eight. It sits at the top, under the bar.
 - **The stamp** stands in the title's row, beside or under the title, and never over text.
+
+**D-129 · Small things step aside for the landed comet too** · 2026-12-27 · From `/speckit-analyze` on feature 007; approved by Diego
+- **Why:** the comet crosses the asteroid belt. In a rough measurement, a rock of the belt stood in front of the landed comet in 12 % of the moments on a laptop and 26 % on a phone, sometimes filling much of the screen.
+- **Decided:** while the ship is landed on the comet, everything between the camera and the comet shrinks away and comes back afterwards: the belts' rocks, the experiments' asteroids, mission craft and satellites, as well as the planets of D-127. Nowhere else.

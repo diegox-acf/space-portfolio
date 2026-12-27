@@ -91,8 +91,8 @@ In October Diego was building something on the comet. In March it is gone from t
 **The comet**
 
 - **Seen along its trail**, from right in front or behind: it still reads as a comet, and nothing spins, flickers or disappears.
-- **The camera moves around it:** the trail turns with the view and never jumps from one side to the other in one frame.
-- **It crosses the asteroid belt:** its trail and its thicker outline tell it apart from the belt's cream rocks.
+- **The camera moves around it:** the trail keeps its shape and its direction in space, and never jumps from one side to the other in one frame.
+- **It crosses the asteroid belt:** its trail and its thicker outline tell it apart from the belt's cream rocks. While the ship is landed on it, rocks that would stand in front of it step aside ([D-129](../../docs/decisions.md)).
 - **It passes the sun during a visit** (after about 11.6 minutes in the system): it turns around the sun and leaves, trail first. A landed ship stays with it, and the card stays open and readable.
 - **It passes close to a planet or an asteroid:** the land prompt names the nearest, as everywhere.
 - **The ship flies through the trail or the rock:** nothing happens, as for every destination.
@@ -134,7 +134,7 @@ In October Diego was building something on the comet. In March it is gone from t
 
 **Landing**
 
-- **FR-009**: With the card open, the comet MUST be seen from ahead and a little above, with the rock in front and the trail running away behind it. The rock and the trail MUST be whole inside the free part of the screen, at laptop and phone size, at every point of the path, also at its nearest to the sun. The camera MUST follow as the trail grows and turns, without a jump.
+- **FR-009**: With the card open, the comet MUST be seen from ahead and a little above, with the rock in front and the trail running away behind it. The rock and the trail MUST be whole inside the free part of the screen, at laptop and phone size, at every point of the path, also at its nearest to the sun. The camera MUST follow as the trail grows and turns, without a jump. Whatever would stand between the camera and the comet MUST step out of view until it has passed ([D-127](../../docs/decisions.md), [D-129](../../docs/decisions.md)).
 - **FR-010**: Everything else about landing, take-off, the address, history, focus and announcements MUST follow feature 04's rules, and stay as it is.
 
 **The card and its page**
@@ -170,7 +170,7 @@ In October Diego was building something on the comet. In March it is gone from t
 **Tests**
 
 - **FR-021**: Pure logic MUST be tested first, as unit tests: the trail's direction and length along the whole path; the view from every direction, including along the trail; the framing on both screen sizes along the whole path; which stamp shows, with none, one and two items; and which message shows, for every mix of seen, shipped, removed and already told items.
-- **FR-022**: Browser tests at laptop size and as a phone with touch MUST cover: landing on the comet with the whole comet in the free part of the screen; the card matching the plain page and the terminal, with the date; the empty list; the stamp in all three places and its absence elsewhere; the message once, and not again; what is stored, and that nothing is sent; reduced motion; and accessibility checks of the card and the page.
+- **FR-022**: Browser tests at laptop size and as a phone with touch MUST cover: landing on the comet with the whole comet in the free part of the screen; the card matching the plain page and the terminal, with the date; the stamp in all three places and its absence elsewhere; the message once, and not again; what is stored, and that nothing is sent; reduced motion; and accessibility checks of the card and the page. The empty list is covered by component tests, because the built site always has items.
 
 ### Key Entities
 
@@ -209,7 +209,7 @@ In October Diego was building something on the comet. In March it is gone from t
 - Feature 01: the content, its check, the plain page and the home page.
 - Feature 04: the real system, its clocks, landing, framing, labels and cards.
 - Feature 05: the terminal's text for `/now` and the projects.
-- Decisions: [D-006](../../docs/decisions.md), D-084 to D-087, D-055, D-095, D-097 and D-123 to D-125.
+- Decisions: [D-006](../../docs/decisions.md), D-084 to D-087, D-055, D-095, D-097 and D-123 to D-129.
 
 ## Out of Scope
 

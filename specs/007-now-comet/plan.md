@@ -2,7 +2,7 @@
 
 **Branch**: `007-now-comet` | **Date**: 2026-12-27 | **Spec**: [spec.md](./spec.md)
 
-**Input**: the approved spec, Diego's picks (D-123 to D-125) and the plan draft he approved on 2026-12-27. The choices below are recorded as D-126 to D-128.
+**Input**: the approved spec, Diego's picks (D-123 to D-125) and the plan draft he approved on 2026-12-27. The choices below are recorded as D-126 to D-129.
 
 ## Summary
 
@@ -13,7 +13,7 @@ The placeholder comet becomes the hero's asteroid: the same rock, and the same t
 | Where do the rock and the trail's proportions live? | One module for the hero and the system (R1) | The two can never drift apart |
 | What is the trail in 3D? | Nested cones in one mesh (R2) | The hero's look from the side, clean rings from behind, and it never swings |
 | How does the whole comet stay in view? | The distance and the aim are calculated, not searched (R3) | Exact, no loop, the same on every screen |
-| What if a planet stands in front? | It steps out of view, as in feature 04, now for the trail too (R4) | Mars and Earth do pass there |
+| What if something stands in front? | It steps out of view, as in feature 04, now for the trail and for small things too (R4) | Mars, Earth and the belt's rocks do pass there |
 | Where does the stamp's fact live? | Worked out from the item in `content/index.ts` (R5) | One edit ships an item |
 | Where are the seen items kept? | `sp:now`, slugs only (R6) | Nothing to send, forgotten when told |
 
@@ -68,7 +68,7 @@ src/universe/logic/landing.ts        the view from ahead; what stands in front (
 src/universe/logic/world.ts          the comet's framing: `ahead` (changed)
 src/universe/system/comet.ts         the model (rewritten)
 src/universe/system/scene.tsx        the screen's size for the view; who steps aside (changed)
-src/universe/system/{earth,station,satellites}.ts   can step out of view (changed)
+src/universe/system/{earth,station,satellites,craft,belts}.ts   can step out of view (changed)
 src/universe/system/hud/news-note.tsx   the message (new)
 src/universe/system/card/contents.tsx   the first line, what counts as seen (changed)
 src/state/seen-now.ts                `sp:now` (new)
@@ -103,7 +103,7 @@ tests/unit, tests/component, tests/e2e/now-comet.spec.ts
 
 ## Docs to update
 
-`decisions.md` (D-126 to D-128, written with this plan), `features/07-now-comet.md`, `design/world-3d.md` (the trail), `design/components.md` (stamp, message, labels' edge), `design/motion.md` (the message), `engineering/architecture.md` (when `sp:now` is written); pointers in feature 004's data model (framing, who steps aside).
+`decisions.md` (D-126 to D-129, already written), `features/07-now-comet.md`, `design/world-3d.md` (the trail), `design/components.md` (stamp, message, labels' edge), `design/motion.md` (the message), `engineering/architecture.md` (when `sp:now` is written); pointers in feature 004's data model (framing, who steps aside).
 
 ## Risks
 

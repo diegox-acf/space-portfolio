@@ -20,7 +20,7 @@ It replaces the nebula of the first map: there is no nebula inside the real sola
 - **The hero's asteroid** ([D-055](../decisions.md)): the same rough `cream` rock with a thick ink outline, and the same trail of three tapered bands, `orange` with an ink edge, `sun` and `cream` (A1). No coma, no volumetric effects.
 - The trail points away from the sun, also when the comet flies out again, and grows as it nears the sun.
 - The bands' tips slowly stretch and shrink, and about every ten seconds a soft bulge travels down the trail (M2). The rock tumbles slowly.
-- Landed, it is seen from ahead and a little above, and the whole comet always fits in the free part of the screen (F2).
+- Landed, it is seen from ahead and a little above, and the whole comet always fits in the free part of the screen (F2). Whatever would stand in front of it, down to the belt's rocks, steps aside until it has passed ([D-127](../decisions.md), [D-129](../decisions.md)).
 - It flies alone: the items are on the card (I0). Its name stays above the head (N0), with an ink edge strong enough to read over the trail.
 
 **The card (`/now`)**
