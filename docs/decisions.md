@@ -824,3 +824,16 @@ Study pages referenced below live in [explorations/](explorations/).
 - **Also decided:** the content gets a fourth placeholder now item, `[Shipped 1]`, that has already become a placeholder project, so the stamp and the message (D-124) can be seen on the preview and tested in the browser. Feature 12 replaces it with real content.
 - **Rejected:** A0 (as picked in D-123), A2 (with a teal gas tail), A3 (the hero's rock with fine lines).
 - **Replaces** T3 and H0 of D-123, and the comet's look in D-086. F2, I0 and N0 stay.
+
+**D-126 · One asteroid, and a trail of nested cones** · 2026-12-27 · From `/speckit-plan` on feature 007; approved by Diego with the plan
+- **Decided:** the rock's shape and the trail's proportions live in one module that the hero and the system share.
+- **The trail in 3D** is four nested cones in one mesh (ink, `orange`, `sun`, `cream`) instead of the study's flat strip. It looks the same from the side, from above and when landed. **From behind it shows rings** where the strip showed a sliver, and it never swings when the camera passes its axis.
+
+**D-127 · Landed on the comet, the whole comet is always in view** · 2026-12-27 · From `/speckit-plan` on feature 007; as D-126
+- **Decided:** the camera's distance and aim are calculated from the trail's length and the free part of the screen. The view sways less than at other places (0.15 instead of 0.35 rad), at a steady distance.
+- **Who steps aside:** a planet in front of the trail does too, not only one in front of the rock. At the comet this includes Earth with its station and satellites, which never hide anywhere else (amends feature 04's FR-019 for this place only).
+
+**D-128 · How a returning visitor is told** · 2026-12-27 · From `/speckit-plan` on feature 007; as D-126
+- **Decided:** `sp:now` holds only slugs. Reading `/now` adds them; reading the project, or seeing the message, removes them.
+- **The message** names the project's title, waits for two quiet seconds of free flight, and stays for eight. It sits at the top, under the bar.
+- **The stamp** stands in the title's row, beside or under the title, and never over text.
