@@ -74,6 +74,11 @@ While a card is open ([D-097](../decisions.md)): Autopilot and Camera are disabl
 
 - **Reticle:** a ring with 4 ticks that snaps around the hovered destination; stretches toward black holes.
 - **Label:** printed cream tag with ink border on a leader line; name over kind (e.g. "[Project 3]" over "Mars · orbiter mission"); placed above or below the destination, clamped to the screen.
+- **Names in flight** (`sun`, beside each place) have a hard 2 px `ink` edge all around, no blur, so they read over the comet's trail too ([D-123](../decisions.md)).
+
+## The message for a returning visitor
+
+"New mission: [title] was on /now last time you were here." ([D-124](../decisions.md), [D-128](../decisions.md)): `cream` with a 3 px ink frame, 10 px corners and a 4 px shadow straight down, at the top under the flight bar, at most 88% of the width; it wraps. It has no button and takes no presses. It waits for two quiet seconds of free flight, stays for eight, steps back when anything covers the flight, and is announced once. Reduced motion: it appears without sliding.
 
 ## Content card
 
@@ -95,7 +100,7 @@ Anatomy (all variants):
 
 | Variant | Specifics |
 |---|---|
-| Project (mission) | Kicker "[Body] · [craft] mission", scope in the meta row, a screenshot or clip slot, instruments listed with small instrument icons, **Next mission →** ([D-050](../decisions.md), [D-086](../decisions.md)). One that began on `/now` carries a tilted ink stamp, "From /now [month]": `red` frame, `orangeInk` letters ([D-124](../decisions.md)) |
+| Project (mission) | Kicker "[Body] · [craft] mission", scope in the meta row, a screenshot or clip slot, instruments listed with small instrument icons, **Next mission →** ([D-050](../decisions.md), [D-086](../decisions.md)). One that began on `/now` carries a tilted ink stamp, "From /now [month]": `red` frame, `orangeInk` letters ([D-124](../decisions.md)). It stands beside the title, or under it without room, and never over text ([D-128](../decisions.md)) |
 | Experiment (asteroid) | Compact: title, summary, year, link |
 | Experience (station) | Mission log: 5 module **tabs** coloured like the station modules (orange, teal, sun, red, cream), 3 px ink, 10 px top corners; the selected tab rises; arrow keys move between them. The panel below (`paper` fill) holds the role, company, dates and shipped list ([D-051](../decisions.md)) |
 | About (sun) | Patch as header, full name, bio, the About line (the lead and every phrase, [D-066](../decisions.md)), links |

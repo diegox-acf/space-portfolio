@@ -86,10 +86,10 @@
 
 ## Phase 6: Finish
 
-- [ ] T031 `pnpm check:size` and `pnpm check:content`; all unit and component tests, lint, types, format
-- [ ] T032 Final reviews: code, accessibility, performance; fixes
-- [ ] T033 Docs: the list in plan.md › Docs to update, and the status lines in `CLAUDE.md` and `docs/README.md`
-- [ ] T034 `/speckit-converge`
+- [x] T031 `pnpm check:size` and `pnpm check:content`; all unit and component tests, lint, types, format
+- [x] T032 Final reviews: code, accessibility, performance; fixes
+- [x] T033 Docs: the list in plan.md › Docs to update, and the status lines in `CLAUDE.md` and `docs/README.md`
+- [x] T034 `/speckit-converge`
 - [ ] T035 The full browser run, on GitHub with the pull request (D-122); push and pull request with Diego's OK
 - [ ] T036 Diego's device check (SC-007, SC-010) and approval
 

@@ -97,6 +97,7 @@ Offset = −pointer (−1…1) × factor × max, with max **28 px** horizontal a
 | Hero name loop | Still name, slow glow on the ✦ |
 | Tagline typewriter | First phrase, still, no cursor |
 | Parallax, ship trail, stretch effects | Off |
+| The message for a returning visitor ([D-128](../decisions.md)): slides in from 14 px above, `arrive`, `open` | Appears without sliding |
 | Hover scale, stamps | Off; colour and outline changes stay |
 | Terminal power-on | Fade |
 | Terminal `plot` | Still drawing |
