@@ -67,6 +67,7 @@ A JSON list of slugs. Anything else reads as empty.
 |---|---|
 | `/now` read on the card, the page or in the terminal | (stored that still exist) + the visible ones |
 | The project read on the card, the page or in the terminal | without the items that became it |
+| The first two quiet seconds of a flight | (stored that still exist) |
 | The message appears | without every shipped item |
 | Storage blocked | the same rules, in memory for the visit |
 

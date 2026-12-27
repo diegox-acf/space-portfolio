@@ -3,9 +3,9 @@
 // moment it does. A screen reader hears it from the live region.
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { now } from '../../../../content/now.ts'
-import { projects } from '../../../../content/index.ts'
+import { nowSlugs, projects } from '../../../../content/index.ts'
 import { motion } from '../../../../tokens/generated/tokens.ts'
-import { news, readSeen, told } from '../../../state/seen-now.ts'
+import { news, readSeen, saw, told } from '../../../state/seen-now.ts'
 import { announce } from '../../../ui/announcer.tsx'
 
 function onVisibility(listener: () => void) {
@@ -34,6 +34,8 @@ export function NewsNote({ quiet }: { quiet: boolean }) {
     let since: number | null = null
     let timer = setTimeout(() => {
       if (!message) {
+        // Nothing new is seen here, but what no longer exists is forgotten.
+        saw([], nowSlugs)
         const found = news(now.items, projects, readSeen())
         if (!found) return
         told(found.slugs)

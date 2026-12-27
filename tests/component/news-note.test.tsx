@@ -136,6 +136,14 @@ describe('the message for a returning visitor', () => {
   })
 })
 
+test('an item that is gone without shipping is forgotten in flight too (FR-019)', () => {
+  localStorage.setItem(NOW_KEY, JSON.stringify(['removed', ...visible]))
+  render(<NewsNote quiet />)
+  pass(wait)
+  expect(note()).toBeNull()
+  expect(readSeen()).toEqual(visible)
+})
+
 describe('when the flight is quiet', () => {
   const free: FlightNow = {
     phase: 'flying',
