@@ -1,5 +1,5 @@
 import { Fragment, type ReactNode } from 'react'
-import { formatMonth, machineMonth } from '../../lib/dates.ts'
+import { formatMonth, machineDate } from '../../lib/dates.ts'
 import { safeHref } from '../../lib/links.ts'
 import { InkLink } from '../ink-link.tsx'
 
@@ -10,10 +10,10 @@ export type Level = 1 | 2 | 3 | 4
 export const HEADINGS = { 1: 'h1', 2: 'h2', 3: 'h3', 4: 'h4' } as const
 export const under = (level: Level): Level => (level < 4 ? ((level + 1) as Level) : 4)
 
-/** A month or year in a <time> element; placeholders are plain text. */
+/** A year, month or day in a <time> element; placeholders are plain text. */
 export function When({ value }: { value: string | number }) {
   const text = formatMonth(String(value))
-  const machine = machineMonth(text) ?? (/^\d{4}$/.test(text) ? text : undefined)
+  const machine = machineDate(text)
   return machine ? <time dateTime={machine}>{text}</time> : <span>{text}</span>
 }
 
@@ -28,8 +28,12 @@ export function ContentLink({ href, children }: { href: string | undefined; chil
 }
 
 /** The card kicker: label caps in orangeInk. */
-export function Kicker({ children }: { children: ReactNode }) {
-  return <p className="kicker">{children}</p>
+export function Kicker({ id, children }: { id?: string; children: ReactNode }) {
+  return (
+    <p className="kicker" id={id}>
+      {children}
+    </p>
+  )
 }
 
 /** A short tile on the home page (drafts screen 10): a linked title and one or two lines. */
@@ -56,6 +60,7 @@ export function Card({
   title,
   level = 1,
   titleId,
+  kickerId,
   meta,
   children,
 }: {
@@ -64,14 +69,21 @@ export function Card({
   level?: Level
   /** Names a dialog and takes its first focus (the landing card). */
   titleId?: string
+  /** Reads the kicker with the title: for one that says more than where the card is. */
+  kickerId?: string
   meta?: ReactNode
   children?: ReactNode
 }) {
   const Heading = HEADINGS[level]
   return (
     <article className="card">
-      {kicker ? <Kicker>{kicker}</Kicker> : null}
-      <Heading className="card-title" id={titleId} tabIndex={titleId ? -1 : undefined}>
+      {kicker ? <Kicker id={kickerId}>{kicker}</Kicker> : null}
+      <Heading
+        className="card-title"
+        id={titleId}
+        tabIndex={titleId ? -1 : undefined}
+        aria-describedby={kickerId}
+      >
         {title}
       </Heading>
       {meta ? <p className="card-meta">{meta}</p> : null}

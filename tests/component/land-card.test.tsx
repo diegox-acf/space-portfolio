@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, test, vi } from 'vitest'
-import { devNull, projects, roles } from '../../content/index.ts'
+import { devNull, nowItems, nowUpdatedAt, projects, roles } from '../../content/index.ts'
 import { LandCard, type LandCardProps } from '../../src/universe/system/card/land-card.tsx'
 
 // contracts/landing-dom.md › The card, › Focus; FR-022 to FR-025.
@@ -88,6 +88,19 @@ describe('LandCard', () => {
         expect(dialog).toHaveTextContent(text)
     expect(within(dialog).getAllByRole('heading', { level: 4 })).toHaveLength(devNull.length)
     expect(within(dialog).queryByText('Fell in')).toBeNull()
+  })
+
+  test('the comet’s card: how fresh it is, first (feature 007, FR-011)', () => {
+    const { container } = show({ id: '/now' })
+    const [first, ...others] = container.querySelectorAll('.kicker')
+    expect(first).toHaveTextContent(`Comet · now · updated ${nowUpdatedAt}`)
+    expect(others).toHaveLength(nowItems.length)
+    // The date is said once: no line of its own under the title any more.
+    const dialog = screen.getByRole('dialog', { name: 'Passing through' })
+    expect(dialog.textContent.split(nowUpdatedAt)).toHaveLength(2)
+    expect(screen.getByRole('heading', { level: 2 }).nextElementSibling).not.toHaveClass(
+      'card-meta',
+    )
   })
 
   test('Take off and Plain view say so', async () => {

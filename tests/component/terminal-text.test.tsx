@@ -30,6 +30,7 @@ import {
   projectText,
 } from '../../src/terminal/place-text.ts'
 import { buildTree } from '../../src/terminal/tree.ts'
+import { LandCard } from '../../src/universe/system/card/land-card.tsx'
 import { ExperimentCard } from '../../src/ui/cards/experiment.tsx'
 import { ExtraCard } from '../../src/ui/cards/extra.tsx'
 import { ProjectCard } from '../../src/ui/cards/project.tsx'
@@ -37,6 +38,7 @@ import { ProjectCard } from '../../src/ui/cards/project.tsx'
 // `cat` says what the plain page says, and nothing else (data-model.md › Place text). What only one
 // side has is listed in contracts/shell.md › Tests; nothing else is skipped.
 const tree = buildTree({ projects, experiments, extras, roles, stack, nowItems })
+const escape = (text: string) => text.replace(/[[\]]/g, '\\$&')
 const flat = (text: string | null) => (text ?? '').replace(/\s+/g, ' ').trim()
 
 /** Every string the page shows, and the words of its pictures. */
@@ -114,6 +116,47 @@ describe('cat against the plain page', () => {
   )
 
   test('colophon', () => compare(colophonText(), <ColophonPage />))
+})
+
+// SC-004 (feature 007): the comet's card, its page and the terminal are three views of one list.
+describe('what Diego is on now, in all three places', () => {
+  const noop = () => {}
+  const card = () =>
+    render(
+      <LandCard
+        id="/now"
+        closing={false}
+        coarse={false}
+        origin={() => null}
+        onTakeOff={noop}
+        onNext={noop}
+        onPlain={noop}
+        onLink={noop}
+      />,
+    ).container.querySelector('.land-card .card')!
+  const items = (root: Element) =>
+    [...root.querySelectorAll('.card')].map((item) =>
+      [...item.children].map((part) => flat(part.textContent)),
+    )
+
+  // An empty list has no place in the terminal: now-empty.test.tsx.
+  test.skipIf(nowItems.length === 0)(
+    'the same items, each with the same words in the same order, and the same date',
+    () => {
+      const page = render(<NowPage />).container
+      const [onCard, onPage] = [items(card()), items(page)]
+      expect(onCard).toEqual(onPage)
+      expect(onCard).toHaveLength(nowItems.length)
+      const rows = printed(placeText(tree.places.get('/now')!))
+        .map(flat)
+        .filter(Boolean)
+      // Its own heading: title, where, date. Then the items, and nothing else.
+      expect(rows.slice(3)).toEqual(onCard.flat())
+      for (const text of [page.textContent, card().querySelector('.kicker')!.textContent])
+        expect(flat(text)).toMatch(new RegExp(`updated ${escape(nowUpdatedAt)}`, 'i'))
+      expect(rows[2]).toBe(`Updated ${nowUpdatedAt}`)
+    },
+  )
 })
 
 describe('with real content: every optional field, or none', () => {

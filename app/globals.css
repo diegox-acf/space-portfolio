@@ -405,6 +405,10 @@
     letter-spacing: var(--tracking-label);
     text-transform: uppercase;
   }
+  /* A date in it stays whole where it wraps. */
+  .kicker > * {
+    white-space: nowrap;
+  }
   .card-part-label {
     color: var(--color-muted);
     margin-block-end: var(--spacing-1);

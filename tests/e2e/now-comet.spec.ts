@@ -1,4 +1,6 @@
+import AxeBuilder from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
+import { nowItems, nowUpdatedAt } from '../../content/index.ts'
 import { freeArea } from '../../src/universe/logic/free-area.ts'
 import { motion } from '../../tokens/generated/tokens.ts'
 import type { ThreeReader } from './support/three-hook.ts'
@@ -95,6 +97,33 @@ test('turned on its side, the whole comet is in view again', async ({ page, thre
 
 test.describe('by a shared link', () => {
   test.use({ patient: true })
+
+  // US2 (quickstart 10). The terminal's text is compared in tests/component/terminal-text.test.tsx.
+  test('the card says how fresh it is and what is in progress, as the page does', async ({
+    page,
+  }) => {
+    test.slow()
+    await page.goto('/now')
+    const words = (root: string) =>
+      page
+        .locator(`${root} .card .card`)
+        .or(page.locator(`${root} .card-stack > .card`))
+        .allInnerTexts()
+    const onPage = await words('main')
+    expect(onPage).toHaveLength(nowItems.length)
+    await expect(page.locator('main .page-lead')).toContainText(`Updated ${nowUpdatedAt}`)
+    await expect(page.locator('.flight-hud')).toHaveAttribute('data-journey', 'landed', {
+      timeout: 60_000,
+    })
+    const card = page.locator('.land-card')
+    await expect(card).not.toHaveAttribute('data-opening')
+    await expect(card.locator('.kicker').first()).toHaveText(
+      `Comet · now · updated ${nowUpdatedAt}`,
+    )
+    expect(await words('.land-card')).toEqual(onPage)
+    const { violations } = await new AxeBuilder({ page }).include('.land-card').analyze()
+    expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([])
+  })
 
   test('arriving by its address, on the narrowest phone too: "Start" in one line, the bar in two rows', async ({
     page,

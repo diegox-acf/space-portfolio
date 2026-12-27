@@ -66,13 +66,13 @@ function Now() {
   return (
     <Card
       {...title}
-      kicker="Comet · now"
-      title="Passing through"
-      meta={
+      kickerId="land-now-updated"
+      kicker={
         <>
-          Updated <When value={nowUpdatedAt} />
+          Comet · now · updated <When value={nowUpdatedAt} />
         </>
       }
+      title="Passing through"
     >
       {nowItems.length === 0 ? <EmptyNote /> : null}
       {nowItems.map((item) => (

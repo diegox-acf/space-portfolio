@@ -52,10 +52,10 @@
 **Goal**: the card says how fresh it is, and all three texts agree.
 **Independent test**: quickstart 10 and 11.
 
-- [ ] T018 [US2] Write failing tests in `tests/component/land-card.test.tsx`, then the first line with the date in `src/universe/system/card/contents.tsx`, without the separate date line (contracts/now-dom.md › The card's first line)
-- [ ] T019 [US2] Compare items and date on the card, the page and in the terminal in `tests/component/terminal-text.test.tsx` (SC-004); the empty list on the card and the page, and its absence on the home page and in the terminal (FR-013), in `tests/component/now-empty.test.tsx`
-- [ ] T020 [US2] Quickstart 10 in `tests/e2e/now-comet.spec.ts`, with axe on the card and the page
-- [ ] T021 [US2] Reviews, fixes, commit
+- [x] T018 [US2] Write failing tests in `tests/component/land-card.test.tsx`, then the first line with the date in `src/universe/system/card/contents.tsx`, without the separate date line (contracts/now-dom.md › The card's first line)
+- [x] T019 [US2] Compare items and date on the card, the page and in the terminal in `tests/component/terminal-text.test.tsx` (SC-004); the empty list on the card and the page, and its absence on the home page and in the terminal (FR-013), in `tests/component/now-empty.test.tsx`
+- [x] T020 [US2] Quickstart 10 in `tests/e2e/now-comet.spec.ts`, with axe on the card and the page
+- [x] T021 [US2] Reviews, fixes, commit
 
 **Checkpoint**: the three texts are the same.
 

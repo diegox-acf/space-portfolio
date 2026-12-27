@@ -3,11 +3,11 @@
 ## The card's first line
 
 ```html
-<p class="kicker">Comet · now · updated <time datetime="2026-12-17">2026-12-17</time></p>
-<h2 class="card-title">Passing through</h2>
+<p class="kicker" id="land-now-updated">Comet · now · updated <time datetime="2026-12-17">2026-12-17</time></p>
+<h2 class="card-title" aria-describedby="land-now-updated">Passing through</h2>
 ```
 
-A placeholder date is plain text, as everywhere. No separate date line. The plain page keeps "Updated [date]" in its lead, the terminal in its heading. With no items: feature 01's empty note on the card and the page.
+The title takes the focus, so it is described by the first line: the date is still heard. A placeholder date is plain text, as everywhere. No separate date line. The plain page keeps "Updated [date]" in its lead, the terminal in its heading. With no items: feature 01's empty note on the card and the page.
 
 ## The stamp
 
