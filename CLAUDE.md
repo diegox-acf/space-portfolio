@@ -47,7 +47,7 @@ Constraints that shape every change:
 | `pnpm build` | Content check → copy detect-gpu's benchmark data into `public/gpu-benchmarks/` (self-hosted, git-ignored) → `next build` → finalize the export into `out/` (file names, per-page CSP, the universe file list) |
 | `pnpm start` | Serves `out/` on port 4173 with the headers and address rules from `vercel.json` |
 | `pnpm test` | Unit and component tests (Vitest) |
-| `pnpm test:e2e` | Playwright, laptop and phone, against `pnpm start` (`BASE_URL=…` points it at a deploy). Ask Diego before a full run |
+| `pnpm test:e2e` | Playwright, laptop and phone, against `pnpm start` (`BASE_URL=…` points it at a deploy). Always name the specs to run: the full run happens on GitHub |
 | `pnpm lint`, `pnpm format`, `pnpm format:check`, `pnpm typecheck` | Code quality |
 | `pnpm check:content` | Checks `content/` (rules V1–V13, no phone numbers) and lists the placeholders |
 | `pnpm check:size` | Brotli size after a build: fails if a plain page's first load is over 150 KB, the hero over 1 MB, the terminal over 60 KB, or a plain page loads 3D or terminal code up front |
@@ -71,7 +71,7 @@ Contracts for these commands and their output: `specs/001-plain-view/contracts/c
 ## Testing
 
 - Unit and component tests: Vitest + Testing Library. End-to-end tests: Playwright (Chromium), covering plain-view journeys plus one WebGL smoke test, with @axe-core/playwright for accessibility checks.
-- **Keep runs light:** run only the tests a change touches. **Ask Diego before** a full Playwright run or stress runs; CI runs the full suite.
+- **Keep runs light:** run only the tests a change touches, with one worker. **Never run the full Playwright suite here:** GitHub does it on every pull request, in about 8 minutes (D-122). Steps: `docs/engineering/quality.md` › The full browser run. Ask Diego before stress runs.
 - Definition of done is in `docs/engineering/quality.md`.
 
 ## Working with Diego

@@ -787,3 +787,8 @@ Study pages referenced below live in [explorations/](explorations/).
 - **Decided:** the pull begins 24 units from the hole (the disk ends at 16.8), the land prompt shows within 36, the autopilot rests at 29. A fall takes 3 to 5 seconds from any speed. Only thrust carries a ship in: one that coasts stops short.
 - **S2:** 2.05 seconds in all, not skippable. It writes nothing: the address, the history and the last destination stay.
 - **The warp by hand:** the prompt offers it near the edge of the solar system on the hole's side, and near the edge of the hole's surroundings.
+
+**D-122 · The full browser run happens on GitHub** · 2026-12-26 · Diego, at the end of feature 006
+- **Decided:** the whole Playwright suite runs only in GitHub Actions, on the pull request. On Diego's machine only the specs a change touches run, with one worker.
+- **Why:** ten machines need about 8 minutes; Diego's PC needs 40 to 60, and is in use. It replaces the full local run that features 03 to 05 did before their pull requests.
+- **How:** [quality.md](engineering/quality.md) › The full browser run.
