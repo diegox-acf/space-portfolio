@@ -815,3 +815,12 @@ Study pages referenced below live in [explorations/](explorations/).
   - "Saw" means that the card, the plain page or the terminal's `/now` text was open. The message is for flight only; in plain view the stamp tells it.
 - **Rejected:** L1 (in the date line), L2 (a line of its own), Q0 (no message).
 - **Brings in** the graduation moment that the feature file marked as the first thing to cut.
+
+**D-125 · The comet is the hero's asteroid (A1)** · 2026-12-26 · Diego, after D-123; seen in [space-comet-study.html](explorations/space-comet-study.html)
+- **Decided (Diego):** the comet looks like the asteroid that brings the name back in the hero (D-055): the same rough `cream` rock with a thick ink outline, and the same trail of three tapered bands (`orange` with an ink edge, `sun`, `cream`). No coma, no gas tail, no fine lines.
+- **Movement:** M2 stays, in the way solid bands allow: the bands' tips slowly stretch and shrink, and about every ten seconds a soft bulge travels down the trail. The rock tumbles slowly.
+- **Different from the hero:** the trail points away from the sun, not simply behind the rock, and grows near the sun, as a real comet's dust tail does. After the sun it flies out trail first.
+- **Why:** the visitor meets the same rock twice, in the hero and on `/now`. Many real comets show only a golden dust tail.
+- **Also decided:** the content gets a fourth placeholder now item, `[Shipped 1]`, that has already become a placeholder project, so the stamp and the message (D-124) can be seen on the preview and tested in the browser. Feature 12 replaces it with real content.
+- **Rejected:** A0 (as picked in D-123), A2 (with a teal gas tail), A3 (the hero's rock with fine lines).
+- **Replaces** T3 and H0 of D-123, and the comet's look in D-086. F2, I0 and N0 stay.

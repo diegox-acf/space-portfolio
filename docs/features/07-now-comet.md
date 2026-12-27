@@ -15,13 +15,13 @@ It replaces the nebula of the first map: there is no nebula inside the real sola
 
 ## Behaviour
 
-**The comet** (path and colours from [space-real-system-study.html](../explorations/space-real-system-study.html); look, movement and view picked in [space-comet-study.html](../explorations/space-comet-study.html), [D-123](../decisions.md))
+**The comet** (path from [space-real-system-study.html](../explorations/space-real-system-study.html); look, movement and view picked in [space-comet-study.html](../explorations/space-comet-study.html), [D-123](../decisions.md) and [D-125](../decisions.md))
 - A real-shaped orbit: a long ellipse (eccentricity about 0.97), falling toward the sun, perihelion about 1.4 years after the site's reference date.
-- A nucleus, a green coma (`teal` outside, `paper` inside) and two tails pointing away from the sun: the dust tail (`sun`, bent behind the motion) and the ion tail (`teal`, straight). The tails grow as the comet nears the sun.
-- The tails are **fine printed lines** that fan out, get thinner and break up toward the tip (T3). The coma is two flat discs (H0). No volumetric effects.
-- The breaks in the lines drift away from the head, and about every ten seconds a denser puff travels down the tails (M2).
+- **The hero's asteroid** ([D-055](../decisions.md)): the same rough `cream` rock with a thick ink outline, and the same trail of three tapered bands, `orange` with an ink edge, `sun` and `cream` (A1). No coma, no volumetric effects.
+- The trail points away from the sun, also when the comet flies out again, and grows as it nears the sun.
+- The bands' tips slowly stretch and shrink, and about every ten seconds a soft bulge travels down the trail (M2). The rock tumbles slowly.
 - Landed, it is seen from ahead and a little above, and the whole comet always fits in the free part of the screen (F2).
-- It flies alone: the items are on the card (I0). Its name stays above the head (N0), with an ink edge strong enough to read over the tails.
+- It flies alone: the items are on the card (I0). Its name stays above the head (N0), with an ink edge strong enough to read over the trail.
 
 **The card (`/now`)**
 - Kicker "Comet · now · updated [date]", title "Passing through" ([D-086](../decisions.md), replacing D-050's "The nursery").
@@ -37,17 +37,17 @@ It replaces the nebula of the first map: there is no nebula inside the real sola
 - [ ] `/now` is a landable destination with its card and URL; plain view shows the same list with the date.
 - [ ] The items follow the content; graduated items do not appear.
 - [ ] A graduated item's mission carries the stamp, and a visitor who saw the item gets the message once.
-- [ ] The comet's tails always point away from the sun and stay within the frame budget.
+- [ ] The comet's trail always points away from the sun and stays within the frame budget.
 - [ ] Landed, the whole comet is visible on a laptop and on a phone, at any point of its path.
-- [ ] Reduced motion: the tails hold still; the comet keeps moving very slowly on its orbit.
+- [ ] Reduced motion: the trail and the rock hold still; the comet keeps moving very slowly on its orbit.
 
 ## Mobile
 
-Fewer tail lines on the low tier; the card is a bottom sheet.
+The comet looks the same on every tier; the card is a bottom sheet.
 
 ## Reduced motion
 
-The tails hold still, without puffs; no flicker in the coma.
+The trail and the rock hold still, without puffs.
 
 ## Out of scope
 

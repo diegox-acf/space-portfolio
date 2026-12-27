@@ -8,7 +8,7 @@
 
 **Input**: User description: "Feature 07: the /now comet, from docs/features/07-now-comet.md (the source of truth), with D-084 (no nebula), D-086 (the comet, "Passing through", its look), D-097 (the comet is made up), D-006 (a now item becomes a mission) and what features 01, 04 and 05 already built (the placeholder comet, the card, the plain page, the terminal text, graduatedTo). Design base docs/explorations/space-real-system-study.html (the comet). Tests are required."
 
-**Source**: [docs/features/07-now-comet.md](../../docs/features/07-now-comet.md). If this spec disagrees with `docs/`, the doc is right. The comet's colours and path come from [space-real-system-study.html](../../docs/explorations/space-real-system-study.html) ([D-086](../../docs/decisions.md)); its look, movement and view, the stamp and the message from [space-comet-study.html](../../docs/explorations/space-comet-study.html) ([D-123](../../docs/decisions.md), [D-124](../../docs/decisions.md)).
+**Source**: [docs/features/07-now-comet.md](../../docs/features/07-now-comet.md). If this spec disagrees with `docs/`, the doc is right. The comet's path comes from [space-real-system-study.html](../../docs/explorations/space-real-system-study.html) ([D-086](../../docs/decisions.md)); its look, movement and view, the stamp and the message from [space-comet-study.html](../../docs/explorations/space-comet-study.html) ([D-123](../../docs/decisions.md) to [D-125](../../docs/decisions.md)).
 
 ## What already exists
 
@@ -16,7 +16,7 @@ Features 01, 04 and 05 built more of this than the feature file suggests. This f
 
 | Part | Today | Left for this feature |
 |---|---|---|
-| The comet | A placeholder: nucleus, green coma, two tails away from the sun that grow near it | The final look, movement, and how it behaves from every side |
+| The comet | A placeholder: nucleus, green coma, two tails away from the sun that grow near it | The hero's rock and trail in its place, movement, and how it behaves from every side |
 | Landing on it | Works by every way feature 04 has | On a phone the card covers part of the head and the screen's edge cuts the tails; near the sun the card covers the tails on a laptop too |
 | The card, the plain page, `cat /now` | The items, the same everywhere | The date in the kicker |
 | A finished item | One field in the content hides it everywhere | Nothing tells that it became a mission |
@@ -26,12 +26,13 @@ Features 01, 04 and 05 built more of this than the feature file suggests. This f
 ### Session 2026-12-26
 
 - Picked by Diego in [space-comet-study.html](../../docs/explorations/space-comet-study.html): T3 (tails of fine printed lines), H0 (the head as built), M2 (the lines drift, with a puff now and then), F2 (landed, the whole comet seen from ahead), I0 (the comet alone), N0 (its name above the head, as today), L3 (a stamp on the shipped project's card), Q1 (one message for returning visitors).
+- Changed by Diego after approving this spec: the comet is the hero's asteroid, its rock and its trail (A1, [D-125](../../docs/decisions.md)). It replaces T3 and H0; M2 becomes slowly stretching tips and soft bulges. One placeholder now item is marked as shipped.
 
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Meet the comet (Priority: P1)
 
-A visitor picks Now in the autopilot. Past the asteroid belt a comet comes into view: an icy rock in a green glow, with two tails drawn in fine lines like an old print, one straight and teal, one wide, bent and yellow. The ship lands ahead of it, and the whole comet lies next to the card with its tails running away behind it, on a phone too. Whoever stays in the system for ten minutes sees it fall toward the sun, its tails growing longer all the way.
+A visitor picks Now in the autopilot. Past the asteroid belt a comet comes into view: the same rough rock that brought the name back in the hero, with the same orange, yellow and cream trail. The ship lands ahead of it, and the whole comet lies next to the card with its trail running away behind it, on a phone too. Whoever stays in the system for ten minutes sees it fall toward the sun, its trail growing longer all the way.
 
 **Why this priority**: the content is already there. What is missing is the reason to look: today the comet is a placeholder, and on a phone most of it can't be seen.
 
@@ -39,13 +40,13 @@ A visitor picks Now in the autopilot. Past the asteroid belt a comet comes into 
 
 **Acceptance Scenarios**:
 
-1. **Given** free flight, **When** the visitor flies to the comet, **Then** it shows a nucleus with an ink outline, a coma of two flat discs and two tails of fine printed lines, in the poster's palette, and looks like a comet from every camera.
-2. **Given** any moment of its path, **When** the visitor looks at it, **Then** both tails point away from the sun, the yellow one bent behind the motion, also when the comet has passed the sun and flies out tails first.
-3. **Given** the ship is landed at the comet with the card open, on a laptop or a phone, at any point of its path, **When** the visitor looks at the free part of the screen, **Then** the comet is seen from ahead, and the head and both tails are whole, with nothing covering them.
-4. **Given** the comet nears the sun, **When** the visitor watches, **Then** the tails grow steadily, without a jump.
-5. **Given** normal motion, **When** the visitor watches from close by, **Then** the breaks in the tails' lines drift slowly away from the head, and about every ten seconds a denser puff travels down the tails.
-6. **Given** reduced motion, **When** they do the same, **Then** the tails and the coma hold still, without puffs, and the comet only creeps along its path.
-7. **Given** the comet's label is over one of its tails, **When** the visitor reads it, **Then** every letter stands out from the lines behind it by its dark edge.
+1. **Given** free flight, **When** the visitor flies to the comet, **Then** it shows the hero's rock with its ink outline and the hero's trail of three bands, and looks like the same comet from every camera.
+2. **Given** any moment of its path, **When** the visitor looks at it, **Then** the trail points away from the sun, also when the comet has passed the sun and flies out trail first.
+3. **Given** the ship is landed at the comet with the card open, on a laptop or a phone, at any point of its path, **When** the visitor looks at the free part of the screen, **Then** the comet is seen from ahead, and the rock and its trail are whole, with nothing covering them.
+4. **Given** the comet nears the sun, **When** the visitor watches, **Then** the trail grows steadily, without a jump.
+5. **Given** normal motion, **When** the visitor watches from close by, **Then** the rock tumbles slowly, the bands' tips stretch and shrink a little, and about every ten seconds a soft bulge travels down the trail.
+6. **Given** reduced motion, **When** they do the same, **Then** the rock and the trail hold still, without bulges, and the comet only creeps along its path.
+7. **Given** the comet's label is over its trail, **When** the visitor reads it, **Then** every letter stands out from the bands behind it by its dark edge.
 
 ---
 
@@ -89,13 +90,14 @@ In October Diego was building something on the comet. In March it is gone from t
 
 **The comet**
 
-- **Seen along its tails**, from right in front or behind: it still reads as a comet, and nothing spins, flickers or disappears.
-- **The camera moves around it:** the yellow tail's bend never flips from one side to the other in one frame.
-- **It passes the sun during a visit** (after about 11.6 minutes in the system): it turns around the sun and leaves, tails first. A landed ship stays with it, and the card stays open and readable.
+- **Seen along its trail**, from right in front or behind: it still reads as a comet, and nothing spins, flickers or disappears.
+- **The camera moves around it:** the trail turns with the view and never jumps from one side to the other in one frame.
+- **It crosses the asteroid belt:** its trail and its thicker outline tell it apart from the belt's cream rocks.
+- **It passes the sun during a visit** (after about 11.6 minutes in the system): it turns around the sun and leaves, trail first. A landed ship stays with it, and the card stays open and readable.
 - **It passes close to a planet or an asteroid:** the land prompt names the nearest, as everywhere.
-- **The ship flies through the tails or the coma:** nothing happens. They are gas and dust.
-- **The tab is hidden, the terminal is open or the flight is paused:** the comet and its lines stop too, and go on without a jump.
-- **Weak devices:** the tails have fewer lines and still show both colours.
+- **The ship flies through the trail or the rock:** nothing happens, as for every destination.
+- **The tab is hidden, the terminal is open or the flight is paused:** the comet and its trail stop too, and go on without a jump.
+- **Weak devices:** the comet looks the same.
 - **A long visit:** the comet flies out along its path for as long as anyone watches.
 
 **The content**
@@ -121,18 +123,18 @@ In October Diego was building something on the comet. In March it is gone from t
 
 **The comet**
 
-- **FR-001**: The comet MUST replace feature 04's placeholder with its final look: an icy nucleus with an ink outline, a coma in two layers (`teal` outside, `paper` inside), a straight ion tail (`teal`) and a wider dust tail (`sun`). The coma is two flat discs, as built. The tails MUST be fine printed lines that fan out from the head, get thinner and break up toward the tip ([D-123](../../docs/decisions.md)). There is no blur and no soft gradient.
-- **FR-002**: Both tails MUST point away from the sun at every point of the path, before and after it passes the sun. The dust tail MUST bend toward where the comet came from.
-- **FR-003**: The tails MUST grow as the comet nears the sun and shrink as it leaves, steadily.
-- **FR-004**: The comet MUST read as a comet from every direction and in every camera. Turning around it MUST NOT make any part jump, flicker or spin, also when looking straight along the tails.
-- **FR-005**: In normal motion the breaks in the tails' lines MUST drift slowly away from the head, and about every ten seconds a denser puff MUST travel down the tails. The coma holds still. Nothing in the comet may flash.
+- **FR-001**: The comet MUST replace feature 04's placeholder with its final look: the hero's asteroid ([D-055](../../docs/decisions.md), [D-125](../../docs/decisions.md)). It MUST have the hero's rock (`cream`, rough, with a thick ink outline) and the hero's trail: three tapered bands in the same proportions, `orange` with an ink edge, `sun` and `cream`. Both places MUST take the rock's shape and the bands' proportions from one source. There is no coma, no blur and no soft gradient.
+- **FR-002**: The trail MUST point straight away from the sun at every point of the path, before and after it passes the sun.
+- **FR-003**: The trail MUST grow as the comet nears the sun and shrink as it leaves, steadily. The rock keeps its size.
+- **FR-004**: The comet MUST read as a comet from every direction and in every camera. Turning around it MUST NOT make any part jump, flicker or spin, also when looking straight along the trail.
+- **FR-005**: In normal motion the rock MUST tumble slowly, the bands' tips MUST stretch and shrink a little, and about every ten seconds a soft bulge MUST travel down the trail. Nothing in the comet may flash.
 - **FR-006**: Its path stays as decided in [D-097](../../docs/decisions.md): made up, the same on every visit, always on its way in at the start, moved by the planets' clock. The colophon keeps saying so.
 - **FR-007**: The now items MUST NOT appear as objects of their own: the comet flies alone, and the items are on the card.
-- **FR-008**: Its label, its highlight and what a click or tap can hit MUST work as for every destination, The label keeps its place above the head. Its letters MUST have an ink edge strong enough to read them in front of the tails. The same edge goes on every destination's label.
+- **FR-008**: Its label, its highlight and what a click or tap can hit MUST work as for every destination. The label keeps its place above the rock. Its letters MUST have an ink edge strong enough to read them in front of the trail. The same edge goes on every destination's label.
 
 **Landing**
 
-- **FR-009**: With the card open, the comet MUST be seen from ahead and a little above, with the head in front and the tails running away behind it. The head and both tails MUST be whole inside the free part of the screen, at laptop and phone size, at every point of the path, also at its nearest to the sun. The camera MUST follow as the tails grow and turn, without a jump.
+- **FR-009**: With the card open, the comet MUST be seen from ahead and a little above, with the rock in front and the trail running away behind it. The rock and the trail MUST be whole inside the free part of the screen, at laptop and phone size, at every point of the path, also at its nearest to the sun. The camera MUST follow as the trail grows and turns, without a jump.
 - **FR-010**: Everything else about landing, take-off, the address, history, focus and announcements MUST follow feature 04's rules, and stay as it is.
 
 **The card and its page**
@@ -150,11 +152,11 @@ In October Diego was building something on the comet. In March it is gone from t
 
 **Reduced motion**
 
-- **FR-016**: With reduced motion the lines of the tails and the coma MUST hold still, without puffs, and the message appears without sliding. The comet keeps moving very slowly along its path, and the tails keep pointing away from the sun. A change of the setting MUST apply at once.
+- **FR-016**: With reduced motion the rock and the trail MUST hold still, without bulges, and the message appears without sliding. The comet keeps moving very slowly along its path, and the trail keeps pointing away from the sun. A change of the setting MUST apply at once.
 
 **Phones and weak devices**
 
-- **FR-017**: Everything MUST work on a phone. On weak devices the tails MUST have fewer lines, and keep their shape, colours and direction.
+- **FR-017**: Everything MUST work on a phone. On weak devices the comet MUST look the same.
 
 **Accessibility and privacy**
 
@@ -167,14 +169,14 @@ In October Diego was building something on the comet. In March it is gone from t
 
 **Tests**
 
-- **FR-021**: Pure logic MUST be tested first, as unit tests: the tails' direction, length and bend along the whole path; the view from every direction, including along the tails; the framing on both screen sizes along the whole path; which stamp shows, with none, one and two items; and which message shows, for every mix of seen, shipped, removed and already told items.
+- **FR-021**: Pure logic MUST be tested first, as unit tests: the trail's direction and length along the whole path; the view from every direction, including along the trail; the framing on both screen sizes along the whole path; which stamp shows, with none, one and two items; and which message shows, for every mix of seen, shipped, removed and already told items.
 - **FR-022**: Browser tests at laptop size and as a phone with touch MUST cover: landing on the comet with the whole comet in the free part of the screen; the card matching the plain page and the terminal, with the date; the empty list; the stamp in all three places and its absence elsewhere; the message once, and not again; what is stored, and that nothing is sent; reduced motion; and accessibility checks of the card and the page.
 
 ### Key Entities
 
 - **Now item**: something Diego is learning or building: title, kind, start month, note, sometimes a progress line, and, once it has shipped, the project it became. Already in the content.
 - **Last update**: one date for the whole list, kept by hand.
-- **Comet**: nucleus, coma, ion tail and dust tail, on a made-up path that is the same on every visit.
+- **Comet**: the hero's rock and trail, on a made-up path that is the same on every visit.
 - **Stamp**: "From /now [month]", shown for a project that an item points to. It is worked out from the item, not written twice.
 - **Seen items**: the slugs of the now items that were seen on this device. Kept only there, and only until their message was shown.
 
@@ -182,12 +184,12 @@ In October Diego was building something on the comet. In March it is gone from t
 
 ### Measurable Outcomes
 
-- **SC-001**: At 100 moments spread over the whole path, both before and after the sun, the straight tail is within 1° of the direction away from the sun, and the bent tail's end lies on the side the comet came from.
-- **SC-002**: While the view goes once around the comet in small steps, from the side, from above and along the tails, no part turns or shifts by more than twice the step from one picture to the next.
+- **SC-001**: At 100 moments spread over the whole path, both before and after the sun, the trail is within 1° of the direction away from the sun.
+- **SC-002**: While the view goes once around the comet in small steps, from the side, from above and along the trail, no part turns or shifts by more than twice the step from one picture to the next.
 - **SC-003**: Landed on the comet with the card open, 100 % of the comet is visible at laptop size and on a phone, at 100 moments spread over the first 20 minutes of a visit, its turn around the sun included.
 - **SC-004**: In every test run, the items and the date on the card, on the plain page and in the terminal are the same.
 - **SC-005**: Marking an item as shipped takes one edit in one file, and changes all seven places that show it: four where it disappears, three where the stamp appears.
-- **SC-006**: With reduced motion, two pictures of the landed comet taken five seconds apart show the same lines and the same coma.
+- **SC-006**: With reduced motion, two pictures of the landed comet taken five seconds apart show the same rock and the same trail.
 - **SC-007**: The system stays under 100 draw calls and 150,000 triangles in view on every tier, at 60 fps on the test laptop and 30+ fps on the test phone.
 - **SC-008**: Automated checks find no WCAG 2.2 AA violations on the card and the plain page, at laptop and phone size.
 - **SC-009**: Over ten visits after an item ships, a visitor who saw it gets the message exactly once, and one who didn't gets none.
@@ -197,9 +199,9 @@ In October Diego was building something on the comet. In March it is gone from t
 
 - **"About every ten seconds"** is the pace on the study page (11 seconds), which sets the look.
 - **The message has no button.** The autopilot already lists the missions, newest first.
-- **The tails move for as long as the card is open** and only reduced motion stops them. It is the same open point as the words beside the black hole; both are in [later.md](../../docs/later.md) and get settled together, before launch.
+- **The trail moves for as long as the card is open** and only reduced motion stops them. It is the same open point as the words beside the black hole; both are in [later.md](../../docs/later.md) and get settled together, before launch.
 - **Dates are written as they are in the content** (ISO), as on the rest of the site.
-- **Content stays bracketed placeholders** until the real items arrive in feature 12. No placeholder item is marked as shipped, so the stamp and the message are tested with test content only.
+- **Content stays bracketed placeholders** until the real items arrive in feature 12. A fourth placeholder item, `[Shipped 1]`, is marked as shipped and points to a placeholder project, so that the stamp and the message can be seen on the preview and tested in the browser. Feature 12 replaces it with real content.
 - **The date is kept by hand.** Nothing warns when it gets old.
 
 ## Dependencies
@@ -207,7 +209,7 @@ In October Diego was building something on the comet. In March it is gone from t
 - Feature 01: the content, its check, the plain page and the home page.
 - Feature 04: the real system, its clocks, landing, framing, labels and cards.
 - Feature 05: the terminal's text for `/now` and the projects.
-- Decisions: [D-006](../../docs/decisions.md), D-084 to D-087, D-095, D-097, D-123 and D-124.
+- Decisions: [D-006](../../docs/decisions.md), D-084 to D-087, D-055, D-095, D-097 and D-123 to D-125.
 
 ## Out of Scope
 

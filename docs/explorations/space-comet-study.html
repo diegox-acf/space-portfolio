@@ -71,7 +71,7 @@
     <div class="phw"><div class="bar"><b>Phone</b><span data-bar="ph"></span></div><div class="hold" id="phHold"></div></div>
   </div>
   <h2>The questions</h2>
-  <p>Picked by Diego on 2026-12-26: <b>T3, H0, M2, F2, I0, N0, L3, Q1</b> (D-123, D-124). The page opens with them.</p>
+  <p>Picked by Diego on 2026-12-26: <b>T3, H0, M2, F2, I0, N0, L3, Q1</b> (D-123, D-124). Then <b>A1</b>, the hero's asteroid, which replaces T3 and H0 (D-125). The page opens with all of them.</p>
   <table id="qs"></table>
   <h2>Simplified on this page</h2>
   <ul>
@@ -89,12 +89,13 @@ const $ = (s, r = document) => r.querySelector(s), el = (t, c, x) => { const e =
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 
 const MOMENTS = {
-  look: { name: '1 · The look', rows: ['t', 'h', 'm'], time: true, text: 'Close by, in free flight. Drag to look around it. The tails always point away from the sun and grow near it: move the slider, or press "Fall past the sun".' },
-  land: { name: '2 · Landed', rows: ['f', 'i'], time: true, text: 'The card is open. Its first line now carries the date. How much of the comet is left to see, above all on a phone?' },
-  fly: { name: '3 · Flying by', rows: ['n'], time: true, text: 'Free flight, from the three cameras. The comet\'s name sits on the yellow tail in nearly the same yellow.' },
+  look: { name: '1 · The look', rows: ['a', 't', 'h', 'm'], time: true, text: 'Close by, in free flight. Drag to look around it. The tails always point away from the sun and grow near it: move the slider, or press "Fall past the sun".' },
+  land: { name: '2 · Landed', rows: ['a', 'f', 'i'], time: true, text: 'The card is open. Its first line now carries the date. How much of the comet is left to see, above all on a phone?' },
+  fly: { name: '3 · Flying by', rows: ['a', 'n'], time: true, text: 'Free flight, from the three cameras. The comet\'s name sits on the yellow tail in nearly the same yellow.' },
   ship: { name: '4 · It shipped', rows: ['l', 'q'], text: '"[Building 1]" is done. It has left the comet and is the newest mission, at the Moon. How does its card say where it came from?' },
 };
 const OPT = {
+  a: { name: 'Which comet', o: { a0: ['A0 Icy ball', 'The first pick (D-123): the icy ball in two flat discs, with the lines you picked.'], a1: ['A1 The hero\'s', 'The same rock and the same trail that bring the name back in the hero: orange with an ink edge, sun, cream. Solid bands have no breaks to drift, so their tips slowly stretch and shrink, and a puff is a bulge.'], a2: ['A2 The hero\'s, two tails', 'The same, bent like dust, plus the straight teal gas tail that many real comets show.'], a3: ['A3 The hero\'s rock, your lines', 'Only the head changes: the hero\'s rock without the discs, with the lines you picked.'] } },
   t: { name: 'Tails', o: { t0: ['T0 Flat bands', 'As built today and in the picked study: three see-through steps.'], t1: ['T1 Fading dots', 'Halftone dots that shrink toward the tip and the edges. No hard outline.'], t2: ['T2 Cut paper with dots', 'The cut-paper shape stays, printed in three steps: solid, big dots, small dots.'], t3: ['T3 Printed lines', 'Fine lines that fan out and get thinner. Real dust tails show streaks like these.'] } },
   h: { name: 'Head', o: { h0: ['H0 Flat discs', 'As built today.'], h1: ['H1 Dotted glow', 'The green glow fades out in dots, and the rock\'s ink outline is whole.'], h2: ['H2 Two lobes', 'The dotted glow around a two-lobed core that turns slowly, like comet 67P, which Rosetta visited.'] } },
   m: { name: 'Movement', o: { m0: ['M0 Still', 'Only the comet itself moves along its path.'], m1: ['M1 Drift', 'The print drifts slowly away from the head.'], m2: ['M2 Drift and puffs', 'The same, and every few seconds a denser puff travels down the tails.'] } },
@@ -104,9 +105,9 @@ const OPT = {
   l: { name: 'On the mission\'s card', o: { l1: ['L1 In the date line', 'A few more words after the date.'], l2: ['L2 Its own line', 'With a small comet, under the date line.'], l3: ['L3 Stamp', 'An ink stamp in the corner.'] } },
   q: { name: 'Returning visitors', o: { q0: ['Q0 Nothing more', 'The line on the card tells everyone.'], q1: ['Q1 A message', 'Whoever saw the item on /now before gets one message in flight. The site has to remember on their device what they saw.'] } },
 };
-const REC = { t: 't2', h: 'h2', m: 'm1', f: 'f1', i: 'i0', n: 'n1', l: 'l2', q: 'q0' };
+const REC = { a: 'a1', t: 't2', h: 'h2', m: 'm1', f: 'f1', i: 'i0', n: 'n1', l: 'l2', q: 'q0' };
 /** Diego's picks, 2026-12-26 (D-123, D-124): the page opens with them. */
-const PICKED = { t: 't3', h: 'h0', m: 'm2', f: 'f2', i: 'i0', n: 'n0', l: 'l3', q: 'q1' };
+const PICKED = { a: 'a1', t: 't3', h: 'h0', m: 'm2', f: 'f2', i: 'i0', n: 'n0', l: 'l3', q: 'q1' };
 const S = { ...PICKED, m: 'look', min: 1, calm: matchMedia('(prefers-reduced-motion:reduce)').matches };
 for (const [k, v] of new URLSearchParams(location.hash.slice(1))) if (k === 'calm') S.calm = v === '1'; else if (k === 'min') S.min = clamp(+v || 0, 0, 20); else if (k === 'm' && MOMENTS[v]) S.m = v; else if (OPT[k]?.o[v] && k !== 'm') S[k] = v; else if (k === 'mv' && OPT.m.o[v]) S.mv = v;
 // `m` is the moment in the address, so the movement option travels as `mv`.
@@ -197,7 +198,7 @@ function stars(n) {
     g.add(new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(p, 3)), new THREE.PointsMaterial({ color: col, size, sizeAttenuation: false, map, alphaTest: .5, transparent: true }))); }
   return g;
 }
-const line = (pts, o) => new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: H.cream, transparent: true, opacity: o }));
+const line = (pts, o) => new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: H.cream, transparent: true, opacity: o, depthWrite: false }));
 function sunModel() {
   const g = new THREE.Group(), R = 6.53; g.add(part(new THREE.SphereGeometry(R, 40, 28), H.orange, .22)); g.children[0].material = flat(H.orange);
   const halo = new THREE.Group(); for (const [r, c, z] of [[R * 1.32, H.ink, -.03], [R * 1.26, H.sun, -.02], [R * 1.13, H.ink, -.01]]) { const m = new THREE.Mesh(new THREE.CircleGeometry(r, 56), flat(c)); m.position.z = z - .5; halo.add(m); }
@@ -211,13 +212,35 @@ function lobes() {
   body.position.x = -.13; head.position.set(.24, .1, 0); neck.position.set(.1, .05, 0); g.add(body, neck, head); return g;
 }
 
+/** The hero's rock (src/universe/observatory/rock.ts), `r` in size. */
+function heroRock(r) {
+  const q = new THREE.IcosahedronGeometry(1, 1), p = q.attributes.position, v = new THREE.Vector3(), shape = (grow) => { const g = q.clone(), o = g.attributes.position; for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).normalize(); const n = 1 + .2 * Math.sin(v.x * 4.1 + 1.3) * Math.cos(v.y * 3.7) + .12 * Math.sin(v.z * 5.3 + v.x * 2.1); o.setXYZ(i, v.x * (n * 1.15 + grow) * r, v.y * (n * .9 + grow) * r, v.z * (n + grow) * r); } g.computeVertexNormals(); return g; };
+  const m = new THREE.Mesh(shape(0), toon(H.cream)); m.add(new THREE.Mesh(shape(.09), inkM)); return m;
+}
+const HERO_R = .6;
+/** The hero's trail (src/universe/overlay/trail.ts): tapered bands, half-widths and lengths as shares of the rock and the trail. */
+const bandMat = (cols, halves, lens) => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexShader: VERT,
+  uniforms: { a: { value: new THREE.Color(cols[0]) }, b: { value: new THREE.Color(cols[1]) }, c: { value: new THREE.Color(cols[2]) }, ink: { value: new THREE.Color(H.ink) }, h: { value: new THREE.Vector3(...halves) }, l: { value: new THREE.Vector3(...lens) }, L: { value: 1 }, W: { value: 1 }, B: { value: 1 }, bend: { value: 0 }, t: { value: 0 }, move: { value: 0 }, puff: { value: 0 }, thin: { value: 1 } },
+  fragmentShader: `uniform vec3 a, b, c, ink, h, l; uniform float L, W, B, bend, t, move, puff, thin; varying vec2 vUv;
+    float band(vec2 p, float half_, float len, float k, float grow, float f) {
+      float e = len * L * (1. + move * .05 * sin(t * 2.2 + k * 2.1)), w = half_ * thin * max(0., 1. - p.x / e) * (1. + puff * .26 * pow(max(0., sin(p.x * 1.25 - t * 2.6)), 3.));
+      float d = p.x > e ? length(vec2(p.x - e, p.y)) : abs(p.y) - w; return 1. - smoothstep(grow - f, grow + f, d); }
+    void main() {
+      vec2 p = vec2(vUv.x * W, (vUv.y - .5) * B); p.y -= bend * pow(p.x / L, 2.); float f = max(fwidth(p.y) * .75, .0005);
+      float edge = band(p, h.x, l.x, 0., ${(HERO_R * .07).toFixed(3)}, f); if (edge < .01) discard;
+      vec3 q = mix(ink, a, band(p, h.x, l.x, 0., 0., f)); q = mix(q, b, band(p, h.y, l.y, 1., 0., f)); q = mix(q, c, band(p, h.z, l.z, 2., 0., f));
+      gl_FragColor = vec4(q, edge);
+      #include <colorspace_fragment>
+    }` });
+
 /* ============ the comet ============ */
 const ION = { hex: H.teal, w: [.08, .26], s: [.35, .7], long: 1, broad: 1, fine: .62, lines: 3 }, DUST = { hex: H.sun, w: [.12, .5], s: [.25, .55], long: .8, broad: 2.2, fine: 1, lines: 9 };
 const TG = new THREE.PlaneGeometry(1, 1).translate(.5, 0, 0);
 class Comet {
   constructor(scene, small) {
     this.small = small; this.g = new THREE.Group(); scene.add(this.g); this.head = new THREE.Group(); this.g.add(this.head); this.t = 0;
-    this.rock = rock(); this.lobes = lobes(); this.coma = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.4), comaMat()); this.coma.renderOrder = 3; this.head.add(this.rock, this.lobes, this.coma);
+    this.rock = rock(); this.lobes = lobes(); this.coma = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.4), comaMat()); this.coma.renderOrder = 3; this.hero = heroRock(HERO_R); this.head.add(this.rock, this.lobes, this.coma, this.hero);
+    this.bands = [new THREE.Mesh(TG, bandMat([H.teal, H.teal, H.teal], [.34, .1, .1].map((x) => x * HERO_R), [1, .1, .1])), new THREE.Mesh(TG, bandMat([H.orange, H.sun, H.cream], [.95, .62, .3].map((x) => x * HERO_R), [1, .78, .55]))]; this.bands.forEach((m, i) => { m.renderOrder = 1 + i; this.g.add(m); });
     this.tails = [DUST, ION].map((look, i) => { const m = new THREE.Mesh(TG, tailMat(look.hex, look.w, look.s, look.lines)); m.renderOrder = 1 + i; this.g.add(m); return { look, m }; });
     this.pos = new THREE.Vector3(); this.away = new THREE.Vector3(1, 0, 0); this.vel = new THREE.Vector3(); this.ray = new THREE.Vector3(); this.f = new THREE.Vector3(); this.ac = new THREE.Vector3(); this.b = new THREE.Matrix4(); this.len = 5;
   }
@@ -229,21 +252,26 @@ class Comet {
     this.ray.subVectors(this.pos, cam.position).normalize(); this.f.subVectors(cam.position, this.pos); const dist = this.f.length(); this.f.addScaledVector(this.away, -this.f.dot(this.away)); const side = this.f.length() / dist; this.f.normalize();
     this.ac.crossVectors(this.f, this.away); this.b.makeBasis(this.away, this.ac, this.f);
     // The bend follows how much of the sideways motion this view shows, so it turns over smoothly.
-    const lag = clamp(this.vel.dot(this.ac) * 2.2, -1, 1), old = u.t === 't0', pitch = (this.small ? 6.5 : 8) / px;
+    const lag = clamp(this.vel.dot(this.ac) * 2.2, -1, 1), old = u.t === 't0', solid = u.a === 'a1' || u.a === 'a2', stone = u.a !== 'a0', pitch = (this.small ? 6.5 : 8) / px;
     for (const { look, m } of this.tails) {
       const q = m.material.uniforms, L = this.len * look.long, broad = look.broad * (old ? 1 : look === ION ? 1.25 : 1.1);
-      m.renderOrder = (look === ION) === old ? 1 : 2; m.position.copy(this.pos); if (!old) m.position.addScaledVector(this.ray, .42); m.quaternion.setFromRotationMatrix(this.b); m.scale.set(L, broad * (old ? 1 : smooth(0, .3, side)), 1);
+      m.renderOrder = (look === ION) === old ? 1 : 2; m.position.copy(this.pos); m.visible = !solid; if (!old) m.position.addScaledVector(this.ray, stone ? .85 : .42); m.quaternion.setFromRotationMatrix(this.b); m.scale.set(L, broad * (old ? 1 : smooth(0, .3, side)), 1);
       q.mode.value = +u.t[1]; q.bend.value = look === DUST ? -(old ? Math.sign(this.vel.dot(this.ac)) : lag) * .55 : 0; q.L.value = L; q.B.value = broad / 2; q.cell.value = pitch * look.fine; q.t.value = this.t; q.puff.value = u.mv === 'm2' && !u.calm ? 1 : 0;
     }
-    const two = u.h === 'h2', dots = u.h !== 'h0'; this.rock.visible = !two; this.lobes.visible = two; this.rock.rotation.y = this.lobes.rotation.y = this.t * 1.1; this.lobes.rotation.z = .5; this.rock.scale.setScalar(dots ? 1.15 : 1);
+    // The hero's bands are as long as its trail (seven times the rock) far from the sun, and grow with the tails.
+    this.bands.forEach((m, i) => { const q = m.material.uniforms, gas = i === 0, L = this.len * (gas ? 1 : .8); m.visible = solid && (!gas || u.a === 'a2'); q.L.value = L; q.W.value = L * 1.08; q.B.value = 3.4; q.bend.value = u.a === 'a2' && !gas ? -lag * .75 : 0; q.thin.value = smooth(0, .3, side) * .8 + .2; q.t.value = this.t; q.move.value = u.mv === 'm0' || u.calm ? 0 : 1; q.puff.value = u.mv === 'm2' && !u.calm ? 1 : 0;
+      m.position.copy(this.pos).addScaledVector(this.ray, gas ? .95 : .85); m.quaternion.setFromRotationMatrix(this.b); m.scale.set(q.W.value, 3.4, 1); });
+    this.hero.visible = stone; this.hero.rotation.set(.4 + this.t * .5, this.t * .9, 0);
+    const two = u.h === 'h2', dots = u.h !== 'h0'; this.rock.visible = !two && !stone; this.lobes.visible = two && !stone; this.coma.visible = !stone; this.rock.rotation.y = this.lobes.rotation.y = this.t * 1.1; this.lobes.rotation.z = .5; this.rock.scale.setScalar(dots ? 1.15 : 1);
     this.coma.quaternion.copy(cam.quaternion); this.coma.position.copy(this.ray).multiplyScalar(dots ? .45 : -.01);
     const c = this.coma.material.uniforms; c.mode.value = dots ? 1 : 0; c.core.value = two ? .4 : .36; c.cell.value = pitch * .8; c.axis.value = 1 - smooth(0, .3, side); c.breathe.value = u.mv === 'm2' && !u.calm ? .12 * Math.sin(this.t * 6) : 0;
   }
   /** Points around the whole comet, for the framing. */
   outline(cam, front) {
-    const r = new THREE.Vector3(1, 0, 0).applyQuaternion(cam.quaternion), u = new THREE.Vector3(0, 1, 0).applyQuaternion(cam.quaternion), R = S.h === 'h0' ? .62 : .84, out = [];
+    const r = new THREE.Vector3(1, 0, 0).applyQuaternion(cam.quaternion), u = new THREE.Vector3(0, 1, 0).applyQuaternion(cam.quaternion), solid = S.a === 'a1' || S.a === 'a2', R = S.a !== 'a0' ? .8 : S.h === 'h0' ? .62 : .84, out = [];
     for (const [x, y] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) out.push(this.pos.clone().addScaledVector(r, x * R).addScaledVector(u, y * R));
-    for (const { look, m } of this.tails) { const b = m.material.uniforms.bend.value; for (const [x, y] of [[1, b], [.9, b * .81 + look.w[1]], [.9, b * .81 - look.w[1]], [.5, b * .25 + .4 * look.w[1] + .1], [.5, b * .25 - .4 * look.w[1] - .1]]) out.push(this.pos.clone().addScaledVector(this.away, x * m.scale.x).addScaledVector(this.ac, y * m.scale.y / 2)); }
+    if (solid) for (const m of this.bands) { if (!m.visible) continue; const q = m.material.uniforms; for (const x of [1.05, .5]) for (const s of [1, -1]) out.push(this.pos.clone().addScaledVector(this.away, x * q.L.value).addScaledVector(this.ac, q.bend.value * x * x + s * (x > 1 ? .06 : .4))); }
+    else for (const { look, m } of this.tails) { const b = m.material.uniforms.bend.value; for (const [x, y] of [[1, b], [.9, b * .81 + look.w[1]], [.9, b * .81 - look.w[1]], [.5, b * .25 + .4 * look.w[1] + .1], [.5, b * .25 - .4 * look.w[1] - .1]]) out.push(this.pos.clone().addScaledVector(this.away, x * m.scale.x).addScaledVector(this.ac, y * m.scale.y / 2)); }
     if (front) out.push(this.pos.clone().addScaledVector(this.away, -front)); return out;
   }
 }
@@ -358,6 +386,7 @@ class Dev {
 /* ============ the page ============ */
 const PLAY = { look: [['fall', 'Fall past the sun'], ['side', 'From the side'], ['above', 'From above'], ['front', 'From ahead'], ['tail', 'From behind']], land: [['land', 'Land on it'], ['near', 'Near the sun']], fly: [['chase', 'Chase'], ['high', 'High chase'], ['top', 'Top-down']], ship: [['open', 'Open its card']] };
 const QS = [
+  ['a', 'Which comet', 'The visitor meets the same rock twice: it brings the name back in the hero, and here it carries what you are on now. One golden dust tail is real too, as long as it points away from the sun.'],
   ['t', 'The tails', 'It keeps the shape you picked and adds the poster print the art direction asks for. The two colours stay clean where they cross, instead of turning grey.'],
   ['h', 'The head', 'It is a real comet\'s shape, and it makes the comet more than a ball when you come close.'],
   ['m', 'Movement', 'Enough to see that gas is streaming away. Puffs pull the eye from the card while you read.'],
@@ -373,13 +402,15 @@ let devs = [], run = 0, falling = 0;
 const where = () => { const v = cometAt(minutes() * 60 * PERSEC, new THREE.Vector3()).length(), n = minutes(); return `${n.toFixed(1)} min in the system, ${n < 10.8 ? 'falling in' : n < 12.4 ? 'passing the sun' : 'flying out'} · tails ${clamp(300 / v, 4, 12).toFixed(1)}`; };
 const minutes = () => S.min + run / 60;
 try { devs = [new Dev(false), new Dev(true)]; } catch (e) { console.error(e); $('#about').textContent = 'This page needs WebGL (3D) and an internet connection.'; }
+/** The tails and the head can't be chosen where the hero's own replace them. */
+const shownRows = () => MOMENTS[S.m].rows.filter((k) => !(k === 't' && (S.a === 'a1' || S.a === 'a2')) && !(k === 'h' && S.a !== 'a0'));
 function render() {
   const { m, mv, min, calm, ...o } = S; location.replace('#' + new URLSearchParams({ m, mv, ...o, min: (+min).toFixed(1), calm: calm ? 1 : 0 }));
   const tabs = $('#tabs'); tabs.textContent = ''; for (const [k, x] of Object.entries(MOMENTS)) { const b = el('button', '', x.name); b.type = 'button'; b.setAttribute('aria-pressed', S.m === k); b.onclick = () => { S.m = k; falling = 0; render(); devs.forEach((d) => d.reset()); }; tabs.append(b); }
-  const box = $('#opts'); box.textContent = ''; for (const k of MOMENTS[S.m].rows) { const f = el('fieldset'); f.append(el('legend', '', OPT[k].name)); for (const [id, [n]] of Object.entries(OPT[k].o)) { const b = el('button', '', n); b.type = 'button'; b.setAttribute('aria-pressed', get(k) === id); b.onclick = () => { set(k, id); render(); if (S.m === 'ship') devs.forEach((d) => (k === 'q' ? d.play('open') : d.reset())); }; f.append(b); } box.append(f); }
+  const box = $('#opts'); box.textContent = ''; for (const k of shownRows()) { const f = el('fieldset'); f.append(el('legend', '', OPT[k].name)); for (const [id, [n]] of Object.entries(OPT[k].o)) { const b = el('button', '', n); b.type = 'button'; b.setAttribute('aria-pressed', get(k) === id); b.onclick = () => { set(k, id); render(); if (S.m === 'ship') devs.forEach((d) => (k === 'q' ? d.play('open') : d.reset())); }; f.append(b); } box.append(f); }
   if (MOMENTS[S.m].time) { const l = el('label', '', 'Time'), r = el('input'), out = el('output'); r.type = 'range'; r.min = 0; r.max = 20; r.step = .1; r.value = S.min; r.id = 'time'; r.oninput = () => { S.min = +r.value; run = 0; falling = 0; }; out.id = 'where'; l.append(r, out); box.append(l); }
   const l = el('label'), c = el('input'); c.type = 'checkbox'; c.checked = S.calm; c.onchange = () => { S.calm = c.checked; render(); }; l.append(c, 'Reduced motion'); box.append(l);
-  $('#about').innerHTML = `<p>${MOMENTS[S.m].text}</p>` + MOMENTS[S.m].rows.map((k) => `<p><b class="k">${OPT[k].o[get(k)][0]}</b>${get(k) === PICKED[k] ? ' (picked)' : ''} · ${OPT[k].o[get(k)][1]}</p>`).join('');
+  $('#about').innerHTML = `<p>${MOMENTS[S.m].text}</p>` + shownRows().map((k) => `<p><b class="k">${OPT[k].o[get(k)][0]}</b>${get(k) === PICKED[k] ? ' (picked)' : ''} · ${OPT[k].o[get(k)][1]}</p>`).join('');
   for (const d of devs) { const bar = $(`[data-bar=${d.k}]`); bar.textContent = ''; for (const [i, [w, n]] of PLAY[S.m].entries()) { if (d.phone && ['fall', 'near'].includes(w)) continue; const b = el('button', i ? '' : 'go', n); b.type = 'button'; b.onclick = () => play(w, d); bar.append(b); } const fs = el('button', '', 'Full screen'); fs.type = 'button'; fs.onclick = () => d.hold.requestFullscreen?.(); if (!d.phone || S.m !== 'look') bar.append(fs); }
 }
 /** Time belongs to both devices; everything else to the one whose button was pressed. */

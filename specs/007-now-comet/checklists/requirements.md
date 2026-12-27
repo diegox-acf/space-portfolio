@@ -32,4 +32,4 @@
 ## Notes
 
 - Draw calls, triangles and palette names are the project's own budgets and tokens (constitution V and III), not a choice of technology.
-- Checked again after the picks of 2026-12-26 (D-123, D-124): the three choices that waited for Diego are settled, and all items still pass.
+- Checked again after the picks of 2026-12-26 (D-123, D-124): the three choices that waited for Diego are settled, and all items still pass. Checked once more after the comet became the hero's asteroid (D-125): all pass.
