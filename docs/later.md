@@ -49,3 +49,4 @@ Ideas and tools we postponed, with the reason, so they are not lost. Moving an i
 - **Photo mode:** a button to screenshot your ship.
 - **Translations (Spanish):** English only for v1.
 - **Look-alike web font for font A** (e.g. Selawik) for the identical look on every platform: default is the system stack; revisit after the first deploy.
+- **Pause button for the words beside the black hole:** they drift for as long as the card is open, and only reduced motion stops them (WCAG 2.2.2, from feature 06's accessibility review). Offered to Diego 2026-12-26, not decided yet.

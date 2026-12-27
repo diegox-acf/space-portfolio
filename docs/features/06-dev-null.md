@@ -2,6 +2,8 @@
 
 **Tier:** should · **Depends on:** 02 (black hole + eating effect), 03, 04 · **Milestone:** M4 Dev toys
 
+> **Built and merged (PR #9).**
+
 ## Goal
 
 The black hole as a destination: the Unix bin where discarded data disappears. It holds Diego's abandoned projects with the lessons they taught, lets visitors feed it text, and traps careless pilots.
