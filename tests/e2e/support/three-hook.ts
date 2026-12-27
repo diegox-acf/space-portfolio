@@ -31,6 +31,15 @@ export interface Transform {
   visible: boolean
 }
 
+/** An object as the camera last drew it: x to the right, y up, z toward the viewer. */
+export interface Seen {
+  at: { x: number; y: number; z: number }
+  /** Where its own +X axis points, one unit long. */
+  along: { x: number; y: number; z: number }
+  /** Its shader's numbers, by name. */
+  values: Record<string, number>
+}
+
 export interface RenderInfo {
   calls: number
   triangles: number
@@ -46,13 +55,15 @@ export interface ThreeReader {
   renderers: () => Promise<number>
   /** An object's world place and heading, by name, in the newest scene that has it. */
   transform: (name: string) => Promise<Transform | null>
+  /** An object in the last frame's view, by name. */
+  seen: (name: string) => Promise<Seen | null>
   /** The newest renderer's draw calls and triangles for the last frame. */
   render: () => Promise<RenderInfo>
   /** The newest renderer's live geometries and textures. */
   memory: () => Promise<MemoryInfo>
 }
 
-type Seen = {
+type Found = {
   renderers: {
     info: {
       render: { calls: number; triangles: number }
@@ -65,6 +76,8 @@ type Seen = {
           visible: boolean
           updateWorldMatrix: (parents: boolean, children: boolean) => void
           matrixWorld: { elements: number[] }
+          modelViewMatrix: { elements: number[] }
+          material?: { uniforms?: Record<string, { value: unknown }> }
         }
       | undefined
   }[]
@@ -73,10 +86,10 @@ type Seen = {
 export function threeReader(page: Page): ThreeReader {
   return {
     renderers: () =>
-      page.evaluate(() => (window as unknown as { __spThree: Seen }).__spThree.renderers.length),
+      page.evaluate(() => (window as unknown as { __spThree: Found }).__spThree.renderers.length),
     transform: (name) =>
       page.evaluate((wanted) => {
-        const { scenes } = (window as unknown as { __spThree: Seen }).__spThree
+        const { scenes } = (window as unknown as { __spThree: Found }).__spThree
         for (let i = scenes.length - 1; i >= 0; i--) {
           const object = scenes[i]!.getObjectByName(wanted)
           if (!object) continue
@@ -91,9 +104,27 @@ export function threeReader(page: Page): ThreeReader {
         }
         return null
       }, name),
+    seen: (name) =>
+      page.evaluate((wanted) => {
+        const { scenes } = (window as unknown as { __spThree: Found }).__spThree
+        for (let i = scenes.length - 1; i >= 0; i--) {
+          const object = scenes[i]!.getObjectByName(wanted)
+          if (!object) continue
+          const m = object.modelViewMatrix.elements
+          const values: Record<string, number> = {}
+          for (const [key, uniform] of Object.entries(object.material?.uniforms ?? {}))
+            if (typeof uniform.value === 'number') values[key] = uniform.value
+          return {
+            at: { x: m[12]!, y: m[13]!, z: m[14]! },
+            along: { x: m[0]!, y: m[1]!, z: m[2]! },
+            values,
+          }
+        }
+        return null
+      }, name),
     render: () =>
       page.evaluate(() => {
-        const last = (window as unknown as { __spThree: Seen }).__spThree.renderers.at(-1)
+        const last = (window as unknown as { __spThree: Found }).__spThree.renderers.at(-1)
         return {
           calls: last?.info.render.calls ?? -1,
           triangles: last?.info.render.triangles ?? -1,
@@ -101,7 +132,7 @@ export function threeReader(page: Page): ThreeReader {
       }),
     memory: () =>
       page.evaluate(() => {
-        const last = (window as unknown as { __spThree: Seen }).__spThree.renderers.at(-1)
+        const last = (window as unknown as { __spThree: Found }).__spThree.renderers.at(-1)
         return {
           geometries: last?.info.memory.geometries ?? -1,
           textures: last?.info.memory.textures ?? -1,

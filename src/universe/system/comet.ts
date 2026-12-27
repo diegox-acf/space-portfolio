@@ -1,154 +1,160 @@
-// The comet (Now, FR-008): a simple placeholder until feature 07. A small icy body in a green coma,
-// with two cut-paper tails that always point away from the sun: a straight teal one and a wider,
-// bent sun-coloured one of dust. Its made-up path is in layout.ts (data-model.md › Comet).
+// The comet (Now, D-125, D-126): the hero's asteroid, its rough rock and its trail of three bands,
+// on a made-up path (layout.ts). The trail is one mesh of nested cones, ink edge first, so it has the
+// hero's look from every side and never swings when the camera passes behind it.
 import {
-  CircleGeometry,
+  BufferGeometry,
   Color,
-  DoubleSide,
+  Float32BufferAttribute,
+  FrontSide,
   Group,
-  IcosahedronGeometry,
-  Matrix4,
   Mesh,
-  MeshBasicMaterial,
-  PlaneGeometry,
   ShaderMaterial,
-  Vector3,
 } from 'three'
-import { palette, type PaletteColour } from '../../../tokens/generated/tokens.ts'
-import { cometAt } from '../logic/places.ts'
+import { motion, palette } from '../../../tokens/generated/tokens.ts'
+import { TIP_EDGE, trailLength, trailTurn } from '../logic/comet.ts'
 import type { Placed } from '../logic/range.ts'
-import { shared, track } from '../materials/toon.ts'
+import { ROCK_OUTLINE, rockGeometry, TRAIL_BANDS, TRAIL_EDGE } from '../materials/asteroid.ts'
+import { shared, toon, track } from '../materials/toon.ts'
 import type { Body } from './body.ts'
-import { part } from './build.ts'
+import { withHull } from './build.ts'
+import { LAYOUT } from './layout.ts'
 
+const { rock: ROCK } = LAYOUT.comet
+const { tumble, stretch, bulge } = motion.comet
+const TAU = Math.PI * 2
+const glsl = (n: number) => n.toFixed(5)
+
+/** Rings along each cone, and points around it. */
+const RINGS = 20
+const AROUND = 10
+/** The cones start a little behind the rock's middle, and count as this much farther away than they
+ * are: the rock always covers their open end, as the hero cuts it out. */
+const START = ROCK * 0.3
+const BEHIND = 0.85
+/** The bulge's length along the trail, and the bands' steps apart (the study page). */
+const BULGE_WAVE = 1.25
+const BAND_STEP = 2.1
+
+// `layer` 0 is the ink edge around band 0; 1 to 3 are the bands. `position.x` runs 0…1 along the
+// cone, `position.yz` is the point around it.
 const vertexShader = /* glsl */ `
-  varying vec2 vUv;
+  attribute float layer;
+  uniform float length;
+  uniform float stretch;
+  uniform float bulge;
+  uniform float moving;
+  varying float vLayer;
   void main() {
-    vUv = uv;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    vLayer = layer;
+    float band = max(0.0, layer - 1.0);
+    float half_ = ${TRAIL_BANDS.map(({ half }, i) => (i < 2 ? `band < ${i}.5 ? ${glsl(half * ROCK)} : ` : glsl(half * ROCK))).join('')};
+    float share = ${TRAIL_BANDS.map((band, i) => (i < 2 ? `band < ${i}.5 ? ${glsl(band.length)} : ` : glsl(band.length))).join('')};
+    float tip = share * length * (1.0 + moving * ${glsl(stretch.amount)} * sin(stretch + band * ${glsl(BAND_STEP)}));
+    float edge = layer < 0.5 ? ${glsl(TRAIL_EDGE * ROCK)} : 0.0;
+    float x = mix(${glsl(START)}, tip + (layer < 0.5 ? ${glsl(TIP_EDGE)} : 0.0), position.x);
+    float wave = pow(max(0.0, sin(x * ${glsl(BULGE_WAVE)} - bulge)), 3.0);
+    float across = half_ * max(0.0, 1.0 - x / tip) * (1.0 + moving * ${glsl(bulge.amount)} * wave);
+    across += edge * (1.0 - smoothstep(tip, tip + ${glsl(TIP_EDGE)}, x));
+    vec4 seen = modelViewMatrix * vec4(x, position.yz * across, 1.0);
+    gl_Position = projectionMatrix * seen;
+    vec4 back = projectionMatrix * vec4(seen.xyz * (1.0 + ${glsl(BEHIND)} / max(0.001, -seen.z)), 1.0);
+    if (seen.z < -0.1) gl_Position.z = back.z / back.w * gl_Position.w;
   }
 `
-// Three flat steps of strength along the tail, no gradient.
 const fragmentShader = /* glsl */ `
-  uniform vec3 color;
-  uniform float bend;
-  uniform vec2 width;
-  uniform vec2 steps;
-  varying vec2 vUv;
+  uniform vec3 colors[4];
+  varying float vLayer;
   void main() {
-    float x = vUv.x;
-    float y = vUv.y * 2.0 - 1.0 - bend * x * x;
-    float w = mix(width.x, width.y, pow(x, 0.55));
-    if (x > 0.9) w *= sqrt(max(0.0, 1.0 - pow((x - 0.9) / 0.1, 2.0)));
-    if (abs(y) > w) discard;
-    float a = x < steps.x ? 0.9 : (x < steps.y ? 0.55 : 0.28);
-    gl_FragColor = vec4(color, a);
+    vec3 color = vLayer < 0.5 ? colors[0] : vLayer < 1.5 ? colors[1] : vLayer < 2.5 ? colors[2] : colors[3];
+    gl_FragColor = vec4(color, 1.0);
     #include <colorspace_fragment>
   }
 `
 
-interface TailLook {
-  colour: PaletteColour
-  width: readonly [number, number]
-  steps: readonly [number, number]
-  /** Its length and breadth against the straight tail's. */
-  long: number
-  broad: number
+function trailGeometry(): BufferGeometry {
+  const layers = TRAIL_BANDS.length + 1
+  const position: number[] = []
+  const layer: number[] = []
+  const index: number[] = []
+  for (let l = 0; l < layers; l++) {
+    const first = position.length / 3
+    for (let i = 0; i <= RINGS; i++)
+      for (let k = 0; k < AROUND; k++) {
+        const a = (k / AROUND) * TAU
+        position.push(i / RINGS, Math.cos(a), Math.sin(a))
+        layer.push(l)
+      }
+    for (let i = 0; i < RINGS; i++)
+      for (let k = 0; k < AROUND; k++) {
+        const a = first + i * AROUND + k
+        const b = first + i * AROUND + ((k + 1) % AROUND)
+        index.push(a, b, a + AROUND, b, b + AROUND, a + AROUND)
+      }
+  }
+  const geometry = track(new BufferGeometry())
+  geometry.setAttribute('position', new Float32BufferAttribute(position, 3))
+  geometry.setAttribute('layer', new Float32BufferAttribute(layer, 1))
+  geometry.setIndex(index)
+  return geometry
 }
 
-const ION: TailLook = { colour: 'teal', width: [0.08, 0.26], steps: [0.35, 0.7], long: 1, broad: 1 }
-const DUST: TailLook = {
-  colour: 'sun',
-  width: [0.12, 0.5],
-  steps: [0.25, 0.55],
-  long: 0.8,
-  broad: 2.2,
-}
-const BEND = 0.55
-
-const glow = (key: string, colour: PaletteColour, opacity: number) =>
+const trailMaterial = () =>
   shared(
-    key,
+    'comet:trail',
     () =>
-      new MeshBasicMaterial({
-        color: palette[colour],
+      new ShaderMaterial({
+        uniforms: {
+          colors: {
+            value: [palette.ink, ...TRAIL_BANDS.map((band) => band.color)].map((c) => new Color(c)),
+          },
+          length: { value: 1 },
+          stretch: { value: 0 },
+          bulge: { value: 0 },
+          moving: { value: 1 },
+        },
+        vertexShader,
+        fragmentShader,
+        // Solid, but drawn after the solid things and in order: ink, orange, sun, cream.
         transparent: true,
-        opacity,
         depthWrite: false,
+        side: FrontSide,
       }),
   )
 
-export function createComet(
-  /** The visit's date (ms). */
-  start: number,
-): Body {
+export function createComet(): Body {
   const object = new Group()
-  const head = new Group()
-  const coma = new Group()
-  coma.add(new Mesh(track(new CircleGeometry(0.6, 28)), glow('comet:coma', 'teal', 0.32)))
-  const inner = new Mesh(track(new CircleGeometry(0.36, 28)), glow('comet:inner', 'paper', 0.8))
-  inner.position.z = 0.01
-  coma.add(inner)
-  head.add(part(new IcosahedronGeometry(0.22, 1), 'cream', 0.03), coma)
-  object.add(head)
+  const rock = withHull(
+    new Mesh(rockGeometry().scale(ROCK, ROCK, ROCK), toon(palette.cream)),
+    ROCK_OUTLINE * ROCK,
+  )
+  rock.name = 'comet-rock'
+  const material = trailMaterial()
+  const trail = new Mesh(trailGeometry(), material)
+  trail.name = 'comet-tail'
+  // The shader gives it its size.
+  trail.frustumCulled = false
+  object.add(rock, trail)
 
-  // One unit long from the head outward, along +X.
-  const plane = track(new PlaneGeometry(1, 1).translate(0.5, 0, 0))
-  const tails = [ION, DUST].map((look) => {
-    const material = shared(
-      `comet:${look.colour}`,
-      () =>
-        new ShaderMaterial({
-          uniforms: {
-            color: { value: new Color(palette[look.colour]) },
-            bend: { value: 0 },
-            width: { value: look.width },
-            steps: { value: look.steps },
-          },
-          vertexShader,
-          fragmentShader,
-          transparent: true,
-          depthWrite: false,
-          side: DoubleSide,
-        }),
-    )
-    const mesh = new Mesh(plane, material)
-    object.add(mesh)
-    return { look, mesh, material }
-  })
-  tails[0]!.mesh.name = 'comet-tail'
-
-  const away = new Vector3()
-  const facing = new Vector3()
-  const across = new Vector3()
-  const basis = new Matrix4()
-  const next = { x: 0, z: 0 }
+  const { length, stretch: stretching, bulge: bulging, moving } = material.uniforms
+  /** Ms it has moved for: it stands still while paused or under reduced motion. */
+  let moved = 0
   /** Its place, updated in place each frame: looked up once. */
   let at: Placed | undefined
   return {
     object,
-    tick: ({ places, camera, planetDate, swell }) => {
+    tick: ({ places, dt, reduced, swell }) => {
       at ??= places.placed.find((d) => d.id === '/now')
       if (!at) return
-      head.position.set(at.x, at.y, at.z)
-      head.scale.setScalar(swell.get('/now') ?? 1)
-      coma.quaternion.copy(camera.quaternion)
-      away.copy(head.position).normalize()
-      facing.subVectors(camera.position, head.position)
-      facing.addScaledVector(away, -facing.dot(away)).normalize()
-      across.crossVectors(facing, away)
-      basis.makeBasis(away, across, facing)
-      // Longer near the sun.
-      const long = Math.min(12, Math.max(4, 300 / head.position.length()))
-      // Dust lags behind the motion.
-      cometAt((planetDate - start) / 864e5 + 5, next)
-      const lag = Math.sign((next.x - at.x) * across.x + (next.z - at.z) * across.z)
-      for (const { look, mesh, material } of tails) {
-        mesh.position.copy(head.position)
-        mesh.quaternion.setFromRotationMatrix(basis)
-        mesh.scale.set(long * look.long, look.broad, 1)
-        if (look === DUST) material.uniforms.bend!.value = -lag * BEND
-      }
+      if (!reduced) moved += dt * 1000
+      object.position.set(at.x, at.y, at.z)
+      object.scale.setScalar(swell.get('/now') ?? 1)
+      const turn = (moved / tumble) * TAU
+      rock.rotation.set(0.4 + turn * 0.55, turn, 0)
+      trail.rotation.y = trailTurn(at.x, at.z)
+      length!.value = trailLength(at.x, at.z)
+      stretching!.value = (moved / stretch.every) * TAU
+      bulging!.value = (moved / bulge.every) * TAU
+      moving!.value = reduced ? 0 : 1
     },
   }
 }

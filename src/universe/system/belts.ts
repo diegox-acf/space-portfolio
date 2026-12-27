@@ -16,22 +16,28 @@ import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
 import { motion, palette } from '../../../tokens/generated/tokens.ts'
 import type { RunningTier } from '../../state/universe-types.ts'
 import { track } from '../materials/toon.ts'
+import { inTheWay, stepAside } from '../logic/aside.ts'
 import { asteroidAngle } from '../logic/places.ts'
 import { seeded } from '../logic/random.ts'
 import { instanced, toonColours, type Colour } from './build.ts'
-import type { Body } from './body.ts'
+import type { Body, FrameContext } from './body.ts'
 import { LAYOUT } from './layout.ts'
 
 const SHAPES = 3
 /** The plain rocks' colours by shape: two cream, one muted grey. */
 const ROCK: readonly Colour[] = ['cream', 'cream', 'muted']
 const NAMED_SCALE = 2.1
+const OUTLINE = 0.03
+/** A rock's farthest point at scale 1: its radius, pushed out by at most a quarter. */
+const ROCK_REACH = 0.32 * 1.25
 
 interface Rock {
   p: Vector3
   rot: Euler
   spin: number
   scale: number
+  /** 0…1: less than 1 while it steps out of the landed comet's view (D-129). */
+  aside: number
 }
 
 function rockShape(k: number): BufferGeometry {
@@ -59,7 +65,8 @@ export interface BeltsBody extends Body {
 interface RockBelt {
   group: Group
   setTier: (tier: RunningTier) => void
-  tumble: (dt: number) => void
+  /** Turns the belt as a whole to `turn`, and its rocks if they tumble. */
+  step: (frame: FrameContext, turn: number) => void
   /** The size of the named asteroid `i`, 1 being its own. */
   swell: (i: number, size: number) => void
 }
@@ -69,6 +76,7 @@ function rockBelt(
   shapes: readonly BufferGeometry[],
   size: number,
   seed: number,
+  tumbles: boolean,
   named: readonly { angle: number; colour: Colour }[] = [],
 ): RockBelt {
   const group = new Group()
@@ -76,7 +84,12 @@ function rockBelt(
   const perShape = Math.ceil(belt.rocks.high / SHAPES)
   const sets = shapes.map((geometry, k) => {
     const namedHere = named.filter((_, i) => i % SHAPES === k)
-    const { mesh, hull } = instanced(geometry, toonColours(true), perShape + namedHere.length, 0.03)
+    const { mesh, hull } = instanced(
+      geometry,
+      toonColours(true),
+      perShape + namedHere.length,
+      OUTLINE,
+    )
     group.add(mesh, hull)
     // Named asteroids first, so a lower tier's smaller count never drops them.
     const rocks: Rock[] = namedHere.map(({ angle }, i) => ({
@@ -84,6 +97,7 @@ function rockBelt(
       rot: new Euler(i, i * 2, 0),
       spin: 0.3 + i * 0.07,
       scale: NAMED_SCALE,
+      aside: 1,
     }))
     const colour = new Color()
     namedHere.forEach((d, i) => mesh.setColorAt(i, colour.set(palette[d.colour])))
@@ -95,6 +109,7 @@ function rockBelt(
         rot: new Euler(random() * 6, random() * 6, 0),
         spin: (random() - 0.5) * motion.ambient.rockSpin,
         scale: (0.5 + random() * 1.1) * size,
+        aside: 1,
       })
       mesh.setColorAt(namedHere.length + i, colour.set(palette[ROCK[k]!]))
     }
@@ -109,13 +124,16 @@ function rockBelt(
       for (let i = 0; i < count(set); i++) {
         const rock = set.rocks[i]!
         q.setFromEuler(rock.rot)
-        m.compose(rock.p, q, s.setScalar(rock.scale))
+        m.compose(rock.p, q, s.setScalar(rock.scale * rock.aside))
         set.mesh.setMatrixAt(i, m)
       }
       set.mesh.instanceMatrix.needsUpdate = true
     }
   }
   place((set) => set.rocks.length)
+  const drawnNow = (set: (typeof sets)[number]) => set.mesh.count
+  /** Some rock isn't back at its own size yet. */
+  let stepping = false
   const swell = (i: number, size: number) => {
     const set = sets[i % SHAPES]!
     const at = Math.floor(i / SHAPES)
@@ -123,7 +141,7 @@ function rockBelt(
     if (rock.scale === NAMED_SCALE * size) return
     rock.scale = NAMED_SCALE * size
     q.setFromEuler(rock.rot)
-    set.mesh.setMatrixAt(at, m.compose(rock.p, q, s.setScalar(rock.scale)))
+    set.mesh.setMatrixAt(at, m.compose(rock.p, q, s.setScalar(rock.scale * rock.aside)))
     set.mesh.instanceMatrix.needsUpdate = true
   }
   return {
@@ -133,15 +151,41 @@ function rockBelt(
       const plain = Math.ceil(belt.rocks[next] / SHAPES)
       for (const set of sets) set.mesh.count = set.hull.count = set.named + plain
     },
-    tumble: (dt) => {
-      for (const set of sets)
-        for (let i = 0; i < set.mesh.count; i++) {
-          const rock = set.rocks[i]!
-          rock.rot.x += dt * rock.spin
-          rock.rot.y += dt * rock.spin * 0.6
-        }
+    step: ({ dt, reduced, clear }, turn) => {
+      group.rotation.y = turn
+      const turning = tumbles && !reduced && dt > 0
+      let moved = turning
+      // Grown back after the comet, nothing is left to do here.
+      if (clear.on || stepping) {
+        const cos = Math.cos(turn)
+        const sin = Math.sin(turn)
+        stepping = false
+        for (const set of sets)
+          for (let i = 0; i < set.mesh.count; i++) {
+            const rock = set.rocks[i]!
+            const { x, y, z } = rock.p
+            const away = inTheWay(
+              clear,
+              x * cos + z * sin,
+              y,
+              z * cos - x * sin,
+              ROCK_REACH * rock.scale + OUTLINE,
+            )
+            const next = stepAside(rock.aside, away, dt, reduced)
+            if (next !== rock.aside) moved = true
+            rock.aside = next
+            if (next < 1) stepping = true
+          }
+      }
+      if (turning)
+        for (const set of sets)
+          for (let i = 0; i < set.mesh.count; i++) {
+            const rock = set.rocks[i]!
+            rock.rot.x += dt * rock.spin
+            rock.rot.y += dt * rock.spin * 0.6
+          }
       // Only the rocks this tier draws.
-      place((set) => set.mesh.count)
+      if (moved) place(drawnNow)
     },
   }
 }
@@ -154,9 +198,9 @@ export function createBelts(asteroids: readonly string[], tier: RunningTier): Be
     angle: asteroidAngle(i),
     colour: colours[i % angles.length]!,
   }))
-  const main = rockBelt(LAYOUT.belt, shapes, 1, 2026, named)
+  const main = rockBelt(LAYOUT.belt, shapes, 1, 2026, true, named)
   // Far and slow: its rocks don't tumble.
-  const kuiper = rockBelt(LAYOUT.kuiper, shapes, 0.7, 31)
+  const kuiper = rockBelt(LAYOUT.kuiper, shapes, 0.7, 31, false)
   const object = new Group()
   object.add(main.group, kuiper.group)
   const setTier = (next: RunningTier) => {
@@ -167,11 +211,11 @@ export function createBelts(asteroids: readonly string[], tier: RunningTier): Be
   return {
     object,
     setTier,
-    tick: ({ dt, reduced, places, swell }) => {
+    tick: (frame) => {
+      const { places, swell } = frame
       for (let i = 0; i < asteroids.length; i++) main.swell(i, swell.get(asteroids[i]!) ?? 1)
-      main.group.rotation.y = places.belt
-      kuiper.group.rotation.y = places.kuiper
-      if (!reduced && dt > 0) main.tumble(dt)
+      main.step(frame, places.belt)
+      kuiper.step(frame, places.kuiper)
     },
   }
 }

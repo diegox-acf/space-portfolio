@@ -2,6 +2,7 @@
 // middle of the name, and its comet trail in three tapered bands, cut away around the rock.
 import { palette } from '../../../tokens/generated/tokens.ts'
 import { IMPACT, ROCK_START, TRAIL_FADE } from '../logic/loop.ts'
+import { TRAIL_BANDS, TRAIL_EDGE } from '../materials/asteroid.ts'
 import type { Glyph } from './geometry.ts'
 
 export interface Flight {
@@ -68,13 +69,6 @@ export function flightAt(
   return out
 }
 
-/** The bands, outermost first: half-width and length as shares of the rock and trail. */
-const BANDS = [
-  { half: 0.95, length: 1, color: palette.orange, edge: true },
-  { half: 0.62, length: 0.78, color: palette.sun, edge: false },
-  { half: 0.3, length: 0.55, color: palette.cream, edge: false },
-] as const
-
 /** Draws the trail and says whether it drew; cleared only when the last frame drew (`wasDrawn`). */
 export function drawTrail(
   ctx: CanvasRenderingContext2D,
@@ -95,7 +89,8 @@ export function drawTrail(
   ctx.rect(0, 0, width, height)
   ctx.arc(x, y, r * 0.9, 0, Math.PI * 2)
   ctx.clip('evenodd')
-  for (const band of BANDS) {
+  for (let i = 0; i < TRAIL_BANDS.length; i++) {
+    const band = TRAIL_BANDS[i]!
     ctx.beginPath()
     ctx.moveTo(x + nx * r * band.half, y + ny * r * band.half)
     ctx.lineTo(x - dx * length * band.length, y - dy * length * band.length)
@@ -103,8 +98,8 @@ export function drawTrail(
     ctx.closePath()
     ctx.fillStyle = band.color
     ctx.fill()
-    if (band.edge) {
-      ctx.lineWidth = Math.max(1.5, r * 0.07)
+    if (i === 0) {
+      ctx.lineWidth = Math.max(1.5, r * TRAIL_EDGE)
       ctx.strokeStyle = palette.ink
       ctx.lineJoin = 'round'
       ctx.stroke()

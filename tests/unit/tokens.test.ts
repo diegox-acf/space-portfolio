@@ -183,6 +183,18 @@ describe('feature 02 motion tokens (data-model.md › New tokens, D-062)', () =>
     )
   })
 
+  test('the comet and its message (feature 007, D-125, D-128, D-129)', () => {
+    expect(motion.comet).toEqual({
+      tumble: 32000,
+      stretch: { every: 13000, amount: 0.05 },
+      bulge: { every: 11000, amount: 0.26 },
+      aside: 300,
+    })
+    expect(motion.news).toEqual({ wait: 2000, stay: 8000 })
+    // At least six seconds to read it (FR-023).
+    expect(motion.news.stay).toBeGreaterThanOrEqual(6000)
+  })
+
   test('the /dev/null groups hold the study’s values (feature 006, D-116, D-121)', () => {
     expect(motion.duration).toMatchObject({ trip: 2000, depart: 900, meal: 4000 })
     const { close, hold, open, calm, note } = motion.trap
@@ -232,6 +244,8 @@ describe('feature 02 motion tokens (data-model.md › New tokens, D-062)', () =>
         raise: -0.06,
         phoneRaise: 0.59,
       },
+      // The comet's own (feature 007, D-127).
+      ahead: { turn: 0.95, rise: 0.42, sway: 0.15 },
     })
     expect(motion.pointing).toEqual({
       grow: 1.06,
@@ -272,6 +286,8 @@ describe('feature 02 motion tokens (data-model.md › New tokens, D-062)', () =>
     for (const group of [
       'landing',
       'framing',
+      'comet',
+      'news',
       'pointing',
       'clocks',
       'print',

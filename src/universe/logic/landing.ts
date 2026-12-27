@@ -1,5 +1,7 @@
 import { motion } from '../../../tokens/generated/tokens.ts'
 import type { CameraPose } from './cameras.ts'
+import { ROCK_AROUND, trailReach } from './comet.ts'
+import { freeArea } from './free-area.ts'
 import type { Places, Spot } from './places.ts'
 import type { Placed } from './range.ts'
 import type { Destination, Framing } from './world.ts'
@@ -18,6 +20,9 @@ export interface View {
   aspect: number
   /** A sheet at the bottom instead of a card on the right. */
   phone: boolean
+  /** The screen, in px. */
+  width: number
+  height: number
 }
 
 export interface Scene {
@@ -47,7 +52,8 @@ const placeOf = (d: Destination, { places, beside }: Scene) =>
 
 /**
  * The direction a place's view turns with: the sun's for Earth, Earth's for the Moon, outward for
- * the station (which circles Earth every 40 seconds), the comet's flank. The rest keep their side.
+ * the station (which circles Earth every 40 seconds). The rest keep their side; the comet has a view
+ * of its own (`aheadPose`).
  */
 function reference(d: Destination, scene: Scene, at: Spot): number {
   const { earth } = scene.places.bodies
@@ -57,10 +63,9 @@ function reference(d: Destination, scene: Scene, at: Spot): number {
     case 'outward':
       return Math.atan2(at.z - earth.z, at.x - earth.x)
     case 'beside':
-      return d.host === 'moon'
-        ? Math.atan2(earth.z - at.z, earth.x - at.x)
-        : Math.atan2(at.x, -at.z)
+      return Math.atan2(earth.z - at.z, earth.x - at.x)
     case 'approach':
+    case 'ahead':
       return 0
   }
 }
@@ -77,8 +82,9 @@ function settleSide(d: Destination, scene: Scene, at: Spot, from: CameraPose | n
       return (gap < 0 ? -1 : 1) * F.moonTurn - gap
     }
     case 'beside':
-      return d.host === 'moon' ? -BESIDE_MOON : 0
+      return -BESIDE_MOON
     case 'outward':
+    case 'ahead':
       return 0
     case 'approach': {
       const dx = from ? from.px - at.x : 0
@@ -163,6 +169,73 @@ export function framePose(
   return out
 }
 
+// The comet from ahead (D-127, research R3). Along the picture's x, or its y, the rock (`AROUND` in
+// every direction) and the trail's end must both lie between the free area's two edges. Each edge is
+// a slope from the camera, so the nearest distance at which both fit is one fraction.
+const A = F.ahead
+const AROUND = ROCK_AROUND
+
+/** The nearest distance for a trail's end `q` aside and `deep` behind, between slopes `lo` and `hi`. */
+const fits = (q: number, deep: number, lo: number, hi: number) =>
+  Math.max(
+    (2 * AROUND) / (hi - lo),
+    (q > 0 ? q + AROUND - hi * deep : -q + AROUND + lo * deep) / (hi - lo),
+  )
+/** How far aside the camera then stands, with the spare room split evenly. */
+const middle = (q: number, deep: number, lo: number, hi: number, d: number) =>
+  (Math.min(-AROUND - lo * d, q - lo * (d + deep)) +
+    Math.max(AROUND - hi * d, q - hi * (d + deep))) /
+  2
+
+const free = { left: 0, top: 0, right: 0, bottom: 0 }
+/** The trail's end in the picture seen from `turn`: aside, up and deeper than the rock. */
+const end = { x: 0, y: 0, deep: 0 }
+function trailEnd(turn: number, long: number): void {
+  end.x = Math.cos(turn) * long
+  end.y = Math.sin(turn) * Math.sin(A.rise) * long
+  end.deep = Math.sin(turn) * Math.cos(A.rise) * long
+}
+
+/** The camera for the comet at `at`, swayed by `sway` from its place ahead of it. */
+export function aheadPose(at: Spot, sway: number, view: View, out: CameraPose): CameraPose {
+  freeArea(view.width, view.height, free)
+  const slope = (HALF * 2) / view.height
+  const left = (free.left - view.width / 2) * slope
+  const right = (free.right - view.width / 2) * slope
+  const bottom = (view.height / 2 - free.bottom) * slope
+  const top = (view.height / 2 - free.top) * slope
+  const long = trailReach(at.x, at.z)
+  // One distance for the whole sway, or the picture would seem to breathe.
+  let d: number = F.min
+  for (let i = -1; i <= 1; i++) {
+    trailEnd(A.turn + i * A.sway, long)
+    d = Math.max(d, fits(end.x, end.deep, left, right), fits(end.y, end.deep, bottom, top))
+  }
+  const turn = A.turn + sway
+  trailEnd(turn, long)
+  const aside = middle(end.x, end.deep, left, right, d)
+  const above = middle(end.y, end.deep, bottom, top, d)
+
+  // Away from the sun, and the flank it is seen from: both on the flight plane.
+  const far = Math.hypot(at.x, at.z)
+  const ax = at.x / far
+  const az = at.z / far
+  const flat = Math.cos(A.rise)
+  const up = Math.sin(A.rise)
+  // From the comet to the camera, without the shift; then the picture's right.
+  const hx = -az * Math.cos(turn) - ax * Math.sin(turn)
+  const hz = ax * Math.cos(turn) - az * Math.sin(turn)
+  const rx = hz
+  const rz = -hx
+  out.px = at.x + hx * flat * d + rx * aside - hx * up * above
+  out.py = at.y + up * d + flat * above
+  out.pz = at.z + hz * flat * d + rz * aside - hz * up * above
+  out.lx = out.px - hx * flat * d
+  out.ly = out.py - up * d
+  out.lz = out.pz - hz * flat * d
+  return out
+}
+
 const goal: CameraPose = { px: 0, py: 0, pz: 0, lx: 0, ly: 0, lz: 0 }
 const mix = (a: number, b: number, k: number) => a + (b - a) * k
 
@@ -208,8 +281,11 @@ export function stepLanding(
   const round = L.drift * run.resting
   const drift = sways ? L.lead * Math.sin(round / L.lead) : round
   const k = ease(run.t)
-  const theta = reference(run.dest, scene, at) + run.side - L.turn * (1 - k) + drift
-  framePose(at, run.dest.framing, theta, view, out)
+  if (side === 'ahead') aheadPose(at, A.sway * Math.sin(round / A.sway), view, out)
+  else {
+    const theta = reference(run.dest, scene, at) + run.side - L.turn * (1 - k) + drift
+    framePose(at, run.dest.framing, theta, view, out)
+  }
   if (run.settled || !run.from) return
   Object.assign(goal, out)
   swing(run.from, goal, at, k, out)

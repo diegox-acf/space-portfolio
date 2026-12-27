@@ -841,3 +841,7 @@ Study pages referenced below live in [explorations/](explorations/).
 **D-129 · Small things step aside for the landed comet too** · 2026-12-27 · From `/speckit-analyze` on feature 007; approved by Diego
 - **Why:** the comet crosses the asteroid belt. In a rough measurement, a rock of the belt stood in front of the landed comet in 12 % of the moments on a laptop and 26 % on a phone, sometimes filling much of the screen.
 - **Decided:** while the ship is landed on the comet, everything between the camera and the comet shrinks away and comes back afterwards: the belts' rocks, the experiments' asteroids, mission craft and satellites, as well as the planets of D-127. Nowhere else.
+
+**D-130 · On a phone the flight bar takes at most two rows** · 2026-12-27 · Found while building feature 007; Diego sees it on the preview (T017)
+- **Problem:** under 390 px the bar took three rows, and "plain view" covered the end of the comet's trail. After a shared link, "Start" (D-097) broke letter by letter.
+- **Decided:** on a phone all the bar's buttons wrap together, so "plain view" stands beside Terminal when it doesn't fit above. "Start" stays in one piece. The buttons, their order and their sizes don't change.

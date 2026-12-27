@@ -14,17 +14,17 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Take pictures of the hero's return (rock in flight, trail, impact) at laptop and phone size from today's code, at fixed loop times, and keep them outside the repo for T006
-- [ ] T002 [P] Add the tokens of data-model.md › Tokens (`comet`, `framing.ahead`, `news`) to `tokens/motion.json` with their tests in `tests/unit/tokens.test.ts`; run `pnpm tokens`
+- [x] T001 Take pictures of the hero's return (rock in flight, trail, impact) at laptop and phone size from today's code, at fixed loop times, and keep them outside the repo for T006
+- [x] T002 [P] Add the tokens of data-model.md › Tokens (`comet`, `framing.ahead`, `news`) to `tokens/motion.json` with their tests in `tests/unit/tokens.test.ts`; run `pnpm tokens`
 
 ## Phase 2: Foundational
 
 **Purpose**: one asteroid for the hero and the system. **Blocks US1.** US2 and US3 don't need it.
 
-- [ ] T003 Write a test in `tests/unit/asteroid.test.ts` that pins today's rock points and trail proportions (data-model.md › Asteroid), taken from `src/universe/observatory/rock.ts` and `src/universe/overlay/trail.ts` before they change
-- [ ] T004 Create `src/universe/materials/asteroid.ts` with the rock's shape and the trail's bands and ink edge; T003 passes against it
-- [ ] T005 Make `src/universe/observatory/rock.ts` and `src/universe/overlay/trail.ts` read from it, without copies left behind
-- [ ] T006 Compare with T001's pictures: they must match; run `tests/unit/{loop,observatory-budget}.test.ts` and `tests/e2e/hero.spec.ts`
+- [x] T003 Write a test in `tests/unit/asteroid.test.ts` that pins today's rock points and trail proportions (data-model.md › Asteroid), taken from `src/universe/observatory/rock.ts` and `src/universe/overlay/trail.ts` before they change
+- [x] T004 Create `src/universe/materials/asteroid.ts` with the rock's shape and the trail's bands and ink edge; T003 passes against it
+- [x] T005 Make `src/universe/observatory/rock.ts` and `src/universe/overlay/trail.ts` read from it, without copies left behind
+- [x] T006 Compare with T001's pictures: they must match; run `tests/unit/{loop,observatory-budget}.test.ts` and `tests/e2e/hero.spec.ts`
 
 **Checkpoint**: the hero is unchanged.
 
@@ -33,16 +33,16 @@
 **Goal**: the hero's asteroid flies as `/now`, and landed the whole comet is in view.
 **Independent test**: quickstart 1 to 9, 22 and 23.
 
-- [ ] T007 [P] [US1] Write failing tests in `tests/unit/comet.test.ts`, then `src/universe/logic/comet.ts` (data-model.md › Comet): direction within 1° at 100 moments before and after the sun (SC-001), length growing on the way in and shrinking on the way out, no jump
-- [ ] T008 [P] [US1] Write failing tests in `tests/unit/free-area.test.ts`, then `src/universe/logic/free-area.ts` (data-model.md › Free area): card, sheet, three bar rows under 360 px, never lower than 48 px
-- [ ] T009 [US1] Write failing tests in `tests/unit/system-budget.test.ts`, then rewrite `src/universe/system/comet.ts` as the rock and one mesh of nested cones named `comet-tail` along +X (research R2, contracts/comet.md › The model): 3 draw calls, under 2,000 triangles, the same on every tier, everything freed; add the outline's steadiness at five heights and along the axis (SC-002) to `tests/unit/comet.test.ts`
-- [ ] T010 [US1] Movement in `src/universe/system/comet.ts` (contracts/comet.md › Movement): tumble, tips, bulge from one time value; reduced motion holds it in the next frame; paused time doesn't count
-- [ ] T011 [US1] Write failing tests in `tests/unit/landing.test.ts`, then the framing `ahead` in `src/universe/logic/world.ts` and `src/universe/logic/landing.ts` (data-model.md › Framing, research R3): whole comet in the free area at the 13 sizes, 20 minutes, five start dates (SC-003); distance under 1 % a second; camera in no body; every other place framed as before
-- [ ] T012 [US1] Write failing tests in `tests/unit/landing.test.ts`, then let a body in front of the trail's middle or end step aside in `src/universe/logic/landing.ts` and `src/universe/system/scene.tsx`, Earth included at the comet only (research R4); `src/universe/system/{earth,station,satellites}.ts` respect `hidden`; small things in the way shrink and grow back in `src/universe/system/{belts,craft,satellites}.ts` ([D-129](../../docs/decisions.md)), checked with the real system at 100 moments of the first 20 minutes, laptop and phone (SC-003); the view gets the screen's width and height in `scene.tsx`
-- [ ] T013 [P] [US1] The hard ink edge of every flight label in `app/globals.css` (contracts/comet.md › Labels)
-- [ ] T014 [US1] `tests/e2e/now-comet.spec.ts` for quickstart 2, 3, 5 and 8; the trail's direction in `tests/e2e/real-system.spec.ts`; ten landings (22) in `tests/e2e/failure.spec.ts`
-- [ ] T015 [US1] Look at it: photos in flight from each camera, from behind, landed, near the sun, at both sizes, against the study and the plan's picture; draw calls and triangles (quickstart 23)
-- [ ] T016 [US1] Reviews (TypeScript, React), fixes, commit
+- [x] T007 [P] [US1] Write failing tests in `tests/unit/comet.test.ts`, then `src/universe/logic/comet.ts` (data-model.md › Comet): direction within 1° at 100 moments before and after the sun (SC-001), length growing on the way in and shrinking on the way out, no jump
+- [x] T008 [P] [US1] Write failing tests in `tests/unit/free-area.test.ts`, then `src/universe/logic/free-area.ts` (data-model.md › Free area): card, sheet, two bar rows ([D-130](../../docs/decisions.md)), never lower than 48 px
+- [x] T009 [US1] Write failing tests in `tests/unit/system-budget.test.ts`, then rewrite `src/universe/system/comet.ts` as the rock and one mesh of nested cones named `comet-tail` along +X (research R2, contracts/comet.md › The model): 3 draw calls, under 2,000 triangles, the same on every tier, everything freed; add the outline's steadiness at five heights and along the axis (SC-002) to `tests/unit/comet.test.ts`
+- [x] T010 [US1] Movement in `src/universe/system/comet.ts` (contracts/comet.md › Movement): tumble, tips, bulge from one time value; reduced motion holds it in the next frame; paused time doesn't count
+- [x] T011 [US1] Write failing tests in `tests/unit/landing.test.ts`, then the framing `ahead` in `src/universe/logic/world.ts` and `src/universe/logic/landing.ts` (data-model.md › Framing, research R3): whole comet in the free area at the 13 sizes, 20 minutes, five start dates (SC-003); distance under 1 % a second; camera in no body; every other place framed as before
+- [x] T012 [US1] Write failing tests in `tests/unit/{aside,comet-clear}.test.ts`, then let a body in front of the trail step aside in `src/universe/logic/aside.ts` and `src/universe/system/scene.tsx`, Earth included at the comet only (research R4); `src/universe/system/{earth,station,satellites}.ts` respect `hidden`; small things in the way shrink and grow back in `src/universe/system/{belts,craft,satellites}.ts` ([D-129](../../docs/decisions.md)), checked with the real system at 100 moments of the first 20 minutes, laptop and phone (SC-003); the view gets the screen's width and height in `scene.tsx`
+- [x] T013 [P] [US1] The hard ink edge of every flight label in `app/globals.css` (contracts/comet.md › Labels)
+- [x] T014 [US1] `tests/e2e/now-comet.spec.ts` for quickstart 2, 3, 5 and 8; the trail's direction in `tests/e2e/real-system.spec.ts`; ten landings (22) in `tests/e2e/failure.spec.ts`
+- [x] T015 [US1] Look at it: photos in flight from each camera, from behind, landed, near the sun, at both sizes, against the study and the plan's picture; draw calls and triangles (quickstart 23)
+- [x] T016 [US1] Reviews (TypeScript, React), fixes, commit
 - [ ] T017 [US1] **Gate:** push with Diego's OK; Diego tries the comet on the preview, on a laptop and a phone
 
 **Checkpoint**: the comet has its final look and view.

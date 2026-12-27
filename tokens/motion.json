@@ -148,8 +148,16 @@
       "shift": 0.33,
       "raise": -0.06,
       "phoneRaise": 0.59
-    }
+    },
+    "ahead": { "turn": 0.95, "rise": 0.42, "sway": 0.15 }
   },
+  "comet": {
+    "tumble": 32000,
+    "stretch": { "every": 13000, "amount": 0.05 },
+    "bulge": { "every": 11000, "amount": 0.26 },
+    "aside": 300
+  },
+  "news": { "wait": 2000, "stay": 8000 },
   "pointing": {
     "grow": 1.06,
     "minReach": 14,

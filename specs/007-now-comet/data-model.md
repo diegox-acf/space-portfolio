@@ -19,7 +19,7 @@ Half-widths and the edge are shares of the rock's radius, lengths of the trail's
 | Name | Value | From |
 |---|---|---|
 | Rock radius | 0.6 | study |
-| Rock with its outline | 0.8 | study; what the view keeps free |
+| Rock with its bumps and outline | 0.83 | the rock's farthest point; what the view keeps free |
 | Trail length at distance `r` | `0.8 × clamp(300 / r, 4, 12)`: 3.2 to 9.6 | study |
 | Direction | from the sun through the comet | FR-002 |
 
@@ -40,7 +40,7 @@ The path, its reach and what a pointer can hit don't change.
 
 `View` gains the screen's `width` and `height` in px.
 
-**In the way** (`logic/landing.ts`, only while landed on the comet): a body, a rock, a craft or a satellite is in the way when it touches the space between the camera and the rock or the trail. It fades by size in `comet.aside`, 300 ms, both ways.
+**In the way** (`logic/aside.ts`, rings included, only while landed on the comet): a body, a rock, a craft or a satellite is in the way when it touches the space between the camera and the rock or the trail. It fades by size in `comet.aside`, 300 ms, both ways.
 
 ## Free area (`logic/free-area.ts`)
 
@@ -49,7 +49,7 @@ The path, its reach and what a pointer can hit don't change.
 | Screen | Left | Top | Right | Bottom |
 |---|---|---|---|---|
 | Card on the right (from 640 px wide) | 40 | the bar + 32 | the card's left edge − 32 | height − 40 |
-| Sheet | 16 | bar rows + 16 (2 rows, 3 under 360 px) | width − 16 | 30 % of the height − 10 |
+| Sheet | 16 | the bar's two rows + 8 (D-130) | width − 16 | 30 % of the height − 10 |
 
 **Rule:** never lower than 48 px, so the view stays finite on screens where the sheet covers everything.
 

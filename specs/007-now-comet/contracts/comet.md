@@ -23,7 +23,7 @@ A change of the setting applies in the next frame. Paused, hidden or under the t
 
 - From ahead and a little above; the rock in front, the trail running away behind it, up and to the right.
 - The rock with its outline and the trail with its longest tip lie inside the [free area](../data-model.md) at every moment.
-- The distance changes by less than 1 % a second. The camera sways by 0.15 rad around the comet; with reduced motion not at all.
+- The distance along the view, and so the rock's size on screen, changes by less than 1 % a second. The camera sways by 0.15 rad around the comet; with reduced motion not at all.
 - The swoop, take-off, card, address, focus and announcements: feature 004's contracts, unchanged.
 - A planet or the Moon in front of the rock or the trail steps out of view until it has passed. At the comet this includes Earth, with its station and satellites, and every small thing: rocks of the belts, the experiments' asteroids, mission craft. They shrink away in 0.3 s and grow back; a hidden destination keeps its place in the autopilot. The sun is always behind the camera.
 

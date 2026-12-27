@@ -32,9 +32,9 @@ export interface Framing {
   radius: number
   /** The closest the camera sits, in world units. */
   min: number
-  /** Where from: Earth's sunlit side, beside the lander or the comet's tail, away from Earth, or
-   * the side the camera came from. */
-  side: 'sunlit' | 'beside' | 'outward' | 'approach'
+  /** Where from: Earth's sunlit side, beside the lander, away from Earth, the side the camera came
+   * from, or ahead of the comet (feature 007). */
+  side: 'sunlit' | 'beside' | 'outward' | 'approach' | 'ahead'
   /** The black hole has a frame of its own (feature 006, void-dom.md). */
   hole?: true
 }
@@ -156,7 +156,7 @@ export function buildWorld(lists: WorldLists): Destination[] {
       case 'Now':
         return [
           make('comet', LAYOUT.comet.radius, {
-            framing: { radius: 2.6, min: F.min, side: 'beside' },
+            framing: { radius: LAYOUT.comet.radius, min: F.min, side: 'ahead' },
           }),
         ]
       case 'Extras':

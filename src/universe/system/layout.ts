@@ -46,7 +46,11 @@ export const LAYOUT = {
     perihelion: 200,
     perihelionIn: 1.4,
     nearest: 0.25,
+    /** What a pointer can hit and the prompt counts from; the rock itself is `rock`. */
     radius: 0.9,
+    rock: 0.6,
+    /** `share` of `grows` / its distance from the sun, between the two. */
+    trail: { grows: 300, shortest: 4, longest: 12, share: 0.8 },
   },
   /**
    * Far beyond the system, in the real direction of the galactic centre (ecliptic, degrees). Its

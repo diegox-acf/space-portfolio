@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { experiments, extras, projects, roles, stack } from '../../content/index.ts'
-import { motion } from '../../tokens/generated/tokens.ts'
+import { layout, motion } from '../../tokens/generated/tokens.ts'
 import type { CameraPose } from '../../src/universe/logic/cameras.ts'
 import {
   blocksView,
@@ -12,16 +12,26 @@ import {
   type Scene,
   type View,
 } from '../../src/universe/logic/landing.ts'
+import { createClocks } from '../../src/universe/logic/clocks.ts'
+import { ROCK_AROUND, trailReach } from '../../src/universe/logic/comet.ts'
+import { freeArea } from '../../src/universe/logic/free-area.ts'
 import { createPlaces } from '../../src/universe/logic/places.ts'
 import { buildScenery, buildWorld, type Destination } from '../../src/universe/logic/world.ts'
 import { BODIES } from '../../src/universe/system/bodies.ts'
+import { LAYOUT } from '../../src/universe/system/layout.ts'
 
 // data-model.md › Framing, research R6: the landing camera as a pure timetable.
 const lists = { projects, experiments, extras, roles, stack }
 const world = buildWorld(lists)
 const DATE = Date.UTC(2026, 11, 24, 12)
-const LAPTOP: View = { aspect: 1280 / 800, phone: false }
-const PHONE: View = { aspect: 390 / 844, phone: true }
+const viewOf = (width: number, height: number): View => ({
+  aspect: width / height,
+  phone: width < layout.breakpoint.card,
+  width,
+  height,
+})
+const LAPTOP = viewOf(1280, 800)
+const PHONE = viewOf(390, 844)
 const linear = (t: number) => t
 
 const by = (kind: Destination['kind']) => world.find((d) => d.kind === kind)!
@@ -60,10 +70,13 @@ const settle = (run: LandingRun, scene: Scene, view = LAPTOP) => {
   return out
 }
 
+/** The black hole and the comet have a view of their own (D-119, D-127). */
+const OWN_VIEW = new Set(['/dev/null', '/now'])
+
 describe('the framing F1 (D-087)', () => {
   test('on a laptop every destination sits left of centre, at mid height', () => {
     const scene = sceneAt()
-    for (const d of world.filter((w) => w.id !== '/dev/null')) {
+    for (const d of world.filter((w) => !OWN_VIEW.has(w.id))) {
       const at = onScreen(settle(land(scene, d), scene), spotOf(scene, d), LAPTOP)
       expect(at.x, d.id).toBeGreaterThan(-0.5)
       expect(at.x, d.id).toBeLessThan(-0.3)
@@ -73,7 +86,7 @@ describe('the framing F1 (D-087)', () => {
 
   test('on a phone it sits above the sheet, in the middle, and further away', () => {
     const scene = sceneAt()
-    for (const d of world.filter((w) => w.id !== '/dev/null')) {
+    for (const d of world.filter((w) => !OWN_VIEW.has(w.id))) {
       const at = onScreen(settle(land(scene, d), scene, PHONE), spotOf(scene, d), PHONE)
       expect(Math.abs(at.x), d.id).toBeLessThan(0.05)
       expect(at.y, d.id).toBeGreaterThan(0.35)
@@ -232,6 +245,105 @@ describe('the timetable', () => {
     const scene = sceneAt()
     const run = createLanding(by('earth'), scene, null)
     expect(run).toMatchObject({ shipGone: true, cardOpen: true, settled: true })
+  })
+})
+
+describe('the comet, seen from ahead (feature 007, D-127)', () => {
+  const comet = by('comet')
+
+  // SC-003: 13 screens, the first 20 minutes, five start dates.
+  const SCREENS = [
+    [1280, 800],
+    [1366, 768],
+    [1920, 1080],
+    [1024, 768],
+    [768, 1024],
+    [640, 800],
+    [844, 390],
+    [412, 839],
+    [393, 659],
+    [390, 844],
+    [375, 553],
+    [360, 640],
+    [320, 568],
+  ] as const
+  const DATES = ['2026-12-27', '2027-03-15', '2027-07-01', '2027-10-10', '2028-02-01']
+
+  test.each(SCREENS)('all of it in the free part of a %i × %i screen', (width, height) => {
+    const view = viewOf(width, height)
+    const free = freeArea(width, height)
+    for (const start of DATES) {
+      const date = Date.parse(start)
+      const clocks = createClocks(date)
+      const scene = sceneAt(date)
+      const run = createLanding(comet, scene, null)
+      const out = pose()
+      let last = 0
+      for (let s = 0; s <= 1200; s += 2) {
+        if (s) clocks.step(2, false)
+        scene.update(clocks.planetDate, clocks.localDate)
+        stepLanding(run, s ? 2 : 0, linear, scene, view, false, out)
+        const at = spotOf(scene, comet)
+        const where = `${start}, ${s} s`
+        const px = (p: { x: number; y: number; z: number }) => {
+          const seen = onScreen(out, p, view)
+          expect(seen.depth, where).toBeGreaterThan(0.5)
+          return { x: ((seen.x + 1) / 2) * width, y: ((1 - seen.y) / 2) * height, seen }
+        }
+        const inside = (x: number, y: number, what: string) => {
+          expect(x, `${what}, ${where}`).toBeGreaterThan(free.left - 0.5)
+          expect(x, `${what}, ${where}`).toBeLessThan(free.right + 0.5)
+          expect(y, `${what}, ${where}`).toBeGreaterThan(free.top - 0.5)
+          expect(y, `${what}, ${where}`).toBeLessThan(free.bottom + 0.5)
+        }
+        const middle = px(at)
+        const half =
+          ((ROCK_AROUND / middle.seen.depth) * height) /
+          2 /
+          Math.tan((motion.cameras.fov * Math.PI) / 360)
+        inside(middle.x - half, middle.y - half, 'rock')
+        inside(middle.x + half, middle.y + half, 'rock')
+        const far = Math.hypot(at.x, at.z)
+        const tip = trailReach(at.x, at.z)
+        const end = px({ x: at.x * (1 + tip / far), y: at.y, z: at.z * (1 + tip / far) })
+        inside(end.x, end.y, 'trail')
+        // From ahead: the rock in front, the trail away behind it, up and to the right.
+        expect(end.seen.depth, where).toBeGreaterThan(middle.seen.depth)
+        expect(end.x, where).toBeGreaterThan(middle.x)
+        expect(end.y, where).toBeLessThan(middle.y)
+        // It keeps its size (its depth changes by under 1 % a second) and stays out of everything.
+        const { depth } = middle.seen
+        if (last) expect(Math.abs(depth / last - 1), where).toBeLessThan(0.02)
+        last = depth
+        expect(Math.hypot(out.px, out.py, out.pz), where).toBeGreaterThan(LAYOUT.sun.radius + 3)
+        for (const [id, body] of Object.entries(BODIES)) {
+          const b = scene.places.bodies[id as keyof typeof BODIES]
+          const gap = Math.hypot(out.px - b.x, out.py - b.y, out.pz - b.z)
+          expect(gap, `${id}, ${where}`).toBeGreaterThan(body.size + 0.3)
+        }
+      }
+    }
+  })
+
+  test('it swoops there like everywhere, and stands still under reduced motion', () => {
+    const scene = sceneAt()
+    const run = land(scene, comet)
+    const out = pose()
+    stepLanding(run, 0, linear, scene, LAPTOP, false, out)
+    expect(out.px).toBeCloseTo(far.px, 9)
+    settle(run, scene)
+    const calm = pose()
+    stepLanding(run, 3, linear, scene, LAPTOP, true, calm)
+    const later = pose()
+    stepLanding(run, 3, linear, scene, LAPTOP, true, later)
+    expect(later).toEqual(calm)
+  })
+
+  test('a sheet over nearly the whole screen still gives a view', () => {
+    const scene = sceneAt()
+    const out = pose()
+    stepLanding(createLanding(comet, scene, null), 0, linear, scene, viewOf(600, 260), false, out)
+    for (const value of Object.values(out)) expect(Number.isFinite(value)).toBe(true)
   })
 })
 
