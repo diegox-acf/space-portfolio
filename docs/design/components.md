@@ -55,7 +55,7 @@ Full name (the `h1`: small caps, `sun`, letter-spaced) above the wordmark **DIEG
 | Area | Content |
 |---|---|
 | Top left | Mission patch (small) + "Diegox"; acts as the Observatory button |
-| Top right | Autopilot, Terminal `>_`, Plain view, Mute, and a small menu with the ship-cursor and reduced-motion switches |
+| Top right | Autopilot, Camera, Terminal `>_`, Plain view and, where there is a mouse, the `···` Settings menu ([D-133](../decisions.md)). Mute arrives with feature 10 |
 | Bottom centre | Context prompt ("Press E to land" / Land button), first-flight hints |
 | Screen edge | Optional off-screen indicator for the nearest or chosen destination |
 
@@ -159,7 +159,16 @@ Single-line field with a monospace placeholder ("type anything; the void will ta
 
 ## Settings menu
 
-The `···` HUD button opens a cream paper panel (as the autopilot) headed "Settings": one row per switch, text on the left, switch on the right.
+The `···` HUD button opens a cream paper panel (as the autopilot) headed "Settings": one row per switch, text on the left, switch on the right. It holds the ship-cursor and reduced-motion switches, and is only there where there is a mouse ([D-133](../decisions.md)).
+
+## Ship cursor
+
+The picked render is [space-cursor-study.html](../explorations/space-cursor-study.html) ([D-022](../decisions.md), [D-131](../decisions.md)).
+
+- **Rocket:** 33 px long, nose on the click point; `cream` body, `red` fins, `teal` window, `orange` flame, `ink` outline.
+- **Docking ring:** 24 px, dashed `sun` on a solid `ink` ring, around the nose. A click stamps the same ring once, growing and fading.
+- **Aiming mark:** the reticle made small, 22 px: a ring, four ticks and a dot, `sun` on `ink`.
+- One of them at a time, never together with the system pointer. Text fields keep the system's text pointer.
 
 ## Plain view layout
 
@@ -167,7 +176,7 @@ Built from what is approved ([D-052](../decisions.md)): the layout of drafts scr
 
 - **Page:** the navy `sky` with paper grain, as in the site mock. Content sits on cream paper cards; text directly on navy is `cream` (13.5:1), section labels `orange` label caps (6.7:1).
 - **Header:** the patch and "Diegox" lead home. Page links on the right: Projects, Experience, About, Contact and Map on a laptop; Map only on a phone ([D-042](../decisions.md)). From feature 05 a `>_` button opens the terminal: "`>_` Terminal" on a laptop, only the icon on a phone ([D-105](../decisions.md)). Cream text and a 3 px cream line under it; the current page has the 4 px `orange` bar. "Enter the universe" joins the links in feature 02; under 900 px it shows only "Enter" ([D-113](../decisions.md), [D-115](../decisions.md)). The header stays on one row from 320 px up.
-- **Footer:** navy, with a 3 px cream line above it; contact, map and colophon links, the reduced-motion switch, and the ship-cursor toggle from feature 08.
+- **Footer:** navy, with a 3 px cream line above it; contact, map and colophon links, the reduced-motion switch and, where there is a mouse, the ship-cursor switch from feature 08.
 
 - **Grid:** item cards in 3 columns on a laptop (screen 10), one full-width column under 760 px (FR-012).
 - **Item pages:** the full card. A project page ends with **Next project →**: the next older project, and the oldest leads to the newest. Take off is universe-only ([D-054](../decisions.md)).

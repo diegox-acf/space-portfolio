@@ -58,7 +58,7 @@ The playable layer: warp from the Observatory into a small retro-poster solar sy
 - Open the first time (with the controls hint), then folds into a corner button. Fully keyboard-operable (arrow keys, Enter, Esc).
 
 **HUD (DOM)**
-- Top: Observatory, Autopilot, Camera view ([D-073](../decisions.md)), Terminal (`>_`), Plain view. Mute arrives with feature 10, with sound.
+- Top: Observatory, Autopilot, Camera view ([D-073](../decisions.md)), Terminal (`>_`), Plain view. Feature 08 adds the `···` Settings menu where there is a mouse ([D-133](../decisions.md)). Mute arrives with feature 10, with sound.
 - First-flight hint for controls; the newest planet pulses until the visitor's first Land in this visit (not stored).
 - Optional "nearest destination" indicator at the screen edge for off-screen targets.
 
@@ -67,7 +67,7 @@ The playable layer: warp from the Observatory into a small retro-poster solar sy
 - **Terminal** (until feature 05) and **Land** (until feature 04) park the flight and open the plain page; Back returns to the flight where it was ([D-081](../decisions.md)).
 - The last destination (or position) is stored locally; the hero's **Continue flight** skips the warp and flies there.
 
-**Cursor ship hand-off ([D-029](../decisions.md)):** on Launch, the cursor rocket flies into the scene and becomes the ship you pilot. If feature 08 isn't built yet, the ship simply appears.
+**Cursor ship hand-off ([D-029](../decisions.md)):** on Launch, the cursor rocket flies into the scene and becomes the ship you pilot. If feature 08 isn't built yet, the ship simply appears. Built by feature 08 ([D-132](../decisions.md)).
 
 ## Acceptance criteria
 

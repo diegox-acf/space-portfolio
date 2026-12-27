@@ -31,5 +31,5 @@
 
 ## Notes
 
-- Checked 2026-12-27: all items pass. The three open choices each have a suggested answer in the spec, so nothing is marked for clarification; two of them are visual and wait for a comparison page.
+- Checked 2026-12-27: all items pass. Checked again after Diego's picks (D1, L2, F2, A1, S1; D-131 to D-133): all items still pass and no choice is open.
 - Pixels, frame rate, kilobytes and palette names are the project's own budgets and tokens (constitution III and V), not a choice of technology.

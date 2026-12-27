@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ship cursor study · feature 08</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&display=swap">
+<style>
+  :root{
+    --sky:#141c38;--horizon:#2f3f6e;--hill:#0a0e1f;--cream:#f3e6c8;--paper:#fff7e6;--orange:#f08a3c;--sun:#ffd27a;
+    --red:#d9483b;--teal:#3fb8b0;--ink:#141a2e;--void:#05060c;--oink:#9a4310;--rink:#a3301f;--muted:#57545f;
+    --slide:cubic-bezier(.2,.7,.2,1);--arrive:cubic-bezier(.2,1.25,.35,1);--mono:ui-monospace,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#e9e4da;color:#1d1d24;font:15px/1.5 system-ui,"Segoe UI",sans-serif}
+  .wrap{max-width:1840px;margin:0 auto;padding:28px 22px 80px}
+  h1{font-size:28px;margin:0 0 6px} h2{font-size:20px;margin:34px 0 8px}
+  p{margin:0 0 8px;max-width:1000px} .mut{color:#57545f}
+  code,kbd{font:600 13px var(--mono);background:#fff;border:1px solid #cfc8ba;border-radius:5px;padding:1px 5px}
+  .opts{position:sticky;top:0;z-index:90;background:#e9e4da;padding:10px 0;border-bottom:1.5px solid #1d1d24;margin:14px 0 14px}
+  .opts>div{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center} .opts>div+div{margin-top:8px}
+  fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:5px;align-items:center} legend{float:left;font-weight:700;font-size:13px;margin-right:7px;padding:0}
+  .opts button,.bar button{font:600 13px system-ui,sans-serif;min-height:34px;padding:0 12px;border-radius:999px;border:1.5px solid #1d1d24;background:#fff;color:#1d1d24;cursor:pointer}
+  .opts button[aria-pressed=true]{background:#1d1d24;color:#fff} .tabs button{font-weight:800;border-radius:9px}
+  .opts label{font-size:13px;font-weight:600;display:inline-flex;gap:6px;align-items:center;min-height:32px}
+  #about{background:#fff;border:1.5px solid #1d1d24;border-radius:12px;padding:12px 16px;margin:0 0 14px;max-width:1240px} #about b.k{color:#b01549} #about p:last-child{margin:0}
+  .bar{display:flex;gap:8px;margin:0 0 8px;align-items:center} .bar button.go{background:var(--orange)}
+  table{border-collapse:collapse;background:#fff;max-width:1240px} td,th{border:1.5px solid #1d1d24;padding:8px 11px;text-align:left;vertical-align:top;font-size:14px}
+  #touch{display:none;background:#fff;border:2px solid #b01549;border-radius:10px;padding:10px 14px;margin:0 0 12px;font-weight:600} @media not all and (hover:hover) and (pointer:fine){#touch{display:block}}
+
+  /* ---------- the stage: a laptop screen, drawn 1:1 ---------- */
+  .stage{position:relative;height:clamp(600px,calc(100vh - 140px),720px);scroll-margin-top:136px;border-radius:12px;overflow:hidden;color:var(--cream);background:linear-gradient(var(--sky) 38%,var(--horizon));outline:0;user-select:none}
+  #fs:fullscreen .stage{height:100vh;border-radius:0}
+  .stage.ship,.stage.ship *{cursor:none!important} .stage.ship input[type=text]{cursor:text!important}
+  .stage canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none} .area{position:absolute;inset:0;touch-action:none}
+  .grain{position:absolute;inset:0;z-index:50;pointer-events:none;opacity:.13;mix-blend-mode:overlay;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.4 -.3'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E")}
+  .stage .ui{display:none} .stage[data-v=hero] .ui.hero,.stage[data-v=flight] .ui.flight,.stage[data-v=page] .ui.page{display:block}
+  .btn{font:800 14px system-ui,sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:3px solid var(--ink);background:var(--cream);color:var(--ink);box-shadow:0 4px 0 var(--ink);white-space:nowrap;display:inline-flex;align-items:center;gap:9px;cursor:pointer} .btn.pri{background:var(--orange)} .btn.nav{background:var(--sky);color:var(--cream);border-color:var(--cream);box-shadow:0 4px 0 var(--void)}
+  .btn:not(:disabled):hover{transform:translateY(-2px);text-shadow:2px 0 0 rgba(217,72,59,.55),-2px 0 0 rgba(63,184,176,.55)} .btn:not(:disabled):active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)} .btn:disabled{border-style:dashed;background:transparent;box-shadow:none;color:var(--muted);cursor:default}
+  .stage :is(a,button,input):focus-visible{outline:3px dashed var(--sun);outline-offset:2px} .paper :is(a,button,input):focus-visible{outline-color:var(--oink)}
+  .stage a{color:inherit;font-weight:700;text-underline-offset:3px;cursor:pointer} .stage a:hover{text-decoration-thickness:2.5px}
+
+  /* hero */
+  .hero .nm{position:absolute;left:144px;top:220px;font:800 14px system-ui;letter-spacing:.2em;color:var(--sun)} .hero .wm{position:absolute;left:140px;top:248px;font:900 118px/1 system-ui;letter-spacing:-.02em;text-shadow:5px 5px 0 var(--red);display:flex;align-items:center} .hero .wm svg{width:78px;height:78px;margin-left:6px}
+  .hero .tg{position:absolute;left:144px;top:374px;font-size:19px;line-height:1.35} .hero .tg b{font:700 17px var(--mono)} .hero .acts{position:absolute;left:144px;top:525px;display:flex;gap:14px;align-items:center}
+  .hill{position:absolute;left:0;right:0;bottom:0;width:100%;height:240px;pointer-events:none}
+
+  /* the flight bar */
+  .fbar{position:absolute;left:0;right:0;top:0;z-index:6;display:flex;gap:8px;padding:12px;align-items:center;pointer-events:none} .fbar>*{pointer-events:auto} .fbar .home{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding-right:8px;font:900 16px system-ui;margin-right:auto;background:var(--sky);border-radius:999px} .home svg{width:36px;height:36px}
+  .pill{font:700 14px var(--mono);min-height:44px;min-width:44px;padding:0 13px;border-radius:999px;border:2px solid var(--cream);background:var(--sky);color:var(--cream);cursor:pointer} .pill[aria-expanded=true]{background:var(--cream);color:var(--ink)} .pill:disabled{color:#8d8a86;border-color:#8d8a86;cursor:default} .pill.lnk{border-color:transparent;text-decoration:underline;text-underline-offset:3px}
+  .panel{position:absolute;right:12px;top:68px;width:280px;z-index:7;background:var(--cream);color:var(--ink);border:3px solid var(--ink);border-radius:14px;box-shadow:6px 6px 0 var(--ink);padding:12px 14px} .panel[hidden]{display:none} .panel h3{margin:0 0 4px;font:900 21px system-ui} .panel .row{all:unset;box-sizing:border-box;display:block;width:100%;padding:9px 10px;border-radius:8px;font:600 14px var(--mono);cursor:pointer} .panel .row:hover{background:#f6c99b}
+  .sw{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;font-weight:700;font-size:15px;cursor:pointer} .sw input{appearance:none;position:relative;flex:none;width:48px;height:28px;margin:0;border:3px solid currentColor;border-radius:999px;cursor:pointer;color:inherit} .sw input::before{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:currentColor;display:grid;place-items:center;font-size:11px;line-height:1;color:inherit;transition:transform .16s var(--arrive)} .sw input:checked{background:var(--orange)} .sw input:checked::before{content:"✦";background:var(--ink);color:var(--sun);transform:translateX(19px)}
+  .ret{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4;overflow:hidden} .u{fill:none;stroke:var(--ink);stroke-width:6;stroke-linecap:round;vector-effect:non-scaling-stroke} .o{fill:none;stroke:var(--sun);stroke-width:2;stroke-linecap:round;vector-effect:non-scaling-stroke}
+  .lab{position:absolute;left:0;top:0;z-index:5;pointer-events:none;background:var(--cream);color:var(--ink);border:3px solid var(--ink);border-radius:10px;box-shadow:4px 4px 0 var(--ink);padding:3px 12px;white-space:nowrap;visibility:hidden} .lab b{display:block;font-size:15px} .lab span{font-size:12px}
+  .hint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:3;font:600 13px var(--mono);background:var(--sky);padding:3px 10px;border-radius:6px;white-space:nowrap;pointer-events:none}
+
+  /* the landing card */
+  .card{position:absolute;right:20px;top:70px;width:410px;max-height:calc(100% - 94px);z-index:8;background:var(--cream);color:var(--ink);border:3px solid var(--ink);border-radius:14px;box-shadow:6px 6px 0 var(--ink);display:flex;flex-direction:column;user-select:text} .card[hidden]{display:none} .card .in{padding:15px 17px 8px;overflow:auto} .kick{font:800 12px system-ui;letter-spacing:.1em;color:var(--oink);text-transform:uppercase} .card h3,.pcard h3{margin:0;font:900 26px/1.15 system-ui} .meta{color:var(--muted);font-size:14px;margin:2px 0 9px} .slot{border:2px dashed var(--ink);border-radius:10px;height:150px;display:grid;place-items:center;font:600 13px var(--mono);color:var(--muted);margin:8px 0} .card footer{border-top:2px solid var(--ink);padding:10px 14px 13px;display:flex;gap:9px} ul.hl{list-style:none;margin:4px 0 8px;padding:0} ul.hl li::before{content:"✦ ";color:var(--oink)}
+
+  /* plain page */
+  .page{position:absolute;inset:0;background:var(--sky);overflow:auto;user-select:text} .pin{max-width:1010px;margin:0 auto;padding:0 20px 20px} .page header{display:flex;align-items:center;gap:22px;height:66px;border-bottom:3px solid var(--cream);font-size:14.5px} .page header .h{display:flex;align-items:center;gap:9px;font-weight:900;font-size:16px;margin-right:auto} .page header svg{width:36px;height:36px}
+  .cols{display:grid;grid-template-columns:1.55fr 1fr;gap:26px;margin-top:26px;align-items:start} .pcard{background:var(--cream);color:var(--ink);border:3px solid var(--ink);border-radius:14px;box-shadow:6px 6px 0 var(--void);padding:16px 18px} .pcard .rw{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px} .chip{border:2px solid var(--ink);background:var(--paper);border-radius:999px;padding:1px 10px;font-weight:700;font-size:13px;display:inline-block;margin:0 5px 5px 0}
+  .fld{width:100%;height:44px;border:3px solid var(--ink);border-radius:10px;background:var(--paper);color:var(--ink);font:16px var(--mono);padding:0 12px} .pft{border-top:3px solid var(--cream);margin-top:28px;padding-top:14px;display:flex;gap:26px;flex-wrap:wrap;align-items:center;font-size:14.5px} .pft .sw{gap:12px} .pft .fst{display:flex;gap:18px;margin-right:auto}
+
+  /* terminal: the picked console, simplified */
+  .tov{position:absolute;inset:0;z-index:30;background:rgba(16,22,45,.55)} .tov[hidden]{display:none} .t4{position:absolute;left:28px;bottom:22px;width:min(800px,calc(100% - 56px));background:var(--cream);border:3px solid var(--ink);border-radius:22px;box-shadow:6px 6px 0 rgba(0,0,0,.35);padding:14px} .bz{background:#dccca6;border:3px solid var(--ink);border-radius:18px;padding:10px}
+  .scr{position:relative;height:400px;border:3px solid var(--ink);border-radius:26px/32px;background:#170e03;overflow:hidden;padding:14px 22px;font:21px/25px "VT323",var(--mono);color:#ffb347;text-shadow:0 0 1px #ffb347,0 0 9px rgba(255,150,30,.5);user-select:text;white-space:pre-wrap} .scr::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(180deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px)} .scr b{color:#ffe2a8;font-weight:400} .scr .cl{display:flex;gap:9px} .scr input{all:unset;flex:1;font:inherit;color:inherit;cursor:text}
+  .chs{margin-top:10px;background:var(--orange);border:3px solid var(--ink);border-radius:12px;padding:8px 12px;display:flex;gap:8px} .chs button{font:700 13px var(--mono);min-height:34px;padding:0 12px;border:2px solid var(--ink);border-radius:999px;background:var(--paper);color:var(--ink);cursor:pointer} .chs button:hover{background:var(--sun)} .chs .off{margin-left:auto;background:var(--red);color:var(--paper)}
+
+  /* ---------- the pointer ---------- */
+  #cur{position:fixed;inset:0;z-index:1000;pointer-events:none;overflow:hidden} #cur>*{position:absolute;left:0;top:0} #cur svg{overflow:visible;width:1px;height:1px;visibility:hidden} #cur svg.on{visibility:visible}
+  .ring{opacity:0;transition:opacity .15s} .dock .ring{opacity:1} .rl{animation:dash 1.1s linear infinite} .calm .rl{animation:none} @keyframes dash{to{stroke-dashoffset:-14.6}}
+  .dot{width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;border:1.5px solid var(--ink);opacity:0} .stamp{width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;opacity:0} .stamp::before,.stamp::after{content:"";position:absolute;inset:0;border-radius:50%} .stamp::before{border:5.5px solid var(--ink)} .stamp::after{border:2.5px dashed var(--sun);inset:1.5px} .d0 .stamp::before{display:none} .stamp.go{animation:stamp .45s var(--slide) forwards} @keyframes stamp{0%{transform:scale(.3);opacity:1}100%{transform:scale(1.7);opacity:0}}
+
+  /* stills */
+  .stills{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:12px} .still{border:1.5px solid #1d1d24;border-radius:10px;overflow:hidden;background:#fff;font-size:13px} .still b,.still span{display:block;padding:0 10px} .still b{padding-top:7px} .still span{padding-bottom:8px;color:#57545f} .still .pic{display:grid;grid-template-columns:1fr 1fr 1fr} .still svg{display:block;width:100%;height:92px} .still.on{outline:4px solid #b01549}
+</style>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js" } }
+</script>
+</head>
+<body>
+<div class="wrap">
+  <h1>The ship cursor: docking, the launch and the pointer in flight</h1>
+  <p>The rocket itself is already picked: V2, from the motion study (D-022), with the same drawing, size and movement here. This page settles what was never drawn. Pick a moment, try its options, and <b>move your own mouse over the screen below</b>. It is a laptop screen at real size; "Full screen" shows it alone.</p>
+  <div id="touch">This needs a mouse or a trackpad. On a touch screen, use the still pictures further down.</div>
+  <div class="opts"><div class="tabs" id="tabs"></div><div id="opts"></div></div>
+  <div id="about" aria-live="polite"></div>
+  <div class="bar"><button class="go" id="again">↺ Start this moment again</button><button id="full">Full screen</button></div>
+  <div id="fs"><div class="stage" id="stage" tabindex="0" aria-label="Laptop screen"></div><div id="cur" aria-hidden="true"></div></div>
+  <h2>Side by side, three times as big</h2>
+  <p class="mut">Each on the page's navy, on a cream card and on an orange button. What you have selected above is framed.</p>
+  <div class="stills" id="stills"></div>
+  <h2>The questions</h2>
+  <table id="qs"></table>
+  <h2>Simplified on this page</h2>
+  <ul>
+    <li>The solar system has a few places only, and the ship's flight is a short version. The real ones are built and don't change.</li>
+    <li>The hero's name isn't eaten here, and its small planets and constellations are missing.</li>
+    <li>The terminal's commands only print a line.</li>
+    <li>The site keeps the normal pointer while a page is loading. This page doesn't show that.</li>
+  </ul>
+</div>
+<script type="module">
+import * as THREE from 'three';
+
+/* ============ palette, options ============ */
+const H = { sky:'#141c38', horizon:'#2f3f6e', hill:'#0a0e1f', cream:'#f3e6c8', ink:'#141a2e', void:'#05060c', orange:'#f08a3c', sun:'#ffd27a', red:'#d9483b', teal:'#3fb8b0', oink:'#9a4310', paper:'#fff7e6', tealInk:'#1d6f69' };
+const $ = (s, r = document) => r.querySelector(s), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.innerHTML = x; return e; };
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t;
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const inOut = (p) => (p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2);
+const wrapA = (a) => Math.atan2(Math.sin(a), Math.cos(a)), mixA = (a, b, t) => a + wrapA(b - a) * t, DEG = 180 / Math.PI;
+
+const MOMENTS = {
+  page: { name: '1 · On a page', rows: ['d'], text: 'A plain page, with dark and light surfaces. Move fast, stop, hover the links and buttons, click, select text, and go over the text field. <b>The switches in the footer work.</b>' },
+  launch: { name: '2 · Launch', rows: ['l'], text: 'The hero. Drift toward the black hole first: the rocket turns to it and stretches. Then <b>click Launch</b>. Afterwards, "Diegox" at the top left brings you back.' },
+  flight: { name: '3 · In flight', rows: ['f', 'a', 's'], text: 'Fly with <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or the arrows and <kbd>Shift</kbd>, or hold the mouse button on the sky. Point at a planet for the reticle, and <b>click it to land</b>: with the card open the ship is out of sight, and your pointer is the rocket again.' },
+};
+const OPT = {
+  d: { name: 'Docking ring', o: { d0: ['D0 As in the study', 'A dashed yellow ring. Clear on navy, but almost invisible on the cream cards.'], d1: ['D1 With an ink edge', 'The same ring printed on a dark one, like the reticle on planets. Clear everywhere, but it covers the letters of small links.'], d2: ['D2 Changes colour', 'Yellow on navy, dark orange on cream, dark blue on orange. Thin, so a small link stays readable.'] } },
+  l: { name: 'Launch', o: { l0: ['L0 Fades', 'The rocket is simply gone, and the launch plays as today, with its own rocket.'], l1: ['L1 Becomes the climbing rocket', 'It takes off from the button on a curve and is the rocket that climbs away in the launch you already have.'], l2: ['L2 Leads you through', 'It takes off, flies ahead of you through the stars, and is in the same place on the other side: it is the ship you now steer.'] } },
+  f: { name: 'Pointer in flight', o: { f1: ['F1 Aiming mark', 'A small mark everywhere. There is one rocket on the screen: the one you fly.'], f2: ['F2 Mark, rocket on buttons', 'The mark over the sky, and the rocket over the bar, the autopilot and Settings.'], f3: ['F3 Always the rocket', 'Two rockets: the ship and your pointer.'], f0: ['F0 System arrow', 'The normal arrow while flying, as today.'] } },
+  a: { name: 'Mark', o: { a1: ['A1 Small reticle', 'A ring with four ticks and a dot, like the reticle that locks onto planets.'], a2: ['A2 Cross', 'Four short lines and a dot.'], a3: ['A3 Paper arrow', 'An arrowhead in the poster\'s style. The tip is the click point, as with a normal arrow.'] } },
+  s: { name: 'Switch in flight', o: { s1: ['S1 Settings menu', 'The ··· button of the design docs, with both switches.'], s2: ['S2 Button in the bar', 'One button that turns the rocket on and off.'], s0: ['S0 Only in the footer', 'Nothing in flight. You leave the flight to change it.'] } },
+};
+const PICKED = { d: 'd1', l: 'l2', f: 'f2', a: 'a1', s: 's1' };   // Diego, 2026-12-27 (D-131 to D-133)
+const WHY = {
+  d: '<b>D2.</b> The ring says "you can click this", so it must show on the cream cards too. D1 does that as well, but hides more of what you are about to click.',
+  l: '<b>L2.</b> It is the only one where the pointer really becomes the ship you steer. The launch takes just as long, and without a mouse it stays as today.',
+  f: '<b>F1.</b> A rocket pointer beside the ship is confusing, and a changing pointer (F2) is restless near the bar.',
+  a: '<b>A1.</b> It is the reticle you already picked, made small: over a planet, the same tool closes in on it.',
+  s: '<b>S1.</b> It also brings the reduced-motion switch into the flight, which can\'t be reached there today, and sound gets its place in it later.',
+};
+const Q = { d: 'What shows that something can be clicked?', l: 'How does the rocket leave your pointer on Launch?', f: 'What is your pointer while the ship flies?', a: 'If there is a mark, what does it look like?', s: 'Where do you turn the rocket off while flying?' };
+const S = { m: 'page', ...PICKED, on: true, calm: matchMedia('(prefers-reduced-motion:reduce)').matches };
+for (const [k, v] of new URLSearchParams(location.hash.slice(1))) if (k === 'calm' || k === 'on') S[k] = v === '1'; else if (k === 'm' ? MOMENTS[v] : OPT[k]?.o[v]) S[k] = v;
+
+/* ============ the drawings ============ */
+const FLAME = '<g transform="translate(-30 0)"><path class="flame" d="M1-5-16 0 1 5Z" fill="#f08a3c" stroke="#141a2e" stroke-width="2" stroke-linejoin="round" transform="scale(FL 1)"/></g>';
+const BODY = '<path d="M-21-7-33-15-29-6ZM-21 7-33 15-29 6Z" fill="#d9483b" stroke="#141a2e" stroke-width="2" stroke-linejoin="round"/><path d="M0 0C-5-8-18-9-30-7L-30 7C-18 9-5 8 0 0Z" fill="#f3e6c8" stroke="#141a2e" stroke-width="2.5" stroke-linejoin="round"/><circle cx="-15" r="3.6" fill="#3fb8b0" stroke="#141a2e" stroke-width="1.8"/>';
+const rocketSVG = (flame = 0) => FLAME.replace('FL', flame) + BODY;
+/** The docking ring. `light` is the surface under it: 0 navy, 1 cream, 2 orange (only D2 cares). */
+const ringSVG = (d, light, r = 12) => (d === 'd1' ? `<circle r="${r}" fill="none" stroke="#141a2e" stroke-width="5.4"/>` : '') + `<circle class="rl" r="${r}" fill="none" stroke="${d === 'd2' && light ? [, H.oink, H.ink][light] : H.sun}" stroke-width="2.4" stroke-dasharray="4 3.3"/>`;
+const two = (d, w = 2) => `<path d="${d}" fill="none" stroke="#141a2e" stroke-width="${w + 3.4}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#ffd27a" stroke-width="${w}" stroke-linecap="round"/>`;
+const DOT = '<circle r="2.1" fill="#ffd27a" stroke="#141a2e" stroke-width="1.4"/>';
+const MARK = {
+  a1: two('M7.500 0A7.500 7.500 0 1 1-7.500 0A7.500 7.500 0 1 1 7.500 0M0-11V-7.500M0 11V7.500M-11 0H-7.500M11 0H7.500', 1.8) + DOT,
+  a2: two('M0-12V-5M0 12V5M-12 0H-5M12 0H5') + DOT,
+  a3: '<path d="M0 0 6.500 19 10.500 11.500 18.500 8.500Z" fill="#f3e6c8" stroke="#141a2e" stroke-width="2.5" stroke-linejoin="round"/>',
+};
+const PATCH = '<svg viewBox="-50 -50 100 100"><circle r="47" fill="#141a2e"/><circle r="44" fill="#f3e6c8" stroke="#f08a3c" stroke-width="3"/><circle r="31" fill="#141c38" stroke="#141a2e" stroke-width="2"/><path d="M-26-2A26 7 0 0 1 26-2" fill="none" stroke="#f08a3c" stroke-width="5"/><circle cy="-3" r="10" fill="#05060c" stroke="#ffd27a" stroke-width="2"/><path d="M-26-2A26 7 0 0 0 26-2" fill="none" stroke="#d9483b" stroke-width="5"/><rect x="-24" y="10" width="48" height="12" rx="2" fill="#f08a3c" stroke="#141a2e" stroke-width="2"/></svg>';
+const SPARK = '<svg viewBox="-50 -50 100 100"><path d="M0-46C5-10 10-5 46 0 10 5 5 10 0 46-5 10-10 5-46 0-10-5-5-10 0-46Z" fill="#ffd27a" stroke="#141a2e" stroke-width="5" stroke-linejoin="round"/></svg>';
+const HILL = '<svg class="hill" viewBox="0 0 1280 240" preserveAspectRatio="none"><g fill="#0a0e1f"><path d="M-10 166C180 138 330 140 460 172L460 260-10 260Z"/><path d="M-10 166C180 138 330 140 452 170" fill="none" stroke="#f08a3c" stroke-width="4"/><path d="M430 176C660 118 960 118 1290 146L1290 260 430 260Z"/><path d="M430 176C660 118 960 118 1290 146" fill="none" stroke="#f08a3c" stroke-width="4"/></g></svg>'
+  + '<svg style="position:absolute;right:92px;bottom:104px;width:240px;height:150px;pointer-events:none" viewBox="0 0 240 150"><g fill="#0a0e1f"><path d="M128 126A54 54 0 0 1 236 126V150H128Z" stroke="#f08a3c" stroke-width="3"/><path d="M28 96H36L42 150H22Z"/><path d="M104 30H107L112 150H100Z"/></g><circle cx="105" cy="28" r="4" fill="#d9483b"/><g stroke="#141a2e" stroke-width="3"><path d="M4 92C18 106 46 106 60 92Z" fill="#f3e6c8"/><path d="M134 18 156 8 178 56 158 66Z" fill="#ffd27a"/></g><rect x="172" y="124" width="22" height="26" fill="#9a4310"/><rect x="146" y="122" width="12" height="9" fill="#ffd27a"/><rect x="208" y="122" width="12" height="9" fill="#ffd27a"/></svg>';
+const PLAY = '<svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l14 8-14 8z" fill="currentColor"/></svg>';
+const SWITCHES = '<label class="sw"><span>Ship cursor</span><input type="checkbox" role="switch" data-sw="on"></label><label class="sw"><span>Always reduce motion</span><input type="checkbox" role="switch" data-sw="calm"></label>';
+
+/* ============ the stage ============ */
+const stage = $('#stage'); let HT = 720;
+stage.innerHTML = `<canvas class="gl"></canvas>
+  <div class="ui hero">${HILL}<div class="nm">DIEGO ADRIAN CHARCA FLORES</div><div class="wm">DIEGO${SPARK}</div><div class="tg">Software developer<br><b>[builds systems from cloud to pixels]</b></div>
+    <div class="acts"><button class="btn pri" data-a="launch">${PLAY}Launch</button><button class="btn nav" data-a="term">&gt;_ Terminal</button><a href="#">plain view</a></div></div>
+  <div class="ui flight"><div class="area" id="area"></div><svg class="ret"><g id="rl"><path class="u"/><path class="o"/></g><g id="rg"><path class="u" d="M40 0A40 40 0 1 1-40 0A40 40 0 1 1 40 0M0-50V-38M0 50V38M-50 0H-38M50 0H38"/><path class="o" d="M40 0A40 40 0 1 1-40 0A40 40 0 1 1 40 0M0-50V-38M0 50V38M-50 0H-38M50 0H38"/></g></svg><div class="lab" id="lab"></div>
+    <div class="fbar"><button class="home" data-a="home">${PATCH}Diegox</button><button class="pill" data-a="auto" aria-expanded="false">Autopilot</button><button class="pill" data-a="cam">Camera</button><button class="pill" data-a="term">&gt;_ Terminal</button><button class="pill" data-a="tog"></button><button class="pill lnk">plain view</button><button class="pill" data-a="set" aria-label="Settings" aria-expanded="false">···</button></div>
+    <div class="panel paper" id="auto" hidden><h3>Autopilot</h3></div><div class="panel paper" id="set" hidden><h3>Settings</h3>${SWITCHES}</div>
+    <div class="hint" id="hint">W A S D fly · Shift boost · hold the mouse to steer · click a planet to land</div>
+    <section class="card paper" id="card" hidden></section></div>
+  <div class="ui page"><div class="page"><div class="pin"><header><span class="h">${PATCH}Diegox</span><a href="#">Projects</a><a href="#">Experience</a><a href="#">About</a><a href="#">Contact</a><a href="#">Map</a><button class="btn nav" data-a="term">&gt;_ Terminal</button></header>
+    <div class="cols"><section class="pcard paper"><div class="kick">The Moon · lander mission · newest</div><h3>[Project 1]</h3><div class="meta">[2025-09] · [What Diego did] · [team / size]</div><b>[One-line tagline]</b><p style="margin-top:8px">[Summary: the problem, what was built and what changed.] Select a few of these words with the mouse, and try the small links: <a href="#">case study</a>, <a href="#">source</a> and <a href="#">demo</a>.</p><span class="chip">[Java]</span><span class="chip">[AWS]</span><span class="chip">[React]</span><div class="rw"><button class="btn">← Back</button><button class="btn pri">Next mission →</button><button class="btn" disabled>Switched off</button></div></section>
+    <section class="pcard paper"><div class="kick">/dev/null</div><h3>Feed the void</h3><p>Over the field, the system's text pointer takes over.</p><input class="fld" type="text" placeholder="type anything" aria-label="Feed the void"><div class="rw"><button class="btn pri">Feed the void →</button></div></section></div>
+    <p style="margin-top:22px">Text straight on the navy page, with <a href="#">a link in it</a> and <a href="#">another one</a>.</p>
+    <div class="pft"><span class="fst"><a href="#">Contact</a><a href="#">Map</a><a href="#">Colophon</a></span>${SWITCHES}</div></div></div></div>
+  <canvas class="ov" style="z-index:20"></canvas>
+  <div class="tov" id="term" hidden><div class="t4"><div class="bz"><div class="scr" id="scr"></div></div><div class="chs"></div></div></div>
+  <div class="grain"></div>`;
+const gl = $('.gl', stage), ov = $('.ov', stage), ctx = ov.getContext('2d'), area = $('#area'), card = $('#card'), lab = $('#lab'), term = $('#term'), scr = $('#scr');
+let W = 1280;
+
+/* ============ black hole E: the site's own shaders ============ */
+// New here: `bend`. The hero is always seen from the side; flying shows the disk from above, where its far half must lie flat again.
+const INNER = 1.1, OUTER = 4.2, BANDS = [1.9, 2.8, 3.75].map((e) => INNER + (e - INNER) * (OUTER - INNER) / (4.7 - INNER));
+const bandU = () => Object.fromEntries(Object.entries({ c0: H.sun, c1: H.orange, c2: H.red, c3: H.oink, h0: H.paper, h1: H.sun, h2: H.orange, h3: H.red, ink: H.ink, hole: H.void, sun: H.sun }).map(([k, v]) => [k, { value: new THREE.Color(v) }]));
+const diskMat = () => new THREE.ShaderMaterial({
+  side: THREE.DoubleSide,
+  uniforms: { t: { value: 0 }, flare: { value: 0 }, bend: { value: 1 }, inner: { value: INNER }, outer: { value: OUTER }, edges: { value: new THREE.Vector3(...BANDS) }, far: { value: new THREE.Vector2(0, 1) }, ...bandU() },
+  vertexShader: `uniform float inner, outer, bend; uniform vec2 far; varying vec2 vP; varying float vK;
+    void main(){ vP = position.xy; vK = 1.0; vec3 p = position; float r = length(p.xy); vec2 d = p.xy / max(r, 1e-4), side = vec2(-far.y, far.x); float fa = dot(d, far);
+      if (fa > 0.0) { float a = asin(min(fa, 1.0)); float edgeR = 1.86 + .35 * cos(a) * cos(a) + (outer - 2.21) * exp(-a / .15);
+        vK = mix(1.0, clamp((edgeR - inner) / (outer - inner), 0.0, 1.0), bend); float rc = inner + (r - inner) * vK; float ang = 1.5707963 * smoothstep(0.0, .3, fa) * bend;
+        p = vec3(side * (dot(d, side) * rc) + far * (fa * rc * cos(ang)), fa * rc * sin(ang)); }
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }`,
+  fragmentShader: `uniform float t, flare, inner, outer; uniform vec3 edges, c0, c1, c2, c3, h0, h1, h2, h3, ink; varying vec2 vP; varying float vK;
+    void main(){ float r = length(vP), a = atan(vP.y, vP.x); float w = r + .06 * sin(a * 3.0 - t * .9 + r * 3.5); int b = w < edges.x ? 0 : (w < edges.y ? 1 : (w < edges.z ? 2 : 3));
+      vec3 c = b == 0 ? c0 : (b == 1 ? c1 : (b == 2 ? c2 : c3)); vec3 h = b == 0 ? h0 : (b == 1 ? h1 : (b == 2 ? h2 : h3));
+      float lo = b == 0 ? inner : (b == 1 ? edges.x : (b == 2 ? edges.y : edges.z)); float hi = b == 0 ? edges.x : (b == 1 ? edges.y : (b == 2 ? edges.z : outer)); float f = (w - lo) / (hi - lo);
+      if (abs(f - .5) < .1 && fract(a / 6.2831853 * 11.0 - t * .14 + float(b) * .37) < .42) c = h; if (flare > .5) c = h;
+      float e = min(min(abs(w - edges.x), abs(w - edges.y)), abs(w - edges.z)); if (e < .024 / vK || r < inner + .035 / vK || r > outer - .045 / vK) c = ink;
+      gl_FragColor = vec4(c, 1.0);
+      #include <colorspace_fragment>
+    }` });
+const lensMat = () => new THREE.ShaderMaterial({
+  side: THREE.DoubleSide, uniforms: { t: { value: 0 }, e: { value: 1 }, ...bandU() },
+  vertexShader: 'varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `uniform float t, e; uniform vec3 c0, c1, c2, c3, h0, h1, h2, h3, ink, hole, sun; varying vec2 vP;
+    void main(){ float r = length(vP), th = atan(vP.y, vP.x); bool top = vP.y >= 0.0; float rin = top ? 1.12 : 1.08; float rout = top ? rin : mix(1.4, 1.62, e * e * e); if (r > rout) discard; vec3 c;
+      if (r < rin) { c = (r > 1.0 && r < 1.045) ? sun : hole; } else { float span = rout - rin; float u = (r - rin) / span + .035 * sin(th * 5.0 - t * 1.1); int b = u < .3 ? 0 : (u < .56 ? 1 : (u < .8 ? 2 : 3));
+        c = b == 0 ? c0 : (b == 1 ? c1 : (b == 2 ? c2 : c3)); vec3 h = b == 0 ? h0 : (b == 1 ? h1 : (b == 2 ? h2 : h3)); float lo = b == 0 ? 0.0 : (b == 1 ? .3 : (b == 2 ? .56 : .8)); float hi = b == 0 ? .3 : (b == 1 ? .56 : (b == 2 ? .8 : 1.0));
+        if (abs((u - lo) / (hi - lo) - .5) < .11 && fract(th / 6.2831853 * 9.0 - t * .14 + float(b) * .37) < .42) c = h;
+        float d = min(min(abs(u - .3), abs(u - .56)), abs(u - .8)) * span; if (d < .02 || r > rout - .05 || r < rin + .03) c = ink; }
+      gl_FragColor = vec4(c, 1.0);
+      #include <colorspace_fragment>
+    }` });
+const Z = new THREE.Vector3(0, 0, 1), UP = new THREE.Vector3(0, 1, 0), _v = new THREE.Vector3(), _w = new THREE.Vector3(), _x = new THREE.Vector3(), _m = new THREE.Matrix4();
+function blackHole(scale) {
+  const g = new THREE.Group(); g.scale.setScalar(scale);
+  g.add(new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), new THREE.MeshBasicMaterial({ color: H.void })));
+  const dm = diskMat(), lm = lensMat(), disk = new THREE.Mesh(new THREE.RingGeometry(INNER, OUTER, 240, 10), dm), lens = new THREE.Mesh(new THREE.PlaneGeometry(10, 10), lm);
+  disk.quaternion.setFromUnitVectors(Z, UP); g.add(disk, lens);
+  g.aim = (camera, t) => {
+    disk.updateWorldMatrix(true, false); disk.worldToLocal(_v.copy(camera.position)); const far = dm.uniforms.far.value.set(-_v.x, -_v.y); far.lengthSq() < 1e-8 ? far.set(0, 1) : far.normalize();
+    g.getWorldPosition(_w); _v.subVectors(camera.position, _w).normalize(); const up = UP.clone().applyQuaternion(g.quaternion), dot = _v.dot(up);
+    _w.copy(up).addScaledVector(_v, -dot).normalize().multiplyScalar(dot < 0 ? -1 : 1); _x.crossVectors(_w, _v).normalize(); lens.quaternion.setFromRotationMatrix(_m.makeBasis(_x, _w.crossVectors(_v, _x), _v)).premultiply(g.quaternion.clone().invert());
+    lm.uniforms.e.value = 1 - Math.pow(Math.min(1, Math.abs(dot)), 1.5); dm.uniforms.bend.value = 1 - smooth(.22, .62, Math.abs(dot)); dm.uniforms.t.value = lm.uniforms.t.value = -t;
+  };
+  g.disk = dm; return g;
+}
+/* ============ models ============ */
+const ramp = new THREE.DataTexture(new Uint8Array([90, 90, 90, 255, 170, 170, 170, 255, 255, 255, 255, 255]), 3, 1); ramp.needsUpdate = true;
+const toon = (c, o = {}) => new THREE.MeshToonMaterial({ color: c, gradientMap: ramp, ...o }), flat = (c, o = {}) => new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide, ...o });
+const inkM = new THREE.MeshBasicMaterial({ color: H.ink, side: THREE.BackSide });
+function part(geo, c, th = .05) {
+  const m = new THREE.Mesh(geo, toon(c)), h = geo.clone(), p = h.attributes.position, n = h.attributes.normal;
+  for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i) + n.getX(i) * th, p.getY(i) + n.getY(i) * th, p.getZ(i) + n.getZ(i) * th);
+  m.add(new THREE.Mesh(h, inkM)); return m;
+}
+function rocket() {
+  const r = new THREE.Group(), fin = new THREE.Shape(); fin.moveTo(.4, -.45); fin.lineTo(1.08, -1.72); fin.lineTo(.98, -1.95); fin.lineTo(.32, -1.42); fin.closePath();
+  r.add(part(new THREE.LatheGeometry([[0, -1.5], [.3, -1.5], [.44, -1.15], [.52, -.45], [.5, .3], [.42, .85], [.27, 1.3], [.1, 1.62], [0, 1.72]].map(([x, y]) => new THREE.Vector2(x, y)), 28), H.cream));
+  for (let i = 0; i < 3; i++) { const g = new THREE.ExtrudeGeometry(fin, { depth: .1, bevelEnabled: false }); g.translate(0, 0, -.05); const f = part(g, H.red); f.rotation.y = i * Math.PI * 2 / 3 + Math.PI / 2; r.add(f); }
+  for (const z of [.47, -.47]) { const w = part(new THREE.CylinderGeometry(.17, .17, .08, 24), H.teal, .04); w.rotation.x = Math.PI / 2; w.position.set(0, .55, z); r.add(w); }
+  r.rotation.x = -Math.PI / 2; const roll = new THREE.Group(), flame = new THREE.Group(); roll.add(r, flame); flame.position.z = 1.5;
+  for (const [a, b, c] of [[.32, 1.1, H.orange], [.17, .7, H.sun]]) { const g = new THREE.ConeGeometry(a, b, 18); g.rotateX(Math.PI / 2); g.translate(0, 0, b / 2); flame.add(new THREE.Mesh(g, flat(c))); }
+  const s = new THREE.Group(); s.add(roll); s.scale.setScalar(.6); s.roll = roll; s.flame = flame; return s;
+}
+function stars(n) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 32; const c = cv.getContext('2d'); c.fillStyle = '#fff'; c.arc(16, 16, 14, 0, 7); c.fill();
+  const g = new THREE.Group(), map = new THREE.CanvasTexture(cv); let s = 7; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647;
+  for (const [k, size, col] of [[.7, 2.4, H.cream], [.2, 3.6, H.sun], [.1, 4.4, H.orange]]) { const p = []; for (let i = 0; i < n * k; i++) { const a = rnd() * 6.283, y = rnd() * 1.7 - .85, q = Math.sqrt(1 - y * y); p.push(Math.cos(a) * q * 420, y * 420, Math.sin(a) * q * 420); }
+    g.add(new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(p, 3)), new THREE.PointsMaterial({ color: col, size, sizeAttenuation: false, map, alphaTest: .5, transparent: true }))); }
+  return g;
+}
+function earth() {
+  const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 512; const c = cv.getContext('2d'); c.fillStyle = H.horizon; c.fillRect(0, 0, 1024, 512);
+  const land = [[[150, 90], [330, 80], [345, 150], [275, 205], [240, 235], [205, 190], [160, 150]], [[285, 245], [345, 260], [390, 300], [345, 400], [315, 440], [295, 340]], [[470, 170], [560, 160], [620, 200], [640, 255], [590, 300], [575, 380], [545, 395], [515, 290], [465, 255]], [[480, 90], [560, 70], [720, 60], [900, 75], [910, 130], [840, 190], [760, 250], [720, 215], [660, 210], [600, 160], [500, 150]], [[840, 330], [920, 310], [950, 370], [890, 400], [845, 385]]];
+  for (const p of land) { c.beginPath(); p.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); c.fillStyle = H.teal; c.fill(); c.lineWidth = 7; c.lineJoin = 'round'; c.strokeStyle = H.tealInk; c.stroke(); }
+  c.fillStyle = H.sun; c.beginPath(); c.ellipse(535, 205, 52, 20, 0, 0, 7); c.fill(); c.fillStyle = H.paper; c.fillRect(0, 0, 1024, 26); c.fillRect(0, 474, 1024, 38);
+  const map = new THREE.CanvasTexture(cv); map.colorSpace = THREE.SRGBColorSpace; const m = part(new THREE.SphereGeometry(1, 48, 32), '#fff', .035); m.material.map = map; return m;
+}
+const loop = (r, c, o) => { const p = []; for (let i = 0; i <= 160; i++) p.push(new THREE.Vector3(Math.cos(i / 80 * Math.PI) * r, 0, Math.sin(i / 80 * Math.PI) * r)); return new THREE.Line(new THREE.BufferGeometry().setFromPoints(p), new THREE.LineBasicMaterial({ color: c, transparent: true, opacity: o })); };
+
+/* ============ the two scenes ============ */
+const renderer = new THREE.WebGLRenderer({ canvas: gl, antialias: true, alpha: true }); renderer.setClearAlpha(0);
+const cam = new THREE.PerspectiveCamera(50, 16 / 9, .1, 900), sun = new THREE.DirectionalLight('#fff', 2.6), amb = new THREE.AmbientLight('#fff', 1);
+const heroS = new THREE.Scene(), hole = blackHole(1), sky1 = stars(1500), sky2 = stars(1500); heroS.add(hole, sky1);
+const world = new THREE.Scene(); world.add(sky2, sun, sun.target, amb);
+const banded = (cols) => { const cv = document.createElement('canvas'); cv.width = 8; cv.height = 256; const c = cv.getContext('2d'); cols.forEach((k, i) => { c.fillStyle = k; c.fillRect(0, i * 256 / cols.length, 8, 256 / cols.length + 1); }); const map = new THREE.CanvasTexture(cv); map.colorSpace = THREE.SRGBColorSpace; const m = part(new THREE.SphereGeometry(1, 48, 32), '#fff', .03); m.material.map = map; return m; };
+const ball = (c, th = .05) => part(new THREE.SphereGeometry(1, 40, 28), c, th);
+const SUN = new THREE.Vector3(-3, 0, -44);
+const PLACES = [
+  { id: 'about', name: 'About', kind: 'The sun', r: 6, at: SUN, m: part(new THREE.SphereGeometry(1, 48, 32), H.orange, .03), fixed: true },
+  { id: 'contact', name: 'Contact', kind: 'Earth · home', r: 1.25, at: new THREE.Vector3(3.6, 0, -9), m: earth() },
+  { id: 'p1', name: '[Project 1]', kind: 'The Moon · lander mission', r: .55, at: new THREE.Vector3(6.4, 0, -7.4), m: ball(H.cream, .07) },
+  { id: 'p3', name: '[Project 3]', kind: 'Mars · orbiter mission', r: .95, at: new THREE.Vector3(-9.5, 0, -15), m: ball(H.red) },
+  { id: 'p2', name: '[Project 2]', kind: 'Jupiter · orbiter mission', r: 2.7, at: new THREE.Vector3(15, 0, -25), m: banded([H.cream, H.orange, H.cream, H.oink, H.cream, H.orange, H.red, H.orange, H.cream, H.oink, H.cream]) },
+];
+for (const p of PLACES) { p.m.scale.setScalar(p.r); p.m.position.copy(p.at); world.add(p.m); if (p.fixed) { p.m.material = new THREE.MeshBasicMaterial({ color: H.orange }); const c = new THREE.Mesh(new THREE.SphereGeometry(1.16, 40, 28), new THREE.MeshBasicMaterial({ color: H.sun, side: THREE.BackSide })); p.m.add(c); } else { const o = loop(p.at.distanceTo(SUN), H.cream, .22); o.position.copy(SUN); world.add(o); } p.s = { x: 0, y: 0, r: 0, seen: false }; }
+{ let s = 11; const rn = () => (s = s * 16807 % 2147483647) / 2147483647; for (let i = 0; i < 26; i++) { const r = ball(i % 3 ? H.cream : '#8b8794', .09), k = .12 + rn() * .28; r.geometry = new THREE.DodecahedronGeometry(1); r.scale.set(k, k * .8, k * 1.1); r.rotation.set(rn() * 6, rn() * 6, 0); r.position.set((rn() - .5) * 60, (rn() - .5) * 1.5, 6 + rn() * 16); world.add(r); } }
+const ship = rocket(); world.add(ship);
+const START = { x: 0, z: 0, h: 0 }, fly = { x: 0, z: 0, h: 0, v: 0, bank: 0, yaw: 0, auto: null, place: null, land: 0, steer: null }, keys = new Set();
+const CAMS = [[14, 1.2, 3], [7.5, .42, 5], [0, 0, 0]]; let camI = 0, hover = null, t = 0;
+const _a = new THREE.Vector3(), _b = new THREE.Vector3(), ray = new THREE.Raycaster(), PL = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), camP = new THREE.Vector3(0, 17, 14), camL = new THREE.Vector3(0, 0, -3);
+const project = (v) => { _a.copy(v).project(cam); return { x: (_a.x * .5 + .5) * W, y: (-_a.y * .5 + .5) * HT, z: _a.z }; };
+function resetFlight() { Object.assign(fly, { ...START, v: 0, bank: 0, yaw: 0, auto: null, place: null, land: 0, steer: null }); hover = null; card.hidden = true; aimCam(1); }
+function wanted() {
+  if (camI === 2) { camW.set(fly.x, 30, fly.z + 11); lookW.set(fly.x, 0, fly.z); return; }
+  const [d0, up, ahead] = CAMS[camI], f = Math.min(1, Math.abs(fly.v) / 24), d = d0 + f * 6, fx = -Math.sin(fly.yaw), fz = -Math.cos(fly.yaw);
+  camW.set(fly.x - fx * d, d * up, fly.z - fz * d); lookW.set(fly.x + fx * ahead, 0, fly.z + fz * ahead);
+}
+const camW = new THREE.Vector3(), lookW = new THREE.Vector3();
+function aimCam(k) {
+  wanted(); let shift = 0;
+  if (fly.place) { const p = fly.place, e = inOut(fly.land), d = Math.max(5.5, p.r * 4.4); _a.set(fly.x - p.at.x, 0, fly.z - p.at.z).normalize(); _b.copy(p.at).addScaledVector(_a, d * Math.cos(.5)); _b.y = d * Math.sin(.5); camW.lerp(_b, e); lookW.lerp(p.at, e); shift = .21 * e; }
+  camP.lerp(camW, k); camL.lerp(lookW, k); cam.position.copy(camP); cam.lookAt(camL); cam.setViewOffset(W, HT, shift * W, 0, W, HT); cam.updateMatrixWorld();
+}
+function goTo(p) { if (fly.place) return; fly.auto = { p, t: 0, x: fly.x, z: fly.z, h: fly.h, ms: S.calm ? 1 : 1900 }; panels(null); }
+function takeOff() { if (!fly.place) return; card.hidden = true; fly.leaving = true; stage.focus({ preventScroll: true }); }
+function openCard(p) {
+  const mission = p.id[0] === 'p';
+  card.innerHTML = `<div class="in"><div class="kick">${p.kind}</div><h3>${p.name}</h3><div class="meta">${mission ? '[2025-09] · [What Diego did]' : '[One line]'}</div><div class="slot">[screenshot]</div><p>[Summary.] Your pointer is the rocket again, here and beside the card. <a href="#">A link</a></p><ul class="hl"><li>[Highlight 1]</li><li>[Highlight 2]</li></ul></div><footer><button class="btn" data-a="off">Take off · Esc</button>${mission ? '<button class="btn pri" data-a="next">Next mission →</button>' : ''}</footer>`;
+  card.hidden = false;
+}
+function stepFlight(dt) {
+  const f = fly;
+  if (f.place) { f.land = clamp(f.land + (f.leaving ? -1 : 1) * dt / (S.calm ? .001 : 1.1)); if (f.land === 1 && card.hidden && !f.leaving) openCard(f.place); if (f.leaving && f.land === 0) { f.place = null; f.leaving = false; } f.v *= .9; aimCam(S.calm ? 1 : 1 - Math.exp(-7 * dt)); return; }
+  if (f.auto) {
+    const a = f.auto, p = a.p, k = inOut(a.t = clamp(a.t + dt * 1000 / a.ms)); _a.set(a.x - p.at.x, 0, a.z - p.at.z).normalize().multiplyScalar(p.r * 1.6 + 1.2); const gx = p.at.x + _a.x, gz = p.at.z + _a.z;
+    f.h = mixA(a.h, Math.atan2(-(p.at.x - a.x), -(p.at.z - a.z)), smooth(0, .3, a.t)); f.x = mix(a.x, gx, k); f.z = mix(a.z, gz, k); f.v = 13 * Math.sin(Math.PI * a.t); if (a.t === 1) { f.auto = null; f.place = p; f.land = 0; f.leaving = false; }
+  } else {
+    const on = (...k) => k.some((x) => keys.has(x)); let th = (on('w', 'arrowup') ? 1 : 0) - (on('s', 'arrowdown') ? 1 : 0), tn = (on('a', 'arrowleft') ? 1 : 0) - (on('d', 'arrowright') ? 1 : 0); const bo = keys.has('shift');
+    if (f.steer) { ray.setFromCamera({ x: f.steer.x / W * 2 - 1, y: 1 - f.steer.y / HT * 2 }, cam); if (ray.ray.intersectPlane(PL, _a)) { const e = wrapA(Math.atan2(-(_a.x - f.x), -(_a.z - f.z)) - f.h); tn = clamp(e * 2.2, -1, 1); th = 1; } }
+    if (bo) th = Math.max(th, 1); const max = bo ? 24 : 13; f.v += (th > 0 ? 15 * (bo ? 1.6 : 1) : th < 0 ? -20 : 0) * dt; if (!th) f.v *= Math.exp(-.55 * dt); f.v = clamp(f.v, -3, Math.max(max, f.v - 20 * dt)); f.h += tn * 2.5 * dt; f.bank += (tn * .5 - f.bank) * Math.min(1, dt * 6);
+    f.x += -Math.sin(f.h) * f.v * dt; f.z += -Math.cos(f.h) * f.v * dt; for (const p of PLACES) { const dx = f.x - p.at.x, dz = f.z - p.at.z, m = p.r + .9, l = Math.hypot(dx, dz); if (l < m) { f.x = p.at.x + dx / l * m; f.z = p.at.z + dz / l * m; } } const r = Math.hypot(f.x, f.z + 15); if (r > 42) { f.x *= 42 / r; f.z = (f.z + 15) * 42 / r - 15; }
+  }
+  f.yaw += wrapA(f.h - f.yaw) * Math.min(1, dt * 3.2); aimCam(1 - Math.exp(-6 * dt));
+}
+function drawFlight() {
+  ship.visible = !(fly.place && fly.land > .45) && !(L?.own === 'l2' && L.t < RUN); ship.position.set(fly.x, 0, fly.z); ship.rotation.y = fly.h; ship.roll.rotation.z = fly.bank; const fl = clamp(Math.abs(fly.v) / 13) * 1.1 + .15; ship.flame.scale.set(1, 1, fl * (S.calm ? 1 : 1 + .15 * Math.sin(t * 40)));
+  sun.position.copy(SUN); sun.target.position.set(0, 0, 0); for (const p of PLACES) { if (!S.calm && !p.fixed) p.m.rotation.y = t * .12; const s = project(p.at); p.s.seen = s.z < 1; p.s.x = s.x; p.s.y = s.y; _a.copy(p.at).addScaledVector(_b.setFromMatrixColumn(cam.matrixWorld, 0), p.r); p.s.r = Math.hypot(project(_a).x - s.x, 0); }
+  sky2.position.copy(cam.position); renderer.render(world, cam);
+}
+function drawHero() {
+  cam.clearViewOffset(); const z = 30, hh = Math.tan(25 / DEG) * z, hw = hh * W / HT, tilt = L ? .35 * inOut(clamp(L.t / 306)) : 0; hole.position.set(hw * .47, hh * .46, -z); const wide = Math.min(hw * .78, hh * 1.43); hole.scale.setScalar(wide / 8.4); _a.copy(hole.position).negate().normalize(); _b.copy(UP).addScaledVector(_a, -UP.dot(_a)).normalize().addScaledVector(_a, .15).normalize(); hole.quaternion.setFromUnitVectors(UP, _b); cam.position.set(0, 0, 0); cam.rotation.set(S.calm ? 0 : tilt, 0, 0); cam.updateMatrixWorld(); hole.aim(cam, S.calm ? 0 : t); sky1.position.set(0, 0, 0); renderer.render(heroS, cam);
+  const c = project(hole.position); HOLE.x = c.x; HOLE.y = c.y; HOLE.r = wide / hw * W * .39;
+}
+const HOLE = { x: 0, y: 0, r: 1 };
+
+/* ============ the launch, drawn as on the site ============ */
+let L = null, sd = 540; const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647, RUN = 2550, FLASH = 450;
+const STREAK = Array.from({ length: 340 }, () => ({ a: rnd() * 6.283, d: .01 + rnd() * .62, c: [H.cream, H.sun, H.orange][Math.floor(rnd() * 3)] }));
+function drawRocket(x, y, s, a, flame = 1) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(s, s); ctx.lineJoin = 'round'; ctx.lineWidth = 2.2; ctx.strokeStyle = H.ink; const P = (c, d) => { const p = new Path2D(d); ctx.fillStyle = c; ctx.fill(p); ctx.stroke(p); };
+  P(H.orange, `M-29-5 ${-29 - 21 * flame} 0-29 5Z`); P(H.red, 'M-21-7-33-15-29-6ZM-21 7-33 15-29 6Z'); P(H.cream, 'M0 0C-5-8-18-9-30-7L-30 7C-18 9-5 8 0 0Z'); P(H.teal, 'M-18.600 0a3.600 3.600 0 1 0 7.200 0a3.600 3.600 0 1 0-7.200 0Z'); ctx.restore();
+}
+/** Where the launch's own rocket is (warp/painter.ts), at eased progress e. */
+const climb = (e) => ({ x: W * (.42 + .3 * e), y: HT * (.86 - .55 * e), s: HT / 540 * (2.2 - 1.8 * e), a: -1 });
+/** Where the visitor's rocket is, p = 0…1 of the run. The nose starts on the pointer. */
+function mine(p, from, kind) {
+  const k = smooth(0, .46, p), up = 130 * p / .46, F = { x: from.x + Math.cos(from.a) * up, y: from.y + Math.sin(from.a) * up }; // it leaves along its nose first
+  if (kind === 'l1') { const G = climb(inOut(p)); return { x: mix(F.x, G.x, k), y: mix(F.y, G.y, k), s: mix(1, G.s, k) }; }
+  const G = shipNose(), s = p < .55 ? mix(1, 2.7, smooth(0, .55, p)) : mix(2.7, G.s, smooth(.55, 1, p)); return { x: mix(F.x, G.x, k), y: mix(F.y, G.y + (HT * .1) * (1 - smooth(.5, 1, p)), k), s };
+}
+/** The waiting ship on the other side: its nose on the screen and its size, as the drawn rocket's scale. */
+let nose = null; const shipNose = () => nose ?? { x: W / 2, y: HT * .58, s: 1.2 };
+function measureShip() { resetFlight(); const n = project(new THREE.Vector3(0, 0, -1.03)), e = project(new THREE.Vector3(0, 0, .9)); nose = { x: n.x, y: n.y, s: Math.hypot(e.x - n.x, e.y - n.y) / 30 }; }
+function launch(byMouse) {
+  if (L) { if (L.t < RUN) L.t = RUN; return; }
+  measureShip(); const own = byMouse && S.on && !S.calm && S.l !== 'l0';
+  L = { t: 0, own: own ? S.l : null, from: { x: P.x - stage.getBoundingClientRect().left, y: P.y - stage.getBoundingClientRect().top, a: P.ang / DEG }, mx: P.x, my: P.y, moved: false, puffs: [], last: 0 }; hud();
+}
+function drawLaunch(dt) {
+  L.t += dt * 1000; ctx.clearRect(0, 0, W, HT); if (P.x !== L.mx || P.y !== L.my) L.moved = true;
+  if (S.calm) { const q = L.t / 250; if (q >= .5) view('flight'); ctx.globalAlpha = q < .5 ? q * 2 : Math.max(0, 2 - q * 2); ctx.fillStyle = H.hill; ctx.fillRect(0, 0, W, HT); ctx.globalAlpha = 1; if (q >= 1) endLaunch(); return; }
+  const p = clamp(L.t / RUN), e = inOut(p), swapped = L.t >= 306;
+  if (L.t < RUN) {
+    if (swapped) view('warp');
+    ctx.globalAlpha = swapped ? .9 + .1 * p : .9 * L.t / 306; ctx.fillStyle = H.hill; ctx.fillRect(0, 0, W, HT); ctx.globalAlpha = 1;
+    const u = HT, lead = L.own === 'l2', c = { x: W * (lead ? .5 : .7), y: HT * (lead ? .2 : .32) }; ctx.lineCap = 'round'; ctx.lineWidth = (1 + e * 2.4) * u / 540; ctx.globalAlpha = .3 + .7 * e; const len = (3 + e * e * 300) * u / 540;
+    for (const s of STREAK) { const d = s.d * u * (1 + e * 1.4), x = Math.cos(s.a), y = Math.sin(s.a) * .7; ctx.strokeStyle = s.c; ctx.beginPath(); ctx.moveTo(c.x + x * d, c.y + y * d); ctx.lineTo(c.x + x * (d + len), c.y + y * (d + len)); ctx.stroke(); } ctx.globalAlpha = 1;
+    const q = clamp((e - .3) / .45); if (q > 0 && q < 1) { const x = W * (1.25 - 1.5 * q), y = HT * (.62 - .25 * q), s = u * (.1 + q * .4); ctx.lineWidth = s * .11; for (const [k, w] of [[H.oink, .62], [H.red, .5], [H.orange, .38], [H.sun, .26]]) { ctx.strokeStyle = k; ctx.beginPath(); ctx.ellipse(x, y, s * (1 + w), s * (.32 + w * .4), -.18, Math.PI * 1.04, Math.PI * 1.96); ctx.stroke(); } ctx.fillStyle = H.ink; ctx.beginPath(); ctx.arc(x, y, s * .42, 0, 7); ctx.fill(); }
+    if (L.own) {
+      const A = mine(p, L.from, L.own), B = mine(Math.min(1, p + .012), L.from, L.own), way = Math.atan2(B.y - A.y, B.x - A.x), end = L.own === 'l1' ? -1 : -Math.PI / 2; const a = mixA(mixA(L.from.a, way, smooth(.02, .2, p)), end, smooth(.28, .5, p)); L.pose = { ...A, a };
+      const back = 34 * A.s, tx = A.x - Math.cos(a) * back, ty = A.y - Math.sin(a) * back; if (p < .75 && L.t - L.last > 26) { L.puffs.push({ x: tx, y: ty, t: L.t, s: A.s, c: L.puffs.length % 2 ? H.sun : H.orange }); L.last = L.t; }
+      for (const f of L.puffs) { const age = (L.t - f.t) / 520; if (age >= 1) continue; ctx.globalAlpha = 1 - age; ctx.fillStyle = f.c; ctx.strokeStyle = H.ink; ctx.lineWidth = 1.5 * f.s; ctx.beginPath(); ctx.arc(f.x, f.y, f.s * (3.4 + 3 * age), 0, 7); ctx.fill(); ctx.stroke(); } ctx.globalAlpha = 1;
+      drawRocket(A.x, A.y, A.s, a, smooth(0, .08, p) * (1 + .4 * Math.sin(L.t / 23) * .4));
+    } else { const G = climb(e); L.pose = null; drawRocket(G.x, G.y, G.s, G.a, 1 + e); }
+    if (p > .85) { ctx.globalAlpha = .9 * (p - .85) / .15; ctx.fillStyle = H.cream; ctx.fillRect(0, 0, W, HT); ctx.globalAlpha = 1; if (L.own === 'l2') drawRocket(L.pose.x, L.pose.y, L.pose.s, L.pose.a, 1); }
+  } else { view('flight'); const r = clamp((L.t - RUN) / FLASH); ctx.globalAlpha = .9 * (1 - r); ctx.fillStyle = H.cream; ctx.fillRect(0, 0, W, HT); ctx.globalAlpha = 1; if (L.own === 'l2' && r < .5) { const n = shipNose(); ctx.globalAlpha = 1 - r * 2; drawRocket(n.x, n.y, n.s, -Math.PI / 2, 1); ctx.globalAlpha = 1; } if (r >= 1) endLaunch(); }
+}
+function endLaunch() { L = null; ctx.clearRect(0, 0, W, HT); view('flight'); hud(); stage.focus({ preventScroll: true }); }
+
+/* ============ the pointer ============ */
+const cur = $('#cur'); cur.innerHTML = '<svg id="rk"><g class="ring"></g><g id="rb"></g></svg><svg id="mk"><g class="ring"></g><g id="mb"></g></svg>';
+const rk = $('#rk'), mk = $('#mk'), rb = $('#rb'), mb = $('#mb'); rb.innerHTML = rocketSVG(0); const flame = $('.flame', rb);
+const dots = Array.from({ length: 12 }, (_, i) => { const d = el('i', 'dot'); d.style.background = i % 2 ? H.sun : H.orange; cur.prepend(d); return d; }), stamps = Array.from({ length: 4 }, () => { const d = el('i', 'stamp'); cur.append(d); return d; }); let si = 0;
+const P = { x: -200, y: -200, px: -200, py: -200, vx: 0, vy: 0, ang: -125, fl: 0, sx: 1, sy: 1, press: 1, inside: false, last: 0, look: 'none', dock: false, light: 0, pts: [] };
+/** What stands for the mouse now: rocket, mark, arrow (the system's) or none (the reticle or a text field). */
+function lookNow(hit, dock) {
+  if (!S.on) return 'arrow'; if (hit?.closest('input[type=text]')) return 'none';
+  if (L) return S.calm ? 'rocket' : S.f === 'f0' ? 'arrow' : L.moved ? 'mark' : 'none';
+  const out = stage.dataset.v === 'flight' && !(fly.place && fly.land > .45); if (!out) return 'rocket';
+  if (S.f === 'f0') return 'arrow'; if (hover) return 'none'; if (S.f === 'f3') return 'rocket'; return S.f === 'f2' && (hit !== area || inBar()) ? 'rocket' : 'mark';
+}
+/** The gaps between the bar's buttons count as the bar, so crossing it doesn't flicker. */
+function inBar() { const a = $('.fbar [data-a=auto]').getBoundingClientRect(); return P.x > a.left && P.y < a.bottom && P.y > a.top; }
+function stepPointer(now) {
+  const hit = P.inside ? document.elementFromPoint(P.x, P.y) : null, inStage = !!hit && stage.contains(hit), c = hit?.closest('a,button,label,[role=switch]'), dock = inStage && !!c && !c.disabled; P.light = hit?.closest('.btn.pri,.chs') ? 2 : hit?.closest('.paper,.btn:not(.nav),.pill[aria-expanded=true]') ? 1 : 0;
+  const look = inStage ? lookNow(hit, dock) : 'arrow'; P.look = look; P.dock = dock; stage.classList.toggle('ship', look !== 'arrow'); cur.className = `${S.d}${S.calm ? ' calm' : ''}`;
+  for (const [s, k] of [[rk, 'rocket'], [mk, 'mark']]) { s.classList.toggle('on', look === k); s.classList.toggle('dock', dock && look === k); }
+  const key = S.d + P.light; if (cur.dataset.ring !== key) { cur.dataset.ring = key; $('.ring', rk).innerHTML = ringSVG(S.d, P.light); $('.ring', mk).innerHTML = ringSVG(S.d, P.light, 16); } if (cur.dataset.mk !== S.a) { cur.dataset.mk = S.a; mb.innerHTML = MARK[S.a]; }
+  const dx = P.x - P.px, dy = P.y - P.py; P.px = P.x; P.py = P.y; P.vx += (dx - P.vx) * .3; P.vy += (dy - P.vy) * .3; const sp = Math.hypot(P.vx, P.vy), free = look === 'rocket' && !dock; let to = -125, pull = 0;
+  if (!S.calm) { const b = stage.getBoundingClientRect(), hx = HOLE.x + b.left - P.x, hy = HOLE.y + b.top - P.y; if (stage.dataset.v === 'hero' && term.hidden) pull = clamp(1 - Math.hypot(hx, hy) / HOLE.r); if (pull) to = Math.atan2(hy, hx) * DEG; else if (free && sp > 1.5) to = Math.atan2(P.vy, P.vx) * DEG; else if (free && now - P.last < 160) to = P.ang; }
+  const d = ((to - P.ang + 540) % 360) - 180; P.ang += S.calm ? d : d * .2; P.fl += ((S.calm || !free ? 0 : Math.min(1.6, sp / 9)) - P.fl) * .25; P.sx += (1 + pull * 1.1 - P.sx) * .2; P.sy += (1 - pull * .4 - P.sy) * .2; P.press += (1 - P.press) * .22;
+  rk.style.transform = `translate(${P.x}px,${P.y}px)`; mk.style.transform = `translate(${P.x}px,${P.y}px) scale(${P.press.toFixed(3)})`; rb.setAttribute('transform', `rotate(${P.ang.toFixed(2)}) scale(${(P.sx * P.press).toFixed(3)} ${(P.sy * P.press).toFixed(3)})`); flame.setAttribute('transform', `scale(${P.fl.toFixed(3)} 1)`);
+  if (free && !S.calm && sp > 4) { const a = P.ang / DEG, tx = P.x - Math.cos(a) * 32, ty = P.y - Math.sin(a) * 32, l = P.pts.at(-1); if (!l || Math.hypot(tx - l.x, ty - l.y) > 12) { P.pts.push({ x: tx, y: ty, t: now }); if (P.pts.length > dots.length) P.pts.shift(); } }
+  dots.forEach((e, i) => { const p = P.pts[i], age = p ? (now - p.t) / 480 : 1; if (age >= 1 || look !== 'rocket') { e.style.opacity = 0; return; } e.style.opacity = ((1 - age) * .9).toFixed(2); e.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) scale(${((1 - age) * 1.2 + .3).toFixed(2)})`; });
+}
+addEventListener('pointermove', (e) => { if (e.pointerType === 'touch') { P.inside = false; return; } P.x = e.clientX; P.y = e.clientY; P.last = performance.now(); P.inside = true; if (fly.steer) fly.steer = local(e); }, { passive: true });
+document.documentElement.addEventListener('mouseleave', () => P.inside = false);
+addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') return; P.press = .7; if (S.calm || !P.dock || !['rocket', 'mark'].includes(P.look)) return; const s = stamps[si++ % 4]; s.style.left = e.clientX + 'px'; s.style.top = e.clientY + 'px'; s.classList.remove('go'); void s.offsetWidth; s.classList.add('go'); }, true);
+const local = (e) => { const b = stage.getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top }; };
+
+/* ============ the reticle ============ */
+const rg = $('#rg'), rl = $('#rl');
+function stepReticle() {
+  const b = stage.getBoundingClientRect(), x = P.x - b.left, y = P.y - b.top; hover = null; const hit = P.inside ? document.elementFromPoint(P.x, P.y) : null;
+  if (hit === area && !fly.place && !fly.auto && !L && !fly.steer) for (const p of PLACES) if (p.s.seen && Math.hypot(p.s.x - x, p.s.y - y) < Math.max(14, p.s.r + 8) && (!hover || p.s.r < hover.s.r)) hover = p;
+  const v = hover ? 'visible' : 'hidden'; rg.style.visibility = rl.style.visibility = lab.style.visibility = v; for (const p of PLACES) p.m.scale.setScalar(p.r * (p === hover && !S.calm ? 1.06 : 1)); if (!hover) return;
+  const size = Math.max(34, hover.s.r * 2 + 22), h = hover.s; rg.setAttribute('transform', `translate(${h.x} ${h.y}) scale(${size / 100})`); if (lab.dataset.id !== hover.id) { lab.dataset.id = hover.id; lab.innerHTML = `<b>${hover.name}</b><span>${hover.kind}</span>`; }
+  const w = lab.offsetWidth, lh = lab.offsetHeight, above = h.y - size / 2 - 26 - lh > 8, lx = clamp(h.x - w / 2, 8, W - w - 8), ly = above ? h.y - size / 2 - 26 - lh : h.y + size / 2 + 26; lab.style.transform = `translate(${lx}px,${ly}px)`; const d = `M${h.x} ${above ? h.y - size / 2 + 5 : h.y + size / 2 - 5}L${clamp(h.x, lx + 14, lx + w - 14)} ${above ? ly + lh : ly}`; rl.querySelectorAll('path').forEach((q) => q.setAttribute('d', d));
+}
+let down = null;
+area.addEventListener('pointerdown', (e) => { if (e.button || e.pointerType === 'touch') return; e.preventDefault(); stage.focus({ preventScroll: true }); area.setPointerCapture(e.pointerId); const at = local(e); down = { t: performance.now(), hover, id: setTimeout(() => { if (!fly.place) { fly.auto = null; fly.steer = at; } }, 180) }; });
+area.addEventListener('pointerup', () => { if (!down) return; clearTimeout(down.id); if (performance.now() - down.t < 180 && down.hover) goTo(down.hover); fly.steer = null; down = null; });
+area.addEventListener('pointercancel', () => { if (down) clearTimeout(down.id); fly.steer = null; down = null; });
+
+/* ============ buttons, panels, the terminal ============ */
+const auto = $('#auto'), set = $('#set'); auto.append(...PLACES.map((p) => { const b = el('button', 'row', p.name); b.onclick = () => goTo(p); return b; }));
+function panels(open) { for (const [p, a] of [[auto, 'auto'], [set, 'set']]) { p.hidden = open !== a; $(`[data-a=${a}]`, stage).setAttribute('aria-expanded', open === a); } }
+const LINES = { ls: 'about.md  contact.md  experience/  now  projects/  stack/', 'cat about': '[Two or three sentences about Diego.]', help: 'ls  cat  open  cd  help  exit' };
+function openTerm() { const first = !scr.childNodes.length; term.hidden = false; if (first) { scr.innerHTML = '<div id="out">DIEGOX CONSOLE · type help\n</div><div class="cl"><b>diegox:~$</b><input type="text" aria-label="Command line" autocomplete="off" spellcheck="false"></div>'; const box = $('.chs', term); for (const c of Object.keys(LINES)) { const b = el('button', '', c); b.onclick = () => say(c); box.append(b); } const o = el('button', 'off', 'Off'); o.onclick = () => { term.hidden = true; stage.focus({ preventScroll: true }); }; box.append(o); $('input', scr).onkeydown = (e) => { if (e.key === 'Enter') { say(e.target.value); e.target.value = ''; } }; } $('input', scr).focus({ preventScroll: true }); }
+const say = (c) => { const o = $('#out'), b = el('b'); b.textContent = `diegox:~$ ${c}\n`; o.append(b, (LINES[c.trim()] ?? 'not on this page') + '\n'); while (o.childNodes.length > 13) o.firstChild.remove(); };
+function view(v) { if (stage.dataset.v === v) return; stage.dataset.v = v; if (v !== 'flight') panels(null); hud(); }
+/** The bar and the switches, as the state says. */
+function hud() {
+  const busy = !!fly.place || !!L; for (const a of ['auto', 'cam']) $(`.fbar [data-a=${a}]`).disabled = busy; const tog = $('[data-a=tog]', stage), dots3 = $('[data-a=set]', stage); tog.style.display = S.s === 's2' ? '' : 'none'; tog.textContent = `Ship cursor: ${S.on ? 'on' : 'off'}`; dots3.style.display = S.s === 's1' ? '' : 'none'; if (S.s !== 's1' && !set.hidden) panels(null);
+  document.querySelectorAll('[data-sw]').forEach((i) => i.checked = S[i.dataset.sw]); $('#hint').hidden = busy;
+}
+stage.addEventListener('click', (e) => {
+  const link = e.target.closest('a'); if (link) e.preventDefault(); const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return;
+  if (a === 'launch') launch(e.detail > 0); else if (a === 'term') openTerm(); else if (a === 'auto' || a === 'set') panels((a === 'auto' ? auto : set).hidden ? a : null); else if (a === 'cam') { camI = (camI + 1) % 3; if (S.calm) aimCam(1); }
+  else if (a === 'tog') { S.on = !S.on; render(); } else if (a === 'home') { L = null; ctx.clearRect(0, 0, W, HT); resetFlight(); S.m = 'launch'; render(); view('hero'); } else if (a === 'off') takeOff(); else if (a === 'next') { const m = PLACES.filter((p) => p.id[0] === 'p'), n = m[(m.indexOf(fly.place) + 1) % m.length]; card.hidden = true; fly.place = n; fly.land = S.calm ? 1 : .3; fly.x = n.at.x; fly.z = n.at.z + n.r + 2; if (S.calm) openCard(n); }
+});
+document.addEventListener('change', (e) => { const k = e.target.dataset?.sw; if (k) { S[k] = e.target.checked; render(); } });
+stage.addEventListener('keydown', (e) => {
+  const k = e.key.toLowerCase(); if (k === 'escape') { if (!term.hidden) term.hidden = true; else if (!auto.hidden || !set.hidden) panels(null); else takeOff(); return; }
+  if (e.target !== stage || stage.dataset.v !== 'flight') return; if (['w', 'a', 's', 'd', 'shift', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) { e.preventDefault(); keys.add(k); fly.auto = null; }
+});
+addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase())); addEventListener('blur', () => { keys.clear(); fly.steer = null; P.inside = false; });
+
+/* ============ stills ============ */
+function stills() {
+  const box = $('#stills'), pic = (fn) => [[H.sky, 0], [H.cream, 1], [H.orange, 2]].map(([bg, light]) => `<svg viewBox="-26 -30 52 62" style="background:${bg}">${fn(light)}</svg>`).join(''); const at = (s) => `<g transform="scale(1)">${s}</g>`, arrow = (x, fl = 0, a = -125, sx = 1, sy = 1) => `<g transform="translate(${x}) rotate(${a}) scale(${sx} ${sy})">${rocketSVG(fl)}</g>`;
+  const out = [['Still', 'the usual arrow angle', () => arrow('-8 -14'), true], ['Moving', 'flame and dots', () => `<circle cx="-23" cy="21" r="1.6" fill="#f08a3c" stroke="#141a2e"/>` + arrow('16 -16', .8, -45), true], ['Near the black hole', 'turned to it, stretched', () => arrow('18 -18', 0, -40, 1.6, .75), true]];
+  for (const [k, o] of Object.entries(OPT.d.o)) out.push([o[0], 'over something to click', (l) => `<g transform="translate(-4 -8)">${ringSVG(k, l)}</g>` + arrow('-4 -8'), S.d === k]); for (const [k, o] of Object.entries(OPT.a.o)) out.push([o[0], 'the mark in flight', () => MARK[k], S.a === k], [o[0], 'the mark over a button', (l) => ringSVG(S.d, l, 16) + MARK[k], S.a === k]);
+  box.innerHTML = out.map(([n, x, fn, on], i) => `<div class="still${i > 2 && on ? ' on' : ''}"><div class="pic">${pic(fn)}</div><b>${n}</b><span>${x}</span></div>`).join('');
+}
+
+/* ============ the page ============ */
+function render() {
+  const btn = (k, v, n, on) => `<button data-k="${k}" data-v="${v}" aria-pressed="${on}">${n}</button>`; $('#tabs').innerHTML = Object.entries(MOMENTS).map(([k, m]) => btn('m', k, m.name, S.m === k)).join('');
+  $('#opts').innerHTML = MOMENTS[S.m].rows.map((k) => `<fieldset><legend>${OPT[k].name}</legend>${Object.entries(OPT[k].o).map(([v, o]) => btn(k, v, o[0], S[k] === v)).join('')}</fieldset>`).join('') + `<label><input type="checkbox" data-sw="on"> Ship cursor</label><label><input type="checkbox" data-sw="calm"> Reduced motion</label>`;
+  $('#about').innerHTML = `<p>${MOMENTS[S.m].text}</p>` + MOMENTS[S.m].rows.map((k) => `<p><b class="k">${OPT[k].o[S[k]][0]}</b>${S[k] === PICKED[k] ? ' (picked)' : ''} · ${OPT[k].o[S[k]][1]}</p>`).join('');
+  $('#qs').innerHTML = '<tr><th>Question</th><th>Options</th><th>Picked</th><th>What I had suggested, and why</th></tr>' + Object.keys(Q).map((k) => `<tr><td><b>${Q[k]}</b></td><td>${Object.values(OPT[k].o).map((o) => o[0]).join('<br>')}</td><td><b>${OPT[k].o[PICKED[k]][0]}</b></td><td>${WHY[k]}</td></tr>`).join('');
+  history.replaceState(null, '', '#' + Object.entries(S).map(([k, v]) => `${k}=${v === true ? 1 : v === false ? 0 : v}`).join('&')); hud(); stills();
+}
+function start() { L = null; term.hidden = true; ctx.clearRect(0, 0, W, HT); camI = 0; panels(null); resetFlight(); view({ page: 'page', launch: 'hero', flight: 'flight' }[S.m]); hud(); }
+document.querySelector('.opts').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const { k, v } = b.dataset; S[k] = v; render(); if (k === 'm' || k === 'l') start(); const again = document.querySelector(`.opts [data-k="${k}"][data-v="${v}"]`); again?.focus({ preventScroll: true }); });
+$('#again').onclick = start; $('#full').onclick = () => { $('#fs').requestFullscreen?.().then(() => stage.focus()); };
+function size() { W = stage.clientWidth; HT = stage.clientHeight; const r = Math.min(2, devicePixelRatio); renderer.setPixelRatio(r); renderer.setSize(W, HT, false); cam.aspect = W / HT; cam.updateProjectionMatrix(); ov.width = W * r; ov.height = HT * r; ctx.setTransform(r, 0, 0, r, 0, 0); }
+new ResizeObserver(size).observe(stage); size(); render(); start();
+let was = performance.now(), busy = null;
+function frame(now) {
+  const dt = Math.min(.05, (now - was) / 1000); was = now; const paused = !term.hidden; if (!paused && !S.calm) t += dt; const v = stage.dataset.v;
+  if (L) drawLaunch(dt); if (['flight', 'warp'].includes(stage.dataset.v)) { if (L) aimCam(1); else if (!paused) stepFlight(dt); drawFlight(); stepReticle(); } else { hover = null; if (v === 'hero') drawHero(); }
+  stepPointer(now); const b = `${!!fly.place}${!!L}`; if (b !== busy) { busy = b; hud(); } requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+window.study = { S, P, fly, PLACES, HOLE, get L() { return L; }, start, launch, goTo, render, shipNose: () => shipNose(), climb, set(k, v) { S[k] = v; render(); } };
+</script>
+</body>
+</html>

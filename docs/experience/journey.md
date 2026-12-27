@@ -82,7 +82,7 @@ Nearly everything works on phones. Differences:
 - Touch to steer, with Boost and Land buttons ([D-074](../decisions.md)); autopilot is the main way to travel.
 - Cards are bottom sheets (C2).
 - Terminal is only the amber screen, full height, with the DATA lamps and quick-command chips; the phone's keyboard opens only on a tap on the command line ([D-101](../decisions.md), [D-107](../decisions.md)).
-- No ship cursor (touch has no pointer). The first tap on a destination shows its label, the second flies there and lands ([D-089](../decisions.md)).
+- No ship cursor (touch has no pointer), and no Settings menu in the flight bar ([D-133](../decisions.md)). The first tap on a destination shows its label, the second flies there and lands ([D-089](../decisions.md)).
 - Lower device tier by default: fewer stars and asteroids, no bloom.
 
 ## Journey states

@@ -52,7 +52,7 @@ Source of truth: `tokens/motion.json` (feature 01), exported to CSS custom prope
 
 | Transition | Used for | Feel |
 |---|---|---|
-| **S1 warp** | Launch (reversed to return to the Observatory, 1.4 s) | A night wash rises while the camera tilts up, stars stretch into streaks, the black hole's bent light sweeps past, the rocket climbs away, a night flash fades on the ship near the sun. Drawn as in `space-flight-study.html`; timetable in the `warp` token ([D-082](../decisions.md)). Shorter, 2 s, for the trip to the black hole and back ([D-116](../decisions.md)) |
+| **S1 warp** | Launch (reversed to return to the Observatory, 1.4 s) | A night wash rises while the camera tilts up, stars stretch into streaks, the black hole's bent light sweeps past, the rocket climbs away, a night flash fades on the ship near the sun. Drawn as in `space-flight-study.html`; timetable in the `warp` token ([D-082](../decisions.md)). Shorter, 2 s, for the trip to the black hole and back ([D-116](../decisions.md)). A click on Launch with the ship cursor on: the visitor's own rocket leaves the pointer, leads the way through the stars and is the ship on the other side ([D-132](../decisions.md)) |
 | **S2 iris** | Gravity trap into `/dev/null` | The ship stretches like the hero's letters, then a black circle closes on the black hole; "garbage-collected"; it opens beside Earth ([D-117](../decisions.md)) |
 | **S3 poster swap** | Plain view ⇄ universe | One poster slides off as the other slides in |
 | **S4 halftone print-in** | Arrival from a shared link | The scene prints in over the page as growing halftone dots (1 s); the page shows between the dots until they join ([D-096](../decisions.md)) |
@@ -82,7 +82,7 @@ Source of truth: `tokens/motion.json` (feature 01), exported to CSS custom prope
 
 Offset = −pointer (−1…1) × factor × max, with max **28 px** horizontal and **16 px** vertical, followed with `gsap.quickTo` (`follow`, `slide`). Phones: device tilt (gamma ÷ 25, (beta − 40) ÷ 25, clamped). Pointer leaving the window returns everything to 0. In 3D the same numbers drive a small camera nudge. Phones without tilt permission get an **idle drift**: a slow loop of 0.3 of the input range, 14 s across and 9 s up and down (`parallax.drift`). **Drag** on the sky turns the view at most 0.06 rad (about 3.4°) each way (`parallax.dragYaw`).
 
-**Ship cursor** — faces its direction of travel, halftone dot trail, settles to −125° (arrow angle) when still, docks on buttons. See [features/08-ship-cursor.md](../features/08-ship-cursor.md).
+**Ship cursor** — faces its direction of travel, halftone dot trail, settles to −125° (arrow angle) when still, docks on buttons with a dashed `sun` ring on an `ink` one. Over the sky in flight it is a small aiming mark instead ([D-131](../decisions.md)). See [features/08-ship-cursor.md](../features/08-ship-cursor.md).
 
 **Ambient world motion** — planets spin and orbit slowly, asteroids tumble, station lights blink, probes drift. The tips of the comet's trail slowly stretch and shrink, and a soft bulge travels down it about every ten seconds ([D-125](../decisions.md)). All `linear` loops, paused when the tab is hidden.
 
