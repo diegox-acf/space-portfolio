@@ -57,7 +57,7 @@ flowchart TD
 
 - **Reviewers:** yes. They only report; the main session makes the fixes.
 - **Builders:** at most two, and only for `[P]` tasks in separate folders (for example terminal, sky, sound).
-- **Tests:** one agent at a time, and only the tests a change touches. Ask before running the full browser matrix.
+- **Tests:** one agent at a time, and only the tests a change touches. The full browser run happens on GitHub, on the pull request ([quality.md](quality.md) › The full browser run).
 - **Features:** one at a time.
 
 ## Effort level

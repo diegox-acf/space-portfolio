@@ -42,9 +42,9 @@ const flat = (text: string | null) => (text ?? '').replace(/\s+/g, ' ').trim()
 /** Every string the page shows, and the words of its pictures. */
 async function pageStrings(page: ReactNode | Promise<ReactNode>) {
   const { container } = render(<>{await page}</>)
-  // Only the page has these: its intro line, the mission patch, the way to the next project.
+  // Only the page has these: its intro line, the mission patch, the field, the next project.
   container
-    .querySelectorAll('.page-lead, svg, script, .card-actions a[href^="/projects/"]')
+    .querySelectorAll('.page-lead, .void-feed, svg, script, .card-actions a[href^="/projects/"]')
     .forEach((el) => el.remove())
   const strings: string[] = []
   const walk = (node: Node) => {

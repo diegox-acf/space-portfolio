@@ -1,5 +1,6 @@
 import { createStore, type StoreApi } from 'zustand/vanilla'
 import { useStore } from 'zustand'
+import { areaOf, type Area } from './area.ts'
 import {
   readCamera,
   readHints,
@@ -12,7 +13,7 @@ import {
 // The journey through the universe (data-model.md › Journey). A vanilla store, read outside React
 // renders by the scenes and inside them by the HUD; its actions are its only writers (research R5).
 
-export type { CameraView }
+export type { Area, CameraView }
 export type Scene = 'observatory' | 'system'
 export type Phase =
   | 'hero'
@@ -25,11 +26,18 @@ export type Phase =
   | 'takingOff'
   | 'returning'
   | 'parked'
-export type Warp = { direction: 'out' | 'back'; crossfade: boolean }
+  /** The black hole has the ship: S2 plays, and it starts again beside Earth (D-117). */
+  | 'trapped'
+/** `out` launches and `back` returns to the hero; `far` leads to the black hole and `home` back. */
+export type Warp = { direction: 'out' | 'back' | 'far' | 'home'; crossfade: boolean }
+/** The warp the visitor can take from here by hand. */
+export type Offer = 'far' | 'home'
 
 export interface JourneyState {
   scene: Scene
   phase: Phase
+  /** Where the ship is (D-119). */
+  area: Area
   warp: Warp | null
   camera: CameraView
   autopilot: { open: boolean; target: string | null }
@@ -49,12 +57,21 @@ export interface JourneyState {
   printedIn: boolean
   /** The newest mission stops pulsing after the visit's first landing. */
   hasLanded: boolean
+  /** Near an edge of its area: the warp the prompt offers. */
+  offer: Offer | null
+  /** Too close to the black hole: it pulls, and only the autopilot gets the ship out (D-117). */
+  falling: boolean
+  /** How often the black hole has let the ship go: the HUD shows its note each time. */
+  freed: number
   /** Where focus goes after take-off: the menu's button when the landing began there. */
   returnFocus: 'flight' | 'autopilot'
 
   launch: (options?: { crossfade?: boolean }) => void
   /** Always a crossfade, never the warp (FR-032). */
   continueFlight: (last: string) => void
+  /** The warp between the areas: toward the autopilot's target, or the one on offer (D-119). */
+  depart: (options?: { crossfade?: boolean }) => void
+  setOffer: (offer: Offer | null) => void
   swapped: () => void
   revealed: () => void
   returnToHero: (options?: { crossfade?: boolean }) => void
@@ -76,6 +93,14 @@ export interface JourneyState {
   /** Take-off has settled. */
   airborne: () => void
   want: (id: string | null) => void
+  /** The black hole starts to pull the ship. */
+  fall: () => void
+  /** It has it: S2 closes. */
+  caught: () => void
+  /** Behind the closed picture the ship is beside Earth again. */
+  sent: () => void
+  /** S2 has opened: the visitor has the ship. */
+  released: () => void
   /**
    * Arriving by address: at a destination, or in free flight (a paused flight goes on as it was).
    * `first`: nothing of the universe has shown before in this visit.
@@ -104,9 +129,14 @@ export const inFlight = (phase: Phase) => phase === 'flying' || phase === 'appro
 /** From the swoop to the end of take-off: the autopilot and the camera wait (D-097). */
 export const atPlace = (phase: Phase) =>
   phase === 'landing' || phase === 'landed' || phase === 'takingOff'
+/** The warp between the two areas plays: the visitor is on the way, not leaving space. */
+export const onTrip = <S extends Pick<JourneyState, 'phase' | 'warp'>>(
+  state: S,
+): state is S & { warp: Warp & { direction: Offer } } =>
+  state.phase === 'warping' && (state.warp?.direction === 'far' || state.warp?.direction === 'home')
 const closed = { open: false, target: null }
-/** Too far to fly to until feature 06 (FR-026). */
-const FAR = '/dev/null'
+/** What free flight has and nothing else does. */
+const calm = { offer: null, falling: false }
 
 export function createJourneyStore(): JourneyStore {
   return createStore<JourneyState>()((set, get) => {
@@ -128,6 +158,7 @@ export function createJourneyStore(): JourneyStore {
     return {
       scene: 'observatory',
       phase: 'hero',
+      area: 'system',
       warp: null,
       camera: readCamera(),
       autopilot: closed,
@@ -141,6 +172,8 @@ export function createJourneyStore(): JourneyStore {
       wanted: null,
       printedIn: false,
       hasLanded: false,
+      ...calm,
+      freed: 0,
       returnFocus: 'flight',
 
       launch: (options) => {
@@ -163,19 +196,50 @@ export function createJourneyStore(): JourneyStore {
         })
       },
 
+      depart: (options) => {
+        const { phase, area, offer, autopilot } = get()
+        if (!inFlight(phase)) return
+        const { target } = autopilot
+        const away = target !== null && areaOf(target) !== area
+        if (!away && offer === null) return
+        set({
+          phase: 'warping',
+          warp: {
+            direction: area === 'system' ? 'far' : 'home',
+            crossfade: options?.crossfade ?? false,
+          },
+          autopilot: { open: false, target: away ? target : null },
+          inRange: null,
+          ...calm,
+        })
+      },
+
+      setOffer: (offer) => {
+        if (get().offer !== offer) set({ offer })
+      },
+
       swapped: () => {
-        const { phase } = get()
-        if (phase === 'warping') set({ scene: 'system' })
-        else if (phase === 'returning') set({ scene: 'observatory' })
+        const { phase, warp, continueTo } = get()
+        if (phase === 'returning') set({ scene: 'observatory', area: 'system' })
+        else if (phase !== 'warping') return
+        else if (warp?.direction === 'far') set({ area: 'void' })
+        else if (warp?.direction === 'home') set({ area: 'system' })
+        // Continue flight to the black hole leads straight there.
+        else set({ scene: 'system', area: continueTo ? areaOf(continueTo) : 'system' })
       },
 
       revealed: () => {
         const { phase, continueTo } = get()
         if (phase === 'returning') {
-          set({ phase: 'hero', warp: null, scene: 'observatory' })
+          set({ phase: 'hero', warp: null, scene: 'observatory', area: 'system' })
           return
         }
         if (phase !== 'warping') return
+        if (onTrip(get())) {
+          // The autopilot goes on to its target, if any.
+          set({ phase: 'flying', warp: null })
+          return
+        }
         if (continueTo) {
           set({
             phase: 'flying',
@@ -198,6 +262,7 @@ export function createJourneyStore(): JourneyStore {
           autopilot: closed,
           inRange: null,
           wanted: null,
+          ...calm,
         })
       },
 
@@ -206,12 +271,14 @@ export function createJourneyStore(): JourneyStore {
         set({
           phase: 'hero',
           scene: 'observatory',
+          area: 'system',
           warp: null,
           autopilot: closed,
           inRange: null,
           parkedFrom: null,
           at: null,
           wanted: null,
+          ...calm,
         })
       },
 
@@ -233,7 +300,7 @@ export function createJourneyStore(): JourneyStore {
 
       enterRange: (id) => {
         if (!inFlight(get().phase)) return
-        set({ phase: 'approaching', ...beside(id) })
+        set({ phase: 'approaching', offer: null, ...beside(id) })
       },
 
       leaveRange: () => {
@@ -242,24 +309,36 @@ export function createJourneyStore(): JourneyStore {
       },
 
       arrive: (id) => {
-        if (!inFlight(get().phase) || id === FAR) return
-        set({ phase: 'landing', at: id, inRange: null, autopilot: closed })
+        if (!inFlight(get().phase)) return
+        set({ phase: 'landing', at: id, inRange: null, autopilot: closed, ...calm })
       },
 
       fly: (id, from = 'flight') => {
-        if (!inFlight(get().phase)) return
+        const { phase } = get()
+        // Between two places: the ship goes there afterwards (feature 006, V6).
+        if (phase === 'trapped' || onTrip(get()))
+          set({ autopilot: { open: false, target: id }, returnFocus: from })
+        if (!inFlight(phase)) return
         // data-model.md › Journey: fly(id) → flying; the range is counted again on arrival.
         set({
           phase: 'flying',
           inRange: null,
+          ...calm,
           autopilot: { open: false, target: id },
           returnFocus: from,
         })
       },
 
       land: (id) => {
-        if (!inFlight(get().phase) || id === FAR) return
-        set({ phase: 'landing', at: id, inRange: null, autopilot: closed, returnFocus: 'flight' })
+        if (!inFlight(get().phase)) return
+        set({
+          phase: 'landing',
+          at: id,
+          inRange: null,
+          autopilot: closed,
+          returnFocus: 'flight',
+          ...calm,
+        })
       },
 
       touchDown: () => {
@@ -289,14 +368,37 @@ export function createJourneyStore(): JourneyStore {
 
       want: (id) => set({ wanted: id }),
 
+      fall: () => {
+        const { phase, area, falling, autopilot } = get()
+        if (!inFlight(phase) || area !== 'void' || falling || autopilot.target !== null) return
+        set({ phase: 'flying', inRange: null, offer: null, falling: true })
+      },
+
+      caught: () => {
+        if (!get().falling || !inFlight(get().phase)) return
+        set({ phase: 'trapped', autopilot: closed, ...calm })
+      },
+
+      sent: () => {
+        if (get().phase === 'trapped') set({ area: 'system' })
+      },
+
+      released: () => {
+        const { phase, freed } = get()
+        if (phase !== 'trapped') return
+        set({ phase: 'flying', area: 'system', freed: freed + 1, returnFocus: 'flight' })
+      },
+
       printIn: (id, first = false) => {
-        const { phase, parkedFrom, inRange, autopilot, printedIn } = get()
-        if ((phase !== 'hero' && phase !== 'parked') || id === FAR) return
+        const { phase, parkedFrom, inRange, autopilot, printedIn, area, falling } = get()
+        if (phase !== 'hero' && phase !== 'parked') return
         // Free flight again after a pause: its land prompt and its autopilot are still there.
         const resumes = id === null && parkedFrom !== null && parkedFrom !== 'landed'
         set({
           phase: 'printing',
           scene: 'system',
+          area: id ? areaOf(id) : resumes ? area : 'system',
+          falling: resumes && falling,
           warp: null,
           at: id,
           wanted: null,
@@ -335,7 +437,7 @@ export function createJourneyStore(): JourneyStore {
 
       toggleAutopilot: (open) => {
         const { autopilot, phase } = get()
-        if (atPlace(phase)) return
+        if (atPlace(phase) || phase === 'trapped') return
         set({ autopilot: { ...autopilot, open: open ?? !autopilot.open } })
       },
 
@@ -343,9 +445,11 @@ export function createJourneyStore(): JourneyStore {
         set({
           scene: 'observatory',
           phase: 'hero',
+          area: 'system',
           warp: null,
           autopilot: closed,
           inRange: null,
+          ...calm,
           launchedFromHero: false,
           parkedFrom: null,
           continueTo: null,

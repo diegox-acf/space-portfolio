@@ -44,6 +44,8 @@
     { "fg": "sun", "bg": "sky", "use": "focus ring on the navy page", "min": 3 },
     { "fg": "orange", "bg": "sky", "use": "current-page bar on navy", "min": 3 },
     { "fg": "orangeInk", "bg": "cream", "use": "current-page bar on paper", "min": 3 },
-    { "fg": "cream", "bg": "sky", "use": "lines on navy", "min": 3 }
+    { "fg": "cream", "bg": "sky", "use": "lines on navy", "min": 3 },
+    { "fg": "paper", "bg": "red", "use": "large text only (the trap's warning)", "min": 3 },
+    { "fg": "red", "bg": "hill", "use": "text (S2)", "min": 4.5 }
   ]
 }

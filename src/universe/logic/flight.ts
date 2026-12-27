@@ -35,6 +35,13 @@ export function createFlight(x: number, z: number, heading = 0): FlightState {
   return { x, z, heading, speed: 0, bank: 0, input: { thrust: 0, turn: 0, boost: false } }
 }
 
+/** How far the ship can go from its area's centre: past the soft edge it slows and turns back. */
+export interface Edges {
+  edge: number
+  edgeSoft: number
+  edgeHard: number
+}
+
 /** The unit vector a heading points along. */
 export function direction(heading: number): { x: number; z: number } {
   return { x: -Math.sin(heading), z: -Math.cos(heading) }
@@ -43,11 +50,26 @@ export function direction(heading: number): { x: number; z: number } {
 /** The angle wrapped into −π…π. */
 export const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a))
 
+/** Keeps the ship off the bodies' surfaces. */
+export function keepOff(s: { x: number; z: number }, bodies: readonly Body[]): void {
+  for (const b of bodies) {
+    const dx = s.x - b.x
+    const dz = s.z - b.z
+    const min = b.radius + LAYOUT.bodyPad
+    const len = Math.hypot(dx, dz)
+    if (len < min && len > 1e-4) {
+      s.x += (dx * (min - len)) / len
+      s.z += (dz * (min - len)) / len
+    }
+  }
+}
+
 export function stepFlight(
   s: FlightState,
   seconds: number,
   bodies: readonly Body[],
   reduced: boolean,
+  edges: Edges = LAYOUT,
 ): void {
   const dt = Math.min(seconds, F.maxStep)
   const { thrust, turn } = s.input
@@ -64,10 +86,10 @@ export function stepFlight(
   const grip = 0.55 + 0.45 * Math.min(1, Math.abs(s.speed) / F.max)
   s.heading += turn * F.turn * grip * dt
 
-  // The soft edge: past it the ship slows and turns back toward the sun.
+  // The soft edge: past it the ship slows and turns back toward the centre.
   const out = Math.hypot(s.x, s.z)
-  if (out > LAYOUT.edge) {
-    const k = Math.min(1, (out - LAYOUT.edge) / LAYOUT.edgeSoft)
+  if (out > edges.edge) {
+    const k = Math.min(1, (out - edges.edge) / edges.edgeSoft)
     s.speed *= Math.exp(-k * F.edgeSlow * dt)
     const home = Math.atan2(s.x, s.z)
     s.heading += wrap(home - s.heading) * k * F.edgeTurn * dt
@@ -76,22 +98,12 @@ export function stepFlight(
   s.x += -Math.sin(s.heading) * s.speed * dt
   s.z += -Math.cos(s.heading) * s.speed * dt
 
-  // Keep off the bodies' surfaces.
-  for (const b of bodies) {
-    const dx = s.x - b.x
-    const dz = s.z - b.z
-    const min = b.radius + LAYOUT.bodyPad
-    const len = Math.hypot(dx, dz)
-    if (len < min && len > 1e-4) {
-      s.x += (dx * (min - len)) / len
-      s.z += (dz * (min - len)) / len
-    }
-  }
+  keepOff(s, bodies)
 
   const d = Math.hypot(s.x, s.z)
-  if (d > LAYOUT.edgeHard) {
-    s.x *= LAYOUT.edgeHard / d
-    s.z *= LAYOUT.edgeHard / d
+  if (d > edges.edgeHard) {
+    s.x *= edges.edgeHard / d
+    s.z *= edges.edgeHard / d
   }
 
   const want = reduced ? 0 : turn * F.bank * Math.min(1, Math.abs(s.speed) / 4 + 0.3)

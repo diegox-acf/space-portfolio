@@ -1,5 +1,6 @@
 // What still moves after a command (contracts/shell.md): the disk of `plot`, and the panic, which
-// comes line by line. It stops at a key, a tap, a new command, a hidden tab or closing.
+// comes line by line, and what the void eats (feature 006). It stops at a key, a tap, a new command, a
+// hidden tab or closing.
 import { useCallback, useEffect, useState } from 'react'
 import { terminal } from '../../tokens/generated/terminal.ts'
 import { PANIC, type Show } from './commands.ts'
@@ -8,14 +9,15 @@ import type { Step } from './output.tsx'
 const { plot, panicStep, panicEnd } = terminal.time
 const LAST = PANIC.length - 1
 
-/** `still`: nothing may move, for reduced motion or because it powers off. */
-export function useShow(still: boolean) {
+/** `still`: nothing may move, for reduced motion. `off`: it powers off. */
+export function useShow(still: boolean, off: boolean) {
   /** A new object each time: a second `plot` has its own six seconds. */
   const [show, setShow] = useState<{ what: Show } | null>(null)
   /** The last line of the panic that is printed. */
   const [at, setAt] = useState(LAST)
   // It ends for good: it doesn't go on when motion is allowed again.
-  if (show && still) setShow(null)
+  const feeds = typeof show?.what === 'object'
+  if (show && (off || (still && !feeds))) setShow(null)
 
   const play = useCallback((what: Show) => {
     setShow({ what })
@@ -44,13 +46,19 @@ export function useShow(still: boolean) {
     return () => document.removeEventListener('visibilitychange', onHidden)
   }, [show, stop])
 
-  const upTo: Step | undefined = show?.what === 'panic' && !still ? { line: at } : undefined
+  const feed = !off && typeof show?.what === 'object' ? show.what.feed : undefined
+  const upTo: Step | undefined =
+    feed !== undefined
+      ? { line: 0, feed }
+      : show?.what === 'panic' && !still
+        ? { line: at }
+        : undefined
   return {
     play,
     stop,
-    turning: show?.what === 'plot' && !still,
+    turning: show?.what === 'plot' && !still && !off,
     /** What is printed of the last block; all of it when undefined. */
     upTo,
-    step: upTo?.line ?? LAST,
+    step: feed !== undefined ? LAST + 1 : (upTo?.line ?? LAST),
   }
 }

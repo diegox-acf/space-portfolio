@@ -29,8 +29,10 @@ import {
   CAMERA_NAMES,
   inFlight,
   journeyStore,
+  onTrip,
   useJourney,
   type JourneyState,
+  type Offer,
   type Warp,
 } from '../state/journey-store.ts'
 import { modeStore, useMode } from '../state/mode-store.ts'
@@ -53,7 +55,8 @@ import { createCameraRig } from './observatory/camera-rig.ts'
 import { LAYOUT } from './observatory/layout.ts'
 import { GLYPHS, advanceLoop, loopAt, type Phase } from './logic/loop.ts'
 import { createObservatory, type Observatory } from './observatory/scene.ts'
-import { createDiskFrame, diskFrame, measureGlyphs, type Glyph } from './overlay/geometry.ts'
+import { createDiskFrame } from './logic/fall-path.ts'
+import { diskFrame, measureGlyphs, type Glyph } from './overlay/geometry.ts'
 import { drawInk, flaring } from './overlay/ink.ts'
 import { createTaglineType } from './overlay/tagline-type.ts'
 import { createFlight, drawTrail, flightAt } from './overlay/trail.ts'
@@ -65,6 +68,8 @@ import {
   type WarpEvents,
   type WarpRun,
 } from './logic/warp.ts'
+import { watchTrap } from './iris-driver.ts'
+import { WARNING } from './system/hud/void-notices.tsx'
 import { clearPrintIn, drawPrintIn } from './print-in.ts'
 import { createWarpPainter } from './warp/painter.ts'
 import { warpShared } from './warp/state.ts'
@@ -530,7 +535,8 @@ function ObservatoryScene({ tier, trail, ink, onFirstFrame, onDrawn, onFail }: S
 /**
  * Plays the warp on the stage's second slot (research R3, data-model.md › Warp): it steps the
  * warp's clock each frame, swaps the scenes at the swap point, holds until the new scene has drawn,
- * then reveals it. Click, tap, Space or Esc skip it. The journey store starts it.
+ * then reveals it. Click, tap, Space or Esc skip it. The journey store starts it. A trip to the
+ * black hole and back keeps the scene and swaps the ship's area (feature 006, D-119).
  */
 function WarpDriver({
   canvas,
@@ -572,7 +578,8 @@ function WarpDriver({
     }
     const apply = (current: WarpRun, events: WarpEvents) => {
       if (events.swap) {
-        ready.current = false
+        // The same scene shows the other area from its next frame, which comes before the reveal.
+        if (current.direction === 'out' || current.direction === 'back') ready.current = false
         swap.current(current.direction)
         store.getState().swapped()
       }
@@ -704,10 +711,21 @@ function PrintDriver({
   return null
 }
 
+/** S2, when the black hole has the ship (feature 006, iris-driver.ts). */
+function IrisDriver({ canvas }: { canvas: RefObject<HTMLCanvasElement | null> }) {
+  const stage = useStage()
+  useEffect(() => (canvas.current ? watchTrap(stage, canvas.current) : undefined), [canvas, stage])
+  return null
+}
+
 /** The System has the screen: the plain page under it is out of reach. */
 const underway = ({ scene, phase }: Pick<JourneyState, 'scene' | 'phase'>) =>
   scene === 'system' &&
-  (phase === 'warping' || phase === 'printing' || inFlight(phase) || atPlace(phase))
+  (phase === 'warping' ||
+    phase === 'printing' ||
+    phase === 'trapped' ||
+    inFlight(phase) ||
+    atPlace(phase))
 
 /** Focus on the plain page's heading, once a poster swap has shown it. */
 const focusPage = () => focusHeading()
@@ -729,8 +747,32 @@ const NAMES = new Map(destinations.map((d) => [d.id, d.name]))
 const nameOf = (id: string) => NAMES.get(id) ?? id
 const landSays = () => (coarsePointer() ? 'Tap Land.' : 'Press E to land.')
 
+/** The trip to the black hole and back (feature 006, trip.md › Announcements). */
+const TRIP_SAYS = {
+  far: { start: 'Warping to the black hole.', end: 'Beside the black hole.' },
+  home: { start: 'Warping home.', end: 'Back beside Earth.' },
+} as const
+/** The gravity trap (trap.md › Announcements). */
+const TRAP_SAYS = {
+  falling: `${WARNING}.`,
+  freed: 'Garbage-collected. You were freed from memory. Back beside Earth. Try the autopilot.',
+} as const
+const offerSays = (offer: Offer) => {
+  const how = coarsePointer() ? 'Tap Warp to' : 'Press E to'
+  return `${how} ${offer === 'far' ? 'warp to the black hole' : 'warp home'}.`
+}
+
 /** The autopilot's and the range's announcements (contracts/flight-dom.md › Announcements). */
 function sayFlight(state: JourneyState, previous: JourneyState) {
+  if (onTrip(state) && !previous.warp) {
+    announce(TRIP_SAYS[state.warp.direction].start)
+    return
+  }
+  if (state.falling && !previous.falling) {
+    announce(TRAP_SAYS.falling)
+    return
+  }
+  if (state.offer && !previous.offer) announce(offerSays(state.offer))
   if (state.camera !== previous.camera) announce(`Camera: ${CAMERA_NAMES[state.camera]}.`)
   const target = state.autopilot.target
   const before = previous.autopilot.target
@@ -829,8 +871,16 @@ export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
   useEffect(
     () =>
       journeyStore().subscribe((state, previous) => {
-        if (previous.phase === 'warping' && state.phase === 'flying') {
-          if (address.onRevealed(state)) return
+        if (onTrip(previous) && state.phase === 'flying') {
+          if (address.onRevealed(state, false)) return
+          if (!state.autopilot.target) announce(TRIP_SAYS[previous.warp.direction].end)
+        } else if (previous.phase === 'trapped' && state.phase === 'flying') {
+          // A Back or another page asked for meanwhile comes first.
+          if (address.onRevealed(state, false)) return
+          announce(TRAP_SAYS.freed)
+          return
+        } else if (previous.phase === 'warping' && state.phase === 'flying') {
+          if (address.onRevealed(state, true)) return
           announce(coarsePointer() ? REVEAL_SAYS.coarse : REVEAL_SAYS.fine)
         }
         if (previous.phase === 'printing' && (state.phase === 'landed' || state.phase === 'flying'))
@@ -937,8 +987,7 @@ export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
     () => ({
       onObservatory: address.goHome,
       onPlain: () => void switchToPlain(),
-      // Another page of the site with S3, writing nothing: /dev/null's until feature 06 (rule 15), a
-      // link in a card (rule 16). The address change parks the flight, and Back brings it back.
+      // Another page of the site with S3, writing nothing: a link in a card (rule 16). The address change parks the flight, and Back brings it back.
       // Focus moves to the page's heading: the HUD that held it is hidden.
       onPage: (href: string) => {
         const go = () => void swapTo(href, address.push).then(focusPage)
@@ -1003,11 +1052,13 @@ export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
                   Scene={SystemScene}
                   tier={tier}
                   labels={labels}
+                  ink={ink}
                   onDrawn={markSystemDrawn}
                 />
               ) : null}
               <WarpDriver canvas={warp} ready={ready} onSwap={address.onSwap} />
               <PrintDriver canvas={warp} drawn={systemDrawn} />
+              <IrisDriver canvas={warp} />
             </StageDriver>
           </Canvas>
         </UniverseBoundary>
@@ -1032,11 +1083,13 @@ function SystemStage({
   Scene,
   tier,
   labels,
+  ink,
   onDrawn,
 }: {
   Scene: SystemModule['SystemScene']
   tier: RunningTier
   labels: RefObject<HTMLDivElement | null>
+  ink: RefObject<HTMLCanvasElement | null>
   onDrawn: () => void
 }) {
   const base = useStage()
@@ -1062,7 +1115,7 @@ function SystemStage({
   )
   return (
     <>
-      <Scene tier={tier} stage={stage} labels={labels} onDrawn={onDrawn} />
+      <Scene tier={tier} stage={stage} labels={labels} ink={ink} onDrawn={onDrawn} />
       {/* Lowers the tier one step when the frame rate stays low during flight too
           (data-model.md › Device tier; world-3d.md). Not while parked: the loop is paused. */}
       {!parked && (

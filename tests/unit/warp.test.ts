@@ -129,3 +129,20 @@ describe('the return and the crossfade', () => {
     expect(frame.drift).toBeCloseTo(0.5, 5)
   })
 })
+
+describe('the trip to the black hole and back (feature 006, D-116)', () => {
+  test.each(['far', 'home'] as const)('%s: two seconds in all, with streaks and no tilt', (way) => {
+    const run = createWarp(way, false)
+    stepWarp(run, 400, true)
+    expect(warpFrame(run)).toMatchObject({ streaks: true, tilt: 0 })
+    expect(Math.abs(play(createWarp(way, false)).at - D.trip)).toBeLessThanOrEqual(32)
+    expect(D.trip).toBe(2000)
+  })
+
+  test('reduced motion: one short crossfade; a skip ends the streaks at once', () => {
+    expect(play(createWarp('far', true)).at).toBeLessThanOrEqual(D.reduced + 32)
+    const run = createWarp('home', false)
+    expect(skipWarp(run)).toEqual({ swap: true })
+    expect(stepWarp(run, 16, true)).toEqual({ revealed: true })
+  })
+})

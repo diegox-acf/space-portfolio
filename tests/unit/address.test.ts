@@ -34,12 +34,21 @@ describe('the address follows the journey', () => {
   })
 
   test('nothing changes while something still moves', () => {
-    for (const phase of ['landing', 'takingOff', 'warping', 'returning', 'parked', 'hero'] as const)
+    for (const phase of [
+      'landing',
+      'takingOff',
+      'warping',
+      'returning',
+      'parked',
+      'hero',
+      'trapped',
+    ] as const)
       expect(settle(at({ phase, at: A, path: B })), phase).toBe('none')
   })
 
   test('only destinations are left behind: the hero and other pages have their own rules', () => {
-    for (const path of ['/', '/colophon', '/dev/null'])
-      expect(settle(at({ path })), path).toBe('none')
+    for (const path of ['/', '/colophon']) expect(settle(at({ path })), path).toBe('none')
+    // A place since feature 006.
+    expect(settle(at({ path: '/dev/null' }))).toBe('replace')
   })
 })

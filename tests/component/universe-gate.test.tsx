@@ -314,7 +314,7 @@ describe('arriving by address', () => {
     await waitFor(() => expect(state().arrival?.path).toBe('/system'))
     cleanup()
     resetModeStore()
-    open('/dev/null')
+    open('/colophon')
     await waitFor(() => expect(state().canEnter).toBe(true))
     expect(state()).toMatchObject({ universe: 'off', arrival: null })
   })

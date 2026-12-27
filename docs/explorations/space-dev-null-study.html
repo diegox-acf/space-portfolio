@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>/dev/null study · feature 06</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&display=swap">
+<style>
+  :root{
+    --sky:#141c38;--horizon:#2f3f6e;--hill:#0a0e1f;--cream:#f3e6c8;--paper:#fff7e6;--orange:#f08a3c;--sun:#ffd27a;
+    --red:#d9483b;--teal:#3fb8b0;--ink:#141a2e;--void:#05060c;--oink:#9a4310;--rink:#a3301f;--muted:#57545f;
+    --slide:cubic-bezier(.2,.7,.2,1);--arrive:cubic-bezier(.2,1.25,.35,1);--mono:ui-monospace,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#e9e4da;color:#1d1d24;font:15px/1.5 system-ui,"Segoe UI",sans-serif}
+  .wrap{max-width:1840px;margin:0 auto;padding:28px 22px 80px}
+  h1{font-size:28px;margin:0 0 6px} h2{font-size:20px;margin:34px 0 8px}
+  p{margin:0 0 8px;max-width:1000px} .mut{color:#57545f}
+  code,kbd{font:600 13px var(--mono);background:#fff;border:1px solid #cfc8ba;border-radius:5px;padding:1px 5px}
+  .opts{position:sticky;top:0;z-index:90;background:#e9e4da;padding:10px 0;border-bottom:1.5px solid #1d1d24;margin:14px 0 14px}
+  .opts>div{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center} .opts>div+div{margin-top:8px}
+  fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:5px;align-items:center} legend{float:left;font-weight:700;font-size:13px;margin-right:7px;padding:0}
+  .opts button,.bar button{font:600 13px system-ui,sans-serif;min-height:34px;padding:0 12px;border-radius:999px;border:1.5px solid #1d1d24;background:#fff;color:#1d1d24;cursor:pointer}
+  .opts button[aria-pressed=true]{background:#1d1d24;color:#fff} .tabs button{font-weight:800;border-radius:9px}
+  .opts label{font-size:13px;font-weight:600;display:inline-flex;gap:6px;align-items:center;min-height:32px}
+  #about{background:#fff;border:1.5px solid #1d1d24;border-radius:12px;padding:12px 16px;margin:0 0 18px;max-width:1240px} #about b.k{color:#b01549} #about p:last-child{margin:0}
+  .devs{display:flex;gap:26px;align-items:flex-start} .lapw{flex:1 1 0;min-width:0} .phw{flex:0 0 390px}
+  .bar{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px;gap:10px;min-height:34px} .bar b{font-size:14px} .bar span{display:flex;gap:6px;flex-wrap:wrap}
+  .bar button.go{background:var(--orange)}
+  .hold{position:relative;overflow:hidden;border-radius:12px;background:#000} .phw .hold{border:9px solid #1d1d24;border-radius:44px} .hold:fullscreen{border:0;border-radius:0}
+  @media (max-width:1100px){.devs{flex-direction:column}.lapw{width:100%;flex:none}.phw{flex:none;width:min(390px,100%)}}
+  table{border-collapse:collapse;background:#fff;max-width:1240px} td,th{border:1.5px solid #1d1d24;padding:8px 11px;text-align:left;vertical-align:top;font-size:14px}
+
+  /* ---------- one device ---------- */
+  .dev{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;color:var(--cream);background:linear-gradient(var(--sky) 38%,var(--horizon));outline:0;touch-action:none;user-select:none}
+  .dev:focus-visible{box-shadow:inset 0 0 0 4px var(--sun)}
+  .dev canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .grain{position:absolute;inset:0;pointer-events:none;opacity:.13;mix-blend-mode:overlay;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.4 -.3'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E")}
+  .hud{position:absolute;top:10px;z-index:6;display:flex;gap:8px;align-items:center;transition:opacity .2s} .hud.l{left:14px;font-weight:800} .hud.r{right:14px}
+  .dev.warping .hud,.dev.warping .ovl{opacity:0}
+  .hud svg{width:34px;height:34px} .pill{font:700 13px system-ui;min-height:36px;padding:0 13px;border-radius:999px;border:2px solid var(--cream);display:inline-flex;align-items:center;color:var(--cream)} .dev.ph .hud .tx{display:none} .pill.mono{font-family:var(--mono)}
+  .btn{font:800 14px system-ui,sans-serif;min-height:42px;padding:0 16px;border-radius:999px;border:3px solid var(--ink);background:var(--cream);color:var(--ink);box-shadow:0 4px 0 var(--ink);cursor:pointer;white-space:nowrap} .btn.pri{background:var(--orange)} .btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+  .btn:focus-visible,.card input:focus-visible{outline:3px dashed var(--oink);outline-offset:2px}
+  .prompt{position:absolute;left:62%;bottom:64px;z-index:6;display:none} .dev.ph .prompt{left:auto;right:16px;bottom:26px} .dev.edge .prompt{display:block}
+  .warn{position:absolute;left:50%;top:70px;transform:translateX(-50%);z-index:6;background:var(--red);color:var(--paper);border:3px solid var(--ink);border-radius:10px;box-shadow:4px 4px 0 var(--ink);font-weight:800;font-size:15px;padding:7px 13px;white-space:nowrap;visibility:hidden} .dev.ph .warn{font-size:14px;top:62px} .warn.on{visibility:visible}
+  .toast{position:absolute;z-index:20;left:50%;top:66px;transform:translate(-50%,-14px);opacity:0;transition:opacity .2s,transform .3s var(--arrive);pointer-events:none;background:var(--cream);color:var(--ink);border:3px solid var(--ink);border-radius:10px;box-shadow:4px 4px 0 var(--ink);padding:7px 13px;font-weight:600;font-size:14px;width:max-content;max-width:88%} .toast.on{opacity:1;transform:translate(-50%,0)}
+  .dev.lap.landed .toast{left:34%}
+  .thumb{position:absolute;bottom:26px;width:76px;height:76px;border-radius:50%;border:3px solid var(--ink);background:var(--sun);color:var(--ink);font:800 14px system-ui;left:20px;z-index:6;display:none;box-shadow:0 4px 0 var(--ink)} .dev.ph.fly .thumb{display:block}
+  .keys{position:absolute;left:16px;bottom:14px;z-index:6;font:600 13px system-ui;display:none} .dev.lap.fly .keys{display:block} .keys kbd{color:var(--ink);background:var(--paper)}
+  .iris{position:absolute;inset:0;z-index:40;display:none} .iris span{position:absolute;left:0;right:0;top:46%;text-align:center;font:700 20px var(--mono);letter-spacing:.2em;color:var(--red);opacity:0} .dev.ph .iris span{font-size:16px;letter-spacing:.12em}
+
+  /* card */
+  .card{position:absolute;right:20px;top:66px;width:404px;max-height:calc(100% - 86px);display:none;flex-direction:column;background:var(--cream);color:var(--ink);border:3px solid var(--ink);border-radius:14px;box-shadow:6px 6px 0 var(--ink);z-index:8;user-select:text;touch-action:auto}
+  .dev.landed .card{display:flex} .dev.landed.opening .card{animation:c1 .55s var(--slide)} .dev.ph.landed.opening .card{animation:c2 .55s var(--slide)}
+  @keyframes c1{from{clip-path:circle(0 at -120px 45%)}to{clip-path:circle(900px at -120px 45%)}} @keyframes c2{from{transform:translateY(100%)}}
+  .body{overflow:auto;padding:14px 16px 10px;scrollbar-width:thin} .kick{font:800 12px system-ui;letter-spacing:.1em;color:var(--oink)} .card h3{margin:0 0 6px;font:900 25px/1.15 system-ui}
+  .ent{border-top:2px solid var(--ink);padding:7px 0} .ent b{font-size:15px} .ent small{color:var(--muted);font-size:12.5px} .ent p{margin:1px 0;font-size:13.5px} .ent i{font-style:normal;color:var(--oink)}
+  .feed{border-top:2px solid var(--ink);padding-top:9px} .feed label{font-weight:800;font-size:14px;display:block;margin-bottom:4px}
+  .feed input{width:100%;height:44px;border:3px solid var(--ink);border-radius:10px;background:var(--paper);color:var(--ink);font:16px var(--mono);padding:0 12px} .feed .row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:7px;font-size:13px;color:var(--muted)} .fw{position:relative}
+  .card footer{border-top:2px solid var(--ink);padding:9px 14px 12px;display:flex;gap:9px}
+  .dev.ph .card{left:0;right:0;top:auto;bottom:0;width:auto;height:66%;max-height:none;border-radius:22px 22px 0 0;border-width:3px 0 0;box-shadow:none;transition:bottom .25s var(--slide),height .25s var(--slide)} .dev.ph .card::before{content:"";width:44px;height:5px;border-radius:9px;background:var(--ink);margin:9px auto 7px;flex:none} .dev.ph .body{padding-top:4px}
+  .dev.ph.kb .card{bottom:292px;height:430px} .dev.ph.kb.k2 .card{height:156px} .dev.ph.kb .card footer,.dev.ph.kb.k2 .card .ent,.dev.ph.kb.k2 .card .hd{display:none} .dev.ph.kb.k2 .feed{border:0;padding:0}
+  .kbd{display:none;position:absolute;left:0;right:0;bottom:0;height:292px;background:#c9ccd3;padding:12px 4px;z-index:39;gap:10px;flex-direction:column} .dev.kb .kbd{display:flex} .kbd div{display:flex;gap:5px;justify-content:center} .kbd span{background:#fff;color:#111;border-radius:6px;flex:1;max-width:34px;height:46px;text-align:center;font:500 20px/46px system-ui;box-shadow:0 1px 0 #888} .kbd .sp{max-width:190px} .kbd .en{max-width:92px;background:#2f6fd6;color:#fff;font-size:15px;cursor:pointer}
+
+  /* terminal: the picked console (S2, P2) */
+  .tov{position:absolute;inset:0;z-index:30;display:none;background:rgba(16,22,45,.5)} .dev[data-m=term] .tov{display:block}
+  .t4{position:absolute;left:28px;bottom:22px;width:800px;background:var(--cream);border:3px solid var(--ink);border-radius:22px;box-shadow:6px 6px 0 rgba(0,0,0,.35);padding:14px} .bz{background:#dccca6;border:3px solid var(--ink);border-radius:18px;padding:10px}
+  .scr{position:relative;height:430px;border:3px solid var(--ink);border-radius:26px/32px;background:#170e03;overflow:hidden}
+  .scr::before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:repeating-linear-gradient(180deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px)} .scr::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 60%,rgba(0,0,0,.5) 100%)}
+  .crt{position:absolute;inset:0;display:flex;flex-direction:column;padding:12px 20px;font:21px/23px "VT323",var(--mono);color:#ffb347;text-shadow:0 0 1px #ffb347,0 0 9px rgba(255,150,30,.5);user-select:text}
+  .out{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;white-space:pre-wrap;overflow-wrap:anywhere} .out div{min-height:23px;flex:none} .out .p,.tl .p{color:#ffe2a8} .tl{display:flex;gap:9px;flex:none} .tl input{all:unset;flex:1;min-width:0;font:inherit;color:inherit;text-shadow:inherit}
+  .eat{position:relative;font-size:1.25em;line-height:1.3!important;color:#ffe2a8} .eat span{display:inline-block;white-space:pre} .bh{display:inline-block;width:26px;height:26px;border-radius:50%;background:#000;box-shadow:0 0 0 2px #ffe2a8,0 0 14px 3px #ffb347;vertical-align:-6px;margin-left:14px}
+  .art{white-space:pre;line-height:1!important} .art b{font-weight:400;color:#170e03;background:#ffe2a8}
+  .pnl{margin-top:10px;background:var(--orange);border:3px solid var(--ink);border-radius:12px;padding:9px 12px;display:flex;gap:7px} .pnl i{width:13px;height:13px;border-radius:50%;border:2.5px solid var(--ink);background:#7d3a10} .pnl i.on{background:var(--sun);box-shadow:0 0 9px var(--sun)}
+  .dev.ph .t4{left:0;right:0;top:0;bottom:0;width:auto;padding:0;border:0;border-radius:0;background:#170e03;display:flex;flex-direction:column} .dev.ph .bz{flex:1;padding:0;border:0;border-radius:0;background:none} .dev.ph .scr{height:100%;border:0;border-radius:0} .dev.ph .crt{font-size:20px;line-height:22px;padding:58px 14px 12px} .dev.ph .pnl{margin:0;border-width:3px 0;border-radius:0}
+
+  /* plain page */
+  .plain{position:absolute;inset:0;z-index:35;display:none;background:var(--sky);padding:0 7%;overflow:auto;user-select:text;touch-action:auto} .dev[data-m=plain] .plain{display:block}
+  .plain header{display:flex;justify-content:space-between;align-items:center;height:66px;font-weight:800;border-bottom:3px solid var(--cream)} .plain h3{font:900 42px/1.1 system-ui;margin:20px 0 4px} .dev.ph .plain h3{font-size:32px}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:16px;align-items:start} .dev.ph .cols{grid-template-columns:1fr} .dev.ph .cols>.sheet:first-child{order:2}
+  .sheet{background:var(--cream);color:var(--ink);border:3px solid var(--ink);border-radius:14px;padding:12px 16px;box-shadow:6px 6px 0 var(--void)} .sheet .ent:first-child{border:0} .sheet .feed{border:0;padding:0}
+  .poster{position:relative!important;inset:auto!important;display:block;height:auto!important;aspect-ratio:2.1;border:3px solid var(--ink);border-radius:10px;background:linear-gradient(var(--sky),var(--horizon));margin-bottom:10px} .dev:not([data-p=p1]) .poster{display:none}
+  .swal{position:absolute;inset:0;pointer-events:none;font:16px var(--mono);color:var(--ink)} .swal span{position:absolute;top:10px;white-space:pre} .swal i{position:absolute;right:10px;top:9px;width:26px;height:26px;border-radius:50%;background:var(--void);box-shadow:0 0 0 2px var(--sun),0 0 0 4px var(--red);transform:scale(0);transition:transform .2s var(--arrive)} .swal.on i{transform:none}
+  .msg{min-height:20px;font-weight:700;color:var(--ink)}
+</style>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js" } }
+</script>
+</head>
+<body>
+<div class="wrap">
+  <h1>/dev/null: the trip, the feeding and the trap</h1>
+  <p>The black hole itself is already picked: design E, the one from the hero (D-053). This page settles what was never drawn, in five moments. Pick a moment, try its options, and press the orange button above a device to play it again. Both devices are live: type in the fields, and fly with <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or the arrows and <kbd>Shift</kbd>, or by holding the pointer.</p>
+  <div class="opts"><div class="tabs" id="tabs"></div><div id="opts"></div></div>
+  <div id="about" aria-live="polite"></div>
+  <div class="devs">
+    <div class="lapw"><div class="bar"><b>Laptop</b><span data-bar="lap"></span></div><div class="hold" id="lapHold"></div></div>
+    <div class="phw"><div class="bar"><b>Phone</b><span data-bar="ph"></span></div><div class="hold" id="phHold"></div></div>
+  </div>
+  <h2>The questions</h2>
+  <p><b>Picked by Diego, 2026-12-26: W1, V2, E2, K1, no ring, G2, C2, P2</b> (D-116 to D-118). The page opens with them. The last column is what I had recommended before.</p>
+  <table id="qs"></table>
+  <h2>Simplified on this page</h2>
+  <ul>
+    <li>The solar system is only Earth, the Moon and the far black hole. The real one is built and doesn't change.</li>
+    <li>The phone's keyboard is a drawing. Type with your own keyboard.</li>
+    <li>The projects are the placeholders of <code>content/dev-null.ts</code>, and the lines are those of <code>content/void-feed.ts</code>.</li>
+    <li>Nothing typed here is sent or saved either.</li>
+  </ul>
+</div>
+<script type="module">
+import * as THREE from 'three';
+
+/* ============ palette, options ============ */
+const H = { sky:'#141c38', horizon:'#2f3f6e', hill:'#0a0e1f', cream:'#f3e6c8', ink:'#141a2e', void:'#05060c', orange:'#f08a3c', sun:'#ffd27a', red:'#d9483b', teal:'#3fb8b0', oink:'#9a4310', paper:'#fff7e6', tealInk:'#1d6f69' };
+const $ = (s, r = document) => r.querySelector(s), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const inOut = (p) => (p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2), easeIn = (p) => p * p * p, easeOut = (p) => 1 - Math.pow(1 - p, 3);
+const wrapA = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+const split = (s) => [...new Intl.Segmenter('en', { granularity: 'grapheme' }).segment(s)].map((x) => x.segment);
+
+const MOMENTS = {
+  trip: { name: '1 · The trip', rows: ['w'], text: 'You pick /dev/null in the autopilot. The ship turns toward the black hole far outside the solar system, warps, and lands. <b>By hand</b>, the same warp is offered at the edge of the system.' },
+  feed: { name: '2 · Feed the void', rows: ['v', 'e', 'k'], text: 'Landed. Old commit messages and abandoned projects stream into the disk all the time. What you type in the card is eaten.' },
+  trap: { name: '3 · Too close', rows: ['r', 'g'], text: 'Free flight beside the hole. Too close, it pulls you in, faster the closer you get. As picked, without a ring, there is no escape by hand. With a ring (not picked), boost gets you out of the outer half.' },
+  term: { name: '4 · Terminal', rows: ['c'], text: '<code>echo "…" &gt; /dev/null</code> on the amber screen. The scene behind is dimmed and paused, so the effect has to happen on the screen itself.' },
+  plain: { name: '5 · Plain page', rows: ['p'], text: 'The same field without any 3D, for plain view and for phones that can\'t run the universe.' },
+};
+const OPT = {
+  w: { name: 'Warp', o: { w1: ['W1 Streaks', 'The launch warp again, shorter: 2 seconds instead of 3.'], w2: ['W2 Into the hole', 'The black hole grows until it swallows the screen, bending the stars around it. Then its shadow shrinks to its real place: you have come out beside it.'], w3: ['W3 Tunnel', 'A tunnel of printed rings in the poster\'s colours.'] } },
+  v: { name: 'Stream', o: { v1: ['V1 Curved lines', 'Whole lines bend along spirals into the disk.'], v2: ['V2 Words that break', 'Words float in level, easy to read, and fall apart letter by letter at the disk\'s edge.'], v3: ['V3 Rings', 'The lines circle on the disk like the grooves of a record, sinking slowly.'] } },
+  e: { name: 'Eating your text', o: { e1: ['E1 Letter by letter', 'The hero\'s effect: each letter stretches, reddens and spirals in.'], e2: ['E2 Noodle', 'The line stays together and is slurped in from its front end.'], e3: ['E3 Paper slip', 'Your text comes out printed on a slip, and the hole shreds it into strips.'] } },
+  k: { name: 'Phone keyboard', o: { k1: ['K1 Closes', 'It closes after each text and the sheet comes back up. You see the hole, and tap the field again for the next text.'], k2: ['K2 Stays', 'While you type, the sheet shrinks to the field. The hole stays in view above it, so you can feed text after text.'] } },
+  r: { name: 'Danger ring', o: { r0: ['None', 'Nothing marks the danger. The pull starts in empty space, only the warning tells, and nothing but the autopilot gets you out.'], r1: ['R1 Dashed', 'The flat dashed red ring of the site mock.'], r2: ['R2 Hazard tape', 'A striped band, like the tape around a building site.'], r3: ['R3 With arrows', 'The dashed ring, with arrows drifting inward: they show that it pulls.'] } },
+  g: { name: 'Falling in', o: { g1: ['G1 Iris', 'S2 as picked: the picture closes on the hole.'], g2: ['G2 Stretch, then iris', 'The ship is stretched like the letters first, then S2.'] } },
+  c: { name: 'echo effect', o: { c1: ['C1 Hole in the screen', 'A small hole opens in the glass at the end of the line and sucks the letters in.'], c2: ['C2 Drawn in characters', 'A small black hole made of characters, like plot. Your letters circle it and fall in.'], c3: ['C3 Fades to dots', 'The letters decay on the spot: solid, grainy, dots, nothing.'] } },
+  p: { name: 'Plain page', o: { p1: ['P1 Small poster', 'A small still drawing of the black hole above the field. Your text falls into it.'], p2: ['P2 In the field', 'A hole opens at the end of the field itself and swallows the text.'], p3: ['P3 Message only', 'The field empties and says so.'] } },
+};
+const REC = { w: 'w2', v: 'v1', e: 'e1', k: 'k2', r: 'r3', g: 'g2', c: 'c2', p: 'p1' };
+const PICKED = { w: 'w1', v: 'v2', e: 'e2', k: 'k1', r: 'r0', g: 'g2', c: 'c2', p: 'p2' };   // Diego, 2026-12-26 (D-116 to D-118)
+const S = { m: 'trip', ...PICKED, calm: matchMedia('(prefers-reduced-motion:reduce)').matches };
+for (const [k, v] of new URLSearchParams(location.hash.slice(1))) if (k === 'calm') S.calm = v === '1'; else if (k === 'm' ? MOMENTS[v] : OPT[k]?.o[v]) S[k] = v;
+
+const FEED = ['fix: actually fix it', 'wip', 'final_final_v2', 'TODO: refactor later', 'temp.js', '[Abandoned project 1]', '[Deleted TODO]', '[last commit message]', '[Abandoned project 2]'];
+const FELL = [['[Abandoned project 1]', '[2021–2022]', ['[Lesson 1]', '[Lesson 2]'], '[last commit message]'], ['[Abandoned project 2]', '[2020]', ['[Lesson 1]']], ['[Abandoned project 3]', '[2019–2020]', ['[Lesson 1]', '[Lesson 2]', '[Lesson 3]'], '[last commit message]']];
+const SAMPLE = 'my monday meeting';
+
+/* ============ black hole E: the site's own shaders ============ */
+// New here: `bend`. The hero is always seen from the side; flying shows the disk from above, where its far half must lie flat again.
+const INNER = 1.1, OUTER = 4.2, BANDS = [1.9, 2.8, 3.75].map((e) => INNER + (e - INNER) * (OUTER - INNER) / (4.7 - INNER));
+const bandU = () => Object.fromEntries(Object.entries({ c0: H.sun, c1: H.orange, c2: H.red, c3: H.oink, h0: H.paper, h1: H.sun, h2: H.orange, h3: H.red, ink: H.ink, hole: H.void, sun: H.sun }).map(([k, v]) => [k, { value: new THREE.Color(v) }]));
+const diskMat = () => new THREE.ShaderMaterial({
+  side: THREE.DoubleSide,
+  uniforms: { t: { value: 0 }, flare: { value: 0 }, bend: { value: 1 }, inner: { value: INNER }, outer: { value: OUTER }, edges: { value: new THREE.Vector3(...BANDS) }, far: { value: new THREE.Vector2(0, 1) }, ...bandU() },
+  vertexShader: `uniform float inner, outer, bend; uniform vec2 far; varying vec2 vP; varying float vK;
+    void main(){ vP = position.xy; vK = 1.0; vec3 p = position; float r = length(p.xy); vec2 d = p.xy / max(r, 1e-4), side = vec2(-far.y, far.x); float fa = dot(d, far);
+      if (fa > 0.0) { float a = asin(min(fa, 1.0)); float edgeR = 1.86 + .35 * cos(a) * cos(a) + (outer - 2.21) * exp(-a / .15);
+        vK = mix(1.0, clamp((edgeR - inner) / (outer - inner), 0.0, 1.0), bend); float rc = inner + (r - inner) * vK; float ang = 1.5707963 * smoothstep(0.0, .3, fa) * bend;
+        p = vec3(side * (dot(d, side) * rc) + far * (fa * rc * cos(ang)), fa * rc * sin(ang)); }
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }`,
+  fragmentShader: `uniform float t, flare, inner, outer; uniform vec3 edges, c0, c1, c2, c3, h0, h1, h2, h3, ink; varying vec2 vP; varying float vK;
+    void main(){ float r = length(vP), a = atan(vP.y, vP.x); float w = r + .06 * sin(a * 3.0 - t * .9 + r * 3.5); int b = w < edges.x ? 0 : (w < edges.y ? 1 : (w < edges.z ? 2 : 3));
+      vec3 c = b == 0 ? c0 : (b == 1 ? c1 : (b == 2 ? c2 : c3)); vec3 h = b == 0 ? h0 : (b == 1 ? h1 : (b == 2 ? h2 : h3));
+      float lo = b == 0 ? inner : (b == 1 ? edges.x : (b == 2 ? edges.y : edges.z)); float hi = b == 0 ? edges.x : (b == 1 ? edges.y : (b == 2 ? edges.z : outer)); float f = (w - lo) / (hi - lo);
+      if (abs(f - .5) < .1 && fract(a / 6.2831853 * 11.0 - t * .14 + float(b) * .37) < .42) c = h; if (flare > .5) c = h;
+      float e = min(min(abs(w - edges.x), abs(w - edges.y)), abs(w - edges.z)); if (e < .024 / vK || r < inner + .035 / vK || r > outer - .045 / vK) c = ink;
+      gl_FragColor = vec4(c, 1.0);
+      #include <colorspace_fragment>
+    }` });
+const lensMat = () => new THREE.ShaderMaterial({
+  side: THREE.DoubleSide, uniforms: { t: { value: 0 }, e: { value: 1 }, ...bandU() },
+  vertexShader: 'varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `uniform float t, e; uniform vec3 c0, c1, c2, c3, h0, h1, h2, h3, ink, hole, sun; varying vec2 vP;
+    void main(){ float r = length(vP), th = atan(vP.y, vP.x); bool top = vP.y >= 0.0; float rin = top ? 1.12 : 1.08; float rout = top ? rin : mix(1.4, 1.62, e * e * e); if (r > rout) discard; vec3 c;
+      if (r < rin) { c = (r > 1.0 && r < 1.045) ? sun : hole; } else { float span = rout - rin; float u = (r - rin) / span + .035 * sin(th * 5.0 - t * 1.1); int b = u < .3 ? 0 : (u < .56 ? 1 : (u < .8 ? 2 : 3));
+        c = b == 0 ? c0 : (b == 1 ? c1 : (b == 2 ? c2 : c3)); vec3 h = b == 0 ? h0 : (b == 1 ? h1 : (b == 2 ? h2 : h3)); float lo = b == 0 ? 0.0 : (b == 1 ? .3 : (b == 2 ? .56 : .8)); float hi = b == 0 ? .3 : (b == 1 ? .56 : (b == 2 ? .8 : 1.0));
+        if (abs((u - lo) / (hi - lo) - .5) < .11 && fract(th / 6.2831853 * 9.0 - t * .14 + float(b) * .37) < .42) c = h;
+        float d = min(min(abs(u - .3), abs(u - .56)), abs(u - .8)) * span; if (d < .02 || r > rout - .05 || r < rin + .03) c = ink; }
+      gl_FragColor = vec4(c, 1.0);
+      #include <colorspace_fragment>
+    }` });
+const Z = new THREE.Vector3(0, 0, 1), UP = new THREE.Vector3(0, 1, 0), _v = new THREE.Vector3(), _w = new THREE.Vector3(), _x = new THREE.Vector3(), _m = new THREE.Matrix4();
+function blackHole(scale) {
+  const g = new THREE.Group(); g.scale.setScalar(scale);
+  g.add(new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), new THREE.MeshBasicMaterial({ color: H.void })));
+  const dm = diskMat(), lm = lensMat(), disk = new THREE.Mesh(new THREE.RingGeometry(INNER, OUTER, 240, 10), dm), lens = new THREE.Mesh(new THREE.PlaneGeometry(10, 10), lm);
+  disk.quaternion.setFromUnitVectors(Z, UP); g.add(disk, lens);
+  g.aim = (camera, t) => {
+    disk.updateWorldMatrix(true, false); disk.worldToLocal(_v.copy(camera.position)); const far = dm.uniforms.far.value.set(-_v.x, -_v.y); far.lengthSq() < 1e-8 ? far.set(0, 1) : far.normalize();
+    g.getWorldPosition(_w); _v.subVectors(camera.position, _w).normalize(); const up = UP.clone().applyQuaternion(g.quaternion), dot = _v.dot(up);
+    _w.copy(up).addScaledVector(_v, -dot).normalize().multiplyScalar(dot < 0 ? -1 : 1); _x.crossVectors(_w, _v).normalize(); lens.quaternion.setFromRotationMatrix(_m.makeBasis(_x, _w.crossVectors(_v, _x), _v)).premultiply(g.quaternion.clone().invert());
+    lm.uniforms.e.value = 1 - Math.pow(Math.min(1, Math.abs(dot)), 1.5); dm.uniforms.bend.value = 1 - smooth(.22, .62, Math.abs(dot)); dm.uniforms.t.value = lm.uniforms.t.value = -t;
+  };
+  g.disk = dm; return g;
+}
+/** The same black hole drawn flat, for the warp and the plain page. `rho` is the hole's radius. */
+function flatHole(ctx, x, y, rho) {
+  const C4 = [H.oink, H.red, H.orange, H.sun], out = [OUTER, BANDS[2], BANDS[1], BANDS[0]], low = [1.6, 1.48, 1.36, 1.22], line = Math.max(1, rho * .035);
+  const ink = (c, w = line, s = H.ink) => { ctx.fillStyle = c; ctx.fill(); ctx.lineWidth = w; ctx.strokeStyle = s; ctx.stroke(); };
+  ctx.save(); ctx.lineJoin = 'round'; low.forEach((r, i) => { ctx.beginPath(); ctx.arc(x, y, r * rho, 0, Math.PI); ctx.closePath(); ink(C4[i]); });
+  // The disk and its far half bent up over the hole, with the shader's own outline.
+  out.forEach((o, i) => { ctx.beginPath(); for (let k = 0; k <= 80; k++) { const a = k / 80 * Math.PI, q = Math.min(a, Math.PI - a), edge = 1.86 + .35 * Math.cos(a) ** 2 + (OUTER - 2.21) * Math.exp(-q / .15), r = INNER + (o - INNER) * Math.min(1, (edge - INNER) / (OUTER - INNER)); ctx.lineTo(x + Math.cos(a) * r * rho, y - Math.sin(a) * r * rho); } ctx.ellipse(x, y, o * rho, o * rho * .155, 0, Math.PI, 0, true); ctx.closePath(); ink(C4[i]); });
+  ctx.beginPath(); ctx.arc(x, y, rho * 1.1, Math.PI, 0); ctx.ellipse(x, y, 1.1 * rho, .17 * rho, 0, 0, Math.PI); ctx.closePath(); ink(H.void); ctx.beginPath(); ctx.arc(x, y, rho * 1.02, Math.PI, 0); ctx.lineWidth = Math.max(1, rho * .045); ctx.strokeStyle = H.sun; ctx.stroke(); ctx.restore();
+}
+
+/* ============ models ============ */
+const ramp = new THREE.DataTexture(new Uint8Array([90, 90, 90, 255, 170, 170, 170, 255, 255, 255, 255, 255]), 3, 1); ramp.needsUpdate = true;
+const toon = (c, o = {}) => new THREE.MeshToonMaterial({ color: c, gradientMap: ramp, ...o }), flat = (c, o = {}) => new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide, ...o });
+const inkM = new THREE.MeshBasicMaterial({ color: H.ink, side: THREE.BackSide });
+function part(geo, c, th = .05) {
+  const m = new THREE.Mesh(geo, toon(c)), h = geo.clone(), p = h.attributes.position, n = h.attributes.normal;
+  for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i) + n.getX(i) * th, p.getY(i) + n.getY(i) * th, p.getZ(i) + n.getZ(i) * th);
+  m.add(new THREE.Mesh(h, inkM)); return m;
+}
+function rocket() {
+  const r = new THREE.Group(), fin = new THREE.Shape(); fin.moveTo(.4, -.45); fin.lineTo(1.08, -1.72); fin.lineTo(.98, -1.95); fin.lineTo(.32, -1.42); fin.closePath();
+  r.add(part(new THREE.LatheGeometry([[0, -1.5], [.3, -1.5], [.44, -1.15], [.52, -.45], [.5, .3], [.42, .85], [.27, 1.3], [.1, 1.62], [0, 1.72]].map(([x, y]) => new THREE.Vector2(x, y)), 28), H.cream));
+  for (let i = 0; i < 3; i++) { const g = new THREE.ExtrudeGeometry(fin, { depth: .1, bevelEnabled: false }); g.translate(0, 0, -.05); const f = part(g, H.red); f.rotation.y = i * Math.PI * 2 / 3 + Math.PI / 2; r.add(f); }
+  for (const z of [.47, -.47]) { const w = part(new THREE.CylinderGeometry(.17, .17, .08, 24), H.teal, .04); w.rotation.x = Math.PI / 2; w.position.set(0, .55, z); r.add(w); }
+  r.rotation.x = -Math.PI / 2; const roll = new THREE.Group(), flame = new THREE.Group(); roll.add(r, flame); flame.position.z = 1.5;
+  for (const [a, b, c] of [[.32, 1.1, H.orange], [.17, .7, H.sun]]) { const g = new THREE.ConeGeometry(a, b, 18); g.rotateX(Math.PI / 2); g.translate(0, 0, b / 2); flame.add(new THREE.Mesh(g, flat(c))); }
+  const s = new THREE.Group(); s.add(roll); s.scale.setScalar(.6); s.roll = roll; s.flame = flame; return s;
+}
+function stars(n) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 32; const c = cv.getContext('2d'); c.fillStyle = '#fff'; c.arc(16, 16, 14, 0, 7); c.fill();
+  const g = new THREE.Group(), map = new THREE.CanvasTexture(cv); let s = 7; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647;
+  for (const [k, size, col] of [[.7, 2.4, H.cream], [.2, 3.6, H.sun], [.1, 4.4, H.orange]]) { const p = []; for (let i = 0; i < n * k; i++) { const a = rnd() * 6.283, y = rnd() * 1.7 - .85, q = Math.sqrt(1 - y * y); p.push(Math.cos(a) * q * 420, y * 420, Math.sin(a) * q * 420); }
+    g.add(new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(p, 3)), new THREE.PointsMaterial({ color: col, size, sizeAttenuation: false, map, alphaTest: .5, transparent: true }))); }
+  return g;
+}
+function earth() {
+  const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 512; const c = cv.getContext('2d'); c.fillStyle = H.horizon; c.fillRect(0, 0, 1024, 512);
+  const land = [[[150, 90], [330, 80], [345, 150], [275, 205], [240, 235], [205, 190], [160, 150]], [[285, 245], [345, 260], [390, 300], [345, 400], [315, 440], [295, 340]], [[470, 170], [560, 160], [620, 200], [640, 255], [590, 300], [575, 380], [545, 395], [515, 290], [465, 255]], [[480, 90], [560, 70], [720, 60], [900, 75], [910, 130], [840, 190], [760, 250], [720, 215], [660, 210], [600, 160], [500, 150]], [[840, 330], [920, 310], [950, 370], [890, 400], [845, 385]]];
+  for (const p of land) { c.beginPath(); p.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); c.fillStyle = H.teal; c.fill(); c.lineWidth = 7; c.lineJoin = 'round'; c.strokeStyle = H.tealInk; c.stroke(); }
+  c.fillStyle = H.sun; c.beginPath(); c.ellipse(535, 205, 52, 20, 0, 0, 7); c.fill(); c.fillStyle = H.paper; c.fillRect(0, 0, 1024, 26); c.fillRect(0, 474, 1024, 38);
+  const map = new THREE.CanvasTexture(cv); map.colorSpace = THREE.SRGBColorSpace; const m = part(new THREE.SphereGeometry(1, 48, 32), '#fff', .035); m.material.map = map; return m;
+}
+const loop = (r, c, o) => { const p = []; for (let i = 0; i <= 160; i++) p.push(new THREE.Vector3(Math.cos(i / 80 * Math.PI) * r, 0, Math.sin(i / 80 * Math.PI) * r)); return new THREE.Line(new THREE.BufferGeometry().setFromPoints(p), new THREE.LineBasicMaterial({ color: c, transparent: true, opacity: o })); };
+/** Flat shapes on the flight plane, given as polygons of [radius, angle]. */
+const plate = (polys, c) => { const p = []; for (const q of polys) for (let i = 1; i < q.length - 1; i++) for (const [r, a] of [q[0], q[i], q[i + 1]]) p.push(Math.cos(a) * r, 0, Math.sin(a) * r); return new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(p, 3)), flat(c)); };
+
+const HS = 4, HOLE = HS, DISK = OUTER * HS, RING = 24;   // world units: the hole, the disk's edge, the danger ring
+function rings() {
+  const g = new THREE.Group(), T = Math.PI * 2, seg = (n, k, r0, r1, sk = 0) => Array.from({ length: n }, (_, i) => { const a = i / n * T, b = a + T / n * k; return [[r0, a], [r0, (a + b) / 2], [r0, b], [r1, b + sk], [r1, (a + b) / 2 + sk], [r1, a + sk]]; });
+  const r1 = new THREE.Group(); r1.add(plate(seg(44, .6, RING - .28, RING + .28), H.red)); const r1b = r1.clone();
+  const r2 = new THREE.Group(); r2.add(plate(seg(120, 1, RING - .75, RING + .75), H.ink)); const tape = plate(seg(60, .5, RING - .6, RING + .6, .045), H.red); tape.position.y = .03; const tp = plate(seg(60, .5, RING - .6, RING + .6, .045), H.cream); tp.position.y = .03; tp.rotation.y = -T / 120; r2.add(tape, tp);
+  const r3 = new THREE.Group(); r3.add(r1b); const ch = []; for (let k = 0; k < 2; k++) { const row = plate(Array.from({ length: 22 }, (_, i) => { const a = i / 22 * T, R = 21, w = .05; return [[[R - .9, a], [R + .1, a + w], [R + .7, a + w], [R - .3, a]], [[R - .9, a], [R - .3, a], [R + .7, a - w], [R + .1, a - w]]]; }).flat(), H.red); row.material.transparent = true; ch.push(row); r3.add(row); }
+  g.add(r1, r2, r3); g.tick = (t) => { r1.visible = S.r === 'r1'; r2.visible = S.r === 'r2'; r3.visible = S.r === 'r3'; ch.forEach((c, i) => { const f = S.calm ? .25 + i * .5 : (t * .28 + i * .5) % 1; c.scale.setScalar(1.09 - f * .24); c.material.opacity = Math.sin(f * Math.PI); }); };
+  g.position.y = -.1; return g;
+}
+
+/* ============ text: the stream and the meals ============ */
+const COL = [H.cream, H.sun, H.orange, H.red];
+const onDisk = (E, th, r, lift = 0) => [E.c.x + r * (E.a.x * Math.cos(th) + E.b.x * Math.sin(th)), E.c.y + r * (E.a.y * Math.cos(th) + E.b.y * Math.sin(th)) - lift];
+function glyph(ctx, ch, colour, fs, ink = 0) { ctx.font = `800 ${fs}px system-ui,"Segoe UI",sans-serif`; if (ink) { ctx.lineWidth = ink; ctx.lineJoin = 'round'; ctx.strokeStyle = H.ink; ctx.strokeText(ch, 0, 0); } ctx.fillStyle = colour; ctx.fillText(ch, 0, 0); }
+const clipHole = (ctx, E, W, Hh) => { ctx.beginPath(); ctx.rect(0, 0, W, Hh); ctx.arc(E.c.x, E.c.y, E.hole * 1.05, 0, 7); ctx.clip('evenodd'); };
+
+class Stream {
+  constructor(phone) { this.fs = phone ? 13 : 19; this.n = phone ? 4 : 6; this.next = 0; this.lines = Array.from({ length: this.n }, (_, i) => this.fresh(i / this.n)); this.rec = Array.from({ length: phone ? 6 : 9 }, (_, i) => ({ th: i * 2.4, r: .4 + .95 * (i + .5) / (phone ? 6 : 9), text: FEED[i % FEED.length] })); }
+  fresh(q = 0) { const i = this.next++; return { q, text: FEED[i % FEED.length], th: i * 2.4 + .6, inc: [.34, .12, .48, -.1, .26][i % 5] }; }
+  // V1: one spiral per line. The rest of the line follows its first letter along the same path.
+  at(E, l, u) { const r = 2.1 - 1.86 * u, th = l.th + 4.2 * u + 3.4 * u * u; return [...onDisk(E, th, r, Math.max(0, r - 1) * E.R * l.inc), r, Math.sin(th)]; }
+  char(ctx, E, ch, p, q, near) {
+    const [x, y, r, s] = p; if (s < 0 && Math.hypot(x - E.c.x, y - E.c.y) < E.hole * 1.06) return;
+    let a = Math.atan2(y - q[1], x - q[0]) + Math.PI; const k = near ?? (.42 + .58 * smooth(.25, 1.35, r)), st = 1 + .8 * (1 - smooth(.25, .95, r));
+    ctx.save(); ctx.globalAlpha = smooth(.24, .34, r) * (1 - smooth(1.85, 2.1, r)); ctx.translate(x, y); ctx.rotate(a); ctx.scale(k * st, k / Math.sqrt(st)); glyph(ctx, ch, COL[r > 1.2 ? 0 : r > .85 ? 1 : r > .55 ? 2 : 3], this.fs, 5); ctx.restore();
+  }
+  draw(ctx, E, dt) {
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const move = S.calm ? 0 : dt, wide = (c) => (this.wd ??= {})[c] ?? (ctx.font = `800 ${this.fs}px system-ui,"Segoe UI",sans-serif`, this.wd[c] = ctx.measureText(c).width + 1.5), mid = (c, d) => (wide(c) + wide(d ?? ' ')) / 2;
+    if (S.v === 'v1') for (let i = 0; i < this.lines.length; i++) {
+      const l = this.lines[i]; l.q += move / 15; if (l.q > 1.12) this.lines[i] = this.fresh(); let u = Math.pow(l.q, 1.15);
+      for (const [j, ch] of [...l.text].entries()) { const p = this.at(E, l, u), b = this.at(E, l, u - .004), v = Math.hypot(p[0] - b[0], p[1] - b[1]) / .004 || 1; if (u < 0) break; if (p[2] > .24) this.char(ctx, E, ch, p, b); u -= mid(ch, l.text[j + 1]) * (.42 + .58 * smooth(.25, 1.35, p[2])) * (1 + .8 * (1 - smooth(.25, .95, p[2]))) / v; }
+    }
+    if (S.v === 'v3') for (const l of this.rec) {
+      l.r -= move * .016; if (l.r < .3) { l.r = 1.35; l.text = FEED[this.next++ % FEED.length]; } l.th += move * .34 / Math.pow(l.r, 1.1); let th = l.th;
+      for (const [j, ch] of [...l.text].entries()) { const P = (t) => [...onDisk(E, t, l.r), l.r, Math.sin(t)], p = P(th), b = P(th - .02), v = Math.hypot(p[0] - b[0], p[1] - b[1]) / .02; this.char(ctx, E, ch, p, b); th -= mid(ch, l.text[j + 1]) * (.42 + .58 * smooth(.25, 1.35, l.r)) / Math.max(v, E.R * .3); }
+    }
+  }
+}
+
+/** One text being eaten (E1, E2, E3), or a drifting word of the stream (V2). */
+class Meal {
+  constructor(ctx, E, text, kind, { x, y, maxW, fs, drift = null, hold = .5 }) {
+    Object.assign(this, { kind, t: 0, drift, hold: drift ? drift.time : hold, x, y }); const ch = split(text); ctx.font = `800 ${fs}px system-ui,"Segoe UI",sans-serif`;
+    if (kind !== 'e2') while (fs > 15 && Math.ceil(ctx.measureText(text).width / maxW) > 2) ctx.font = `800 ${--fs}px system-ui,"Segoe UI",sans-serif`; this.fs = fs;
+    const words = text.split(' '), lines = ['']; if (kind === 'e2') lines[0] = text; else for (const w of words) { const n = lines.length - 1, s = lines[n] ? lines[n] + ' ' + w : w; if (!lines[n] || ctx.measureText(s).width <= maxW) lines[n] = s; else lines.push(w); }
+    this.letters = []; const lh = fs * (kind === 'e3' ? 1.75 : 1.2); lines.forEach((ln, row) => { const W = ctx.measureText(ln).width; let px = kind === 'e2' ? Math.max(18, x - W / 2) : x - W / 2; for (const c of split(ln)) { const w = ctx.measureText(c).width; this.letters.push({ c, w, x: px + w / 2, y: y + (row - (lines.length - 1) / 2) * lh, row }); px += w; } });
+    this.dur = drift ? 1.3 : 1.55; this.step = Math.min(.095, (3.9 - this.hold - this.dur) / Math.max(1, this.letters.length - 1)); if (drift) this.step = .09;
+    if (kind === 'e2') this.noodle(E); this.end = kind === 'e2' ? 4 : this.hold + this.dur + this.step * (this.letters.length - 1);
+  }
+  noodle(E) {
+    const x0 = this.letters[0].x, x1 = Math.max(this.letters.at(-1).x, x0 + 1), y = this.y, L = onDisk(E, Math.PI, .96), P = []; for (let i = 0; i <= 20; i++) P.push([x1 + (x0 - x1) * i / 20, y, 0]);
+    const cx = Math.min(x0, L[0]) - Math.abs(L[1] - y) * .42; for (let i = 1; i <= 30; i++) { const t = i / 30, q = 1 - t; P.push([q * q * q * x0 + 3 * q * q * t * cx + 3 * q * t * t * cx + t * t * t * L[0], q * q * q * y + 3 * q * q * t * y + 3 * q * t * t * L[1] + t * t * t * L[1], t * .5]); }
+    for (let i = 1; i <= 90; i++) { const t = i / 90; P.push([...onDisk(E, Math.PI + t * 1.9 * Math.PI, .96 - .76 * t), .5 + t * .5]); }
+    let s = 0; this.path = P.map((p, i) => { if (i) s += Math.hypot(p[0] - P[i - 1][0], p[1] - P[i - 1][1]); return [...p, s]; }); this.len = s; this.letters.forEach((l) => { l.s = x1 - l.x; });
+  }
+  along(s) { const P = this.path; let a = 0, b = P.length - 1; while (b - a > 1) { const m = (a + b) >> 1; P[m][3] <= s ? a = m : b = m; } const p = P[a], q = P[b], f = Math.min(1, Math.max(0, (s - p[3]) / (q[3] - p[3] || 1))); return [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f, p[2] + (q[2] - p[2]) * f, Math.atan2(q[1] - p[1], q[0] - p[0]), a]; }
+  plan(E, l) {
+    let best = 0, bd = 1e9; for (let i = 0; i < 48; i++) { const th = i / 48 * 6.2832, [x, y] = onDisk(E, th, .95), d = (x - l.x) ** 2 + (y - l.y) ** 2; if (d < bd) { bd = d; best = th; } }
+    const e = onDisk(E, best, .95), len = Math.hypot(e[0] - l.x, e[1] - l.y), c = [(l.x + e[0]) / 2, (l.y + e[1]) / 2 - .22 * len], tx = -E.a.x * Math.sin(best) + E.b.x * Math.cos(best), ty = -E.a.y * Math.sin(best) + E.b.y * Math.cos(best); l.f = { e, c, best, turn: tx * (e[0] - c[0]) + ty * (e[1] - c[1]) >= 0 ? 1 : -1 };
+  }
+  fallAt(E, l, u) { const f = l.f; if (u < .5) { const w = u / .5, q = 1 - w; return [q * q * l.x + 2 * q * w * f.c[0] + w * w * f.e[0], q * q * l.y + 2 * q * w * f.c[1] + w * w * f.e[1]]; } const v = (u - .5) / .5; return onDisk(E, f.best + f.turn * v * 1.7 * Math.PI, .95 - .8 * v); }
+  draw(ctx, E, dt, W, Hh) {
+    this.t += dt; const t = this.t; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    if (S.calm) { ctx.globalAlpha = 1 - smooth(1.1, 1.35, t); for (const l of this.letters) { ctx.save(); ctx.translate(l.x, l.y); glyph(ctx, l.c, H.cream, this.fs, 5); ctx.restore(); } ctx.globalAlpha = 1; return t < 1.35; }
+    if (this.kind === 'e2') {
+      const v = t < .5 ? 0 : (this.len / 1.15) * Math.pow((t - .5) / 2.6, 1.5); let left = false;
+      for (const l of this.letters) { const p = this.along(l.s); l.s += v * dt * (1 + 1.6 * p[2]); if (l.s >= this.len) continue; left = true; const k = p[2], st = 1 + 1.5 * smooth(.3, .95, k), z = 1 - .74 * smooth(.35, .98, k);
+        ctx.save(); if (k > .5) clipHole(ctx, E, W, Hh); ctx.globalAlpha = (1 - smooth(.93, 1, k)) * smooth(0, .15, t); ctx.translate(p[0], p[1]); ctx.rotate(p[3] + Math.PI); ctx.scale(st * z, z / Math.sqrt(st)); if (k < .3) { ctx.save(); ctx.translate(3, 3); glyph(ctx, l.c, H.red, this.fs); ctx.restore(); } glyph(ctx, l.c, COL[k < .4 ? 0 : k < .6 ? 1 : k < .8 ? 2 : 3], this.fs, k < .3 ? 0 : 4); ctx.restore(); }
+      return left && t < 6;
+    }
+    const slip = this.kind === 'e3', dx = this.drift ? this.drift.dx * (1 - smooth(0, 1, t / this.hold) * .9 - .1 * Math.min(1, t / this.hold)) : 0, dy = slip ? -(this.y + 60) * (1 - easeOut(Math.min(1, t / .35))) : 0, hh = this.fs * 1.75; let left = false;
+    if (slip) for (const row of new Set(this.letters.map((l) => l.row))) { const R = this.letters.filter((l, i) => l.row === row && t < this.hold + i * this.step); if (R.length) { const a = R[0].x - R[0].w / 2 - 10, b = R.at(-1).x + R.at(-1).w / 2 + 12, y = R[0].y + dy - hh / 2; ctx.fillStyle = H.ink; ctx.fillRect(a + 5, y + 5, b - a, hh); ctx.fillStyle = H.paper; ctx.fillRect(a, y, b - a, hh); ctx.lineWidth = 3; ctx.strokeStyle = H.ink; ctx.strokeRect(a, y, b - a, hh); } }
+    this.letters.forEach((l, i) => {
+      const q = (t - this.hold - i * this.step) / this.dur; if (q >= 1) return; left = true; const base = this.drift ? H.cream : H.cream;
+      if (q < 0) { ctx.save(); ctx.globalAlpha = smooth(0, this.drift ? 1.2 : .15, t); ctx.translate(l.x + dx, l.y + dy); if (!slip && !this.drift) { ctx.save(); ctx.translate(3, 3); glyph(ctx, l.c, H.red, this.fs); ctx.restore(); } glyph(ctx, l.c, slip ? H.ink : base, this.fs, this.drift ? 5 : 0); ctx.restore(); return; }
+      if (!l.f) this.plan(E, l); const u = Math.pow(q, 1.7), p = this.fallAt(E, l, u), n = this.fallAt(E, l, Math.min(1, u + .01)); let a = Math.atan2(n[1] - p[1], n[0] - p[0]); if (a > Math.PI / 2) a -= Math.PI; if (a < -Math.PI / 2) a += Math.PI;
+      const st = 1 + 1.6 * smooth(.12, .75, u), z = 1 - .8 * smooth(.22, .95, u); ctx.save(); if (u > .5) clipHole(ctx, E, W, Hh); ctx.globalAlpha = 1 - smooth(.9, 1, u); ctx.translate(p[0], p[1]); ctx.rotate(a * smooth(0, .3, u)); ctx.scale(st * z, z / st);
+      const s = u < .22 ? 0 : u < .45 ? 1 : u < .7 ? 2 : 3; if (slip) { ctx.fillStyle = [H.paper, H.sun, H.orange, H.red][s]; ctx.fillRect(-l.w / 2, -hh / 2, l.w, hh); ctx.lineWidth = 2; ctx.strokeStyle = H.ink; ctx.strokeRect(-l.w / 2, -hh / 2, l.w, hh); glyph(ctx, l.c, H.ink, this.fs); } else { if (u < .4 && !this.drift) { ctx.save(); ctx.translate(3, 3); glyph(ctx, l.c, H.red, this.fs); ctx.restore(); } glyph(ctx, l.c, COL[s], this.fs, u > .3 ? 4 : 0); } ctx.restore();
+    });
+    return left;
+  }
+}
+
+/* ============ the warps, drawn flat ============ */
+let sd = 540; const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647;
+const STREAK = Array.from({ length: 340 }, () => ({ a: rnd() * 6.283, d: .01 + rnd() * .62, c: [H.cream, H.sun, H.orange][Math.floor(rnd() * 3)] }));
+function drawRocket(ctx, x, y, s, a) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(s, s); ctx.lineJoin = 'round'; ctx.lineWidth = 2.2; ctx.strokeStyle = H.ink; const P = (c, d) => { const p = new Path2D(d); ctx.fillStyle = c; ctx.fill(p); ctx.stroke(p); };
+  P(H.orange, 'M-29-5-50 0-29 5Z'); P(H.red, 'M-21-7-33-15-29-6ZM-21 7-33 15-29 6Z'); P(H.cream, 'M0 0C-5-8-18-9-30-7L-30 7C-18 9-5 8 0 0Z'); P(H.teal, 'M-18.600 a3.600 3.600 0 1 0 7.200 0a3.600 3.600 0 1 0-7.200 0Z'); ctx.restore();
+}
+const WARP = {
+  w1: { ms: 1550, out: 450, draw(ctx, W, Hh, p, c) {
+    const u = Math.min(W, Hh), e = inOut(p); ctx.globalAlpha = p < .12 ? p / .12 * .95 : 1; ctx.fillStyle = H.hill; ctx.fillRect(0, 0, W, Hh); ctx.lineCap = 'round'; ctx.lineWidth = (1 + e * 2.4) * u / 540; ctx.globalAlpha = Math.min(1, p / .12) * (.3 + .7 * e);
+    for (const s of STREAK) { const d = s.d * Math.max(W, Hh) * (1 + e * 1.4), k = Math.cos(s.a), q = Math.sin(s.a), len = (3 + e * e * 300) * u / 540; ctx.strokeStyle = s.c; ctx.beginPath(); ctx.moveTo(c.x + k * d, c.y + q * d); ctx.lineTo(c.x + k * (d + len), c.y + q * (d + len)); ctx.stroke(); }
+    ctx.globalAlpha = 1; drawRocket(ctx, W * .5 + (c.x - W * .5) * e, Hh * .8 + (c.y - Hh * .8) * e * .85, u / 540 * (2.6 - 2.2 * e), -Math.PI / 2); if (p > .85) { ctx.globalAlpha = (p - .85) / .15 * .9; ctx.fillStyle = H.cream; ctx.fillRect(0, 0, W, Hh); } },
+    reveal(ctx, W, Hh, p) { ctx.globalAlpha = .9 * (1 - p); ctx.fillStyle = H.cream; ctx.fillRect(0, 0, W, Hh); } },
+  w2: { ms: 1500, out: 750, draw(ctx, W, Hh, p, c, r0) {
+    const big = Math.hypot(W, Hh), rho = r0 + (big * .95 - r0) * Math.pow(p, 3.2), th = rho * 1.5; ctx.globalAlpha = Math.min(1, p / .1); ctx.fillStyle = H.hill; ctx.fillRect(0, 0, W, Hh); ctx.lineCap = 'round';
+    for (const s of STREAK) { const r = s.d * big * 1.1, q = (r + Math.sqrt(r * r + 4 * th * th)) / 2, arc = Math.min(1.1, th / q * .55 * p); ctx.strokeStyle = s.c; ctx.lineWidth = 1.6 + p * 2.2; ctx.beginPath(); ctx.arc(c.x, c.y, q, s.a - arc / 2, s.a + arc / 2 + .004); ctx.stroke(); }
+    const x = c.x + (W / 2 - c.x) * p, y = c.y + (Hh / 2 - c.y) * p; flatHole(ctx, x, y, rho); if (p < .8) drawRocket(ctx, W * .5 + (x - W * .5) * inOut(p / .8), Hh * .8 + (y - Hh * .8) * inOut(p / .8), Math.min(W, Hh) / 540 * 2.6 * (1 - p / .8), -Math.PI / 2); if (p > .86) { ctx.globalAlpha = (p - .86) / .14; ctx.fillStyle = H.void; ctx.fillRect(0, 0, W, Hh); } },
+    reveal(ctx, W, Hh, p, E) { const R = Math.hypot(W, Hh), r = E.hole + (R - E.hole) * Math.pow(1 - p, 3); const x = W / 2 + (E.c.x - W / 2) * p, y = Hh / 2 + (E.c.y - Hh / 2) * p; ctx.fillStyle = H.void; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.lineWidth = Math.max(2, r * .045); ctx.strokeStyle = H.sun; ctx.stroke(); } },
+  w3: { ms: 1700, out: 500, draw(ctx, W, Hh, p, c) {
+    const big = Math.hypot(W, Hh), cols = [H.hill, H.oink, H.red, H.orange, H.sun, H.horizon]; const x = c.x + (W / 2 - c.x) * p, y = c.y + (Hh / 2 - c.y) * p, f = p * 1.15 + p * p * 1.9; ctx.lineWidth = 4; ctx.strokeStyle = H.ink;
+    for (let k = -1; k < 12; k++) { const r = big * .055 * Math.exp((f * 6 - k) * .5) * (1 + .0); if (r < 3) continue; ctx.beginPath(); for (let i = 0; i <= 60; i++) { const a = i / 60 * 6.283, q = r * (1 + .035 * Math.sin(a * 5 + k * 1.7 + p * 4)); i ? ctx.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q * .92) : ctx.moveTo(x + q, y); } ctx.fillStyle = cols[((k % 6) + 6) % 6]; ctx.fill(); ctx.stroke(); if (k >= Math.floor(f * 6) + 4) break; }
+    drawRocket(ctx, W * .5 + Math.sin(p * 9) * 14, Hh * .72 + (y - Hh * .72) * .4 * p, Math.min(W, Hh) / 540 * (2.6 - 1.1 * p), -Math.PI / 2 + Math.sin(p * 9) * .12); },
+    reveal(ctx, W, Hh, p) { const R = Math.hypot(W, Hh); ctx.fillStyle = H.void; ctx.beginPath(); ctx.rect(0, 0, W, Hh); ctx.moveTo(W / 2 + R * .6 * easeOut(p), Hh / 2); ctx.arc(W / 2, Hh / 2, R * .6 * easeOut(p), 0, Math.PI * 2, true); ctx.fill('evenodd'); [[H.sun, 0], [H.orange, 14], [H.red, 28]].forEach(([c, d]) => { ctx.lineWidth = 14; ctx.strokeStyle = c; ctx.beginPath(); ctx.arc(W / 2, Hh / 2, R * .6 * easeOut(p) + d, 0, 7); ctx.stroke(); }); } },
+};
+
+/* ============ one device ============ */
+const PATCH = '<svg viewBox="-50 -50 100 100"><circle r="44" fill="#141a2e" stroke="#f3e6c8" stroke-width="5"/><circle r="31" fill="none" stroke="#f08a3c" stroke-width="3" stroke-dasharray="2 5"/><path d="M0-24C3-6 6-3 24 0 6 3 3 6 0 24-3 6-6 3-24 0-6-3-3-6 0-24Z" fill="#ffd27a"/></svg>';
+const KB = '<div class="kbd">' + ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'].map((r) => `<div>${[...r].map((c) => `<span>${c}</span>`).join('')}</div>`).join('') + '<div><span class="sp">space</span><span class="en" data-a="send">Feed</span></div></div>';
+const feedHTML = (id) => `<form class="feed"><label for="${id}">Feed the void</label><div class="fw"><input id="${id}" maxlength="60" autocomplete="off" spellcheck="false" placeholder="type anything; the void will take it"><div class="swal" hidden></div></div><div class="row"><span>Nothing is sent anywhere.</span><button class="btn pri">Feed the void →</button></div><div class="msg" role="status"></div></form>`;
+const fellHTML = FELL.map(([n, y, l, c]) => `<div class="ent"><b>${n}</b> <small>${y}</small><p>[Why it stopped.]</p><p>${l.map((x) => `<i>✦</i> ${x}`).join(' ')}</p>${c ? `<small>last commit: ${c}</small>` : ''}</div>`).join('');
+
+class Dev {
+  constructor(phone) {
+    this.phone = phone; this.W = phone ? 390 : 1280; this.H = phone ? 844 : 720; this.k = phone ? 'ph' : 'lap'; this.token = 0; this.meals = []; this.keys = new Set(); this.steer = null; this.t = 0;
+    this.hold = $(`#${this.k}Hold`); const d = this.d = el('div', `dev ${this.k}`); d.tabIndex = 0; d.setAttribute('aria-label', `${phone ? 'Phone' : 'Laptop'} preview`);
+    d.innerHTML = `<canvas class="gl"></canvas><div class="grain"></div><canvas class="ov ovl"></canvas>
+      <div class="hud l">${PATCH}<span class="tx">Diegox</span></div><div class="hud r"><span class="pill">Autopilot</span><span class="pill tx">Camera</span><span class="pill mono">&gt;_</span></div>
+      <div class="prompt"><button class="btn pri" data-a="edge">Warp to /dev/null${phone ? '' : ' (E)'}</button></div><div class="warn">Too close! Hold Boost to get out</div>
+      <div class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> fly · <kbd>Shift</kbd> boost</div><button class="thumb">Boost</button>
+      <section class="card"><div class="body"><div class="hd"><div class="kick">/dev/null</div><h3>Things that fell in</h3></div>${fellHTML}${feedHTML('f' + this.k)}</div><footer><button class="btn" data-a="off">Take off · Esc</button><button class="btn" type="button">Share</button></footer></section>
+      <canvas class="wv" style="z-index:12"></canvas>
+      <div class="tov"><div class="t4"><div class="bz"><div class="scr"><div class="crt"><div class="out"></div><form class="tl"><span class="p">${phone ? '~$' : 'diegox@space:~$'}</span><input aria-label="Command line" autocomplete="off" spellcheck="false"></form></div></div></div><div class="pnl">${'<i></i>'.repeat(phone ? 8 : 20)}</div></div></div>
+      <div class="plain"><header><span>Diegox</span><span>&gt;_</span></header><h3>/dev/null</h3><p>Things that fell in: projects I abandoned, and what they taught me.</p><div class="cols"><div class="sheet">${fellHTML}</div><div class="sheet"><canvas class="poster"></canvas>${feedHTML('p' + this.k)}</div></div></div>
+      ${KB}<div class="toast" role="status"></div><div class="iris"><span>garbage-collected</span></div>`;
+    this.hold.append(d); d.style.width = this.W + 'px'; d.style.height = this.H + 'px';
+    const q = (s) => $(s, d); this.ov = q('.ov').getContext('2d'); this.wv = q('.wv').getContext('2d'); this.po = q('.poster').getContext('2d'); this.card = q('.card'); this.out = q('.out'); this.ti = q('.tl input');
+    this.dpr = Math.min(1.5, devicePixelRatio || 1); for (const c of [q('.ov'), q('.wv')]) { c.width = this.W * this.dpr; c.height = this.H * this.dpr; c.getContext('2d').setTransform(this.dpr, 0, 0, this.dpr, 0, 0); }
+    this.gl = new THREE.WebGLRenderer({ canvas: q('.gl'), alpha: true, antialias: true }); this.gl.setPixelRatio(this.dpr); this.gl.setSize(this.W, this.H, false);
+    this.cam = new THREE.PerspectiveCamera(50, this.W / this.H, .1, 900); this.pose = { p: new THREE.Vector3(), l: new THREE.Vector3(), x: .5, y: .5 }; this.build(); this.wire(); this.fit(); this.stream = new Stream(phone);
+  }
+  build() {
+    const sc = this.sc = new THREE.Scene(); sc.add(stars(700), new THREE.AmbientLight(0xffffff, .9)); const L = new THREE.DirectionalLight(0xffffff, 2.6); L.position.set(6, 5, 8); sc.add(L);
+    this.ship = rocket(); sc.add(this.ship);
+    const home = this.home = new THREE.Group(); this.earth = earth(); this.earth.scale.setScalar(2.3); this.earth.position.set(-3.7, 0, -7.5); this.earth.rotation.set(.2, 2.4, .3); this.moon = part(new THREE.SphereGeometry(.6, 32, 20), H.cream, .05); home.add(this.earth, this.moon, loop(50, H.cream, .4)); const o = loop(5.6, H.sun, .35); o.position.copy(this.earth.position); home.add(o);
+    this.far = blackHole(2.6); this.far.position.set(0, 13, -150); this.far.rotation.x = .23; home.add(this.far); sc.add(home);
+    const near = this.near = new THREE.Group(); this.bh = blackHole(HS); this.rg = rings(); near.add(this.bh, this.rg); const sun = new THREE.Mesh(new THREE.SphereGeometry(1.5, 24, 16), flat(H.sun)); const sys = this.sys = new THREE.Group(); sys.add(sun); for (const r of [4, 7, 11, 16]) sys.add(loop(r, H.cream, .5)); sys.position.set(-150, 26, -190); sys.rotation.x = .3; near.add(sys); sc.add(near);
+  }
+  /* --- where things are --- */
+  landed(kb = false) { const P = this.phone; return { p: new THREE.Vector3(0, .155 * (P ? 84 : 39), P ? 84 : 39), l: new THREE.Vector3(), x: P ? .5 : .335, y: P ? (kb && S.k === 'k2' ? .27 : .205) : .53 }; }
+  chase(h = this.fl.h, sp = this.fl.v) { const f = Math.min(1, Math.abs(sp) / 24), s = this.ship.position, D = 15 + f * 6, dx = -Math.sin(h), dz = -Math.cos(h); return { p: new THREE.Vector3(s.x - dx * D, D * .8, s.z - dz * D), l: new THREE.Vector3(s.x + dx * 9, 0, s.z + dz * 9), x: .5, y: this.phone ? .46 : .5 }; }
+  low() { const s = this.ship.position; return { p: new THREE.Vector3(s.x + 1.4, 3.4, s.z + 11), l: new THREE.Vector3(s.x, 4.2, s.z - 20), x: .5, y: .5 }; }
+  set(p) { this.pose.p.copy(p.p); this.pose.l.copy(p.l); this.pose.x = p.x; this.pose.y = p.y; }
+  async go(to, ms, ease = inOut) { const a = { p: this.pose.p.clone(), l: this.pose.l.clone(), x: this.pose.x, y: this.pose.y }, my = this.token; if (S.calm) return this.set(to); await this.tween(ms, (k) => { if (my !== this.token) return; const e = ease(k); this.pose.p.lerpVectors(a.p, to.p, e); this.pose.l.lerpVectors(a.l, to.l, e); this.pose.x = a.x + (to.x - a.x) * e; this.pose.y = a.y + (to.y - a.y) * e; }); }
+  tween(ms, f) { const my = this.token; return new Promise((r) => { let t = 0; f(0); (this.tw ??= new Set()).add((dt) => { if (my !== this.token) { r(); return false; } t += dt * 1000; f(Math.min(1, t / ms)); if (t >= ms) { r(); return false; } return true; }); }); }
+  frame() {
+    const at = (v) => { _v.copy(v).project(this.cam); return { x: (_v.x + 1) / 2 * this.W, y: (1 - _v.y) / 2 * this.H }; }, c = at(new THREE.Vector3()), a = at(new THREE.Vector3(DISK, 0, 0)), z = new THREE.Vector3(this.cam.position.x, 0, this.cam.position.z).normalize(), side = new THREE.Vector3(z.z, 0, -z.x);
+    const A = at(side.clone().multiplyScalar(DISK)), A2 = at(side.clone().multiplyScalar(-DISK)), B = at(z.clone().multiplyScalar(DISK * .5)), B2 = at(z.clone().multiplyScalar(-DISK * .5)), h = at(side.clone().multiplyScalar(HOLE));
+    return { c, a: { x: (A.x - A2.x) / 2, y: (A.y - A2.y) / 2 }, b: { x: B.x - B2.x, y: B.y - B2.y }, hole: Math.hypot(h.x - c.x, h.y - c.y), R: Math.hypot(A.x - A2.x, A.y - A2.y) / 2 };
+  }
+  place(w) { this.home.visible = w === 'home'; this.near.visible = w === 'near'; this.where = w; }
+  cls(...on) { for (const c of ['landed', 'opening', 'edge', 'fly', 'warping', 'kb']) this.d.classList.toggle(c, on.includes(c)); }
+  toast(m, ms = 3200) { const t = $('.toast', this.d); t.textContent = m; t.classList.add('on'); clearTimeout(this.tt); this.tt = setTimeout(() => t.classList.remove('on'), ms); }
+
+  /* --- the moments --- */
+  reset() {
+    this.token++; this.meals = []; this.fl = { h: 0, v: 0, roll: 0, on: false, script: null, eaten: false }; this.ship.scale.setScalar(.6); this.ship.visible = true; this.steer = null; this.keys.clear(); this.wv.clearRect(0, 0, this.W, this.H); $('.iris', this.d).style.display = 'none'; $('.warn', this.d).classList.remove('on'); $('.toast', this.d).classList.remove('on'); this.d.dataset.m = S.m; this.d.dataset.p = S.p; this.d.classList.toggle('k2', S.k === 'k2'); this.cls();
+    this.ship.rotation.set(0, 0, 0);
+    if (S.m === 'trip') { this.atHome(); }
+    else if (S.m === 'trap') { this.place('near'); this.ship.position.set(4, 0, 36); this.fl.on = true; this.fl.h = .11; this.set(this.chase()); this.cls('fly'); }
+    else { this.place('near'); this.ship.position.set(this.phone ? -9 : -15, 0, 25); this.ship.rotation.y = -.9; this.set(this.landed()); this.cls('landed'); if (this.phone) $('.body', this.card).scrollTop = 9999; }
+    if (S.m === 'term') { this.out.textContent = ''; this.print('DIEGOX OS · type "help"', 'p'); this.lamps(5); }
+    if (S.m === 'plain') { $('.plain', this.d).scrollTop = 0; for (const x of this.d.querySelectorAll('.msg')) x.textContent = ''; this.d.querySelectorAll('.swal').forEach((x) => { x.hidden = true; x.textContent = ''; }); }
+  }
+  atHome() { this.place('home'); this.ship.position.set(0, 0, 0); this.fl.h = .3; this.ship.rotation.y = .3; this.set(this.chase()); }
+  play(what) {
+    this.reset(); const my = this.token;
+    ({ trip: () => this.trip(false), hand: () => this.trip(true), back: () => this.atHome(), feed: () => this.sample($('.card input', this.d)), three: () => this.three(), fall: () => { this.fl.script = 'fall'; }, escape: () => { this.fl.script = 'escape'; }, fly: () => { this.d.focus(); this.toast(this.phone ? 'Hold a finger on the sky to steer.' : 'Fly toward the hole with W A S D. Shift boosts.'); }, echo: () => this.echoDemo('my bugs'), long: () => this.echoDemo('every meeting that could have been an email'), plainFeed: () => this.sample($('.plain input', this.d)) })[what]?.(my);
+  }
+  async trip(hand) {
+    const my = this.token;
+    if (hand) { this.ship.position.set(0, 0, -44); this.ship.rotation.y = 0; this.fl.h = 0; this.set(this.low()); this.cls('edge'); this.fl.v = 0; return; }
+    await wait(S.calm ? 100 : 500); if (my !== this.token) return; const h0 = this.ship.rotation.y; await Promise.all([this.go(this.low(), 1000), this.tween(S.calm ? 1 : 900, (k) => { this.ship.rotation.y = h0 * (1 - inOut(k)); })]); if (my !== this.token) return; await this.warp(); if (my !== this.token) return; await this.arrive();
+  }
+  async warp() {
+    const my = this.token, w = WARP[S.w], c = this.wv, clear = () => { c.globalAlpha = 1; c.clearRect(0, 0, this.W, this.H); }; this.cls('warping');
+    _v.copy(this.far.position).project(this.cam); const at = { x: (_v.x + 1) / 2 * this.W, y: (1 - _v.y) / 2 * this.H }, r0 = 2.6 * (this.H / 2) / Math.tan(25 * Math.PI / 180) / 150;
+    const swap = () => { this.place('near'); this.ship.position.set(8, 0, 33); this.ship.rotation.y = .2; this.fl.h = .2; this.set(this.chase()); };
+    if (S.calm) { await this.tween(120, (k) => { clear(); c.globalAlpha = k; c.fillStyle = H.sky; c.fillRect(0, 0, this.W, this.H); }); if (my !== this.token) return clear(); swap(); await this.tween(120, (k) => { clear(); c.globalAlpha = 1 - k; c.fillStyle = H.sky; c.fillRect(0, 0, this.W, this.H); }); clear(); return this.cls(); }
+    await this.tween(w.ms, (k) => { clear(); c.save(); w.draw(c, this.W, this.H, k, at, r0); c.restore(); }); if (my !== this.token) return clear(); swap(); this.draw(0);
+    await this.tween(w.out, (k) => { clear(); c.save(); w.reveal(c, this.W, this.H, k, this.frame()); c.restore(); }); clear(); if (my === this.token) this.cls();
+  }
+  async arrive() { const my = this.token, a = this.ship.position.clone(), b = new THREE.Vector3(this.phone ? -9 : -15, 0, 25), r = this.ship.rotation.y; await Promise.all([this.go(this.landed(), 2000), this.tween(S.calm ? 1 : 2000, (k) => { const e = inOut(k); this.ship.position.lerpVectors(a, b, e); this.ship.rotation.y = r + (-.9 - r) * e; })]); if (my !== this.token) return; this.cls('landed', ...(S.calm ? [] : ['opening'])); $('.body', this.card).scrollTop = 0; await wait(600); this.d.classList.remove('opening'); }
+
+  /* --- feeding --- */
+  keyboard(on) { if (!this.phone || this.d.classList.contains('kb') === on) return; this.d.classList.toggle('kb', on); setTimeout(() => { $('.body', this.card).scrollTop = 9999; }, 260); if (S.m === 'feed' && S.k === 'k2') this.go(this.landed(on), 260); }
+  async sample(inp, text = SAMPLE) { const my = this.token; await wait(300); if (my !== this.token) return; if (S.m === 'feed') this.keyboard(true); await wait(this.phone && S.m === 'feed' ? 420 : 50); for (const ch of text) { if (my !== this.token) return; inp.value += ch; await wait(35); } await wait(250); if (my === this.token) this.submit(inp.form); }
+  async three() { const my = this.token; for (const t of ['my monday meeting', 'node_modules', '47 open browser tabs']) { if (my !== this.token) return; this.eat(t); await wait(650); } }
+  eat(text) {
+    const E = this.frame(), P = this.phone, busy = this.meals.filter((m) => !m.drift).length; if (busy >= 3) return false;
+    const y = P ? (this.d.classList.contains('kb') && S.k === 'k2' ? 96 : 84) : 118; this.meals.push(new Meal(this.ov, E, text, S.e, { x: P ? this.W / 2 : E.c.x, y: y + busy * (P ? 22 : 34), maxW: P ? 340 : 640, fs: P ? 20 : 32 })); return true;
+  }
+  async submit(form) {
+    const inp = $('input', form), v = inp.value.trim(), msg = $('.msg', form); if (!v) return;
+    if (S.m === 'plain') { inp.value = ''; msg.textContent = ''; const my = this.token; if (S.p === 'p1') { this.pm = new Meal(this.po, this.pE, v, S.e, { x: this.po.canvas.width / 2 / this.pk, y: 22, maxW: this.pE.W - 40, fs: 20 }); await wait(S.calm ? 1300 : this.pm.end * 1000); } if (S.p === 'p2') await this.inField(form, v); if (my === this.token) msg.textContent = 'Eaten. 0 bytes kept.'; return; }
+    if (!this.eat(v)) { msg.textContent = 'The void is chewing. One moment.'; return; } inp.value = ''; msg.textContent = ''; if (S.k === 'k1') { this.keyboard(false); inp.blur(); } const m = this.meals.at(-1), my = this.token; setTimeout(() => { if (my === this.token) this.toast('Eaten. 0 bytes kept.', 2200); }, S.calm ? 1300 : m.end * 1000 - 200);
+  }
+  async inField(form, v) { const s = $('.swal', form), inp = $('input', form), ph = inp.placeholder; s.hidden = false; s.textContent = ''; inp.placeholder = ''; const cw = 8.8, L = split(v), max = inp.clientWidth - 52, k = Math.min(1, max / (L.length * cw)); const spans = L.map((c, i) => { const e = el('span', '', c); e.style.left = 13 + i * cw * k + 'px'; s.append(e); return e; }); s.append(el('i')); await wait(30); s.classList.add('on'); await wait(260); await this.swallow(spans, $('i', s)); s.classList.remove('on'); await wait(200); s.hidden = true; inp.placeholder = ph; }
+  /** Letters slide into a small hole, nearest first (C1, P2). */
+  async swallow(spans, hole) { const k = this.scale, h = hole.getBoundingClientRect(), n = spans.length; const step = Math.min(70, 1900 / n); await Promise.all(spans.map((e, i) => { const r = e.getBoundingClientRect(), dx = (h.left + h.width / 2 - r.left - r.width / 2) / k, dy = (h.top + h.height / 2 - r.top - r.height / 2) / k; if (S.calm) return e.animate({ opacity: [1, 0] }, { duration: 250, fill: 'forwards' }).finished; return e.animate([{ transform: 'none' }, { transform: `translate(${dx * .78}px,${dy * .7 - 5}px) scale(1.9,.6)`, offset: .75 }, { transform: `translate(${dx}px,${dy}px) scale(0)` }], { duration: 620, delay: (n - 1 - i) * step, easing: 'cubic-bezier(.6,0,.9,.5)', fill: 'forwards' }).finished; })); }
+
+  /* --- the terminal --- */
+  print(t, c) { const e = el('div', c, t); this.out.append(e); while (this.out.childElementCount > 40) this.out.firstChild.remove(); return e; }
+  lamps(v) { [...this.d.querySelectorAll('.pnl i')].forEach((e, i) => e.classList.toggle('on', !!((v * 2654435761 >>> 0) >> (i % 32) & 1))); }
+  async echoDemo(t) { const my = this.token, cmd = `echo "${t}" > /dev/null`; await wait(300); for (const c of cmd) { if (my !== this.token) return; this.ti.value += c; await wait(24); } await wait(250); if (my === this.token) this.run(); }
+  async run() {
+    const cmd = this.ti.value.trim(), my = ++this.token; this.ti.value = ''; if (!cmd) return; this.lamps(cmd.length); this.print(`${this.phone ? '~$' : 'diegox@space:~$'} ${cmd}`, 'p'); const m = cmd.match(/^echo\s+["']?(.+?)["']?\s*>\s*\/dev\/null$/); if (!m) return this.print('› this page only knows: echo "…" > /dev/null');
+    const text = m[1].slice(0, 60), live = () => my === this.token; const done = () => { if (live()) { this.print('› the void accepts your offering.'); this.print('[ok] 0 bytes kept'); } };
+    if (S.c === 'c2') { await this.ascii(text, live); return done(); }
+    const line = this.print('', 'eat'); const spans = split(text).map((c) => { const s = el('span', '', c); line.append(s); return s; });
+    if (S.c === 'c1') { const h = el('i', 'bh'); line.append(h); if (!S.calm) h.animate([{ transform: 'scale(0)' }, { transform: 'none' }], { duration: 250, easing: 'cubic-bezier(.2,1.25,.35,1)' }); await wait(450); await this.swallow(spans, h); if (!S.calm) await h.animate([{ transform: 'none' }, { transform: 'scale(1.5,.08)', offset: .6 }, { transform: 'scale(0)' }], { duration: 260 }).finished; }
+    else { await wait(400); const steps = ['▓', '▒', '░', ':', '·', ' '], n = spans.length, gap = Math.min(70, 1700 / n); if (S.calm) await line.animate({ opacity: [1, 0] }, 250).finished; else await Promise.all(spans.map(async (s, i) => { await wait((n - 1 - i) * gap); for (const c of steps) { if (!live()) return; s.textContent = c; await wait(85); } })); }
+    line.remove(); done();
+  }
+  async ascii(text, live) {
+    const cols = this.phone ? 39 : 61, rows = this.phone ? 11 : 13, cx = (cols - 1) / 2, cy = (rows - 1) / 2, sx = cx, L = split(text), box = this.print('', 'art'), T = S.calm ? 0 : 3.4, t0 = performance.now(), lead = Math.min(.055, 1.5 / L.length);
+    const rh = cy * .56, base = Array.from({ length: rows }, (_, j) => Array.from({ length: cols }, (_, i) => { const x = (i - cx) / 2.05, y = j - cy, d = Math.hypot(x, y), e = Math.hypot(x / (sx / 2.05), y / 1.15); if (y > .4 && e < 1 && e > .3) return '=+*#'[Math.floor((1 - e) / .7 * 3.99)]; if (d < rh) return ' '; if (d < rh + .75) return '@'; if (y < 0 && d < rh + 1.7) return '*'; if (e < 1) return '-=+*#'[Math.min(4, Math.floor((1 - e) / .7 * 4.9))]; if (y > 0 && d < rh + 1.4) return ':'; return ' '; }));
+    for (;;) {
+      if (!live()) return box.remove(); const t = (performance.now() - t0) / 1000, g = base.map((r) => [...r]), hot = new Set(); if (!S.calm) for (const r of g) for (let i = 0; i < cols; i++) if ('=+*#-'.includes(r[i]) && (i * 7 + Math.floor(t * 9)) % 11 === 0) r[i] = '.';
+      if (S.calm) { L.slice(0, cols).forEach((c, i) => { g[0][Math.floor(cx - L.length / 2) + i] = c; }); }
+      else L.forEach((c, i) => { const q = (t - .5 - i * lead) / 1.35, x0 = cx - L.length / 2 + i; let x = x0, y = 0; if (q >= 1) return; if (q > 0) { const u = q * q, a0 = Math.atan2(-cy, (x0 - cx) / 2.05), r = Math.hypot(cy, (x0 - cx) / 2.05) * (1 - u) + rh * .2 * u, a = a0 - u * 5; x = cx + Math.cos(a) * r * 2.05; y = cy + Math.sin(a) * r * (1 - .45 * u); } const X = Math.round(x), Y = Math.round(y); if (g[Y]?.[X] !== undefined) { g[Y][X] = c; hot.add(Y * cols + X); } });
+      box.textContent = ''; g.forEach((r, j) => { let run = ''; r.forEach((c, i) => { if (!hot.has(j * cols + i)) return void (run += c); box.append(run, el('b', '', c)); run = ''; }); box.append(run + '\n'); }); if (t > (S.calm ? 1 : Math.max(T, .5 + L.length * lead + 1.6))) break; await wait(66);
+    }
+    if (!S.calm) for (let k = 0; k < cy; k++) { box.textContent = box.textContent.split('\n').slice(1, -1).join('\n'); await wait(45); } box.remove();
+  }
+
+  /* --- flight and the trap --- */
+  fly(dt) {
+    const f = this.fl, s = this.ship.position; if (!f.on || f.eaten) return; const r = Math.hypot(s.x, s.z), k = Math.min(1, Math.max(0, (RING - r) / (RING - HOLE)));
+    const lost = S.r === 'r0' && k > 0; let up = this.keys.has('w') || this.keys.has('arrowup'), turn = (this.keys.has('a') || this.keys.has('arrowleft') ? 1 : 0) - (this.keys.has('d') || this.keys.has('arrowright') ? 1 : 0), boost = this.keys.has('shift') || this.boost, down = this.keys.has('s') || this.keys.has('arrowdown'), want = null;
+    if (this.steer) { _v.set(this.steer.x / this.W * 2 - 1, 1 - this.steer.y / this.H * 2, .5).unproject(this.cam).sub(this.cam.position); if (_v.y < -.02) { const q = -this.cam.position.y / _v.y; want = Math.atan2(-(this.cam.position.x + _v.x * q - s.x), -(this.cam.position.z + _v.z * q - s.z)); } else want = Math.atan2(-_v.x, -_v.z); up = true; }
+    if (f.script === 'fall') { want = Math.atan2(s.x, s.z) + .12; up = r > RING - 1; } if (f.script === 'escape') { if (r < RING - 6.5) f.out = true; want = Math.atan2(s.x, s.z) + (f.out ? Math.PI * .93 : 0); up = true; boost = !!f.out; if (f.out && r > RING + 4) { f.script = null; this.toast('Out. The pull stops at the ring.'); } }
+    if (lost) { up = boost = down = false; want = null; turn = 0; f.v *= Math.exp(-14 * dt); } if (want != null) turn = Math.max(-1.4, Math.min(1.4, wrapA(want - f.h) * 2.4)); f.h = wrapA(f.h + turn * 2.5 * dt); const max = boost ? 24 : 13; if (up) f.v = Math.min(max, f.v + 15 * (boost ? 1.6 : 1) * dt); else f.v *= Math.exp((k > 0 ? -2.4 : -.55) * dt); if (down) f.v = Math.max(-3, f.v - 20 * dt); if (f.v > max) f.v += (max - f.v) * 2.5 * dt;
+    s.x -= Math.sin(f.h) * f.v * dt; s.z -= Math.cos(f.h) * f.v * dt;
+    if (k > 0) { const pull = 2.5 + 26 * Math.pow(k, 2.5), a = Math.atan2(s.z, s.x); s.x -= Math.cos(a) * pull * dt + Math.sin(a) * pull * .35 * dt; s.z -= Math.sin(a) * pull * dt - Math.cos(a) * pull * .35 * dt; }
+    if (r > 70) f.h += wrapA(Math.atan2(s.x, s.z) - f.h) * 1.6 * dt;
+    if (S.g === 'g2') { const q = smooth(.62, 1, k); this.ship.scale.set(.6 * (1 - .6 * q), .6 * (1 - .6 * q), .6 * (1 + 2.6 * q)); if (q > .15) { const a = Math.atan2(s.x, s.z); this.ship.rotation.y = a; } else this.ship.rotation.y = f.h; } else this.ship.rotation.y = f.h;
+    f.roll += (turn * .5 - f.roll) * Math.min(1, dt * 6); this.ship.roll.rotation.z = f.roll; $('.warn', this.d).textContent = S.r === 'r0' ? 'Too close! Only the autopilot gets you out' : 'Too close! Hold Boost to get out'; $('.warn', this.d).classList.toggle('on', k > 0); if (r < HOLE + .6) this.collect();
+    const c = this.chase(), q = S.calm ? 1 : 1 - Math.exp(-4.5 * dt); this.pose.p.lerp(c.p, q); this.pose.l.lerp(c.l, S.calm ? 1 : 1 - Math.exp(-7 * dt)); this.pose.x = c.x; this.pose.y = c.y;
+  }
+  async collect() {
+    const my = this.token, ir = $('.iris', this.d), tx = $('span', ir), f = this.fl; f.eaten = true; this.ship.visible = false; $('.warn', this.d).classList.remove('on'); const R = Math.hypot(this.W, this.H), set = (c, r) => { ir.style.background = `radial-gradient(circle at ${c.x}px ${c.y}px, transparent ${r}px, ${H.cream} ${r}px, ${H.cream} ${r + 5}px, ${H.hill} ${r + 5}px)`; };
+    const c0 = this.frame().c; if (S.calm) { ir.style.background = H.hill; ir.style.display = 'block'; ir.style.opacity = 0; await this.tween(125, (k) => { ir.style.opacity = k; }); } else { set(c0, R); ir.style.display = 'block'; await this.tween(650, (k) => set(c0, R * (1 - easeIn(k)))); }
+    if (my !== this.token) { ir.style.opacity = 1; return; } tx.style.opacity = 1; this.atHome(); this.cls(); this.ship.visible = true; this.ship.scale.setScalar(.6); this.ship.roll.rotation.z = 0; this.fl.v = 0; await wait(700); if (my !== this.token) return void (tx.style.opacity = 0); tx.style.opacity = 0; this.draw(0); _v.copy(this.ship.position).project(this.cam); const c1 = { x: (_v.x + 1) / 2 * this.W, y: (1 - _v.y) / 2 * this.H };
+    if (S.calm) await this.tween(125, (k) => { ir.style.opacity = 1 - k; }); else await this.tween(700, (k) => set(c1, R * easeOut(k))); ir.style.display = 'none'; ir.style.opacity = 1; if (my === this.token) this.toast('You were freed from memory. Try the autopilot.', 5000);
+  }
+
+  /* --- every frame --- */
+  tick(dt) {
+    for (const f of this.tw ?? []) if (!f(dt)) this.tw.delete(f); if (S.m === 'term') dt = 0; this.t += S.calm ? 0 : dt; this.fly(dt);
+    if (this.where === 'home') { this.earth.rotation.y += S.calm ? 0 : dt * .05; const a = this.t * .12 - 1.1; this.moon.position.set(-3.7 + Math.cos(a) * 5.6, 0, -7.5 + Math.sin(a) * 5.6); }
+    this.draw(dt); if (S.m === 'plain' && S.p === 'p1') this.poster(dt);
+  }
+  draw(dt) {
+    const c = this.cam, p = this.pose; c.position.copy(p.p); c.lookAt(p.l); c.setViewOffset(this.W, this.H, (.5 - p.x) * this.W, (.5 - p.y) * this.H, this.W, this.H); c.updateMatrixWorld();
+    const near = this.where === 'near'; this.ship.flame.scale.setScalar(this.fl.on && this.fl.v > 2 ? .7 + this.fl.v / 18 + Math.sin(this.t * 40) * .08 : .001); if (near) { this.bh.aim(c, this.t); this.rg.tick(this.t); this.bh.disk.uniforms.flare.value = 0; this.sys.lookAt(c.position); this.sys.rotateX(1.2); } else this.far.aim(c, this.t); if (S.m !== 'plain') this.gl.render(this.sc, c);
+    const o = this.ov; o.clearRect(0, 0, this.W, this.H); if (!near || S.m === 'plain') return; const E = this.frame();
+    if (S.m === 'feed' || S.m === 'term' || S.m === 'trap' || S.m === 'trip') { this.stream.draw(o, E, dt); if (S.v === 'v2' && S.m !== 'term') this.words(o, E, dt); }
+    this.meals = this.meals.filter((m) => { const ok = m.draw(o, E, dt, this.W, this.H); return ok; }); o.globalAlpha = 1;
+  }
+  words(o, E, dt) { this.wt = (this.wt ?? 0) - dt; const n = this.meals.filter((m) => m.drift).length; if (this.wt > 0 || n >= (this.phone ? 3 : 5) || !dt) return; this.wt = 1.5; const i = this.wi = (this.wi ?? -1) + 1, side = i % 2 ? 1 : -1, P = this.phone, up = [-1.05, -.62, .72, -.82, .95][i % 5]; this.meals.push(new Meal(o, E, FEED[i % FEED.length], 'e1', { x: E.c.x + side * E.R * (P ? .5 : .8), y: E.c.y + up * E.R * (P ? .55 : .52), maxW: 900, fs: P ? 13 : 18, drift: { dx: side * E.R * .9, time: 4.6 } })); }
+  poster(dt) { const cv = this.po.canvas, w = cv.clientWidth, h = cv.clientHeight; if (!w) return; const k = this.pk = this.dpr; if (cv.width !== Math.round(w * k)) { cv.width = Math.round(w * k); cv.height = Math.round(h * k); } const c = this.po, rho = h * .16, y = h * .62; c.setTransform(k, 0, 0, k, 0, 0); c.clearRect(0, 0, w, h); c.fillStyle = H.cream; STREAK.slice(0, 46).forEach((s, i) => { c.globalAlpha = .7; c.beginPath(); c.arc((s.a * 97 + i * 31) % w, (s.d * 731 + i * 17) % h, i % 9 ? 1 : 2, 0, 7); c.fill(); }); c.globalAlpha = 1; flatHole(c, w / 2, y, rho); this.pE = { c: { x: w / 2, y }, a: { x: 4.2 * rho, y: 0 }, b: { x: 0, y: .63 * rho }, hole: rho, R: 4.2 * rho, W: w }; if (this.pm) { c.save(); if (!this.pm.draw(c, this.pE, dt, w, h)) this.pm = null; c.restore(); } }
+
+  wire() {
+    const d = this.d; d.addEventListener('submit', (e) => { e.preventDefault(); e.target.classList.contains('tl') ? this.run() : this.submit(e.target); });
+    d.addEventListener('click', (e) => { const a = e.target.closest('[data-a]')?.dataset.a; if (a === 'send') this.submit($('form.feed', this.card)); if (a === 'off') this.takeOff(); if (a === 'edge') this.fromEdge(); });
+    d.addEventListener('focusin', (e) => { if (e.target.matches('.card input')) this.keyboard(true); }); d.addEventListener('pointerdown', (e) => { if (this.d.classList.contains('kb') && !e.target.closest('.card,.kbd')) this.keyboard(false); if (!this.fl.on || e.target.closest('button,.card')) return; this.fl.script = null; this.steer = this.at(e); d.setPointerCapture(e.pointerId); });
+    d.addEventListener('pointermove', (e) => { if (this.steer) this.steer = this.at(e); }); for (const n of ['pointerup', 'pointercancel']) d.addEventListener(n, () => { this.steer = null; });
+    const b = $('.thumb', d); b.addEventListener('pointerdown', () => { this.boost = true; }); addEventListener('pointerup', () => { this.boost = false; });
+    d.addEventListener('keydown', (e) => { const k = e.key.toLowerCase(); if (k === 'escape' && d.classList.contains('landed')) return this.takeOff(); if (e.target.matches('input')) return; if (k === 'e' && d.classList.contains('edge')) return this.fromEdge(); if (k === 'e' && this.fl.on && this.where === 'near' && this.ship.position.length() > RING) { this.token++; this.fl.on = false; this.cls(); return this.arrive(); } if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'shift'].includes(k)) { e.preventDefault(); this.fl.script = null; this.keys.add(k); } }); d.addEventListener('keyup', (e) => this.keys.delete(e.key.toLowerCase())); d.addEventListener('blur', () => this.keys.clear());
+    this.ti.addEventListener('keydown', (e) => e.stopPropagation());
+  }
+  at(e) { const r = this.d.getBoundingClientRect(); return { x: (e.clientX - r.left) / this.scale, y: (e.clientY - r.top) / this.scale }; }
+  async fromEdge() { const my = ++this.token; await this.warp(); if (my + 0 !== this.token) return; this.fl.on = true; this.fl.v = 4; this.cls('fly'); this.d.focus(); this.toast(this.phone ? 'In free flight beside it.' : 'In free flight beside it. E lands.'); }
+  async takeOff() { const my = ++this.token; this.cls(); this.ship.position.set(6, 0, 30); this.fl.h = this.ship.rotation.y = .2; await this.go(this.chase(.2, 0), 1300); if (my !== this.token) return; this.fl.on = true; this.fl.v = 0; this.cls('fly'); this.d.focus(); }
+  fit() { const full = document.fullscreenElement === this.hold, box = this.hold.parentElement.clientWidth, k = full ? Math.min(innerWidth / this.W, innerHeight / this.H) : this.phone ? Math.min(1, (box - 18) / this.W) : box / this.W; this.scale = k; this.hold.style.height = full ? '' : this.H * k + (this.phone ? 18 : 0) + 'px'; Object.assign(this.d.style, { transform: `scale(${k})`, left: full ? (innerWidth - this.W * k) / 2 + 'px' : 0, top: full ? (innerHeight - this.H * k) / 2 + 'px' : 0 }); }
+}
+
+/* ============ the page ============ */
+const PLAY = { trip: [['trip', 'Pick /dev/null in the autopilot'], ['hand', 'By hand, at the edge']], feed: [['feed', 'Feed it a text'], ['three', 'Three at once']], trap: [['fall', 'Fall in'], ['escape', 'Escape with boost'], ['fly', 'Fly it yourself']], term: [['echo', 'echo "my bugs" > /dev/null'], ['long', 'A long one']], plain: [['plainFeed', 'Feed it a text']] };
+const QS = [
+  ['w', 'The trip', 'It is the one warp that could only belong to a black hole, and it ends exactly on the real one. W1 is cheaper to build, but it repeats the launch.'],
+  ['v', 'The stream', 'It looks most like falling into something round. V2 is the easiest to read.'],
+  ['e', 'Eating your text', 'It is the hero\'s effect, so the black hole behaves the same everywhere, and most of its code exists.'],
+  ['k', 'The phone\'s keyboard', 'You see the hole while you type and can feed it several texts. This replaces the spec\'s first idea (K1).'],
+  ['r', 'The danger ring', 'The ring says "border", the arrows say "it pulls". With reduced motion the arrows stand still.'],
+  ['g', 'Falling in', 'The same thing that happens to the letters happens to you. S2 itself doesn\'t change.'],
+  ['c', 'echo in the terminal', 'It is drawn the way a terminal of the 70s could draw it, and it matches plot (D-102).'],
+  ['p', 'The plain page', 'It gives the page a picture and shows what "the void" is, without any 3D.'],
+];
+$('#qs').innerHTML = '<tr><th>Question</th><th>Options</th><th>My pick, and why</th></tr>' + QS.map(([k, q, why], i) => `<tr><td><b>${i + 1}. ${q}</b></td><td>${Object.values(OPT[k].o).map(([n, d]) => `<b>${n}.</b> ${d}`).join('<br>')}</td><td><b>${OPT[k].o[REC[k]][0].slice(0, 2)}.</b> ${why}</td></tr>`).join('');
+
+let devs = [];
+try { devs = [new Dev(false), new Dev(true)]; } catch (e) { console.error(e); $('#about').textContent = 'This page needs WebGL (3D) in the browser.'; }
+function render() {
+  location.replace('#' + new URLSearchParams({ ...S, calm: S.calm ? 1 : 0 }));
+  const tabs = $('#tabs'); tabs.textContent = ''; for (const [k, m] of Object.entries(MOMENTS)) { const b = el('button', '', m.name); b.type = 'button'; b.setAttribute('aria-pressed', S.m === k); b.onclick = () => { S.m = k; render(); play(); }; tabs.append(b); }
+  const box = $('#opts'); box.textContent = ''; for (const k of MOMENTS[S.m].rows) { const f = el('fieldset'); f.append(el('legend', '', OPT[k].name)); for (const [id, [n]] of Object.entries(OPT[k].o)) { const b = el('button', '', n); b.type = 'button'; b.setAttribute('aria-pressed', S[k] === id); b.onclick = () => { S[k] = id; render(); play(k); }; f.append(b); } box.append(f); }
+  const l = el('label'), c = el('input'); c.type = 'checkbox'; c.checked = S.calm; c.onchange = () => { S.calm = c.checked; render(); play(); }; l.append(c, 'Reduced motion'); box.append(l);
+  $('#about').innerHTML = `<p>${MOMENTS[S.m].text}</p>` + MOMENTS[S.m].rows.map((k) => `<p><b class="k">${OPT[k].o[S[k]][0]}</b>${S[k] === PICKED[k] ? ' (picked)' : ''} · ${OPT[k].o[S[k]][1]}</p>`).join('');
+  for (const d of devs) { const bar = $(`[data-bar=${d.k}]`); bar.textContent = ''; for (const [i, [w, n]] of PLAY[S.m].filter(([w]) => w !== 'escape' || S.r !== 'r0').entries()) { const b = el('button', i ? '' : 'go', n); b.type = 'button'; b.onclick = () => d.play(w); bar.append(b); } const fs = el('button', '', 'Full screen'); fs.type = 'button'; fs.onclick = () => d.hold.requestFullscreen?.(); bar.append(fs); }
+}
+function play(changed) { if (changed === 'v' || changed === 'r') return devs.forEach((d) => d.reset()); if (S.m === 'trap' && !changed) return devs.forEach((d) => d.reset()); devs.forEach((d) => d.play(PLAY[S.m][0][0])); }
+addEventListener('resize', () => devs.forEach((d) => d.fit())); document.addEventListener('fullscreenchange', () => devs.forEach((d) => d.fit()));
+render(); devs.forEach((d) => d.reset());
+let last = performance.now(); const seen = new Map(devs.map((d) => [d.hold, true])), io = new IntersectionObserver((es) => es.forEach((e) => seen.set(e.target, e.isIntersecting))); devs.forEach((d) => io.observe(d.hold));
+(function raf(now) { const dt = Math.min(.05, Math.max(0, (now - last) / 1000)); last = now; for (const d of devs) if (seen.get(d.hold)) d.tick(dt); requestAnimationFrame(raf); })(last);
+window.study = { S, devs, render, play };
+</script>
+</body>
+</html>

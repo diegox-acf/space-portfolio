@@ -12,6 +12,13 @@ export const opener = (page: Page) =>
 export const step = (page: Page) =>
   page.evaluate(() => (history.state as { spTerminal?: boolean } | null)?.spTerminal === true)
 
+/** The shortcut on a page that has just loaded: its code sets `data-universe` as it starts to listen,
+ *  and an earlier press is lost. */
+export async function pressShortcut(page: Page) {
+  await expect(page.locator('html')).toHaveAttribute('data-universe', /./, { timeout: 15_000 })
+  await page.keyboard.press('Control+Backquote')
+}
+
 export async function open(page: Page) {
   await opener(page).click()
   await expect(terminal(page)).toBeVisible()

@@ -870,6 +870,66 @@ describe('what moves after a command', () => {
     expect(screen.getByText(/^The black hole with its bright disk/)).toHaveClass('sr-only')
   })
 
+  // Feature 006, terminal.md (D-118).
+  describe('echo into the void', () => {
+    const FED = 'echo "my old bug" > /dev/null'
+    const last = () => output().querySelector<HTMLElement>('.terminal-block:last-child')!
+    const drawing = () => last().querySelector('.terminal-drawing')
+    const KEPT = '[ok] 0 bytes kept'
+
+    test('the text is eaten between the two lines, then the drawing is gone', () => {
+      show()
+      enter(FED)
+      expect(last()).toHaveTextContent('the void accepts your offering.')
+      expect(last()).not.toHaveTextContent(KEPT)
+      expect(drawing()).toHaveAttribute('aria-hidden', 'true')
+      expect(drawing()!.querySelector('b')).toHaveTextContent('my old bug')
+      pass(3300)
+      expect(drawing()).not.toBeNull()
+      expect(drawing()!.querySelector('b')).toBeNull()
+      pass(1700)
+      expect(drawing()).toBeNull()
+      expect(last()).toHaveTextContent(KEPT)
+    })
+
+    test.each<[string, () => void]>([
+      ['a key', () => fireEvent.keyDown(line(), { key: 'a' })],
+      ['a tap', () => fireEvent.pointerDown(output())],
+      ['another command', () => enter('date')],
+    ])('%s ends it at once, and nothing is lost', (_, end) => {
+      show()
+      enter(FED)
+      const block = last()
+      pass(500)
+      end()
+      expect(block.querySelector('.terminal-drawing')).toBeNull()
+      expect(block).toHaveTextContent(KEPT)
+      pass(5000)
+      expect(block.textContent!.split(KEPT)).toHaveLength(2)
+    })
+
+    test('closing ends it; opened again, only its lines are there', () => {
+      const { rerender } = show()
+      enter(FED)
+      rerender(view('closing'))
+      rerender(view())
+      expect(drawing()).toBeNull()
+      expect(last()).toHaveTextContent(KEPT)
+    })
+
+    test('reduced motion: it stands still for a second', () => {
+      device.reduce = true
+      show()
+      enter(FED)
+      const before = drawing()!.textContent
+      pass(800)
+      expect(drawing()!.textContent).toBe(before)
+      pass(400)
+      expect(drawing()).toBeNull()
+      expect(last()).toHaveTextContent(KEPT)
+    })
+  })
+
   test('the panic comes line by line and ends within 3 s', () => {
     show()
     enter('rm -rf /')

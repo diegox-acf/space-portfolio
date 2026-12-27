@@ -40,6 +40,8 @@ export interface Exhaust {
   object: Points
   /** Every frame: a new dot from `tip` while thrusting, older dots shrink. */
   step: (dt: number, thrusting: boolean, tip: Vector3) => void
+  /** No dots left behind: the ship is somewhere else now. */
+  clear: () => void
   /** Pixels per world unit at one unit away: the canvas height over the field of view. */
   setScale: (dpr: number, pixelsPerUnit: number) => void
 }
@@ -89,6 +91,9 @@ export function createExhaust(): Exhaust {
       }
       geometry.getAttribute('position').needsUpdate = true
       geometry.getAttribute('size').needsUpdate = true
+    },
+    clear: () => {
+      age.fill(LIFE * 10)
     },
     setScale: (dpr, pixelsPerUnit) => {
       material.uniforms.dpr!.value = dpr

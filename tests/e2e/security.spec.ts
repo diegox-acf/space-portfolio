@@ -4,6 +4,7 @@ import { inlineScripts } from '../../scripts/finalize-export.ts'
 import { sitePages } from '../../src/lib/site-map.ts'
 import { test as universeTest, waitForUniverse } from './support/universe.ts'
 import { rememberPlain } from './support/plain.ts'
+import { pressShortcut } from './support/terminal.ts'
 
 // contracts/headers.md (research R1, D-045) and FR-026: no cookies, nothing from other domains.
 const HOST_HEADERS: Record<string, string> = {
@@ -297,7 +298,7 @@ universeTest.describe('the terminal', () => {
       await page.goto('/about')
       const kept = () => page.evaluate(() => Object.entries(localStorage).sort())
       const before = await kept()
-      await page.keyboard.press('Control+Backquote')
+      await pressShortcut(page)
       const line = page.getByRole('textbox', { name: 'Command' })
       for (const command of ['help', 'ls', 'cat project-1', 'my secret', 'cat "<b>x</b>"']) {
         await line.fill(command)

@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
 import { experiments, extras, projects, site, taglineLine } from '../content/index.ts'
-import { landablePaths } from '../src/lib/destinations.ts'
+import { destinationPaths } from '../src/lib/destinations.ts'
 import { pageTitle, robotsFor } from '../src/lib/metadata.ts'
 import { BOOT_SCRIPT } from '../src/plain/boot-script.ts'
 import { SiteFooter } from '../src/plain/site-footer.tsx'
@@ -29,7 +29,7 @@ export const viewport: Viewport = {
 }
 
 /** Where a shared link can arrive: handed in, so the pages' own code carries no content list. */
-const places = landablePaths({ projects, experiments, extras })
+const places = destinationPaths({ projects, experiments, extras })
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

@@ -35,6 +35,8 @@ export interface Framing {
   /** Where from: Earth's sunlit side, beside the lander or the comet's tail, away from Earth, or
    * the side the camera came from. */
   side: 'sunlit' | 'beside' | 'outward' | 'approach'
+  /** The black hole has a frame of its own (feature 006, void-dom.md). */
+  hole?: true
 }
 
 export interface Destination {
@@ -49,15 +51,13 @@ export interface Destination {
   radius: number
   /** In range when the ship is this close to its surface. */
   reach: number
-  /** Only /dev/null isn't, until feature 06 (FR-026). */
-  landable: boolean
   framing: Framing
   /** Modules, satellites. */
   parts: number
 }
 
 export interface Scenery {
-  id: BodyId | 'black-hole'
+  id: BodyId
   name: string
   note: string
 }
@@ -95,7 +95,6 @@ export function buildWorld(lists: WorldLists): Destination[] {
       host: null,
       radius,
       reach: openReach(radius),
-      landable: true,
       framing: { radius, min: F.min, side: 'approach' },
       parts: 0,
       ...more,
@@ -163,25 +162,22 @@ export function buildWorld(lists: WorldLists): Destination[] {
       case 'Extras':
         return [make('probe', LAYOUT.probes.radius)]
       case '/dev/null':
-        return [make('black-hole', LAYOUT.blackHole.radius, { landable: false })]
+        return [
+          make('black-hole', LAYOUT.blackHole.radius, {
+            framing: { radius: LAYOUT.void.hole, min: F.min, side: 'approach', hole: true },
+          }),
+        ]
     }
   })
 }
 
-/** Bodies no mission goes to, in the missions' order and then Pluto, and the black hole (FR-009). */
+/** Bodies no mission goes to, in the missions' order and then Pluto (FR-009). */
 export function buildScenery(lists: Pick<WorldLists, 'projects'>): Scenery[] {
   const taken = new Set<BodyId>(missionsOf(lists.projects).map((m) => m.body))
   const free = [...MISSION_BODIES, 'pluto' as const].filter((id) => !taken.has(id))
-  return [
-    ...free.map((id) => ({
-      id,
-      name: BODY_NAMES[id],
-      note: `${BODY_NAMES[id]}: no mission yet.`,
-    })),
-    {
-      id: 'black-hole',
-      name: 'The black hole',
-      note: 'The black hole is far beyond the solar system.',
-    },
-  ]
+  return free.map((id) => ({
+    id,
+    name: BODY_NAMES[id],
+    note: `${BODY_NAMES[id]}: no mission yet.`,
+  }))
 }

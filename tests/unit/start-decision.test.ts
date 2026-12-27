@@ -29,7 +29,7 @@ describe('start decision (data-model.md › Start decision)', () => {
 
   test('a page that is no place in the System offers the universe (FR-003, routes.md rule 24)', () => {
     expect(decide({ route: '/colophon' })).toBe('offer')
-    expect(decide({ route: '/dev/null', remembered: 'universe' })).toBe('offer')
+    expect(decide({ route: '/colophon', remembered: 'universe' })).toBe('offer')
   })
 
   test('"continue in plain view" or a failure this visit → offer on the home page (D-058)', () => {

@@ -20,6 +20,7 @@ import { Button } from '../../../ui/button.tsx'
 import { capture } from '../hud/controls.tsx'
 import { CardContents, TITLE_ID } from './contents.tsx'
 import { Share } from './share.tsx'
+import { reveal, useKeyboard } from './use-keyboard.ts'
 
 export interface LandCardProps {
   /** The destination's path. */
@@ -52,6 +53,7 @@ export function LandCard({
   const scroll = useRef<HTMLDivElement>(null)
   const drag = useRef<{ id: number; from: number; by: number } | null>(null)
   const [overflows, setOverflows] = useState(false)
+  useKeyboard(card, scroll)
   // Only until it has opened: parking, a resize or a motion switch then have nothing to replay.
   const [opening, setOpening] = useState(true)
 
@@ -176,6 +178,7 @@ export function LandCard({
         aria-labelledby={TITLE_ID}
         tabIndex={overflows ? 0 : undefined}
         onClickCapture={onLinkClick}
+        onFocus={() => reveal(scroll.current)}
       >
         <CardContents id={id} />
       </div>

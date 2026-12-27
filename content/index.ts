@@ -11,6 +11,7 @@ import { roles as allRoles } from './roles.ts'
 import type { NowItem, Profile, Project, StackItem } from './schema.ts'
 import { site } from './site.ts'
 import { stack as allStack } from './stack.ts'
+import { voidFeed } from './void-feed.ts'
 
 type SortKey = string | number
 
@@ -72,7 +73,7 @@ export const coreStack = stack.filter((item) => item.tier === 'core')
 export const nowItems = visibleNow(now.items)
 export const nowUpdatedAt = now.updatedAt
 
-export { colophon, devNull, profile, site }
+export { colophon, devNull, profile, site, voidFeed }
 
 type Tagline = Profile['tagline']
 

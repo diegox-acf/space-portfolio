@@ -4,7 +4,7 @@ Replaces [feature 03's flight-routes.md](../../003-launch-and-flight/contracts/f
 
 **Two principles.** When the journey settles, the address follows, one change at a time. When Back or Forward moves the address, the journey follows. A link followed on a plain page never starts the 3D.
 
-"Destination" below means any landable address: every destination except `/dev/null`.
+"Destination" below means any landable address. Since feature 006 that includes `/dev/null`; its trip is in [trip.md](../../006-dev-null/contracts/trip.md).
 
 ## In the universe
 
@@ -24,7 +24,7 @@ Replaces [feature 03's flight-routes.md](../../003-launch-and-flight/contracts/f
 | 12 | **The visitor steers** during a flight started by rule 7 or 8 | The ship is theirs (D-077); the address settles by rule 4 or 5 | as 4–5 |
 | 13 | **Observatory button** (003) | `back()` when the entry behind `/system` is the hero, else `push('/')`. From a card, the card closes first. On the way to the next mission, that flight ends and the address settles first | −1 or +1 |
 | 14 | **Terminal** (003, until feature 05; since then [overlay.md](../../005-terminal/contracts/overlay.md)) | From a card, take off first; then park, and S3 to the plain map at `/system` | – |
-| 15 | **`/dev/null`** picked in the autopilot (until feature 06) | Park, S3 to its plain page; `sp:view` unchanged. On the way to the next mission, that flight ends and the address settles first, as in rule 13 | +1 |
+| 15 | *Gone since feature 006 ([trip.md](../../006-dev-null/contracts/trip.md)).* **`/dev/null`** picked in the autopilot | Park, S3 to its plain page; `sp:view` unchanged. On the way to the next mission, that flight ends and the address settles first, as in rule 13 | +1 |
 | 16 | **Any other link inside a card** to a page of this site | Park, S3 to that page (the HUD and the card slide off with the scene) | +1 |
 | 17 | **Plain view** in the HUD or on a card | S3 to the page at the same address; `sp:view=plain` | 0 |
 | 18 | **Back to `/system` or to the card's own address while parked** | Unpark: the flight or the open card is back where it was | – |
@@ -40,7 +40,7 @@ Replaces [feature 03's flight-routes.md](../../003-launch-and-flight/contracts/f
 | 21 | A destination | Its page at once; then S4, already in orbit, card open | Its page; nothing 3D is downloaded |
 | 22 | `/system` | The map page; then S4 into free flight beside Earth | The map page |
 | 23 | `/projects`, `/experiments`, `/extras` (001) | Forward to that section of the home page | The same |
-| 24 | `/dev/null`, `/colophon`, unknown addresses | Always the plain page | The same |
+| 24 | `/colophon`, unknown addresses (and `/dev/null` until feature 006) | Always the plain page | The same |
 
 **The page wins** in rules 21 and 22, and offers "Enter the universe", when before S4 starts:
 - the visitor scrolled, tapped, clicked or pressed a key, or the browser restored a scrolled position;

@@ -37,14 +37,14 @@ import { LandCard } from '../card/land-card.tsx'
 import { flightRuntime, showPointing } from '../runtime.ts'
 import { AutopilotMenu } from './autopilot.tsx'
 import { BoostButton, CameraButton, FlightHint } from './controls.tsx'
+import { FREED, TrapWarning, TrapWords } from './void-notices.tsx'
 import { LandPrompt } from './land-prompt.tsx'
 import { Reticle } from './reticle.tsx'
 
 export interface HudActions {
   onObservatory: () => void
   onPlain: () => void
-  /** Opens another page of the site and parks the flight: /dev/null until feature 06 (D-090), and a
-   * link in a card. */
+  /** Opens another page of the site and parks the flight: a link in a card. */
   onPage: (href: string) => void
 }
 
@@ -66,16 +66,17 @@ export const HELP = {
 } as const
 
 const NAMES = new Map(destinations.map((d) => [d.id, d.name]))
-/** What a press on a place the ship can't go to says (FR-009, FR-026). */
-const NOTES = new Map(
-  buildScenery({ projects }).map((s) => [s.id === 'black-hole' ? '/dev/null' : s.id, s.note]),
-)
+/** What a press on a place the ship can't go to says (FR-009). */
+const NOTES = new Map<string, string>(buildScenery({ projects }).map((s) => [s.id, s.note]))
 
 export function SystemHud({ onObservatory, onPlain, onPage }: HudActions) {
   const phase = useJourney((state) => state.phase)
   const camera = useJourney((state) => state.camera)
   const autopilot = useJourney((state) => state.autopilot)
   const inRange = useJourney((state) => state.inRange)
+  const space = useJourney((state) => state.area)
+  const offer = useJourney((state) => state.offer)
+  const falling = useJourney((state) => state.falling)
   const at = useJourney((state) => state.at)
   const fromAddress = useJourney((state) => state.printedIn)
   const coarse = useSyncExternalStore(subscribeCoarse, isCoarse, () => false)
@@ -93,6 +94,14 @@ export function SystemHud({ onObservatory, onPlain, onPage }: HudActions) {
     clearTimeout(noteTimer.current)
     noteTimer.current = setTimeout(() => setNote(null), ms)
   }, [])
+  // Back from the black hole (S2): what happened, for a moment.
+  const freed = useJourney((state) => state.freed)
+  const told = useRef(freed)
+  useEffect(() => {
+    if (freed === told.current) return
+    told.current = freed
+    showNote(FREED, motion.trap.note)
+  }, [freed, showNote])
   const [focusRequest, setFocusRequest] = useState(0)
   // The first flight's hint: the store marks the flight as hinted at the reveal, after this mounts.
   const [hint, setHint] = useState(() => !journeyStore().getState().hinted)
@@ -123,7 +132,8 @@ export function SystemHud({ onObservatory, onPlain, onPage }: HudActions) {
       before === 'warping' ||
       before === 'printing' ||
       before === 'parked' ||
-      before === 'takingOff'
+      before === 'takingOff' ||
+      before === 'trapped'
     )
       area.current?.focus({ preventScroll: true })
   }, [phase])
@@ -154,6 +164,8 @@ export function SystemHud({ onObservatory, onPlain, onPage }: HudActions) {
     if (phase !== 'landing' && phase !== 'landed') return
     const onKey = (event: globalThis.KeyboardEvent) => {
       if (event.key !== 'Escape' || event.defaultPrevented || underTerminal()) return
+      // Esc puts away what an input method suggests; it isn't for the card.
+      if (event.isComposing) return
       event.preventDefault()
       journeyStore().getState().takeOff()
     }
@@ -271,19 +283,19 @@ export function SystemHud({ onObservatory, onPlain, onPage }: HudActions) {
     journeyStore().getState().land(id)
   }
 
+  /** The warp on offer near an edge (feature 006, V4). */
+  const warp = () => {
+    releaseKeys()
+    area.current?.focus({ preventScroll: true })
+    journeyStore().getState().depart({ crossfade: reducedMotion() })
+  }
+
   const openMenu = (open: boolean) => {
     journeyStore().getState().toggleAutopilot(open)
     if (open) setFocusRequest((n) => n + 1)
   }
 
-  const choose = (id: string) => {
-    // Too far to fly to until feature 06: its plain page, and Back returns to the flight (FR-026).
-    if (NOTES.has(id)) {
-      openMenu(false)
-      releaseKeys()
-      onPage(id)
-    } else journeyStore().getState().fly(id, 'autopilot')
-  }
+  const choose = (id: string) => journeyStore().getState().fly(id, 'autopilot')
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     // During a landing the keys do nothing here; Esc is heard above.
@@ -316,8 +328,9 @@ export function SystemHud({ onObservatory, onPlain, onPage }: HudActions) {
     } else if (result.command === 'terminal') terminalStore().getState().toggle()
     else if (result.command === 'camera') changeCamera()
     else if (result.command === 'land') {
-      const target = journeyStore().getState().inRange
-      if (target) land(target)
+      const now = journeyStore().getState()
+      if (now.inRange) land(now.inRange)
+      else if (now.offer) warp()
     }
   }
 
@@ -338,6 +351,8 @@ export function SystemHud({ onObservatory, onPlain, onPage }: HudActions) {
       // Parked (the map, another page): the plain page shows and takes the presses.
       hidden={phase === 'parked'}
       data-journey={phase}
+      data-area={space}
+      data-falling={falling ? '' : undefined}
       data-camera={camera}
       data-autopilot={autopilot.open ? 'open' : 'closed'}
       data-target={autopilot.target ?? undefined}
@@ -431,7 +446,7 @@ export function SystemHud({ onObservatory, onPlain, onPage }: HudActions) {
             </button>
           </div>
         </div>
-        {hint && !busy && <FlightHint coarse={coarse} />}
+        {falling ? <TrapWarning /> : hint && !busy && <FlightHint coarse={coarse} />}
       </div>
       <AutopilotMenu
         open={autopilot.open}
@@ -443,9 +458,13 @@ export function SystemHud({ onObservatory, onPlain, onPage }: HudActions) {
       />
       <LandPrompt
         dest={!busy && inRange && rangeName ? { id: inRange, name: rangeName } : null}
+        offer={!busy && !inRange ? offer : null}
         coarse={coarse}
         onLand={land}
+        onWarp={warp}
+        onLeft={() => area.current?.focus({ preventScroll: true })}
       />
+      <TrapWords />
       {note && (
         <p className="camera-note" aria-hidden="true">
           {note}

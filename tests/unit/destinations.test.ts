@@ -1,11 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { experiments, extras, projects } from '../../content/index.ts'
-import {
-  destinationList,
-  destinationPaths,
-  destinations,
-  landablePaths,
-} from '../../src/lib/destinations.ts'
+import { destinationList, destinationPaths, destinations } from '../../src/lib/destinations.ts'
 import { sitePages } from '../../src/lib/site-map.ts'
 
 // research R7, D-080: a destination's id is its plain page's path; the menu order is FR-021's.
@@ -56,9 +51,7 @@ describe('destinationPaths', () => {
     )
   })
 
-  test('landablePaths leaves out only /dev/null (FR-026)', () => {
-    const lists = { projects, experiments, extras }
-    expect(landablePaths(lists)).toEqual(destinationPaths(lists).filter((p) => p !== '/dev/null'))
-    expect(landablePaths(lists)).toHaveLength(destinations.length - 1)
+  test('the ship can go to /dev/null too (feature 006, FR-003)', () => {
+    expect(destinationPaths({ projects, experiments, extras })).toContain('/dev/null')
   })
 })

@@ -82,6 +82,22 @@ test('a shared link: its page at once, then the scene prints in with the card op
   await expect(page.locator('#hero-name')).toBeFocused()
 })
 
+test('a shared link to the black hole: printed in beside it, and take-off stays there (feature 006, V10)', async ({
+  page,
+}) => {
+  const visit = await recordVisit(page)
+  await page.goto('/dev/null')
+  await expect(page.getByRole('heading', { level: 1, name: '/dev/null' })).toBeVisible()
+  await expectCard(page, '/dev/null')
+  await expect(flightHud(page)).toHaveAttribute('data-area', 'void')
+  await expect(page.locator('#land-title')).toHaveText('Things that fell in')
+  expect(await visit()).not.toContain('warping')
+  await page.keyboard.press('Escape')
+  await expect(page).toHaveURL(/\/system$/, { timeout: 30_000 })
+  await expect(flightHud(page)).toHaveAttribute('data-area', 'void')
+  await expect(flightHud(page)).toHaveAttribute('data-in-range', '/dev/null')
+})
+
 test('/system: the map, then free flight beside Earth with the first flight’s help (rule 22)', async ({
   page,
 }) => {
@@ -185,7 +201,7 @@ test.describe('where the universe may not start', () => {
       const { pathname } = new URL(sent.url())
       if (paths.has(pathname) || pathname === '/universe/files.json') asked.push(pathname)
     })
-    for (const path of ['/dev/null', '/colophon', '/nope', '/projects']) {
+    for (const path of ['/colophon', '/nope', '/projects']) {
       if (path === '/projects')
         await page.addInitScript(() => localStorage.setItem('sp:view', 'plain'))
       await page.goto(path)

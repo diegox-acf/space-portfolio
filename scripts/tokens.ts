@@ -124,6 +124,15 @@ export interface Tokens {
       moonTurn: number
       phoneDistance: number
       phoneRaise: number
+      /** The black hole's own frame: distances in units; `raise` in half screen heights. */
+      hole: {
+        distance: number
+        phoneDistance: number
+        rise: number
+        shift: number
+        raise: number
+        phoneRaise: number
+      }
     }
     /** Pointing at a place, its reticle and its label: px, but `grow` and `stretch` are factors. */
     pointing: {
@@ -145,6 +154,54 @@ export interface Tokens {
     sheet: { dismiss: number; height: number }
     /** Arriving by address: how long the page waits for the scene, in ms (D-096). */
     arrival: { deadline: number }
+    /**
+     * The void's texts (feature 006, D-116), in ms: the stream's words; the noodle a fed text goes
+     * in as (`reach`, `power` and `hurry` shape its speed); and the hole in the plain page's field.
+     */
+    void: {
+      words: { every: number; drift: number; fall: number; step: number; fadeIn: number }
+      noodle: {
+        hold: number
+        travel: number
+        reach: number
+        power: number
+        hurry: number
+        fadeIn: number
+        calm: number
+      }
+      field: {
+        open: number
+        letter: number
+        step: number
+        steps: number
+        close: number
+        status: number
+      }
+    }
+    /**
+     * The gravity trap (feature 006, D-121): the brake on entry and the drag inside, per second; the
+     * pull in units/s; how fast the nose turns to the hole, the wings level and the stretch springs
+     * back, per second; the ship's stretch; then S2 and its note, in ms.
+     */
+    trap: {
+      brake: number
+      drag: number
+      pull: number
+      grow: number
+      power: number
+      side: number
+      turn: number
+      level: number
+      spring: number
+      stretchFrom: number
+      long: number
+      thin: number
+      close: number
+      hold: number
+      open: number
+      calm: number
+      note: number
+    }
   }
   layout: {
     space: Record<string, number>
@@ -352,6 +409,8 @@ export function buildTs(tokens: Tokens): string {
         print: motion.print,
         sheet: motion.sheet,
         arrival: motion.arrival,
+        void: motion.void,
+        trap: motion.trap,
       },
       0,
     )} as const`,

@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, test, vi } from 'vitest'
-import { projects, roles } from '../../content/index.ts'
+import { devNull, projects, roles } from '../../content/index.ts'
 import { LandCard, type LandCardProps } from '../../src/universe/system/card/land-card.tsx'
 
 // contracts/landing-dom.md › The card, › Focus; FR-022 to FR-025.
@@ -75,6 +75,19 @@ describe('LandCard', () => {
     cleanup()
     show({ id: '/about' })
     expect(screen.queryByRole('button', { name: /Next mission/ })).toBeNull()
+  })
+
+  test('the black hole’s card: every project that fell in, one level down (feature 006, FR-008)', () => {
+    show({ id: '/dev/null' })
+    const dialog = screen.getByRole('dialog', { name: 'Things that fell in' })
+    expect(within(dialog).getByText('/dev/null')).toHaveClass('kicker')
+    const names = within(dialog).getAllByRole('heading', { level: 3 })
+    expect(names.map((el) => el.textContent)).toEqual(devNull.map((entry) => entry.name))
+    for (const { years, whyAbandoned, lessons, lastCommit } of devNull)
+      for (const text of [years, whyAbandoned, ...lessons, lastCommit ?? years])
+        expect(dialog).toHaveTextContent(text)
+    expect(within(dialog).getAllByRole('heading', { level: 4 })).toHaveLength(devNull.length)
+    expect(within(dialog).queryByText('Fell in')).toBeNull()
   })
 
   test('Take off and Plain view say so', async () => {

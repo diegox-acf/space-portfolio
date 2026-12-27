@@ -14,12 +14,15 @@ import {
 } from 'three'
 import { motion } from '../../../tokens/generated/tokens.ts'
 import { missions } from '../../lib/missions.ts'
+import type { Area } from '../../state/journey-store.ts'
 import type { RunningTier } from '../../state/universe-types.ts'
+import { HOLE } from '../logic/area.ts'
 import { createClocks, type Clocks } from '../logic/clocks.ts'
 import type { Body as Collider } from '../logic/flight.ts'
 import { createPlaces, type Places } from '../logic/places.ts'
 import { buildScenery, buildWorld, type Destination, type WorldLists } from '../logic/world.ts'
 import { disposeMaterials } from '../materials/toon.ts'
+import type { BlackHole } from '../observatory/black-hole.ts'
 import { createBelts } from './belts.ts'
 import { createBlackHole } from './black-hole.ts'
 import { BODIES, type BodyId } from './bodies.ts'
@@ -50,6 +53,8 @@ export interface SystemWorld {
   ship: Ship
   exhaust: Exhaust
   stars: StarsBody
+  /** The black hole's model: the void's texts fall into its disk. */
+  hole: BlackHole
   /** The autopilot's dotted path. */
   path: PathLine
   destinations: readonly Destination[]
@@ -64,7 +69,7 @@ export interface SystemWorld {
   /** The place or body the visitor points at: it grows a little and its orbit lights (FR-012). */
   point: (id: string | null) => void
   /** Runs the clocks for one frame and moves everything to where it is then. */
-  place: (frame: Pick<FrameContext, 'dt' | 'time' | 'reduced' | 'camera'>) => void
+  place: (frame: Pick<FrameContext, 'dt' | 'time' | 'reduced' | 'camera'> & { area?: Area }) => void
   setPixelRatio: (dpr: number) => void
   setTier: (tier: RunningTier) => void
   dispose: () => void
@@ -113,10 +118,22 @@ function* assemble(root: Group, lists: WorldLists, tier: RunningTier, date: numb
   const clocks = createClocks(date)
   const places = createPlaces(destinations, buildScenery(lists), date)
   const bodies: Body[] = []
+  // The sky moves as one: beside the black hole its place is the origin, and the ship stays near it
+  // (D-119). The ship, its flame, its path and the stars aren't part of it.
+  const sky = new Group()
+  sky.name = 'sky'
+  root.add(sky)
   const add = <T extends Body>(body: T): T => {
-    root.add(body.object)
+    sky.add(body.object)
     bodies.push(body)
     return body
+  }
+  /** Too small to see from beside the black hole: there they neither show nor move. */
+  const small = new Set<Body>()
+  const addSmall = <T extends Body>(name: string, body: T): T => {
+    body.object.name = name
+    small.add(body)
+    return add(body)
   }
   const partsOf = (kind: Destination['kind']) =>
     destinations.find((d) => d.kind === kind)?.parts ?? 0
@@ -124,8 +141,11 @@ function* assemble(root: Group, lists: WorldLists, tier: RunningTier, date: numb
     destinations.filter((d) => d.kind === kind).map((d) => d.id)
 
   // Lit by the sun (a point light at its centre) over a soft fill, as in the flight study.
-  root.add(new AmbientLight(WHITE, 0.5), new PointLight(WHITE, 2.6, 0, 0))
-  const stars = add(createStars())
+  root.add(new AmbientLight(WHITE, 0.5))
+  sky.add(new PointLight(WHITE, 2.6, 0, 0))
+  const stars = createStars()
+  root.add(stars.object)
+  bodies.push(stars)
   add(createSun())
   yield
   add(createPlanets())
@@ -134,15 +154,15 @@ function* assemble(root: Group, lists: WorldLists, tier: RunningTier, date: numb
   yield
   add(createMoon())
   yield
-  add(createStation(partsOf('station')))
+  addSmall('station', createStation(partsOf('station')))
   yield
   const satellites = partsOf('satellites')
-  if (satellites > 0) add(createSatellites(satellites))
-  add(createCraft(missions(lists.projects), idsOf('probe')))
+  if (satellites > 0) addSmall('satellites', createSatellites(satellites))
+  addSmall('craft', createCraft(missions(lists.projects), idsOf('probe')))
   yield
-  const belts = add(createBelts(idsOf('asteroid'), tier))
-  add(createComet(date))
-  add(createBlackHole())
+  const belts = addSmall('belts', createBelts(idsOf('asteroid'), tier))
+  addSmall('comet', createComet(date))
+  const hole = add(createBlackHole()).model
   const orbits = add(createOrbitLines())
   yield
   const ship = createShip()
@@ -154,7 +174,7 @@ function* assemble(root: Group, lists: WorldLists, tier: RunningTier, date: numb
   const anchors = destinations.map((d) => {
     const anchor = new Object3D()
     anchor.name = `at:${d.id}`
-    root.add(anchor)
+    sky.add(anchor)
     return anchor
   })
 
@@ -171,6 +191,7 @@ function* assemble(root: Group, lists: WorldLists, tier: RunningTier, date: numb
   const swell = new Map<string, number>()
   const byId = new Map(destinations.map((d) => [d.id, d]))
   let pointed: string | null = null
+  let wasAway = false
   /** What grows for it: the body a mission is on, or the place itself. */
   let growing: string | null = null
   const grow = (dt: number, reduced: boolean) => {
@@ -190,6 +211,7 @@ function* assemble(root: Group, lists: WorldLists, tier: RunningTier, date: numb
     ship,
     exhaust,
     stars,
+    hole,
     path,
     destinations,
     places,
@@ -207,8 +229,11 @@ function* assemble(root: Group, lists: WorldLists, tier: RunningTier, date: numb
       growing = onBody ? place.host : id
       orbits.light(place ?? (body && { kind: 'mission', host: body }))
     },
-    place: ({ dt, time, reduced, camera }) => {
+    place: ({ dt, time, reduced, camera, area = 'system' }) => {
       grow(dt, reduced)
+      const away = area === 'void'
+      if (away) sky.position.set(-HOLE.x, -HOLE.y, -HOLE.z)
+      else sky.position.set(0, 0, 0)
       clocks.step(dt, reduced)
       const { planetDate, localDate } = clocks
       places.update(planetDate, localDate)
@@ -220,14 +245,28 @@ function* assemble(root: Group, lists: WorldLists, tier: RunningTier, date: numb
         const at = places.placed[i]!
         anchors[i]!.position.set(at.x, at.y, at.z)
       }
-      context ??= { dt, time, reduced, camera, places, planetDate, localDate, hidden, swell }
+      context ??= {
+        dt,
+        time,
+        reduced,
+        camera,
+        area,
+        places,
+        planetDate,
+        localDate,
+        hidden,
+        swell,
+      }
       context.dt = dt
       context.time = time
       context.reduced = reduced
       context.camera = camera
+      context.area = area
       context.planetDate = planetDate
       context.localDate = localDate
-      for (const body of bodies) body.tick?.(context)
+      for (const body of bodies) if (!away || !small.has(body)) body.tick?.(context)
+      if (away !== wasAway) for (const { object } of small) object.visible = !away
+      wasAway = away
     },
     setPixelRatio: (dpr) => {
       stars.setPixelRatio(dpr)

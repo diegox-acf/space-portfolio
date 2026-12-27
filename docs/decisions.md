@@ -744,3 +744,51 @@ Study pages referenced below live in [explorations/](explorations/).
 - **Decided (Diego):** the button shows only "Enter" under 900 px, not only under 760 px. Phones and laptops look the same as before, and screen readers still hear "Enter the universe" everywhere.
 - **Follows from it:** while it loads behind a page, a tablet shows only the count, as a phone does.
 - **Amends** D-113.
+
+## /dev/null
+
+**D-116 · The trip, the stream and feeding the void (W1, V2, E2, K1, P2)** · 2026-12-26 · Picked by Diego in [space-dev-null-study.html](explorations/space-dev-null-study.html)
+- **Decided (Diego):**
+  - **W1 trip:** the launch warp's streaks again, in 2 seconds instead of 3, between the solar system and the black hole.
+  - **V2 stream:** old commits and abandoned projects drift in level and readable, and break up letter by letter at the disk's edge.
+  - **E2 feeding:** a fed text stays one line and is slurped in like a noodle, from its front end. It is no longer eaten letter by letter.
+  - **K1 phone:** the keyboard closes after each text and the sheet comes back, so the effect can be seen.
+  - **P2 plain page:** a small hole opens at the end of the text field and swallows the letters. No drawing on the page.
+- **Rejected:** W2 (into the hole), W3 (tunnel); V1 (curved lines), V3 (rings); E1 (letter by letter), E3 (paper slip); K2 (the sheet shrinks to the field and the keyboard stays); P1 (a small poster), P3 (message only).
+
+**D-117 · The gravity trap has no ring and no escape by hand (G2)** · 2026-12-26 · From the study and `/speckit-clarify` on feature 006
+- **Decided (Diego):**
+  - **No danger ring.** The pull begins before the disk, in empty space, and only the warning tells.
+  - **No escape by hand:** once pulled, neither steering nor boost helps. Picking a destination in the autopilot still frees the ship.
+  - **G2:** the ship stretches like the hero's letters on its way in, then S2 closes as picked (D-020).
+  - **It comes back beside Earth**, where every flight starts (D-097), not at the sun.
+- **Follows from it:** the ship slows down as it enters, so a fall takes 3 to 5 seconds at any speed and there is time to reach the autopilot; the warning names it. On the study page, a ship with boost fell in after 1.3 seconds. The land prompt shows farther out than the pull, and a ship nobody flies never drifts in.
+- **Rejected:** R1 (dashed ring), R2 (hazard tape), R3 (ring with arrows); the pull starting at the disk's edge; escaping with boost, always or from the outer half; G1 (S2 without the stretch).
+- **Amends** D-005 (respawn at the sun) and the ring in `design/world-3d.md`.
+
+**D-118 · `echo "…" > /dev/null` is drawn in characters (C2)** · 2026-12-26 · Picked by Diego in [space-dev-null-study.html](explorations/space-dev-null-study.html)
+- **Decided (Diego):** a small black hole made of characters appears on the amber screen, like `plot` (D-102); the letters circle it and fall in; the drawing goes away and `[ok] 0 bytes kept` prints.
+- **Why on the screen itself:** the scene behind the terminal is dimmed and paused (D-110), so an effect there would not be seen. It also works over the plain pages.
+- **Rejected:** C1 (a hole in the glass), C3 (the letters fade to dots).
+
+**D-119 · The black hole is a second area of the same scene** · 2026-12-26 · From `/speckit-plan` on feature 006; Diego asked to finish the feature on the recommended choices
+- **Decided:**
+  - The System scene has two areas, the solar system and the black hole's surroundings. The trip's warp changes the area; the scene, the ship, the cameras, the HUD and the card stay.
+  - The ship always flies near the origin of its area: beside the hole, the whole sky moves instead, so the solar system hangs 300 units away in its true direction, and the ship comes out of the warp on that side.
+  - The trip changes no address: the address follows when the card opens, as for every place (D-095). Reloading `/system` always starts beside Earth.
+- **Why:** a second scene would load again at every trip and copy the flight. Flying 300 units through the real coordinates would leave the ship's plane (D-079).
+- **Ends** the stand-in of D-090.
+
+**D-120 · What a visitor feeds the void lives only in memory** · 2026-12-26 · From `/speckit-plan` on feature 006; as D-119
+- **Decided:** one field for the card and the plain page, without a name or an address to send to, with completion, correction and spell checking off (some browsers' spell checkers send text away). It exists only once the page's code runs. At most three texts are held, and each is forgotten when it is eaten.
+- **The words are drawn** on the canvas over the 3D that the hero uses for its letters, along the same path into the disk.
+
+**D-121 · The trap in numbers** · 2026-12-26 · From `/speckit-plan` on feature 006; as D-119
+- **Decided:** the pull begins 24 units from the hole (the disk ends at 16.8), the land prompt shows within 36, the autopilot rests at 29. A fall takes 3 to 5 seconds from any speed. Only thrust carries a ship in: one that coasts stops short.
+- **S2:** 2.05 seconds in all, not skippable. It writes nothing: the address, the history and the last destination stay.
+- **The warp by hand:** the prompt offers it near the edge of the solar system on the hole's side, and near the edge of the hole's surroundings.
+
+**D-122 · The full browser run happens on GitHub** · 2026-12-26 · Diego, at the end of feature 006
+- **Decided:** the whole Playwright suite runs only in GitHub Actions, on the pull request. On Diego's machine only the specs a change touches run, with one worker.
+- **Why:** ten machines need about 8 minutes; Diego's PC needs 40 to 60, and is in use. It replaces the full local run that features 03 to 05 did before their pull requests.
+- **How:** [quality.md](engineering/quality.md) › The full browser run.

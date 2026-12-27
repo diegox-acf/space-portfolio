@@ -46,16 +46,9 @@ export function destinationList(lists: DestinationLists): DestinationEntry[] {
   ]
 }
 
+/** Every place the ship can land at: Continue flight and shared links use this list too. */
 export function destinationPaths(lists: DestinationLists): string[] {
   return destinationList(lists).map((d) => d.id)
-}
-
-/**
- * The destinations the ship can land at: all but /dev/null, which is too far to fly to until
- * feature 06 (FR-026, D-090). Continue flight and shared links use this list.
- */
-export function landablePaths(lists: DestinationLists): string[] {
-  return destinationPaths(lists).filter((path) => path !== '/dev/null')
 }
 
 /** The site's destinations, from the content. */

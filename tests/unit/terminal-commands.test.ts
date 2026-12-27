@@ -144,8 +144,7 @@ describe('cat', () => {
       }),
     ])
     expect(lineText(offer('cat about', space)[1]!)).toBe('open about  flies there and lands')
-    // Too far to fly to until feature 06 (D-090).
-    expect(lineText(offer('cat null', space)[1]!)).toBe('open null  goes to its page')
+    expect(lineText(offer('cat null', space)[1]!)).toBe('open null  flies there and lands')
   })
   test('without a name, and a folder', () => {
     expect(said('cat')).toEqual(['cat: what? Try ls'])
@@ -163,7 +162,7 @@ describe('open (contracts/overlay.md › Travelling)', () => {
     ['hero, flight, or a card elsewhere (O13 to O15)', first.slug, true, null, 'AUTOPILOT ENGAGED'],
     ['a card elsewhere (O15)', first.slug, true, '/about', 'AUTOPILOT ENGAGED'],
     ['the card that is open (O16)', first.slug, true, path, 'YOU ARE HERE'],
-    ['/dev/null from space (O17)', 'null', true, null, 'OPENING /dev/null'],
+    ['/dev/null from space (feature 006)', 'null', true, null, 'AUTOPILOT ENGAGED'],
     ['a plain page (O18)', first.slug, false, '/about', `OPENING ${path}`],
     ['the plain page it is on (O19)', first.slug, false, path, 'YOU ARE HERE'],
   ])('%s', (_, name, inSpace, at, line) => {
@@ -288,7 +287,13 @@ describe('the fun ones', () => {
     ])
       expect(run(line, laptop).lines.map(lineText), line).toEqual(kept)
     expect(said('echo x > null', { cwd: '/dev' })).toEqual(kept)
-    expect(effect('echo x > /dev/null')).toBeUndefined()
+  })
+
+  test('the void eats what was echoed, and nothing when there is nothing', () => {
+    expect(effect('echo "my bug" > /dev/null')).toEqual({ do: 'animate', what: { feed: 'my bug' } })
+    expect(effect('echo > /dev/null')).toBeUndefined()
+    expect(effect('echo "  " > /dev/null')).toBeUndefined()
+    expect(effect('echo x')).toBeUndefined()
   })
 
   test('echo anywhere else is an error', () => {

@@ -11,24 +11,28 @@ import {
   atPlace,
   inFlight,
   journeyStore,
+  onTrip,
   type JourneyState,
   type Warp,
 } from '../state/journey-store.ts'
-import { landablePaths } from '../lib/destinations.ts'
+import { destinationPaths } from '../lib/destinations.ts'
 import { experiments, extras, projects } from '../../content/index.ts'
 import { settle } from './logic/address.ts'
 import { warpShared } from './warp/state.ts'
 
 /** Where the ship can go by address. */
-const PLACES = new Set(landablePaths({ projects, experiments, extras }))
+const PLACES = new Set(destinationPaths({ projects, experiments, extras }))
 
 export interface Address {
   /** The Observatory button (rule 13): during a warp out it skips, then goes home after the reveal. */
   goHome: () => void
   /** The scenes swap behind the warp: at a launch the address becomes /system (rule 1). */
   onSwap: (direction: Warp['direction']) => void
-  /** Free flight begins after a warp: runs the route work queued during it, and says if it did. */
-  onRevealed: (state: JourneyState) => boolean
+  /**
+   * Free flight begins after a warp: runs the route work queued during it, and says if it did.
+   * `launched`: out of the hero; else after a trip between the areas, or S2 (feature 006, V5 to V8).
+   */
+  onRevealed: (state: JourneyState, launched: boolean) => boolean
   push: (href: string) => void
   /**
    * Runs once the visitor is in free flight and the address has caught up: at once, or after an open
@@ -46,6 +50,7 @@ export function useAddress(): Address {
   const path = useRef(pathname)
   /**
    * - `pendingHome`: the Observatory button (or Back) arrived during a warp out; go home after it.
+   * - `pendingPark`: another page opened during a trip or S2; the flight parks after it.
    * - `skippedPush`: the address left `/` before the swap point; the push was skipped.
    * - `pushPending`: /system was pushed and hasn't committed yet.
    * - `homeRequested`: the Observatory button already asked the router, until the address changes.
@@ -57,6 +62,7 @@ export function useAddress(): Address {
    */
   const route = useRef({
     pendingHome: false,
+    pendingPark: false,
     skippedPush: false,
     pushPending: false,
     homeRequested: false,
@@ -134,7 +140,12 @@ export function useAddress(): Address {
           return
         // A reveal has its own rules (onRevealed), and so has a print-in; parked and returning, the
         // address leads.
-        if (previous.phase === 'warping' || previous.phase === 'printing') return
+        if (
+          previous.phase === 'warping' ||
+          previous.phase === 'printing' ||
+          previous.phase === 'trapped'
+        )
+          return
         if (state.phase === 'parked' || state.phase === 'returning') route.current.queued = null
         // The page is ready behind the card by the time it opens.
         if (state.phase === 'landing' && previous.phase !== 'landing' && state.at)
@@ -162,16 +173,16 @@ export function useAddress(): Address {
 
   const goHome = useCallback(() => {
     const { phase, warp } = journeyStore().getState()
-    if (phase === 'warping' && warp?.direction === 'out') {
+    if ((phase === 'warping' && warp?.direction !== 'back') || phase === 'trapped') {
       route.current.pendingHome = true
-      warpShared.skip()
+      if (phase === 'warping') warpShared.skip()
       // A launch's own push is still on its way (`leave` waits for it).
     } else if (inFlight(phase) && route.current.pushPending) leave()
     else whenFlying(leave)
   }, [leave, whenFlying])
 
   const onRevealed = useCallback(
-    (state: JourneyState) => {
+    (state: JourneyState, launched: boolean) => {
       const queued = route.current
       if (queued.skippedPush) {
         // Back before the push: the visitor ends on the hero.
@@ -187,6 +198,14 @@ export function useAddress(): Address {
         else goHome()
         return true
       }
+      if (!launched) {
+        const parks = queued.pendingPark
+        queued.pendingPark = false
+        if (parks) state.park()
+        // On the way to a place the address waits (rule 12); else it settles on the flight.
+        else follow()
+        return parks
+      }
       if (path.current !== '/system' && path.current !== '/') {
         // Another page opened during the warp: park, as rule 16.
         state.park()
@@ -194,7 +213,7 @@ export function useAddress(): Address {
       }
       return false
     },
-    [goHome],
+    [follow, goHome],
   )
 
   // Under the warp's cover. Back before it: the push is skipped, the return plays.
@@ -229,7 +248,16 @@ export function useAddress(): Address {
       const journey = journeyStore().getState()
       // Only the last address counts (rule 11); a launch's own push takes nothing back.
       if (popped || to !== '/system') state.queued = null
-      if (to === '/') {
+      // Between the areas, or in the black hole: the journey hears of it now, and the rest waits for
+      // the reveal (feature 006, V5 to V8).
+      if (onTrip(journey) || journey.phase === 'trapped') {
+        const place = popped && PLACES.has(to)
+        state.pendingHome = to === '/'
+        state.pendingPark = to !== '/' && to !== '/system' && !place
+        if (place) travel(to)
+        else if (popped) journey.takeControl()
+        if (to === '/') warpShared.skip()
+      } else if (to === '/') {
         if (journey.phase === 'parked') journey.returnHidden()
         // A card closes first (rule 10).
         else if (atPlace(journey.phase))
@@ -298,8 +326,9 @@ export function useAddress(): Address {
 
   const push = useCallback((href: string) => routerRef.current.push(href), [])
   const settled = useCallback(() => {
-    const { moving, pushPending, pendingHome, homeRequested, queued } = route.current
-    return moving === null && !pushPending && !pendingHome && !homeRequested && queued === null
+    const { moving, pushPending, pendingHome, pendingPark, homeRequested, queued } = route.current
+    const waits = pushPending || pendingHome || pendingPark || homeRequested
+    return moving === null && !waits && queued === null
   }, [])
   return useMemo(
     () => ({ goHome, onSwap, onRevealed, push, whenFlying, settled }),

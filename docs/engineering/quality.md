@@ -83,7 +83,30 @@ The rules every feature must meet. They feed the Spec Kit constitution and each 
 | Visual / manual | Screenshots on the test devices | Each milestone. Emulation does not show real phone speed, Safari problems or device tilt, so real phones are checked here |
 | Performance | Lighthouse (manual per milestone), bundle-size check in CI (page scripts under 150 KB, hero under 1 MB, whole world under 4 MB, terminal at most 60 KB and in no first load, no three.js, markdown rendering or land map in any first load), the dev stats overlay while building | Budgets above |
 
-**Keep test runs light** (Diego's machine): run the tests a change touches; ask before running the full browser matrix. CI runs the full suite.
+**Keep test runs light** (Diego's machine): run only the tests a change touches, with one worker. The full browser run happens on GitHub, never here ([D-122](../decisions.md)).
+
+### The full browser run
+
+About 1,100 tests, laptop and phone. On one machine it takes 40 to 60 minutes; GitHub Actions splits it over ten and needs about 8 ([deployment.md](deployment.md) › CI).
+
+1. **While building:** run only the specs the change touches.
+   ```bash
+   pnpm build && pnpm test:e2e tests/e2e/terminal.spec.ts --workers=1
+   ```
+2. **At the end of a feature or fix:** commit, and ask Diego before pushing and opening the pull request. That starts the full run; so does every later push to the branch. A branch without a pull request runs nothing.
+   ```bash
+   git push -u origin NNN-feature-name
+   gh pr create --base main
+   gh pr checks --watch
+   ```
+3. **Read the result:** `check` is green only when all ten machines and the quality job are. Look for tests that passed on a second try too ("flaky").
+   ```bash
+   gh run list --branch NNN-feature-name --limit 1    # the run's id
+   gh run view <run-id> --log-failed
+   gh run download <run-id>                           # reports and traces of failed machines
+   ```
+4. **A failure:** run that one test here and fix it. Passes here but not there? CI has wider system fonts (`useWideFonts` in `tests/e2e/support/fonts.ts`) and slower machines. Then push again.
+5. **Green:** Diego merges.
 
 ## Definition of done (every feature)
 

@@ -8,12 +8,29 @@ import { useThree } from '@react-three/fiber'
 import { gsap } from 'gsap'
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { MathUtils, Vector3, type PerspectiveCamera } from 'three'
-import { experiments, extras, projects, roles, stack } from '../../../content/index.ts'
+import {
+  devNull,
+  experiments,
+  extras,
+  projects,
+  roles,
+  stack,
+  voidFeed,
+} from '../../../content/index.ts'
 import { layout, motion } from '../../../tokens/generated/tokens.ts'
 import { reducedMotion } from '../../plain/motion-preference.ts'
-import { atPlace, inFlight, journeyStore, type JourneyState } from '../../state/journey-store.ts'
+import { areaOf } from '../../state/area.ts'
+import {
+  atPlace,
+  inFlight,
+  journeyStore,
+  onTrip,
+  type Area,
+  type JourneyState,
+} from '../../state/journey-store.ts'
 import { modeStore } from '../../state/mode-store.ts'
 import type { RunningTier } from '../../state/universe-types.ts'
+import { voidStore } from '../../state/void-store.ts'
 import {
   createCameraRig,
   snapCamera,
@@ -21,7 +38,14 @@ import {
   wantedPose,
   type CameraPose,
 } from '../logic/cameras.ts'
+import { BESIDE, EDGES, offerAt, startIn } from '../logic/area.ts'
 import { planAutopilot, stepAutopilot, type AutopilotRun, type Pose } from '../logic/autopilot.ts'
+import {
+  createDeparture,
+  departurePose,
+  stepDeparture,
+  type DepartureRun,
+} from '../logic/departure.ts'
 import { stepFlight, wrap } from '../logic/flight.ts'
 import {
   blocksView,
@@ -35,21 +59,26 @@ import { onLabel, onLeader } from '../logic/label-place.ts'
 import { pickSpot, type ScreenSpot } from '../logic/pointing.ts'
 import { createRangeTracker, keepsRange, type Placed } from '../logic/range.ts'
 import { reticleOn, reticleToward } from '../logic/reticle.ts'
-import { startSpot } from '../logic/start.ts'
 import { steerToward } from '../logic/steer.ts'
+import { LAYOUT } from './layout.ts'
+import { enters, longer, stepFall, stretch, thinner } from '../logic/trap.ts'
+import { voidLines } from '../logic/void-lines.ts'
 import { buildScenery } from '../logic/world.ts'
 import type { Stage } from '../stage-driver.ts'
 import { systemSteps, type SystemWorld } from './assemble.ts'
 import { BODIES, type BodyId } from './bodies.ts'
-import { NOZZLE } from './ship.ts'
+import { NOZZLE, SHIP_SCALE } from './ship.ts'
 import { resetRuntime, showPointing, type PointingView } from './runtime.ts'
 import { createLabels, type Named } from './labels.ts'
 import { abandon, buildInSlices } from './slices.ts'
+import { createVoidWords } from './void-words.ts'
 
 export interface SystemSceneProps {
   tier: RunningTier
   stage: Stage
   labels: RefObject<HTMLDivElement | null>
+  /** The 2D canvas over the 3D: the texts that fall into the black hole (feature 006, R6). */
+  ink: RefObject<HTMLCanvasElement | null>
   /** The System has drawn its first frame: the warp may reveal it. */
   onDrawn: () => void
 }
@@ -61,6 +90,9 @@ const BANK = { max: 0.5, perTurn: 0.35, ease: 9 }
 const NO_BODIES: SystemWorld['colliders'] = []
 /** How far ahead a hold above the horizon aims, in world units (past the soft edge). */
 const FAR_AIM = 100
+
+/** What a laptop's card takes of the right side: its width and its margin. */
+const CARD = layout.width.card + layout.space['4']
 
 /** On the way out of a card, the ship shows again once the camera is this far from it. */
 const SHIP_CLEAR = 4
@@ -77,11 +109,19 @@ interface CameraBefore {
 /** The place an arrival is loading for, or null (also for free flight). */
 const arrivingAt = () => modeStore().getState().arrival?.path ?? null
 
+/** The area on screen: an arrival behind its page already shows the one it will print in at. */
+function areaShown(arriving: string | null, { area, parkedFrom }: JourneyState): Area {
+  if (arriving === null) return area
+  // The map goes on with a paused flight where it was; otherwise it starts beside Earth.
+  if (arriving === '/system') return parkedFrom && parkedFrom !== 'landed' ? area : 'system'
+  return areaOf(arriving)
+}
+
 /** The longest the first frame waits for the GPU's programs, in ms: a driver may never answer. */
 const COMPILE_WAIT = 2000
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 
-export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) {
+export function SystemScene({ tier, stage, labels, ink, onDrawn }: SystemSceneProps) {
   const get = useThree((state) => state.get)
   const size = useThree((state) => state.size)
   const dpr = useThree((state) => state.viewport.dpr)
@@ -110,14 +150,16 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
       camera.near = 0.1
       camera.far = 600
       const { placed, scenery } = world.places
-      const runtime = resetRuntime(startSpot(placed))
+      /** The area the ship is in, as last drawn. */
+      let area: Area = 'system'
+      const runtime = resetRuntime(startIn(area, placed))
       runtime.placed = placed
       const flight = runtime.flight
       const rig = createCameraRig()
       snapCamera(rig, journeyStore().getState().camera, flight)
       const labelLayer = labels.current
-      // Destinations, then the bodies no mission goes to; the black hole already has its own.
-      const bare = buildScenery(lists).filter((s) => s.id !== 'black-hole')
+      // Destinations, then the bodies no mission goes to.
+      const bare = buildScenery(lists)
       const named: Named[] = [
         ...world.destinations.map(({ id, name, kind, label, host }) => ({
           id,
@@ -134,10 +176,28 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
           nearEarth: id === 'moon',
         })),
       ]
-      const spots = [...placed, ...scenery.filter((s) => s.id !== 'black-hole')]
+      const all: readonly Placed[] = [...placed, ...scenery]
+      /** What can be pointed at and has a name in each area, in the labels' order. */
+      const spotsIn: Record<Area, readonly (Placed | null)[]> = {
+        system: all,
+        void: all.map((d) => (d.id === BESIDE.id ? BESIDE : null)),
+      }
+      /** Turning toward the warp, low over the plane, all names would pile up on the sun. */
+      const unnamed: readonly null[] = all.map(() => null)
+      const inReach: Record<Area, readonly Placed[]> = { system: placed, void: [BESIDE] }
       const newest = world.destinations.find((d) => d.kind === 'mission')?.id ?? null
       const newestKind = `${named.find((d) => d.id === newest)?.label ?? ''} · newest`
       const tags = labelLayer ? createLabels(labelLayer, named, newest) : null
+      const words = ink.current
+        ? createVoidWords(
+            ink.current,
+            world.hole,
+            voidLines(voidFeed, devNull),
+            () => voidStore().getState().meals,
+            (id) => voidStore().getState().eaten(id),
+          )
+        : null
+      const inSight = { dt: 0, reduced: false, camera, right: 1, bottom: 1 }
       const earth = placed.find((d) => d.id === '/contact')
       const stationId = world.destinations.find((d) => d.kind === 'station')?.id
       /** Places close to Earth or the Moon, where the autopilot picks its side. */
@@ -153,11 +213,16 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
       let snaps = runtime.snaps
       const ease = gsap.parseEase(motion.easing.travel.gsap ?? 'none')
       const pose: Pose = { x: 0, z: 0, heading: 0 }
-      const byId = new Map(placed.map((d) => [d.id, d]))
+      // The ship only lands at the black hole in its own area.
+      const byId = new Map(placed.map((d) => [d.id, d.id === BESIDE.id ? BESIDE : d]))
       /** The autopilot flight now, and its reduced-motion cut (ms into it), if any. */
       let run: AutopilotRun | null = null
       let cut: number | null = null
       let jumped = false
+      /** Turning toward the other area, before the warp (R2). */
+      let departure: DepartureRun | null = null
+      /** How far the black hole has the ship stretched, 0…1. */
+      let stretched = 0
       /** After an arrival: the destination the ship rests at, what it moves along with (the destination,
        * but Earth for the station, which circles it too fast to follow, D-098), and where that was. */
       const keep = { id: null as string | null, with: placed[0]!, x: 0, z: 0 }
@@ -184,7 +249,7 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
 
       // Landings (FR-017 to FR-022): the swoop in, the card's slow orbit, and the way back out.
       const placeOf = new Map(world.destinations.map((d) => [d.id, d]))
-      const landScene = { places: world.places }
+      const landScene = { places: world.places, beside: BESIDE }
       const view = { aspect: 1, phone: false }
       const pose3: CameraPose = { px: 0, py: 0, pz: 0, lx: 0, ly: 0, lz: 0 }
       const back: CameraPose = { px: 0, py: 0, pz: 0, lx: 0, ly: 0, lz: 0 }
@@ -208,6 +273,30 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
         world.path.update(null, 0)
         // Count ranges afresh from the store's own `inRange`, the truth after a flight.
         track = createRangeTracker(journeyStore().getState().inRange)
+      }
+      /** The visitor stays after all: whatever is in range shows its prompt again. */
+      const endDeparture = () => {
+        if (!departure) return
+        departure = null
+        track = createRangeTracker(journeyStore().getState().inRange)
+      }
+      /** The other area is on screen from this frame on: the ship starts at its own spot there. */
+      const enterArea = (next: Area) => {
+        area = next
+        // A trip away ends what was still being eaten.
+        voidStore().getState().clear()
+        words?.clear()
+        if (run) endRun()
+        departure = null
+        keep.id = null
+        Object.assign(flight, startIn(area, placed), { speed: 0, bank: 0 })
+        // Home again from inside the black hole (S2).
+        stretched = 0
+        world.ship.object.visible = true
+        world.exhaust.clear()
+        track = createRangeTracker(journeyStore().getState().inRange)
+        runtime.held = null
+        runtime.snaps++
       }
       const facing = (x: number, z: number) => Math.atan2(-(x - flight.x), -(z - flight.z))
       const ray = new Vector3()
@@ -299,20 +388,21 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
         if (landing.shipGone && !wasGone) flight.heading = facing(at.x, at.z)
         world.ship.object.visible = !landing.shipGone
         world.hidden.clear()
-        for (const id of MAY_HIDE) {
-          const body = world.places.bodies[id]
-          blocker.x = body.x
-          blocker.y = body.y
-          blocker.z = body.z
-          blocker.radius = BODIES[id].size
-          if (id !== dest.host && blocksView(rig, at, blocker)) world.hidden.add(id)
-        }
+        if (area === 'system')
+          for (const id of MAY_HIDE) {
+            const body = world.places.bodies[id]
+            blocker.x = body.x
+            blocker.y = body.y
+            blocker.z = body.z
+            blocker.radius = BODIES[id].size
+            if (id !== dest.host && blocksView(rig, at, blocker)) world.hidden.add(id)
+          }
         if (landing.cardOpen) journey.touchDown()
       }
       const blocker = { x: 0, y: 0, z: 0, radius: 0 }
 
       // Pointing (FR-012 to FR-016): where everything is on screen, projected once a frame.
-      const pool: ScreenSpot[] = spots.map((d) => ({
+      const pool: ScreenSpot[] = all.map((d) => ({
         id: d.id,
         x: 0,
         y: 0,
@@ -326,8 +416,10 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
         const pixels = (d: Placed) =>
           (d.radius / point.set(d.x, d.y, d.z).distanceTo(camera.position)) * scale
         onScreen.length = 0
+        const spots = spotsIn[area]
         for (let i = 0; i < spots.length; i++) {
-          const d = spots[i]!
+          const d = spots[i]
+          if (!d) continue
           const spot = pool[i]!
           spot.radius = pixels(d)
           spot.depth = point.distanceTo(camera.position)
@@ -421,6 +513,8 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
         width = Math.max(1, area.width)
         height = Math.max(1, area.height)
         box = canvas.getBoundingClientRect()
+        view.phone = width < layout.breakpoint.card
+        words?.resize(width, height, viewport.dpr)
         world.setPixelRatio(viewport.dpr)
         world.exhaust.setScale(
           viewport.dpr,
@@ -437,7 +531,7 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
       }
 
       // One frame context, filled in place each frame.
-      const context = { dt: 0, time: 0, reduced: false, camera }
+      const context = { dt: 0, time: 0, reduced: false, camera, area: area as Area }
       const unregister = stage.register({
         continuous: true,
         frame: (now, delta) => {
@@ -447,6 +541,9 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
           // At a place, also while its open card is parked; the visitor has no controls there.
           // Loading behind its page, it already shows the place it will print in at.
           const arriving = arrivingAt()
+          const shownArea = areaShown(arriving, journey)
+          if (shownArea !== area) enterArea(shownArea)
+          context.area = area
           const at = arriving ?? journey.at
           const here = at ? byId.get(at) : undefined
           const landed =
@@ -472,8 +569,28 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
 
           // The autopilot (D-077, D-078): a flight to the target, which keeps moving on its orbit.
           const printing = journey.phase === 'printing'
-          const target = moving && !printing ? journey.autopilot.target : null
-          const goal = target ? byId.get(target) : undefined
+          // Between the areas the ship waits for the warp's cover, then for its reveal.
+          const between = onTrip(journey) || journey.phase === 'trapped'
+          const target = moving && !printing && !between ? journey.autopilot.target : null
+          const away = target !== null && !landed && areaOf(target) !== area
+          if (away) {
+            const input = flight.input
+            if (run) endRun()
+            if (input.thrust !== 0 || input.turn !== 0) {
+              endDeparture()
+              journey.takeControl()
+            } else {
+              keep.id = null
+              // It is leaving: no "Land" while it turns.
+              journey.leaveRange()
+              if (reduced) journey.depart({ crossfade: true })
+              else {
+                departure ??= createDeparture(flight, area, rig)
+                if (stepDeparture(departure, flight, dt, ease, world.colliders)) journey.depart()
+              }
+            }
+          } else if (!between) endDeparture()
+          const goal = target && !away ? byId.get(target) : undefined
           if (goal && run?.target !== goal.id) {
             // A new target, or another one picked mid-flight: from where the ship is now.
             if (run) endRun()
@@ -537,7 +654,7 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
           }
           // After an arrival the ship moves along with the destination, so the land prompt stays, until
           // the visitor steers or boosts (D-083).
-          if (keep.id && moving && !run) {
+          if (keep.id && moving && !run && !between) {
             const input = flight.input
             if (input.thrust !== 0 || input.turn !== 0 || input.boost) keep.id = null
             else {
@@ -548,16 +665,38 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
             }
           }
           // At rest nothing pushes it: a push would add up, and carry it out of range.
-          if (moving && !run && !landed)
-            stepFlight(flight, dt, keep.id ? NO_BODIES : world.colliders, reduced)
+          const adrift = moving && !run && !landed && !departure && !between
+          // The gravity trap (D-117): inside the pull with nobody but the visitor at the controls.
+          const inside = area === 'void' && Math.hypot(flight.x, flight.z) < LAYOUT.void.ring
+          // Not on the way back to the hero: the warp has the ship then.
+          const steered = adrift && inFlight(journey.phase)
+          if (steered && inside) {
+            if (!printing) {
+              journey.fall()
+              if (stepFall(flight, dt, reduced)) {
+                journey.caught()
+                world.ship.object.visible = journeyStore().getState().phase !== 'trapped'
+              }
+            }
+          } else if (adrift || (onTrip(journey) && !departure)) {
+            // Warping by hand it coasts on, under the rising streaks.
+            const solid = keep.id || area === 'void' ? NO_BODIES : world.colliders
+            stepFlight(flight, dt, solid, reduced, EDGES[area])
+            if (steered && area === 'void' && enters(flight)) journey.fall()
+          }
 
           // The land range (FR-027): reported to the store only when it changes.
           // Read afresh: an arrival this frame has just changed `last` and `inRange`.
           const latest = journeyStore().getState()
-          if (moving && !printing && !run && !landed) {
-            const change = track(flight, placed, latest.last, keep.id !== null)
+          if (adrift && !inside && !printing && !latest.falling) {
+            const change = track(flight, inReach[area], latest.last, keep.id !== null)
             if (change && 'entered' in change) latest.enterRange(change.entered)
             else if (change) latest.leaveRange()
+            // The warp by hand, near the edge (V4); a place in range comes first.
+            if (inFlight(latest.phase)) {
+              const near = journeyStore().getState().inRange !== null
+              latest.setOffer(near ? null : offerAt(area, flight, latest.offer))
+            }
           } else if (run && latest.inRange) {
             const near = byId.get(latest.inRange)
             if (near && !keepsRange(flight, near)) latest.leaveRange()
@@ -567,18 +706,26 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
           const ship = world.ship
           ship.object.position.set(flight.x, 0, flight.z)
           ship.object.rotation.y = flight.heading
+          // Long and thin near the hole, as the letters; on the way out by autopilot it springs back.
+          const pulled = latest.falling && !reduced ? stretch(Math.hypot(flight.x, flight.z)) : 0
+          stretched +=
+            (pulled - stretched) * (pulled > stretched ? 1 : 1 - Math.exp(-motion.trap.spring * dt))
+          const thin = SHIP_SCALE * thinner(stretched)
+          ship.object.scale.set(thin, thin, SHIP_SCALE * longer(stretched))
           ship.roll.rotation.z = reduced ? 0 : flight.bank
           // An autopilot flight burns at full flame, as in the flight study.
-          const thrusting = run !== null || flight.input.thrust > 0
-          const flame = !thrusting ? 0.45 : run !== null || flight.input.boost ? 1.6 : 1.1
+          const driven = run !== null || departure !== null
+          const thrusting = driven || flight.input.thrust > 0
+          const flame = !thrusting ? 0.45 : driven || flight.input.boost ? 1.6 : 1.1
           ship.flame.scale.set(1, 1, reduced ? flame : flame * (1 + Math.sin(time * 22) * 0.12))
           tip.set(0, 0, NOZZLE).applyQuaternion(ship.object.quaternion)
-          tip.multiplyScalar(ship.object.scale.x).add(ship.object.position)
+          tip.multiplyScalar(ship.object.scale.z).add(ship.object.position)
           world.exhaust.step(dt, thrusting && !reduced, tip)
 
           // The camera follows the view the visitor picked (D-073).
           // At a place the landing camera has it (D-087).
           if (landed) stepPlace(here, journey, dt, reduced)
+          else if (departure) departurePose(departure, flight, ease, rig)
           else if (landing) {
             // Parked on the way in or out: back in free flight, beside the destination.
             endLanding()
@@ -596,8 +743,18 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
             camera.updateProjectionMatrix()
           }
           advance(now)
+          if (latest.phase === 'trapped') {
+            // S2 closes on the black hole, and opens on the ship.
+            if (area === 'void') point.set(0, 0, 0)
+            else point.copy(ship.object.position)
+            point.project(camera)
+            // Behind the camera there is no such point: then it closes on the middle.
+            const ahead = point.z <= 1
+            runtime.iris.x = ahead ? Math.min(1, Math.max(0, (point.x + 1) / 2)) : 0.5
+            runtime.iris.y = ahead ? Math.min(1, Math.max(0, (1 - point.y) / 2)) : 0.5
+          }
           // In free flight only: on the way somewhere, or at a place, there is nothing to choose.
-          const free = moving && !landed && !run && inFlight(latest.phase)
+          const free = adrift && inFlight(latest.phase)
           const pointed = stepPointing(free && latest.autopilot.target === null, reduced)
           world.point(pointed)
           const beat = ((time * 1000) / motion.ambient.pulse) % 1
@@ -609,7 +766,31 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
             spot.y = box.top + ((1 - point.y) / 2) * height
             runtime.spot = spot
           } else
-            tags?.place(camera, spots, flight, width, height, point, pulse, pointed, latest.inRange)
+            tags?.place(
+              camera,
+              departure ? unnamed : spotsIn[area],
+              flight,
+              width,
+              height,
+              point,
+              pulse,
+              pointed,
+              latest.inRange,
+            )
+          if (area === 'void' && !words) {
+            // No 2D canvas on this device: nothing to see, but the void still eats.
+            const { meals, eaten } = voidStore().getState()
+            for (const { id } of meals) eaten(id)
+          } else if (area === 'void' && words) {
+            // The card covers the right side, or the bottom: also what starts while the ship is on
+            // its way to land stays clear of it.
+            const carded = landed || latest.autopilot.target === BESIDE.id
+            inSight.dt = dt
+            inSight.reduced = reduced
+            inSight.right = carded && !view.phone ? width - CARD : width
+            inSight.bottom = carded && view.phone ? height * (1 - motion.sheet.height) : height
+            words.step(inSight)
+          }
           if (!drawn) {
             drawn = true
             drawnRef.current()
@@ -625,6 +806,8 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
         runtime.spot = null
         controls.current = null
         tags?.dispose()
+        voidStore().getState().clear()
+        words?.clear()
         scene.remove(world.root)
         world.dispose()
         gl.renderLists.dispose()
@@ -664,7 +847,7 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
       cancelled = true
       undo()
     }
-  }, [get, stage, labels])
+  }, [get, stage, labels, ink])
 
   useEffect(() => controls.current?.relayout(), [size, dpr])
 

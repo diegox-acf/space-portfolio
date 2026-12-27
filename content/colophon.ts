@@ -50,7 +50,7 @@ export const colophon: Colophon = {
         },
         {
           label: 'The black hole',
-          note: 'stands in the true direction of the one at the centre of our galaxy, far closer and brighter than it is',
+          note: 'stands in the true direction of the one at the centre of our galaxy, far closer and brighter than it is, and two seconds away by warp',
         },
         { label: 'The comet', note: 'is made up' },
         {

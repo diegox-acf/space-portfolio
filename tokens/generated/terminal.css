@@ -37,6 +37,15 @@
   --terminal-time-plot-frame: 90ms;
   --terminal-time-panic-step: 420ms;
   --terminal-time-panic-end: 900ms;
+  --terminal-time-void: 3400ms;
+  --terminal-time-void-frame: 66ms;
+  --terminal-time-void-fold: 45ms;
+  --terminal-time-void-calm: 1000ms;
+  --terminal-time-void-read: 500ms;
+  --terminal-time-void-lead: 55ms;
+  --terminal-time-void-leads: 1500ms;
+  --terminal-time-void-fall: 1350ms;
+  --terminal-time-void-after: 1600ms;
   --terminal-time-before-travel: 400ms;
 }
 

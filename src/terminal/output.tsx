@@ -1,27 +1,33 @@
 // The text (contracts/terminal-dom.md › Structure): one block per command. A block never changes
-// once it is printed, so it is drawn once and announced once. Only a turning disk is redrawn, and
-// that is hidden from screen readers.
-import { memo, useEffect, useState, type Ref } from 'react'
+// once it is printed, so it is drawn once and announced once. Only a turning disk
+// and what the void eats are redrawn, and those are hidden from screen readers.
+import { Fragment, memo, useEffect, useLayoutEffect, useRef, useState, type Ref } from 'react'
 import { isExternal, plainClick } from '../lib/links.ts'
 import { terminal } from '../../tokens/generated/terminal.ts'
 import { prompt } from './commands.ts'
-import { patch, plot } from './drawings.ts'
+import { feeding, patch, plot } from './drawings.ts'
 import { isNarrow } from './fit.ts'
 import type { Line, Part } from './lines.ts'
 import type { Block } from './session.ts'
 
 /** Before the first measure, and where nothing is laid out. */
 const USUAL_COLUMNS = 80
-const { plotFrame } = terminal.time
+const { plotFrame, voidFrame } = terminal.time
 
 interface Printing {
   phone: boolean
   columns: number
+  /** Rows that show at once, up to the highest drawing. */
+  room: number
   /** Pressable names are in the Tab order. */
   reachable: boolean
   onRun: (command: string) => void
   /** A link to a page of this site. */
   onLink: (href: string) => void
+  /** Reduced motion. */
+  still: boolean
+  /** The void has eaten all of it. */
+  onEaten: () => void
 }
 
 function PartView({ part, reachable, onRun, onLink }: { part: Part } & Printing) {
@@ -64,6 +70,68 @@ function Plot({ columns, turning }: { columns: number; turning: boolean }) {
     return () => clearInterval(timer)
   }, [turning])
   return plot(columns, turned / 1000).join('\n')
+}
+
+/** A sign of another font, in the place of `cells` characters. */
+function Box({ cells, children }: { cells: number; children: string }) {
+  const box = useRef<HTMLElement>(null)
+  // The page's policy allows no style in the markup.
+  useLayoutEffect(() => {
+    box.current!.style.width = `${cells}ch`
+  }, [cells])
+  return (
+    <b ref={box} data-box={cells}>
+      {children}
+    </b>
+  )
+}
+
+/** What the void eats, until all of it is gone; screen readers have the two lines around it. */
+function Feeding({
+  text,
+  columns,
+  room,
+  still,
+  onDone,
+}: {
+  text: string
+  columns: number
+  room: number
+  still: boolean
+  onDone: () => void
+}) {
+  const [ms, setMs] = useState(0)
+  useEffect(() => {
+    const timer = setInterval(() => setMs((now) => now + voidFrame), voidFrame)
+    return () => clearInterval(timer)
+  }, [])
+  const rows = feeding(text, { columns, room, still }, ms)
+  const over = rows === null
+  useEffect(() => {
+    if (over) onDone()
+  }, [over, onDone])
+  return (
+    <div className="terminal-drawing" aria-hidden="true">
+      <pre className="terminal-feeding">
+        {rows?.map((runs, row) => (
+          <Fragment key={row}>
+            {runs.map(({ text: signs, bright, box }, i) =>
+              !bright ? (
+                signs
+              ) : box ? (
+                <Box key={i} cells={box}>
+                  {signs}
+                </Box>
+              ) : (
+                <b key={i}>{signs}</b>
+              ),
+            )}
+            {'\n'}
+          </Fragment>
+        ))}
+      </pre>
+    </div>
+  )
 }
 
 function LineView({
@@ -125,6 +193,8 @@ function LineView({
 export interface Step {
   line: number
   rows?: number
+  /** What the void eats under that line. */
+  feed?: string
 }
 
 interface Placed {
@@ -186,6 +256,15 @@ const BlockView = memo(function BlockView({
         ) : (
           draw(part)
         ),
+      )}
+      {upTo?.feed !== undefined && (
+        <Feeding
+          text={upTo.feed}
+          columns={printing.columns || USUAL_COLUMNS}
+          room={printing.room || Infinity}
+          still={printing.still}
+          onDone={printing.onEaten}
+        />
       )}
     </div>
   )

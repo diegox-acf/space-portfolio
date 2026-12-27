@@ -1,5 +1,6 @@
 import { BODIES, PLANETS, type BodyId } from '../system/bodies.ts'
 import { LAYOUT } from '../system/layout.ts'
+import { HOLE } from './area.ts'
 import {
   daysSinceJ2000,
   heliocentric,
@@ -105,7 +106,7 @@ export interface Places {
   kuiper: number
   /** In the destination list's order. */
   placed: Placed[]
-  /** Bodies with a note only, and the black hole. */
+  /** Bodies with a note only. */
   scenery: Placed[]
   update: (planetDate: number, localDate: number) => void
 }
@@ -119,12 +120,6 @@ export function createPlaces(
   const bodies = Object.fromEntries(
     Object.keys(BODIES).map((id) => [id, { x: 0, y: 0, z: 0 }]),
   ) as Record<BodyId, Spot>
-  const hole: Spot = { x: 0, y: 0, z: 0 }
-  {
-    const { distance, longitude, latitude } = LAYOUT.blackHole
-    onPlane(longitude * RAD, Math.cos(latitude * RAD) * distance, hole)
-    hole.y = Math.sin(latitude * RAD) * distance
-  }
   const earth = destinations.find((d) => d.kind === 'earth')
   const placed = destinations.map((d): Placed => ({
     id: d.id,
@@ -133,7 +128,7 @@ export function createPlaces(
     z: 0,
     radius: d.radius,
     reach: d.reach,
-    landable: d.landable,
+    landable: true,
     inside: d.kind === 'satellites' && earth ? earth.radius + earth.reach : 0,
   }))
   // Which asteroid or probe each one is.
@@ -148,7 +143,7 @@ export function createPlaces(
     x: 0,
     y: 0,
     z: 0,
-    radius: s.id === 'black-hole' ? LAYOUT.blackHole.radius : BODIES[s.id].size,
+    radius: BODIES[s.id].size,
     reach: 0,
     landable: false,
     inside: 0,
@@ -218,13 +213,12 @@ export function createPlaces(
             cometAt((planetDate - start) / 864e5, at)
             break
           case 'black-hole':
-            copy(hole, at)
+            copy(HOLE, at)
             break
         }
       }
       for (let i = 0; i < scenery.length; i++) {
-        const { id } = scenery[i]!
-        copy(id === 'black-hole' ? hole : bodies[id], notes[i]!)
+        copy(bodies[scenery[i]!.id], notes[i]!)
       }
     },
   }

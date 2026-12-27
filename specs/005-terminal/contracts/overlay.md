@@ -48,7 +48,7 @@ After O7 and O8 the address, the title, `sp:view`, `sp:last`, the place, the car
 | O14 | Flight | `› AUTOPILOT ENGAGED` | Fly and land, as an autopilot pick |
 | O15 | Card at another place | `› AUTOPILOT ENGAGED` | Rule 7: take off, fly, land |
 | O16 | Card at the same place | `› YOU ARE HERE` | Closes, and the card shows |
-| O17 | Universe, `/dev/null` | `› OPENING /dev/null` | Rule 15: S3 to its plain page; Back returns |
+| O17 | *Gone since feature 006 ([terminal.md](../../006-dev-null/contracts/terminal.md)): O13 to O16 hold.* Universe, `/dev/null` | `› OPENING /dev/null` | Rule 15: S3 to its plain page; Back returns |
 | O18 | Plain page, or home scrolled past the hero | `› OPENING /projects/…` | The place's page, as from a link. Focus on its heading. No 3D, `sp:view` unchanged |
 | O19 | Plain page, already that page | `› YOU ARE HERE` | Closes; focus on its heading |
 

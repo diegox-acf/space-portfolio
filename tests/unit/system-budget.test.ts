@@ -12,6 +12,7 @@ import {
 import { describe, expect, test, vi } from 'vitest'
 import { experiments, extras, projects, roles, stack } from '../../content/index.ts'
 import { aroundEarth, satelliteAngles } from '../../src/universe/logic/places.ts'
+import { HOLE } from '../../src/universe/logic/area.ts'
 import { LAYOUT } from '../../src/universe/system/layout.ts'
 import { buildSystemWorld } from '../../src/universe/system/assemble.ts'
 import { motion } from '../../tokens/generated/tokens.ts'
@@ -50,6 +51,34 @@ describe('the System scene budget', () => {
       expect(triangles).toBeLessThan(140_000)
     })
   }
+
+  // Feature 006, D-119: the whole sky moves, so that the hole is at the origin.
+  test('beside the black hole: it stands at the origin, the small things are gone', () => {
+    const world = buildSystemWorld(lists, 'high', DATE)
+    const scaleOf = () => world.root.getObjectByName('body:black-hole')!.scale.x
+    const at = (name: string) =>
+      world.root.getObjectByName(name)!.getWorldPosition(new Vector3()).toArray()
+    const shown = (name: string) => {
+      for (let o = world.root.getObjectByName(name) ?? null; o; o = o.parent)
+        if (!o.visible) return false
+      return true
+    }
+    world.place(frame)
+    const earth = at('body:earth')
+    const far = scaleOf()
+    world.place({ ...frame, area: 'void' })
+    for (const n of at('body:black-hole')) expect(n).toBeCloseTo(0, 6)
+    expect(at('body:earth')[0]).toBeCloseTo(earth[0]! - HOLE.x, 4)
+    expect(at('body:earth')[2]).toBeCloseTo(earth[2]! - HOLE.z, 4)
+    expect(scaleOf() / far).toBeCloseTo(LAYOUT.void.hole / LAYOUT.blackHole.hole, 6)
+    expect(shown('body:sun')).toBe(true)
+    const small = ['station', 'satellites', 'craft', 'belts', 'comet']
+    for (const name of small) expect(shown(name), name).toBe(false)
+    world.place(frame)
+    expect(at('body:earth')).toEqual(earth)
+    for (const name of small) expect(shown(name), name).toBe(true)
+    world.dispose()
+  })
 
   test('eight projects of any scope still fit', () => {
     for (const scope of ['S', 'M', 'L'] as const) {
