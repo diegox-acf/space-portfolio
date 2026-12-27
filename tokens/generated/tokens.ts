@@ -229,6 +229,11 @@ export const motion = {
       raise: -0.06,
       phoneRaise: 0.59,
     },
+    ahead: {
+      turn: 0.95,
+      rise: 0.42,
+      sway: 0.15,
+    },
   },
   pointing: {
     grow: 1.06,
@@ -297,6 +302,23 @@ export const motion = {
     open: 700,
     calm: 125,
     note: 5000,
+  },
+  comet: {
+    tumble: 32000,
+    stretch: {
+      every: 13000,
+      amount: 0.05,
+    },
+    bulge: {
+      every: 11000,
+      amount: 0.26,
+    },
+    aside: 300,
+  },
+  news: {
+    wait: 2000,
+    stay: 8000,
+    enough: 6000,
   },
 } as const
 

@@ -1,5 +1,6 @@
 import type { Camera, Object3D } from 'three'
 import type { Area } from '../../state/journey-store.ts'
+import type { ClearView } from '../logic/aside.ts'
 import type { Places } from '../logic/places.ts'
 import type { BodyId } from './bodies.ts'
 
@@ -20,6 +21,8 @@ export interface FrameContext {
   localDate: number
   /** Bodies out of view while a landing looks past them (FR-019), with all that is on or around them. */
   hidden: ReadonlySet<BodyId>
+  /** What small things keep clear of while the ship is landed on the comet (D-129). */
+  clear: Readonly<ClearView>
   /**
    * What the visitor points at grows a little (FR-012): its size now, by the body a place is on, or
    * by the place itself. Nothing in it is at its own size.

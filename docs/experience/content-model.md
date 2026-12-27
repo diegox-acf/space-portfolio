@@ -93,7 +93,7 @@ Default seed from Diego's profile (tiers to confirm): Java, Spring, Node.js, Exp
 
 ### Now item (on the comet)
 
-`slug`, `title`, `kind: 'learning' | 'building'`, `started` (ISO month), `note`, `progress?` (free text, not a percentage), `graduatedTo?` (project slug once shipped; then it leaves `/now` and the project exists as a mission). Plus a page-level `updatedAt` date.
+`slug`, `title`, `kind: 'learning' | 'building'`, `started` (ISO month), `note`, `progress?` (free text, not a percentage), `graduatedTo?` (project slug once shipped; then it leaves `/now` and the project exists as a mission, stamped with the item's start month, [D-124](../decisions.md)). Plus a page-level `updatedAt` date.
 
 ### Dev/null entry
 

@@ -118,6 +118,28 @@ describe('ProjectCard', () => {
     expect(screen.getByText('Venus · orbiter mission')).toBeInTheDocument()
   })
 
+  // Feature 007, now-dom.md › The stamp (FR-015).
+  test('a project that came from /now has the stamp, after its title and meta line', () => {
+    const { container } = render(
+      <ProjectCard project={project} form="full" startedOnNow="2025-01" />,
+    )
+    const stamp = container.querySelector('.card-stamp')!
+    expect(stamp).toHaveTextContent(/^From \/now 2025-01$/)
+    expect(stamp.querySelector('time')).toHaveAttribute('datetime', '2025-01')
+    expect(stamp.closest('[aria-hidden]')).toBeNull()
+    const head = stamp.parentElement!
+    expect(head).toHaveClass('card-head')
+    expect(head.lastElementChild).toBe(stamp)
+    expect(head).toContainElement(screen.getByRole('heading', { level: 1 }))
+    expect(head.querySelector('.card-meta')).not.toBeNull()
+  })
+
+  test('any other project keeps its markup', () => {
+    const { container } = render(<ProjectCard project={project} form="full" />)
+    expect(container.querySelector('.card-stamp, .card-head')).toBeNull()
+    expect(container.querySelector('.card > .card-title')).not.toBeNull()
+  })
+
   test('no next project, no link', () => {
     render(<ProjectCard project={project} form="full" />)
     expect(screen.queryByRole('link', { name: /Next project/ })).toBeNull()

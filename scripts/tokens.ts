@@ -108,6 +108,15 @@ export interface Tokens {
     touch: { tapMs: number; moveP: number; hitPx: number }
     /** Ambient loops in the system: radians/s, or ms for `pulse`. */
     ambient: Record<string, number>
+    /** The comet (D-125, D-129): ms per loop, shares of its size, ms to step aside for it. */
+    comet: {
+      tumble: number
+      stretch: { every: number; amount: number }
+      bulge: { every: number; amount: number }
+      aside: number
+    }
+    /** The message about a shipped item (D-128): ms of quiet before it, ms it stays. */
+    news: { wait: number; stay: number }
     /** HUD timings in ms. */
     hud: { hint: number; cameraNote: number; note: number }
     /** The System's two clocks (D-085): seconds for one Mercury year, and for one station orbit. */
@@ -133,6 +142,8 @@ export interface Tokens {
         raise: number
         phoneRaise: number
       }
+      /** The comet (D-127): from this far toward its front, this high, swaying this much (radians). */
+      ahead: { turn: number; rise: number; sway: number }
     }
     /** Pointing at a place, its reticle and its label: px, but `grow` and `stretch` are factors. */
     pointing: {
@@ -411,6 +422,8 @@ export function buildTs(tokens: Tokens): string {
         arrival: motion.arrival,
         void: motion.void,
         trap: motion.trap,
+        comet: motion.comet,
+        news: motion.news,
       },
       0,
     )} as const`,

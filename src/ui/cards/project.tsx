@@ -1,6 +1,6 @@
 import { isPlaceholder } from '../../../content/placeholder.ts'
 import type { Project } from '../../../content/schema.ts'
-import { PROJECT_LINKS, SECTIONS } from '../../lib/labels.ts'
+import { FROM_NOW, PROJECT_LINKS, SECTIONS } from '../../lib/labels.ts'
 import { ButtonLink } from '../button.tsx'
 import { ChipList } from '../chip.tsx'
 import { Markdown } from '../markdown.tsx'
@@ -43,6 +43,7 @@ export function ProjectCard({
   form,
   kicker,
   next,
+  startedOnNow,
   level = 1,
   titleId,
 }: {
@@ -51,6 +52,8 @@ export function ProjectCard({
   /** The mission it is: "Venus · orbiter mission" (FR-028). */
   kicker?: string
   next?: Project
+  /** The month it appeared on /now, if it did: the stamp (feature 007, FR-015). */
+  startedOnNow?: string
   level?: Level
   titleId?: string
 }) {
@@ -74,6 +77,13 @@ export function ProjectCard({
       title={project.title}
       meta={
         <Dots parts={[<When key="d" value={project.date} />, project.role, project.scopeNote]} />
+      }
+      stamp={
+        startedOnNow ? (
+          <>
+            {FROM_NOW} <When value={startedOnNow} />
+          </>
+        ) : null
       }
     >
       <p className="card-lead">{project.tagline}</p>

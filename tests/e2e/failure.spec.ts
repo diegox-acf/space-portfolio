@@ -359,32 +359,33 @@ test.describe('a scene that crashes on the first frame of a shared link', () => 
   })
 })
 
-test('ten landings and take-offs leave the GPU memory as after the first (SC-009)', async ({
-  page,
-}) => {
-  test.setTimeout(180_000)
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  await watchRenderers(page)
-  await page.goto(PLACE)
-  await landed(page)
-  const cycle = async () => {
-    await page.keyboard.press('Escape')
-    await expect(page.locator('.flight-hud')).toHaveAttribute('data-journey', 'approaching', {
-      timeout: 15_000,
-    })
-    const memory = await renderers(page)
-    await page.getByRole('button', { name: /^Land/ }).click()
+for (const place of [PLACE, '/now'])
+  test(`ten landings and take-offs at ${place} leave the GPU memory as after the first (SC-009)`, async ({
+    page,
+  }) => {
+    test.setTimeout(180_000)
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await watchRenderers(page)
+    await page.goto(place)
     await landed(page)
-    await expect(page).toHaveURL(/\/contact$/)
-    return memory
-  }
-  const first = await cycle()
-  let last = first
-  for (let i = 1; i < 10; i++) last = await cycle()
-  expect(last.count).toBe(1)
-  expect(last.geometries).toBe(first.geometries)
-  expect(last.textures).toBe(first.textures)
-})
+    const cycle = async () => {
+      await page.keyboard.press('Escape')
+      await expect(page.locator('.flight-hud')).toHaveAttribute('data-journey', 'approaching', {
+        timeout: 15_000,
+      })
+      const memory = await renderers(page)
+      await page.getByRole('button', { name: /^Land/ }).click()
+      await landed(page)
+      await expect(page).toHaveURL((url) => url.pathname === place)
+      return memory
+    }
+    const first = await cycle()
+    let last = first
+    for (let i = 1; i < 10; i++) last = await cycle()
+    expect(last.count).toBe(1)
+    expect(last.geometries).toBe(first.geometries)
+    expect(last.textures).toBe(first.textures)
+  })
 
 // Feature 005 (quickstart 23, 24).
 const openTerminal = async (page: Page) => {

@@ -101,6 +101,8 @@ Names of the station, the satellites and the Moon show only while Earth's radius
 
 Phone (a sheet instead of a side card): distance × 1.25, no sideways shift, the destination raised by 0.46 of half the view.
 
+The comet has a view of its own since feature 007 (`ahead`: the whole comet in the free part of the screen), and what stands in front of it steps aside: [007's data model](../007-now-comet/data-model.md) › Framing, [D-127](../../docs/decisions.md), [D-129](../../docs/decisions.md).
+
 ## Journey (changes to `src/state/journey-store.ts`)
 
 | Field | Type | Meaning |

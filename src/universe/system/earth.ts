@@ -147,8 +147,10 @@ export function createEarth(tier: RunningTier): EarthBody {
     setPixelRatio: (dpr) => {
       cities.uniforms.dpr!.value = dpr
     },
-    tick: ({ places, planetDate, localDate, swell }) => {
+    tick: ({ places, planetDate, localDate, hidden, swell }) => {
       const at = places.bodies.earth
+      // Only ever for the comet (D-127).
+      object.visible = !hidden.has('earth')
       object.position.set(at.x, at.y, at.z)
       object.scale.setScalar(swell.get('earth') ?? 1)
       turning.rotation.y = earthSpin(planetDate, localDate)

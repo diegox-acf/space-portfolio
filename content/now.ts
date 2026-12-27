@@ -25,5 +25,14 @@ export const now: Now = {
       started: '[2026-11]',
       note: '[What and why.]',
     },
+    // Shipped: `graduatedTo` takes it off /now and puts the stamp on its project.
+    {
+      slug: 'now-4',
+      title: '[Shipped 1]',
+      kind: 'building',
+      started: '[2025-06]',
+      note: '[What and why.]',
+      graduatedTo: 'project-1',
+    },
   ],
 }

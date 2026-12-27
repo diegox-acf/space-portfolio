@@ -1,6 +1,7 @@
 // The satellites around Earth (Stack, FR-006): one per category that has tools, two on each of three
 // orbits tilted 55°.
 import { BoxGeometry, Group, InstancedMesh, Matrix4, Quaternion, Vector3 } from 'three'
+import { createAsides, inTheWay } from '../logic/aside.ts'
 import { aroundEarth, satelliteAngles } from '../logic/places.ts'
 import type { Body } from './body.ts'
 import { baked, bare, toonColours } from './build.ts'
@@ -12,7 +13,11 @@ export function createSatellites(count: number): Body {
     bare(new BoxGeometry(0.11, 0.11, 0.11), 'cream'),
     bare(new BoxGeometry(0.32, 0.02, 0.1), 'teal'),
   )
-  const mesh = new InstancedMesh(baked(model), toonColours(), count)
+  const geometry = baked(model)
+  geometry.computeBoundingSphere()
+  const around = geometry.boundingSphere!.radius * LAYOUT.satellites.scale
+  const mesh = new InstancedMesh(geometry, toonColours(), count)
+  const aside = createAsides(count)
   mesh.frustumCulled = false
   const m = new Matrix4()
   const q = new Quaternion()
@@ -23,8 +28,8 @@ export function createSatellites(count: number): Body {
   const on = { node: 0, angle: 0 }
   return {
     object: mesh,
-    tick: ({ places, localDate, swell }) => {
-      s.setScalar(LAYOUT.satellites.scale * (swell.get('/stack') ?? 1))
+    tick: ({ dt, reduced, places, localDate, hidden, clear, swell }) => {
+      const size = LAYOUT.satellites.scale * (swell.get('/stack') ?? 1)
       const { earth } = places.bodies
       for (let i = 0; i < count; i++) {
         satelliteAngles(i, localDate, on)
@@ -33,7 +38,8 @@ export function createSatellites(count: number): Body {
         p.x += earth.x
         p.y += earth.y
         p.z += earth.z
-        m.compose(p, q, s)
+        const away = hidden.has('earth') || inTheWay(clear, p.x, p.y, p.z, around)
+        m.compose(p, q, s.setScalar(size * aside(i, away, dt, reduced)))
         mesh.setMatrixAt(i, m)
       }
       mesh.instanceMatrix.needsUpdate = true

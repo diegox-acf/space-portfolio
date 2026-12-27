@@ -1,9 +1,11 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { nextProject, projectBySlug, projects } from '../../../content/index.ts'
+import { nextProject, projectBySlug, projects, shippedFrom } from '../../../content/index.ts'
+import { nowRead } from '../../../src/lib/now-read.ts'
 import { missionFor } from '../../../src/lib/missions.ts'
 import { staticParams } from '../../../src/lib/static-params.ts'
 import { pageMetadata } from '../../../src/lib/metadata.ts'
+import { SeenNow } from '../../../src/plain/seen-now.tsx'
 import { ProjectCard } from '../../../src/ui/cards/project.tsx'
 
 type Props = { params: Promise<{ slug: string }> }
@@ -36,7 +38,9 @@ export default async function ProjectPage({ params }: Props) {
         form="full"
         kicker={missionFor(projects, slug)?.kicker}
         next={nextProject(slug)}
+        startedOnNow={shippedFrom(slug)[0]?.started}
       />
+      <SeenNow read={nowRead(`/projects/${slug}`)} />
     </main>
   )
 }

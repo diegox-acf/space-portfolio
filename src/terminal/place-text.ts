@@ -10,6 +10,7 @@ import {
   profile,
   projectBySlug,
   roles,
+  shippedFrom,
   stack,
   taglineFull,
 } from '../../content/index.ts'
@@ -18,6 +19,7 @@ import { formatMonth, formatRange } from '../lib/dates.ts'
 import {
   EXPERIMENT_KICKER,
   FELL_IN,
+  FROM_NOW,
   LINK_NAMES,
   NOW_KINDS,
   PROJECT_LINKS,
@@ -190,7 +192,12 @@ export function placeText(place: Place): Line[] {
   const project = place.path.startsWith('/projects/') ? projectBySlug(name) : undefined
   if (project) {
     const meta = dots([formatMonth(project.date), project.role, project.scopeNote])
-    return [...heading(title, where, meta), ...projectText(project)]
+    const [from] = shippedFrom(name)
+    return [
+      ...heading(title, where, meta),
+      ...(from ? [text(`${FROM_NOW} ${formatMonth(from.started)}`, 'dim')] : []),
+      ...projectText(project),
+    ]
   }
   const experiment = place.path.startsWith('/experiments/') ? experimentBySlug(name) : undefined
   if (experiment) {

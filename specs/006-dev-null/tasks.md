@@ -103,9 +103,9 @@
 - [x] T045 Ten trips (quickstart 31) in `tests/e2e/failure.spec.ts`, beside the other memory tests; `pnpm check:size`
 - [x] T046 Final reviews: code, accessibility, performance; fixes
 - [x] T047 Docs: `features/06-dev-null.md`, status lines in `CLAUDE.md` and `docs/README.md`
-- [ ] T048 The full browser run, on GitHub with the pull request (D-122)
+- [x] T048 The full browser run, on GitHub with the pull request (D-122)
 - [x] T049 `/speckit-converge`
-- [ ] T050 Diego's device check (SC-012) and approval
+- [x] T050 Diego's device check (SC-012) and approval
 
 ## Dependencies
 

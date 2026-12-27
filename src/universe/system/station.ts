@@ -2,6 +2,7 @@
 import { CapsuleGeometry, CylinderGeometry, Group, Mesh, TorusGeometry, BoxGeometry } from 'three'
 import { motion } from '../../../tokens/generated/tokens.ts'
 import { baked, bare, toonColours, withHull, type Colour } from './build.ts'
+import { createAsides, inTheWay } from '../logic/aside.ts'
 import type { Placed } from '../logic/range.ts'
 import type { Body } from './body.ts'
 import { LAYOUT } from './layout.ts'
@@ -59,12 +60,16 @@ export function createStation(modules: number): Body {
   station.rotation.x = 0.25
   /** Its place, updated in place each frame: looked up once. */
   let at: Placed | undefined
+  const aside = createAsides(1)
   return {
     object: station,
-    tick: ({ dt, reduced, places, swell }) => {
+    tick: ({ dt, reduced, places, hidden, clear, swell }) => {
       at ??= places.placed.find((d) => d.id === '/experience')
-      if (at) station.position.set(at.x, at.y, at.z)
-      station.scale.setScalar(LAYOUT.station.scale * (swell.get('/experience') ?? 1))
+      if (!at) return
+      station.position.set(at.x, at.y, at.z)
+      const away = hidden.has('earth') || inTheWay(clear, at.x, at.y, at.z, LAYOUT.station.radius)
+      const size = aside(0, away, dt, reduced)
+      station.scale.setScalar(LAYOUT.station.scale * (swell.get('/experience') ?? 1) * size)
       if (!reduced) station.rotation.y += dt * motion.ambient.stationSpin
     },
   }

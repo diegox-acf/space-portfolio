@@ -18,6 +18,7 @@ import {
 } from 'three'
 import { motion, palette } from '../../../tokens/generated/tokens.ts'
 import type { Mission } from '../../lib/missions.ts'
+import { createAsides, inTheWay } from '../logic/aside.ts'
 import { craftSpots, flybyPath, placeCraft, type CraftModel } from '../logic/missions.ts'
 import { spinOf } from '../logic/places.ts'
 import type { Placed } from '../logic/range.ts'
@@ -96,6 +97,7 @@ const MODELS: Record<CraftModel, () => Group> = {
   entry: entryModel,
 }
 
+const PROBE_SCALE = 1.4
 /** Dashes along a flyby's path, and its samples per dash. */
 const DASHES = 20
 /** Where a dash starts and ends, as shares of its step. */
@@ -141,6 +143,13 @@ export function createCraft(missions: readonly Mission[], probeIds: readonly str
   const point = { x: 0, y: 0, z: 0 }
   /** The probes' places, updated in place each frame: looked up once. */
   let probes: Placed[] | null = null
+  /** The missions' craft first, then the probes. */
+  const aside = createAsides(spots.length + probeIds.length)
+  const reach = (model: CraftModel) => {
+    const { geometry } = meshes.get(model)!
+    if (!geometry.boundingSphere) geometry.computeBoundingSphere()
+    return geometry.boundingSphere!.radius
+  }
   const used = new Map<CraftModel, number>()
   const put = (model: CraftModel) => {
     const i = used.get(model) ?? 0
@@ -150,9 +159,10 @@ export function createCraft(missions: readonly Mission[], probeIds: readonly str
 
   return {
     object,
-    tick: ({ places, localDate, time, reduced, hidden, swell }) => {
+    tick: ({ dt, places, localDate, time, reduced, hidden, clear, swell }) => {
       used.clear()
-      for (const spot of spots) {
+      for (let i = 0; i < spots.length; i++) {
+        const spot = spots[i]!
         const body = BODIES[spot.body]
         const centre = places.bodies[spot.body]
         const spin = spot.body === 'moon' ? moonTurn(places) : spinOf(body.dayHours, localDate)
@@ -162,7 +172,9 @@ export function createCraft(missions: readonly Mission[], probeIds: readonly str
         p.set(centre.x + at.x * k, centre.y + at.y * k, centre.z + at.z * k)
         q.setFromUnitVectors(up, top.set(at.ux, at.uy, at.uz))
         q.multiply(turn.setFromAxisAngle(up, at.turn))
-        m.compose(p, q, s.setScalar(hidden.has(spot.body) ? 0 : spot.scale))
+        const away = inTheWay(clear, p.x, p.y, p.z, reach(spot.model) * spot.scale)
+        const size = spot.scale * aside(i, away, dt, reduced)
+        m.compose(p, q, s.setScalar(hidden.has(spot.body) ? 0 : size))
         put(spot.model)
       }
       // The probes look back at the sun, bobbing a little.
@@ -172,7 +184,9 @@ export function createCraft(missions: readonly Mission[], probeIds: readonly str
         const bob = reduced ? 0 : Math.sin((time + i * 2) * motion.ambient.probeBob) * 0.3
         p.set(probe.x, bob, probe.z)
         q.setFromUnitVectors(up, top.set(-probe.x, 0, -probe.z).normalize())
-        m.compose(p, q, s.setScalar(1.4 * (swell.get(probe.id) ?? 1)))
+        const away = inTheWay(clear, p.x, p.y, p.z, reach('flyby') * PROBE_SCALE)
+        const size = PROBE_SCALE * aside(spots.length + i, away, dt, reduced)
+        m.compose(p, q, s.setScalar(size * (swell.get(probe.id) ?? 1)))
         put('flyby')
       }
       for (const mesh of meshes.values()) mesh.instanceMatrix.needsUpdate = true

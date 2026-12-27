@@ -13,6 +13,7 @@ import {
 } from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { palette } from '../../../tokens/generated/tokens.ts'
+import { createAsides, inTheWay } from '../logic/aside.ts'
 import { spinOf } from '../logic/places.ts'
 import { bodySize } from '../logic/scale.ts'
 import { track } from '../materials/toon.ts'
@@ -68,9 +69,10 @@ export function createPlanets(): Body {
   const p = new Vector3()
   const q = new Quaternion()
   const s = new Vector3()
+  const aside = createAsides(moons.length)
   return {
     object,
-    tick: ({ places, localDate, hidden, swell }) => {
+    tick: ({ dt, reduced, places, localDate, hidden, clear, swell }) => {
       for (const { body, group, ball } of planets) {
         const at = places.bodies[body.id]
         group.visible = !hidden.has(body.id)
@@ -83,11 +85,9 @@ export function createPlanets(): Body {
         const at = places.bodies[host]
         const a = 1 + k * 2.1 + spinOf(moon.days * 24, localDate)
         p.set(at.x + Math.cos(a) * moon.orbit, at.y, at.z - Math.sin(a) * moon.orbit)
-        m.compose(
-          p,
-          q,
-          s.setScalar(hidden.has(host) ? 0 : Math.max(MOON_LEAST, bodySize(moon.radius))),
-        )
+        const radius = Math.max(MOON_LEAST, bodySize(moon.radius))
+        const size = aside(i, inTheWay(clear, p.x, p.y, p.z, radius), dt, reduced)
+        m.compose(p, q, s.setScalar(hidden.has(host) ? 0 : radius * size))
         mesh.setMatrixAt(i, m)
       }
       mesh.instanceMatrix.needsUpdate = true

@@ -55,5 +55,7 @@ export const EXPERIMENT_KICKER = 'Experiment · asteroid'
 export const extraKicker = (kind: Extra['kind']) => `${EXTRA_KINDS[kind]} · probe`
 export const roleKicker = (motto: string) => `Module · ${motto}`
 export const FELL_IN = 'Fell in'
+/** The stamp of a project that began on /now, before its month (feature 007, D-124). */
+export const FROM_NOW = 'From /now'
 export const lastCommit = (message: string | undefined) =>
   message ? `last commit ${message}` : undefined

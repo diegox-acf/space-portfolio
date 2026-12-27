@@ -16,6 +16,7 @@ import { motion } from '../../../tokens/generated/tokens.ts'
 import { missions } from '../../lib/missions.ts'
 import type { Area } from '../../state/journey-store.ts'
 import type { RunningTier } from '../../state/universe-types.ts'
+import { createClearView, type ClearView } from '../logic/aside.ts'
 import { HOLE } from '../logic/area.ts'
 import { createClocks, type Clocks } from '../logic/clocks.ts'
 import type { Body as Collider } from '../logic/flight.ts'
@@ -66,6 +67,8 @@ export interface SystemWorld {
   nearEarth: readonly Collider[]
   /** Bodies that step out of view (FR-019): filled by the scene, shown from the next frame. */
   hidden: Set<BodyId>
+  /** Landed on the comet: small things in front of it step aside (D-129). Filled by the scene. */
+  clear: ClearView
   /** The place or body the visitor points at: it grows a little and its orbit lights (FR-012). */
   point: (id: string | null) => void
   /** Runs the clocks for one frame and moves everything to where it is then. */
@@ -161,7 +164,7 @@ function* assemble(root: Group, lists: WorldLists, tier: RunningTier, date: numb
   addSmall('craft', createCraft(missions(lists.projects), idsOf('probe')))
   yield
   const belts = addSmall('belts', createBelts(idsOf('asteroid'), tier))
-  addSmall('comet', createComet(date))
+  addSmall('comet', createComet())
   const hole = add(createBlackHole()).model
   const orbits = add(createOrbitLines())
   yield
@@ -188,6 +191,7 @@ function* assemble(root: Group, lists: WorldLists, tier: RunningTier, date: numb
   ]
   const nearEarth = solid.filter((s) => s.id === 'earth' || s.id === 'moon').map((s) => s.collider)
   const hidden = new Set<BodyId>()
+  const clear = createClearView()
   const swell = new Map<string, number>()
   const byId = new Map(destinations.map((d) => [d.id, d]))
   let pointed: string | null = null
@@ -219,6 +223,7 @@ function* assemble(root: Group, lists: WorldLists, tier: RunningTier, date: numb
     colliders,
     nearEarth,
     hidden,
+    clear,
     point: (id) => {
       if (id === pointed) return
       pointed = id
@@ -255,6 +260,7 @@ function* assemble(root: Group, lists: WorldLists, tier: RunningTier, date: numb
         planetDate,
         localDate,
         hidden,
+        clear,
         swell,
       }
       context.dt = dt

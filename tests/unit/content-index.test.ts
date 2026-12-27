@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest'
 import {
   newestFirst,
   nextIn,
+  shippedFrom,
   sortStack,
   taglineFull,
   taglineLine,
@@ -105,6 +106,27 @@ describe('now', () => {
     })
     const items = [item('b'), item('shipped', 'project-1'), item('a')]
     expect(visibleNow(items).map((i) => i.slug)).toEqual(['b', 'a'])
+  })
+
+  // Feature 007, FR-015.
+  test('shippedFrom finds what became a project, earliest start first', () => {
+    const item = (slug: string, started: string, graduatedTo?: string): NowItem => ({
+      slug,
+      title: slug,
+      kind: 'building',
+      started,
+      note: 'n',
+      ...(graduatedTo ? { graduatedTo } : {}),
+    })
+    const items = [
+      item('a', '2026-03', 'p'),
+      item('b', '[2025-11]', 'p'),
+      item('c', '2024-01'),
+      item('d', '2024-02', 'q'),
+    ]
+    expect(shippedFrom('p', items).map((i) => i.slug)).toEqual(['b', 'a'])
+    expect(shippedFrom('q', items).map((i) => i.slug)).toEqual(['d'])
+    expect(shippedFrom('none', items)).toEqual([])
   })
 })
 

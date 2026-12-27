@@ -39,6 +39,7 @@ import {
   type CameraPose,
 } from '../logic/cameras.ts'
 import { BESIDE, EDGES, offerAt, startIn } from '../logic/area.ts'
+import { clearFor, hideInTheWay } from '../logic/aside.ts'
 import { planAutopilot, stepAutopilot, type AutopilotRun, type Pose } from '../logic/autopilot.ts'
 import {
   createDeparture,
@@ -96,7 +97,8 @@ const CARD = layout.width.card + layout.space['4']
 
 /** On the way out of a card, the ship shows again once the camera is this far from it. */
 const SHIP_CLEAR = 4
-/** Bodies that step aside when they stand in a landing's view: never Earth (FR-019). */
+/** Bodies that step aside when they stand in a landing's view: never Earth (FR-019), except for the
+ * comet (D-127). */
 const MAY_HIDE = (Object.keys(BODIES) as BodyId[]).filter((id) => id !== 'earth')
 
 /** The camera the Observatory set up, put back when the System unmounts. */
@@ -250,7 +252,7 @@ export function SystemScene({ tier, stage, labels, ink, onDrawn }: SystemScenePr
       // Landings (FR-017 to FR-022): the swoop in, the card's slow orbit, and the way back out.
       const placeOf = new Map(world.destinations.map((d) => [d.id, d]))
       const landScene = { places: world.places, beside: BESIDE }
-      const view = { aspect: 1, phone: false }
+      const view = { aspect: 1, phone: false, width: 1, height: 1 }
       const pose3: CameraPose = { px: 0, py: 0, pz: 0, lx: 0, ly: 0, lz: 0 }
       const back: CameraPose = { px: 0, py: 0, pz: 0, lx: 0, ly: 0, lz: 0 }
       const spot = { x: 0, y: 0 }
@@ -260,6 +262,7 @@ export function SystemScene({ tier, stage, labels, ink, onDrawn }: SystemScenePr
         landing = null
         leaving = null
         world.hidden.clear()
+        world.clear.on = false
         world.ship.object.visible = true
         runtime.spot = null
         track = createRangeTracker(journeyStore().getState().inRange)
@@ -365,6 +368,8 @@ export function SystemScene({ tier, stage, labels, ink, onDrawn }: SystemScenePr
         }
         view.aspect = width / height
         view.phone = width < layout.breakpoint.card
+        view.width = width
+        view.height = height
         if (journey.phase === 'takingOff') {
           leaving ??= startTakeOff(rig, at)
           wantedPose(journey.camera, flight, flight.heading, 0, back)
@@ -373,6 +378,7 @@ export function SystemScene({ tier, stage, labels, ink, onDrawn }: SystemScenePr
           rig.yaw = flight.heading
           rig.fov = motion.cameras.fov
           world.hidden.clear()
+          world.clear.on = false
           const clear = Math.hypot(rig.px - flight.x, rig.py, rig.pz - flight.z) > SHIP_CLEAR
           world.ship.object.visible ||= clear
           if (done) {
@@ -388,7 +394,12 @@ export function SystemScene({ tier, stage, labels, ink, onDrawn }: SystemScenePr
         if (landing.shipGone && !wasGone) flight.heading = facing(at.x, at.z)
         world.ship.object.visible = !landing.shipGone
         world.hidden.clear()
-        if (area === 'system')
+        world.clear.on = false
+        if (dest.framing.side === 'ahead') {
+          // Nothing stands in front of the comet or its trail (D-127, D-129).
+          clearFor(world.clear, rig, at)
+          hideInTheWay(world.clear, world.places.bodies, world.hidden)
+        } else if (area === 'system')
           for (const id of MAY_HIDE) {
             const body = world.places.bodies[id]
             blocker.x = body.x

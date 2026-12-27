@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { profile } from '../../content/index.ts'
-import { formatMonth, formatRange, machineMonth } from '../../src/lib/dates.ts'
+import { formatMonth, formatRange, machineDate } from '../../src/lib/dates.ts'
 import { pageTitle } from '../../src/lib/metadata.ts'
 
 describe('months (ISO dates, data-model.md › Placeholders)', () => {
@@ -17,10 +17,10 @@ describe('months (ISO dates, data-model.md › Placeholders)', () => {
     expect(formatRange('[2019-03]', '[2020-01]')).toBe('[2019-03] – [2020-01]')
   })
 
-  test('only a real month gets a machine-readable value', () => {
-    expect(machineMonth('2025-06')).toBe('2025-06')
-    expect(machineMonth('[2025-06]')).toBeUndefined()
-    expect(machineMonth('present')).toBeUndefined()
+  test('only a real year, month or day gets a machine-readable value', () => {
+    for (const value of ['2025', '2025-06', '2026-12-17']) expect(machineDate(value)).toBe(value)
+    for (const value of ['[2025-06]', '[2026-12-17]', 'present', '2025-13', '2026-12-32'])
+      expect(machineDate(value)).toBeUndefined()
   })
 })
 
