@@ -40,12 +40,12 @@ The black hole as a destination: the Unix bin where discarded data disappears. I
 
 ## Acceptance criteria
 
-- [ ] `/dev/null` is a landable destination with its card and URL; plain view shows the graveyard and the feed input.
-- [ ] Feed the void eats the typed text with the spaghettification effect; no network request is made (verified in tests).
-- [ ] Crossing the event horizon by manual flight triggers S2, the message and the respawn beside Earth; the autopilot never triggers it, and frees a ship that is being pulled.
-- [ ] The terminal `echo … > /dev/null` works in the universe and in plain view, with its effect on the terminal's screen.
-- [ ] On the plain page, a small hole at the end of the field swallows the text (P2, [D-116](../decisions.md)).
-- [ ] Reduced motion: no spiral; text fades out; S2 → 250 ms fade.
+- [x] `/dev/null` is a landable destination with its card and URL; plain view shows the graveyard and the feed input.
+- [x] Feed the void eats the typed text with the spaghettification effect; no network request is made (verified in tests).
+- [x] Crossing the event horizon by manual flight triggers S2, the message and the respawn beside Earth; the autopilot never triggers it, and frees a ship that is being pulled.
+- [x] The terminal `echo … > /dev/null` works in the universe and in plain view, with its effect on the terminal's screen.
+- [x] On the plain page, a small hole at the end of the field swallows the text (P2, [D-116](../decisions.md)).
+- [x] Reduced motion: no spiral; text fades out; S2 → 250 ms fade.
 
 ## Mobile
 

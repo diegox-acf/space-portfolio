@@ -100,11 +100,11 @@
 
 ## Phase 7: Finish
 
-- [ ] T045 Ten trips (quickstart 31) in `tests/e2e/failure.spec.ts`, beside the other memory tests; `pnpm check:size`
-- [ ] T046 Final reviews: code, accessibility, performance; then the browser-test runner; fixes
-- [ ] T047 Docs: `features/06-dev-null.md`, status lines in `CLAUDE.md` and `docs/README.md`
-- [ ] T048 The full browser run
-- [ ] T049 `/speckit-converge`
+- [x] T045 Ten trips (quickstart 31) in `tests/e2e/failure.spec.ts`, beside the other memory tests; `pnpm check:size`
+- [x] T046 Final reviews: code, accessibility, performance; fixes
+- [x] T047 Docs: `features/06-dev-null.md`, status lines in `CLAUDE.md` and `docs/README.md`
+- [ ] T048 The full browser run, on GitHub with the pull request (D-122)
+- [x] T049 `/speckit-converge`
 - [ ] T050 Diego's device check (SC-012) and approval
 
 ## Dependencies
@@ -125,3 +125,8 @@ Setup → Foundational → US1 → US2 → US3; US4 needs only the foundation. U
 | FR-023 to FR-026 | T015, T016, T027 to T031, T036 to T039, T046 |
 | FR-027, FR-028 | T012, T019, T020, T045 |
 | FR-029, FR-030 | every test task |
+
+## Phase 8: Convergence
+
+- [x] T051 Browser test that a text echoed into the void is in no request, stored value or address, in `tests/e2e/void-edges.spec.ts` per SC-004, FR-030 (partial)
+- [x] T052 Browser test that the prompts and the warning fit at 320 px, in `tests/e2e/void-edges.spec.ts` per FR-025 (partial)
