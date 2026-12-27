@@ -520,8 +520,12 @@ describe('the black hole’s area', () => {
   test('another place picked during the warp: the ship goes there afterwards (V6)', () => {
     state().fly(VOID)
     state().depart()
-    state().fly(A)
-    expect(state()).toMatchObject({ phase: 'warping', autopilot: { target: A } })
+    state().fly(A, 'autopilot')
+    expect(state()).toMatchObject({
+      phase: 'warping',
+      autopilot: { target: A },
+      returnFocus: 'autopilot',
+    })
     state().takeControl()
     expect(state().autopilot.target).toBeNull()
   })

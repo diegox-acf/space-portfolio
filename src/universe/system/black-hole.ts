@@ -2,8 +2,13 @@
 // as in the /dev/null study. Far beyond the solar system it is a landmark; beside it, it fills the
 // sky (feature 006, D-119).
 import { type PerspectiveCamera, Vector3 } from 'three'
-import { aimDisk, createBlackHole as createModel } from '../observatory/black-hole.ts'
+import {
+  aimDisk,
+  createBlackHole as createModel,
+  type BlackHole,
+} from '../observatory/black-hole.ts'
 import { orientLens } from '../shaders/lens.ts'
+import { HOLE } from '../logic/area.ts'
 import type { Body } from './body.ts'
 import { LAYOUT } from './layout.ts'
 
@@ -21,17 +26,16 @@ function smooth(a: number, b: number, x: number) {
   return t * t * (3 - 2 * t)
 }
 
-export function createBlackHole(): Body {
+export function createBlackHole(): Body & { model: BlackHole } {
   const model = createModel()
   const { group, tilt, diskShader, lensShader } = model
   group.name = 'body:black-hole'
   tilt.quaternion.setFromUnitVectors(Z, UP)
+  group.position.set(HOLE.x, HOLE.y, HOLE.z)
   return {
     object: group,
-    tick: ({ dt, reduced, camera, places, swell, area }) => {
-      const at = places.placed.find((p) => p.id === '/dev/null')
-      if (!at) return
-      group.position.set(at.x, at.y, at.z)
+    model,
+    tick: ({ dt, reduced, camera, swell, area }) => {
       const hole = area === 'void' ? LAYOUT.void.hole : LAYOUT.blackHole.hole
       group.scale.setScalar((hole / model.hole) * (swell.get('/dev/null') ?? 1))
       const flow = reduced ? 0 : dt * FLOW

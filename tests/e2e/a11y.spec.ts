@@ -416,6 +416,7 @@ const oneOfEach = [
   ...(['Projects', 'Experiments', 'Extras'] as const).map(
     (group) => destinations.find((d) => d.group === group)!.id,
   ),
+  '/dev/null',
 ]
 universeTest.describe('the landing cards', () => {
   for (const forced of [false, true])

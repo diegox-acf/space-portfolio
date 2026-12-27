@@ -14,6 +14,7 @@ describe('LandPrompt', () => {
     coarse: false,
     onLand: () => {},
     onWarp: () => {},
+    onLeft: () => {},
   } as const
 
   test('laptop: the name with a "Land (E)" button that lands (D-083)', async () => {
@@ -59,6 +60,17 @@ describe('LandPrompt', () => {
     rerender(<LandPrompt {...props} coarse offer={offer} onWarp={onWarp} />)
     await user.click(screen.getByRole('button', { name: 'Warp' }))
     expect(onWarp).toHaveBeenCalledTimes(2)
+  })
+
+  test('gone while its button has the focus: it says so, once (never lost to the page)', () => {
+    const onLeft = vi.fn()
+    const { rerender } = render(<LandPrompt {...props} offer="far" onLeft={onLeft} />)
+    rerender(<LandPrompt {...props} onLeft={onLeft} />)
+    expect(onLeft).not.toHaveBeenCalled()
+    rerender(<LandPrompt {...props} offer="far" onLeft={onLeft} />)
+    screen.getByRole('button').focus()
+    rerender(<LandPrompt {...props} onLeft={onLeft} />)
+    expect(onLeft).toHaveBeenCalledOnce()
   })
 
   test('a destination in range comes first', () => {

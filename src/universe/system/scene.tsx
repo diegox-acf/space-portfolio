@@ -8,7 +8,15 @@ import { useThree } from '@react-three/fiber'
 import { gsap } from 'gsap'
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { MathUtils, Vector3, type PerspectiveCamera } from 'three'
-import { experiments, extras, projects, roles, stack } from '../../../content/index.ts'
+import {
+  devNull,
+  experiments,
+  extras,
+  projects,
+  roles,
+  stack,
+  voidFeed,
+} from '../../../content/index.ts'
 import { layout, motion } from '../../../tokens/generated/tokens.ts'
 import { reducedMotion } from '../../plain/motion-preference.ts'
 import { areaOf } from '../../state/area.ts'
@@ -22,6 +30,7 @@ import {
 } from '../../state/journey-store.ts'
 import { modeStore } from '../../state/mode-store.ts'
 import type { RunningTier } from '../../state/universe-types.ts'
+import { voidStore } from '../../state/void-store.ts'
 import {
   createCameraRig,
   snapCamera,
@@ -51,6 +60,7 @@ import { pickSpot, type ScreenSpot } from '../logic/pointing.ts'
 import { createRangeTracker, keepsRange, type Placed } from '../logic/range.ts'
 import { reticleOn, reticleToward } from '../logic/reticle.ts'
 import { steerToward } from '../logic/steer.ts'
+import { voidLines } from '../logic/void-lines.ts'
 import { buildScenery } from '../logic/world.ts'
 import type { Stage } from '../stage-driver.ts'
 import { systemSteps, type SystemWorld } from './assemble.ts'
@@ -59,11 +69,14 @@ import { NOZZLE } from './ship.ts'
 import { resetRuntime, showPointing, type PointingView } from './runtime.ts'
 import { createLabels, type Named } from './labels.ts'
 import { abandon, buildInSlices } from './slices.ts'
+import { createVoidWords } from './void-words.ts'
 
 export interface SystemSceneProps {
   tier: RunningTier
   stage: Stage
   labels: RefObject<HTMLDivElement | null>
+  /** The 2D canvas over the 3D: the texts that fall into the black hole (feature 006, R6). */
+  ink: RefObject<HTMLCanvasElement | null>
   /** The System has drawn its first frame: the warp may reveal it. */
   onDrawn: () => void
 }
@@ -75,6 +88,9 @@ const BANK = { max: 0.5, perTurn: 0.35, ease: 9 }
 const NO_BODIES: SystemWorld['colliders'] = []
 /** How far ahead a hold above the horizon aims, in world units (past the soft edge). */
 const FAR_AIM = 100
+
+/** What a laptop's card takes of the right side: its width and its margin. */
+const CARD = layout.width.card + layout.space['4']
 
 /** On the way out of a card, the ship shows again once the camera is this far from it. */
 const SHIP_CLEAR = 4
@@ -103,7 +119,7 @@ function areaShown(arriving: string | null, { area, parkedFrom }: JourneyState):
 const COMPILE_WAIT = 2000
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 
-export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) {
+export function SystemScene({ tier, stage, labels, ink, onDrawn }: SystemSceneProps) {
   const get = useThree((state) => state.get)
   const size = useThree((state) => state.size)
   const dpr = useThree((state) => state.viewport.dpr)
@@ -170,6 +186,16 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
       const newest = world.destinations.find((d) => d.kind === 'mission')?.id ?? null
       const newestKind = `${named.find((d) => d.id === newest)?.label ?? ''} · newest`
       const tags = labelLayer ? createLabels(labelLayer, named, newest) : null
+      const words = ink.current
+        ? createVoidWords(
+            ink.current,
+            world.hole,
+            voidLines(voidFeed, devNull),
+            () => voidStore().getState().meals,
+            (id) => voidStore().getState().eaten(id),
+          )
+        : null
+      const inSight = { dt: 0, reduced: false, camera, right: 1, bottom: 1 }
       const earth = placed.find((d) => d.id === '/contact')
       const stationId = world.destinations.find((d) => d.kind === 'station')?.id
       /** Places close to Earth or the Moon, where the autopilot picks its side. */
@@ -247,6 +273,9 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
       /** The other area is on screen from this frame on: the ship starts at its own spot there. */
       const enterArea = (next: Area) => {
         area = next
+        // A trip away ends what was still being eaten.
+        voidStore().getState().clear()
+        words?.clear()
         if (run) endRun()
         departure = null
         keep.id = null
@@ -471,6 +500,8 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
         width = Math.max(1, area.width)
         height = Math.max(1, area.height)
         box = canvas.getBoundingClientRect()
+        view.phone = width < layout.breakpoint.card
+        words?.resize(width, height, viewport.dpr)
         world.setPixelRatio(viewport.dpr)
         world.exhaust.setScale(
           viewport.dpr,
@@ -537,6 +568,8 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
               journey.takeControl()
             } else {
               keep.id = null
+              // It is leaving: no "Land" while it turns.
+              journey.leaveRange()
               if (reduced) journey.depart({ crossfade: true })
               else {
                 departure ??= createDeparture(flight, area, rig)
@@ -702,6 +735,20 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
               pointed,
               latest.inRange,
             )
+          if (area === 'void' && !words) {
+            // No 2D canvas on this device: nothing to see, but the void still eats.
+            const { meals, eaten } = voidStore().getState()
+            for (const { id } of meals) eaten(id)
+          } else if (area === 'void' && words) {
+            // The card covers the right side, or the bottom: also what starts while the ship is on
+            // its way to land stays clear of it.
+            const carded = landed || latest.autopilot.target === BESIDE.id
+            inSight.dt = dt
+            inSight.reduced = reduced
+            inSight.right = carded && !view.phone ? width - CARD : width
+            inSight.bottom = carded && view.phone ? height * (1 - motion.sheet.height) : height
+            words.step(inSight)
+          }
           if (!drawn) {
             drawn = true
             drawnRef.current()
@@ -717,6 +764,8 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
         runtime.spot = null
         controls.current = null
         tags?.dispose()
+        voidStore().getState().clear()
+        words?.clear()
         scene.remove(world.root)
         world.dispose()
         gl.renderLists.dispose()
@@ -756,7 +805,7 @@ export function SystemScene({ tier, stage, labels, onDrawn }: SystemSceneProps) 
       cancelled = true
       undo()
     }
-  }, [get, stage, labels])
+  }, [get, stage, labels, ink])
 
   useEffect(() => controls.current?.relayout(), [size, dpr])
 

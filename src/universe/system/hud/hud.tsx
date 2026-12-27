@@ -155,6 +155,8 @@ export function SystemHud({ onObservatory, onPlain, onPage }: HudActions) {
     if (phase !== 'landing' && phase !== 'landed') return
     const onKey = (event: globalThis.KeyboardEvent) => {
       if (event.key !== 'Escape' || event.defaultPrevented || underTerminal()) return
+      // Esc puts away what an input method suggests; it isn't for the card.
+      if (event.isComposing) return
       event.preventDefault()
       journeyStore().getState().takeOff()
     }
@@ -451,6 +453,7 @@ export function SystemHud({ onObservatory, onPlain, onPage }: HudActions) {
         coarse={coarse}
         onLand={land}
         onWarp={warp}
+        onLeft={() => area.current?.focus({ preventScroll: true })}
       />
       {note && (
         <p className="camera-note" aria-hidden="true">

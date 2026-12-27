@@ -11,86 +11,35 @@ import {
   pullStart,
   type LoopAt,
 } from '../logic/loop.ts'
-import { onDisk, type DiskFrame, type Glyph } from './geometry.ts'
+import {
+  alongFall,
+  createFall,
+  fallAlpha,
+  fallEase,
+  fallSize,
+  fallStep,
+  fallStretch,
+  onDisk,
+  planFall,
+  smooth,
+  upright,
+  type DiskFrame,
+  type Fall,
+  type Point,
+} from '../logic/fall-path.ts'
+import type { Glyph } from './geometry.ts'
 
-const COLOURS = [palette.cream, palette.sun, palette.orange, palette.red] as const
+/** What falls in cools down: cream, then sun, orange and red. */
+export const COLOURS = [palette.cream, palette.sun, palette.orange, palette.red] as const
 const SPARK_PATH =
   'M0 -46 C 5 -10 10 -5 46 0 C 10 5 5 10 0 46 C -5 10 -10 5 -46 0 C -10 -5 -5 -10 0 -46 Z'
 
 let spark: Path2D | null = null
 const sparkPath = () => (spark ??= new Path2D(SPARK_PATH))
 
-const smooth = (a: number, b: number, x: number) => {
-  const t = Math.min(1, Math.max(0, (x - a) / (b - a)))
-  return t * t * (3 - 2 * t)
-}
-
-interface Point {
-  x: number
-  y: number
-}
-
-/** One letter's fall: a curve from its place to the disk's edge, then a spiral inward. */
-interface Fall {
-  /** The disk's centre when planned: a layout change replans the fall. */
-  disk: Point
-  from: Point
-  control: Point
-  edge: Point
-  angle: number
-  turn: 1 | -1
-}
-
-const falls: Fall[] = Array.from({ length: GLYPHS }, () => ({
-  disk: { x: Number.NaN, y: 0 },
-  from: { x: 0, y: 0 },
-  control: { x: 0, y: 0 },
-  edge: { x: 0, y: 0 },
-  angle: 0,
-  turn: 1,
-}))
+const falls: Fall[] = Array.from({ length: GLYPHS }, createFall)
 const _a: Point = { x: 0, y: 0 }
 const _b: Point = { x: 0, y: 0 }
-
-function planFall(m: Glyph, E: DiskFrame, out: Fall) {
-  let best = 0
-  let bestDistance = Infinity
-  for (let i = 0; i < 48; i++) {
-    const th = (i / 48) * Math.PI * 2
-    onDisk(E, th, 0.95, _a)
-    const d = (_a.x - m.x) ** 2 + (_a.y - m.y) ** 2
-    if (d < bestDistance) {
-      bestDistance = d
-      best = th
-    }
-  }
-  onDisk(E, best, 0.95, out.edge)
-  out.disk.x = E.c.x
-  out.disk.y = E.c.y
-  const length = Math.hypot(out.edge.x - m.x, out.edge.y - m.y)
-  out.from.x = m.x
-  out.from.y = m.y
-  out.control.x = (m.x + out.edge.x) / 2
-  out.control.y = (m.y + out.edge.y) / 2 - 0.22 * length
-  const tx = -E.a.x * Math.sin(best) + E.b.x * Math.cos(best)
-  const ty = -E.a.y * Math.sin(best) + E.b.y * Math.cos(best)
-  out.angle = best
-  out.turn = tx * (out.edge.x - out.control.x) + ty * (out.edge.y - out.control.y) >= 0 ? 1 : -1
-}
-
-function alongFall(fall: Fall, E: DiskFrame, u: number, out: Point): Point {
-  if (u < 0.5) {
-    const w = u / 0.5
-    const a = (1 - w) ** 2
-    const b = 2 * (1 - w) * w
-    const c = w * w
-    out.x = a * fall.from.x + b * fall.control.x + c * fall.edge.x
-    out.y = a * fall.from.y + b * fall.control.y + c * fall.edge.y
-    return out
-  }
-  const v = (u - 0.5) / 0.5
-  return onDisk(E, fall.angle + fall.turn * v * 1.7 * Math.PI, 0.95 - 0.8 * v, out)
-}
 
 function paintGlyph(
   ctx: CanvasRenderingContext2D,
@@ -114,8 +63,13 @@ function paintGlyph(
   }
 }
 
-/** Clips out the hole: whatever falls in vanishes at the event horizon. */
-function clipHole(ctx: CanvasRenderingContext2D, E: DiskFrame, width: number, height: number) {
+/** Clips out the hole: whatever falls in vanishes at the event horizon. Undo it with `restore`. */
+export function clipHole(
+  ctx: CanvasRenderingContext2D,
+  E: DiskFrame,
+  width: number,
+  height: number,
+) {
   ctx.save()
   ctx.beginPath()
   ctx.rect(0, 0, width, height)
@@ -138,12 +92,10 @@ function drawFall(
   const fall = falls[i]!
   const moved = fall.from.x !== g.x || fall.from.y !== g.y
   if (moved || fall.disk.x !== E.c.x || fall.disk.y !== E.c.y) planFall(g, E, fall)
-  const u = linear ** 1.7
+  const u = fallEase(linear)
   const p = alongFall(fall, E, u, _a)
   alongFall(fall, E, Math.min(1, u + 0.01), _b)
-  let angle = Math.atan2(_b.y - p.y, _b.x - p.x)
-  if (angle > Math.PI / 2) angle -= Math.PI
-  if (angle < -Math.PI / 2) angle += Math.PI
+  const angle = upright(_b.x - p.x, _b.y - p.y)
   let x = p.x
   let y = p.y
   // The first tug: a small lean toward the hole.
@@ -153,14 +105,14 @@ function drawFall(
     x += ((E.c.x - g.x) / d) * lean
     y += ((E.c.y - g.y) / d) * lean
   }
-  const stretch = 1 + 1.6 * smooth(0.12, 0.75, u)
-  const size = 1 - 0.8 * smooth(0.22, 0.95, u)
-  const step = u < 0.22 ? 0 : u < 0.45 ? 1 : u < 0.7 ? 2 : 3
+  const stretch = fallStretch(u)
+  const size = fallSize(u)
+  const step = fallStep(u)
   const colour = g.spark && step === 0 ? palette.sun : COLOURS[step]!
   const offset = linear < 0.16 ? g.fontSize * 0.045 * (1 - linear / 0.16) : 0
   if (u > 0.5) clipHole(ctx, E, width, height)
   ctx.save()
-  ctx.globalAlpha = 1 - smooth(0.9, 1, u)
+  ctx.globalAlpha = fallAlpha(u)
   ctx.translate(x, y)
   ctx.rotate(angle * smooth(0, 0.3, u))
   ctx.scale(stretch * size, size / stretch)

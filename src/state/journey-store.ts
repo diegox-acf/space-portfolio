@@ -130,8 +130,10 @@ export const inFlight = (phase: Phase) => phase === 'flying' || phase === 'appro
 export const atPlace = (phase: Phase) =>
   phase === 'landing' || phase === 'landed' || phase === 'takingOff'
 /** The warp between the two areas plays: the visitor is on the way, not leaving space. */
-export const onTrip = ({ phase, warp }: Pick<JourneyState, 'phase' | 'warp'>) =>
-  phase === 'warping' && (warp?.direction === 'far' || warp?.direction === 'home')
+export const onTrip = <S extends Pick<JourneyState, 'phase' | 'warp'>>(
+  state: S,
+): state is S & { warp: Warp & { direction: Offer } } =>
+  state.phase === 'warping' && (state.warp?.direction === 'far' || state.warp?.direction === 'home')
 const closed = { open: false, target: null }
 /** What free flight has and nothing else does. */
 const calm = { offer: null, falling: false }
@@ -314,7 +316,8 @@ export function createJourneyStore(): JourneyStore {
       fly: (id, from = 'flight') => {
         const { phase } = get()
         // Between two places: the ship goes there afterwards (feature 006, V6).
-        if (phase === 'trapped' || onTrip(get())) set({ autopilot: { open: false, target: id } })
+        if (phase === 'trapped' || onTrip(get()))
+          set({ autopilot: { open: false, target: id }, returnFocus: from })
         if (!inFlight(phase)) return
         // data-model.md › Journey: fly(id) → flying; the range is counted again on arrival.
         set({

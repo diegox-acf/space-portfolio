@@ -22,6 +22,7 @@ import type { Body as Collider } from '../logic/flight.ts'
 import { createPlaces, type Places } from '../logic/places.ts'
 import { buildScenery, buildWorld, type Destination, type WorldLists } from '../logic/world.ts'
 import { disposeMaterials } from '../materials/toon.ts'
+import type { BlackHole } from '../observatory/black-hole.ts'
 import { createBelts } from './belts.ts'
 import { createBlackHole } from './black-hole.ts'
 import { BODIES, type BodyId } from './bodies.ts'
@@ -52,6 +53,8 @@ export interface SystemWorld {
   ship: Ship
   exhaust: Exhaust
   stars: StarsBody
+  /** The black hole's model: the void's texts fall into its disk. */
+  hole: BlackHole
   /** The autopilot's dotted path. */
   path: PathLine
   destinations: readonly Destination[]
@@ -159,7 +162,7 @@ function* assemble(root: Group, lists: WorldLists, tier: RunningTier, date: numb
   yield
   const belts = addSmall('belts', createBelts(idsOf('asteroid'), tier))
   addSmall('comet', createComet(date))
-  add(createBlackHole())
+  const hole = add(createBlackHole()).model
   const orbits = add(createOrbitLines())
   yield
   const ship = createShip()
@@ -208,6 +211,7 @@ function* assemble(root: Group, lists: WorldLists, tier: RunningTier, date: numb
     ship,
     exhaust,
     stars,
+    hole,
     path,
     destinations,
     places,

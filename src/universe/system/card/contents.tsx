@@ -16,6 +16,7 @@ import {
 } from '../../../../content/index.ts'
 import { STACK_TIERS } from '../../../lib/labels.ts'
 import { missionFor } from '../../../lib/missions.ts'
+import { voidStore } from '../../../state/void-store.ts'
 import { EmptyNote } from '../../../plain/empty-note.tsx'
 import { AboutCard } from '../../../ui/cards/about.tsx'
 import { ContactLinks } from '../../../ui/cards/contact-links.tsx'
@@ -26,6 +27,7 @@ import { NowCard } from '../../../ui/cards/now-item.tsx'
 import { Card, When } from '../../../ui/cards/parts.tsx'
 import { ProjectCard } from '../../../ui/cards/project.tsx'
 import { StackGroup } from '../../../ui/cards/stack-group.tsx'
+import { VoidFeed } from '../../../ui/void-feed.tsx'
 import { RoleTabs } from './role-tabs.tsx'
 import { Transmission } from './transmission.tsx'
 
@@ -80,6 +82,8 @@ function Now() {
   )
 }
 
+const feedVoid = (text: string) => voidStore().getState().feed(text)
+
 function DevNull() {
   return (
     <Card {...title} kicker="/dev/null" title="Things that fell in">
@@ -87,6 +91,7 @@ function DevNull() {
       {devNull.map((entry) => (
         <DevNullCard key={entry.slug} entry={entry} form="full" level={3} />
       ))}
+      <VoidFeed feed={feedVoid} />
     </Card>
   )
 }

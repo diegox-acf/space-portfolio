@@ -545,6 +545,94 @@
     align-items: center;
     min-height: var(--touch);
   }
+  /* Feed the void (feature 006, void-dom.md): on the plain page and in the black hole's card. */
+  .void-feed {
+    margin-block-start: var(--spacing-6);
+    padding-block-start: var(--spacing-4);
+    border-block-start: var(--border-thin) solid currentColor;
+  }
+  /* The plain page keeps its room free, so nothing under it moves when it appears. */
+  html[data-js] .void-slot {
+    min-height: calc(var(--spacing-16) * 3);
+  }
+  .void-feed > label {
+    display: block;
+    margin-block-end: var(--spacing-2);
+  }
+  .void-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-2) var(--spacing-3);
+  }
+  .void-field {
+    position: relative;
+    flex: 1 1 calc(var(--spacing-16) * 4);
+    min-width: 0;
+    max-width: var(--container-card);
+  }
+  .void-input {
+    width: 100%;
+    min-height: var(--touch);
+    padding-inline: var(--spacing-3);
+    border: var(--border-thick) solid var(--color-ink);
+    border-radius: var(--radius-field);
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-mono);
+    font-size: var(--text-field);
+  }
+  .void-input::placeholder {
+    color: var(--color-muted);
+    opacity: 1;
+  }
+  .void-note,
+  .void-status {
+    margin: var(--spacing-2) 0 0;
+    font-size: var(--text-small);
+  }
+  /* Its line is always there, so nothing moves when it speaks. */
+  .void-status {
+    min-height: 1lh;
+    margin-block-start: var(--spacing-1);
+    font-family: var(--font-mono);
+    font-weight: var(--font-weight-bold);
+  }
+  /* The letters on their way into the hole at the field's end (void-feed-plain.tsx). */
+  .void-swallow {
+    position: absolute;
+    inset: var(--border-thick);
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-1);
+    padding-inline: var(--spacing-3) var(--spacing-2);
+    border-radius: calc(var(--radius-field) - var(--border-thick));
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-mono);
+    font-size: var(--text-field);
+    pointer-events: none;
+  }
+  .void-letters {
+    flex: 1 1 0;
+    min-width: 0;
+    white-space: pre;
+    transform-origin: left center;
+  }
+  .void-letters > span {
+    display: inline-block;
+    white-space: pre;
+  }
+  .void-hole {
+    flex: none;
+    width: var(--spacing-6);
+    height: var(--spacing-6);
+    border: var(--border-thick) solid var(--color-red);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-void);
+    outline: var(--border-thin) solid var(--color-sun);
+    outline-offset: calc((var(--border-thick) + var(--border-thin)) * -1);
+  }
   .media,
   .media-slot {
     margin: 0 0 var(--spacing-4);
@@ -871,7 +959,8 @@
     height: 100%;
     pointer-events: none;
   }
-  .universe-layer[data-scene='system'] .universe-ink {
+  /* In the System only beside the black hole, for the texts that fall in. */
+  .universe-layer[data-scene='system']:not([data-area='void']) .universe-ink {
     display: none;
   }
   /* The destination labels, placed from projected points (style.translate). */
@@ -1356,6 +1445,17 @@
     .land-card {
       top: 0;
       border-radius: 0;
+    }
+  }
+  /* A phone's keyboard is open (use-keyboard.ts): the sheet sits on it, under the top of what is left
+     to see. */
+  .land-card[data-keyboard] {
+    inset-block-start: auto;
+    inset-block-end: var(--keyboard);
+    max-height: calc(100% - var(--keyboard) - var(--spacing-3));
+    @variant card {
+      inset-block-start: var(--spacing-3);
+      max-block-size: calc(100% - var(--keyboard) - var(--spacing-6));
     }
   }
   .land-card:focus {

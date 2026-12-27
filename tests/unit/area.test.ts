@@ -106,6 +106,9 @@ describe('the warp on offer', () => {
   test('once shown it stays for a few units more', () => {
     expect(offerAt('system', at(90), 'far')).toBe('far')
     expect(offerAt('system', at(88), 'far')).toBeNull()
+    expect(offerAt('system', at(95, 0.62), 'far')).toBe('far')
+    expect(offerAt('system', at(95, 0.62), null)).toBeNull()
+    expect(offerAt('system', at(95, 0.64), 'far')).toBeNull()
     expect(offerAt('void', at(60), 'home')).toBe('home')
     expect(offerAt('void', at(58), 'home')).toBeNull()
   })

@@ -77,6 +77,7 @@
   --ease-slide: cubic-bezier(0.2, 0.7, 0.2, 1);
   --ease-iris: cubic-bezier(0.3, 0.7, 0.3, 1);
   --ease-leave: cubic-bezier(0.5, 0, 0.75, 0);
+  --ease-swallow: cubic-bezier(0.6, 0, 0.9, 0.5);
   --ease-linear: linear;
 }
 

@@ -3,6 +3,7 @@ import { devNull } from '../../../content/index.ts'
 import { pageMetadata } from '../../../src/lib/metadata.ts'
 import { EmptyNote } from '../../../src/plain/empty-note.tsx'
 import { PageFrame } from '../../../src/plain/page-frame.tsx'
+import { VoidFeedPlain } from '../../../src/plain/void-feed-plain.tsx'
 import { DevNullCard } from '../../../src/ui/cards/dev-null-entry.tsx'
 
 export const metadata: Metadata = pageMetadata({
@@ -26,6 +27,7 @@ export default function DevNullPage() {
           ))}
         </div>
       )}
+      <VoidFeedPlain />
     </PageFrame>
   )
 }

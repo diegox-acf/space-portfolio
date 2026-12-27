@@ -55,7 +55,8 @@ import { createCameraRig } from './observatory/camera-rig.ts'
 import { LAYOUT } from './observatory/layout.ts'
 import { GLYPHS, advanceLoop, loopAt, type Phase } from './logic/loop.ts'
 import { createObservatory, type Observatory } from './observatory/scene.ts'
-import { createDiskFrame, diskFrame, measureGlyphs, type Glyph } from './overlay/geometry.ts'
+import { createDiskFrame } from './logic/fall-path.ts'
+import { diskFrame, measureGlyphs, type Glyph } from './overlay/geometry.ts'
 import { drawInk, flaring } from './overlay/ink.ts'
 import { createTaglineType } from './overlay/tagline-type.ts'
 import { createFlight, drawTrail, flightAt } from './overlay/trail.ts'
@@ -749,8 +750,8 @@ const offerSays = (offer: Offer) => {
 
 /** The autopilot's and the range's announcements (contracts/flight-dom.md › Announcements). */
 function sayFlight(state: JourneyState, previous: JourneyState) {
-  if (onTrip(state) && state.warp && !previous.warp) {
-    announce(TRIP_SAYS[state.warp.direction as Offer].start)
+  if (onTrip(state) && !previous.warp) {
+    announce(TRIP_SAYS[state.warp.direction].start)
     return
   }
   if (state.offer && !previous.offer) announce(offerSays(state.offer))
@@ -854,8 +855,7 @@ export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
       journeyStore().subscribe((state, previous) => {
         if (onTrip(previous) && state.phase === 'flying') {
           if (address.onRevealed(state, false)) return
-          const { direction } = previous.warp!
-          if (!state.autopilot.target) announce(TRIP_SAYS[direction as Offer].end)
+          if (!state.autopilot.target) announce(TRIP_SAYS[previous.warp.direction].end)
         } else if (previous.phase === 'warping' && state.phase === 'flying') {
           if (address.onRevealed(state, true)) return
           announce(coarsePointer() ? REVEAL_SAYS.coarse : REVEAL_SAYS.fine)
@@ -1029,6 +1029,7 @@ export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
                   Scene={SystemScene}
                   tier={tier}
                   labels={labels}
+                  ink={ink}
                   onDrawn={markSystemDrawn}
                 />
               ) : null}
@@ -1058,11 +1059,13 @@ function SystemStage({
   Scene,
   tier,
   labels,
+  ink,
   onDrawn,
 }: {
   Scene: SystemModule['SystemScene']
   tier: RunningTier
   labels: RefObject<HTMLDivElement | null>
+  ink: RefObject<HTMLCanvasElement | null>
   onDrawn: () => void
 }) {
   const base = useStage()
@@ -1088,7 +1091,7 @@ function SystemStage({
   )
   return (
     <>
-      <Scene tier={tier} stage={stage} labels={labels} onDrawn={onDrawn} />
+      <Scene tier={tier} stage={stage} labels={labels} ink={ink} onDrawn={onDrawn} />
       {/* Lowers the tier one step when the frame rate stays low during flight too
           (data-model.md › Device tier; world-3d.md). Not while parked: the loop is paused. */}
       {!parked && (

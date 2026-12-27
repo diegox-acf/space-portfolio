@@ -192,6 +192,12 @@ describe('feature 02 motion tokens (data-model.md › New tokens, D-062)', () =>
     expect(close + hold + open).toBeLessThan(3000)
     expect(calm).toBeLessThanOrEqual(250)
     expect(note).toBe(5000)
+    const { words, noodle, field } = motion.void
+    expect(words).toEqual({ every: 1500, drift: 4600, fall: 1300, step: 90, fadeIn: 1200 })
+    expect(noodle).toMatchObject({ hold: 500, travel: 2600, calm: 1100 })
+    // On the plain page too a text is gone within 4 s (SC-005).
+    const { open: opens, letter, steps, close: closes } = field
+    expect(opens + steps + letter + closes).toBeLessThan(motion.duration.meal!)
   })
 
   test("the landing groups hold the landing studies' values (feature 004, data-model.md › Tokens)", () => {

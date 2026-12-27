@@ -58,6 +58,10 @@ export const motion = {
       css: null,
       gsap: 'power3.inOut',
     },
+    swallow: {
+      css: 'cubic-bezier(0.6, 0, 0.9, 0.5)',
+      gsap: null,
+    },
     linear: {
       css: 'linear',
       gsap: 'none',
@@ -248,6 +252,32 @@ export const motion = {
   },
   arrival: {
     deadline: 8000,
+  },
+  void: {
+    words: {
+      every: 1500,
+      drift: 4600,
+      fall: 1300,
+      step: 90,
+      fadeIn: 1200,
+    },
+    noodle: {
+      hold: 500,
+      travel: 2600,
+      reach: 1.15,
+      power: 1.5,
+      hurry: 1.6,
+      fadeIn: 150,
+      calm: 1100,
+    },
+    field: {
+      open: 260,
+      letter: 620,
+      step: 70,
+      steps: 1900,
+      close: 200,
+      status: 4000,
+    },
   },
   trap: {
     brake: 14,

@@ -64,8 +64,9 @@ export function offerAt(
   ship: { x: number; z: number },
   shown: Offer | null,
 ): Offer | null {
-  const out = Math.hypot(ship.x, ship.z) + (shown ? LAYOUT.offer.keep : 0)
+  const { from, within, keep } = LAYOUT.offer
+  const out = Math.hypot(ship.x, ship.z) + (shown ? keep : 0)
   if (area === 'void') return out > V.offer ? 'home' : null
   const aside = Math.abs(wrap(Math.atan2(ship.z, ship.x) - TOWARD))
-  return out > LAYOUT.offer.from && aside < LAYOUT.offer.within ? 'far' : null
+  return out > from && aside < within + (shown ? keep / from : 0) ? 'far' : null
 }

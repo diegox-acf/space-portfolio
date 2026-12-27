@@ -32,14 +32,14 @@ The plain page keeps its title and lead; the field comes after the projects.
 - At most 60 signs as people read them, typed or pasted; more is cut.
 - Empty or only spaces: nothing happens. A held Enter sends once.
 - Three texts are being eaten: the text stays in the field, and the status says "Still chewing. One moment."
-- The status empties itself after 4 s, so the same message is said again next time.
-- Laptop: the focus stays in the field. Phone: it goes to the card's heading, so the keyboard closes.
-- With a phone's keyboard open, the sheet sits above it and the field and its button are in view.
-- Esc takes off. Every other key is typed.
+- The status empties itself after 4 s. The same message is said again, also while it still shows.
+- Laptop: the focus stays in the field. Phone: it goes to the button, so the keyboard closes and the focus stays in view.
+- With a phone's keyboard open, the sheet sits above it and the field and its button are in view; where there isn't room for both, the field.
+- Esc takes off, unless an input method is composing. Every other key is typed.
 
 ## The words
 
-- Canvas `universe-ink`, shown only in the area `void`; `aria-hidden`; never over the card (it lies under the HUD), and not on the card's side: on a laptop the words stay left of it.
+- Canvas `universe-ink`, shown only in the area `void`; `aria-hidden`; never over the card (it lies under the HUD), and not on the card's side: on a laptop the words stay left of it. Only letters that already ride the disk pass behind it, with the disk.
 - **Stream (V2):** level, 18 px (phone 13), cream with an ink edge; drifts 4.6 s, then breaks into letters that fall along the hero's path in 1.3 s each.
 - **Meal (E2):** 32 px (phone 20) above the hole, holds 0.5 s, then goes in as one line from its first letter's end, within 4 s of Enter. The second and third text start one line lower each.
 - **Plain page (P2):** a hole 26 px across opens at the field's end in 260 ms; the letters go in, nearest first, at most 70 ms apart; it closes in 200 ms. All within 4 s.

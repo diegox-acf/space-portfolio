@@ -49,7 +49,7 @@
 - [x] T018 [P] [US1] The colophon's note in `content/colophon.ts`
 - [x] T019 [US1] `tests/e2e/void-trip.spec.ts` for quickstart 1 to 10, 27 (open) and 30; update `real-system`, `arrive`, `cards`, `pointing`, `terminal-travel` where they assert the stand-in
 - [x] T020 [US1] Look at it: photos of the far hole, the arrival, the card on both sizes and each camera, against the study; draw calls and triangles (quickstart 32)
-- [ ] T021 [US1] Reviews (TypeScript, React), fixes, commit
+- [x] T021 [US1] Reviews (TypeScript, React), fixes, commit
 
 **Checkpoint**: the trip works from everywhere.
 
@@ -58,18 +58,18 @@
 **Goal**: words stream in; a visitor's text is eaten; nothing leaves the browser.
 **Independent test**: quickstart 11 to 19.
 
-- [ ] T022 [P] [US2] Write failing tests in `tests/unit/graphemes.test.ts`, then `src/lib/graphemes.ts`: families, flags, accents, right-to-left; the cut at 60; without `Intl.Segmenter`
-- [ ] T023 [P] [US2] Write failing tests in `tests/unit/void-store.test.ts`, then `src/state/void-store.ts`
-- [ ] T024 [P] [US2] Write failing tests in `tests/unit/void-lines.test.ts`, then `src/universe/logic/void-lines.ts`
-- [ ] T025 [US2] Move the fall path to `src/universe/logic/fall-path.ts` with tests; `src/universe/overlay/ink.ts` uses it, and the hero's tests still pass
-- [ ] T026 [P] [US2] Write failing tests in `tests/unit/noodle.test.ts`, then `src/universe/logic/noodle.ts`: one line, front end first, gone within 4 s at 1 and at 60 signs
-- [ ] T027 [US2] `src/universe/system/void-words.ts`: stream and meals on `universe-ink`, calm version, beside the card; shown only in the area `void` (`app/globals.css`)
-- [ ] T028 [US2] Write failing tests in `tests/component/void-feed.test.tsx`, then `src/ui/void-feed.tsx` (void-dom.md › The field)
-- [ ] T029 [US2] The field in the card, and the sheet above the keyboard in `src/universe/system/card/land-card.tsx`
-- [ ] T030 [US2] `src/plain/void-feed-plain.tsx` and the page `app/dev/null/page.tsx`, with P2 and its calm version
-- [ ] T031 [US2] `tests/e2e/void-feed.spec.ts` for quickstart 11 to 19 and 29; `pages.spec.ts` without JavaScript
-- [ ] T032 [US2] Photos of the stream and the meals on both sizes against the study
-- [ ] T033 [US2] Reviews, fixes, commit
+- [x] T022 [P] [US2] Write failing tests in `tests/unit/graphemes.test.ts`, then `src/lib/graphemes.ts`: families, flags, accents, right-to-left; the cut at 60; without `Intl.Segmenter`
+- [x] T023 [P] [US2] Write failing tests in `tests/unit/void-store.test.ts`, then `src/state/void-store.ts`
+- [x] T024 [P] [US2] Write failing tests in `tests/unit/void-lines.test.ts`, then `src/universe/logic/void-lines.ts`
+- [x] T025 [US2] Move the fall path to `src/universe/logic/fall-path.ts` with tests; `src/universe/overlay/ink.ts` uses it, and the hero's tests still pass
+- [x] T026 [P] [US2] Write failing tests in `tests/unit/noodle.test.ts`, then `src/universe/logic/noodle.ts`: one line, front end first, gone within 4 s at 1 and at 60 signs
+- [x] T027 [US2] `src/universe/system/void-words.ts`: stream and meals on `universe-ink`, calm version, beside the card; shown only in the area `void` (`app/globals.css`)
+- [x] T028 [US2] Write failing tests in `tests/component/void-feed.test.tsx`, then `src/ui/void-feed.tsx` (void-dom.md › The field)
+- [x] T029 [US2] The field in the card, and the sheet above the keyboard in `src/universe/system/card/land-card.tsx`
+- [x] T030 [US2] `src/plain/void-feed-plain.tsx` and the page `app/dev/null/page.tsx`, with P2 and its calm version
+- [x] T031 [US2] `tests/e2e/void-feed.spec.ts` for quickstart 11 to 19 and 29; `pages.spec.ts` without JavaScript
+- [x] T032 [US2] Photos of the stream and the meals on both sizes against the study
+- [x] T033 [US2] Reviews, fixes, commit
 
 **Checkpoint**: feeding works in the card and on the page.
 

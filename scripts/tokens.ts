@@ -155,6 +155,30 @@ export interface Tokens {
     /** Arriving by address: how long the page waits for the scene, in ms (D-096). */
     arrival: { deadline: number }
     /**
+     * The void's texts (feature 006, D-116), in ms: the stream's words; the noodle a fed text goes
+     * in as (`reach`, `power` and `hurry` shape its speed); and the hole in the plain page's field.
+     */
+    void: {
+      words: { every: number; drift: number; fall: number; step: number; fadeIn: number }
+      noodle: {
+        hold: number
+        travel: number
+        reach: number
+        power: number
+        hurry: number
+        fadeIn: number
+        calm: number
+      }
+      field: {
+        open: number
+        letter: number
+        step: number
+        steps: number
+        close: number
+        status: number
+      }
+    }
+    /**
      * The gravity trap (feature 006, D-121): the brake on entry and the drag inside, per second; the
      * pull in units/s; the ship's stretch; then S2 and its note, in ms.
      */
@@ -381,6 +405,7 @@ export function buildTs(tokens: Tokens): string {
         print: motion.print,
         sheet: motion.sheet,
         arrival: motion.arrival,
+        void: motion.void,
         trap: motion.trap,
       },
       0,
