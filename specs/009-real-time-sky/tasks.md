@@ -93,10 +93,10 @@
 **Goal**: the stack as printed constellations all round the visitor.
 **Independent test**: quickstart 17.
 
-- [ ] T042 [P] [US4] Write failing tests in `tests/unit/sky-skills.test.ts`, then `src/universe/sky/skills.ts` (data-model.md `Skill figure.category`, `Skill figure.items`, `Skill figure.shape`, `Skill figure.where`; research R14): every item once, in its category and tier; no two labels overlap at both sizes, with the real content and a longer list; three groups in view at first on a laptop, two on a phone (SC-011, FR-023)
-- [ ] T043 [US4] The places in `src/universe/sky/skills.ts` are typed by the content's list of categories, so a new category without a place doesn't compile; more items than the study's shapes continue the figure (research R14), with a test in `tests/unit/sky-skills.test.ts`
-- [ ] T044 [US4] Draw them in `src/universe/sky/paint.ts` (✦ with an ink edge, three sizes, `orange` joins) and add the Skills switch to `hud.tsx`: turning one switch on turns the other off, both may be off (FR-022); the figures are read to screen readers
-- [ ] T045 [US4] Quickstart 17 in `tests/e2e/sky-look.spec.ts`; look at it against the study; reviews, fixes, commit
+- [X] T042 [P] [US4] Write failing tests in `tests/unit/sky-skills.test.ts`, then `src/universe/sky/skills.ts` (data-model.md `Skill figure.category`, `Skill figure.items`, `Skill figure.shape`, `Skill figure.where`; research R14): every item once, in its category and tier; no two labels overlap at both sizes, with the real content and a longer list; three groups in view at first on a laptop, two on a phone (SC-011, FR-023)
+- [X] T043 [US4] The places in `src/universe/sky/skills.ts` are typed by the content's list of categories, so a new category without a place doesn't compile; more items than the study's shapes continue the figure (research R14), with a test in `tests/unit/sky-skills.test.ts`
+- [X] T044 [US4] Draw them in `src/universe/sky/paint.ts` (✦ with an ink edge, three sizes, `orange` joins) and add the Skills switch to `hud.tsx`: turning one switch on turns the other off, both may be off (FR-022); the figures are read to screen readers
+- [X] T045 [US4] Quickstart 17 in `tests/e2e/sky-look.spec.ts`; look at it against the study; reviews, fixes, commit
 - [ ] T046 [US4] **Gate:** push with Diego's OK; Diego tries looking around and the skills on the preview
 
 **Checkpoint**: the sky is also about Diego.

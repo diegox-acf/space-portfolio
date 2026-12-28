@@ -5,7 +5,7 @@ import { heightOf, sideOf } from '../../sky/words.ts'
 import { journeyStore } from '../../state/journey-store.ts'
 import { wayIn } from '../observatory/way-in.ts'
 import { createLens, type Point } from './lens.ts'
-import { skyStore } from './store.ts'
+import { skyStore, type Lines } from './store.ts'
 import { createView } from './view.ts'
 
 /** A press that moves less than this is a press, in px. */
@@ -83,8 +83,8 @@ export function keyOnSky(event: {
   return true
 }
 
-/** The constellations' lines and names, on or off. */
-export function showLines(lines: 'figures' | 'none') {
+/** The real constellations, Diego's skills, or neither: turning one on turns the other off. */
+export function showLines(lines: Lines) {
   skyStore().setState({ lines })
   view.wake()
   wake()

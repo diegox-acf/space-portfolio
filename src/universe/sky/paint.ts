@@ -239,31 +239,30 @@ export function drawPlanet(g: Canvas, at: Point, radius: number, name: PlanetNam
 
 /** Left, top, right, bottom. */
 export type Box = readonly [number, number, number, number]
-const touches = (a: Box, b: Box) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1]
+export const touches = (a: Box, b: Box) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1]
 
-/** Prints a word in capitals, centred on `x`, unless it leaves `room` or something is in its way. */
-export function drawWord(
-  g: Canvas,
-  text: string,
-  x: number,
-  y: number,
-  {
-    colour,
-    size = 11,
-    gap = 1.4,
-    alpha = 1,
-  }: { colour: string; size?: number; gap?: number; alpha?: number },
-  room: Box,
-  taken: Box[],
-): boolean {
+export interface WordStyle {
+  colour: string
+  size?: number
+  gap?: number
+  alpha?: number
+}
+function setType(g: Canvas, { size = 11, gap = 1.4 }: WordStyle) {
   g.font = `700 ${size}px system-ui, "Segoe UI", sans-serif`
   g.letterSpacing = `${gap}px`
-  const word = text.toUpperCase()
+}
+
+/** The room a word takes, centred on `x` and standing on `y`. */
+export function wordBox(g: Canvas, word: string, x: number, y: number, style: WordStyle): Box {
+  setType(g, style)
   const half = g.measureText(word).width / 2 + 3
-  const box: Box = [x - half, y - size, x + half, y + 5]
-  if (box[0] < room[0] || box[1] < room[1] || box[2] > room[2] || box[3] > room[3]) return false
-  if (taken.some((other) => touches(box, other))) return false
-  taken.push(box)
+  return [x - half, y - (style.size ?? 11), x + half, y + 5]
+}
+
+/** Prints it, with an edge of sky so lines and stars don't cross the letters. */
+export function printWord(g: Canvas, word: string, x: number, y: number, style: WordStyle) {
+  const { colour, gap = 1.4, alpha = 1 } = style
+  setType(g, style)
   g.globalAlpha = alpha
   g.textAlign = 'center'
   g.lineJoin = 'round'
@@ -273,5 +272,23 @@ export function drawWord(
   g.fillStyle = colour
   g.fillText(word, x + gap / 2, y)
   g.globalAlpha = 1
+}
+
+/** Prints a word in capitals, unless it leaves `room` or something is in its way. */
+export function drawWord(
+  g: Canvas,
+  text: string,
+  x: number,
+  y: number,
+  style: WordStyle,
+  room: Box,
+  taken: Box[],
+): boolean {
+  const word = text.toUpperCase()
+  const box = wordBox(g, word, x, y, style)
+  if (box[0] < room[0] || box[1] < room[1] || box[2] > room[2] || box[3] > room[3]) return false
+  if (taken.some((other) => touches(box, other))) return false
+  taken.push(box)
+  printWord(g, word, x, y, style)
   return true
 }

@@ -1,6 +1,7 @@
 // Tonight's sky as a screen (feature 009, D-138, D-143): it arrives as its own chunk when somebody heads
 // for it. The scene in universe.tsx calls `frame`; everything here is drawn on one 2D canvas that lies
 // behind the 3D one, so the hill and the observatory cover it.
+import { stack } from '../../../content/stack.ts'
 import { palette } from '../../../tokens/generated/tokens.ts'
 import type { RunningTier } from '../../state/universe-types.ts'
 import { moonAt, planetAt, PLANETS, sunAt, type PlanetName } from '../../sky/bodies.ts'
@@ -28,6 +29,7 @@ import {
   type Box,
   type Lines,
 } from './paint.ts'
+import { createSkills } from './skills.ts'
 import { skyStore } from './store.ts'
 
 export { SkyHud, type SkyHudProps } from './hud.tsx'
@@ -159,6 +161,7 @@ export function createSky(canvas: HTMLCanvasElement) {
   const stands = new Float64Array(middles.length)
   const at: Point = { x: 0, y: 0 }
   const taken: Box[] = []
+  const skills = createSkills(stack)
 
   const tonight = () => skyStore().getState().tonight!
   const time = () => {
@@ -203,6 +206,7 @@ export function createSky(canvas: HTMLCanvasElement) {
       skyStore().setState({ tonight: tonightAt(place, Date.now()), lines: 'figures' })
       starsAt = bodiesAt = -Infinity
       view.open(place.lat, wayIn.calm())
+      skills.place(view.front, size.layout)
     },
 
     /** `width` and `height` place things; the picture is `shown` px wide (research R7). */
@@ -213,6 +217,7 @@ export function createSky(canvas: HTMLCanvasElement) {
       if (canvas.height !== h) canvas.height = h
       lens.size(next)
       view.within(lens.room())
+      skills.place(view.front, next.layout)
       tellFacing(false)
     },
 
@@ -241,9 +246,15 @@ export function createSky(canvas: HTMLCanvasElement) {
       moveBodies()
       g.setTransform(dpr, 0, 0, dpr, 0, 0)
       g.clearRect(0, 0, shown, height)
-      const figuresShow = skyStore().getState().lines === 'figures'
+      const shows = skyStore().getState().lines
+      const figuresShow = shows === 'figures'
+      const skillsShow = shows === 'skills'
       if (figuresShow) drawLines(g, lines, lens, shown)
       drawStars(g, field, counts[tier], lens, shown, height, reduced ? null : now)
+      if (skillsShow) {
+        skills.look(lens, shown)
+        skills.lines(g)
+      }
 
       const small = layout === 'phone' ? ON_PHONE : 1
       const room: Box = [
@@ -273,12 +284,14 @@ export function createSky(canvas: HTMLCanvasElement) {
         taken.push([x - wide, y - r, x + wide, y + r])
         names.push({ name, x, y, r })
       }
+      if (skillsShow) skills.stars(g, taken)
       // Under it, else over it; one without room is left out until the view turns.
       for (const { name, x, y, r } of names) {
         const print = (dy: number) =>
           drawWord(g, name, x, y + dy, { colour: palette.sun }, room, taken)
         if (!print(r + 17)) print(-r - 8)
       }
+      if (skillsShow) skills.names(g, { top: TOP_ROOM, bottom: room[3] }, taken)
       if (figuresShow && settled)
         drawNames(
           g,

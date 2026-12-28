@@ -1,14 +1,16 @@
 'use client'
 
 // The strip on the hill (feature 009, contracts/screen.md › The screen): which sky this is, the arrows
-// with the compass, and the switch for the constellations.
+// with the compass, and the switches for the constellations and Diego's skills.
 import { useEffect, useRef } from 'react'
 import type { Tonight } from '../../sky/tonight.ts'
 import { byDay, titleOf } from '../../sky/words.ts'
+import { stack } from '../../../content/stack.ts'
 import { drawCompass } from './compass.ts'
 import { STRIP } from './lens.ts'
 import { showLines, sight, stepView } from './look.ts'
-import { useSky } from './store.ts'
+import { skillFigures } from './skills.ts'
+import { useSky, type Lines } from './store.ts'
 
 /** The hill has gone this far under the strip's edge, in px, before the strip gets a line of its own. */
 const SUNK = 12
@@ -28,6 +30,37 @@ function Arrow({ way }: { way: keyof typeof ARROWS }) {
         <path d="M2 1l9 5-9 5z" fill="currentColor" transform={`rotate(${turn} 6 6)`} />
       </svg>
     </button>
+  )
+}
+
+/** Turning one on turns the other off; both may be off (FR-022). */
+function Switch({ shows, children }: { shows: Exclude<Lines, 'none'>; children: string }) {
+  const lines = useSky((state) => state.lines)
+  return (
+    <label className="sky-switch">
+      <input
+        type="checkbox"
+        className="sr-only"
+        aria-describedby="sky-either"
+        checked={lines === shows}
+        onChange={(event) => showLines(event.currentTarget.checked ? shows : 'none')}
+      />
+      {children}
+    </label>
+  )
+}
+
+/** What the picture says, for a screen reader. */
+function SkillList() {
+  return (
+    // The role again: Safari drops it from a list without bullets, and its name with it.
+    <ul role="list" className="sr-only" aria-label="Skills in the sky">
+      {skillFigures(stack).map(({ category, label, items }) => (
+        <li key={category}>
+          {label}: {items.map(({ name, tier }) => `${name} (${tier})`).join(', ')}
+        </li>
+      ))}
+    </ul>
   )
 }
 
@@ -89,16 +122,13 @@ export function SkyStrip({ tonight }: { tonight: Tonight }) {
         {facing}
       </span>
       <div className="sky-lines">
-        <label className="sky-switch">
-          <input
-            type="checkbox"
-            className="sr-only"
-            checked={lines === 'figures'}
-            onChange={(event) => showLines(event.currentTarget.checked ? 'figures' : 'none')}
-          />
-          Constellations
-        </label>
+        <Switch shows="figures">Constellations</Switch>
+        <Switch shows="skills">Skills</Switch>
+        <span id="sky-either" hidden>
+          Only one of the two shows at a time.
+        </span>
       </div>
+      {lines === 'skills' && <SkillList />}
     </section>
   )
 }

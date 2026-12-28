@@ -155,7 +155,7 @@ The sign is a normal link to `/sky`. A click with a modifier key is the browser'
 
 ## R14 · The skills' shapes
 
-**Decision:** the study's shapes and places, chosen by the number of items and the order of the categories, not by their names. For numbers the study didn't have (four, six to eight) there is one shape each, and more items continue in a zigzag. So a new tool needs no other change (FR-021).
+**Decision:** the study's shapes and places, chosen by the number of items and the order of the categories, not by their names. For four there is one new shape; six and more run to and fro in up to four rows, which then grow sideways. So a new tool needs no other change (FR-021).
 
 **Checked by a test,** not by eye: every item appears once, and no two labels overlap at laptop and phone size, with the real content and with a longer made-up list.
 

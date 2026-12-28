@@ -33,7 +33,7 @@
 ## The screen
 
 ```html
-<div class="sky-hud" data-lines="figures">
+<div class="sky-hud">
   <header class="flight-bar">Diegox · >_ Terminal · plain view</header>
   <div id="sky-area" class="sky-area" tabindex="0" role="group" aria-label="Tonight's sky" aria-describedby="sky-help"></div>
   <span class="sky-dome" aria-hidden="true"></span>      <!-- the observatory, for mouse and touch -->
@@ -42,6 +42,7 @@
     <button>use my location</button>
     <div role="group" aria-label="Look around">← [compass] → ↑ ↓</div>
     <label>…Constellations…</label> <label>…Skills…</label>
+    <ul class="sr-only" aria-label="Skills in the sky">…</ul>  <!-- while Skills is on -->
   </section>
   <div class="sr-only">what is up tonight, as on the plain page</div>
 </div>

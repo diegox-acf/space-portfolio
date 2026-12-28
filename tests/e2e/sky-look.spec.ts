@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test'
+import { stack } from '../../content/stack.ts'
 import {
   announcer,
   brightStars,
@@ -206,4 +207,74 @@ test('forced colours: the sky still covers the page under it', async ({ page }) 
   for (const way of ['left', 'right', 'up', 'down'] as const)
     await expect(button(page, way)).toBeVisible()
   await expect(page.getByRole('checkbox', { name: 'Constellations' })).toBeChecked()
+})
+
+// Quickstart 17: US4, SC-011. The words are taken from the canvas itself, with the browser's own font.
+test('Skills: every tool once all the way round, and no label covers another', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.addInitScript(() => {
+    const drawn = ((window as unknown as { drawn: Word[] }).drawn = [] as Word[])
+    type Word = { text: string; box: [number, number, number, number] }
+    const { clearRect, fillText } = CanvasRenderingContext2D.prototype
+    const sky = (g: CanvasRenderingContext2D) => g.canvas.classList.contains('universe-sky')
+    CanvasRenderingContext2D.prototype.clearRect = function (...at) {
+      if (sky(this)) drawn.length = 0
+      clearRect.apply(this, at)
+    }
+    CanvasRenderingContext2D.prototype.fillText = function (text, x, y) {
+      if (sky(this)) {
+        const half = this.measureText(text).width / 2
+        drawn.push({ text, box: [x - half, y - parseInt(this.font.split(' ')[1]!), x + half, y] })
+      }
+      fillText.call(this, text, x, y)
+    }
+  })
+  await openHill(page)
+  await goIn(page)
+  const box = (name: string) => page.getByRole('checkbox', { name })
+  await box('Skills').locator('xpath=..').click()
+  await expect(box('Skills')).toBeChecked()
+  await expect(box('Constellations')).not.toBeChecked()
+
+  const width = page.viewportSize()!.width
+  // Free of the controls: between the bar and the strip.
+  const bar = await skyHud(page)
+    .locator('.flight-bar')
+    .evaluate((element) => element.getBoundingClientRect().bottom)
+  const strip = await stripTop(page)
+  await page.waitForFunction(() =>
+    (window as unknown as { drawn: { text: string }[] }).drawn.some(({ text }) => text === 'AWS'),
+  )
+  const read = new Set<string>()
+  const names = stack.map(({ name }) => name)
+  for (let step = 0; step < 12; step++) {
+    const words = await page.evaluate(
+      () => (window as unknown as { drawn: { text: string; box: number[] }[] }).drawn,
+    )
+    for (const [i, a] of words.entries()) {
+      for (const b of words.slice(i + 1)) {
+        const apart =
+          a.box[0]! >= b.box[2]! ||
+          b.box[0]! >= a.box[2]! ||
+          a.box[1]! >= b.box[3]! ||
+          b.box[1]! >= a.box[3]!
+        expect(apart, `${a.text} and ${b.text}, step ${step}`).toBe(true)
+      }
+      const whole = a.box[0]! >= 0 && a.box[2]! <= width && a.box[1]! >= bar && a.box[3]! <= strip
+      if (whole) read.add(a.text)
+    }
+    for (const name of names)
+      expect(words.filter(({ text }) => text === name).length).toBeLessThanOrEqual(1)
+    await button(page, 'right').click()
+    // The picture follows in the next frame.
+    await page.evaluate(
+      () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+    )
+  }
+  for (const name of names) expect(read).toContain(name)
+  // No real figure is named while they show.
+  expect(read).not.toContain('ORION')
+
+  await box('Constellations').locator('xpath=..').click()
+  await expect(box('Skills')).not.toBeChecked()
 })

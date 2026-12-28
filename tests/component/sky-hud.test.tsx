@@ -1,10 +1,12 @@
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { placeOfZone } from '../../src/sky/place.ts'
 import { tonightAt } from '../../src/sky/tonight.ts'
 import { journeyStore, resetJourneyStore } from '../../src/state/journey-store.ts'
 import { resetTerminalStore, terminalStore } from '../../src/state/terminal-store.ts'
+import { stack } from '../../content/stack.ts'
+import { STACK_CATEGORIES } from '../../src/lib/labels.ts'
 import { announce, Announcer } from '../../src/ui/announcer.tsx'
 import { wayIn } from '../../src/universe/observatory/way-in.ts'
 import { SkyHud } from '../../src/universe/sky/hud.tsx'
@@ -290,5 +292,33 @@ describe('looking around', () => {
     expect(skyStore().getState().lines).toBe('none')
     await user.click(box)
     expect(skyStore().getState().lines).toBe('figures')
+  })
+
+  test('Skills turns Constellations off and the reverse; both may be off (FR-022)', async () => {
+    const user = userEvent.setup()
+    const box = (name: string) => screen.getByRole('checkbox', { name })
+    const list = () => screen.queryByRole('list', { name: 'Skills in the sky' })
+    expect(box('Skills')).not.toBeChecked()
+    expect(list()).toBeNull()
+    expect(box('Skills')).toHaveAccessibleDescription('Only one of the two shows at a time.')
+    box('Skills').focus()
+    await user.keyboard(' ')
+    expect(box('Skills')).toBeChecked()
+    expect(box('Skills')).toHaveFocus()
+    expect(box('Constellations')).not.toBeChecked()
+    const rows = within(list()!).getAllByRole('listitem')
+    expect(rows).toHaveLength(STACK_CATEGORIES.length)
+    STACK_CATEGORIES.forEach(([category, label], i) => {
+      const tools = stack.filter((item) => item.category === category)
+      const words = tools.map(({ name, tier }) => `${name} (${tier})`).join(', ')
+      expect(rows[i]).toHaveTextContent(`${label}: ${words}`)
+    })
+    await user.click(box('Constellations'))
+    expect(box('Skills')).not.toBeChecked()
+    expect(box('Constellations')).toBeChecked()
+    expect(list()).toBeNull()
+    await user.click(box('Skills'))
+    await user.click(box('Skills'))
+    expect(skyStore().getState().lines).toBe('none')
   })
 })

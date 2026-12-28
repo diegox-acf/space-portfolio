@@ -4,7 +4,7 @@ import { useStore } from 'zustand'
 import { createStore, type StoreApi } from 'zustand/vanilla'
 import type { Tonight } from '../../sky/tonight.ts'
 
-export type Lines = 'figures' | 'none'
+export type Lines = 'figures' | 'skills' | 'none'
 
 export interface SkyState {
   /** What is up, for the place and the moment on the screen; null until the sky first opens. */

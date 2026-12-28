@@ -90,7 +90,9 @@ From `content/stack.ts`, one per category that has items.
 | `category` | Its label from `src/lib/labels.ts`, in capitals above the figure |
 | `items` | Name and tier, in the content's order |
 | `shape` | By the number of items (R14) |
-| `where` | One place per category, typed by the content's list of categories, spread round the visitor (study); the first three are in view on a laptop, the first two on a phone |
+| `where` | One place per category, typed by the content's list of categories, spread round the visitor (study). At first Languages, Infrastructure and Frontend are in view on a laptop, and Languages and Infrastructure on a phone. On a short phone (360 × 640) the title of Languages, and on the smallest (320 px) also some of its names, wait under the bar until the visitor looks up |
+
+**Names:** below the star, or above it where the shape says so. When the Moon, a planet, the observatory or another name is in the way, on another side of the star; without any room the name waits until the view turns, so no label ever covers another.
 
 **Star:** a four-pointed ✦ with an ink edge, in three sizes by tier. Real stars are round.
 
