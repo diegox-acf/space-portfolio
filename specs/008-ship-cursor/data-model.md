@@ -73,7 +73,7 @@ All easing is scaled by the real time of the frame. **Reduced motion:** resting 
 | Body | `M0 0C-5-8-18-9-30-7L-30 7C-18 9-5 8 0 0Z` | `cream` |
 | Window | circle at −15, 0, radius 3.6 | `teal` |
 | Flame | `M1-5-16 0 1 5Z`, 30 behind the nose | `orange` |
-| Ring | radius 12 (16 around the mark); `ink` 5.4 wide, on it `sun` 2.4 wide, dashes 4 and 3.3 | – |
+| Ring | radius 12; `ink` 5.4 wide, on it `sun` 2.4 wide, dashes 4 and 3.3 | – |
 | Mark | ring of 7.5, ticks to 11, dot; `sun` on `ink` | – |
 
 ## Cursor choice (`src/plain/cursor-preference.ts`, key `sp:cursor`)

@@ -70,6 +70,7 @@ src/plain/ship-cursor.tsx     decides whether to fetch it, and when (new)
 src/plain/after-first-paint.ts   moved out of universe-gate.tsx (changed)
 src/plain/cursor-preference.ts, cursor-switch.tsx, site-footer.tsx   the switch (new, changed)
 src/plain/home/hero-actions.tsx  a mouse click on Launch hands the rocket over (changed)
+src/universe/logic/in-sight.ts   whether the ship is in sight, by phase (new, pure)
 src/universe/logic/ship-pose.ts  the waiting ship on the screen (new, pure)
 src/universe/logic/lead.ts    the rocket's way through the warp (new, pure)
 src/universe/warp/painter.ts, state.ts   draw it; the stars' centre (changed)
@@ -93,8 +94,8 @@ tests/unit, tests/component, tests/e2e/cursor{,-space,-launch}.spec.ts
 ## Build order
 
 1. **Setup:** tokens, the shared rocket paths, `after-first-paint.ts`, the size check.
-2. **US1 and US2 together,** because a rocket without its switch can't ship: looks, motion, drawing, gate, switch. Gate: Diego tries it on the preview.
-3. **US3:** the store, the mark, the holes, Settings, the terminal.
+2. **US1 and US2 together,** because a rocket without its switch can't ship: looks, motion, drawing, the layer above the terminal, gate, switch. Gate: Diego tries it on the preview.
+3. **US3:** the store, the mark, the holes, Settings.
 4. **US4:** pose, path, painter, the hand-over in all three cameras.
 5. Reviews, sizes, docs, the full run on GitHub, converge.
 
