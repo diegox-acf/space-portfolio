@@ -5,6 +5,7 @@ import { dirname, join } from 'node:path'
 import { brotliCompressSync, constants } from 'node:zlib'
 import { afterEach, beforeEach, describe, expect, test } from 'vitest'
 import {
+  CURSOR_LIMIT,
   HERO_LIMIT,
   LIMIT,
   SYSTEM_ONLY,
@@ -12,6 +13,7 @@ import {
   WORLD_LIMIT,
   firstLoad3d,
   formatSizeReport,
+  measureCursor,
   measureExport,
   measureHero,
   measureSystem,
@@ -474,5 +476,92 @@ describe('the terminal', () => {
     const heavy = report({ heavy: [{ what: '3D code', file: '/t.js' }] })
     expect(heavy.exitCode).toBe(1)
     expect(heavy.text).toContain('Terminal: 3D code found in /t.js')
+  })
+})
+
+describe('the ship cursor (feature 008, D-134)', () => {
+  const chunk = (name: string) => `_next/static/chunks/${name}`
+  const code = 'layer.className="ship-cursor";let a=1'
+  const styles = '.ship-cursor{position:fixed}'
+  const shapes = 'let rocket="M0 0"'
+  const files = (hero: string[]) =>
+    write(
+      'universe/files.json',
+      JSON.stringify({
+        files: hero.map((name) => ({ path: `/${chunk(name)}`, bytes: 1 })),
+        bytes: 1,
+        system: { files: [{ path: `/${chunk('system.js')}`, bytes: 1 }], bytes: 1 },
+      }),
+    )
+  const base = `<script src="/${chunk('base.js')}"></script>`
+  beforeEach(() => {
+    write(
+      chunk('base.js'),
+      'load(["static/chunks/base.js","static/chunks/shapes.js","static/chunks/cursor.css","static/chunks/cursor.js"])',
+    )
+    write(chunk('cursor.js'), code)
+    write(chunk('cursor.css'), styles)
+    write(chunk('shapes.js'), shapes)
+    write(chunk('system.js'), 'y')
+    write(chunk('scene.js'), 'x')
+    write('about.html', html(base))
+    write('contact.html', html(base))
+    // The warp draws the same rocket, so its shapes may be in the universe's list.
+    files(['scene.js', 'shapes.js'])
+  })
+
+  test('measures its code, the shared shapes and its styles, but not what every page has', () =>
+    expect(measureCursor(out)).toEqual({
+      code: brotli(code) + brotli(shapes),
+      styles: brotli(styles),
+      upFront: [],
+      heavy: [],
+    }))
+
+  test('in a first load, or in the universe list, it is found', () => {
+    write('about.html', html(`${base}<script src="/${chunk('cursor.js')}"></script>`))
+    write('contact.html', html(`${base}<link rel="stylesheet" href="/${chunk('cursor.css')}"/>`))
+    files(['scene.js', 'cursor.js'])
+    expect(measureCursor(out).upFront).toEqual([
+      { page: 'about.html', file: `/${chunk('cursor.js')}` },
+      { page: 'contact.html', file: `/${chunk('cursor.css')}` },
+      { page: 'universe/files.json', file: `/${chunk('cursor.js')}` },
+    ])
+  })
+
+  test('3D code in it is found', () => {
+    write(chunk('shapes.js'), 'new WebGLRenderer')
+    expect(measureCursor(out).heavy).toEqual([`/${chunk('shapes.js')}`])
+  })
+
+  test('stops when its files cannot be found', () => {
+    write(chunk('cursor.js'), 'let m="something else"')
+    expect(() => measureCursor(out)).toThrow(/Ship cursor: .*ship-cursor/)
+  })
+
+  const report = (cursor: Partial<ReturnType<typeof measureCursor>>) =>
+    formatSizeReport([{ page: 'index.html', type: 'Home', bytes: 1000 }], {
+      hero: { bytes: 1000, chunks: 900, benchmark: 100 },
+      firstLoad3d: [],
+      cursor: { code: 4096, styles: 512, upFront: [], heavy: [], ...cursor },
+    })
+
+  test('prints its line', () => {
+    expect(report({}).exitCode).toBe(0)
+    expect(report({}).text).toContain(
+      'Ship cursor: 4.5 KB (Brotli) of 8 KB · code 4.0 KB + styles 0.5 KB',
+    )
+  })
+
+  test('over 8 KB, up front, or with 3D code, it fails and says why', () => {
+    const over = report({ code: CURSOR_LIMIT })
+    expect(over.exitCode).toBe(1)
+    expect(over.text).toMatch(/^Ship cursor: 8\.5 KB is over 8 KB$/m)
+    const early = report({ upFront: [{ page: 'about.html', file: '/c.js' }] })
+    expect(early.exitCode).toBe(1)
+    expect(early.text).toContain("First load: the ship cursor's /c.js is in about.html")
+    const heavy = report({ heavy: ['/c.js'] })
+    expect(heavy.exitCode).toBe(1)
+    expect(heavy.text).toContain('Ship cursor: 3D code found in /c.js')
   })
 })

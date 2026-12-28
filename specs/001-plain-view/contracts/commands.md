@@ -38,7 +38,7 @@ Content: OK · 41 placeholders
 
 ## Size check output
 
-One line per page type with its Brotli script size. Exit code 1 if any page is over 150 KB.
+One line per page type with its Brotli script size. Exit code 1 if any page is over 150 KB. Later features added lines with their own limits: the hero, the whole world, the terminal (60 KB) and the ship cursor (8 KB, feature 008); the last two may be in no page's first load.
 
 ## CI
 

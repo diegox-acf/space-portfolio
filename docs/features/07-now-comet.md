@@ -2,6 +2,8 @@
 
 **Tier:** should · **Depends on:** 03, 04 · **Milestone:** M5 Living sky
 
+> **Built and merged (PR #10).**
+
 ## Goal
 
 A comet passing through the solar system works as Diego's `/now` page: what he is learning or building right now, passing through on its way in ([D-086](../decisions.md)). When something ships, it becomes a mission: the site visibly grows over time.
@@ -34,12 +36,12 @@ It replaces the nebula of the first map: there is no nebula inside the real sola
 
 ## Acceptance criteria
 
-- [ ] `/now` is a landable destination with its card and URL; plain view shows the same list with the date.
-- [ ] The items follow the content; graduated items do not appear.
-- [ ] A graduated item's mission carries the stamp, and a visitor who saw the item gets the message once.
-- [ ] The comet's trail always points away from the sun and stays within the frame budget.
-- [ ] Landed, the whole comet is visible on a laptop and on a phone, at any point of its path.
-- [ ] Reduced motion: the trail and the rock hold still; the comet keeps moving very slowly on its orbit.
+- [x] `/now` is a landable destination with its card and URL; plain view shows the same list with the date.
+- [x] The items follow the content; graduated items do not appear.
+- [x] A graduated item's mission carries the stamp, and a visitor who saw the item gets the message once.
+- [x] The comet's trail always points away from the sun and stays within the frame budget.
+- [x] Landed, the whole comet is visible on a laptop and on a phone, at any point of its path.
+- [x] Reduced motion: the trail and the rock hold still; the comet keeps moving very slowly on its orbit.
 
 ## Mobile
 

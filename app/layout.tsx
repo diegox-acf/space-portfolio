@@ -4,6 +4,7 @@ import { experiments, extras, projects, site, taglineLine } from '../content/ind
 import { destinationPaths } from '../src/lib/destinations.ts'
 import { pageTitle, robotsFor } from '../src/lib/metadata.ts'
 import { BOOT_SCRIPT } from '../src/plain/boot-script.ts'
+import { ShipCursor } from '../src/plain/ship-cursor.tsx'
 import { SiteFooter } from '../src/plain/site-footer.tsx'
 import { SiteHeader } from '../src/plain/site-header.tsx'
 import { TerminalHost } from '../src/plain/terminal-host.tsx'
@@ -53,6 +54,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <Announcer />
         <UniverseGate places={places} />
         <TerminalHost />
+        <ShipCursor />
       </body>
     </html>
   )

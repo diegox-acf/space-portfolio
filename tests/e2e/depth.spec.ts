@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test'
+import { pauseClock } from './support/flight.ts'
 import { expect, TEST_DATE, test, waitForUniverse } from './support/universe.ts'
 
 // US5: data-model.md › Parallax, › Name loop `timeScale` (FR-012 to FR-016).
@@ -67,7 +68,7 @@ test.describe('laptop', () => {
       await page.goto('/')
       await waitForUniverse(page, 'ready')
       await page.mouse.move(...pointer)
-      await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 200)
+      await pauseClock(page)
       let steps = 0
       while ((await phase(page)) !== 'gone') {
         expect(steps, 'waiting for gone').toBeLessThan(140)

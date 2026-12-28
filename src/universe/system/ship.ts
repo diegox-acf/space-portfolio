@@ -14,21 +14,10 @@ import {
 } from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { palette } from '../../../tokens/generated/tokens.ts'
+import { FIN, FIN_THICK, HULL, SHIP_SCALE } from '../logic/ship-pose.ts'
 import { flat, track } from '../materials/toon.ts'
 import { bare, merged } from './build.ts'
 
-const PROFILE: readonly [number, number][] = [
-  [0, -1.5],
-  [0.3, -1.5],
-  [0.44, -1.15],
-  [0.52, -0.45],
-  [0.5, 0.3],
-  [0.42, 0.85],
-  [0.27, 1.3],
-  [0.1, 1.62],
-  [0, 1.72],
-]
-export const SHIP_SCALE = 0.48
 /** The exhaust leaves from just behind the nozzle, in ship units. */
 export const NOZZLE = 1.9
 
@@ -46,21 +35,17 @@ export function createShip(): Ship {
   rocket.add(
     bare(
       new LatheGeometry(
-        PROFILE.map(([x, y]) => new Vector2(x, y)),
+        HULL.map(([x, y]) => new Vector2(x, y)),
         28,
       ),
       'cream',
     ),
   )
-  const fin = new Shape()
-  fin.moveTo(0.4, -0.45)
-  fin.lineTo(1.08, -1.72)
-  fin.lineTo(0.98, -1.95)
-  fin.lineTo(0.32, -1.42)
+  const fin = new Shape(FIN.map(([x, y]) => new Vector2(x, y)))
   fin.closePath()
   for (let i = 0; i < 3; i++) {
-    const finGeometry = new ExtrudeGeometry(fin, { depth: 0.1, bevelEnabled: false })
-    finGeometry.translate(0, 0, -0.05)
+    const finGeometry = new ExtrudeGeometry(fin, { depth: FIN_THICK, bevelEnabled: false })
+    finGeometry.translate(0, 0, -FIN_THICK / 2)
     const f = bare(finGeometry, 'red')
     f.rotation.y = (i * Math.PI * 2) / 3 + Math.PI / 2
     rocket.add(f)

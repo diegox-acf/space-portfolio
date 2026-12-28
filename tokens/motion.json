@@ -220,5 +220,31 @@
     "type": 42,
     "jitter": 30,
     "blink": 1000
+  },
+  "cursor": {
+    "rest": -125,
+    "speed": 0.3,
+    "turn": 0.2,
+    "flyFrom": 90,
+    "keep": 160,
+    "flame": { "full": 540, "max": 1.6, "ease": 0.25 },
+    "trail": { "dots": 12, "every": 12, "behind": 32, "from": 240, "gone": 480 },
+    "press": { "to": 0.7, "back": 0.22 },
+    "stamp": { "count": 4, "gone": 450 },
+    "ring": { "turn": 5680, "fade": 150 },
+    "pull": { "long": 1.1, "thin": 0.4, "reach": 0.3 },
+    "again": { "every": 100, "stop": 700 }
+  },
+  "lead": {
+    "leave": { "until": 0.46, "straight": 130 },
+    "size": { "at": 0.55, "peak": 2.7 },
+    "rise": { "from": 0.5, "height": 0.1 },
+    "angle": { "from": 0.02, "way": 0.2, "upFrom": 0.28, "up": 0.5, "ahead": 0.012, "most": 600 },
+    "turn": 0.75,
+    "flame": 0.08,
+    "puffs": { "until": 0.75, "every": 26, "gone": 520, "behind": 34 },
+    "stars": { "x": 0.5, "y": 0.2 },
+    "under": 0.3,
+    "late": 300
   }
 }

@@ -21,6 +21,7 @@ import {
 } from 'react'
 import { usePathname } from 'next/navigation'
 import type { PerspectiveCamera } from 'three'
+import { whenIdle } from '../plain/after-first-paint.ts'
 import { onReducedMotionChange, reducedMotion } from '../plain/motion-preference.ts'
 import { focusHeading, swapTo, switchToPlain } from '../plain/switch-view.ts'
 import { destinations } from '../lib/destinations.ts'
@@ -36,6 +37,7 @@ import {
   type Warp,
 } from '../state/journey-store.ts'
 import { modeStore, useMode } from '../state/mode-store.ts'
+import { pointerStore, type Hole } from '../state/pointer-store.ts'
 import { terminalStore } from '../state/terminal-store.ts'
 import { announce } from '../ui/announcer.tsx'
 import { s3Swap } from '../ui/s3-swap.ts'
@@ -53,6 +55,7 @@ import { driftAt, pointerInput, usedInput, type Input, type InputChoice } from '
 import { pullDistance, pullScale } from './logic/pull.ts'
 import { createCameraRig } from './observatory/camera-rig.ts'
 import { LAYOUT } from './observatory/layout.ts'
+import { createLead, sizeLead, stepLead, type Lead } from './logic/lead.ts'
 import { GLYPHS, advanceLoop, loopAt, type Phase } from './logic/loop.ts'
 import { createObservatory, type Observatory } from './observatory/scene.ts'
 import { createDiskFrame } from './logic/fall-path.ts'
@@ -69,6 +72,7 @@ import {
   type WarpRun,
 } from './logic/warp.ts'
 import { watchTrap } from './iris-driver.ts'
+import { followJourney, pullPointer } from './pointer-facts.ts'
 import { WARNING } from './system/hud/void-notices.tsx'
 import { clearPrintIn, drawPrintIn } from './print-in.ts'
 import { createWarpPainter } from './warp/painter.ts'
@@ -87,15 +91,6 @@ function loadSystem(): Promise<SystemModule> {
     systemImport = null
     throw error
   }))
-}
-
-function whenIdle(run: () => void): () => void {
-  if (typeof window.requestIdleCallback === 'function') {
-    const id = window.requestIdleCallback(run)
-    return () => window.cancelIdleCallback(id)
-  }
-  const id = setTimeout(run, 0)
-  return () => clearTimeout(id)
 }
 
 /** The finalize step finds the universe's chunks by this string (contracts/commands.md). */
@@ -319,6 +314,16 @@ function ObservatoryScene({ tier, trail, ink, onFirstFrame, onDrawn, onFail }: S
     let width = 1
     let height = 1
 
+    /** The black hole for the visitor's rocket (feature 008, FR-013): where the name's pull is too. */
+    const forPointer: Hole = { x: 0, y: 0, reach: 0 }
+    const placeHole = () => {
+      const [x, y] = LAYOUT[observatory.layoutName].blackHole
+      forPointer.x = stageAt.left + x * width - view.scrollX
+      forPointer.y = stageAt.top + y * height - view.scrollY
+      forPointer.reach = motion.pull.zone[observatory.layoutName] * width
+      pullPointer(forPointer)
+    }
+
     const measure = () => {
       const stage = layer.getBoundingClientRect()
       stageAt.left = stage.left + window.scrollX
@@ -461,6 +466,7 @@ function ObservatoryScene({ tier, trail, ink, onFirstFrame, onDrawn, onFail }: S
         }
 
         // The pull runs faster while the pointer is near the black hole, eased in and out.
+        placeHole()
         damp(pull, 'scale', pullTarget(active), motion.duration.follow / 1000, delta)
         const t = (loopTime.current = active ? advanceLoop(loopTime.current, delta, pull.scale) : 0)
         loopAt(t, loop)
@@ -555,6 +561,9 @@ function WarpDriver({
     swap.current = onSwap
   }, [onSwap])
   const painter = useRef<ReturnType<typeof createWarpPainter>>(null)
+  /** The visitor's own rocket, when it leads this launch (feature 008, D-132). */
+  const leader = useRef<Lead>(null)
+  const get = useThree((state) => state.get)
 
   useEffect(() => {
     const element = canvas.current
@@ -569,6 +578,8 @@ function WarpDriver({
       run = null
       warpShared.tilt = 0
       warpShared.skip = () => {}
+      if (leader.current) pointerStore().getState().tell({ lead: null })
+      leader.current = null
       unregister?.()
       unregister = null
       paint?.draw(null)
@@ -597,9 +608,18 @@ function WarpDriver({
       skip()
     }
     const start = (warp: Warp) => {
+      // Read first: `finish` forgets the rocket of a launch that is still being revealed.
+      const { lead } = pointerStore().getState()
       finish()
       const current = createWarp(warp.direction, warp.crossfade)
       run = current
+      warpShared.heading = null
+      if (lead && warp.direction === 'out' && !warp.crossfade) {
+        const { width, height } = get().size
+        leader.current = createLead(lead, store.getState().camera, width, height)
+        // The pointer has just hidden: its rocket is here in the same frame.
+        paint?.draw(warpFrame(current), leader.current)
+      }
       warpShared.skip = skip
       window.addEventListener('keydown', onKey, true)
       window.addEventListener('pointerdown', skip, true)
@@ -612,9 +632,12 @@ function WarpDriver({
             if (run !== current) return
             const frame = warpFrame(current)
             warpShared.tilt = frame.tilt
+            const lead = leader.current
+            if (lead) stepLead(lead, current, warpShared.heading)
             // The return runs the streaks backwards (the flight study).
             paint?.draw(
               current.direction === 'back' ? { ...frame, progress: 1 - frame.progress } : frame,
+              lead,
             )
           },
         },
@@ -633,10 +656,11 @@ function WarpDriver({
       finish()
       painter.current = null
     }
-  }, [canvas, ready, stage])
+  }, [canvas, get, ready, stage])
 
   useEffect(() => {
     painter.current?.resize(size.width, size.height, dpr)
+    if (leader.current) sizeLead(leader.current, size.width, size.height)
   }, [size, dpr])
 
   return null
@@ -865,6 +889,9 @@ export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
   useEffect(() => {
     if (stageScene === 'observatory') systemDrawn.current = false
   }, [stageScene])
+
+  // Declared before the effect whose cleanup resets the journey, so it lets go first.
+  useEffect(() => followJourney(), [])
 
   // Announcements, focus and the route work queued for the reveal (contracts/flight-dom.md).
   // Declared before the effect whose cleanup resets the journey, so it unsubscribes first.

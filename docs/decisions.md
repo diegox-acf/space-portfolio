@@ -124,7 +124,7 @@ Study pages referenced below live in [explorations/](explorations/).
 - **Decided:** rename the project folder from `portfolio` to `space-portfolio`, then start the git repository.
 
 **D-029 · The cursor rocket becomes the ship** · 2026-12-16
-- **Decided:** on Launch, the cursor rocket flies into the scene and becomes the ship you pilot. This confirms the D-022 proposal. If feature 08 isn't built when 03 lands, the ship simply appears.
+- **Decided:** on Launch, the cursor rocket flies into the scene and becomes the ship you pilot. This confirms the D-022 proposal. If feature 08 isn't built when 03 lands, the ship simply appears. How it looks: D-132.
 
 **D-030 · Our own star data and ambient sound (no licensed assets)** · 2026-12-16
 - **Leaning (Diego: "probably"), confirm in the plans for 09 and 10:** we make these ourselves instead of using licensed datasets or audio files.
@@ -845,3 +845,43 @@ Study pages referenced below live in [explorations/](explorations/).
 **D-130 · On a phone the flight bar takes at most two rows** · 2026-12-27 · Found while building feature 007; Diego sees it on the preview (T017)
 - **Problem:** under 390 px the bar took three rows, and "plain view" covered the end of the comet's trail. After a shared link, "Start" (D-097) broke letter by letter.
 - **Decided:** on a phone all the bar's buttons wrap together, so "plain view" stands beside Terminal when it doesn't fit above. "Start" stays in one piece. The buttons, their order and their sizes don't change.
+
+**D-131 · The ship cursor's ring, and a mark in the sky while flying** · 2026-12-27 · Diego's picks from `explorations/space-cursor-study.html` (D1, F2, A1) for feature 008
+- **Docking ring (D1):** the dashed `sun` ring of the motion study, printed on a solid `ink` one, so it shows on navy, cream and orange. The stamp of a click is drawn the same way. Rejected: the ring alone (D0, almost invisible on cream), a ring that changes colour (D2).
+- **While the ship is on the screen (F2):** over the sky the pointer is a small aiming mark; over anything in front of the sky (the flight bar, the autopilot, Settings, the land prompt, the terminal) it is the rocket, which docks as usual. Over a destination only the reticle shows. While the ship is out of sight, as when a card is open, the pointer is the rocket everywhere. Rejected: the system arrow (F0), the mark everywhere (F1), always the rocket (F3).
+- **The mark (A1):** the reticle made small: a ring with four ticks and a dot, `sun` on `ink`. Rejected: a cross (A2), a paper arrow (A3).
+- **So the pointer doesn't flicker,** the gaps between the bar's buttons count as the bar, unless a destination is behind them.
+
+**D-132 · On Launch the visitor's rocket leads the way** · 2026-12-27 · Diego's pick (L2) from the same study; details D-029
+- **Decided:** a click on Launch lights the rocket's flame. It leaves the pointer along its nose, curves to the middle of the screen and flies ahead of the visitor through the stretching stars. When the flash clears, the ship is in the same place, at the same size and facing the same way, in whichever camera view is remembered. The launch takes as long as before.
+- **The stars** run from a point above the middle of the screen in this launch, so that the rocket flies into them.
+- **Everywhere else the warp stays as built** (D-082): by keyboard or touch, with the ship cursor off, for the way back, and for the trip to the black hole.
+- **Rejected:** the rocket simply fades (L0); it becomes the rocket that climbs away (L1), which leaves without the visitor.
+
+**D-133 · A Settings menu in the flight bar** · 2026-12-27 · Diego's pick (S1) from the same study
+- **Decided:** the `···` button of the design docs is built in feature 008: a cream panel headed "Settings" with the ship-cursor and reduced-motion switches. The mute switch joins it with feature 10.
+- **Only where there is a mouse.** On a phone the bar is full (D-130) and there is no ship cursor; reduced motion stays in the footer there.
+- **Rejected:** a switch only in the footer (S0), a button of its own in the bar (S2).
+
+**D-134 · The ship cursor is a small layer of its own, fetched late** · 2026-12-27 · From `/speckit-plan` on feature 008; approved by Diego with the plan
+- **Decided:** the pointer is drawn above everything, the terminal's dialog included, by its own code outside React and the 3D. It is fetched after the page has painted and only where the main pointer is fine. It does no work while nothing changes.
+- **New budget:** at most 8 KB Brotli, and in no page's first load. `pnpm check:size` checks it.
+- **The system pointer stays** until the rocket is drawn and nothing is loading any more, and it comes back if anything fails. It also shows over text fields and the browser's own parts, such as scrollbars and a video's controls.
+
+**D-135 · How the drawn rocket becomes the ship** · 2026-12-27 · From `/speckit-plan` on feature 008, tried on the built site in all three camera views; as D-134; details D-132
+- **Decided:** the ship's place, angle, length and width on the screen are calculated from the remembered camera view. The drawing is fitted to the ship's hull and side fins; the lower fin, which hangs far down in the chase view, doesn't count.
+- **The change happens under the flash:** the drawing lies beneath it and is gone when a third of it has passed. In the study it lay on top, and both outlines showed for a moment.
+- **From above** the ship can point any way, because it starts facing the sun. The rocket flies ahead facing up and turns to the ship's heading in the last quarter of the launch.
+
+**D-136 · Fixes from the analysis of feature 008** · 2026-12-27 · From `/speckit-analyze` on feature 008; approved by Diego
+- **The limit on a phone:** the rocket's own files are never fetched there, and what every page loads up front grows by less than 1 KB. The launch and Settings are part of the universe's files, which a phone loads too, so those may grow by at most 3 KB. Rejected: a download of their own for the launch and Settings, which adds code and one more thing that can fail during the launch.
+- **On the way back to the hero** the ship counts as in sight until the visitor has arrived, so the pointer is the aiming mark and there is one rocket, the warp's.
+- **Settings with a card open** lies above the card. The keyboard stays in the card, and Esc closes Settings before it takes off. As with the autopilot, a press on the sky doesn't close it.
+- **A hovering pen** points at destinations like a mouse (amends feature 04, which only followed a mouse).
+- **The stretch** in the hero starts where the pull does, in every window size; beside `/dev/null` it starts at 0.3 of the window's width.
+- **When the 3D stops,** nothing of the flight's pointer stays on the plain page.
+- **What counts as what:** a destination's name, label and line are the destination. The wide space between the Observatory and Autopilot buttons is sky; the gaps between the other buttons are the bar (D-131).
+
+**D-137 · Who asks for more contrast keeps their own pointer** · 2026-12-28 · From the accessibility review of feature 008; approved by Diego
+- **Decided:** where the device asks for more contrast (`prefers-contrast: more`), the system pointer stays, whatever the switch says, as with forced colours. It follows a change during the visit.
+- **Why:** people who see poorly often enlarge or recolour their pointer, and the rocket would hide it. A site can't see that, but asking for more contrast is a hint. For everybody else there is the switch.

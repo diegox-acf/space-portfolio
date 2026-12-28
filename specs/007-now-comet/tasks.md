@@ -43,7 +43,7 @@
 - [x] T014 [US1] `tests/e2e/now-comet.spec.ts` for quickstart 2, 3, 5 and 8; the trail's direction in `tests/e2e/real-system.spec.ts`; ten landings (22) in `tests/e2e/failure.spec.ts`
 - [x] T015 [US1] Look at it: photos in flight from each camera, from behind, landed, near the sun, at both sizes, against the study and the plan's picture; draw calls and triangles (quickstart 23)
 - [x] T016 [US1] Reviews (TypeScript, React), fixes, commit
-- [ ] T017 [US1] **Gate:** push with Diego's OK; Diego tries the comet on the preview, on a laptop and a phone
+- [x] T017 [US1] **Gate:** push with Diego's OK; Diego tries the comet on the preview, on a laptop and a phone
 
 **Checkpoint**: the comet has its final look and view.
 
@@ -90,8 +90,8 @@
 - [x] T032 Final reviews: code, accessibility, performance; fixes
 - [x] T033 Docs: the list in plan.md › Docs to update, and the status lines in `CLAUDE.md` and `docs/README.md`
 - [x] T034 `/speckit-converge`
-- [ ] T035 The full browser run, on GitHub with the pull request (D-122); push and pull request with Diego's OK
-- [ ] T036 Diego's device check (SC-007, SC-010) and approval
+- [x] T035 The full browser run, on GitHub with the pull request (D-122); push and pull request with Diego's OK
+- [x] T036 Diego's device check (SC-007, SC-010) and approval
 
 ## Dependencies
 

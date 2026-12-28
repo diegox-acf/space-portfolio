@@ -8,6 +8,8 @@ export type FlightNow = Pick<
   Pick<TerminalState, 'paused' | 'failed'> & {
     /** The first flight's hint or a note shows. */
     speaking: boolean
+    /** The Settings panel is open (feature 008). */
+    settings: boolean
     terminal: TerminalState['phase']
   }
 
@@ -20,6 +22,7 @@ export const quietFlight = (now: FlightNow) =>
   !now.offer &&
   !now.falling &&
   !now.speaking &&
+  !now.settings &&
   now.terminal === 'closed' &&
   !now.paused &&
   !now.failed
