@@ -62,6 +62,25 @@ test.describe('reduced motion', () => {
     await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduce')
   })
 
+  test("a click before the page's code has arrived counts and is remembered", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    let release = () => {}
+    const released = new Promise<void>((resolve) => (release = resolve))
+    await page.route('**/_next/static/chunks/*.js', async (route) => {
+      await released
+      await route.continue()
+    })
+    await page.goto('/about', { waitUntil: 'commit' })
+    await page.getByRole('switch', SWITCH).click()
+    await expect(page.locator('html')).not.toHaveAttribute('data-motion', /.*/)
+    release()
+    await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduce')
+    await expect(page.getByRole('switch', SWITCH)).toBeChecked()
+    await page.reload()
+    await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduce')
+    await expect(page.getByRole('switch', SWITCH)).toBeChecked()
+  })
+
   test('"Follow my system" leaves it to the device', async ({ page }) => {
     await page.goto('/')
     await page.getByRole('switch', SWITCH).check()

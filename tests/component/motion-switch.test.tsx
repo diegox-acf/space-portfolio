@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { renderToString } from 'react-dom/server'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { MOTION_KEY } from '../../src/plain/boot-script.ts'
 import { MotionSwitch } from '../../src/plain/motion-switch.tsx'
@@ -71,5 +72,36 @@ describe('MotionSwitch', () => {
     await user.click(control)
     expect(control).toBeChecked()
     expect(document.documentElement.dataset.motion).toBe('reduce')
+  })
+
+  describe("the page's HTML is there before its code", () => {
+    /** The written page, with nobody listening yet. */
+    const written = () => {
+      const container = document.body.appendChild(document.createElement('div'))
+      container.innerHTML = renderToString(<MotionSwitch />)
+      return container
+    }
+    const control = () => screen.getByRole('switch', { name: 'Always reduce motion' })
+
+    test('a click made by then is applied and saved', () => {
+      const container = written()
+      control().click()
+      expect(document.documentElement.hasAttribute('data-motion')).toBe(false)
+      render(<MotionSwitch />, { container, hydrate: true })
+      expect(control()).toBeChecked()
+      expect(document.documentElement.dataset.motion).toBe('reduce')
+      expect(localStorage.getItem(MOTION_KEY)).toBe('reduce')
+    })
+
+    test('without a click the saved choice stays, and nothing is saved', () => {
+      localStorage.setItem(MOTION_KEY, 'reduce')
+      document.documentElement.dataset.motion = 'reduce'
+      const save = vi.spyOn(Storage.prototype, 'setItem')
+      const container = written()
+      render(<MotionSwitch />, { container, hydrate: true })
+      expect(control()).toBeChecked()
+      expect(document.documentElement.dataset.motion).toBe('reduce')
+      expect(save).not.toHaveBeenCalled()
+    })
   })
 })
