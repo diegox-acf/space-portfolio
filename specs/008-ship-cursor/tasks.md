@@ -88,7 +88,7 @@
 - [X] T034 [US4] Write failing tests in `tests/component/hero.test.tsx` and `tests/unit/cursor-look.test.ts`, then the hand-over: a mouse click in `src/plain/home/hero-actions.tsx`, `Pointer store.leave` in `src/cursor/index.ts`, look rule 5 (contracts/launch.md › The launch). Keyboard, touch, switched off, forced colours, a crossfade and Continue flight launch as today
 - [X] T035 [US4] The warp's driver in `src/universe/universe.tsx` leads the rocket to the ship: place from the remembered camera view, heading reported by `src/universe/system/scene.tsx` when it mounts, hold, skip, Back, failure and resize (contracts/launch.md › The launch; data-model.md › Lead › Ends); the warp's length, swap and hold don't change (FR-018)
 - [X] T036 [US4] `tests/e2e/cursor-launch.spec.ts` for quickstart 23 to 29: one rocket at every step and the ship within 4 px and 3° in all three views (SC-007), the same length; then `tests/e2e/{launch,cameras,continue,switching,failure,void-trip}.spec.ts`
-- [ ] T037 [US4] Look at it: photo rows of the launch in all three views, above all the turn at the end from above, which nobody has seen yet; show Diego
+- [X] T037 [US4] Look at it: photo rows of the launch in all three views, above all the turn at the end from above, which nobody has seen yet; show Diego
 - [X] T038 [US4] Reviews, fixes, commit
 
 **Checkpoint**: all four stories work.
@@ -99,8 +99,8 @@
 - [X] T040 Final reviews: code, accessibility, performance; then the end-to-end reviewer; fixes
 - [X] T041 Docs: the list in plan.md › Docs to update, the size check in `specs/001-plain-view/contracts/commands.md`, the acceptance list in `docs/features/08-ship-cursor.md`, and the status lines and commands table in `CLAUDE.md` and `docs/README.md`
 - [X] T042 `/speckit-converge`
-- [ ] T043 The full browser run, on GitHub with the pull request (D-122), and Lighthouse on the preview against the live site (SC-006); push and pull request with Diego's OK
-- [ ] T044 Diego's check: ten minutes with a mouse and with a trackpad (SC-010), a phone without any of it, and approval
+- [X] T043 The full browser run, on GitHub with the pull request (D-122), and Lighthouse on the preview against the live site (SC-006); push and pull request with Diego's OK
+- [X] T044 Diego's check: ten minutes with a mouse and with a trackpad (SC-010), a phone without any of it, and approval
 
 ## Dependencies
 
