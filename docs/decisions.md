@@ -908,3 +908,24 @@ Study pages referenced below live in [explorations/](explorations/).
 - **T2 · You turn round:** the black hole and the name slide out on the left and the real sky comes in from the right. 1.3 s, a little quicker on the way back.
 - **The observatory comes along** (Diego): the hill with the observatory, the mast and the dish is the same on both screens and stays in place while the sky turns behind it. It sinks out of the picture when the visitor looks up, and pressing it in the sky leads back. Rejected: the black hole sets (T1), through the telescope (T3, the suggestion).
 - **F1 · A compass in the bar,** between the arrows, says which way you look. Rejected: letters on the horizon (F2, Diego's first pick, changed the same day).
+
+**D-141 · The star file comes from Wikidata** · 2026-12-28 · From `/speckit-plan` on feature 009; approved by Diego with the plan
+- **Decided:** star positions, brightness and colours are compiled from Wikidata, which is public domain (CC0), down to magnitude 6: 4,933 stars, 29 KB compressed. The places of the time zones come from the public-domain time zone database. The lines between the stars stay ours (D-030).
+- **How:** a script run by hand writes the files into the repo. The build and the site never contact either source. The colophon credits both.
+- **Rejected:** the Yale Bright Star Catalogue, named in feature 09 before: its terms of use are unclear.
+
+**D-142 · Our own formulas for the Moon and the planets** · 2026-12-28 · From `/speckit-plan` on feature 009; approved by Diego with the plan
+- **Decided:** the sky uses the solar system's own planet formulas (D-094), with the tilt of the orbits and a short formula for the Moon added. The library astronomy-engine isn't downloaded by visitors: it only checks our results in the tests.
+- **Why:** over 1,500 random places and dates from 2026 to 2040 the two never differ by more than 0.17°, where 1° is allowed. Ours is about 1.7 KB, the library 37.8 KB, and the plain page and the terminal need the same calculation.
+- **Changes D-019,** which named the library.
+
+**D-143 · The sky is a second area of the Observatory, drawn on a flat canvas** · 2026-12-28 · From `/speckit-plan` on feature 009; approved by Diego with the plan
+- **Decided:** the hill, the dome, the mast and the dish stay mounted, and only what is behind them changes. So there is still one scene at a time.
+- **The stars, lines, Moon, planets, names and skills** are drawn on a 2D canvas behind the 3D hill, as in the picked study. Lines in 3D are one device pixel wide and would nearly vanish on a phone.
+- **To check on a real phone** before the rest is built on it. If it is too slow there, the stars move to 3D points and the rest stays.
+
+**D-144 · How `/sky` behaves as an address** · 2026-12-28 · From `/speckit-plan` on feature 009; approved by Diego with the plan
+- **Decided:** as every other address (D-091, D-092, D-096). Going in, the turn plays first and the address follows; going back, the address comes first.
+- **It isn't a destination:** nobody lands there, and it isn't in Continue flight, the missions or the land prompt. The autopilot lists it last, and the trip back to the hill then ends in the sky.
+- **If the sky's files fail,** its plain page shows with a message, and the rest of the universe keeps running.
+- **Known limit:** the browser's Back during the 1.3 s of the turn acts as on the landing page, as during a launch. Esc and "Diegox" turn back.

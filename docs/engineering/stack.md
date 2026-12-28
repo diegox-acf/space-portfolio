@@ -15,7 +15,9 @@ Versions are pinned when the project is set up (latest stable at that time), exc
 | State | **zustand** 5.1 | Small, works inside and outside React (frame loop) |
 | Animation | **GSAP** 3.15 | Timelines and `quickTo` pointer follow for the hero and the DOM (D-018); its easings (`parseEase`) for the warp and autopilot flights, which the stage driver steps per frame ([D-080](../decisions.md)). Free for commercial use, plugins included. **@gsap/react** 2.1 (`useGSAP`) reverts animations on unmount. Only inside the universe chunk, never in the plain first load ([D-061](../decisions.md)) |
 | Continuous 3D motion | **maath** 0.10 (damping) | Smooth flight cameras and hovering without timelines |
-| Astronomy | **astronomy-engine** | Accurate sun, moon, planet positions and sidereal time in the browser (D-019) |
+| Astronomy | **Our own formulas** (`src/sky/`), checked against **astronomy-engine** 2.1 (tests only) | Never more than 0.17° apart, at about 1.7 KB instead of 37.8 KB ([D-142](../decisions.md), changes D-019) |
+| Star data | Our own file of 4,933 stars, compiled by hand-run script from **Wikidata** (CC0), + our own constellation lines | Clear terms; self-hosted ([D-030](../decisions.md), [D-141](../decisions.md)) |
+| Time zone → place | A small table in the repo, from the public-domain time zone database | No extra dependency, no network ([D-141](../decisions.md)) |
 | Device tiers | **detect-gpu** 5.0 + drei `PerformanceMonitor` | Start tier + runtime adjustment. Benchmark data copied into `public/gpu-benchmarks/<version>/` by the build and passed as `benchmarksURL` (the default is unpkg.com) ([D-062](../decisions.md)) |
 | 3D text | None in feature 02: the hero's letters are drawn on a 2D canvas in the page font ([D-060](../decisions.md)) | If a later feature needs 3D text: drei `Text` (troika) with our own font file, fallback fonts off (the default is cdn.jsdelivr.net), and a decision for its workers |
 | Shaders | GLSL in TypeScript template strings | No loader needed with Turbopack |
@@ -37,8 +39,6 @@ Versions are pinned when the project is set up (latest stable at that time), exc
 | Area | Proposal | Why |
 |---|---|---|
 | 3D debugging | drei **`StatsGl`** + a small overlay reading `gl.info.render` (dev only) | fps, draw calls and triangles while building |
-| Star data | Our own trimmed star file, compiled from a free public catalogue, + our own constellation lines ([D-030](../decisions.md)) | Feature 09 |
-| Timezone → location | Small in-repo table | No extra dependency, no network |
 
 ## Not used in v1 (and why)
 

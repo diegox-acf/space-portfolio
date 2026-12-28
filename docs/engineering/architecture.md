@@ -100,7 +100,7 @@ content/*.ts  ──(zod validation at build)──►  typed content
 2. After the browser reports the first paint of the page's text, at idle: the capability chunk (WebGL2, detect-gpu with self-hosted data, connection) decides → if universe, the loader streams the files listed in `universe/files.json` (written by the finalize step) for real byte progress, then imports the R3F chunk + Observatory from the browser cache ([D-062](../decisions.md)).
 3. While the hero is showing (idle, once ready): `import()` the System scene chunk (marker `sp:system-entry`); it only defines functions, so nothing is built until Launch. The finalize step lists its files as a `system` group in `universe/files.json`, and `check:size` adds them to the whole-world line ([D-080](../decisions.md)).
 4. On a destination's address or `/system` ([D-096](../decisions.md)): the page paints and stays; after the same check, the hero's and the System's files load, and the layer mounts invisible but full size with the System as its first scene. S4 plays after its first frame. The System's chunk also holds the cards, which reuse `src/ui/cards/` ([D-095](../decisions.md)).
-5. On demand: terminal chunk + VT323 font, on the first press of `>_` and at most 60 KB ([D-111](../decisions.md)); the ship cursor after the first paint, only where there is a mouse, at most 8 KB ([D-134](../decisions.md)); ambient audio after the first click; the real sky's code, star data and astronomy only when the visitor heads for `/sky` ([D-138](../decisions.md)).
+5. On demand: terminal chunk + VT323 font, on the first press of `>_` and at most 60 KB ([D-111](../decisions.md)); the ship cursor after the first paint, only where there is a mouse, at most 8 KB ([D-134](../decisions.md)); ambient audio after the first click; the real sky only when the visitor heads for `/sky` ([D-138](../decisions.md)), at most 120 KB, in three files: Tonight (what is up; also for the plain page and the terminal), the stars, and the screen.
 
 ## Folder structure
 
@@ -120,10 +120,10 @@ space-portfolio/
 │   ├── lib/               page metadata, JSON-LD, dates
 │   ├── terminal/          parser, file system, console UI, its font; loaded on demand, never imports universe/
 │   ├── cursor/            ship cursor: plain DOM and SVG, fetched after the first paint, never imports universe/
-│   ├── sky/               astronomy wrappers, catalogue loader
+│   ├── sky/               what is up tonight: formulas, places, star data, words; pure, never imports universe/
 │   ├── audio/             Web Audio helpers
 │   └── state/             zustand store, state machine
-├── public/                patch images, star data
+├── public/                patch images
 └── tests/                 unit, component, e2e
 ```
 
