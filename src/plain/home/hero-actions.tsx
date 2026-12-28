@@ -4,23 +4,30 @@
 // (when a destination is remembered, FR-032), >_ Terminal and a small plain view link, in that
 // keyboard order. Launch starts the warp into the System once the universe is ready (feature 003);
 // Terminal opens the console over the hero (feature 005). None of them changes the remembered view.
-import { useSyncExternalStore } from 'react'
+import { useSyncExternalStore, type MouseEvent } from 'react'
 import { Button } from '../../ui/button.tsx'
 import { Spark } from '../../ui/spark.tsx'
 import { readLast } from '../../state/journey-storage.ts'
 import { journeyStore } from '../../state/journey-store.ts'
 import { modeStore } from '../../state/mode-store.ts'
+import { pointerStore } from '../../state/pointer-store.ts'
 import { reducedMotion } from '../motion-preference.ts'
 import { switchToPlain } from '../switch-view.ts'
 import { TerminalButton } from '../terminal-button.tsx'
 
-function launch() {
+function launch({ detail }: MouseEvent) {
   // The warp (feature 003); reduced motion crossfades instead (motion.md › S1).
   if (modeStore().getState().universe === 'ready') {
     const journey = journeyStore().getState()
     // A second Launch during the warp ends it (contracts/flight-routes.md › During a warp).
     if (journey.phase === 'warping') window.dispatchEvent(new Event('sp:skip-warp'))
-    else journey.launch({ crossfade: reducedMotion() })
+    else {
+      const crossfade = reducedMotion()
+      const { leave, tell } = pointerStore().getState()
+      // Clicked, not pressed by a key: the visitor's rocket flies ahead and becomes the ship (D-132).
+      if (!crossfade && detail > 0 && journey.phase === 'hero') tell({ lead: leave() })
+      journey.launch({ crossfade })
+    }
     return
   }
   // The universe isn't showing: Projects, the plain stand-in (D-056). With no projects that

@@ -61,6 +61,7 @@ import type { Hole } from '../../state/pointer-store.ts'
 import { pickSpot, type ScreenSpot } from '../logic/pointing.ts'
 import { createRangeTracker, keepsRange, type Placed } from '../logic/range.ts'
 import { reticleOn, reticleToward } from '../logic/reticle.ts'
+import { SHIP_SCALE } from '../logic/ship-pose.ts'
 import { steerToward } from '../logic/steer.ts'
 import { LAYOUT } from './layout.ts'
 import { enters, longer, stepFall, stretch, thinner } from '../logic/trap.ts'
@@ -68,9 +69,10 @@ import { voidLines } from '../logic/void-lines.ts'
 import { buildScenery } from '../logic/world.ts'
 import { pullPointer, tellShip } from '../pointer-facts.ts'
 import type { Stage } from '../stage-driver.ts'
+import { warpShared } from '../warp/state.ts'
 import { systemSteps, type SystemWorld } from './assemble.ts'
 import { BODIES, type BodyId } from './bodies.ts'
-import { NOZZLE, SHIP_SCALE } from './ship.ts'
+import { NOZZLE } from './ship.ts'
 import { resetRuntime, showPointing, type PointingView } from './runtime.ts'
 import { createLabels, type Named } from './labels.ts'
 import { abandon, buildInSlices } from './slices.ts'
@@ -159,6 +161,7 @@ export function SystemScene({ tier, stage, labels, ink, onDrawn }: SystemScenePr
       const runtime = resetRuntime(startIn(area, placed))
       runtime.placed = placed
       const flight = runtime.flight
+      warpShared.heading = flight.heading
       const rig = createCameraRig()
       snapCamera(rig, journeyStore().getState().camera, flight)
       const labelLayer = labels.current

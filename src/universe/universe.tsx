@@ -36,7 +36,7 @@ import {
   type Warp,
 } from '../state/journey-store.ts'
 import { modeStore, useMode } from '../state/mode-store.ts'
-import type { Hole } from '../state/pointer-store.ts'
+import { pointerStore, type Hole } from '../state/pointer-store.ts'
 import { terminalStore } from '../state/terminal-store.ts'
 import { announce } from '../ui/announcer.tsx'
 import { s3Swap } from '../ui/s3-swap.ts'
@@ -54,6 +54,7 @@ import { driftAt, pointerInput, usedInput, type Input, type InputChoice } from '
 import { pullDistance, pullScale } from './logic/pull.ts'
 import { createCameraRig } from './observatory/camera-rig.ts'
 import { LAYOUT } from './observatory/layout.ts'
+import { createLead, sizeLead, stepLead, type Lead } from './logic/lead.ts'
 import { GLYPHS, advanceLoop, loopAt, type Phase } from './logic/loop.ts'
 import { createObservatory, type Observatory } from './observatory/scene.ts'
 import { createDiskFrame } from './logic/fall-path.ts'
@@ -568,6 +569,9 @@ function WarpDriver({
     swap.current = onSwap
   }, [onSwap])
   const painter = useRef<ReturnType<typeof createWarpPainter>>(null)
+  /** The visitor's own rocket, when it leads this launch (feature 008, D-132). */
+  const leader = useRef<Lead>(null)
+  const get = useThree((state) => state.get)
 
   useEffect(() => {
     const element = canvas.current
@@ -582,6 +586,8 @@ function WarpDriver({
       run = null
       warpShared.tilt = 0
       warpShared.skip = () => {}
+      if (leader.current) pointerStore().getState().tell({ lead: null })
+      leader.current = null
       unregister?.()
       unregister = null
       paint?.draw(null)
@@ -610,9 +616,18 @@ function WarpDriver({
       skip()
     }
     const start = (warp: Warp) => {
+      // Read first: `finish` forgets the rocket of a launch that is still being revealed.
+      const { lead } = pointerStore().getState()
       finish()
       const current = createWarp(warp.direction, warp.crossfade)
       run = current
+      warpShared.heading = null
+      if (lead && warp.direction === 'out' && !warp.crossfade) {
+        const { width, height } = get().size
+        leader.current = createLead(lead, store.getState().camera, width, height)
+        // The pointer has just hidden: its rocket is here in the same frame.
+        paint?.draw(warpFrame(current), leader.current)
+      }
       warpShared.skip = skip
       window.addEventListener('keydown', onKey, true)
       window.addEventListener('pointerdown', skip, true)
@@ -625,9 +640,12 @@ function WarpDriver({
             if (run !== current) return
             const frame = warpFrame(current)
             warpShared.tilt = frame.tilt
+            const lead = leader.current
+            if (lead) stepLead(lead, current, warpShared.heading)
             // The return runs the streaks backwards (the flight study).
             paint?.draw(
               current.direction === 'back' ? { ...frame, progress: 1 - frame.progress } : frame,
+              lead,
             )
           },
         },
@@ -646,10 +664,11 @@ function WarpDriver({
       finish()
       painter.current = null
     }
-  }, [canvas, ready, stage])
+  }, [canvas, get, ready, stage])
 
   useEffect(() => {
     painter.current?.resize(size.width, size.height, dpr)
+    if (leader.current) sizeLead(leader.current, size.width, size.height)
   }, [size, dpr])
 
   return null

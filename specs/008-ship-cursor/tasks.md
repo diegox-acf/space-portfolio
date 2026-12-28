@@ -81,15 +81,15 @@
 **Goal**: a click on Launch sends the visitor's own rocket through the warp, and it is the ship on the other side.
 **Independent test**: quickstart 23 to 29.
 
-- [ ] T030 [P] [US4] Write failing tests in `tests/unit/ship-pose.test.ts`, then `src/universe/logic/ship-pose.ts` (data-model.md › Ship pose, research R7 and R8): hull and side fins against the real model and camera, three views, four headings, five window sizes, within 4 px and 3°
-- [ ] T031 [P] [US4] Write failing tests in `tests/unit/lead.test.ts`, then `src/universe/logic/lead.ts` (data-model.md › Lead): no jump in 500 steps from the four corners and in every view, hold, skip, a late heading, a new window size
-- [ ] T032 [US4] `src/universe/warp/painter.ts` and `state.ts`: the led rocket with its flame and puffs, the stars' centre at 0.5 and 0.2, the drawing under the flash and gone at 30 % of it
-- [ ] T033 [US4] Without a lead every warp is drawn as before: the launch, the return and the trip match T001's pictures (FR-019)
-- [ ] T034 [US4] Write failing tests in `tests/component/hero.test.tsx` and `tests/unit/cursor-look.test.ts`, then the hand-over: a mouse click in `src/plain/home/hero-actions.tsx`, `Pointer store.leave` in `src/cursor/index.ts`, look rule 5 (contracts/launch.md › The launch). Keyboard, touch, switched off, forced colours, a crossfade and Continue flight launch as today
-- [ ] T035 [US4] The warp's driver in `src/universe/universe.tsx` leads the rocket to the ship: place from the remembered camera view, heading reported by `src/universe/system/scene.tsx` when it mounts, hold, skip, Back, failure and resize (contracts/launch.md › The launch; data-model.md › Lead › Ends); the warp's length, swap and hold don't change (FR-018)
-- [ ] T036 [US4] `tests/e2e/cursor-launch.spec.ts` for quickstart 23 to 29: one rocket at every step and the ship within 4 px and 3° in all three views (SC-007), the same length; then `tests/e2e/{launch,cameras,continue,switching,failure,void-trip}.spec.ts`
+- [X] T030 [P] [US4] Write failing tests in `tests/unit/ship-pose.test.ts`, then `src/universe/logic/ship-pose.ts` (data-model.md › Ship pose, research R7 and R8): hull and side fins against the real model and camera, three views, four headings, five window sizes, within 4 px and 3°
+- [X] T031 [P] [US4] Write failing tests in `tests/unit/lead.test.ts`, then `src/universe/logic/lead.ts` (data-model.md › Lead): no jump in 500 steps from the four corners and in every view, hold, skip, a late heading, a new window size
+- [X] T032 [US4] `src/universe/warp/painter.ts` and `state.ts`: the led rocket with its flame and puffs, the stars' centre at 0.5 and 0.2, the drawing under the flash and gone at 30 % of it
+- [X] T033 [US4] Without a lead every warp is drawn as before: the launch, the return and the trip match T001's pictures (FR-019)
+- [X] T034 [US4] Write failing tests in `tests/component/hero.test.tsx` and `tests/unit/cursor-look.test.ts`, then the hand-over: a mouse click in `src/plain/home/hero-actions.tsx`, `Pointer store.leave` in `src/cursor/index.ts`, look rule 5 (contracts/launch.md › The launch). Keyboard, touch, switched off, forced colours, a crossfade and Continue flight launch as today
+- [X] T035 [US4] The warp's driver in `src/universe/universe.tsx` leads the rocket to the ship: place from the remembered camera view, heading reported by `src/universe/system/scene.tsx` when it mounts, hold, skip, Back, failure and resize (contracts/launch.md › The launch; data-model.md › Lead › Ends); the warp's length, swap and hold don't change (FR-018)
+- [X] T036 [US4] `tests/e2e/cursor-launch.spec.ts` for quickstart 23 to 29: one rocket at every step and the ship within 4 px and 3° in all three views (SC-007), the same length; then `tests/e2e/{launch,cameras,continue,switching,failure,void-trip}.spec.ts`
 - [ ] T037 [US4] Look at it: photo rows of the launch in all three views, above all the turn at the end from above, which nobody has seen yet; show Diego
-- [ ] T038 [US4] Reviews, fixes, commit
+- [X] T038 [US4] Reviews, fixes, commit
 
 **Checkpoint**: all four stories work.
 

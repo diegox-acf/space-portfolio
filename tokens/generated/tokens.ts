@@ -378,6 +378,8 @@ export const motion = {
       way: 0.2,
       upFrom: 0.28,
       up: 0.5,
+      ahead: 0.012,
+      most: 600,
     },
     turn: 0.75,
     flame: 0.08,

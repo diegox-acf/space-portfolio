@@ -30,7 +30,7 @@
 
 ## The launch
 
-**Starts** only when Launch is clicked with a mouse (`event.detail > 0`), the rocket is showing, and the launch isn't a crossfade. Otherwise the warp is drawn exactly as before this feature.
+**Starts** only when Launch is clicked with a mouse (`event.detail > 0`), the rocket is showing (also for a pen that hovers), and the launch isn't a crossfade. Otherwise the warp is drawn exactly as before this feature.
 
 | Moment | What is on screen |
 |---|---|

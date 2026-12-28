@@ -16,6 +16,7 @@ const over = (under: Under, change: Partial<LookState> = {}): LookState => ({
   loading: false,
   inside: true,
   covered: false,
+  left: false,
   ship: false,
   reticle: false,
   level: false,
@@ -25,6 +26,15 @@ const over = (under: Under, change: Partial<LookState> = {}): LookState => ({
 const EVERYWHERE: Under[] = ['text', 'browser', 'control', 'sky', 'hero', 'page']
 
 describe('lookFor', () => {
+  test('after it left with the launch there is no pointer, but never no caret or no way back (rule 5)', () => {
+    for (const under of ['control', 'sky', 'hero', 'page'] as const) {
+      expect(lookFor(over(under, { left: true })), under).toBe('none')
+      expect(lookFor(over(under, { left: true, ship: true })), under).toBe('none')
+      expect(lookFor(over(under, { left: true, inside: false })), under).toBe('system')
+    }
+    expect(lookFor(over('text', { left: true }))).toBe('system')
+  })
+
   test('the rocket over the page, a control, the hero and the sky (rule 8)', () => {
     for (const under of ['page', 'control', 'hero', 'sky'] as const)
       expect(lookFor(over(under)), under).toBe('rocket')

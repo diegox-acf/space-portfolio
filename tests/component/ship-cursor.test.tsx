@@ -7,6 +7,7 @@ import { ShipCursor } from '../../src/plain/ship-cursor.tsx'
 import { modeStore } from '../../src/state/mode-store.ts'
 import { pointerStore } from '../../src/state/pointer-store.ts'
 import { resetTerminalStore, terminalStore } from '../../src/state/terminal-store.ts'
+import { motion } from '../../tokens/generated/tokens.ts'
 
 // contracts/pointer.md › When it exists; FR-006 to FR-008, FR-012.
 let path = '/about'
@@ -320,6 +321,76 @@ describe('the pointer itself', () => {
     } finally {
       vi.useRealTimers()
     }
+  })
+
+  describe('leaving with the launch (D-132)', () => {
+    const facts = () => pointerStore().getState()
+    const shown = () => html.dataset.cursor ?? 'system'
+    afterEach(() => facts().stop())
+
+    test('it hands over its place and angle, and hides in the same step', () => {
+      point('b')
+      expect(facts().leave()).toEqual({ x: 40, y: 30, angle: motion.cursor.rest })
+      expect(shown()).toBe('none')
+      // It has left: there is nothing to hand over twice.
+      expect(facts().leave()).toBeNull()
+    })
+
+    test('there is nothing to hand over when it is not showing', () => {
+      expect(facts().leave()).toBeNull()
+      point('input')
+      expect(facts().leave()).toBeNull()
+      point('p')
+      point('p', 'pointerdown', { pointerType: 'touch' })
+      expect(facts().leave()).toBeNull()
+      point('p')
+      cursor.stop()
+      expect(facts().leave()).toBeNull()
+    })
+
+    test('when it fails while leaving, Launch goes on without it (FR-007)', () => {
+      vi.useFakeTimers()
+      try {
+        point('b')
+        const broken = vi.spyOn(layer()!, 'removeAttribute').mockImplementation(() => {
+          throw new Error('no')
+        })
+        const toggled = vi.spyOn(layer()!, 'toggleAttribute').mockImplementation(() => {
+          throw new Error('no')
+        })
+        expect(facts().leave()).toBeNull()
+        expect(shown()).toBe('system')
+        expect(layer()).toBeNull()
+        expect(() => vi.runAllTimers()).toThrow('no')
+        broken.mockRestore()
+        toggled.mockRestore()
+      } finally {
+        vi.useRealTimers()
+      }
+    })
+
+    test('it comes back with the mouse, not with a page that changes under it', () => {
+      point('b')
+      facts().leave()
+      facts().tell({ ship: true, warp: true })
+      // The browser sends a movement when the page changes under a still mouse.
+      point('p')
+      expect(shown()).toBe('none')
+      point('p', 'pointermove', { clientX: 41 })
+      expect(shown()).toBe('mark')
+    })
+
+    test.each([
+      ['the 3D fails', () => facts().stop()],
+      ['a Back ends in the hero', () => facts().tell({ ship: false, warp: false })],
+    ])('when %s it is back at the mouse', (_, end) => {
+      point('b')
+      facts().leave()
+      facts().tell({ ship: true, warp: true })
+      expect(shown()).toBe('none')
+      end()
+      expect(shown()).toBe('rocket')
+    })
   })
 
   describe('in space (FR-013 to FR-015)', () => {

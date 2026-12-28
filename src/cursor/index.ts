@@ -3,7 +3,7 @@
 // (plain/ship-cursor.tsx). It listens and draws; it never blocks, captures or changes an input.
 import { onReducedMotionChange, reducedMotion } from '../plain/motion-preference.ts'
 import { modeStore } from '../state/mode-store.ts'
-import { pointerStore, type PointerState } from '../state/pointer-store.ts'
+import { pointerStore, type Handover, type PointerState } from '../state/pointer-store.ts'
 import { terminalStore } from '../state/terminal-store.ts'
 import { motion } from '../../tokens/generated/tokens.ts'
 import './cursor.css'
@@ -59,6 +59,8 @@ export function startCursor(): Cursor {
   /** The mouse went down on the sky and steers: it stays on the sky, wherever it goes. */
   let steering = false
   let covered = false
+  /** The rocket left with the launch; the mouse hasn't moved since. */
+  let left = false
   let look: Look = 'system'
   let docked = false
   /** The dialog the layer was last lifted above. */
@@ -78,6 +80,9 @@ export function startCursor(): Cursor {
     clearTimeout(timer)
     drawing.remove()
     root.removeAttribute('data-cursor')
+    pointerStore()
+      .getState()
+      .tell({ leave: () => null })
   }
   /** Whatever fails in here, the visitor has a pointer again (FR-007). */
   const guard =
@@ -126,7 +131,7 @@ export function startCursor(): Cursor {
     if (bars && (x >= bars.right || y >= bars.bottom)) under = 'browser'
     else under = sky ? 'sky' : base
     const level = !sky && within(bar, x, y)
-    const next = lookFor({ loading: loading(), inside, covered, ship, reticle, level, under })
+    const next = lookFor({ loading: loading(), inside, covered, left, ship, reticle, level, under })
     docked = next === 'rocket' && under === 'control'
     drawing.dock(docked)
     if (next !== look) {
@@ -144,6 +149,24 @@ export function startCursor(): Cursor {
       look = next
     }
     run()
+  }
+  /** For the 3D's frames and for Launch: an error in here must not reach them (FR-007). */
+  const decideSafely = () => {
+    try {
+      decide()
+    } catch (error) {
+      stop()
+      setTimeout(() => {
+        throw error
+      })
+    }
+  }
+  /** Launch takes the rocket along: the warp draws it from here on (contracts/launch.md › The launch). */
+  const leave = (): Handover | null => {
+    if (stopped || look !== 'rocket') return null
+    left = true
+    decideSafely()
+    return stopped ? null : { x, y, angle: rocket.angle }
   }
   const gone = guard(() => {
     steering = false
@@ -183,6 +206,8 @@ export function startCursor(): Cursor {
 
   const onMove = guard((event: PointerEvent) => {
     if (event.pointerType === 'touch') return gone()
+    // The browser also sends one when only the page under a still mouse has changed.
+    if (event.clientX !== x || event.clientY !== y) left = false
     x = event.clientX
     y = event.clientY
     movedAt = performance.now()
@@ -210,15 +235,10 @@ export function startCursor(): Cursor {
   const onFlight = (now: PointerState, before: PointerState) => {
     // The reticle comes and goes with the mouse, and moves no button.
     if (now.reticle === before.reticle) barMoved = true
+    // No ship to wait for any more: a Back, or a failure (FR-012).
+    if (before.ship && !now.ship) left = false
     again()
-    try {
-      decide()
-    } catch (error) {
-      stop()
-      setTimeout(() => {
-        throw error
-      })
-    }
+    decideSafely()
   }
   const onResize = () => {
     barMoved = true
@@ -268,6 +288,7 @@ export function startCursor(): Cursor {
       pointerStore().subscribe(onFlight),
       onReducedMotionChange(onCalm),
     )
+    pointerStore().getState().tell({ leave })
     drawing.calm(calm)
     again()
   }

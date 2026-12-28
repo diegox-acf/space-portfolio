@@ -12,7 +12,7 @@ One of `system`, `rocket`, `mark`, `none`. The first rule that applies wins:
 | 2 | The mouse hasn't moved yet, is outside the window, or the last input was a finger | `system` |
 | 3 | Over a text field or a part the browser draws (scrollbar, `<select>`, `<video>`) | `system` |
 | 4 | A dialog is open and the browser has no popovers | `system` |
-| 5 | The rocket has left with the launch, and the mouse hasn't moved since | `none` |
+| 5 | The rocket has left with the launch, and neither the mouse has moved nor the ship gone out of sight since (a Back, a failure) | `none` |
 | 6 | Over the sky, and the reticle shows (also for a destination's name, label or line) | `none` |
 | 7 | Over the sky, not level with the flight bar's buttons, and `ship` is true | `mark` |
 | 8 | Anything else | `rocket` |
@@ -32,7 +32,7 @@ One of `system`, `rocket`, `mark`, `none`. The first rule that applies wins:
 | `warp` | universe | A warp or S2's circle covers the page |
 | `hole` | universe | `{ x, y, reach }` in client px, or null; changed in place, so it costs nothing per frame |
 | `leave` | pointer | Hands the rocket over: `{ x, y, angle }`, or null when it isn't showing |
-| `lead` | hero's Launch, warp | The rocket the warp is drawing, or null |
+| `lead` | hero's Launch, warp | Where the rocket was that the warp is drawing, or null. Launch writes it before the journey starts; the warp clears it when it ends |
 
 `tell` writes and is heard only when something is new; `look` makes the pointer look again after any change of the flight, for a card or prompt under a still mouse.
 
@@ -87,9 +87,9 @@ All easing is scaled by the real time of the frame. **Reduced motion:** resting 
 
 ## Ship pose (`src/universe/logic/ship-pose.ts`)
 
-`shipPose(view, heading, width, height)` → `{ x, y, angle, length, span }`: the front of the hull on the screen in px, the direction, the length from there to the side fins' ends and the distance between their tips.
+`shipPose(view, heading, width, height)` → `{ x, y, angle, length, span }`: the front of the hull on the screen in px, the direction, the length from there to the back of the hull or the side fins' ends (whichever is farther), and the distance between the side fins' tips.
 
-It projects the hull's rings and the two side fins with the view's camera at rest. The lower fin and the flame don't count.
+It projects the hull's rings and the two side fins with the view's camera at rest. The lower fin and the flame don't count; the fins' thickness does. The model itself is built from the same numbers, which live here.
 
 **Rule:** the drawing ends with its nose at `x, y`, its length scale `length / 33` and its width scale `span / 30`.
 
@@ -102,12 +102,12 @@ It projects the hull's rings and the two side fins with the view's camera at res
 | Leaves along its nose | 0 → 0.46 | 130 px straight on, blended into the way to the ship's place |
 | Size | 0 → 0.55 → 1 | 1 → 2.7 → the ship's length and span |
 | Height | 0.5 → 1 | from 10 % of the screen's height below its place up to it |
-| Angle | 0.02 → 0.2 → 0.5 | its own → where it flies → up |
+| Angle | 0.02 → 0.2 → 0.28 → 0.5 | its own → where it flies → up; never faster than 600° a second, so it turns round without a jump where the way is opposite to its nose |
 | Turn to the ship's heading | 0.75 → 1 | around the middle of the body; nothing in the chase views |
 | Puffs | until 0.75 | one every 26 ms, gone in 520 ms |
 | Stars' centre | whole warp | 0.5 of the width, 0.2 of the height (0.7 and 0.32 without a lead) |
 | Flash | 0 → 0.3 of the flash | the drawing lies under it and fades |
 
-**Rules:** place, size and angle are continuous in `p`. While the warp holds, the values of `p = 1` stay and the flame keeps burning; a heading that arrives late is approached in 300 ms. A new window size recalculates the end.
+**Rules:** place, size and angle are continuous in `p`. While the warp holds, the values of `p = 1` stay and the flame keeps burning; a heading that arrives late is approached in 300 ms, but under the flash it counts at once. A new window size recalculates the end.
 
 **Ends:** under the flash; on a skip (at once at its end, under the flash); on Back or a failure (dropped, and the pointer returns where the mouse is).

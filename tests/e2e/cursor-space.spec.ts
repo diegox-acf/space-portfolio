@@ -109,12 +109,12 @@ test.describe('with a mouse', () => {
       await expect
         .poll(async () => (await stretch(page)).long)
         .toBeGreaterThan(1 + motion.cursor.pull.long * (1 - share) - 0.06)
+      // It turns and stretches together, but the last degrees can come a few frames later.
+      const toward = (Math.atan2(at.y - mouse.y, at.x - mouse.x) * 180) / Math.PI
+      await expect.poll(async () => apart((await stretch(page)).angle, toward)).toBeLessThan(3)
       const now = await stretch(page)
       expect(now.long).toBeGreaterThan(before)
       expect(now.wide).toBeLessThan(1)
-      expect(
-        apart(now.angle, (Math.atan2(at.y - mouse.y, at.x - mouse.x) * 180) / Math.PI),
-      ).toBeLessThan(3)
       const tip = await nose(page)
       expect(Math.hypot(tip.x - mouse.x, tip.y - mouse.y)).toBeLessThan(1)
       before = now.long

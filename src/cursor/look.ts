@@ -13,6 +13,8 @@ export interface LookState {
   inside: boolean
   /** A dialog lies above the rocket's layer (browsers without popovers). */
   covered: boolean
+  /** The rocket left with the launch, and the mouse hasn't moved since (D-132). */
+  left: boolean
   /** The visitor's ship is in sight. */
   ship: boolean
   /** The reticle shows. */
@@ -25,9 +27,10 @@ export interface LookState {
 
 /** The first rule that applies wins. Switched off, forced colours: this code doesn't run (rule 1). */
 export function lookFor(state: LookState): Look {
-  const { loading, inside, covered, ship, reticle, level, under } = state
+  const { loading, inside, covered, left, ship, reticle, level, under } = state
   if (loading || !inside) return 'system'
   if (under === 'text' || under === 'browser' || covered) return 'system'
+  if (left) return 'none'
   if (under !== 'sky') return 'rocket'
   if (reticle) return 'none'
   return ship && !level ? 'mark' : 'rocket'

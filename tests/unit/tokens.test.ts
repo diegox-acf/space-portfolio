@@ -218,7 +218,7 @@ describe('feature 02 motion tokens (data-model.md › New tokens, D-062)', () =>
       leave: { until: 0.46, straight: 130 },
       size: { at: 0.55, peak: 2.7 },
       rise: { from: 0.5, height: 0.1 },
-      angle: { from: 0.02, way: 0.2, upFrom: 0.28, up: 0.5 },
+      angle: { from: 0.02, way: 0.2, upFrom: 0.28, up: 0.5, ahead: 0.012, most: 600 },
       turn: 0.75,
       flame: 0.08,
       puffs: { until: 0.75, every: 26, gone: 520, behind: 34 },

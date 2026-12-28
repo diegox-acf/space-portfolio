@@ -3,7 +3,9 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { profile, taglineLine } from '../../content/index.ts'
 import { Hero } from '../../src/plain/home/hero.tsx'
+import { journeyStore } from '../../src/state/journey-store.ts'
 import { modeStore, resetModeStore } from '../../src/state/mode-store.ts'
+import { pointerStore } from '../../src/state/pointer-store.ts'
 import { resetTerminalStore, terminalStore } from '../../src/state/terminal-store.ts'
 import { VIEW_KEY, resetViewChoiceMemory, visit } from '../../src/state/view-choice.ts'
 
@@ -11,6 +13,8 @@ import { VIEW_KEY, resetViewChoiceMemory, visit } from '../../src/state/view-cho
 vi.mock('next/navigation', () => ({ usePathname: () => '/', useRouter: () => ({ push: vi.fn() }) }))
 
 const html = document.documentElement
+/** A click of a mouse (1), or of a key (0). */
+const press = (detail: number) => new MouseEvent('click', { bubbles: true, detail })
 
 function renderHome() {
   return render(
@@ -71,6 +75,54 @@ describe('Hero', () => {
     expect(Element.prototype.scrollIntoView).toHaveBeenCalled()
     expect(screen.getByRole('heading', { name: 'Projects' })).toHaveFocus()
     expect(localStorage.getItem(VIEW_KEY)).toBe('universe')
+  })
+
+  describe('Launch and the visitor’s rocket (feature 008, D-132)', () => {
+    const rocket = { x: 210, y: 545, angle: -125 }
+    const leave = vi.fn(() => rocket)
+    const launchButton = () => screen.getByRole('button', { name: 'Launch' })
+    beforeEach(() => {
+      leave.mockClear()
+      journeyStore().getState().reset()
+      pointerStore().getState().tell({ leave, lead: null })
+      renderHome()
+      act(() => {
+        modeStore().getState().start()
+        modeStore().getState().checked('high')
+        modeStore().getState().firstFrame()
+      })
+    })
+    afterEach(() => {
+      pointerStore()
+        .getState()
+        .tell({ leave: () => null, lead: null })
+      journeyStore().getState().reset()
+    })
+
+    test('a click takes it along, before the warp starts', () => {
+      let atStart: unknown
+      const stop = journeyStore().subscribe(
+        () => (atStart ??= pointerStore().getState().lead ?? 'none'),
+      )
+      act(() => void launchButton().dispatchEvent(press(1)))
+      stop()
+      expect(journeyStore().getState().phase).toBe('warping')
+      expect(atStart).toEqual(rocket)
+      // A second click only ends the warp.
+      act(() => void launchButton().dispatchEvent(press(1)))
+      expect(leave).toHaveBeenCalledOnce()
+    })
+
+    test('a key, and a launch without motion, leave it where it is', () => {
+      act(() => void launchButton().dispatchEvent(press(0)))
+      expect(journeyStore().getState().warp).toEqual({ direction: 'out', crossfade: false })
+      act(() => journeyStore().getState().reset())
+      html.setAttribute('data-motion', 'reduce')
+      act(() => void launchButton().dispatchEvent(press(1)))
+      expect(journeyStore().getState().warp).toEqual({ direction: 'out', crossfade: true })
+      expect(leave).not.toHaveBeenCalled()
+      expect(pointerStore().getState().lead).toBeNull()
+    })
   })
 
   test('Terminal is a button that asks for the terminal (feature 005)', async () => {

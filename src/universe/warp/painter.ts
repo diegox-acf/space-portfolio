@@ -2,12 +2,14 @@
 // black hole's bent light, the rocket climbing away, and the cream flash, drawn on the
 // `universe-warp` canvas as the flight study draws them. One flash per warp (motion.md: never
 // more than 3 a second). It reads `warpFrame()`; nothing here keeps time.
-import { palette } from '../../../tokens/generated/tokens.ts'
+import { motion, palette } from '../../../tokens/generated/tokens.ts'
 import { flameOf, ROCKET, type Shape } from '../../cursor/shapes.ts'
+import type { Lead } from '../logic/lead.ts'
 import { seeded } from '../logic/random.ts'
 import type { WarpFrame } from '../logic/warp.ts'
 
 const STREAKS = 340
+const { puffs: PUFFS, stars: AHEAD } = motion.lead
 const COLOURS = [palette.cream, palette.sun, palette.orange] as const
 const BENT: readonly [string, number][] = [
   [palette.orangeInk, 0.62],
@@ -25,8 +27,11 @@ interface Streak {
 export interface WarpPainter {
   /** Sizes the canvas for the stage (CSS px) and pixel ratio. */
   resize: (width: number, height: number, dpr: number) => void
-  /** Draws one frame, or clears once when there is nothing to draw. */
-  draw: (frame: WarpFrame | null) => void
+  /**
+   * Draws one frame, or clears once when there is nothing to draw. With a `lead`, the visitor's own
+   * rocket flies ahead in place of the one that climbs away (D-132).
+   */
+  draw: (frame: WarpFrame | null, lead?: Lead | null) => void
 }
 
 function pathOf({ d }: Shape): Path2D {
@@ -52,14 +57,34 @@ export function createWarpPainter(canvas: HTMLCanvasElement): WarpPainter | null
     ctx.fill(path)
     ctx.stroke(path)
   }
+  /** `turn` in radians. */
+  const rocketAt = (
+    x: number,
+    y: number,
+    turn: number,
+    long: number,
+    wide: number,
+    flame: number,
+  ) => {
+    ctx.save()
+    ctx.translate(x, y)
+    ctx.rotate(turn)
+    ctx.scale(long, wide)
+    ctx.lineJoin = 'round'
+    ctx.lineWidth = 2.2
+    ctx.strokeStyle = palette.ink
+    stamp(palette.orange, new Path2D(flameOf(flame)))
+    for (const [colour, path] of rocket) stamp(colour, path)
+    ctx.restore()
+  }
   let width = 1
   let height = 1
   let painted = true
 
-  const streaksAt = (p: number, drift: number) => {
+  const streaksAt = (p: number, drift: number, ahead: boolean) => {
     const u = Math.min(width, height)
-    const cx = width * 0.7
-    const cy = height * 0.32
+    const cx = width * (ahead ? AHEAD.x : 0.7)
+    const cy = height * (ahead ? AHEAD.y : 0.32)
     ctx.lineCap = 'round'
     ctx.lineWidth = ((1 + p * 2.4) * u) / 540
     ctx.globalAlpha = 0.3 + 0.7 * p
@@ -95,19 +120,33 @@ export function createWarpPainter(canvas: HTMLCanvasElement): WarpPainter | null
       ctx.arc(x, y, s * 0.42, 0, Math.PI * 2)
       ctx.fill()
     }
-    // The rocket climbs and shrinks into the distance.
-    const rs = (u / 540) * (2.2 - 1.8 * p)
-    ctx.save()
-    ctx.translate(width * (0.42 + 0.3 * p), height * (0.86 - 0.55 * p))
-    ctx.rotate(-1)
-    ctx.scale(rs, rs)
-    ctx.lineJoin = 'round'
-    ctx.lineWidth = 2.2
+    if (ahead) return
+    // The rocket climbs and shrinks into the distance. Its flame grows with the speed.
+    const size = (u / 540) * (2.2 - 1.8 * p)
+    const x = width * (0.42 + 0.3 * p)
+    const y = height * (0.86 - 0.55 * p)
+    rocketAt(x, y, -1, size, size, 17 + p * 20)
+  }
+
+  /** The visitor's rocket on its way to the ship, and the puffs behind it. */
+  const leadAt = (lead: Lead) => {
     ctx.strokeStyle = palette.ink
-    // Its flame grows with the speed.
-    stamp(palette.orange, new Path2D(flameOf(17 + p * 20)))
-    for (const [colour, path] of rocket) stamp(colour, path)
-    ctx.restore()
+    for (let i = 0; i < lead.puffs.length; i++) {
+      const { x, y, size, at } = lead.puffs[i]!
+      const age = (lead.clock - at) / PUFFS.gone
+      if (age >= 1) continue
+      ctx.globalAlpha = 1 - age
+      ctx.fillStyle = i % 2 ? palette.sun : palette.orange
+      ctx.lineWidth = 1.5 * size
+      ctx.beginPath()
+      ctx.arc(x, y, size * (3.4 + 3 * age), 0, Math.PI * 2)
+      ctx.fill()
+      ctx.stroke()
+    }
+    ctx.globalAlpha = lead.alpha
+    const turn = (lead.angle * Math.PI) / 180
+    rocketAt(lead.x, lead.y, turn, lead.long, lead.wide, 21 * lead.flame)
+    ctx.globalAlpha = 1
   }
 
   return {
@@ -121,7 +160,7 @@ export function createWarpPainter(canvas: HTMLCanvasElement): WarpPainter | null
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       painted = true
     },
-    draw: (frame) => {
+    draw: (frame, lead = null) => {
       const empty = !frame || (frame.wash <= 0 && frame.flash <= 0 && !frame.streaks)
       if (empty) {
         if (painted) ctx.clearRect(0, 0, width, height)
@@ -136,7 +175,9 @@ export function createWarpPainter(canvas: HTMLCanvasElement): WarpPainter | null
         ctx.fillRect(0, 0, width, height)
         ctx.globalAlpha = 1
       }
-      if (frame.streaks) streaksAt(frame.progress, frame.drift)
+      if (frame.streaks) streaksAt(frame.progress, frame.drift, lead !== null)
+      // Under the flash: over it, its outline and the ship's would show together (research R8).
+      if (lead && lead.alpha > 0) leadAt(lead)
       if (frame.flash > 0) {
         ctx.globalAlpha = Math.min(1, frame.flash)
         ctx.fillStyle = palette.cream
