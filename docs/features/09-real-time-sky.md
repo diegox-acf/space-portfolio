@@ -25,12 +25,12 @@ The landing page stays the black hole's: it keeps its made-up stars and only gai
 - Back: "Diegox" in the top bar, Esc, the observatory, or the browser's Back.
 
 **The screen**
-- Address `/sky`. Stars from edge to edge above the landing page's hill with its observatory, which stays beside the visitor while the sky turns behind it, and sinks out of the picture when they look up. No black hole, no name, no Launch.
+- Address `/sky`. Stars from edge to edge above the landing page's hill with its observatory, which stays beside the visitor while the sky turns behind it, and sinks out of the picture when they look up. The landing page's depth effect is off here ([D-145](../decisions.md)). No black hole, no name, no Launch.
 - Top bar as in flight: patch and "Diegox", `>_` Terminal, plain view. Bottom strip on the hill (U1): caption, "use my location", four arrow buttons with a small **compass** between them (F1), and the switches Constellations and Skills.
 - **Wide view** (V2): about 120° across on a laptop and 50° on a phone. Shapes stay true.
 
 **Location**
-- Default: a rough location guessed from the browser's **timezone** (a small timezone → city table). No permission prompt.
+- Default: a rough location guessed from the browser's **timezone** (our own small table, [D-141](../decisions.md)). No permission prompt.
 - Optional **"use my location"** button: the Geolocation API, used once in the browser; never sent anywhere or stored.
 - A small caption: "Tonight's sky from [city]" with the button.
 
@@ -78,7 +78,4 @@ Telescope zoom, deep-sky objects, choosing another place or time, a real-time sk
 
 ## Open questions
 
-| Question | Default |
-|---|---|
-| Which free public catalogue do we compile our star file from? | Wikidata's star data (public domain, CC0), used in both studies and checked against NASA's positions for the Moon and planets. The Yale catalogue's terms are unclear. Settled in the plan ([D-030](../decisions.md)); constellation lines are ours; credit the source in `colophon` |
-| Timezone → city table: build our own small one or use a package? | Our own small table of major cities per IANA zone |
+None. The stars come from Wikidata and the places from the time zone database ([D-141](../decisions.md)); the colophon credits both.

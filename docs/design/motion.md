@@ -56,7 +56,7 @@ Source of truth: `tokens/motion.json` (feature 01), exported to CSS custom prope
 | **S2 iris** | Gravity trap into `/dev/null` | The ship stretches like the hero's letters, then a black circle closes on the black hole; "garbage-collected"; it opens beside Earth ([D-117](../decisions.md)) |
 | **S3 poster swap** | Plain view ⇄ universe | One poster slides off as the other slides in |
 | **S4 halftone print-in** | Arrival from a shared link | The scene prints in over the page as growing halftone dots (1 s); the page shows between the dots until they join ([D-096](../decisions.md)) |
-| **S5 turn round** | Observatory ⇄ tonight's sky | The black hole and the name slide out on the left while the real sky comes in from the right; the hill with the observatory stays in place. 1.3 s in, a little quicker back. Reduced motion: a 250 ms crossfade ([D-140](../decisions.md)) |
+| **S5 turn round** | Observatory ⇄ tonight's sky | The black hole and the name slide out on the left while the real sky comes in from the right; the hill with the observatory stays in place, and the depth effect fades out: in the sky it is off ([D-145](../decisions.md)). 1.3 s in, a little quicker back. Reduced motion: a 250 ms crossfade ([D-140](../decisions.md)) |
 
 **Landing** ([D-087](../decisions.md), [D-095](../decisions.md)) — the camera swoops in for 2.2 s and the card opens at 72% of it; take-off reverses it in 1.3 s. Timetable in the `landing` and `framing` tokens, stepped by the frame driver.
 

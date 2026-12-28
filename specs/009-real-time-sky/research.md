@@ -92,6 +92,8 @@ This slows only the processor. The graphics part of a real phone still has to be
 
 **On a phone** the sky keeps the height of the hero's stage, so the address bar changes nothing.
 
+**The depth effect:** on the landing page the camera nudge moves the hill by up to 28 px. The nudge is multiplied by 1 minus the turn's number, so it has faded out when the sky is there ([D-145](../../docs/decisions.md)). On the landing page the sign's line follows the telescope's point on the screen.
+
 **Loop:** the name's loop pauses while it is out of the picture and goes on afterwards.
 
 ## R8 · Addresses
@@ -127,7 +129,7 @@ Together about 52 KB of 120 KB. Tonight is measured in parts (figures 3.1, zones
 
 They start to load when the visitor points at or focuses the sign or the observatory, presses it, arrives at `/sky`, or picks the sky in the autopilot. `date` and `cat sky` and the plain page load only the first.
 
-**The stars are a script, not a data file:** the browser caches it for good, a damaged file can't be half read, and no header changes. `pnpm check:size` gets a "Sky" line that finds the files by a marker, as for the terminal.
+**The stars are a script, not a data file:** the browser caches it for good, a damaged file can't be half read, and no header changes. `pnpm check:size` gets a "Sky" line that finds the files by a marker, as for the terminal. The star file has a marker of its own. The planets' formulas are shared with the solar system and may end up in a file of both: only files that carry one of the sky's markers have to stay out of the other lists.
 
 ## R11 · The sign
 
@@ -147,7 +149,7 @@ The sign is a normal link to `/sky`. A click with a modifier key is the browser'
 
 **Decision:** the browser's own location request, once per press: rough accuracy, a time limit, and a position up to ten minutes old is fine. The answer goes into a variable in memory and nowhere else. The page's security rules already allow it for the site itself.
 
-**After a refusal** the browser may answer every later press at once with "no". The message then says that it is blocked in the browser.
+**After a refusal** the browser may answer every later press at once with "no". The message then says that it is blocked in the browser. Both answers carry the same error, so the button first asks the browser for the permission's state, which shows no question; where the browser can't tell, it counts as refused.
 
 **Tests** watch every request, the storage and the address while a made-up position is given.
 

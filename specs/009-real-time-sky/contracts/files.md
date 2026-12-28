@@ -10,7 +10,7 @@
 | A plain page's first load | +0.5 KB | a few bytes | the same (131.2 KB on the landing page) |
 | The terminal | 60 KB | about 39 KB | the same (37.9 KB) |
 
-`check:size` also fails when a file of the sky is in a page's first load, in the universe's list of files, or in the solar system's.
+`check:size` also fails when a file that carries one of the sky's markers is in a page's first load, in the universe's list of files, or in the solar system's. A file shared with the solar system (the planets' formulas) may be in both; it counts for the sky.
 
 ## When the sky's files are asked for
 
@@ -29,7 +29,6 @@
 | Command | Does |
 |---|---|
 | `pnpm stars` | Asks Wikidata and the time zone database, and writes `src/sky/data/*.ts`. Run by hand; the results are committed. It sends a general program name and nothing about us |
-| `pnpm check:content` | Also: every stack category has a shape and a place in the sky |
 
 ## Generated files
 

@@ -1,6 +1,6 @@
 # Tasks: Real-time sky
 
-**Input**: design documents in `specs/009-real-time-sky/` (spec approved 2026-12-28, D-138 to D-140; plan approved 2026-12-28, D-141 to D-144)
+**Input**: design documents in `specs/009-real-time-sky/` (spec approved 2026-12-28, D-138 to D-140; plan approved 2026-12-28, D-141 to D-144; analysis fixes D-145)
 
 **Prerequisites**: [plan.md](./plan.md), [spec.md](./spec.md), [research.md](./research.md), [data-model.md](./data-model.md), [contracts/](./contracts/), [quickstart.md](./quickstart.md)
 
@@ -28,7 +28,7 @@
 - [ ] T007 Write failing tests in `tests/unit/sky-moment.test.ts`, then `src/sky/moment.ts` (data-model.md `Moment.time`, `Moment.why`): night, day, a sun that never sets, a sun that never rises, 22:00 on the device's clock with a place far away
 - [ ] T008 Write failing tests in `tests/unit/tonight.test.ts`, then `src/sky/tonight.ts`, `src/sky/words.ts` and `src/sky/index.ts` with its marker (data-model.md `Tonight.moon`, `Tonight.planets`, `Tonight.figures`, › In words): the eight phases, directions and heights, no planet up; and SC-003 for every place in the table at every hour of four days
 - [ ] T009 [P] Write failing tests in `tests/unit/sky-lens.test.ts`, then `src/universe/sky/lens.ts` (data-model.md › View › Lens; research R6): there and back within 0.01°, the angle between ten bright stars (SC-002), 120° and 50° across, true shapes in the middle, the horizon at the ridge
-- [ ] T010 [P] Write failing tests in `tests/unit/journey-store.test.ts`, then the phases `turning` and `sky` in `src/state/journey-store.ts` (data-model.md `Journey.turn`, `Journey.homeTo`, › the table of actions); every place that lists phases handles both: `underway` in `src/universe/universe.tsx`, `src/universe/logic/in-sight.ts`, `src/universe/terminal-port.ts`, `src/plain/enter-universe.tsx`
+- [ ] T010 [P] Write failing tests in `tests/unit/journey-store.test.ts`, then the phases `turning` and `sky` in `src/state/journey-store.ts` (data-model.md `Journey.turn`, `Journey.homeTo`, › the table of actions, K6, K8 and a page opened in the middle of a turn included); every place that lists phases handles both: `underway` in `src/universe/universe.tsx`, `src/universe/logic/in-sight.ts`, `src/universe/terminal-port.ts`, `src/plain/enter-universe.tsx`
 
 **Checkpoint**: for any place and moment the numbers are right, and the site looks as before.
 
@@ -39,17 +39,17 @@
 **Goes out together with US2**: an address without its page can't ship (plan › Build order).
 
 - [ ] T011 [US1] Write failing tests in `tests/unit/sky-turn.test.ts`, then `src/universe/turn.ts` (research R7): in, back, turned round in the middle, the short fade with reduced motion
-- [ ] T012 [US1] `src/universe/observatory/scene.ts` and `hill.ts`: everything behind the hill slides by a share of the stage and is hidden in the sky; the observatory's light; the tube's breath from where it leaves the dome, which stops the sway (FR-002, research R11); the hill can sink. Tests first in `tests/unit/observatory-ground.test.ts`: the hill's place is the same at both ends, the building doesn't move
+- [ ] T012 [US1] `src/universe/observatory/scene.ts` and `hill.ts`: everything behind the hill slides by a share of the stage and is hidden in the sky; the observatory's light; the tube's breath from where it leaves the dome, which stops the sway (FR-002, research R11); the depth effect fades out with the turn (D-145, research R7); the hill can sink. Tests first in `tests/unit/observatory-ground.test.ts`: the hill's place is the same at both ends, the building doesn't move
 - [ ] T013 [US1] The picture grows only at its right edge when the scrollbar goes (research R7): camera and lens, with tests in `tests/unit/observatory-ground.test.ts`; on a phone the sky keeps the height of the hero's stage
-- [ ] T014 [US1] `src/universe/sky/paint.ts` and `moon.ts`: stars by size, tint and tier, figure lines with gaps, the planets in the look of feature 04, the Moon with its lit side toward the sun, gentle twinkling; nothing below the horizon. Tests first in `tests/unit/sky-moon.test.ts` for the lit side from both halves of the world
-- [ ] T015 [US1] Write failing tests in `tests/unit/sky-load.test.ts`, then `src/universe/sky/load.ts` (data-model.md › Sky files): loads on pointing, focus or press; a press waits; Launch, the terminal, scrolling, Esc or another page forgets it; a failure can be tried again
-- [ ] T016 [US1] `src/universe/sky/index.ts` with its marker, and the sky's frame in `src/universe/universe.tsx`: the canvas behind the 3D one, the opening direction (data-model.md `View.front`), the time followed while it is open, planets once a minute; the name's loop, the hero's texts and its two canvases slide out, pause and come back; still under the terminal, in a hidden tab and with reduced motion; the canvas is given back on the hill
-- [ ] T017 [US1] Write failing tests in `tests/component/sky-sign.test.tsx`, then `src/universe/observatory/sign.tsx`, its empty place in `src/plain/home/hero.tsx` and its styles in `app/globals.css` (contracts/screen.md › The sign): a real link after the hero's buttons, the observatory for mouse and touch, "Loading the sky", clicks with a modifier key left alone
-- [ ] T018 [US1] Write failing tests in `tests/component/sky-hud.test.tsx`, then `src/universe/sky/hud.tsx` and `sky.css` (contracts/screen.md › The screen): bar, strip with the caption, the observatory as a way back, focus and announcements at both ends, what is up tonight for screen readers (the list in `src/plain/sky/tonight-text.tsx`, which T027 puts on the page too); the page behind is out of reach
+- [ ] T014 [US1] `src/universe/sky/paint.ts` and `moon.ts`: stars by size, tint and tier, figure lines with gaps, the planets in the look of feature 04, the Moon with its lit side toward the sun, each with its name (FR-007), the smaller one in front with its ink edge and the names apart when two stand close, gentle twinkling; nothing below the horizon. Tests first in `tests/unit/sky-moon.test.ts` for the lit side from both halves of the world
+- [ ] T015 [US1] Write failing tests in `tests/unit/sky-load.test.ts`, then `src/universe/sky-files.ts` (data-model.md › Sky files), part of the hero's files: loads on pointing, focus or press; a press waits; Launch, the terminal, scrolling, Esc or another page forgets it; a failure can be tried again
+- [ ] T016 [US1] `src/universe/sky/index.ts` with its marker, and the sky's frame in `src/universe/universe.tsx`: the canvas behind the 3D one, `src/universe/sky/view.ts` with the opening direction and height (data-model.md `View.front`, › `up`), the time followed while it is open, planets once a minute; the name's loop, the hero's texts and its two canvases slide out, pause and come back; still under the terminal, in a hidden tab and with reduced motion; the canvas is given back on the hill
+- [ ] T017 [US1] Write failing tests in `tests/component/sky-sign.test.tsx`, then `src/universe/observatory/sign.tsx`, its empty place in `src/plain/home/hero.tsx` and its styles in `app/globals.css` (contracts/screen.md › The sign): a real link after the hero's buttons, the line that follows the telescope, the observatory for mouse and touch, the breath only with visible focus, "Loading the sky", clicks with a modifier key left alone
+- [ ] T018 [US1] Write failing tests in `tests/component/sky-hud.test.tsx`, then `src/universe/sky/hud.tsx` and `sky.css` (contracts/screen.md › The screen): the bar from the start of the turn, the strip with the caption, the observatory as a way back, focus and announcements at both ends, what is up tonight for screen readers (the list in `src/plain/sky/tonight-text.tsx`, which T027 puts on the page too); the page behind is out of reach
 - [ ] T019 [US1] Write failing tests in `tests/unit/address.test.ts`, then K1 to K4 and K15 in `src/universe/address.ts` and `src/universe/logic/address.ts` (contracts/routes.md): the address follows on the way in and leads on the way back; the entry behind `/sky`
 - [ ] T020 [US1] K14 (contracts/routes.md; contracts/screen.md › When something fails): the page with its message and "try again", and the rest of the universe still running; an error while drawing takes the universe's own way out
 - [ ] T021 [US1] The terminal waits during the turn and holds the sky still, and the pointer is the rocket everywhere in the sky: `src/universe/terminal-port.ts`, `src/universe/pointer-facts.ts`, with tests in `tests/unit/terminal-port.test.ts` and `tests/component/pointer-facts.test.tsx`
-- [ ] T022 [US1] Write failing tests in `tests/unit/check-size.test.ts`, then the line "Sky" in `scripts/check-size.ts` (contracts/files.md › Sizes): 60 KB for the stars, 120 KB for all, in no page's first load, not in the universe's or the solar system's list
+- [ ] T022 [US1] Write failing tests in `tests/unit/check-size.test.ts`, then the line "Sky" in `scripts/check-size.ts` (contracts/files.md › Sizes): 60 KB for the stars, 120 KB for all, its marked files in no page's first load and not in the universe's or the solar system's list; the shared planets' formulas may be
 - [ ] T023 [US1] Compare the sizes with T001: hero +< 5 KB, every plain page +< 0.5 KB (SC-006)
 - [ ] T024 [US1] `tests/e2e/sky.spec.ts` for quickstart 3 to 12, 22 and 24, with the clock and the time zone set: ten stars at their pixels (SC-002), three cities (SC-001), nothing requested before the sign is pointed at, no permission question (SC-004), two equal pictures with reduced motion (SC-010), the hill's pixels before, during and after the turn
 - [ ] T025 [US1] Run the specs this touches: `tests/e2e/{hero,loading,launch,depth,motion,failure,switching,flight-routes,cursor,cursor-launch,cursor-space}.spec.ts`; fix what broke
@@ -78,7 +78,7 @@
 **Goal**: every direction and up to the top, by hand, buttons and keys, with a compass and names.
 **Independent test**: quickstart 15, 16 and 25.
 
-- [ ] T035 [P] [US3] Write failing tests in `tests/unit/sky-view.test.ts`, then `src/universe/sky/view.ts` (data-model.md `View.turn`, `View.up`, `View.lines`, `View.names`): once round without an end, a soft stop at the top, steps, the same direction after a resize
+- [ ] T035 [P] [US3] Write failing tests in `tests/unit/sky-view.test.ts`, then the rest of `src/universe/sky/view.ts` (data-model.md `View.turn`, `View.up`, `View.lines`, `View.names`): once round without an end, a soft stop at the top, steps, the same direction after a resize
 - [ ] T036 [US3] `src/universe/sky/look.ts`: drag and swipe that follow the hand and glide on, arrow keys, two fingers left to the browser; with reduced motion no glide and no slide (FR-016, FR-017, FR-030), with tests in `tests/component/sky-hud.test.tsx`
 - [ ] T037 [US3] The arrow buttons and `src/universe/sky/compass.ts` in `hud.tsx`, with the announcements (contracts/screen.md › The screen), tests first; 44 px on touch
 - [ ] T038 [US3] Looking up: the hill, the observatory's area and the strip's ground in `src/universe/universe.tsx`, `hud.tsx` and `sky.css`; the strip stays in place
@@ -94,7 +94,7 @@
 **Independent test**: quickstart 17.
 
 - [ ] T042 [P] [US4] Write failing tests in `tests/unit/sky-skills.test.ts`, then `src/universe/sky/skills.ts` (data-model.md `Skill figure.category`, `Skill figure.items`, `Skill figure.shape`, `Skill figure.where`; research R14): every item once, in its category and tier; no two labels overlap at both sizes, with the real content and a longer list; three groups in view at first on a laptop, two on a phone (SC-011, FR-023)
-- [ ] T043 [US4] `scripts/check-content.ts` and `content/check.ts`: a category without a shape or a place stops the build and is named, with a test in `tests/unit/content-check.test.ts`
+- [ ] T043 [US4] The places in `src/universe/sky/skills.ts` are typed by the content's list of categories, so a new category without a place doesn't compile; more items than the study's shapes continue the figure (research R14), with a test in `tests/unit/sky-skills.test.ts`
 - [ ] T044 [US4] Draw them in `src/universe/sky/paint.ts` (✦ with an ink edge, three sizes, `orange` joins) and add the Skills switch to `hud.tsx`: turning one switch on turns the other off, both may be off (FR-022); the figures are read to screen readers
 - [ ] T045 [US4] Quickstart 17 in `tests/e2e/sky-look.spec.ts`; look at it against the study; reviews, fixes, commit
 - [ ] T046 [US4] **Gate:** push with Diego's OK; Diego tries looking around and the skills on the preview
@@ -106,7 +106,7 @@
 **Goal**: exact on request, and nothing leaves the page.
 **Independent test**: quickstart 18 and 19.
 
-- [ ] T047 [P] [US5] Write failing tests in `tests/unit/sky-place.test.ts`, then the exact location in `src/sky/place.ts` (data-model.md › The exact location's states): rough accuracy, the time limit, one question per press, kept for the visit
+- [ ] T047 [P] [US5] Write failing tests in `tests/unit/sky-place.test.ts`, then the exact location in `src/sky/place.ts` (data-model.md › The exact location's states): the permission's state read first (research R13), rough accuracy, the time limit, one question per press, kept for the visit
 - [ ] T048 [US5] Write failing tests in `tests/component/location-button.test.tsx`, then `src/plain/sky/location-button.tsx` in the strip and on the page (contracts/screen.md › "use my location"): every answer and its message, not offered without the browser's support; the sign, the caption and the sky follow
 - [ ] T049 [US5] Quickstart 18 and 19 in `tests/e2e/sky-words.spec.ts`: allow, refuse, ignore, block, with every request, stored value and address recorded (SC-004)
 
@@ -118,8 +118,8 @@
 **Independent test**: quickstart 20 and 21.
 
 - [ ] T050 [US6] Write failing tests in `tests/unit/terminal-commands.test.ts` and `tests/component/terminal-console.test.tsx`, then `date` and `cat sky` (contracts/tonight.md › The terminal; research R12): `src/terminal/commands.ts`, `tree.ts`, `place-text.ts`, `session.ts`, `console.tsx`; the date at once, the summary in the same block, the date alone when the file fails; `ls`, Tab and `help`
-- [ ] T051 [US6] `open sky`, K16 to K19 (contracts/routes.md), tests first in `tests/unit/terminal-port.test.ts`: `src/universe/terminal-port.ts`; `open` for another place from inside the sky
-- [ ] T052 [US6] "Tonight's sky" as the last entry in `src/universe/system/hud/autopilot.tsx` and the trip that ends in the sky (K11, K12; data-model.md `Journey.homeTo`; research R9): `src/universe/address.ts`, `src/universe/universe.tsx`; the return waits for the sky's first picture, and ends at the hill if it fails. Tests first in `tests/component/autopilot-menu.test.tsx` and `tests/unit/journey-store.test.ts`
+- [ ] T051 [US6] `open sky`, K16 to K19 (contracts/routes.md), tests first in `tests/unit/terminal-port.test.ts`: `src/universe/terminal-port.ts`, `src/universe/address.ts`; `open` for another place from inside the sky, whose `/system` is added after `/sky`
+- [ ] T052 [US6] "Tonight's sky" as the last entry in `src/universe/system/hud/autopilot.tsx` and the trip that ends in the sky, also by Back or Forward (K11, K12, K20; data-model.md `Journey.homeTo`; research R9): `src/universe/address.ts`, `src/universe/universe.tsx`; the return waits for the sky's first picture, and ends at the hill if it fails. Tests first in `tests/component/autopilot-menu.test.tsx` and `tests/unit/journey-store.test.ts`
 - [ ] T053 [US6] Quickstart 20 and 21 in `tests/e2e/sky-words.spec.ts` and `sky-routes.spec.ts`; then `tests/e2e/{terminal,terminal-phone,terminal-travel,autopilot,landing}.spec.ts`
 - [ ] T054 [US6] Reviews of US5 and US6, fixes, commit
 
@@ -131,9 +131,9 @@
 - [ ] T056 Measure: `pnpm check:size` against T001 (SC-006); frame rate during the turn and ten seconds of looking around, on the test laptop (SC-007); ten trips in and back without more memory, and the loop still runs (SC-008, in `tests/e2e/sky.spec.ts`)
 - [ ] T057 Access: axe on the landing page, the sky and the page at both sizes, 400 % zoom, contrast over the brightest parts, everything by keyboard, long city names (SC-012, FR-031), in `tests/e2e/sky.spec.ts`
 - [ ] T058 Final reviews in parallel (code, accessibility, performance), fixes, then the browser tests' own review; commit
-- [ ] T059 Docs: the list in plan.md › Docs to update, the size check in `specs/001-plain-view/contracts/commands.md`, the acceptance list in `docs/features/09-real-time-sky.md`, and the status lines and commands in `CLAUDE.md` and `docs/README.md`
+- [ ] T059 Docs: the list in plan.md › Docs to update, the sky's size limit in `docs/engineering/quality.md`, the size check in `specs/001-plain-view/contracts/commands.md`, the acceptance list in `docs/features/09-real-time-sky.md`, and the status lines and commands in `CLAUDE.md` and `docs/README.md`
 - [ ] T060 `/speckit-converge`
-- [ ] T061 The full browser run, on GitHub with the pull request (D-122), and Lighthouse on the preview against the live site; push and pull request with Diego's OK
+- [ ] T061 The full browser run, on GitHub with the pull request (D-122), and Lighthouse on the preview: `/sky` shows in under 2.0 s on a phone and shifts by less than 0.05, the other pages as on the live site; push and pull request with Diego's OK
 - [ ] T062 Diego's check: the sky against the real one or a planetarium program (SC-013), once more on a phone, and approval
 
 ## Dependencies
@@ -141,7 +141,7 @@
 - Setup → Foundational → US1 → US2 → gate. T005 needs T003 and T004; T007 needs T005 and T006; T008 needs T007.
 - US1: T012 needs T011; T013 needs T009 and T012; T014 needs T005 and T009; T016 needs T010 to T015; T017 needs T006, T012 and T015; T018 needs T008 and T016; T019 needs T010 and T016; T020 needs T015 and T019; T021 needs T016; T023 needs T022; T024 to T026 need everything before them.
 - US2: T027 needs T008; T030 needs T016 and T029; T031 needs T019 and T027. T020's page exists only with T027, so its browser test runs in T032.
-- US3 needs the gate T034 (what draws the stars is settled there): T036 to T038 need T035. US4 needs T035 for the switch and T039 for the labels. US5 needs T018 and T027. US6 needs T008 and T019.
+- US3 needs the gate T034 (what draws the stars is settled there): T036 to T038 need T035. T042 needs T009 only; T044 needs T035 for the switch and T039 for the labels. US5 needs T018 and T027. US6 needs T008 and T019.
 - US5 and US6 don't depend on US3 or US4.
 - **MVP**: US1 with US2. Every later story can be shown on its own.
 

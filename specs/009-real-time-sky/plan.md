@@ -2,7 +2,7 @@
 
 **Branch**: `009-real-time-sky` | **Date**: 2026-12-28 | **Spec**: [spec.md](./spec.md)
 
-**Status**: Approved by Diego on 2026-12-28
+**Status**: Approved by Diego on 2026-12-28; analysis fixes with D-145
 
 ## Summary
 
@@ -87,12 +87,13 @@ src/universe/observatory/
 ├── sign.tsx                        the sign, its line, the observatory's area
 ├── scene.ts, hill.ts               slide, sink, light, breath
 src/universe/sky/                   loaded on demand
-├── index.ts, load.ts               marker; waits, cancels, fails
+├── index.ts                        marker
 ├── lens.ts, view.ts, look.ts       projection; direction; drag, keys, buttons
 ├── paint.ts, moon.ts, names.ts     the drawing
 ├── skills.ts                       the skill figures
 └── hud.tsx, compass.ts, sky.css    bar, strip, announcements
-src/universe/turn.ts                the turn's clock
+src/universe/turn.ts                the turn's clock (hero's files)
+src/universe/sky-files.ts           loads the sky: waits, cancels, fails (hero's files)
 ```
 
 **Touched:** `universe.tsx` (the sky's frame, the turn, S4 with two canvases), `address.ts`, `print-in.ts`, `terminal-port.ts`, `pointer-facts.ts`, the autopilot menu, `journey-store.ts`, `start-decision.ts`, `universe-gate.tsx`, `loader.ts` (no solar system files for `/sky`), `enter-universe.tsx`, the hero (an empty place for the sign), the terminal (`date`, `cat sky`, tree, help), the map page, the site map, the colophon, `check-size.ts`, `tokens/motion.json`.
@@ -141,6 +142,6 @@ At the end: `docs/engineering/quality.md` (measured sizes), `docs/design/motion.
 | A real phone draws the 2D sky more slowly than the test here | Checked at the stop after step 3, before anything builds on it. Then R5's two ways out |
 | The hill moves a little when the turn starts or ends | R7; a test compares its pixels before, during and after |
 | The turn touches the name loop, the hero's layers and the address at once | Built before anything else of the screen; the existing hero, launch and address specs run after it |
-| Skill labels overlap when the content changes | A test with the real and a longer list; the content check names the category |
+| Skill labels overlap when the content changes | A test with the real and a longer list; a new category without a place doesn't compile |
 | Wikidata changes or can't be reached | Nothing depends on it after the file is made; the file is in the repo |
 | A browser reports a time zone we don't know | Greenwich, and the caption says so |

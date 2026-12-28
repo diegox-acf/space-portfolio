@@ -18,7 +18,8 @@ Adds to [feature 04's rules](../../004-landing-and-cards/contracts/routes.md); t
 | K12 | **Back from there** | `/system`, as going back there from the landing page today | – |
 | K13 | **Another page opened from the sky** | S3 to that page; the sky ends. Back shows the plain page at `/sky` (K5) | +1 |
 | K14 | **The sky's files fail** | `/sky` is added if it isn't the address, and its page shows with the message | +1 or 0 |
-| K15 | **Several quick presses** | Only the last address counts (rule 11) | – |
+| K15 | **Several quick presses** | Only the last address counts (rule 11). A page opened in the middle of a turn ends it | – |
+| K20 | **Back or Forward to `/sky`** while the flight shows | As K11 without a new entry: a card closes first, a trip between the areas ends first, then the usual return, which ends in the sky. With a page showing (the flight is paused): the plain page at `/sky` | – |
 
 **`open` in the terminal** ([overlay.md](../../005-terminal/contracts/overlay.md)), for `/sky`:
 
@@ -29,7 +30,7 @@ Adds to [feature 04's rules](../../004-landing-and-cards/contracts/routes.md); t
 | K18 | The sky | `› YOU ARE HERE` | Closes |
 | K19 | A plain page | `› OPENING /sky` | The plain page |
 
-And from the sky to another place: `open /about` does what it does over the hero (O13). `/system` is then added behind `/sky`, so the Observatory button in the flight pushes `/` and doesn't go back.
+And from the sky to another place: `open /about` does what it does over the hero (O13). `/system` is then added after `/sky`, so the Observatory button in the flight pushes `/`, and Back is K20.
 
 **Page:** title "Tonight's sky", canonical `/sky`, in `sitemap.xml` and on the map page. It has the same header, footer and "Enter the universe" as a destination's page. `/sky` isn't a destination: it isn't in "Continue flight", the missions or the land prompt.
 
@@ -37,4 +38,4 @@ And from the sky to another place: `open /about` does what it does over the hero
 
 ## Tests
 
-`tests/unit/address.test.ts` and `tests/unit/journey-store.test.ts` (K1 to K4, K11, K15 as tables), `tests/e2e/sky-routes.spec.ts` (K1 to K19, at laptop and phone size).
+`tests/unit/address.test.ts` and `tests/unit/journey-store.test.ts` (K1 to K4, K11, K15, K20 as tables), `tests/e2e/sky-routes.spec.ts` (K1 to K20, at laptop and phone size).

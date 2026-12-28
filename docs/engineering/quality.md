@@ -31,8 +31,8 @@ The rules every feature must meet. They feed the Spec Kit constitution and each 
 |---|---|
 | Tab / Shift+Tab | Move through controls |
 | Enter / Space | Activate |
-| Esc | Close card / terminal / menu; skip warp |
-| W A S D / arrows | Fly |
+| Esc | Close card / terminal / menu; skip warp; leave the sky |
+| W A S D / arrows | Fly; in the sky, the arrows look around |
 | Shift | Boost |
 | E | Land |
 | F | Autopilot |

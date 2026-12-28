@@ -39,7 +39,7 @@ Phase 1 of [plan.md](./plan.md). Values marked "study" are those of the picked r
 
 **Kept** in a variable for the visit. Never in storage, an address, a log or a request (FR-025).
 
-**The exact location's states:** `idle` → `asking` → `on`, or back to `idle` with a reason (`refused`, `failed`, `timeout`). A second press while asking does nothing. `none` when the browser has no location: the button isn't shown.
+**The exact location's states:** `idle` → `asking` → `on`, or back to `idle` with a reason (`refused`, `blocked`, `failed`, `timeout`). `blocked`: the browser already said no before the press. A second press while asking does nothing. `none` when the browser has no location: the button isn't shown.
 
 ## Moment (`src/sky/moment.ts`)
 
@@ -73,7 +73,7 @@ What is up for a place and a moment. The sky, the page, the terminal and the scr
 |---|---|---|
 | `front` | direction | The side where the Moon and planets cross the sky: 180 in the north, 0 in the south; on the equator 180 |
 | `turn` | number | Added to `front`; no end, so a full turn is 360 |
-| `up` | 0 to the top | The middle of the view goes from the opening height to 82 |
+| `up` | 0 to 82 minus the opening height | Added to the opening height, which is the one that puts the horizon on the hill's ridge (study) |
 | `lines` | `figures`, `skills` or `none` | One value, so both can't be on. Starts at `figures` |
 | `names` | 0 to 1 | Rises while the view moves, falls after it rests |
 
@@ -90,7 +90,7 @@ From `content/stack.ts`, one per category that has items.
 | `category` | Its label from `src/lib/labels.ts`, in capitals above the figure |
 | `items` | Name and tier, in the content's order |
 | `shape` | By the number of items (R14) |
-| `where` | By the category's position in the list, spread round the visitor (study); the first three are in view on a laptop, the first two on a phone |
+| `where` | One place per category, typed by the content's list of categories, spread round the visitor (study); the first three are in view on a laptop, the first two on a phone |
 
 **Star:** a four-pointed ✦ with an ink edge, in three sizes by tier. Real stars are round.
 
@@ -114,15 +114,16 @@ Two new phases and two new fields. `scene` stays `observatory` in both.
 | `turning` | `turnBack` | `turning`, `out`, from the same place |
 | `turning`, `out` | `turnIn` | `turning`, `in`, from the same place |
 | `turning` | `turned` | `sky` or `hero` |
+| `turning` | `leaveSky` (the address left for another page) | `hero`, while hidden |
 | `sky` | `turnBack` | `turning`, `out` |
 | `flying`, `approaching` | `returnToHero({ to: 'sky' })` | `returning`, then `sky` |
-| `hero`, before the first picture | `printSky` | `printing`, then `sky` |
+| `hero` or `parked`, with a page showing (K6, K8) | `printSky` | `printing`, then `sky`; a paused flight ends |
 | `sky` | `leaveSky` (another page opened) | `hero`, while hidden |
 | `sky` | `continueFlight` (`open /about` in the terminal) | `warping`, as from `hero` |
 
 Every other action does nothing in the two new phases. `launch` works only in `hero`, as today.
 
-## Sky files (`src/universe/sky/load.ts`)
+## Sky files (`src/universe/sky-files.ts`, part of the hero's files)
 
 `none` → `loading` → `ready`, or `failed` → `loading` at the next try.
 
@@ -136,10 +137,12 @@ Every other action does nothing in the two new phases. `launch` works only in `h
 | `turnOut` | 1040 ms | study |
 | `breath` | 1600 ms | D-140 |
 | `breathSize` | 0.07 | D-140 |
-| `step` | 450 ms | how long a button's step slides |
-| `namesRest` | 1200 ms | how long names stay after the view rests |
+| `step` | 480 ms | study: how long a button's step slides |
+| `glide` | 220 ms | study: how fast the view slows down after a drag |
+| `namesRest` | 1800 ms | study: how long names stay after the view rests |
+| `twinkle` | 0.14, for stars down to magnitude 4.2, over 700 and 1130 ms | study |
 | `lensLaptop`, `lensPhone` | 120, 50 | D-139 |
 | `top` | 82 | study |
 | `locationWait` | 15 s | R13 |
 
-`step`, `namesRest` and `locationWait` are starting values to try on the built page. Colours: `cream`, `sun`, `orange`, `ink` and the planets' colours of feature 04. No new ones.
+`locationWait` is a starting value to try on the built page. Colours: `cream`, `sun`, `orange`, `ink` and the planets' colours of feature 04. No new ones.

@@ -192,10 +192,10 @@ A visitor types `date` in the terminal and gets the date, the Moon's phase and t
 **The way in and back**
 
 - **FR-001**: The landing page MUST show a printed sign on a line to the telescope, with "Tonight's sky" and the visitor's city. The sign and the observatory MUST both lead to the sky; the sign MUST be a real link to `/sky` that also works by keyboard, by touch and in a new tab.
-- **FR-002**: While the visitor points at the sign or the observatory, or the sign has the focus, the observatory MUST light up and the telescope's tube MUST grow and shrink a little from where it leaves the dome, and settle when they leave. The tube MUST stay aimed where it is, and the building MUST NOT move.
-- **FR-003**: Going in MUST turn the view from the black hole to the real sky in one movement, while the hill with the observatory stays in place, on both screens the same one. Going back MUST be the same turn reversed, by "Diegox", the observatory, Esc and the browser's Back.
+- **FR-002**: While the visitor points at the sign or the observatory, or the sign has the visible keyboard focus, the observatory MUST light up and the telescope's tube MUST grow and shrink a little from where it leaves the dome, and settle when they leave. The tube MUST stay aimed where it is, and the building MUST NOT move.
+- **FR-003**: Going in MUST turn the view from the black hole to the real sky in one movement, while the hill with the observatory stays in place, on both screens the same one. In the sky the landing page's depth effect MUST be off ([D-145](../../docs/decisions.md)). Going back MUST be the same turn reversed, by "Diegox", the observatory, Esc and the browser's Back.
 - **FR-004**: The rest of the landing page (the black hole, the name loop, its made-up sky, the actions, the loading screen and the sections below) MUST stay as it is. The sign MUST NOT cover or touch any of it, on a laptop or a phone.
-- **FR-005**: `/sky` MUST behave as the site's other addresses do: Back and Forward, a reload, and a shared link that shows the page first and prints the sky over it without interrupting a reader.
+- **FR-005**: `/sky` MUST behave as the site's other addresses do: Back and Forward, a reload, and a shared link that shows the page first and prints the sky over it without interrupting a reader. Back or Forward to it from the flight MUST fly the ship home, to the sky.
 
 **The sky**
 
@@ -302,7 +302,7 @@ Everything in this feature is there. The sign sits left of the telescope, betwee
 - Feature 03 and 04: the trip back to the hill, the autopilot, addresses and arriving by link, and how the planets and the Moon look in the solar system, so that they are recognisable here.
 - Feature 05: the terminal, its places and its `date` command.
 - Feature 08: the ship cursor.
-- Decisions: [D-019](../../docs/decisions.md), D-030, D-048, D-071, D-084, D-096, D-110, D-131, D-138, D-139 and D-140.
+- Decisions: [D-019](../../docs/decisions.md), D-030, D-048, D-071, D-084, D-096, D-110, D-131, D-138, D-139, D-140 and D-145.
 
 ## Out of Scope
 

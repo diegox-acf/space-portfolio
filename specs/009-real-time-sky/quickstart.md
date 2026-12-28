@@ -32,7 +32,7 @@ Browser tests set the clock (`page.clock`), the time zone and, for US5, a made-u
 | 17 | Skills on, at laptop and phone size, all the way round | Every tool once; no label covers another | US4, SC-011 |
 | 18 | "use my location": allow, refuse, ignore, block | Contract › "use my location" | US5 |
 | 19 | During 18, record requests, storage and addresses | No coordinate anywhere | SC-004 |
-| 20 | `date`, `cat sky`, `open sky` over the hero, flight, a card, a page and the sky | Contract › The terminal, K16 to K19 | US6 |
+| 20 | Back to `/sky` from the flight, reached by `open /about` in the sky; `date`, `cat sky`, `open sky` over the hero, flight, a card, a page and the sky | Contract › The terminal, K16 to K20 | US6 |
 | 21 | "Tonight's sky" in the autopilot | The return ends in the sky | K11 |
 | 22 | Reduced motion: in, back, look, wait ten seconds | Fades; at once; two equal pictures | SC-010 |
 | 23 | axe on the landing page, the sky and the page; 400 % zoom; Tab through | No violations; everything reachable | SC-012 |

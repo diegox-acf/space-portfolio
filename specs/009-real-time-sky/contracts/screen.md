@@ -11,7 +11,8 @@
 ```
 
 - It shows once the universe is ready, as Launch does, and not in plain view. In the Tab order it comes after the hero's buttons.
-- **Pointed at or focused** (the sign, or the observatory with a mouse): the observatory lights up, the sign gets brighter, the tube breathes, and the sky's files start to load. Leaving settles the tube.
+- **Pointed at or focused** (the sign, or the observatory with a mouse): the observatory lights up, the sign gets brighter, the tube breathes, and the sky's files start to load. Leaving settles the tube. Focus counts only while it is visible, so coming back with the mouse or a finger leaves the tube at rest.
+- **The line** ends at the telescope and follows it when the depth effect moves the hill.
 - **Pressed:** the turn. While the files load, the sign reads "Loading the sky" and has `aria-busy="true"`; a second press changes nothing.
 - **After "use my location"** it reads "over your location →".
 - A click with Ctrl, Cmd, Shift or the middle button is the browser's.
@@ -21,8 +22,8 @@
 | Moment | On screen |
 |---|---|
 | Start | The page goes to its top and stops scrolling. Nothing jumps sideways when the scrollbar goes |
-| While it runs | The black hole, the made-up sky, the name, the tagline and the buttons slide left; the real sky comes from the right; the hill, the dome, the mast and the dish stand still. The bar and the strip aren't there yet |
-| End, going in | The bar and the strip show, the focus is on the sky, "Tonight's sky from Madrid" is announced |
+| While it runs | The black hole, the made-up sky, the name, the tagline and the buttons slide left; the real sky comes from the right; the hill, the dome, the mast and the dish stand still, and the depth effect fades out (D-145). The bar is there from the start; the strip isn't yet |
+| End, going in | The strip shows, the focus is on the sky, "Tonight's sky from Madrid" is announced |
 | End, going back | The name's loop goes on, the focus is on the sign, "Observatory" is announced |
 
 - Esc or "Diegox" in the middle turns back from there.
@@ -35,7 +36,7 @@
 <div class="sky-hud" data-lines="figures">
   <header class="flight-bar">Diegox · >_ Terminal · plain view</header>
   <div id="sky-area" class="sky-area" tabindex="0" role="group" aria-label="Tonight's sky" aria-describedby="sky-help"></div>
-  <button class="sky-home" tabindex="-1" aria-hidden="true"></button>      <!-- the observatory -->
+  <span class="sky-dome" aria-hidden="true"></span>      <!-- the observatory, for mouse and touch -->
   <section class="sky-strip" aria-label="Sky controls">
     <p class="sky-caption">Tonight's sky from Madrid <small>The sun is up; showing tonight at 22:00</small></p>
     <button>use my location</button>
@@ -50,7 +51,7 @@
 |---|---|
 | Drag, swipe | Turns and looks up; the sky follows the hand, and glides on a little when it is let go |
 | Arrow keys on the sky, arrow buttons | One step: 30° sideways, 20° up or down |
-| Esc, "Diegox", the observatory | Back to the hill |
+| Esc, "Diegox", the observatory | Back to the hill. A press on the observatory that moves is a drag |
 | Ctrl + backtick, `>_` | The terminal; the sky holds still behind it |
 | Two fingers | The browser's own zoom |
 

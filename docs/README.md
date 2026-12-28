@@ -79,5 +79,5 @@ In short: feature doc → spec → plan → tasks → code → converge → revi
 |---|---|
 | Font A is the system UI font, so it looks different on Mac and Android. Ship a look-alike web font (e.g. Selawik) for the same look everywhere? | No: use the system stack (zero download). Revisit after the first deploy. |
 | Domain name | Vercel's default domain until decided. |
-| Star data and ambient sound | Made by us, no licensed assets ([D-030](decisions.md)); confirm in the plans for features 09 and 10. |
+| Star data and ambient sound | Star data: settled, from Wikidata, public domain ([D-141](decisions.md)). Sound: made by us, no licensed assets ([D-030](decisions.md)); confirm in the plan for feature 10. |
 | Real content (projects, roles, extras, `/now`, `/dev/null`) | Placeholders for now ([D-031](decisions.md)); replace from the CV before public launch. |

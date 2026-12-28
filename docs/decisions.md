@@ -929,3 +929,9 @@ Study pages referenced below live in [explorations/](explorations/).
 - **It isn't a destination:** nobody lands there, and it isn't in Continue flight, the missions or the land prompt. The autopilot lists it last, and the trip back to the hill then ends in the sky.
 - **If the sky's files fail,** its plain page shows with a message, and the rest of the universe keeps running.
 - **Known limit:** the browser's Back during the 1.3 s of the turn acts as on the landing page, as during a launch. Esc and "Diegox" turn back.
+
+**D-145 · The hill stands still in the sky, and Back to the sky flies there** · 2026-12-28 · From `/speckit-analyze` on feature 009; approved by Diego
+- **Depth effect:** on the landing page the hill follows the mouse by up to 28 px, and so does the line of the sign, with the telescope. In the sky the effect is off: it fades out during the turn in and comes back during the turn out.
+- **Why:** the sky turns behind a hill that stays in place (D-140), and that only reads if the hill really stands still.
+- **Back or Forward to `/sky` while the flight shows:** the ship makes its usual trip back to the hill, which ends in the sky. A card closes first. This is what Back already does for the other places (D-095), and it adds to D-144.
+- **"Diegox" during the turn:** the top bar is there from the start of the turn in, so a phone, which has no Esc, can turn back too.
