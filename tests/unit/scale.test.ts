@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { AU_RANGE, ELEMENTS, type PlanetId } from '../../src/universe/logic/ephemeris.ts'
+import { AU_RANGE, ELEMENTS, type PlanetId } from '../../src/sky/ephemeris.ts'
 import { bodySize, distanceFromSun, MOON_SIZE, moonSize } from '../../src/universe/logic/scale.ts'
 
 // data-model.md › Body, world-3d.md › Layout: one rule for distance, one for size (FR-002).

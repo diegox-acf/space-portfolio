@@ -157,6 +157,7 @@ export default defineConfig([
     'build/**',
     'next-env.d.ts',
     'tokens/generated/**',
+    'src/sky/data/**',
     'coverage/**',
     // Playwright output (git-ignored); traces hold copies of the built scripts.
     'test-results/**',

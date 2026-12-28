@@ -28,6 +28,10 @@ export type Phase =
   | 'parked'
   /** The black hole has the ship: S2 plays, and it starts again beside Earth (D-117). */
   | 'trapped'
+  /** Between the hill and tonight's sky: S5, either way (feature 009, D-140). */
+  | 'turning'
+  /** In the sky. The scene is still the Observatory (D-143). */
+  | 'sky'
 /** `out` launches and `back` returns to the hero; `far` leads to the black hole and `home` back. */
 export type Warp = { direction: 'out' | 'back' | 'far' | 'home'; crossfade: boolean }
 /** The warp the visitor can take from here by hand. */
@@ -65,6 +69,10 @@ export interface JourneyState {
   freed: number
   /** Where focus goes after take-off: the menu's button when the landing began there. */
   returnFocus: 'flight' | 'autopilot'
+  /** Which way S5 plays. */
+  turn: 'in' | 'out' | null
+  /** Where the return ends, and what an address prints in on the hill: the hero or the sky. */
+  homeTo: 'hero' | 'sky'
 
   launch: (options?: { crossfade?: boolean }) => void
   /** Always a crossfade, never the warp (FR-032). */
@@ -74,7 +82,7 @@ export interface JourneyState {
   setOffer: (offer: Offer | null) => void
   swapped: () => void
   revealed: () => void
-  returnToHero: (options?: { crossfade?: boolean }) => void
+  returnToHero: (options?: { crossfade?: boolean; to?: 'hero' | 'sky' }) => void
   /** Arriving at `/` while the flight was parked: the scenes swap while hidden, with no warp. */
   returnHidden: () => void
   park: () => void
@@ -107,6 +115,16 @@ export interface JourneyState {
    */
   printIn: (id: string | null, first?: boolean) => void
   printed: () => void
+  /** S5 toward the sky, whose files are there; also from the middle of the way back. */
+  turnIn: () => void
+  /** S5 back to the hill, from where it is. */
+  turnBack: () => void
+  /** S5 has arrived. */
+  turned: () => void
+  /** Arriving by address in the sky; `first` as for `printIn`. */
+  printSky: (first?: boolean) => void
+  /** Another page has opened: the hill is back while nobody sees it. */
+  leaveSky: () => void
   takeControl: () => void
   setCamera: (view: CameraView) => void
   nextCamera: () => void
@@ -134,9 +152,14 @@ export const onTrip = <S extends Pick<JourneyState, 'phase' | 'warp'>>(
   state: S,
 ): state is S & { warp: Warp & { direction: Offer } } =>
   state.phase === 'warping' && (state.warp?.direction === 'far' || state.warp?.direction === 'home')
+/** The sky has the screen, or is on its way there or back. */
+export const inSky = ({ phase, homeTo }: Pick<JourneyState, 'phase' | 'homeTo'>) =>
+  phase === 'sky' || phase === 'turning' || (phase === 'printing' && homeTo === 'sky')
 const closed = { open: false, target: null }
 /** What free flight has and nothing else does. */
 const calm = { offer: null, falling: false }
+/** On the hill, as the visit begins. */
+const onHill = { turn: null, homeTo: 'hero' } as const
 
 export function createJourneyStore(): JourneyStore {
   return createStore<JourneyState>()((set, get) => {
@@ -175,6 +198,7 @@ export function createJourneyStore(): JourneyStore {
       ...calm,
       freed: 0,
       returnFocus: 'flight',
+      ...onHill,
 
       launch: (options) => {
         if (get().phase !== 'hero') return
@@ -186,8 +210,10 @@ export function createJourneyStore(): JourneyStore {
       },
 
       continueFlight: (last) => {
-        if (get().phase !== 'hero') return
+        const { phase } = get()
+        if (phase !== 'hero' && phase !== 'sky') return
         set({
+          ...onHill,
           phase: 'warping',
           warp: { direction: 'out', crossfade: true },
           launchedFromHero: true,
@@ -229,9 +255,9 @@ export function createJourneyStore(): JourneyStore {
       },
 
       revealed: () => {
-        const { phase, continueTo } = get()
+        const { phase, continueTo, homeTo } = get()
         if (phase === 'returning') {
-          set({ phase: 'hero', warp: null, scene: 'observatory', area: 'system' })
+          set({ phase: homeTo, warp: null, scene: 'observatory', area: 'system', ...onHill })
           return
         }
         if (phase !== 'warping') return
@@ -262,6 +288,7 @@ export function createJourneyStore(): JourneyStore {
           autopilot: closed,
           inRange: null,
           wanted: null,
+          homeTo: options?.to ?? 'hero',
           ...calm,
         })
       },
@@ -411,11 +438,52 @@ export function createJourneyStore(): JourneyStore {
       },
 
       printed: () => {
-        const { phase, at, parkedFrom } = get()
+        const { phase, at, parkedFrom, homeTo } = get()
         if (phase !== 'printing') return
-        if (at) set(landedAt(at))
+        if (homeTo === 'sky') set({ phase: 'sky', ...onHill })
+        else if (at) set(landedAt(at))
         else if (parkedFrom) set({ phase: parkedFrom, parkedFrom: null })
         else set({ phase: 'flying', ...firstFlight() })
+      },
+
+      turnIn: () => {
+        const { phase } = get()
+        if (phase === 'hero' || phase === 'turning') set({ phase: 'turning', turn: 'in' })
+      },
+
+      turnBack: () => {
+        const { phase } = get()
+        if (phase === 'sky' || phase === 'turning') set({ phase: 'turning', turn: 'out' })
+      },
+
+      turned: () => {
+        const { phase, turn } = get()
+        if (phase === 'turning') set({ phase: turn === 'in' ? 'sky' : 'hero', turn: null })
+      },
+
+      printSky: (first = false) => {
+        const { phase, printedIn } = get()
+        if (phase !== 'hero' && phase !== 'parked') return
+        set({
+          phase: 'printing',
+          scene: 'observatory',
+          area: 'system',
+          warp: null,
+          autopilot: closed,
+          inRange: null,
+          parkedFrom: null,
+          at: null,
+          wanted: null,
+          ...calm,
+          homeTo: 'sky',
+          printedIn: printedIn || first,
+        })
+      },
+
+      leaveSky: () => {
+        const { phase, homeTo } = get()
+        if (phase === 'sky' || phase === 'turning' || (phase === 'printing' && homeTo === 'sky'))
+          set({ phase: 'hero', ...onHill })
       },
 
       takeControl: () => {
@@ -456,6 +524,7 @@ export function createJourneyStore(): JourneyStore {
           at: null,
           wanted: null,
           returnFocus: 'flight',
+          ...onHill,
         }),
     }
   })

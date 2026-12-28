@@ -10,11 +10,11 @@ A sign at the observatory leads to `/sky`: the visitor's real night sky, drawn f
 
 | Question | Choice | Why |
 |---|---|---|
-| Where the star positions come from ([R1](./research.md)) | Wikidata, public domain, compiled by a script we run by hand (**D-141**) | Clear terms; 29.3 KB of the 60 KB allowed |
+| Where the star positions come from ([R1](./research.md)) | Wikidata, public domain, compiled by a script we run by hand (**D-141**) | Clear terms; 23.6 KB of the 60 KB allowed |
 | Where the Moon and planets are ([R2](./research.md)) | Our own formulas; the library astronomy-engine only checks them in the tests (**D-142**, changes D-019) | 1.7 KB instead of 37.8 KB, and never more than 0.17° off, where the spec allows 1° |
 | Where the sky lives ([R4](./research.md)) | A second area of the Observatory, not a third scene (**D-143**) | The hill really is the same one, and only one scene is mounted |
 | What draws it ([R5](./research.md)) | A 2D canvas behind the 3D hill, with the picked study's code (**D-143**) | It is what Diego picked; 60 frames per second with a processor six times slower |
-| What it downloads ([R10](./research.md)) | Three files, on demand, about 52 KB of 120 KB | The landing page stays as fast as it is |
+| What it downloads ([R10](./research.md)) | Three files, on demand, about 46 KB of 120 KB | The landing page stays as fast as it is |
 | Addresses ([R8](./research.md)) | Feature 04's rules; the turn plays while the landing page is the address (**D-144**) | The name has to be there to slide out |
 
 ## Technical Context
@@ -35,7 +35,7 @@ A sign at the observatory leads to `/sky`: the visitor's real night sky, drawn f
 
 **Constraints**: star file < 60 KB, all of the sky < 120 KB, hero files +< 5 KB, a plain page's first load +< 0.5 KB, terminal < 60 KB (Brotli); positions within 1°; no permission question before the button; no place in any request, storage or address
 
-**Scale/Scope**: 6 stories, 36 requirements, 13 success criteria; 4,933 stars, 55 figures, 489 time zone names, 17 stack items
+**Scale/Scope**: 6 stories, 36 requirements, 13 success criteria; 4,936 stars, 55 figures, 489 time zone names, 17 stack items
 
 Nothing is left to clarify.
 
@@ -72,7 +72,7 @@ specs/009-real-time-sky/
 
 ```text
 app/sky/page.tsx                    the plain page
-scripts/sky/                        build-data.ts (pnpm stars), figures.txt
+scripts/sky/                        build-data.ts (pnpm sky:data), figures.txt
 src/sky/                            pure, no 3D: shared by the page, the terminal and the sky
 ├── index.ts                        what "Tonight" exports, with its marker for the size check
 ├── ephemeris.ts                    moved here from src/universe/logic/, + the tilt of the orbits; the solar system uses it too
@@ -113,7 +113,7 @@ src/universe/sky-files.ts           loads the sky: waits, cancels, fails (hero's
 
 | Step | What | Stop |
 |---|---|---|
-| 1. Foundation | `pnpm stars`, the three data files, formulas, lens, place, moment, words: all test-first. Pictures of today's landing page to compare with | – |
+| 1. Foundation | `pnpm sky:data`, the three data files, formulas, lens, place, moment, words: all test-first. Pictures of today's landing page to compare with | – |
 | 2. US1 | Sign, breath, turn, the sky with its caption, back; reduced motion; failures | – |
 | 3. US2 | The page, arriving by link, plain view, map | **Diego tries both on the preview, on a laptop and a real phone.** This is also the frame rate check of R5 |
 | 4. US3 | Looking around, compass, names, switch | – |
@@ -133,7 +133,7 @@ US1 and US2 go out together: an address without its page would break principle I
 
 With the approval: `docs/decisions.md` (D-141 to D-144), `docs/engineering/stack.md` (astronomy-engine for tests only; star data and the time zone table decided), `docs/design/world-3d.md` (the sky as an area; what draws the stars and the skills), `docs/engineering/architecture.md` (phases, `src/sky/`, where the star data is), `docs/features/09-real-time-sky.md` (the source of the Moon and planets).
 
-At the end: `docs/engineering/quality.md` (measured sizes), `docs/design/motion.md` (final times), `docs/README.md`, `docs/roadmap.md`, `CLAUDE.md` (status, `pnpm stars`, the size limits), and the colophon's text in `content/`.
+At the end: `docs/engineering/quality.md` (measured sizes), `docs/design/motion.md` (final times), `docs/README.md`, `docs/roadmap.md`, `CLAUDE.md` (status, `pnpm sky:data`, the size limits), and the colophon's text in `content/`.
 
 ## Risks
 

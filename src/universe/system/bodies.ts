@@ -1,7 +1,7 @@
 // The real bodies of the solar system (data-model.md › Body; values from the real system study): real
 // radii, tilts, days and moons. Paint picks palette colours by latitude and longitude, in degrees.
 import type { PaletteColour } from '../../../tokens/generated/tokens.ts'
-import { ELEMENTS, type Elements, type PlanetId } from '../logic/ephemeris.ts'
+import { ELEMENTS, type Elements, type PlanetId } from '../../sky/ephemeris.ts'
 import { landAt } from '../logic/land.ts'
 import { seeded } from '../logic/random.ts'
 import { bodySize, moonSize } from '../logic/scale.ts'

@@ -8,6 +8,8 @@ describe('shipInSight', () => {
     ['hero', false],
     ['parked', false],
     ['landed', false],
+    ['turning', false],
+    ['sky', false],
     // All four warps: out, to the black hole and home are `warping`, the way back `returning`.
     ['warping', true],
     ['returning', true],
@@ -31,7 +33,18 @@ describe('shipInSight', () => {
 
 test('a warp, and the closing circle, cover the page; a print-in shows it', () => {
   const covering = (
-    ['hero', 'warping', 'printing', 'flying', 'landed', 'returning', 'parked', 'trapped'] as const
+    [
+      'hero',
+      'warping',
+      'printing',
+      'flying',
+      'landed',
+      'returning',
+      'parked',
+      'trapped',
+      'turning',
+      'sky',
+    ] as const
   ).filter(coversPage)
   expect(covering).toEqual(['warping', 'returning', 'trapped'])
 })

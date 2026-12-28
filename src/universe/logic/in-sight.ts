@@ -12,6 +12,9 @@ export function shipInSight(phase: Phase, was: boolean): boolean {
     case 'hero':
     case 'parked':
     case 'landed':
+    // Tonight's sky has no ship.
+    case 'turning':
+    case 'sky':
       return false
     case 'landing':
     case 'takingOff':

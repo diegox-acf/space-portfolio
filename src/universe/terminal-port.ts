@@ -27,13 +27,17 @@ export function createPort(deps: PortDeps): Port {
   const { journey, settled, heroOnScreen, openPage, parkOnMap, focusFlight } = deps
   const inSpace = () => {
     const { phase } = journey()
-    return phase === 'hero' ? heroOnScreen() : inFlight(phase) || atPlace(phase)
+    return phase === 'hero' ? heroOnScreen() : phase === 'sky' || inFlight(phase) || atPlace(phase)
   }
   return {
     ready: () => {
       const { phase } = journey()
       const resting =
-        phase === 'hero' || phase === 'parked' || phase === 'landed' || inFlight(phase)
+        phase === 'hero' ||
+        phase === 'sky' ||
+        phase === 'parked' ||
+        phase === 'landed' ||
+        inFlight(phase)
       return resting && settled()
     },
     here: () => {
@@ -45,7 +49,7 @@ export function createPort(deps: PortDeps): Port {
       if (!inSpace()) return false
       const { phase, at, continueFlight, fly, takeOff, want } = journey()
       if (!PLACES.has(path)) openPage(path)
-      else if (phase === 'hero') continueFlight(path)
+      else if (phase === 'hero' || phase === 'sky') continueFlight(path)
       else if (inFlight(phase)) {
         fly(path)
         focusFlight()

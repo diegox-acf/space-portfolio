@@ -6,7 +6,7 @@ import {
   moonFromSun,
   solveKepler,
   type PlanetId,
-} from '../../src/universe/logic/ephemeris.ts'
+} from '../../src/sky/ephemeris.ts'
 import { DATES, HORIZONS, MOON } from '../fixtures/horizons.ts'
 
 const at = (day: string) => Date.parse(`${day}T00:00:00Z`)

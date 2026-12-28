@@ -1,5 +1,5 @@
 import { projects } from '../../content/index.ts'
-import type { PlanetId } from '../../src/universe/logic/ephemeris.ts'
+import type { PlanetId } from '../../src/sky/ephemeris.ts'
 import { buildScenery } from '../../src/universe/logic/world.ts'
 import { DATES, HORIZONS, MOON } from '../fixtures/horizons.ts'
 import {

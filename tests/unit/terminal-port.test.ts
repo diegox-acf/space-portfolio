@@ -187,3 +187,23 @@ test('showMap: from the flight or a card only', () => {
   expect(port().showMap()).toBe(false)
   expect(parkOnMap).toHaveBeenCalledTimes(2)
 })
+
+describe("in tonight's sky (feature 009)", () => {
+  test('it waits during the turn, and answers there', () => {
+    now().turnIn()
+    expect(port().ready()).toBe(false)
+    expect(port().here()).toBeNull()
+    now().turned()
+    onScreen = false
+    expect(port().ready()).toBe(true)
+    expect(port().here()).toEqual({ space: true, at: null })
+    expect(port().showMap()).toBe(false)
+  })
+
+  test('open for a place launches from there', () => {
+    now().turnIn()
+    now().turned()
+    expect(port().go(A)).toBe(true)
+    expect(now()).toMatchObject({ phase: 'warping', continueTo: A })
+  })
+})

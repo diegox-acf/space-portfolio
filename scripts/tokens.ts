@@ -258,6 +258,30 @@ export interface Tokens {
       under: number
       late: number
     }
+    /**
+     * Tonight's sky (feature 009, D-139, D-140): ms, but `breathSize` and `twinkle.amount` are
+     * shares, `glide` speeds are degrees per ms, and `lens` (the picture's width) and `top` degrees.
+     */
+    sky: {
+      /** S5, there and back. */
+      turnIn: number
+      turnOut: number
+      /** One breath of the telescope's tube, and how much it grows. */
+      breath: number
+      breathSize: number
+      /** One press of an arrow button or key. */
+      step: number
+      /** After a drag: it moves on if the last move was at most `last` ms ago and faster than `from`. */
+      glide: { decay: number; max: number; from: number; stop: number; last: number }
+      /** Names stay this long after the view rests. */
+      namesRest: number
+      /** Stars at least as bright as `downTo`; two slow waves. */
+      twinkle: { amount: number; downTo: number; every: number; beat: number }
+      lens: { laptop: number; phone: number }
+      /** The highest the middle of the view goes. */
+      top: number
+      locationWait: number
+    }
   }
   layout: {
     space: Record<string, number>
@@ -471,6 +495,7 @@ export function buildTs(tokens: Tokens): string {
         news: motion.news,
         cursor: motion.cursor,
         lead: motion.lead,
+        sky: motion.sky,
       },
       0,
     )} as const`,

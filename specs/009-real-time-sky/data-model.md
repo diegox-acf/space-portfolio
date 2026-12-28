@@ -11,7 +11,7 @@ Phase 1 of [plan.md](./plan.md). Values marked "study" are those of the picked r
 | `mag` | −1.5 to 6 | 8 bits; brighter is smaller. The list is sorted by it, brightest first |
 | `tint` | 0 to 1 | 8 bits; 0 is `cream`, 1 is `sun` |
 
-4,933 of them, J2000. The same for everybody.
+4,936 of them, J2000. The same for everybody.
 
 **How many are drawn,** by device tier: high and medium all, low down to magnitude 5. The list is sorted, so a tier is only a number.
 
@@ -25,7 +25,7 @@ Phase 1 of [plan.md](./plan.md). Values marked "study" are those of the picked r
 | `points` | list of directions | Its own copy of its stars' positions, so the page can use it without the star file |
 | `lines` | pairs of points | Drawn from star to star with a gap at each end |
 
-55 figures, 387 stars. **Up** means that every one of its stars is above the horizon.
+55 figures, 389 stars. **Up** means that every one of its stars is above the horizon.
 
 ## Place (`src/sky/place.ts`)
 
@@ -138,10 +138,10 @@ Every other action does nothing in the two new phases. `launch` works only in `h
 | `breath` | 1600 ms | D-140 |
 | `breathSize` | 0.07 | D-140 |
 | `step` | 480 ms | study: how long a button's step slides |
-| `glide` | 220 ms | study: how fast the view slows down after a drag |
+| `glide` | slows down over 220 ms; at most 0.12° per ms | study: the view after a drag |
 | `namesRest` | 1800 ms | study: how long names stay after the view rests |
 | `twinkle` | 0.14, for stars down to magnitude 4.2, over 700 and 1130 ms | study |
-| `lensLaptop`, `lensPhone` | 120, 50 | D-139 |
+| `lens.laptop`, `lens.phone` | 120, 50 | D-139 |
 | `top` | 82 | study |
 | `locationWait` | 15 s | R13 |
 

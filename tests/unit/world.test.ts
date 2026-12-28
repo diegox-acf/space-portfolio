@@ -3,7 +3,7 @@ import { experiments, extras, projects, roles, stack } from '../../content/index
 import { destinations } from '../../src/lib/destinations.ts'
 import { missions } from '../../src/lib/missions.ts'
 import { createFlight, stepFlight } from '../../src/universe/logic/flight.ts'
-import { heliocentric } from '../../src/universe/logic/ephemeris.ts'
+import { heliocentric } from '../../src/sky/ephemeris.ts'
 import { createPlaces } from '../../src/universe/logic/places.ts'
 import { distanceFromSun } from '../../src/universe/logic/scale.ts'
 import { startSpot } from '../../src/universe/logic/start.ts'

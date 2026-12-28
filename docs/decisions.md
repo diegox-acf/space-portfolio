@@ -910,7 +910,7 @@ Study pages referenced below live in [explorations/](explorations/).
 - **F1 · A compass in the bar,** between the arrows, says which way you look. Rejected: letters on the horizon (F2, Diego's first pick, changed the same day).
 
 **D-141 · The star file comes from Wikidata** · 2026-12-28 · From `/speckit-plan` on feature 009; approved by Diego with the plan
-- **Decided:** star positions, brightness and colours are compiled from Wikidata, which is public domain (CC0), down to magnitude 6: 4,933 stars, 29 KB compressed. The places of the time zones come from the public-domain time zone database. The lines between the stars stay ours (D-030).
+- **Decided:** star positions, brightness and colours are compiled from Wikidata, which is public domain (CC0), down to magnitude 6: 4,936 stars, 29 KB compressed. The places of the time zones come from the public-domain time zone database. The lines between the stars stay ours (D-030).
 - **How:** a script run by hand writes the files into the repo. The build and the site never contact either source. The colophon credits both.
 - **Rejected:** the Yale Bright Star Catalogue, named in feature 09 before: its terms of use are unclear.
 

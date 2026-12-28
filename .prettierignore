@@ -3,6 +3,7 @@ out/
 .next/
 next-env.d.ts
 tokens/generated/
+src/sky/data/
 coverage/
 test-results/
 playwright-report/

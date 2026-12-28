@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import { motion } from '../../tokens/generated/tokens.ts'
 import { createClocks } from '../../src/universe/logic/clocks.ts'
-import { heliocentric, moonFromSun } from '../../src/universe/logic/ephemeris.ts'
+import { heliocentric, moonFromSun } from '../../src/sky/ephemeris.ts'
 
 // data-model.md › Clocks (D-085): one date, two rates.
 const START = Date.parse('2026-12-23T12:00:00Z')

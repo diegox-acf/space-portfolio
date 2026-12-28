@@ -4,9 +4,9 @@ Phase 0 of [plan.md](./plan.md). Measured on 2026-12-28 with the two studies' ow
 
 ## R1 · Where the star positions come from
 
-**Decision:** Wikidata, which is public domain (CC0). A script we run by hand (`pnpm stars`) asks for every star in the Bright Star Catalogue's numbering with its position, brightness and colour, keeps those down to magnitude 6, and writes one generated file into the repo. The build and the site never contact Wikidata.
+**Decision:** Wikidata, which is public domain (CC0). A script we run by hand (`pnpm sky:data`) asks for every star in the Bright Star Catalogue's numbering with its position, brightness and colour, keeps those down to magnitude 6, and writes one generated file into the repo. The build and the site never contact Wikidata.
 
-**Measured:** 4,933 stars in 6 bytes each (right ascension, declination, brightness, colour): 29.3 KB compressed, of 60 KB allowed.
+**Measured:** 4,936 stars in 6 bytes each (right ascension, declination, brightness, colour): 23.6 KB compressed, of 60 KB allowed.
 
 **Why:** [D-030](../../docs/decisions.md) asks for a free public catalogue. The Yale catalogue's terms of use are unclear. Wikidata's are not.
 
@@ -61,7 +61,7 @@ Phase 0 of [plan.md](./plan.md). Measured on 2026-12-28 with the two studies' ow
 
 **Decision:** a 2D canvas that lies behind the 3D canvas. The 3D canvas is already clear wherever there is sky, so the hill and the observatory cover the stars by themselves. The stars, the lines, the Moon, the planets, the names and the skills are all drawn there, with the code of the picked study.
 
-**Measured,** turning all the time, all 4,933 stars:
+**Measured,** turning all the time, all 4,936 stars:
 
 | Layout | Processor | Frames per second | Longest frame |
 |---|---|---|---|
@@ -122,10 +122,10 @@ This slows only the processor. The graphics part of a real phone still has to be
 | File | Holds | Compressed | Needed by |
 |---|---|---|---|
 | Tonight | formulas, time zones, the figures with their own stars, the words | about 11 KB | the page, the terminal, the sky |
-| Stars | the 4,933 stars | 29.3 KB | the sky |
+| Stars | the 4,936 stars | 23.6 KB | the sky |
 | Screen | lens, drawing, bar, strip, skills, styles | about 12 KB (the drawing alone is 4 KB in the study) | the sky |
 
-Together about 52 KB of 120 KB. Tonight is measured in parts (figures 3.1, zones 4.5, formulas 1.7 KB); the screen is an estimate.
+Together about 46 KB of 120 KB. Tonight is measured in parts (figures 2.8, zones 4.5, formulas 1.7 KB); the screen is an estimate.
 
 They start to load when the visitor points at or focuses the sign or the observatory, presses it, arrives at `/sky`, or picks the sky in the autopilot. `date` and `cat sky` and the plain page load only the first.
 
