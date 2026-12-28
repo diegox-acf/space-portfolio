@@ -1173,7 +1173,7 @@
       margin-inline: auto 0;
     }
   }
-  .flight-autopilot[aria-expanded='true'] {
+  .flight-tool[aria-expanded='true'] {
     background-color: var(--color-cream);
     color: var(--color-ink);
   }
@@ -1181,7 +1181,8 @@
   /* The autopilot menu (flight-dom.md › Autopilot): a cream panel under the HUD on a laptop, a
      bottom sheet on a phone that scrolls inside itself, above Boost and Land. */
   /* On a phone the sheet sits above the Boost and Land buttons (flight-dom.md › Autopilot). */
-  .autopilot {
+  .autopilot,
+  .flight-settings {
     position: absolute;
     inset-inline: var(--spacing-3);
     bottom: calc(var(--touch) * 1.5 + var(--spacing-8));
@@ -1204,7 +1205,25 @@
   .autopilot[hidden] {
     display: none;
   }
-  .autopilot-title {
+  /* Settings (feature 008, D-133): in the autopilot's place, above an open card. */
+  .flight-settings {
+    z-index: 1;
+    --switch-line: var(--color-ink);
+  }
+  /* 400 % zoom: at the very bottom, so the bar with its button stays in view (WCAG 1.4.10). */
+  @media (height < 22rem) and (width < 40rem) {
+    .flight-settings {
+      bottom: var(--spacing-3);
+    }
+  }
+  .flight-settings label.motion-switch {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: space-between;
+    margin: 0;
+  }
+  .autopilot-title,
+  .flight-settings > h2 {
     margin-block-end: var(--spacing-2);
     font-family: var(--font-display);
     font-size: var(--text-sheet-title);
@@ -1355,7 +1374,7 @@
 
   /* The first flight's hint: appears and goes without movement. */
   /* On a phone the open sheet covers the middle of the screen: the hint waits behind it. */
-  .flight-hud[data-autopilot='open'] .flight-hint {
+  .flight-hud:is([data-autopilot='open'], [data-settings]) .flight-hint {
     visibility: hidden;
     @variant laptop {
       visibility: visible;
@@ -2048,7 +2067,7 @@
     width: var(--spacing-12);
     height: calc(var(--spacing-6) + var(--spacing-1));
     margin: 0;
-    border: var(--border-thick) solid var(--color-cream);
+    border: var(--border-thick) solid var(--switch-line, var(--color-cream));
     border-radius: var(--radius-pill);
     background-color: transparent;
     cursor: pointer;
@@ -2064,7 +2083,7 @@
     width: var(--spacing-4);
     height: var(--spacing-4);
     border-radius: var(--radius-pill);
-    background-color: var(--color-cream);
+    background-color: var(--switch-line, var(--color-cream));
     color: var(--color-sun);
     font-size: var(--text-label);
     line-height: var(--leading-none);

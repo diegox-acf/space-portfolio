@@ -7,7 +7,7 @@ import { applyMotion, currentMotion, onMotionChange, saveMotion } from './motion
  * "Always reduce motion" (FR-017, D-054): the UI kit's pill switch, a native checkbox with
  * role="switch". Off follows the device setting; on always reduces. Hidden until scripting runs.
  */
-export function MotionSwitch() {
+export function MotionSwitch({ tabIndex }: { tabIndex?: number | undefined }) {
   const reduce = useSyncExternalStore(
     onMotionChange,
     () => currentMotion() === 'reduce',
@@ -20,6 +20,7 @@ export function MotionSwitch() {
         type="checkbox"
         role="switch"
         className="switch-input"
+        tabIndex={tabIndex}
         checked={reduce}
         onChange={(event) => {
           const choice = event.target.checked ? 'reduce' : 'system'

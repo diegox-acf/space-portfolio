@@ -13,14 +13,24 @@ export interface LookState {
   inside: boolean
   /** A dialog lies above the rocket's layer (browsers without popovers). */
   covered: boolean
+  /** The visitor's ship is in sight. */
+  ship: boolean
+  /** The reticle shows. */
+  reticle: boolean
+  /** Level with the flight bar's buttons, so the gaps between them count as the bar (D-131), or
+   *  over the black hole's warning. */
+  level: boolean
   under: Under
 }
 
 /** The first rule that applies wins. Switched off, forced colours: this code doesn't run (rule 1). */
-export function lookFor({ loading, inside, covered, under }: LookState): Look {
+export function lookFor(state: LookState): Look {
+  const { loading, inside, covered, ship, reticle, level, under } = state
   if (loading || !inside) return 'system'
   if (under === 'text' || under === 'browser' || covered) return 'system'
-  return 'rocket'
+  if (under !== 'sky') return 'rocket'
+  if (reticle) return 'none'
+  return ship && !level ? 'mark' : 'rocket'
 }
 
 const ROLES = ['button', 'link', 'tab', 'switch', 'checkbox', 'radio', 'menuitem', 'option']
@@ -49,7 +59,8 @@ export function underOf(element: Element | null): Under {
   const control = element.closest(PRESSED)
   if (control && available(control)) return 'control'
   if (element.closest('#flight-area')) return 'sky'
-  return element.closest('.hero') ? 'hero' : 'page'
+  // Between the hero's words the mouse is over its scene, which lies outside it.
+  return element.closest('.hero, .universe-scene') ? 'hero' : 'page'
 }
 
 /** Where an element's own scrollbars start, in client px; the browser draws its pointer from there on. */
@@ -78,3 +89,33 @@ export function barsOf(element: Element | null): Bars | null {
     bottom: hasBar(box.bottom, bottom, style.borderBottomWidth) ? bottom : Infinity,
   }
 }
+
+export interface Box {
+  left: number
+  top: number
+  right: number
+  bottom: number
+}
+
+/**
+ * What lies over the sky without taking the mouse from it: the space between the flight bar's Autopilot
+ * button and the tools beside it, and the black hole's warning, through which a visitor can steer. The
+ * wide space before Autopilot is outside, so it is sky. Measured when the window or the flight changes,
+ * never for a movement of the mouse (FR-022).
+ */
+export function barBoxes(): Box[] {
+  const bar: Box = { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity }
+  for (const button of document.querySelectorAll('.flight-bar button:not(.flight-home)')) {
+    const { left, top, right, bottom, width } = button.getBoundingClientRect()
+    if (width === 0) continue
+    bar.left = Math.min(bar.left, left)
+    bar.top = Math.min(bar.top, top)
+    bar.right = Math.max(bar.right, right)
+    bar.bottom = Math.max(bar.bottom, bottom)
+  }
+  const warning = document.querySelector('.void-warning')?.getBoundingClientRect()
+  return [bar, ...(warning ? [warning] : [])].filter(({ left, right }) => left < right)
+}
+
+export const within = (boxes: readonly Box[], x: number, y: number): boolean =>
+  boxes.some(({ left, top, right, bottom }) => x >= left && x <= right && y >= top && y <= bottom)

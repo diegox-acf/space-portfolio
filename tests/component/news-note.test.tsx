@@ -152,6 +152,7 @@ describe('when the flight is quiet', () => {
     offer: null,
     falling: false,
     speaking: false,
+    settings: false,
     terminal: 'closed',
     paused: false,
     failed: false,
@@ -173,6 +174,7 @@ describe('when the flight is quiet', () => {
       { falling: true },
       // A hint or a note; the terminal, also while it loads or says that it couldn't.
       { speaking: true },
+      { settings: true },
       { terminal: 'loading' },
       { terminal: 'open' },
       { paused: true },

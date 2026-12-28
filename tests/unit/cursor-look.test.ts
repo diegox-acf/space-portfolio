@@ -1,6 +1,14 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, test, vi } from 'vitest'
-import { barsOf, lookFor, underOf, type LookState, type Under } from '../../src/cursor/look.ts'
+import {
+  barBoxes,
+  barsOf,
+  lookFor,
+  underOf,
+  type LookState,
+  type Under,
+  within,
+} from '../../src/cursor/look.ts'
 
 // data-model.md › Pointer look: the first rule that applies wins. Rule 1's switch, forced colours and
 // device are the gate's (ship-cursor.test.tsx): then this code doesn't run at all.
@@ -8,6 +16,9 @@ const over = (under: Under, change: Partial<LookState> = {}): LookState => ({
   loading: false,
   inside: true,
   covered: false,
+  ship: false,
+  reticle: false,
+  level: false,
   under,
   ...change,
 })
@@ -25,6 +36,24 @@ describe('lookFor', () => {
 
   test('rule 2: the system pointer before the first movement, outside, and after a touch', () => {
     for (const under of EVERYWHERE) expect(lookFor(over(under, { inside: false }))).toBe('system')
+  })
+
+  test('rule 6: over a destination only the reticle, also level with the bar', () => {
+    const flying = { ship: true, reticle: true }
+    expect(lookFor(over('sky', flying))).toBe('none')
+    expect(lookFor(over('sky', { ...flying, level: true }))).toBe('none')
+    // The reticle is a frame behind the mouse: what lies in front of the sky has the rocket already.
+    for (const under of ['page', 'control', 'hero'] as const)
+      expect(lookFor(over(under, flying)), under).toBe('rocket')
+    expect(lookFor(over('text', flying))).toBe('system')
+  })
+
+  test('rule 7: the mark over the sky while the ship is in sight, not between the buttons', () => {
+    expect(lookFor(over('sky', { ship: true }))).toBe('mark')
+    expect(lookFor(over('sky', { ship: true, level: true }))).toBe('rocket')
+    expect(lookFor(over('sky', { ship: false }))).toBe('rocket')
+    for (const under of ['page', 'control'] as const)
+      expect(lookFor(over(under, { ship: true })), under).toBe('rocket')
   })
 
   test("rule 3: the system pointer over a text field and the browser's own parts", () => {
@@ -86,6 +115,8 @@ describe('underOf', () => {
     expect(at('<div id="flight-area"></div>', 'div')).toBe('sky')
     expect(at('<section class="hero"><p>x</p></section>', 'p')).toBe('hero')
     expect(at('<section class="hero"><button>Launch</button></section>', 'button')).toBe('control')
+    // Its scene lies beside it in the document, and under the mouse between its words.
+    expect(at('<div class="universe-scene"><canvas></canvas></div>', 'canvas')).toBe('hero')
   })
 
   test('nothing there is the page', () => expect(underOf(null)).toBe('page'))
@@ -135,5 +166,39 @@ describe("barsOf: where an element's own scrollbars start", () => {
     vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(1265)
     vi.spyOn(document.documentElement, 'clientHeight', 'get').mockReturnValue(800)
     expect(barsOf(document.documentElement)).toEqual({ right: 1265, bottom: 800 })
+  })
+})
+
+describe("barBoxes: the flight bar's buttons with the gaps between them", () => {
+  afterEach(() => vi.restoreAllMocks())
+  test('from Autopilot to the last tool; the Observatory button is not part of it', () => {
+    document.body.innerHTML =
+      '<div class="flight-bar"><button class="flight-home"></button><button class="flight-autopilot"></button><div><button></button><button></button></div></div>'
+    const boxes = [
+      new DOMRect(12, 12, 120, 44),
+      new DOMRect(700, 12, 90, 44),
+      new DOMRect(800, 10, 90, 44),
+      new DOMRect(900, 12, 100, 44),
+    ]
+    document.querySelectorAll('button').forEach((button, i) => {
+      vi.spyOn(button, 'getBoundingClientRect').mockReturnValue(boxes[i]!)
+    })
+    expect(barBoxes()).toEqual([{ left: 700, top: 10, right: 1000, bottom: 56 }])
+  })
+
+  test('the warning at the black hole, which lets the mouse through, has one too', () => {
+    document.body.innerHTML = '<p class="void-warning"></p>'
+    vi.spyOn(document.querySelector('p')!, 'getBoundingClientRect').mockReturnValue(
+      new DOMRect(400, 70, 300, 40),
+    )
+    expect(within(barBoxes(), 500, 90)).toBe(true)
+    expect(within(barBoxes(), 500, 120)).toBe(false)
+  })
+
+  test('no bar on the page, or a hidden one, has no box', () => {
+    document.body.innerHTML = ''
+    expect(barBoxes()).toEqual([])
+    document.body.innerHTML = '<div class="flight-bar"><button></button></div>'
+    expect(barBoxes()).toEqual([])
   })
 })

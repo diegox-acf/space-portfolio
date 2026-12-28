@@ -3,11 +3,22 @@
 // (plain/ship-cursor.tsx). It listens and draws; it never blocks, captures or changes an input.
 import { onReducedMotionChange, reducedMotion } from '../plain/motion-preference.ts'
 import { modeStore } from '../state/mode-store.ts'
+import { pointerStore, type PointerState } from '../state/pointer-store.ts'
 import { terminalStore } from '../state/terminal-store.ts'
 import { motion } from '../../tokens/generated/tokens.ts'
 import './cursor.css'
 import { canRise, createDrawing } from './drawing.ts'
-import { barsOf, lookFor, underOf, type Bars, type Look, type Under } from './look.ts'
+import {
+  barBoxes,
+  barsOf,
+  lookFor,
+  underOf,
+  within,
+  type Bars,
+  type Box,
+  type Look,
+  type Under,
+} from './look.ts'
 import { createRocket, press, putDown, settled, stepRocket, type Moment } from './motion.ts'
 
 const { again: AGAIN } = motion.cursor
@@ -40,6 +51,13 @@ export function startCursor(): Cursor {
   let target: Element | null = null
   let bars: Bars | null = null
   let base: Under = 'page'
+  /** What `decide` made of it. */
+  let under: Under = 'page'
+  /** The flight bar's buttons, and whether they may have moved since. */
+  let bar: Box[] = []
+  let barMoved = true
+  /** The mouse went down on the sky and steers: it stays on the sky, wherever it goes. */
+  let steering = false
   let covered = false
   let look: Look = 'system'
   let docked = false
@@ -73,7 +91,12 @@ export function startCursor(): Cursor {
       }
     }
 
-  const moment = (now: number): Moment => ({ now, x, y, movedAt, free: !docked, calm })
+  const moment = (now: number): Moment => {
+    const free = look === 'rocket' && !docked
+    const open = under === 'sky' || under === 'hero'
+    const hole = free && open ? pointerStore().getState().hole : null
+    return { now, x, y, movedAt, free, calm, hole }
+  }
   const step = guard((now: number) => {
     frame = 0
     stepRocket(rocket, moment(now), last ? now - last : FRAME)
@@ -83,7 +106,7 @@ export function startCursor(): Cursor {
   })
   /** Draws until everything has settled, and then asks for no more frames (FR-022). */
   const run = () => {
-    if (stopped || frame || look !== 'rocket') return
+    if (stopped || frame || (look !== 'rocket' && look !== 'mark')) return
     if (settled(rocket, moment(performance.now()))) return
     last = 0
     frame = requestAnimationFrame(step)
@@ -97,29 +120,33 @@ export function startCursor(): Cursor {
   const decide = () => {
     // After an error the gate still holds this cursor and calls `again` on every page.
     if (stopped) return
-    const under = bars && (x >= bars.right || y >= bars.bottom) ? 'browser' : base
-    const next = lookFor({ loading: loading(), inside, covered, under })
+    const { ship, reticle, warp } = pointerStore().getState()
+    // A warp covers everything, and a hold steers over everything, but the terminal can open above.
+    const sky = (warp || steering) && !terminalStore().getState().paused
+    if (bars && (x >= bars.right || y >= bars.bottom)) under = 'browser'
+    else under = sky ? 'sky' : base
+    const level = !sky && within(bar, x, y)
+    const next = lookFor({ loading: loading(), inside, covered, ship, reticle, level, under })
     docked = next === 'rocket' && under === 'control'
     drawing.dock(docked)
     if (next !== look) {
       // The drawing and the system pointer change in the same step: never both, never none (FR-006).
-      if (next === 'system') {
+      if (next === 'system' || next === 'none') {
         cancelAnimationFrame(frame)
         frame = 0
         drawing.clear()
-        root.removeAttribute('data-cursor')
-      } else {
-        if (look === 'system') {
-          putDown(rocket, x, y)
-          drawing.follow(rocket, performance.now())
-        }
-        root.dataset.cursor = next
+      } else if (look === 'system' || look === 'none') {
+        putDown(rocket, x, y)
+        drawing.follow(rocket, performance.now())
       }
+      if (next === 'system') root.removeAttribute('data-cursor')
+      else root.dataset.cursor = next
       look = next
     }
     run()
   }
   const gone = guard(() => {
+    steering = false
     if (!inside) return
     inside = false
     decide()
@@ -132,6 +159,11 @@ export function startCursor(): Cursor {
       if (open) drawing.raise()
     }
     covered = open !== null && !canRise()
+    if (barMoved) {
+      bar = barBoxes()
+      // Until the last look: the bar may be drawn a moment after the flight changed.
+      barMoved = performance.now() < until
+    }
     if (inside) reach(document.elementFromPoint(x, y))
     decide()
     timer = performance.now() < until ? setTimeout(tick, AGAIN.every) : undefined
@@ -155,17 +187,43 @@ export function startCursor(): Cursor {
     y = event.clientY
     movedAt = performance.now()
     inside = true
+    if ((event.buttons & 1) === 0) steering = false
     if (event.target !== target) reach(event.target instanceof Element ? event.target : null)
     drawing.place(x, y)
     decide()
   })
   const onDown = guard((event: PointerEvent) => {
     if (event.pointerType === 'touch') return gone()
-    if (look !== 'rocket' || calm) return
+    // On a place too, where the reticle shows: a hold there steers as well.
+    steering = event.button === 0 && under === 'sky' && (look === 'mark' || look === 'none')
+    if ((look !== 'rocket' && look !== 'mark') || calm) return
     press(rocket)
     if (docked && event.button === 0) drawing.stamp(x, y)
     run()
   })
+  const onUp = () => {
+    if (!steering) return
+    steering = false
+    again()
+  }
+  /** The flight changed. Called inside the 3D's own frame, so an error here must not reach it. */
+  const onFlight = (now: PointerState, before: PointerState) => {
+    // The reticle comes and goes with the mouse, and moves no button.
+    if (now.reticle === before.reticle) barMoved = true
+    again()
+    try {
+      decide()
+    } catch (error) {
+      stop()
+      setTimeout(() => {
+        throw error
+      })
+    }
+  }
+  const onResize = () => {
+    barMoved = true
+    again()
+  }
   const onOut = (event: PointerEvent) => {
     if (!event.relatedTarget) gone()
   }
@@ -180,6 +238,7 @@ export function startCursor(): Cursor {
   const listen = () => {
     window.addEventListener('pointermove', onMove, options)
     window.addEventListener('pointerdown', onDown, options)
+    window.addEventListener('pointerup', onUp, options)
     window.addEventListener('pointerout', onOut, options)
     // The browser takes the mouse for a drag of its own, with its own pointer.
     window.addEventListener('pointercancel', gone, options)
@@ -195,8 +254,9 @@ export function startCursor(): Cursor {
     }
     window.addEventListener('contextmenu', onMenu, { signal: listening.signal, passive: true })
     // What can change the page under a still mouse.
-    for (const type of ['click', 'keydown', 'scroll', 'resize', 'load'])
+    for (const type of ['click', 'keydown', 'scroll', 'load'])
       window.addEventListener(type, again, options)
+    window.addEventListener('resize', onResize, options)
     window.addEventListener('toggle', onToggle, options)
     unfollows.push(
       modeStore().subscribe((state, before) => {
@@ -205,6 +265,7 @@ export function startCursor(): Cursor {
       terminalStore().subscribe((state, before) => {
         if (state.phase !== before.phase) again()
       }),
+      pointerStore().subscribe(onFlight),
       onReducedMotionChange(onCalm),
     )
     drawing.calm(calm)

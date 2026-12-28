@@ -26,3 +26,11 @@ export const FLAME: Shape = { fill: 'orange', d: 'M1-5-16 0 1 5Z', edge: 2 }
 
 /** The docking ring (D1, D-131): `sun` dashes on a solid `ink` ring. A press stamps the same one. */
 export const RING = { r: 12, edge: 5.4, line: 2.4, dash: '4 3.3' } as const
+
+/** The aiming mark (A1, D-131): the reticle made small, `sun` lines on `ink` ones, and a dot. */
+export const MARK = {
+  d: 'M7.5 0A7.5 7.5 0 1 1-7.5 0A7.5 7.5 0 1 1 7.5 0M0-11V-7.5M0 11V7.5M-11 0H-7.5M11 0H7.5',
+  edge: 5.2,
+  line: 1.8,
+  dot: { r: 2.1, edge: 1.4 },
+} as const

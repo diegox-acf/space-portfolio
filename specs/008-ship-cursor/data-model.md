@@ -17,21 +17,24 @@ One of `system`, `rocket`, `mark`, `none`. The first rule that applies wins:
 | 7 | Over the sky, not level with the flight bar's buttons, and `ship` is true | `mark` |
 | 8 | Anything else | `rocket` |
 
-**Under the nose:** `text`, `browser`, `control`, `sky` (the flight area), `hero` (the hero's stage) or `page` (anything else, cards and panels too). A `control` docks the rocket. While a warp plays, everything counts as `sky`: it covers the page.
+**Under the nose:** `text`, `browser`, `control`, `sky` (the flight area), `hero` (the hero and the 3D scene behind it) or `page` (anything else, cards and panels too). A `control` docks the rocket. While a warp plays, everything counts as `sky`: it covers the page, but not a terminal opened over it. While the button is held to steer, everything counts as `sky` too.
 
 **With `system`** nothing is drawn, and the browser shows its own pointer, or none where there is no mouse.
 
-**Level with the bar's buttons:** inside the box around the Autopilot button and the tools beside it (study). The wide space between the Observatory button and Autopilot is outside it, so it is sky. The box is measured when the window's size or the phase changes, never while the mouse moves.
+**Level with the bar's buttons:** inside the box around the Autopilot button and the tools beside it (study). The wide space between the Observatory button and Autopilot is outside it, so it is sky. The black hole's warning counts the same way: the mouse goes through it, so a visitor can still steer there. The box is measured when the window's size or the phase changes, never while the mouse moves.
 
 ## Pointer store (`src/state/pointer-store.ts`)
 
 | Field | Written by | Meaning |
 |---|---|---|
 | `ship` | universe | The ship is in sight |
-| `reticle` | universe | The reticle shows |
+| `reticle` | universe | The reticle shows where the mouse is; not one kept on a place after a finger's tap while the mouse is elsewhere |
+| `warp` | universe | A warp or S2's circle covers the page |
 | `hole` | universe | `{ x, y, reach }` in client px, or null; changed in place, so it costs nothing per frame |
 | `leave` | pointer | Hands the rocket over: `{ x, y, angle }`, or null when it isn't showing |
 | `lead` | hero's Launch, warp | The rocket the warp is drawing, or null |
+
+`tell` writes and is heard only when something is new; `look` makes the pointer look again after any change of the flight, for a card or prompt under a still mouse.
 
 **`ship` by phase:**
 
@@ -44,7 +47,7 @@ One of `system`, `rocket`, `mark`, `none`. The first rule that applies wins:
 
 **`hole`:** in the hero its place and the reach of the pull: the token `pull.zone` for the current layout times the stage's width, so both start together. Beside `/dev/null` only while its card is open, with a reach of 0.3 of the window's width (study). Null in every other state.
 
-**When the universe stops** (a failure, plain view, leaving): it sets `ship` and `reticle` to false and `hole` and `lead` to null, so nothing of the flight stays on a plain page.
+**When the universe stops** (a failure, plain view, leaving): it sets `ship`, `reticle` and `warp` to false and `hole` and `lead` to null, so nothing of the flight stays on a plain page.
 
 ## Rocket (`src/cursor/motion.ts`, tokens `cursor`)
 

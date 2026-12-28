@@ -57,6 +57,7 @@ import {
   type TakeOffRun,
 } from '../logic/landing.ts'
 import { onLabel, onLeader } from '../logic/label-place.ts'
+import type { Hole } from '../../state/pointer-store.ts'
 import { pickSpot, type ScreenSpot } from '../logic/pointing.ts'
 import { createRangeTracker, keepsRange, type Placed } from '../logic/range.ts'
 import { reticleOn, reticleToward } from '../logic/reticle.ts'
@@ -65,6 +66,7 @@ import { LAYOUT } from './layout.ts'
 import { enters, longer, stepFall, stretch, thinner } from '../logic/trap.ts'
 import { voidLines } from '../logic/void-lines.ts'
 import { buildScenery } from '../logic/world.ts'
+import { pullPointer, tellShip } from '../pointer-facts.ts'
 import type { Stage } from '../stage-driver.ts'
 import { systemSteps, type SystemWorld } from './assemble.ts'
 import { BODIES, type BodyId } from './bodies.ts'
@@ -253,6 +255,7 @@ export function SystemScene({ tier, stage, labels, ink, onDrawn }: SystemScenePr
       const placeOf = new Map(world.destinations.map((d) => [d.id, d]))
       const landScene = { places: world.places, beside: BESIDE }
       const view = { aspect: 1, phone: false, width: 1, height: 1 }
+      const hole: Hole = { x: 0, y: 0, reach: 0 }
       const pose3: CameraPose = { px: 0, py: 0, pz: 0, lx: 0, ly: 0, lz: 0 }
       const back: CameraPose = { px: 0, py: 0, pz: 0, lx: 0, ly: 0, lz: 0 }
       const spot = { x: 0, y: 0 }
@@ -381,6 +384,7 @@ export function SystemScene({ tier, stage, labels, ink, onDrawn }: SystemScenePr
           world.clear.on = false
           const clear = Math.hypot(rig.px - flight.x, rig.py, rig.pz - flight.z) > SHIP_CLEAR
           world.ship.object.visible ||= clear
+          tellShip(world.ship.object.visible)
           if (done) {
             journey.airborne()
             endLanding()
@@ -393,6 +397,7 @@ export function SystemScene({ tier, stage, labels, ink, onDrawn }: SystemScenePr
         rig.fov += (motion.cameras.fov - rig.fov) * (reduced ? 1 : 1 - Math.exp(-4.5 * dt))
         if (landing.shipGone && !wasGone) flight.heading = facing(at.x, at.z)
         world.ship.object.visible = !landing.shipGone
+        tellShip(!landing.shipGone)
         world.hidden.clear()
         world.clear.on = false
         if (dest.framing.side === 'ahead') {
@@ -463,6 +468,7 @@ export function SystemScene({ tier, stage, labels, ink, onDrawn }: SystemScenePr
         name: '',
         kind: '',
         held: false,
+        atMouse: true,
         reticle: { x: 0, y: 0, size: 0, stretch: 1, angle: 0 },
         width: 0,
         height: 0,
@@ -513,6 +519,9 @@ export function SystemScene({ tier, stage, labels, ink, onDrawn }: SystemScenePr
           shown = hole !== undefined && reticleToward(pointer, hole, reduced, pointing.reticle)
         }
         pointing.held = runtime.held !== null
+        pointing.atMouse =
+          !pointing.held ||
+          (mouse !== null && under(pointer.x, pointer.y, motion.pointing.minReach) === runtime.held)
         pointing.width = width
         pointing.height = height
         showPointing(shown ? pointing : null)
@@ -776,6 +785,13 @@ export function SystemScene({ tier, stage, labels, ink, onDrawn }: SystemScenePr
             spot.x = box.left + ((point.x + 1) / 2) * width
             spot.y = box.top + ((1 - point.y) / 2) * height
             runtime.spot = spot
+            // The visitor's rocket stretches beside the open card (feature 008, FR-013).
+            if (here.id === '/dev/null') {
+              hole.x = spot.x
+              hole.y = spot.y
+              hole.reach = motion.cursor.pull.reach * width
+              pullPointer(hole)
+            }
           } else
             tags?.place(
               camera,

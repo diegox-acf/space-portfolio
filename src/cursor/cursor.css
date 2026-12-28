@@ -31,8 +31,13 @@ html[data-cursor] * {
   overflow: visible;
   transform-origin: 0 0;
 }
-html[data-cursor='rocket'] .ship-cursor {
+html:is([data-cursor='rocket'], [data-cursor='mark']) .ship-cursor {
   visibility: visible;
+}
+/* One at a time (FR-006): the rocket with its trail and ring, or the aiming mark. */
+html[data-cursor='rocket'] .cursor-mark,
+html[data-cursor='mark'] :is(.cursor-ship, .cursor-ring, .cursor-dot) {
+  visibility: hidden;
 }
 .cursor-dot,
 .cursor-stamp {

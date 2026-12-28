@@ -5,6 +5,8 @@ import { afterFirstPaint } from '../../src/plain/after-first-paint.ts'
 import { chooseCursor, CURSOR_KEY, resetCursorChoice } from '../../src/plain/cursor-preference.ts'
 import { ShipCursor } from '../../src/plain/ship-cursor.tsx'
 import { modeStore } from '../../src/state/mode-store.ts'
+import { pointerStore } from '../../src/state/pointer-store.ts'
+import { resetTerminalStore, terminalStore } from '../../src/state/terminal-store.ts'
 
 // contracts/pointer.md › When it exists; FR-006 to FR-008, FR-012.
 let path = '/about'
@@ -318,6 +320,197 @@ describe('the pointer itself', () => {
     } finally {
       vi.useRealTimers()
     }
+  })
+
+  describe('in space (FR-013 to FR-015)', () => {
+    const facts = () => pointerStore().getState()
+    const shown = () => html.dataset.cursor ?? 'system'
+    const stamps = () => rise.mock.calls.length
+    beforeEach(() => {
+      document.body.insertAdjacentHTML(
+        'beforeend',
+        '<div id="flight-area"></div><div class="flight-bar"><button class="flight-home">Home</button><button id="auto">Autopilot</button><button id="plain">plain view</button></div>',
+      )
+      const box = (id: string, left: number) =>
+        vi
+          .spyOn(document.getElementById(id)!, 'getBoundingClientRect')
+          .mockReturnValue(new DOMRect(left, 10, 80, 44))
+      box('auto', 600)
+      box('plain', 800)
+      facts().tell({ ship: true })
+    })
+    afterEach(() => {
+      facts().stop()
+      resetTerminalStore()
+    })
+
+    test('the bar is measured again while it may still be drawn', async () => {
+      const auto = document.getElementById('auto')!
+      const bar = auto.parentElement!
+      bar.remove()
+      facts().look()
+      await new Promise((resolve) => setTimeout(resolve, 20))
+      document.body.append(bar)
+      point('#flight-area', 'pointermove', { clientX: 740, clientY: 30 })
+      expect(shown()).toBe('mark')
+      under.mockReturnValue(document.getElementById('flight-area'))
+      await waitFor(() => expect(shown()).toBe('rocket'))
+    })
+
+    test('the mark over the sky, the rocket over the controls and between them', async () => {
+      // The bar has been measured.
+      await new Promise((resolve) => setTimeout(resolve, 20))
+      point('#flight-area')
+      expect(shown()).toBe('mark')
+      point('#auto', 'pointermove', { clientX: 640, clientY: 30 })
+      expect(shown()).toBe('rocket')
+      expect(layer()).toHaveAttribute('data-dock')
+      // The gap between two buttons is the sky's own element, but level with the bar.
+      point('#flight-area', 'pointermove', { clientX: 740, clientY: 30 })
+      expect(shown()).toBe('rocket')
+      expect(layer()).not.toHaveAttribute('data-dock')
+      point('#flight-area', 'pointermove', { clientX: 400, clientY: 30 })
+      expect(shown()).toBe('mark')
+      point('#flight-area', 'pointermove', { clientX: 740, clientY: 90 })
+      expect(shown()).toBe('mark')
+    })
+
+    test('it follows the flight with a still mouse: the reticle, and the ship out of sight', () => {
+      point('#flight-area')
+      facts().tell({ reticle: true })
+      expect(shown()).toBe('none')
+      facts().tell({ reticle: false })
+      expect(shown()).toBe('mark')
+      facts().tell({ ship: false })
+      expect(shown()).toBe('rocket')
+    })
+
+    test('the 3D stops, with the pointer over it: the rocket again', () => {
+      facts().tell({ warp: true })
+      point('p')
+      expect(shown()).toBe('mark')
+      facts().stop()
+      expect(shown()).toBe('rocket')
+    })
+
+    test('a warp covers the page, but not a terminal opened over it', () => {
+      facts().tell({ warp: true })
+      point('b')
+      expect(shown()).toBe('mark')
+      act(() => terminalStore().setState({ phase: 'open', paused: true }))
+      point('b')
+      expect(shown()).toBe('rocket')
+      expect(layer()).toHaveAttribute('data-dock')
+    })
+
+    test('a hold on the sky steers: the mark stays wherever it goes', () => {
+      point('#flight-area')
+      point('#flight-area', 'pointerdown', { button: 0, buttons: 1 })
+      point('b', 'pointermove', { buttons: 1 })
+      expect(shown()).toBe('mark')
+      point('#flight-area', 'pointermove', { clientX: 740, clientY: 30, buttons: 1 })
+      expect(shown()).toBe('mark')
+      point('#flight-area', 'pointerup')
+      point('b')
+      expect(shown()).toBe('rocket')
+    })
+
+    test('a hold that starts on a place steers too, and a terminal ends the mark', () => {
+      point('#flight-area')
+      facts().tell({ reticle: true })
+      point('#flight-area', 'pointerdown', { button: 0, buttons: 1 })
+      facts().tell({ reticle: false })
+      point('#flight-area', 'pointermove', { clientX: 740, clientY: 30, buttons: 1 })
+      expect(shown()).toBe('mark')
+      act(() => terminalStore().setState({ phase: 'open', paused: true }))
+      point('b', 'pointermove', { buttons: 1 })
+      expect(shown()).toBe('rocket')
+    })
+
+    test('a release nobody heard: the next movement without the button ends the hold', () => {
+      point('#flight-area')
+      point('#flight-area', 'pointerdown', { button: 0, buttons: 1 })
+      point('b')
+      expect(shown()).toBe('rocket')
+    })
+
+    test('the bar is not measured for the reticle, which follows the mouse (FR-022)', async () => {
+      point('#flight-area')
+      cursor.stop()
+      vi.useFakeTimers()
+      try {
+        cursor = startCursor()
+        facts().look()
+        vi.advanceTimersByTime(2000)
+        const measured = vi.mocked(document.getElementById('auto')!.getBoundingClientRect)
+        const before = measured.mock.calls.length
+        expect(before).toBeGreaterThan(0)
+        facts().tell({ reticle: true })
+        vi.advanceTimersByTime(2000)
+        expect(measured.mock.calls.length).toBe(before)
+        facts().look()
+        vi.advanceTimersByTime(2000)
+        expect(measured.mock.calls.length).toBeGreaterThan(before)
+      } finally {
+        vi.useRealTimers()
+      }
+    })
+
+    test("an error in the pointer never reaches the 3D's frame", () => {
+      vi.useFakeTimers()
+      const broken = vi.spyOn(terminalStore(), 'getState').mockImplementation(() => {
+        throw new Error('no')
+      })
+      try {
+        point('#flight-area')
+        facts().tell({ warp: true })
+        expect(layer()).toBeNull()
+        expect(shown()).toBe('system')
+        expect(() => vi.advanceTimersByTime(1)).toThrow('no')
+      } finally {
+        broken.mockRestore()
+        vi.useRealTimers()
+      }
+    })
+
+    test('no stamp on the sky, only where something can be pressed', () => {
+      point('#flight-area')
+      const before = stamps()
+      point('#flight-area', 'pointerdown')
+      point('#flight-area', 'pointerup')
+      expect(stamps()).toBe(before)
+      point('b')
+      point('b', 'pointerdown')
+      expect(stamps()).toBeGreaterThan(before)
+    })
+
+    test('a card that opens under a still mouse is noticed', async () => {
+      point('#flight-area')
+      expect(shown()).toBe('mark')
+      under.mockReturnValue(document.querySelector('b'))
+      facts().look()
+      await waitFor(() => expect(shown()).toBe('rocket'))
+      expect(layer()).toHaveAttribute('data-dock')
+    })
+
+    test('a hole stretches the rocket over the sky and the hero, not over a card or a control', async () => {
+      // What a later look finds is what the mouse is over.
+      const over = (selector: string) => {
+        under.mockReturnValue(document.querySelector(selector))
+        point(selector)
+      }
+      const width = () =>
+        /scale\(([\d.]+)/.exec(layer()!.querySelector<HTMLElement>('.cursor-ship')!.style.transform)
+      facts().tell({ ship: false, hole: { x: 60, y: 30, reach: 400 } })
+      over('#flight-area')
+      await waitFor(() => expect(Number(width()![1])).toBeGreaterThan(1.5))
+      for (const place of ['p', 'b']) {
+        over(place)
+        await waitFor(() => expect(Number(width()![1])).toBeLessThan(1.05))
+        over('#flight-area')
+        await waitFor(() => expect(Number(width()![1])).toBeGreaterThan(1.5))
+      }
+    })
   })
 
   test('if starting it fails halfway, nothing stays behind', () => {

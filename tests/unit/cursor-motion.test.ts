@@ -11,7 +11,7 @@ import { motion } from '../../tokens/generated/tokens.ts'
 
 // data-model.md › Rocket: the study's movement, made independent of the frame rate.
 const C = motion.cursor
-const base: Moment = { now: 0, x: 0, y: 0, movedAt: 0, free: true, calm: false }
+const base: Moment = { now: 0, x: 0, y: 0, movedAt: 0, free: true, calm: false, hole: null }
 
 /** Moves the mouse along `path` (px at `ms`) for `ms`, at `hz` frames a second. */
 function fly(
@@ -186,4 +186,65 @@ describe('reduced motion (FR-020)', () => {
       settled(rocket, { ...base, now: 500, movedAt: 500, x: rocket.x, y: 0, calm: true }),
     ).toBe(true)
   })
+})
+
+describe('near a black hole (data-model.md › Pull; FR-013)', () => {
+  const hole = { x: 0, y: 0, reach: 400 }
+  /** Stands still `away` px left of the hole for a second. */
+  const near = (away: number, change: Partial<Moment> = {}) => {
+    const rocket = createRocket(-away, 0)
+    rest(rocket, 1000, 0, { hole, ...change })
+    return rocket
+  }
+
+  test('turns to it, longer and thinner with nearness, about twice as long at the centre', () => {
+    const seen = [380, 300, 200, 100, 1].map((away) => near(away))
+    for (const rocket of seen) expect(turn(rocket.angle, 0)).toBeLessThan(0.5)
+    for (const [i, rocket] of seen.entries()) {
+      if (i === 0) continue
+      expect(rocket.long).toBeGreaterThan(seen[i - 1]!.long)
+      expect(rocket.wide).toBeLessThan(seen[i - 1]!.wide)
+    }
+    expect(near(200).long).toBeCloseTo(1 + C.pull.long / 2, 2)
+    expect(near(200).wide).toBeCloseTo(1 - C.pull.thin / 2, 2)
+    expect(seen.at(-1)!.long).toBeGreaterThan(2)
+    expect(seen.at(-1)!.long).toBeLessThan(2.2)
+  })
+
+  test('out of its reach, or with none, nothing pulls', () => {
+    for (const rocket of [near(401), near(100, { hole: null })]) {
+      expect(turn(rocket.angle, C.rest)).toBeLessThan(0.5)
+      expect(rocket).toMatchObject({ long: 1, wide: 1 })
+    }
+  })
+
+  test('the pull wins over the direction of travel, and springs back outside', () => {
+    const rocket = fly((ms) => ({ x: -100, y: -100 + ms * 0.2 }), 600, {
+      rocket: createRocket(-100, -100),
+      change: { hole },
+    })
+    const toHole = (Math.atan2(-rocket.y, -rocket.x) * 180) / Math.PI
+    expect(turn(rocket.angle, toHole)).toBeLessThan(12)
+    rest(rocket, 1500, 600)
+    expect(rocket.long).toBeCloseTo(1, 2)
+    expect(turn(rocket.angle, C.rest)).toBeLessThan(0.5)
+  })
+
+  test('on its very centre it keeps the angle it has', () => {
+    const rocket = near(60)
+    rocket.angle = 40
+    rest(Object.assign(rocket, { x: 0, y: 0, vx: 0, vy: 0 }), 500, 0, { hole })
+    expect(turn(rocket.angle, 40)).toBeLessThan(0.5)
+  })
+
+  test('it settles while it is pulled, and wakes when the hole moves', () => {
+    const rocket = near(200)
+    const now = { ...base, x: -200, y: 0, now: 2000, movedAt: 0 }
+    expect(settled(rocket, { ...now, hole })).toBe(true)
+    expect(settled(rocket, { ...now, hole: { ...hole, y: 150 } })).toBe(false)
+    expect(settled(rocket, { ...now, hole: null })).toBe(false)
+  })
+
+  test('reduced motion: neither turned nor stretched (FR-020)', () =>
+    expect(near(50, { calm: true })).toMatchObject({ angle: C.rest, long: 1, wide: 1 }))
 })

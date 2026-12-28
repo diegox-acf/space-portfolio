@@ -7,7 +7,7 @@ import { usePathname } from 'next/navigation'
 import { useEffect, useRef } from 'react'
 import type { Cursor } from '../cursor/index.ts'
 import { afterFirstPaint } from './after-first-paint.ts'
-import { cursorOn, onCursorChoice } from './cursor-preference.ts'
+import { cursorOn, onCursorChoice, HAS_MOUSE } from './cursor-preference.ts'
 
 export type LoadCursor = () => Promise<{ startCursor: () => Cursor }>
 const loadCursor: LoadCursor = () => import('../cursor/index.ts')
@@ -17,7 +17,7 @@ export function ShipCursor({ load = loadCursor }: { load?: LoadCursor }) {
   const pathname = usePathname()
 
   useEffect(() => {
-    const fine = window.matchMedia('(hover: hover) and (pointer: fine)')
+    const fine = window.matchMedia(HAS_MOUSE)
     const forced = window.matchMedia('(forced-colors: active)')
     /** Ends what the last start began: the wait, a download on its way, or the rocket. */
     let end: (() => void) | null = null

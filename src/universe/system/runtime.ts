@@ -74,6 +74,8 @@ export interface PointingView {
   kind: string
   /** After a phone's first tap: the label asks for the second. */
   held: boolean
+  /** The mouse is there too, and not somewhere else after a finger's tap. */
+  atMouse: boolean
   reticle: Reticle
   /** The screen, in pixels. */
   width: number

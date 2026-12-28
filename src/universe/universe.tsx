@@ -36,6 +36,7 @@ import {
   type Warp,
 } from '../state/journey-store.ts'
 import { modeStore, useMode } from '../state/mode-store.ts'
+import type { Hole } from '../state/pointer-store.ts'
 import { terminalStore } from '../state/terminal-store.ts'
 import { announce } from '../ui/announcer.tsx'
 import { s3Swap } from '../ui/s3-swap.ts'
@@ -69,6 +70,7 @@ import {
   type WarpRun,
 } from './logic/warp.ts'
 import { watchTrap } from './iris-driver.ts'
+import { followJourney, pullPointer } from './pointer-facts.ts'
 import { WARNING } from './system/hud/void-notices.tsx'
 import { clearPrintIn, drawPrintIn } from './print-in.ts'
 import { createWarpPainter } from './warp/painter.ts'
@@ -319,6 +321,16 @@ function ObservatoryScene({ tier, trail, ink, onFirstFrame, onDrawn, onFail }: S
     let width = 1
     let height = 1
 
+    /** The black hole for the visitor's rocket (feature 008, FR-013): where the name's pull is too. */
+    const forPointer: Hole = { x: 0, y: 0, reach: 0 }
+    const placeHole = () => {
+      const [x, y] = LAYOUT[observatory.layoutName].blackHole
+      forPointer.x = stageAt.left + x * width - view.scrollX
+      forPointer.y = stageAt.top + y * height - view.scrollY
+      forPointer.reach = motion.pull.zone[observatory.layoutName] * width
+      pullPointer(forPointer)
+    }
+
     const measure = () => {
       const stage = layer.getBoundingClientRect()
       stageAt.left = stage.left + window.scrollX
@@ -461,6 +473,7 @@ function ObservatoryScene({ tier, trail, ink, onFirstFrame, onDrawn, onFail }: S
         }
 
         // The pull runs faster while the pointer is near the black hole, eased in and out.
+        placeHole()
         damp(pull, 'scale', pullTarget(active), motion.duration.follow / 1000, delta)
         const t = (loopTime.current = active ? advanceLoop(loopTime.current, delta, pull.scale) : 0)
         loopAt(t, loop)
@@ -865,6 +878,9 @@ export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
   useEffect(() => {
     if (stageScene === 'observatory') systemDrawn.current = false
   }, [stageScene])
+
+  // Declared before the effect whose cleanup resets the journey, so it lets go first.
+  useEffect(() => followJourney(), [])
 
   // Announcements, focus and the route work queued for the reveal (contracts/flight-dom.md).
   // Declared before the effect whose cleanup resets the journey, so it unsubscribes first.

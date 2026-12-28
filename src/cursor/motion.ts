@@ -1,6 +1,7 @@
 // How the rocket moves (data-model.md › Rocket): what follows the nose gently. The nose itself is
 // written in the mouse's own event (index.ts); nothing here may delay it (FR-002). The study's shares
 // per frame are scaled by the frame's real time, so every screen shows the same movement.
+import type { Hole } from '../state/pointer-store.ts'
 import { motion } from '../../tokens/generated/tokens.ts'
 
 const C = motion.cursor
@@ -26,6 +27,9 @@ export interface Rocket {
   flame: number
   /** Its size while it ducks under a press. */
   press: number
+  /** Stretched toward a black hole: its length and its width, 1 at rest. */
+  long: number
+  wide: number
   /** A ring of places: the oldest is used again. */
   dots: Dot[]
   /** The place the next dot takes. */
@@ -43,6 +47,8 @@ export interface Moment {
   free: boolean
   /** Reduced motion. */
   calm: boolean
+  /** The black hole that may pull it here, if any. */
+  hole: Hole | null
 }
 
 export function createRocket(x = 0, y = 0): Rocket {
@@ -54,6 +60,8 @@ export function createRocket(x = 0, y = 0): Rocket {
     angle: C.rest,
     flame: 0,
     press: 1,
+    long: 1,
+    wide: 1,
     dots: Array.from({ length: C.trail.dots }, () => ({ x: 0, y: 0, at: -Infinity })),
     next: 0,
   }
@@ -61,7 +69,7 @@ export function createRocket(x = 0, y = 0): Rocket {
 
 /** Puts it down at rest somewhere else: no trail or turn leads there. */
 export function putDown(rocket: Rocket, x: number, y: number): void {
-  Object.assign(rocket, { x, y, vx: 0, vy: 0, angle: C.rest, flame: 0, press: 1 })
+  Object.assign(rocket, { x, y, vx: 0, vy: 0, angle: C.rest, flame: 0, press: 1, long: 1, wide: 1 })
   for (const dot of rocket.dots) dot.at = -Infinity
 }
 
@@ -73,6 +81,13 @@ export function press(rocket: Rocket): void {
 const over = (share: number, ms: number) => 1 - (1 - share) ** ((ms * 60) / 1000)
 /** From `a` to `b` the short way round, −180 to 180. */
 const between = (a: number, b: number) => ((((b - a + 180) % 360) + 360) % 360) - 180
+
+/** How near the hole is: 0 at the edge of its reach and beyond, 1 at its centre. */
+const nearness = ({ hole, x, y }: Moment) =>
+  hole ? Math.max(0, 1 - Math.hypot(hole.x - x, hole.y - y) / hole.reach) : 0
+/** The way to the hole in degrees; on its very centre there is none, so the rocket keeps its own. */
+const toward = ({ hole, x, y }: Moment, own: number) =>
+  hole && Math.hypot(hole.x - x, hole.y - y) >= 1 ? Math.atan2(hole.y - y, hole.x - x) / RAD : own
 
 /** Advances everything but the nose by `ms`, and takes over the nose's new place. */
 export function stepRocket(rocket: Rocket, moment: Moment, ms: number): void {
@@ -89,9 +104,14 @@ export function stepRocket(rocket: Rocket, moment: Moment, ms: number): void {
   const speed = Math.hypot(rocket.vx, rocket.vy)
 
   let to: number = C.rest
-  if (free && speed > C.flyFrom) to = Math.atan2(rocket.vy, rocket.vx) / RAD
+  const near = nearness(moment)
+  if (near > 0) to = toward(moment, rocket.angle)
+  else if (free && speed > C.flyFrom) to = Math.atan2(rocket.vy, rocket.vx) / RAD
   else if (free && now - movedAt < C.keep) to = rocket.angle
-  rocket.angle = between(0, rocket.angle + between(rocket.angle, to) * over(C.turn, ms))
+  const follow = over(C.turn, ms)
+  rocket.angle = between(0, rocket.angle + between(rocket.angle, to) * follow)
+  rocket.long += (1 + C.pull.long * near - rocket.long) * follow
+  rocket.wide += (1 - C.pull.thin * near - rocket.wide) * follow
 
   const burn = free ? Math.min(C.flame.max, speed / C.flame.full) : 0
   rocket.flame += (burn - rocket.flame) * over(C.flame.ease, ms)
@@ -111,11 +131,16 @@ function leaveDot(rocket: Rocket, now: number): void {
 }
 
 /** Nothing would change any more, so no frame is needed (FR-022). */
-export function settled(rocket: Rocket, { now, x, y, movedAt, free, calm }: Moment): boolean {
+export function settled(rocket: Rocket, moment: Moment): boolean {
+  const { now, x, y, movedAt, free, calm } = moment
+  const near = calm ? 0 : nearness(moment)
+  const to = near > 0 ? toward(moment, rocket.angle) : C.rest
   return (
     rocket.x === x &&
     rocket.y === y &&
-    Math.abs(between(rocket.angle, C.rest)) < 0.1 &&
+    Math.abs(between(rocket.angle, to)) < 0.1 &&
+    Math.abs(1 + C.pull.long * near - rocket.long) < 0.005 &&
+    Math.abs(1 - C.pull.thin * near - rocket.wide) < 0.005 &&
     rocket.flame < 0.005 &&
     rocket.press > 0.995 &&
     Math.hypot(rocket.vx, rocket.vy) < 1 &&

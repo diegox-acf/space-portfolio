@@ -3,7 +3,7 @@
 // elements: a transform inside an SVG costs a layout in most frames (research R1).
 import { motion, palette } from '../../tokens/generated/tokens.ts'
 import type { Rocket } from './motion.ts'
-import { FLAME, RING, ROCKET, type Shape } from './shapes.ts'
+import { FLAME, MARK, RING, ROCKET, type Shape } from './shapes.ts'
 
 const C = motion.cursor
 /** The flame starts at the back of the body. */
@@ -35,6 +35,12 @@ const edged = ({ fill, d, edge }: Shape) => {
 const ring =
   `<circle r="${RING.r}" fill="none" stroke="${palette.ink}" stroke-width="${RING.edge}"/>` +
   `<circle r="${RING.r}" fill="none" stroke="${palette.sun}" stroke-width="${RING.line}" stroke-dasharray="${RING.dash}"/>`
+const line = (width: number, colour: string) =>
+  `<path d="${MARK.d}" fill="none" stroke="${colour}" stroke-width="${width}" stroke-linecap="round"/>`
+const mark =
+  line(MARK.edge, palette.ink) +
+  line(MARK.line, palette.sun) +
+  `<circle r="${MARK.dot.r}" fill="${palette.sun}" stroke="${palette.ink}" stroke-width="${MARK.dot.edge}"/>`
 const dot = (i: number) =>
   `<circle r="2.25" fill="${i % 2 ? palette.sun : palette.orange}" stroke="${palette.ink}" stroke-width="1.5"/>`
 
@@ -57,6 +63,7 @@ export function createDrawing(): Drawing {
     '<div class="cursor-at">' +
     svg('cursor-ring', ring) +
     `<div class="cursor-ship">${svg('cursor-flame', edged(FLAME))}${svg('cursor-body', ROCKET.map(edged).join(''))}</div>` +
+    svg('cursor-mark', mark) +
     '</div>' +
     times(C.stamp.count, () => svg('cursor-stamp', ring))
   const all = (selector: string) => [...layer.querySelectorAll<SVGElement>(selector)]
@@ -64,6 +71,7 @@ export function createDrawing(): Drawing {
   const at = one('.cursor-at')
   const ship = one('.cursor-ship')
   const flame = one('.cursor-flame')
+  const aim = one('.cursor-mark')
   const dots = all('.cursor-dot')
   const stamps = all('.cursor-stamp')
   let next = 0
@@ -78,8 +86,10 @@ export function createDrawing(): Drawing {
     },
     dock: (docked) => void layer.toggleAttribute('data-dock', docked),
     calm: (calm) => void layer.toggleAttribute('data-calm', calm),
-    follow: ({ angle, press, flame: burn, dots: places }, now) => {
-      ship.style.transform = `rotate(${angle.toFixed(2)}deg) scale(${press.toFixed(3)})`
+    follow: ({ angle, press, long, wide, flame: burn, dots: places }, now) => {
+      const size = `${(press * long).toFixed(3)},${(press * wide).toFixed(3)}`
+      ship.style.transform = `rotate(${angle.toFixed(2)}deg) scale(${size})`
+      aim.style.transform = `scale(${press.toFixed(3)})`
       flame.style.transform = `translateX(${FLAME_AT}px) scaleX(${burn.toFixed(3)})`
       dots.forEach((element, i) => {
         const { x, y, at: born } = places[i]!

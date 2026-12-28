@@ -4,6 +4,7 @@
 // label; FR-012 to FR-016). The scene says each frame what is pointed at and where; this draws it
 // with transforms only. React renders only when the place changes, which also replays the snap.
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
+import { pointerStore } from '../../../state/pointer-store.ts'
 import { labelPlace, placeLabel, type ShownLabel } from '../../logic/label-place.ts'
 import { flightRuntime, paintPointing, type PointingView } from '../runtime.ts'
 
@@ -66,6 +67,9 @@ export function Reticle() {
     () =>
       paintPointing((next) => {
         view.current = next
+        // Where it marks the mouse's place itself, the pointer goes (feature 008, D-131).
+        const { reticle, tell } = pointerStore().getState()
+        if (reticle !== (next?.atMouse ?? false)) tell({ reticle: !reticle })
         if (!next?.id) flightRuntime().label = null
         const before = last.current
         if (next?.id !== before?.id || next?.held !== before?.held) {
@@ -79,6 +83,8 @@ export function Reticle() {
       }),
     [draw],
   )
+
+  useLayoutEffect(() => () => pointerStore().getState().tell({ reticle: false }), [])
 
   // A new label is measured once, then placed before the browser paints it.
   useLayoutEffect(() => {
