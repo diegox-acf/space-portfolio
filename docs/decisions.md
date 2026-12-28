@@ -862,3 +862,13 @@ Study pages referenced below live in [explorations/](explorations/).
 - **Decided:** the `···` button of the design docs is built in feature 008: a cream panel headed "Settings" with the ship-cursor and reduced-motion switches. The mute switch joins it with feature 10.
 - **Only where there is a mouse.** On a phone the bar is full (D-130) and there is no ship cursor; reduced motion stays in the footer there.
 - **Rejected:** a switch only in the footer (S0), a button of its own in the bar (S2).
+
+**D-134 · The ship cursor is a small layer of its own, fetched late** · 2026-12-27 · From `/speckit-plan` on feature 008; approved by Diego with the plan
+- **Decided:** the pointer is drawn above everything, the terminal's dialog included, by its own code outside React and the 3D. It is fetched after the page has painted and only where the main pointer is fine. It does no work while nothing changes.
+- **New budget:** at most 8 KB Brotli, and in no page's first load. `pnpm check:size` checks it.
+- **The system pointer stays** until the rocket is drawn and nothing is loading any more, and it comes back if anything fails. It also shows over text fields and the browser's own parts, such as scrollbars and a video's controls.
+
+**D-135 · How the drawn rocket becomes the ship** · 2026-12-27 · From `/speckit-plan` on feature 008, tried on the built site in all three camera views; as D-134; details D-132
+- **Decided:** the ship's place, angle, length and width on the screen are calculated from the remembered camera view. The drawing is fitted to the ship's hull and side fins; the lower fin, which hangs far down in the chase view, doesn't count.
+- **The change happens under the flash:** the drawing lies beneath it and is gone when a third of it has passed. In the study it lay on top, and both outlines showed for a moment.
+- **From above** the ship can point any way, because it starts facing the sun. The rocket flies ahead facing up and turns to the ship's heading in the last quarter of the launch.
