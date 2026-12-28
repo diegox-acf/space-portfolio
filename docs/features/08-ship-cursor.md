@@ -2,6 +2,8 @@
 
 **Tier:** should · **Depends on:** 02 (hero), 04 (reticle hand-off) · **Milestone:** M4 Dev toys
 
+> **Built and merged (PR #11).**
+
 ## Goal
 
 The mouse pointer becomes a small **retro rocket** (V2: cream body, red fins, teal window) that flies around the page, docks on buttons, hands over to the planet reticle, and gets pulled by black holes. Diego's idea, inspired by the flight parallax study.

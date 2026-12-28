@@ -1,7 +1,8 @@
 'use client'
 
-import { useLayoutEffect, useRef, useSyncExternalStore } from 'react'
+import { useSyncExternalStore } from 'react'
 import { chooseCursor, cursorOn, onCursorChoice } from './cursor-preference.ts'
+import { useEarlyClick } from './use-early-click.ts'
 
 /**
  * "Ship cursor" (feature 008 FR-009, contracts/pointer.md): the reduced-motion switch's twin. On by
@@ -9,12 +10,7 @@ import { chooseCursor, cursorOn, onCursorChoice } from './cursor-preference.ts'
  */
 export function CursorSwitch({ tabIndex }: { tabIndex?: number | undefined }) {
   const on = useSyncExternalStore(onCursorChoice, cursorOn, () => true)
-  const input = useRef<HTMLInputElement>(null)
-  // A click before this code arrived moved the switch, and nobody heard it.
-  useLayoutEffect(() => {
-    const { checked, defaultChecked } = input.current!
-    if (checked !== defaultChecked) chooseCursor(checked)
-  }, [])
+  const input = useEarlyClick(chooseCursor)
   return (
     <label className="motion-switch cursor-switch">
       <input
