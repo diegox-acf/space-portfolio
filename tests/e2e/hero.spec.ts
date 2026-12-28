@@ -208,6 +208,8 @@ test.describe('the hero page', () => {
       actions.getByRole('button', { name: 'Launch' }),
       actions.getByRole('button', { name: 'Terminal' }),
       actions.getByRole('button', { name: 'plain view' }),
+      // The way in to the sky comes after them (feature 009).
+      page.getByRole('link', { name: /^Tonight’s sky over / }),
     ]) {
       await page.keyboard.press('Tab')
       await expect(control).toBeFocused()

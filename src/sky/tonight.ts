@@ -26,8 +26,8 @@ export function figuresUp(time: number, spot: Spot): string[] {
   }).map(([name]) => name)
 }
 
-export function tonightAt(place: Place, now: number): Tonight {
-  const moment = momentFor(now, place)
+/** For `now`; a sky that stays open keeps the choice it made when it opened. */
+export function tonightAt(place: Place, now: number, moment = momentFor(now, place)): Tonight {
   const { lit, age, az, alt } = moonAt(moment.time, place)
   return {
     place,

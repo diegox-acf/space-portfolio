@@ -39,6 +39,7 @@ export function buildSiteMap(lists: Lists): SitePage[] {
     page('/now', 'Now'),
     page('/dev/null', '/dev/null'),
     page('/contact', 'Contact'),
+    page('/sky', 'Tonight’s sky'),
     page('/system', 'Map'),
     page('/colophon', 'Colophon'),
   ]

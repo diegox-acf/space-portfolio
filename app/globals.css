@@ -517,6 +517,20 @@
   .card-actions {
     margin: var(--spacing-4) 0 0;
   }
+  /* The page at /sky: room for the answer, so what is under it stays in place when it comes. */
+  .sky-summary {
+    max-width: var(--container-text);
+    min-height: 27rem;
+    @variant laptop {
+      min-height: 24rem;
+    }
+  }
+  .sky-summary .section-label {
+    margin-block: var(--spacing-6) var(--spacing-1);
+  }
+  .sky-stack {
+    margin-block-start: var(--spacing-8);
+  }
   .card-stack {
     display: grid;
     gap: var(--spacing-8);
@@ -931,6 +945,112 @@
       var(--color-horizon) 100%
     );
   }
+  /* Tonight's sky (feature 009): the picture lies behind the 3D canvas, which has the hill. */
+  .universe-sky {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    pointer-events: none;
+  }
+  .universe-sky + * {
+    position: relative;
+  }
+  /* In the sky, over the page as in flight, but as tall as the hero's stage: a phone's address bar
+     moves nothing (research R7). What it uncovers is more hill. */
+  .universe-layer[data-sky] {
+    position: fixed;
+    z-index: 40;
+  }
+  .universe-layer[data-sky]::after {
+    content: '';
+    position: fixed;
+    inset: 100svh 0 0;
+    background-color: var(--color-hill);
+  }
+  /* The hero's texts leave with the black hole; a transform, for the depth effect has `translate`. */
+  .hero[data-turning] > :is(.hero-name, .wordmark, .tagline, .hero-actions) {
+    transform: translateX(var(--slide));
+    opacity: var(--fade);
+    animation: none;
+  }
+
+  /* The way in to the sky (feature 009, contracts/screen.md › The sign; D-139). */
+  .sky-sign-slot {
+    position: absolute;
+    /* Over the 3D and its two canvases, as the hero's buttons. */
+    z-index: 4;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    display: none;
+  }
+  html[data-view='universe'][data-universe='ready'] .sky-sign-slot {
+    display: block;
+    animation: hero-arrive var(--duration-open) var(--ease-slide) both;
+  }
+  .sky-sign {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 4;
+    width: max-content;
+    max-width: 14rem;
+    padding: var(--spacing-1) var(--spacing-3);
+    border: var(--border-thick) solid var(--color-ink);
+    border-radius: var(--radius-field);
+    background-color: var(--color-cream);
+    box-shadow: var(--offset-small) var(--offset-small) 0 var(--color-ink);
+    color: var(--color-ink);
+    font-size: var(--text-small);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--leading-tight);
+    text-align: start;
+    text-decoration: none;
+  }
+  .sky-sign > span {
+    display: block;
+    font-size: var(--text-label);
+    font-weight: var(--font-weight-semibold);
+  }
+  .sky-sign[data-lit] {
+    background-color: var(--color-paper);
+  }
+  .sky-sign-line {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 3;
+    width: var(--border-thin);
+    height: var(--border-thin);
+    overflow: visible;
+    pointer-events: none;
+    fill: none;
+    stroke-linecap: round;
+  }
+  .sky-sign-edge {
+    stroke: var(--color-ink);
+    stroke-width: 6;
+  }
+  .sky-sign-thread {
+    stroke: var(--color-cream);
+    stroke-width: 2.5;
+  }
+  .sky-sign-line circle {
+    fill: var(--color-cream);
+    stroke: var(--color-ink);
+    stroke-width: 2;
+  }
+  .sky-dome {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 3;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+
   /* The 2D layers of the name loop: the trail behind the name, the moving letters above it. */
   .universe-trail,
   .universe-ink {

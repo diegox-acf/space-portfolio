@@ -1,4 +1,4 @@
-import type { Phase } from '../../state/journey-store.ts'
+import type { JourneyState, Phase } from '../../state/journey-store.ts'
 
 // What the address does when the journey settles (contracts/routes.md rules 3–7 and 12, D-095):
 // a card adds one entry; leaving it goes back to the flight it was opened from, or replaces it.
@@ -28,4 +28,42 @@ export function settle({ phase, at, path, wanted, openedFromFlight }: Settled): 
   if (phase !== 'flying' && phase !== 'approaching') return 'none'
   if (wanted !== null || !landable(path)) return 'none'
   return openedFromFlight ? 'back' : 'replace'
+}
+
+// The sky's own address (feature 009, contracts/routes.md K1 to K5 and K15): it follows on the way in,
+// and leads on the way back.
+
+type Turning = Pick<JourneyState, 'phase' | 'turn'>
+
+export interface SkyNow extends Turning {
+  path: string
+  /** The entry behind `/sky` is the hero: it was opened from there. */
+  onHero: boolean
+  /** An address the journey asked for hasn't arrived yet. */
+  waiting: boolean
+}
+
+/** "Diegox", the observatory or Esc: turn round at once, or let the address lead. */
+export function skyHome({
+  phase,
+  turn,
+  path,
+  onHero,
+  waiting,
+}: SkyNow): 'none' | 'turn' | 'wait' | 'back' | 'push' {
+  if (phase !== 'sky' && !(phase === 'turning' && turn === 'in')) return 'none'
+  // Its address was never added (K2).
+  if (phase === 'turning' && path === '/') return 'turn'
+  // `/sky` is on its way: Back now would leave past the hero.
+  if (waiting) return 'wait'
+  return onHero ? 'back' : 'push'
+}
+
+/** The address has changed while the sky, or a turn, shows. */
+export function skyLed({ phase, turn }: Turning, to: string, popped: boolean) {
+  if (phase !== 'sky' && phase !== 'turning') return 'none'
+  if (to === '/') return turn === 'out' ? 'none' : 'out'
+  // Forward again on the way back.
+  if (to === '/sky') return popped && turn === 'out' ? 'in' : 'none'
+  return 'leave'
 }

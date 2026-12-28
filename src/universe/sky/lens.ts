@@ -1,9 +1,9 @@
 // The lens (feature 009, research R6): from a direction in the sky to a point on the stage and back. A
 // stereographic projection, so every shape stays true, also at 120° across. Pure numbers; the values
 // are the picked study's. A direction is [north, west, up], one unit long (src/sky/horizon.ts).
-import { motion } from '../../../tokens/generated/tokens.ts'
+import { skyMotion } from '../../../tokens/generated/sky.ts'
 import type { Vec } from '../../sky/horizon.ts'
-import { LAYOUT, type LayoutName } from '../observatory/layout.ts'
+import { LAYOUT, type LayoutName } from '../observatory/places.ts'
 
 const RAD = Math.PI / 180
 /** The strip's height on the hill, in px. */
@@ -51,7 +51,7 @@ export function createLens() {
     /** The stage's size; the picture may be wider than it at the right (research R7). */
     size(next: { width: number; height: number; layout: LayoutName }) {
       ;({ width, height, layout } = next)
-      k = width / (4 * Math.tan((motion.sky.lens[layout] / 4) * RAD))
+      k = width / (4 * Math.tan((skyMotion.lens[layout] / 4) * RAD))
       middle = (height - STRIP[layout]) / 2
       at.x = width / 2
       const edge = Math.min(
@@ -70,7 +70,7 @@ export function createLens() {
 
     /** Looks toward `az` (degrees from north through east), `raised` degrees above the opening view. */
     aim(az: number, raised: number) {
-      looking = Math.min(motion.sky.top, opening + raised)
+      looking = Math.min(skyMotion.top, opening + raised)
       horizon = tilt(looking)
       const [a, c] = [az * RAD, centre * RAD]
       forward[0] = Math.cos(c) * Math.cos(a)
@@ -112,7 +112,7 @@ export function createLens() {
     /** How high the opening view looks, in degrees: the horizon then lies on the hill's ridge. */
     opening: () => opening,
     /** How far up the view can go from there. */
-    room: () => Math.max(0, motion.sky.top - opening),
+    room: () => Math.max(0, skyMotion.top - opening),
     stage: () => ({ width, height, layout }),
   }
 }

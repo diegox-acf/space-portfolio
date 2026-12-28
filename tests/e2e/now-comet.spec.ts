@@ -89,7 +89,7 @@ test('turned on its side, the whole comet is in view again', async ({ page, thre
   // The canvas, then the scene, then a frame: each a little later.
   await expect(async () => {
     await page.clock.runFor(100)
-    const box = await page.locator('canvas').first().boundingBox()
+    const box = await page.locator('canvas[data-engine]').boundingBox()
     expect(Math.round(box!.width)).toBe(height)
     await expectWhole(page, three)
   }).toPass({ timeout: 30_000 })

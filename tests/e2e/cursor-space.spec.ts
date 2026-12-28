@@ -92,9 +92,7 @@ test.describe('with a mouse', () => {
     await waitForUniverse(page, 'ready')
     await waitForCursor(page)
     const hole = await page.evaluate(() => {
-      const box = document
-        .querySelector('.hero canvas, .universe-scene canvas')!
-        .getBoundingClientRect()
+      const box = document.querySelector('canvas[data-engine]')!.getBoundingClientRect()
       return { left: box.left, top: box.top, width: box.width, height: box.height }
     })
     const { LAYOUT } = await import('../../src/universe/observatory/layout.ts')

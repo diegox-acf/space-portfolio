@@ -1,5 +1,11 @@
 import { describe, expect, test } from 'vitest'
-import { settle, type Settled } from '../../src/universe/logic/address.ts'
+import {
+  settle,
+  skyHome,
+  skyLed,
+  type Settled,
+  type SkyNow,
+} from '../../src/universe/logic/address.ts'
 
 // contracts/routes.md rules 3–7 and 12: when the journey settles, the address follows.
 const A = '/projects/project-1'
@@ -50,5 +56,46 @@ describe('the address follows the journey', () => {
     for (const path of ['/', '/colophon']) expect(settle(at({ path })), path).toBe('none')
     // A place since feature 006.
     expect(settle(at({ path: '/dev/null' }))).toBe('replace')
+  })
+})
+
+describe('the sky’s address (contracts/routes.md K1 to K5, K15)', () => {
+  const sky = (more: Partial<SkyNow>): SkyNow => ({
+    phase: 'sky',
+    turn: null,
+    path: '/sky',
+    onHero: true,
+    waiting: false,
+    ...more,
+  })
+
+  test.each<[string, SkyNow, ReturnType<typeof skyHome>]>([
+    [
+      'K2: on the way in, before its address',
+      sky({ phase: 'turning', turn: 'in', path: '/' }),
+      'turn',
+    ],
+    ['K3: opened from the hero', sky({}), 'back'],
+    ['K3: opened by a link', sky({ onHero: false }), 'push'],
+    ['K15: its address is still on its way', sky({ path: '/', waiting: true }), 'wait'],
+    ['K15: Forward on the way back, then out again', sky({ phase: 'turning', turn: 'in' }), 'back'],
+    ['K15: already on the way back', sky({ phase: 'turning', turn: 'out' }), 'none'],
+    ['the hero', sky({ phase: 'hero', path: '/' }), 'none'],
+  ])('%s', (_name, now, step) => {
+    expect(skyHome(now)).toBe(step)
+  })
+
+  test.each<[string, SkyNow['phase'], SkyNow['turn'], string, boolean, ReturnType<typeof skyLed>]>([
+    ['K4: Back to the hero', 'sky', null, '/', true, 'out'],
+    ['K4: in the middle of the way in', 'turning', 'in', '/', true, 'out'],
+    ['already on the way back', 'turning', 'out', '/', true, 'none'],
+    ['Forward on the way back', 'turning', 'out', '/sky', true, 'in'],
+    ['a link to it on the way back', 'turning', 'out', '/sky', false, 'none'],
+    ['its own address arrives', 'sky', null, '/sky', false, 'none'],
+    ['K13: another page', 'sky', null, '/about', false, 'leave'],
+    ['K15: another page during the turn', 'turning', 'in', '/about', false, 'leave'],
+    ['K5: Forward from the resting hero', 'hero', null, '/sky', true, 'none'],
+  ])('%s', (_name, phase, turn, to, popped, step) => {
+    expect(skyLed({ phase, turn }, to, popped)).toBe(step)
   })
 })

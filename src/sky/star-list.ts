@@ -11,7 +11,8 @@ export interface StarList {
 }
 
 export function unpackStars(packed: string, count: number): StarList {
-  const bytes = Uint8Array.from(atob(packed), (c) => c.charCodeAt(0))
+  // Without the word in front.
+  const bytes = Uint8Array.from(atob(packed.slice(packed.indexOf('|') + 1)), (c) => c.charCodeAt(0))
   if (bytes.length !== count * 6) throw new Error('The star file is damaged')
   const view = new DataView(bytes.buffer)
   const directions = new Float64Array(count * 3)

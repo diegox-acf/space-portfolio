@@ -38,6 +38,14 @@ const CURSOR_NOT_FOUND =
   `Ship cursor: its files were not found (marker "${CURSOR_MARKER}"). ` +
   "The size check couldn't measure it."
 
+/** Tonight's sky (quality.md, feature 009): 120 KB Brotli for all of it, 60 KB for the star file. */
+export const SKY_LIMIT = 120 * 1024
+export const STARS_LIMIT = 60 * 1024
+/** Its screen, its star file and its numbers and words. */
+export const SKY_MARKERS = ['sp:sky-screen', 'sp:sky-stars', 'sp:sky-tonight'] as const
+const skyNotFound = (marker: string) =>
+  `Sky: its files were not found (marker "${marker}"). The size check couldn't measure it.`
+
 export type PageSize = { page: string; type: string; bytes: number }
 
 /**
@@ -322,6 +330,50 @@ export function measureCursor(dir: string): CursorSize {
   }
 }
 
+/** The packed star list in a chunk's code. */
+const starsIn = (code: string) => /sp:sky-stars[^"'`]*/.exec(code)?.[0] ?? ''
+
+export interface SkySize {
+  bytes: number
+  stars: number
+  /** Where a file with one of its markers must not be: a page's first load, or the universe's list. */
+  upFront: { page: string; file: string }[]
+}
+
+/**
+ * Everything the sky adds to what the hero has (feature 009). The planets' formulas are shared with
+ * the System: they count here, and may be in its files.
+ */
+export function measureSky(dir: string): SkySize {
+  const read = scriptReader(dir)
+  const { pages, shared } = firstLoads(dir)
+  const { hero, system } = systemPaths(dir)
+  const skip = new Set([...shared, ...hero])
+  const files = new Set(
+    SKY_MARKERS.flatMap((marker) => {
+      const missing = skyNotFound(marker)
+      return findGroup(dir, readChunks(dir, missing), marker, missing, skip).files.map(
+        (file) => file.path,
+      )
+    }),
+  )
+  const holds = (file: string, sign: string) => read(file, 'the sky').body.includes(sign)
+  const own = (file: string) =>
+    file.endsWith('.js') && SKY_MARKERS.some((marker) => holds(file, marker))
+  const total = (wanted: string[]) =>
+    wanted.reduce((sum, file) => sum + brotli(read(file, 'the sky').body), 0)
+  return {
+    bytes: total([...files]),
+    // They share a file with the screen: measured on their own, as the string they are.
+    stars: brotli(
+      Buffer.from([...files].map((file) => starsIn(String(read(file, 'the sky').body))).join('')),
+    ),
+    upFront: [...pages, { page: 'universe/files.json', files: [...hero, ...system] }].flatMap(
+      ({ page, files: loaded }) => loaded.filter(own).map((file) => ({ page, file })),
+    ),
+  }
+}
+
 /** The terminal's download, and whether it stays out of everything else (feature 005). */
 export function measureTerminal(dir: string): TerminalSize {
   const read = scriptReader(dir)
@@ -387,6 +439,7 @@ export function formatSizeReport(
     stray?: Stray[]
     terminal?: TerminalSize
     cursor?: CursorSize
+    sky?: SkySize
   },
 ): { text: string; exitCode: 0 | 1 } {
   const lines = [`Scripts (Brotli), limit ${kb(LIMIT).replace(/\.0$/, '')} KB:`]
@@ -398,7 +451,7 @@ export function formatSizeReport(
     lines.push(`  ${type.padEnd(12)}${kb(largest.bytes).padStart(5)} KB  ${largest.page}${over}`)
   }
   if (universe) {
-    const { hero, firstLoad3d: found, system, stray = [], terminal, cursor } = universe
+    const { hero, firstLoad3d: found, system, stray = [], terminal, cursor, sky } = universe
     if (hero.bytes > HERO_LIMIT) {
       failed = true
       lines.push(`Hero: ${kb(hero.bytes)} KB is over 1 MB`)
@@ -453,6 +506,18 @@ export function formatSizeReport(
         lines.push(`First load: the ship cursor's ${file} is in ${page}`)
       for (const file of heavy) lines.push(`Ship cursor: 3D code found in ${file}`)
     }
+    if (sky) {
+      const { bytes, stars, upFront } = sky
+      if (bytes > SKY_LIMIT || stars > STARS_LIMIT || upFront.length > 0) failed = true
+      lines.push(
+        bytes > SKY_LIMIT
+          ? `Sky: ${kb(bytes)} KB is over 120 KB`
+          : `Sky: ${kb(bytes)} KB (Brotli) of 120 KB · stars ${kb(stars)} KB of 60 KB`,
+      )
+      if (stars > STARS_LIMIT) lines.push(`Sky: the star file's ${kb(stars)} KB is over 60 KB`)
+      for (const { page, file } of upFront)
+        lines.push(`First load: the sky's ${file} is in ${page}`)
+    }
     if (stray.length > 0) failed = true
     for (const { what, script, page } of stray)
       lines.push(
@@ -476,6 +541,7 @@ if (import.meta.main) {
     stray: strayCode('out'),
     terminal: measureTerminal('out'),
     cursor: measureCursor('out'),
+    sky: measureSky('out'),
   })
   if (exitCode === 0) console.log(text)
   else console.error(text)

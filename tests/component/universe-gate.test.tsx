@@ -309,6 +309,16 @@ describe('arriving by address', () => {
     expect(state()).toMatchObject({ universe: 'ready', view: 'plain' })
   })
 
+  test('the sky arrives on the hill, without the System’s files (feature 009, K6)', async () => {
+    open('/sky')
+    await waitFor(() => expect(layer()).not.toBeNull())
+    expect(state().arrival).toEqual({ path: '/sky', by: 'address' })
+    expect(load).toHaveBeenCalledWith(expect.objectContaining({ arriving: false }))
+    expect(layer()).toHaveAttribute('data-scene', 'observatory')
+    expect(layer()).toHaveAttribute('data-sky')
+    expect(layer()).toHaveAttribute('data-arriving')
+  })
+
   test('the map arrives too; a page that is no place only offers', async () => {
     open('/system')
     await waitFor(() => expect(state().arrival?.path).toBe('/system'))

@@ -27,6 +27,8 @@ export interface ModeState {
   drawn: boolean
   /** Set until the print-in starts; `view` stays plain meanwhile, so the page can be read. */
   arrival: Arrival | null
+  /** The sky couldn't be drawn (feature 009, K14); the rest of the universe still runs. */
+  noSky: boolean
   /** The loader reports progress; ignored unless loading. */
   setProgress: (progress: LoadProgress) => void
   /** The start decision said "offer" or "unavailable": stay plain (data-model.md › Start decision). */
@@ -81,6 +83,7 @@ export function createModeStore(initialView: ViewChoice): ModeStore {
     progress: NO_PROGRESS,
     drawn: false,
     arrival: null,
+    noSky: false,
 
     setProgress: (progress) => {
       if (get().universe === 'loading') set({ progress })
@@ -173,7 +176,7 @@ export function createModeStore(initialView: ViewChoice): ModeStore {
       if (universe === 'failed') visit.clearFailed()
       if (universe === 'off' || universe === 'failed')
         set({ universe: 'checking', progress: NO_PROGRESS, drawn: false })
-      set(heading(path))
+      set({ ...heading(path), noSky: false })
     },
     dropTier: () => {
       const { tier } = get()

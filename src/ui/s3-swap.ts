@@ -3,9 +3,9 @@
 // slides in. Under reduced motion it is a 250 ms fade (two halves), with nothing moving.
 import { motion } from '../../tokens/generated/tokens.ts'
 
-/** The poster: the parts that swap, the flight's controls and card included. The grain and the skip
+/** The poster: the parts that swap, the flight's and the sky's controls and the card included. The grain and the skip
     link stay. */
-const POSTER = '.site-header, main, .site-footer, .universe-layer, .flight-hud'
+const POSTER = '.site-header, main, .site-footer, .universe-layer, .flight-hud, .sky-hud'
 /** How far a poster slides, as a share of its width. */
 const SLIDE = '6%'
 

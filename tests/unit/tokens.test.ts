@@ -4,11 +4,13 @@ import { describe, expect, test } from 'vitest'
 import {
   CSS_OUT,
   TERMINAL_CSS_OUT,
+  SKY_TS_OUT,
   TERMINAL_TS_OUT,
   TS_OUT,
   blend,
   buildCss,
   buildTerminalCss,
+  buildSkyTs,
   buildTerminalTs,
   buildTs,
   contrastRatio,
@@ -325,6 +327,9 @@ describe('feature 02 motion tokens (data-model.md › New tokens, D-062)', () =>
     expect(ts).toContain('plainOffer: 8000')
     expect(ts).toContain('maxScale: 1.6')
     expect(ts).toContain('farStars: 0.08')
+    // In its own file: every page downloads this one (feature 009, SC-006).
+    expect(ts).not.toContain('turnIn')
+    expect(buildSkyTs(tokens)).toContain('turnIn: 1300')
     expect(ts).toContain('taglineType: {')
     expect(css).toContain('--duration-warp-return: 1400ms;')
     expect(css).toContain('--duration-warp-flash: 450ms;')
@@ -339,7 +344,6 @@ describe('feature 02 motion tokens (data-model.md › New tokens, D-062)', () =>
       'news',
       'cursor',
       'lead',
-      'sky',
       'pointing',
       'clocks',
       'print',
@@ -478,6 +482,7 @@ describe('generated files', () => {
     expect(readFileSync(TS_OUT, 'utf8')).toBe(buildTs(tokens))
     expect(readFileSync(TERMINAL_CSS_OUT, 'utf8')).toBe(buildTerminalCss(tokens))
     expect(readFileSync(TERMINAL_TS_OUT, 'utf8')).toBe(buildTerminalTs(tokens))
+    expect(readFileSync(SKY_TS_OUT, 'utf8')).toBe(buildSkyTs(tokens))
   })
 })
 

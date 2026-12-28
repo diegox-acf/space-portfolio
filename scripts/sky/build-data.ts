@@ -304,13 +304,12 @@ async function main(folder?: string) {
   writeFileSync(
     `${OUT}stars.ts`,
     `${head('Wikidata, public domain (CC0)')}
-/** How scripts/check-size.ts finds this file in the build. */
-export const STARS_MARKER = 'sp:sky-stars'
 /** Brightest first. */
 export const STAR_COUNT = ${stars.length}
-/** Right ascension (u16), declination (i16), brightness (u8), tint (u8): one column after another. */
+/** Right ascension (u16), declination (i16), brightness (u8), tint (u8): one column after another. The
+ *  word in front is how scripts/check-size.ts finds and measures them in the build. */
 export const STARS =
-  '${packStars(stars)}'
+  'sp:sky-stars|${packStars(stars)}'
 `,
   )
   writeFileSync(

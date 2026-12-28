@@ -15,9 +15,10 @@ import {
   type JourneyState,
   type Warp,
 } from '../state/journey-store.ts'
+import { modeStore } from '../state/mode-store.ts'
 import { destinationPaths } from '../lib/destinations.ts'
 import { experiments, extras, projects } from '../../content/index.ts'
-import { settle } from './logic/address.ts'
+import { settle, skyHome, skyLed } from './logic/address.ts'
 import { warpShared } from './warp/state.ts'
 
 /** Where the ship can go by address. */
@@ -39,6 +40,12 @@ export interface Address {
    * card (or a landing) has closed (rules 13 and 14).
    */
   whenFlying: (run: () => void) => void
+  /** The way in to tonight's sky was pressed, and its files are here (feature 009, K1). */
+  enterSky: () => void
+  /** Back to the hill: "Diegox", the observatory or Esc (K2, K3). */
+  leaveSky: () => void
+  /** Its files didn't come: its page says so (K14). */
+  skyFailed: () => void
   /** The address is where the journey wants it, and nothing waits (feature 005, O4). */
   settled: () => boolean
 }
@@ -59,6 +66,8 @@ export function useAddress(): Address {
    * - `moving`: the address the journey asked for, until the router gets there: one change at a time.
    * - `openedFromFlight`: the open card's entry was pushed from /system, which is right behind it.
    * - `queued`: what waits for free flight (`whenFlying`).
+   * - `skyOnHero`: `/sky` was pushed from the hero, which is right behind it.
+   * - `pendingHill`: the way back was asked for before `/sky` had arrived.
    */
   const route = useRef({
     pendingHome: false,
@@ -70,6 +79,8 @@ export function useAddress(): Address {
     moving: null as string | null,
     openedFromFlight: false,
     queued: null as (() => void) | null,
+    skyOnHero: false,
+    pendingHill: false,
   })
   useEffect(() => {
     path.current = pathname
@@ -220,12 +231,13 @@ export function useAddress(): Address {
   const onSwap = useCallback((direction: Warp['direction']) => {
     if (direction !== 'out') return
     const state = route.current
-    if (path.current !== '/') {
+    // From the sky too: "Continue flight" by the terminal.
+    if (path.current !== '/' && path.current !== '/sky') {
       state.skippedPush = true
       return
     }
     state.pushPending = true
-    state.backIsHero = true
+    state.backIsHero = path.current === '/'
     window.scrollTo(0, 0)
     routerRef.current.push('/system', { scroll: false })
   }, [])
@@ -240,6 +252,49 @@ export function useAddress(): Address {
       if (journey.at !== id) journey.takeOff(id)
     } else if (journey.autopilot.target !== id) journey.fly(id)
   }, [])
+
+  const enterSky = useCallback(() => {
+    // The page may have changed while the files came.
+    if (path.current !== '/' || journeyStore().getState().phase !== 'hero') return
+    window.scrollTo(0, 0)
+    journeyStore().getState().turnIn()
+  }, [])
+  const leaveSky = useCallback(() => {
+    const { phase, turn, turnBack } = journeyStore().getState()
+    const state = route.current
+    if (state.homeRequested) return
+    const step = skyHome({
+      phase,
+      turn,
+      path: path.current,
+      onHero: state.skyOnHero,
+      waiting: state.moving !== null,
+    })
+    if (step === 'turn') turnBack()
+    else if (step === 'wait') state.pendingHill = true
+    else if (step !== 'none') {
+      state.homeRequested = true
+      if (step === 'back') routerRef.current.back()
+      else routerRef.current.push('/', { scroll: false })
+    }
+  }, [])
+  const skyFailed = useCallback(() => {
+    modeStore().setState({ noSky: true })
+    if (path.current === '/') routerRef.current.push('/sky')
+  }, [])
+  // K1: arrived in the sky, the address follows.
+  useEffect(
+    () =>
+      journeyStore().subscribe((state, previous) => {
+        if (state.phase !== 'sky' || previous.phase !== 'turning') return
+        const now = route.current
+        if (path.current !== '/' || now.moving !== null) return
+        now.skyOnHero = true
+        now.moving = '/sky'
+        routerRef.current.push('/sky', { scroll: false })
+      }),
+    [],
+  )
 
   // The address leads while the System shows (rules 8 to 11, 16, 18, 19).
   const lead = useCallback(
@@ -301,13 +356,25 @@ export function useAddress(): Address {
     }
     const ours = state.moving === pathname
     state.moving = null
-    const { scene, phase } = journeyStore().getState()
+    const journey = journeyStore().getState()
+    const { scene, phase } = journey
+    if (scene === 'observatory') {
+      // A link to it doesn't have the hero behind it, as far as anyone knows.
+      if (pathname === '/sky' && !ours && !popped) state.skyOnHero = false
+      const step = skyLed(journey, pathname, popped)
+      const leaves = state.pendingHill
+      state.pendingHill = false
+      if (step === 'out') journey.turnBack()
+      else if (step === 'in') journey.turnIn()
+      else if (step === 'leave') journey.leaveSky()
+      else if (leaves) leaveSky()
+    }
     // A print-in plays to its end first; then the address leads again.
     if (scene !== 'system' || phase === 'printing') return
     // The journey may have moved on while the router was on its way.
     if (ours) follow()
     else lead(pathname, popped)
-  }, [pathname, goHome, follow, lead])
+  }, [pathname, goHome, follow, lead, leaveSky])
   useEffect(
     () =>
       journeyStore().subscribe((state, previous) => {
@@ -316,6 +383,12 @@ export function useAddress(): Address {
           // flight that goes on still knows what is behind it.
           route.current.openedFromFlight = false
           if (previous.phase !== 'parked' || state.at) route.current.backIsHero = false
+        }
+        // Back or another page while the sky printed in (K15).
+        if (previous.phase === 'printing' && state.phase === 'sky' && path.current !== '/sky') {
+          if (path.current === '/') state.turnBack()
+          else state.leaveSky()
+          return
         }
         if (previous.phase !== 'printing' || (state.phase !== 'landed' && state.phase !== 'flying'))
           return
@@ -327,11 +400,22 @@ export function useAddress(): Address {
   const push = useCallback((href: string) => routerRef.current.push(href), [])
   const settled = useCallback(() => {
     const { moving, pushPending, pendingHome, pendingPark, homeRequested, queued } = route.current
-    const waits = pushPending || pendingHome || pendingPark || homeRequested
+    const waits =
+      pushPending || pendingHome || pendingPark || homeRequested || route.current.pendingHill
     return moving === null && !waits && queued === null
   }, [])
   return useMemo(
-    () => ({ goHome, onSwap, onRevealed, push, whenFlying, settled }),
-    [goHome, onSwap, onRevealed, push, whenFlying, settled],
+    () => ({
+      goHome,
+      onSwap,
+      onRevealed,
+      push,
+      whenFlying,
+      settled,
+      enterSky,
+      leaveSky,
+      skyFailed,
+    }),
+    [goHome, onSwap, onRevealed, push, whenFlying, settled, enterSky, leaveSky, skyFailed],
   )
 }

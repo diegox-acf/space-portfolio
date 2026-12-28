@@ -82,9 +82,11 @@ src/sky/                            pure, no 3D: shared by the page, the termina
 ├── tonight.ts, words.ts            what is up, and how it is said
 ├── city.ts                         time zone name → city, for the sign (small, no table)
 └── data/                           stars.ts · figures.ts · zones.ts (generated)
-src/plain/sky/                      tonight-text.tsx, location-button.tsx
+src/plain/sky/                      tonight-text.tsx, tonight-summary.tsx, location-button.tsx
+src/plain/stack-list.tsx            the stack by category, for its own page and this one
 src/universe/observatory/
-├── sign.tsx                        the sign, its line, the observatory's area
+├── sign.tsx, way-in.ts             the sign, its line, the observatory's area
+├── places.ts                       where things stand, without three.js: the sky's files read it
 ├── scene.ts, hill.ts               slide, sink, light, breath
 src/universe/sky/                   loaded on demand
 ├── index.ts                        marker
@@ -93,6 +95,7 @@ src/universe/sky/                   loaded on demand
 ├── skills.ts                       the skill figures
 └── hud.tsx, compass.ts, sky.css    bar, strip, announcements
 src/universe/turn.ts                the turn's clock (hero's files)
+tokens/generated/sky.ts             the sky's motion tokens, a file of their own: no plain page loads them
 src/universe/sky-files.ts           loads the sky: waits, cancels, fails (hero's files)
 ```
 

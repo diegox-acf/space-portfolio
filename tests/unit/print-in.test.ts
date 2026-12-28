@@ -1,5 +1,5 @@
-import { describe, expect, test } from 'vitest'
-import { dotSize, printGrid } from '../../src/universe/print-in.ts'
+import { describe, expect, test, vi } from 'vitest'
+import { dotSize, drawPrintIn, printGrid } from '../../src/universe/print-in.ts'
 import { motion } from '../../tokens/generated/tokens.ts'
 
 // S4, the halftone print-in (motion.md; research R9): dots that grow until they join.
@@ -42,5 +42,30 @@ describe('the print-in dots', () => {
     }
     for (let x = 0; x <= 300; x += 7)
       for (let y = 0; y <= 200; y += 7) expect(covered(x, y), `${x},${y}`).toBe(true)
+  })
+})
+
+describe('what is copied (feature 009)', () => {
+  const canvas = (width: number) => ({ width, height: 800 }) as HTMLCanvasElement
+  function print(behind: HTMLCanvasElement | null, scene: HTMLCanvasElement) {
+    const context = new Proxy({} as Record<string, unknown>, {
+      get: (own, key: string) =>
+        (own[key] ??= vi.fn(() => ({ addColorStop: () => {} }))) as unknown,
+    })
+    const target = { ...canvas(1280), getContext: () => context } as unknown as HTMLCanvasElement
+    drawPrintIn(target, scene, behind, 0.5, true)
+    return (context['drawImage'] as ReturnType<typeof vi.fn>).mock.calls.map(([layer]) => layer)
+  }
+
+  test('the night sky lies under the 3D hill', () => {
+    const [sky, hill] = [canvas(2560), canvas(1280)]
+    expect(print(sky, hill)).toEqual([sky, hill])
+    expect(print(sky, hill)[0]).toBe(sky)
+  })
+
+  test('a canvas with nothing in it is left out: copying one is an error', () => {
+    const hill = canvas(1280)
+    expect(print(canvas(0), hill)).toEqual([hill])
+    expect(print(null, hill)).toEqual([hill])
   })
 })

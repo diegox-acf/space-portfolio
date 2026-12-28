@@ -160,6 +160,19 @@ const closed = { open: false, target: null }
 const calm = { offer: null, falling: false }
 /** On the hill, as the visit begins. */
 const onHill = { turn: null, homeTo: 'hero' } as const
+/** The hill with no flight behind it. */
+const noFlight = {
+  scene: 'observatory',
+  area: 'system',
+  warp: null,
+  autopilot: closed,
+  inRange: null,
+  ...calm,
+  parkedFrom: null,
+  at: null,
+  wanted: null,
+  ...onHill,
+} as const
 
 export function createJourneyStore(): JourneyStore {
   return createStore<JourneyState>()((set, get) => {
@@ -465,25 +478,15 @@ export function createJourneyStore(): JourneyStore {
         const { phase, printedIn } = get()
         if (phase !== 'hero' && phase !== 'parked') return
         set({
+          ...noFlight,
           phase: 'printing',
-          scene: 'observatory',
-          area: 'system',
-          warp: null,
-          autopilot: closed,
-          inRange: null,
-          parkedFrom: null,
-          at: null,
-          wanted: null,
-          ...calm,
           homeTo: 'sky',
           printedIn: printedIn || first,
         })
       },
 
       leaveSky: () => {
-        const { phase, homeTo } = get()
-        if (phase === 'sky' || phase === 'turning' || (phase === 'printing' && homeTo === 'sky'))
-          set({ phase: 'hero', ...onHill })
+        if (inSky(get())) set({ phase: 'hero', ...onHill })
       },
 
       takeControl: () => {
@@ -511,20 +514,11 @@ export function createJourneyStore(): JourneyStore {
 
       reset: () =>
         set({
-          scene: 'observatory',
+          ...noFlight,
           phase: 'hero',
-          area: 'system',
-          warp: null,
-          autopilot: closed,
-          inRange: null,
-          ...calm,
           launchedFromHero: false,
-          parkedFrom: null,
           continueTo: null,
-          at: null,
-          wanted: null,
           returnFocus: 'flight',
-          ...onHill,
         }),
     }
   })

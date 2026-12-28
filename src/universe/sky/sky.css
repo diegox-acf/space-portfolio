@@ -1,0 +1,74 @@
+/* The sky's screen (feature 009, contracts/screen.md). The bar is the flight's own. */
+@reference '../../../app/globals.css';
+
+@layer components {
+  .sky-hud {
+    position: fixed;
+    inset: 0 0 auto;
+    /* As tall as the hero's stage, so a phone's address bar moves nothing (research R7). */
+    height: 100svh;
+    z-index: 45;
+    /* As in lens.ts › STRIP. */
+    --sky-strip: 8.875rem;
+    pointer-events: none;
+    color: var(--color-cream);
+  }
+  @variant laptop {
+    .sky-hud {
+      --sky-strip: 4.5rem;
+    }
+  }
+  .sky-hud .flight-bar {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 2;
+  }
+  /* On a phone the patch keeps its corner, where the flight has its Autopilot button. */
+  .sky-hud .flight-home {
+    margin-inline-end: auto;
+  }
+  .sky-area {
+    position: absolute;
+    inset: 0;
+    pointer-events: auto;
+    touch-action: none;
+  }
+  .sky-area:focus-visible {
+    outline-offset: calc(var(--focus-offset) * -1 - var(--focus-ring));
+  }
+  .sky-strip {
+    position: absolute;
+    inset: auto 0 0;
+    min-height: var(--sky-strip);
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-4);
+    padding: var(--spacing-2) var(--spacing-4);
+    background-color: var(--color-hill);
+    pointer-events: auto;
+    transition: opacity var(--duration-hover) var(--ease-linear);
+    @variant laptop {
+      padding-inline: var(--spacing-6);
+    }
+  }
+  /* It comes when the turn is over, and goes when the way back begins. */
+  .sky-hud[data-journey='turning'] .sky-strip {
+    opacity: 0;
+    visibility: hidden;
+  }
+  .sky-hud[data-journey='printing'] {
+    visibility: hidden;
+  }
+  .sky-caption {
+    margin: 0;
+    max-width: none;
+    font-size: var(--text-small);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--leading-tight);
+  }
+  .sky-caption small {
+    display: block;
+    font-size: var(--text-label);
+    font-weight: var(--font-weight-normal);
+  }
+}
