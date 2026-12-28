@@ -14,10 +14,16 @@ let path = '/about'
 vi.mock('next/navigation', () => ({ usePathname: () => path }))
 
 const html = document.documentElement
-let media: Record<'fine' | 'forced' | 'calm', boolean>
+let media: Record<'fine' | 'forced' | 'contrast' | 'calm', boolean>
 const lists = new Set<{ query: string; tell: () => void }>()
 const which = (query: string) =>
-  query.includes('forced') ? 'forced' : query.includes('reduced') ? 'calm' : 'fine'
+  query.includes('forced')
+    ? 'forced'
+    : query.includes('contrast: more')
+      ? 'contrast'
+      : query.includes('reduced')
+        ? 'calm'
+        : 'fine'
 /** The device changes: a mouse is plugged in, forced colours are turned on. */
 const device = (change: Partial<typeof media>) =>
   act(() => {
@@ -27,13 +33,14 @@ const device = (change: Partial<typeof media>) =>
 
 beforeEach(() => {
   path = '/about'
-  media = { fine: true, forced: false, calm: false }
+  media = { fine: true, forced: false, contrast: false, calm: false }
   lists.clear()
   localStorage.clear()
   resetCursorChoice()
   vi.stubGlobal('matchMedia', (query: string) => ({
     get matches() {
-      return media[which(query)]
+      // A comma is an "or".
+      return query.split(',').some((part) => media[which(part)])
     },
     addEventListener: (_: string, tell: () => void) => lists.add({ query, tell }),
     removeEventListener: (_: string, tell: () => void) =>
@@ -75,6 +82,11 @@ describe('fetching it', () => {
       'colours are forced',
       () => Object.assign(media, { forced: true }),
       () => device({ forced: false }),
+    ],
+    [
+      'more contrast is asked for',
+      () => Object.assign(media, { contrast: true }),
+      () => device({ contrast: false }),
     ],
     [
       'it was turned off before',

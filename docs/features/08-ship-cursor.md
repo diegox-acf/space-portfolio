@@ -29,20 +29,21 @@ The mouse pointer becomes a small **retro rocket** (V2: cream body, red fins, te
 - **Hotspot = the nose**, so it aims like a normal arrow. No lag on the hotspot itself: the body follows with damping, the nose position is exact.
 - Implemented as one small DOM/SVG layer moved with `transform` only, outside React and without GSAP: a loop of its own that rests when nothing changes ([D-134](../decisions.md)).
 - The native cursor is hidden only once the rocket is drawn (its stylesheet arrives with its code and acts on `<html data-cursor>`), so a script failure leaves the normal pointer.
+- Where the device forces its colours or asks for more contrast, the system pointer stays ([D-137](../decisions.md)).
 - A "Ship cursor" switch in the footer and in the flight bar's `···` Settings menu ([D-133](../decisions.md)), remembered locally. Both only where there is a mouse. With a card open, Settings lies above the card, the keyboard stays in the card, and Esc closes Settings first ([D-136](../decisions.md)).
 - The picked render is [space-cursor-study.html](../explorations/space-cursor-study.html).
 
 ## Acceptance criteria
 
-- [ ] On fine pointers, the rocket replaces the pointer across the site; the click point is the nose, matching the native hotspot within 1 px.
-- [ ] Facing, trail, still angle, docking, reticle hand-off and black-hole stretch work as listed.
-- [ ] In flight the pointer is the aiming mark over the sky and the rocket over the controls; there is always exactly one pointer.
-- [ ] A click on Launch sends the visitor's rocket ahead through the warp, and the ship takes its place without a jump.
-- [ ] The switch works in the footer and in Settings, by mouse and keyboard, and is remembered.
-- [ ] Text fields show the native text cursor.
-- [ ] Disabled on touch devices (`pointer: coarse`) and when the toggle is off.
-- [ ] No layout work per frame; no measurable effect on frame rate in the 3D scenes.
-- [ ] Reduced motion: still rocket at the arrow angle, no trail, no stretch; docking ring still shows (it's state, not motion).
+- [x] On fine pointers, the rocket replaces the pointer across the site; the click point is the nose, matching the native hotspot within 1 px.
+- [x] Facing, trail, still angle, docking, reticle hand-off and black-hole stretch work as listed.
+- [x] In flight the pointer is the aiming mark over the sky and the rocket over the controls; there is always exactly one pointer.
+- [x] A click on Launch sends the visitor's rocket ahead through the warp, and the ship takes its place without a jump.
+- [x] The switch works in the footer and in Settings, by mouse and keyboard, and is remembered.
+- [x] Text fields show the native text cursor.
+- [x] Disabled on touch devices (`pointer: coarse`), when the toggle is off, and with forced colours or a wish for more contrast.
+- [x] No layout work per frame; no measurable effect on frame rate in the 3D scenes.
+- [x] Reduced motion: still rocket at the arrow angle, no trail, no stretch; docking ring still shows (it's state, not motion).
 
 ## Mobile
 

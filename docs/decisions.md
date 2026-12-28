@@ -881,3 +881,7 @@ Study pages referenced below live in [explorations/](explorations/).
 - **The stretch** in the hero starts where the pull does, in every window size; beside `/dev/null` it starts at 0.3 of the window's width.
 - **When the 3D stops,** nothing of the flight's pointer stays on the plain page.
 - **What counts as what:** a destination's name, label and line are the destination. The wide space between the Observatory and Autopilot buttons is sky; the gaps between the other buttons are the bar (D-131).
+
+**D-137 · Who asks for more contrast keeps their own pointer** · 2026-12-28 · From the accessibility review of feature 008; approved by Diego
+- **Decided:** where the device asks for more contrast (`prefers-contrast: more`), the system pointer stays, whatever the switch says, as with forced colours. It follows a change during the visit.
+- **Why:** people who see poorly often enlarge or recolour their pointer, and the rocket would hide it. A site can't see that, but asking for more contrast is a hint. For everybody else there is the switch.

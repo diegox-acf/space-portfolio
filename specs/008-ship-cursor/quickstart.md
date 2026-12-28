@@ -22,7 +22,7 @@ pnpm test:e2e tests/e2e/cursor.spec.ts tests/e2e/cursor-space.spec.ts tests/e2e/
 | 9 | Block the cursor's files | The system pointer, no error shown | FR-007 |
 | 10 | Turn the switch off, reload, open another page | The system pointer at once and afterwards; no file fetched | FR-009, SC-004 |
 | 11 | Block storage | The switch works for the visit | FR-011 |
-| 12 | Forced colours; reduced motion | System pointer; a still rocket that docks | FR-012, FR-020, SC-008 |
+| 12 | Forced colours, more contrast; reduced motion | System pointer; a still rocket that docks | FR-012, FR-020, SC-008 |
 | 13 | Phone size, also in the universe | No switch, no Settings, no request for its files | FR-008, SC-006 |
 | 14 | axe on the footer; Tab through a page | No violations; focus rings as before | SC-009, FR-021 |
 | 15 | In the hero, circle the black hole | Turns to it and stretches, about twice as long at the centre | FR-013 |

@@ -18,7 +18,8 @@ export function ShipCursor({ load = loadCursor }: { load?: LoadCursor }) {
 
   useEffect(() => {
     const fine = window.matchMedia(HAS_MOUSE)
-    const forced = window.matchMedia('(forced-colors: active)')
+    // A site can't see an enlarged or recoloured pointer; these are the two hints there are (D-137).
+    const needsOwn = window.matchMedia('(forced-colors: active), (prefers-contrast: more)')
     /** Ends what the last start began: the wait, a download on its way, or the rocket. */
     let end: (() => void) | null = null
     const start = () => {
@@ -39,7 +40,7 @@ export function ShipCursor({ load = loadCursor }: { load?: LoadCursor }) {
       }
     }
     const follow = () => {
-      const wanted = fine.matches && !forced.matches && cursorOn()
+      const wanted = fine.matches && !needsOwn.matches && cursorOn()
       if (wanted) end ??= start()
       else {
         end?.()
@@ -48,11 +49,11 @@ export function ShipCursor({ load = loadCursor }: { load?: LoadCursor }) {
     }
     follow()
     fine.addEventListener('change', follow)
-    forced.addEventListener('change', follow)
+    needsOwn.addEventListener('change', follow)
     const unfollow = onCursorChoice(follow)
     return () => {
       fine.removeEventListener('change', follow)
-      forced.removeEventListener('change', follow)
+      needsOwn.removeEventListener('change', follow)
       unfollow()
       end?.()
     }

@@ -86,7 +86,7 @@ tests/unit, tests/component, tests/e2e/cursor{,-space,-launch}.spec.ts
 
 ## How it works
 
-1. **`ship-cursor.tsx`** sits in the root layout. With a fine pointer, no forced colours and the switch on, it fetches `src/cursor/` after the first paint and starts it. Anything else stops it and brings the system pointer back.
+1. **`ship-cursor.tsx`** sits in the root layout. With a fine pointer, no forced colours, no wish for more contrast (D-137) and the switch on, it fetches `src/cursor/` after the first paint and starts it. Anything else stops it and brings the system pointer back.
 2. **A mouse movement** writes the new place at once, in the event itself. Angle, flame, stretch and trail follow in a loop that ends when they have settled.
 3. **`look.ts`** gets what is under the nose and what the store says (loading, ship in sight, reticle, terminal) and names the one pointer to show.
 4. **The universe** writes to the store only when something changes: the ship comes into or goes out of sight, the reticle appears, a black hole is in reach.

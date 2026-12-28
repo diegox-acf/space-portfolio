@@ -25,7 +25,10 @@ export interface LookState {
   under: Under
 }
 
-/** The first rule that applies wins. Switched off, forced colours: this code doesn't run (rule 1). */
+/**
+ * The first rule that applies wins. Switched off, forced colours, more contrast: this code doesn't run
+ * (rule 1).
+ */
 export function lookFor(state: LookState): Look {
   const { loading, inside, covered, left, ship, reticle, level, under } = state
   if (loading || !inside) return 'system'

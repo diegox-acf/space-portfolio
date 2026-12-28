@@ -69,7 +69,7 @@ Someone who finds the rocket distracting, or who set up a large pointer on their
 2. **Given** it was turned off, **When** the visitor reloads, opens another page or comes back another day, **Then** it stays off, and the rocket doesn't show even for a moment.
 3. **Given** free flight, **When** the visitor opens Settings in the flight bar, **Then** they find the ship cursor and the reduced-motion switches there, and both act at once.
 4. **Given** a device without a mouse, **When** the visitor looks at the footer, **Then** the ship cursor's switch isn't offered.
-5. **Given** a system set to forced (high contrast) colours, **When** the visitor arrives, **Then** the system pointer stays.
+5. **Given** a system set to forced colours or to more contrast, **When** the visitor arrives, **Then** the system pointer stays.
 
 ---
 
@@ -163,7 +163,7 @@ The visitor clicks Launch. The rocket under their hand lights its flame, leaves 
 - **FR-009**: A switch, "Ship cursor", MUST be in the footer of every page where FR-001 applies, next to the reduced-motion switch and in its style. It is on by default. It MUST act at once, work by keyboard and be announced as a switch with its state.
 - **FR-010**: In flight, the bar MUST have a Settings button, on devices where FR-001 applies, that opens a panel with the ship cursor and the reduced-motion switches. It MUST follow the autopilot panel's look and its rules for focus, Esc and closing. With a card open it MUST lie above the card, leave the keyboard's focus in the card, and be what Esc closes first. The bar MUST still fit in one row on a laptop.
 - **FR-011**: The choice MUST be kept on the device only, and applied before the rocket is first shown.
-- **FR-012**: With forced colours, the system pointer MUST stay, whatever the switch says.
+- **FR-012**: With forced colours, or where the device asks for more contrast ([D-137](../../docs/decisions.md)), the system pointer MUST stay, whatever the switch says.
 
 **In the world**
 
@@ -176,7 +176,7 @@ The visitor clicks Launch. The rocket under their hand lights its flame, leaves 
 
 - **FR-017**: A click on Launch with the rocket on MUST send the rocket from the pointer, along its nose and then on a curve, to the middle of the screen and ahead of the visitor through the warp, with its flame and trail. When the flash clears, the ship MUST be in the rocket's place, at its size and facing its way, in whichever camera view is remembered. There MUST be one rocket at any moment, and its position, size and angle MUST NOT jump. In this launch the stars MUST run from a point above the middle of the screen.
 - **FR-018**: The take-off MUST NOT make the launch longer, delay the 3D, or change what skipping, Back or a failure do during the warp (feature 03). It lasts as long as the warp does, also when the warp waits for the solar system.
-- **FR-019**: Without the rocket (keyboard, touch, switched off, forced colours) and for Continue flight, a shared link, the return and the trip to the black hole, the warp or crossfade MUST look as it does today.
+- **FR-019**: Without the rocket (keyboard, touch, switched off, forced colours, more contrast) and for Continue flight, a shared link, the return and the trip to the black hole, the warp or crossfade MUST look as it does today.
 
 **Calm, access and cost**
 
@@ -215,7 +215,7 @@ There is no pointer on a touch device, so the rocket, its switch and the take-of
 
 - **On by default**, as the feature file proposes, with the switch as the way out.
 - **Plain view gets the rocket too.** The feature file says "across the site". Plain view stays free of 3D; the rocket is a small drawing.
-- **A site can't see that somebody enlarged or recoloured their system pointer.** Forced colours is the one signal it gets; for everything else the switch has to be easy to find. That is why it is also offered in flight.
+- **A site can't see that somebody enlarged or recoloured their system pointer.** Forced colours and a wish for more contrast are the only hints it gets ([D-137](../../docs/decisions.md)); for everything else the switch has to be easy to find. That is why it is also offered in flight.
 - **A pen is treated like a mouse** when it hovers, as the parallax and the pull already do. In flight a hovering pen points at destinations too; a pen that presses stays a finger, as in feature 03.
 - **The nose may trail the system pointer by one picture** (a sixtieth of a second), as everything a page draws does. "Exact" in FR-002 means that nothing is added to that.
 - **The ship counts as "on the screen"** from the moment of Launch until a landing hides it, and from take-off until the visitor is back at the hero. The warps and a paused flight (behind the terminal) are included. During a warp there is only sky, so the pointer is the aiming mark.
@@ -229,7 +229,7 @@ There is no pointer on a touch device, so the rocket, its switch and the take-of
 - Feature 03: the launch warp, the flight bar and the ship.
 - Feature 04: the reticle, pointing and the cards.
 - Features 05 and 06: the terminal, which covers everything else, and the black hole beside `/dev/null`.
-- Decisions: [D-018](../../docs/decisions.md), D-020 to D-022, D-029, D-051, D-062, D-080, D-082, D-117, D-130 to D-133 and D-136.
+- Decisions: [D-018](../../docs/decisions.md), D-020 to D-022, D-029, D-051, D-062, D-080, D-082, D-117, D-130 to D-133, D-136 and D-137.
 
 ## Out of Scope
 

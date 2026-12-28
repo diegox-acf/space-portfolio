@@ -127,6 +127,42 @@ test.describe('with a mouse', () => {
     await expect.poll(async () => (await stretch(page)).long).toBeLessThan(1.02)
   })
 
+  for (const zoom of [2, 4])
+    test(`stretched at ${zoom * 100} % zoom the nose is still on the mouse (SC-001)`, async ({
+      page,
+    }) => {
+      test.slow() // the hero at more dots per pixel under software WebGL
+      // A zoomed page is a smaller window with more dots per pixel.
+      const [width, height] = [1280 / zoom, 800 / zoom]
+      await page.setViewportSize({ width, height })
+      const session = await page.context().newCDPSession(page)
+      await session.send('Emulation.setDeviceMetricsOverride', {
+        width,
+        height,
+        deviceScaleFactor: zoom,
+        mobile: false,
+      })
+      await page.goto('/')
+      await waitForUniverse(page, 'ready')
+      await waitForCursor(page)
+      let stretched = 0
+      for (let i = 0; i < 24; i++) {
+        const mouse = {
+          x: Math.round(width * (0.2 + 0.12 * (i % 6))) + 0.5,
+          y: Math.round(height * (0.2 + 0.12 * Math.floor(i / 6))) + 0.5,
+        }
+        await page.mouse.move(mouse.x, mouse.y, { steps: 2 })
+        if ((await lookNow(page)) !== 'rocket') continue
+        await page.waitForTimeout(250)
+        if ((await stretch(page)).long < 1.2) continue
+        stretched++
+        const tip = await nose(page)
+        expect(Math.abs(tip.x - mouse.x), `x at place ${i}`).toBeLessThan(1)
+        expect(Math.abs(tip.y - mouse.y), `y at place ${i}`).toBeLessThan(1)
+      }
+      expect(stretched).toBeGreaterThan(2)
+    })
+
   test('one pointer over the sky, a place, the bar, its gaps, the menu and the terminal (16, 17, 20)', async ({
     page,
   }) => {

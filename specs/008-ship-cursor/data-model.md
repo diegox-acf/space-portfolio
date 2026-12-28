@@ -8,7 +8,7 @@ One of `system`, `rocket`, `mark`, `none`. The first rule that applies wins:
 
 | # | When | Look |
 |---|---|---|
-| 1 | Switched off, forced colours, no fine pointer, code not running, or something is loading | `system` |
+| 1 | Switched off, forced colours, more contrast, no fine pointer, code not running, or something is loading | `system` |
 | 2 | The mouse hasn't moved yet, is outside the window, or the last input was a finger | `system` |
 | 3 | Over a text field or a part the browser draws (scrollbar, `<select>`, `<video>`) | `system` |
 | 4 | A dialog is open and the browser has no popovers | `system` |

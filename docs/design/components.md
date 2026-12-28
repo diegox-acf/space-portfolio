@@ -169,6 +169,7 @@ The picked render is [space-cursor-study.html](../explorations/space-cursor-stud
 - **Docking ring:** 24 px, dashed `sun` on a solid `ink` ring, around the nose. A click stamps the same ring once, growing and fading.
 - **Aiming mark:** the reticle made small, 22 px: a ring, four ticks and a dot, `sun` on `ink`.
 - One of them at a time, never together with the system pointer. Text fields keep the system's text pointer.
+- **The system pointer stays** with forced colours and where the device asks for more contrast ([D-137](../decisions.md)).
 
 ## Plain view layout
 

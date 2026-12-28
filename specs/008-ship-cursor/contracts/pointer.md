@@ -5,7 +5,7 @@
 | Condition | Checked |
 |---|---|
 | `(hover: hover) and (pointer: fine)` | now and when it changes |
-| not `(forced-colors: active)` | now and when it changes |
+| not `(forced-colors: active)`, nor `(prefers-contrast: more)` (D-137) | now and when it changes |
 | `sp:cursor` isn't `off` | before anything is fetched |
 
 All three: `src/cursor/` is fetched after the first paint, when the browser is idle. One stops being true: the pointer stops at once, removes its layer and its listeners, and the system pointer is back. The fetch or the start fails: nothing happens, and no message shows.
@@ -46,7 +46,7 @@ All three: `src/cursor/` is fetched after the first paint, when the browser is i
 </label>
 ```
 
-After the reduced-motion switch, in the same style and touch size. Shown only with scripting and a fine pointer. With forced colours it can still be used; the system pointer stays.
+After the reduced-motion switch, in the same style and touch size. Shown only with scripting and a fine pointer. With forced colours or more contrast it can still be used; the system pointer stays.
 
 ## Cost
 

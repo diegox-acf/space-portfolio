@@ -82,7 +82,18 @@ Source of truth: `tokens/motion.json` (feature 01), exported to CSS custom prope
 
 Offset = −pointer (−1…1) × factor × max, with max **28 px** horizontal and **16 px** vertical, followed with `gsap.quickTo` (`follow`, `slide`). Phones: device tilt (gamma ÷ 25, (beta − 40) ÷ 25, clamped). Pointer leaving the window returns everything to 0. In 3D the same numbers drive a small camera nudge. Phones without tilt permission get an **idle drift**: a slow loop of 0.3 of the input range, 14 s across and 9 s up and down (`parallax.drift`). **Drag** on the sky turns the view at most 0.06 rad (about 3.4°) each way (`parallax.dragYaw`).
 
-**Ship cursor** — faces its direction of travel, halftone dot trail, settles to −125° (arrow angle) when still, docks on buttons with a dashed `sun` ring on an `ink` one. Over the sky in flight it is a small aiming mark instead ([D-131](../decisions.md)). See [features/08-ship-cursor.md](../features/08-ship-cursor.md).
+**Ship cursor** — faces its direction of travel, halftone dot trail, settles to −125° (arrow angle) when still, docks on buttons with a dashed `sun` ring on an `ink` one. Over the sky in flight it is a small aiming mark instead ([D-131](../decisions.md)). The nose is always exact; what follows it gently:
+
+| What | Numbers (`cursor` tokens) |
+|---|---|
+| Turn | 20 % of the way per 1/60 s, the short way round; it keeps its angle for 160 ms after stopping |
+| Flame | as long as the speed ÷ 540 px/s, at most 1.6 |
+| Trail | twelve dots, one every 12 px from 240 px/s, gone in 480 ms |
+| Click | ducks to 0.7; a stamped ring grows and fades in 450 ms |
+| Docking ring | fades in 150 ms, one turn in 5.7 s |
+| Near a black hole | up to 2.1 times as long and 0.6 times as wide, more the nearer |
+
+On Launch ([D-132](../decisions.md), [D-135](../decisions.md), `lead` tokens) it flies straight on for 130 px, curves to the middle, grows to 2.7 times its size and turns to the ship's heading in the last quarter, at most 600° a second. See [features/08-ship-cursor.md](../features/08-ship-cursor.md).
 
 **Ambient world motion** — planets spin and orbit slowly, asteroids tumble, station lights blink, probes drift. The tips of the comet's trail slowly stretch and shrink, and a soft bulge travels down it about every ten seconds ([D-125](../decisions.md)). All `linear` loops, paused when the tab is hidden.
 
@@ -99,6 +110,7 @@ Offset = −pointer (−1…1) × factor × max, with max **28 px** horizontal a
 | Parallax, ship trail, stretch effects | Off |
 | The message for a returning visitor ([D-128](../decisions.md)): slides in from 14 px above, `arrive`, `open` | Appears without sliding |
 | Hover scale, stamps | Off; colour and outline changes stay |
+| Ship cursor | A still rocket at the arrow angle: no flame, trail, stretch or take-off. The docking ring shows without turning |
 | Terminal power-on | Fade |
 | Terminal `plot` | Still drawing |
 | Ambient world loops | Orbits continue very slowly (they show position); tumbling and blinking stop, and the comet's trail and rock hold still |

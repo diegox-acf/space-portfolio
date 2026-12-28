@@ -437,14 +437,18 @@ test.describe('with a mouse', () => {
     expect(await lookNow(page)).toBe('system')
   })
 
-  test('forced colours keep the system pointer (quickstart 12, FR-012)', async ({ page }) => {
-    await openPlain(page)
-    await page.mouse.move(300, 300)
-    expect(await lookNow(page)).toBe('rocket')
-    await page.emulateMedia({ forcedColors: 'active' })
-    await expectLook(page, 'system')
-    await expect(page.locator('.ship-cursor')).toHaveCount(0)
-  })
+  for (const [name, asked] of [
+    ['forced colours', { forcedColors: 'active' }],
+    ['more contrast', { contrast: 'more' }],
+  ] as const)
+    test(`${name}: the system pointer stays (quickstart 12, FR-012)`, async ({ page }) => {
+      await openPlain(page)
+      await page.mouse.move(300, 300)
+      expect(await lookNow(page)).toBe('rocket')
+      await page.emulateMedia(asked)
+      await expectLook(page, 'system')
+      await expect(page.locator('.ship-cursor')).toHaveCount(0)
+    })
 
   test('reduced motion: a still rocket that docks (quickstart 12, FR-020, SC-008)', async ({
     page,
