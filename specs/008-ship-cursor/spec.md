@@ -131,14 +131,14 @@ The visitor clicks Launch. The rocket under their hand lights its flame, leaves 
 
 - **The page is held up** (it is still loading, or the 3D is starting): the rocket can't move while the page can't. The system pointer stays until the page is ready, so nobody sees a frozen pointer while loading.
 - **The rocket's code fails or never arrives:** the system pointer is simply there.
-- **The 3D fails during a visit and plain view takes over:** the rocket keeps working on the plain page.
+- **The 3D fails during a visit and plain view takes over:** the rocket keeps working on the plain page, and no aiming mark, stretch or missing pointer is left over from the flight.
 - **The browser stores nothing:** the switch works for the visit.
 
 **In the world**
 
 - **Between two states** (the ship lands, takes off, or is swallowed by the hole): the pointer changes once, without flickering between rocket and mark.
 - **The trap** ([D-117](../../docs/decisions.md)): while the ship falls, the pointer keeps working as in flight, so the autopilot can still be clicked.
-- **The gaps between the bar's buttons** count as the bar, so crossing it doesn't flicker. If a destination is behind a gap, the reticle shows there.
+- **The gaps between the bar's buttons** count as the bar, so crossing it doesn't flicker. If a destination is behind a gap, the reticle shows there. The wide empty space between the Observatory button and the Autopilot button is sky, as in the study.
 - **The solar system isn't ready when the launch has played:** the rocket keeps flying ahead, in its place, for as long as the stars keep running.
 - **Holding the mouse button to steer:** the aiming mark stays under the pointer, and nothing is stamped.
 - **Something in the page covers the black hole** (the terminal, a menu): the rocket on top of it doesn't stretch.
@@ -156,12 +156,12 @@ The visitor clicks Launch. The rocket under their hand lights its flame, leaves 
 - **FR-005**: Over a text field the system's text pointer MUST show instead. Selecting text, dragging, the context menu, the wheel and double clicks MUST work as before: the rocket MUST NOT receive or block any input.
 - **FR-006**: The system pointer and the rocket MUST NOT show at the same time, and one of them, the aiming mark or the reticle MUST always show while the mouse is over the page. The one exception is right after a click on Launch: until the mouse moves again, the rocket that is flying off is all there is.
 - **FR-007**: The system pointer MUST only be hidden once the rocket is ready to be drawn and the page is no longer loading. If anything about the rocket fails, the system pointer MUST come back.
-- **FR-008**: On a device whose main pointer is a finger, nothing MUST show, and none of the rocket's code may be downloaded.
+- **FR-008**: On a device whose main pointer is a finger, nothing MUST show, and the rocket's own files MUST NOT be downloaded. The launch and Settings are part of the universe's files, which a phone loads too; they may add at most 3 KB there ([D-136](../../docs/decisions.md)).
 
 **The switch**
 
 - **FR-009**: A switch, "Ship cursor", MUST be in the footer of every page where FR-001 applies, next to the reduced-motion switch and in its style. It is on by default. It MUST act at once, work by keyboard and be announced as a switch with its state.
-- **FR-010**: In flight, the bar MUST have a Settings button, on devices where FR-001 applies, that opens a panel with the ship cursor and the reduced-motion switches. It MUST follow the autopilot panel's look and its rules for focus, Esc and closing. The bar MUST still fit in one row on a laptop.
+- **FR-010**: In flight, the bar MUST have a Settings button, on devices where FR-001 applies, that opens a panel with the ship cursor and the reduced-motion switches. It MUST follow the autopilot panel's look and its rules for focus, Esc and closing. With a card open it MUST lie above the card, leave the keyboard's focus in the card, and be what Esc closes first. The bar MUST still fit in one row on a laptop.
 - **FR-011**: The choice MUST be kept on the device only, and applied before the rocket is first shown.
 - **FR-012**: With forced colours, the system pointer MUST stay, whatever the switch says.
 
@@ -169,7 +169,7 @@ The visitor clicks Launch. The rocket under their hand lights its flame, leaves 
 
 - **FR-013**: Within reach of the hero's black hole, and beside `/dev/null` while its card is open, the rocket MUST turn toward the hole and stretch along that direction, up to about twice its length at the centre, growing steadily with nearness.
 - **FR-014**: While the ship is on the screen, the pointer over the sky MUST be the aiming mark: the reticle made small, a ring with four ticks and a dot, `sun` on `ink`, its centre on the click point. Over everything in front of the sky (the flight bar and the gaps between its buttons, the autopilot, Settings, the land prompt, the terminal) it MUST be the rocket, which docks as in FR-004. While the ship is out of sight, it MUST be the rocket everywhere.
-- **FR-015**: Over a destination in flight, and near the black hole where the reticle stretches, only the reticle MUST show. The reticle's own behaviour (feature 04) doesn't change.
+- **FR-015**: Over a destination in flight, and near the black hole where the reticle stretches, only the reticle MUST show. A destination's printed name, its label and the line to it count as the destination, as in feature 04. The reticle's own behaviour (feature 04) doesn't change.
 - **FR-016**: The pointer MUST show on top of everything the site draws, including cards, the autopilot, the terminal and its glass.
 
 **Launch**
@@ -205,7 +205,7 @@ There is no pointer on a touch device, so the rocket, its switch and the take-of
 - **SC-003**: Every control that can be pressed on the home page, a project page, a card, the autopilot and the terminal makes the rocket dock, and no switched-off control does.
 - **SC-004**: Turning the switch off brings the system pointer back in under 0.1 seconds, and it is still off after a reload and on another page, in every test run.
 - **SC-005**: Moving the mouse without a pause for ten seconds causes no layout work, and the hero and the flight keep 60 fps on the test laptop.
-- **SC-006**: A plain page's first load stays under 150 KB, and its loading times and blocking time don't get measurably worse. A phone downloads nothing for this feature beyond 1 KB.
+- **SC-006**: A plain page's first load stays under 150 KB, and its loading times and blocking time don't get measurably worse. What every page loads up front grows by less than 1 KB. A phone never requests the rocket's own files, and the universe's files grow by at most 3 KB (Brotli).
 - **SC-007**: During Launch, pictures taken in small steps never show two rockets, and between two pictures the rocket never moves further than its speed explains. In each camera view the ship appears within 4 px and 3° of where the rocket was. The launch lasts as long as before.
 - **SC-008**: With reduced motion, two pictures of a still or docked rocket taken a second apart are the same.
 - **SC-009**: Automated checks find no WCAG 2.2 AA violations in the footer and the Settings panel, and both switches work by keyboard alone.
@@ -216,7 +216,7 @@ There is no pointer on a touch device, so the rocket, its switch and the take-of
 - **On by default**, as the feature file proposes, with the switch as the way out.
 - **Plain view gets the rocket too.** The feature file says "across the site". Plain view stays free of 3D; the rocket is a small drawing.
 - **A site can't see that somebody enlarged or recoloured their system pointer.** Forced colours is the one signal it gets; for everything else the switch has to be easy to find. That is why it is also offered in flight.
-- **A pen is treated like a mouse** when it hovers, as the parallax and the pull already do.
+- **A pen is treated like a mouse** when it hovers, as the parallax and the pull already do. In flight a hovering pen points at destinations too; a pen that presses stays a finger, as in feature 03.
 - **The nose may trail the system pointer by one picture** (a sixtieth of a second), as everything a page draws does. "Exact" in FR-002 means that nothing is added to that.
 - **The ship counts as "on the screen"** from the moment of Launch until a landing hides it, and from take-off until the visitor is back at the hero. The warps and a paused flight (behind the terminal) are included. During a warp there is only sky, so the pointer is the aiming mark.
 - **The stretch in the hero** uses the zone in which the pointer already speeds up the pull ([D-062](../../docs/decisions.md)), so both start together.
@@ -229,7 +229,7 @@ There is no pointer on a touch device, so the rocket, its switch and the take-of
 - Feature 03: the launch warp, the flight bar and the ship.
 - Feature 04: the reticle, pointing and the cards.
 - Features 05 and 06: the terminal, which covers everything else, and the black hole beside `/dev/null`.
-- Decisions: [D-018](../../docs/decisions.md), D-020 to D-022, D-029, D-051, D-062, D-080, D-082, D-117 and D-130 to D-133.
+- Decisions: [D-018](../../docs/decisions.md), D-020 to D-022, D-029, D-051, D-062, D-080, D-082, D-117, D-130 to D-133 and D-136.
 
 ## Out of Scope
 

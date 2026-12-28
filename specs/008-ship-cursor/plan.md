@@ -2,11 +2,11 @@
 
 **Branch**: `008-ship-cursor` | **Date**: 2026-12-27 | **Spec**: [spec.md](./spec.md)
 
-**Input**: the approved spec, Diego's picks (D-131 to D-133) and the plan draft he approved on 2026-12-27. The choices below are recorded as D-134 and D-135.
+**Input**: the approved spec, Diego's picks (D-131 to D-133) and the plan draft he approved on 2026-12-27. The choices below are recorded as D-134 and D-135, and what the analysis changed as D-136.
 
 ## Summary
 
-A small program of its own draws the pointer above everything, on every page. It arrives after the page has painted, and never on a phone. One pure function decides what stands for the mouse: the system pointer, the rocket, the aiming mark, or nothing because the reticle is there. A click on Launch hands the rocket to the warp, which draws it until the ship stands in its place.
+A small program of its own draws the pointer above everything, on every page. It arrives after the page has painted, and its files never on a phone. One pure function decides what stands for the mouse: the system pointer, the rocket, the aiming mark, or nothing because the reticle is there. A click on Launch hands the rocket to the warp, which draws it until the ship stands in its place.
 
 | Question | Choice | Why |
 |---|---|---|
@@ -27,13 +27,13 @@ A small program of its own draws the pointer above everything, on every page. It
 
 **Testing**: Vitest + Testing Library, Playwright + axe; pure logic first
 
-**Target Platform**: browsers whose main pointer is a mouse, a trackpad or a pen; touch devices get nothing new
+**Target Platform**: browsers whose main pointer is a mouse, a trackpad or a pen; touch devices show nothing new
 
 **Project Type**: single web app
 
 **Performance Goals**: 60 fps in the hero and in flight with the rocket on
 
-**Constraints**: cursor code at most 8 KB Brotli and in no first load; plain page < 150 KB; at most 1 KB more on a phone; no layout work while the mouse moves; no inline `style` attributes (the page's security policy blocks them)
+**Constraints**: cursor code at most 8 KB Brotli and in no first load; plain page < 150 KB; less than 1 KB more in what every page loads, at most 3 KB more in the universe's files, which a phone loads too (D-136); no layout work while the mouse moves; no inline `style` attributes (the page's security policy blocks them)
 
 **Scale/Scope**: 1 pointer with 3 looks, 1 switch, 1 panel, 1 launch, 4 stories, 24 requirements
 
@@ -50,7 +50,7 @@ A small program of its own draws the pointer above everything, on every page. It
 | VII Every metaphor earns its place | The pointer is the ship the visitor flies | Pass |
 | VIII Privacy | One word on the device; nothing sent | Pass |
 | IX Tests | Logic test-first; three browser specs | Pass |
-| X Phones | Left out there with the reason (spec, On a phone); a test proves nothing is downloaded | Pass |
+| X Phones | Left out there with the reason (spec, On a phone); a test proves the rocket's files aren't downloaded | Pass |
 
 No violations, so no complexity to justify.
 
@@ -76,7 +76,7 @@ src/universe/logic/lead.ts    the rocket's way through the warp (new, pure)
 src/universe/warp/painter.ts, state.ts   draw it; the stars' centre (changed)
 src/universe/universe.tsx     the warp's driver, the hero's hole (changed)
 src/universe/system/scene.tsx, runtime.ts   ship in sight, reticle, hole, heading (changed)
-src/universe/system/hud/settings.tsx, hud.tsx, quiet-flight.ts   `···` (new, changed)
+src/universe/system/hud/settings.tsx, hud.tsx, quiet-flight.ts   `···`; a hovering pen points (new, changed)
 app/layout.tsx, app/globals.css, tokens/motion.json, scripts/check-size.ts   (changed)
 tests/unit, tests/component, tests/e2e/cursor{,-space,-launch}.spec.ts
 ```
@@ -106,7 +106,7 @@ tests/unit, tests/component, tests/e2e/cursor{,-space,-launch}.spec.ts
 
 ## Docs to update
 
-`decisions.md` (D-134 and D-135, already written), `engineering/quality.md` (8 KB), `engineering/architecture.md` (`src/cursor/`, the store, `sp:cursor`), `design/motion.md` (the final numbers), `features/08-ship-cursor.md`, `later.md` (what Settings does for the pause button), the terminal's `colophon` if it lists the cursor.
+`decisions.md` (D-134 to D-136, already written), `engineering/quality.md` (8 KB, and 3 KB in the universe's files), `engineering/architecture.md` (`src/cursor/`, the store, `sp:cursor`), `design/motion.md` (the final numbers), `features/08-ship-cursor.md`, `later.md` (what Settings does for the pause button), the terminal's `colophon` if it lists the cursor.
 
 ## Risks
 

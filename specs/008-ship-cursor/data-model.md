@@ -13,7 +13,7 @@ One of `system`, `rocket`, `mark`, `none`. The first rule that applies wins:
 | 3 | Over a text field or a part the browser draws (scrollbar, `<select>`, `<video>`) | `system` |
 | 4 | A dialog is open and the browser has no popovers | `system` |
 | 5 | The rocket has left with the launch, and the mouse hasn't moved since | `none` |
-| 6 | Over the sky, and the reticle shows | `none` |
+| 6 | Over the sky, and the reticle shows (also for a destination's name, label or line) | `none` |
 | 7 | Over the sky, not level with the flight bar's buttons, and `ship` is true | `mark` |
 | 8 | Anything else | `rocket` |
 
@@ -21,7 +21,7 @@ One of `system`, `rocket`, `mark`, `none`. The first rule that applies wins:
 
 **With `system`** nothing is drawn, and the browser shows its own pointer, or none where there is no mouse.
 
-**Level with the bar's buttons:** inside the box around the Autopilot button and the tools beside it (study). The box is measured when the window's size or the phase changes, never while the mouse moves.
+**Level with the bar's buttons:** inside the box around the Autopilot button and the tools beside it (study). The wide space between the Observatory button and Autopilot is outside it, so it is sky. The box is measured when the window's size or the phase changes, never while the mouse moves.
 
 ## Pointer store (`src/state/pointer-store.ts`)
 
@@ -37,12 +37,14 @@ One of `system`, `rocket`, `mark`, `none`. The first rule that applies wins:
 
 | Phase | In sight |
 |---|---|
-| hero, returning, warp back, parked, landed | no |
-| warp out, to the black hole and home; printing, flying, approaching, trapped | yes |
+| hero, parked, landed | no |
+| all four warps (out, back, to the black hole, home), so also returning; printing, flying, approaching, trapped | yes |
 | landing | until the camera has passed the ship (`landing.shipGone`) |
 | taking off | from the moment the ship is back |
 
-**`hole`:** in the hero its place and a reach of 0.3 of the window's width (study); beside `/dev/null` only while its card is open. Null in every other state.
+**`hole`:** in the hero its place and the reach of the pull: the token `pull.zone` for the current layout times the stage's width, so both start together. Beside `/dev/null` only while its card is open, with a reach of 0.3 of the window's width (study). Null in every other state.
+
+**When the universe stops** (a failure, plain view, leaving): it sets `ship` and `reticle` to false and `hole` and `lead` to null, so nothing of the flight stays on a plain page.
 
 ## Rocket (`src/cursor/motion.ts`, tokens `cursor`)
 

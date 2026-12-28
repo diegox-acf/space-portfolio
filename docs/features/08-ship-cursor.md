@@ -27,9 +27,9 @@ The mouse pointer becomes a small **retro rocket** (V2: cream body, red fins, te
 | Launch | Leaves the pointer, leads the way through the warp and is the ship on the other side, in the same place ([D-132](../decisions.md)) |
 
 - **Hotspot = the nose**, so it aims like a normal arrow. No lag on the hotspot itself: the body follows with damping, the nose position is exact.
-- Implemented as one DOM/SVG element moved with `transform` only (GSAP `quickTo`), outside React render.
-- The native cursor is hidden only after the script runs (`cursor: none` set by JS), so a script failure leaves the normal pointer.
-- A "Ship cursor" switch in the footer and in the flight bar's `···` Settings menu ([D-133](../decisions.md)), remembered locally. Both only where there is a mouse.
+- Implemented as one small DOM/SVG layer moved with `transform` only, outside React and without GSAP: a loop of its own that rests when nothing changes ([D-134](../decisions.md)).
+- The native cursor is hidden only once the rocket is drawn (its stylesheet arrives with its code and acts on `<html data-cursor>`), so a script failure leaves the normal pointer.
+- A "Ship cursor" switch in the footer and in the flight bar's `···` Settings menu ([D-133](../decisions.md)), remembered locally. Both only where there is a mouse. With a card open, Settings lies above the card, the keyboard stays in the card, and Esc closes Settings first ([D-136](../decisions.md)).
 - The picked render is [space-cursor-study.html](../explorations/space-cursor-study.html).
 
 ## Acceptance criteria
@@ -46,7 +46,7 @@ The mouse pointer becomes a small **retro rocket** (V2: cream body, red fins, te
 
 ## Mobile
 
-Not shown (touch has no pointer), and neither are its switch and the Settings menu.
+Not shown (touch has no pointer), and neither are its switch and the Settings menu. A phone never downloads the rocket's own files; the universe's files grow by at most 3 KB for the launch and Settings ([D-136](../decisions.md)).
 
 ## Reduced motion
 

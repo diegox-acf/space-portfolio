@@ -50,7 +50,7 @@ After the reduced-motion switch, in the same style and touch size. Shown only wi
 
 ## Cost
 
-Code, styles and shapes: at most 8 KB Brotli, fetched by no page up front and containing no three.js. `pnpm check:size` prints and checks it. What every page loads for it: under 1 KB.
+Code, styles and shapes: at most 8 KB Brotli, fetched by no page up front and containing no three.js. `pnpm check:size` prints and checks it. What every page loads for it: under 1 KB. What the universe's files grow by: at most 3 KB. The drawing's paths (`shapes.ts`) are shared with the warp, so the check looks for the cursor's own entry file, not for them.
 
 ## Tests
 

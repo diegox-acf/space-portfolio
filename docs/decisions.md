@@ -872,3 +872,12 @@ Study pages referenced below live in [explorations/](explorations/).
 - **Decided:** the ship's place, angle, length and width on the screen are calculated from the remembered camera view. The drawing is fitted to the ship's hull and side fins; the lower fin, which hangs far down in the chase view, doesn't count.
 - **The change happens under the flash:** the drawing lies beneath it and is gone when a third of it has passed. In the study it lay on top, and both outlines showed for a moment.
 - **From above** the ship can point any way, because it starts facing the sun. The rocket flies ahead facing up and turns to the ship's heading in the last quarter of the launch.
+
+**D-136 · Fixes from the analysis of feature 008** · 2026-12-27 · From `/speckit-analyze` on feature 008; approved by Diego
+- **The limit on a phone:** the rocket's own files are never fetched there, and what every page loads up front grows by less than 1 KB. The launch and Settings are part of the universe's files, which a phone loads too, so those may grow by at most 3 KB. Rejected: a download of their own for the launch and Settings, which adds code and one more thing that can fail during the launch.
+- **On the way back to the hero** the ship counts as in sight until the visitor has arrived, so the pointer is the aiming mark and there is one rocket, the warp's.
+- **Settings with a card open** lies above the card. The keyboard stays in the card, and Esc closes Settings before it takes off. As with the autopilot, a press on the sky doesn't close it.
+- **A hovering pen** points at destinations like a mouse (amends feature 04, which only followed a mouse).
+- **The stretch** in the hero starts where the pull does, in every window size; beside `/dev/null` it starts at 0.3 of the window's width.
+- **When the 3D stops,** nothing of the flight's pointer stays on the plain page.
+- **What counts as what:** a destination's name, label and line are the destination. The wide space between the Observatory and Autopilot buttons is sky; the gaps between the other buttons are the bar (D-131).
