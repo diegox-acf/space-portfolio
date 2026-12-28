@@ -11,6 +11,7 @@ import {
   readManifest,
   skipWarp,
   test,
+  TEST_DATE,
   waitForUniverse,
 } from './support/universe.ts'
 
@@ -28,7 +29,8 @@ interface Drawn {
 async function watchWarp(page: Page) {
   await page.addInitScript(() => {
     const rockets: { x: number; y: number; angle: number; long: number; wide: number }[] = []
-    Object.assign(window, { __spRockets: rockets })
+    const ever = { count: 0 }
+    Object.assign(window, { __spRockets: rockets, __spEver: ever })
     const proto = CanvasRenderingContext2D.prototype
     const { clearRect, translate, rotate, scale } = proto
     const mine = (ctx: CanvasRenderingContext2D) => ctx.canvas.className === 'universe-warp'
@@ -46,13 +48,16 @@ async function watchWarp(page: Page) {
       rotate.call(this, turn)
     }
     proto.scale = function (long, wide) {
-      if (mine(this)) rockets.push({ ...at, long, wide })
+      if (mine(this)) ever.count = rockets.push({ ...at, long, wide }) + ever.count
       scale.call(this, long, wide)
     }
   })
 }
 const drawn = (page: Page) =>
   page.evaluate(() => (window as unknown as { __spRockets: Drawn[] }).__spRockets.slice())
+/** Whether any frame since the page loaded had a rocket. */
+const everDrawn = (page: Page) =>
+  page.evaluate(() => (window as unknown as { __spEver: { count: number } }).__spEver.count > 0)
 /** The painter's own rocket, which climbs away when nobody leads (warp/painter.ts). */
 const CLIMBS = (-1 * 180) / Math.PI
 
@@ -126,7 +131,10 @@ const apart = (a: number, b: number) => Math.abs(((((a - b) % 360) + 540) % 360)
 
 /** Opens the hero with the mouse resting on Launch, and stops the clock. */
 async function overLaunch(page: Page, look: Look = 'rocket') {
-  await page.clock.install()
+  await page.clock.install({ time: TEST_DATE })
+  return restOnLaunch(page, look)
+}
+async function restOnLaunch(page: Page, look: Look = 'rocket') {
   await page.goto('/')
   await waitForUniverse(page, 'ready')
   await expect(page.locator('.universe-scene')).toHaveCSS('opacity', '1')
@@ -197,6 +205,7 @@ test.describe('with a mouse', () => {
       expect([first!.long, first!.wide]).toEqual([1, 1])
 
       let last = first!
+      let frames = 0
       for (let i = 0; i < 400 && (await phase(page)) === 'warping'; i++) {
         await page.clock.runFor(48)
         const now = await drawn(page)
@@ -205,7 +214,9 @@ test.describe('with a mouse', () => {
         expect(now, `frame ${i}`).toHaveLength(1)
         expect(Math.hypot(now[0]!.x - last.x, now[0]!.y - last.y), `place ${i}`).toBeLessThan(110)
         last = now[0]!
+        frames++
       }
+      expect(frames).toBeGreaterThan(20)
       await stepUntilAttr(page, 'data-journey', 'flying')
       // The flash has cleared, and nobody has steered yet.
       await page.clock.runFor(motion.duration.warpFlash)
@@ -219,36 +230,48 @@ test.describe('with a mouse', () => {
       await expectLook(page, 'mark')
     })
 
-  test('it takes as long as without the rocket (quickstart 24)', async ({ page }) => {
-    /** Steps of one frame until the scenes swap, and at least the whole run until the flight. */
+  test('it takes as long as without the rocket (quickstart 24)', async ({ page, request }) => {
+    test.slow()
+    await watchWarp(page)
+    // Both start with the solar system's files there, so only the rocket differs.
+    const { system } = await readManifest(request)
+    const waiting = new Set(system!.files.map((file) => file.path))
+    page.on('requestfinished', (done) => waiting.delete(new URL(done.url()).pathname))
+    /** Steps of one frame until the scenes swap, then longer ones until the flight. */
     const time = async (start: () => Promise<void>) => {
+      await expect
+        .poll(async () => {
+          if (waiting.size > 0) await page.clock.runFor(100)
+          return waiting.size
+        })
+        .toBe(0)
       await start()
       let ms = 0
       let swapped = 0
+      let rocket: Drawn | undefined
       while ((await phase(page)) === 'warping' && ms < 60_000) {
         await page.clock.runFor(swapped ? 48 : 16)
         ms += swapped ? 48 : 16
+        if (ms >= 480) rocket ??= (await drawn(page))[0]
         const scene = await page.locator('.universe-layer').getAttribute('data-scene')
         if (scene === 'system') swapped ||= ms
       }
-      return { swapped, ms }
+      return { swapped, ms, angle: rocket?.angle }
     }
-    test.slow()
     await overLaunch(page)
     const led = await time(() => click(page))
     await page.clock.resume()
     await page.goto('/about')
-    await page.goto('/')
-    await waitForUniverse(page, 'ready')
-    await expect(page.locator('.universe-scene')).toHaveCSS('opacity', '1')
-    await pauseClock(page)
+    await restOnLaunch(page)
     const alone = await time(() => page.getByRole('button', { name: /Launch/ }).press('Enter'))
-    const run = motion.duration.warp - motion.duration.warpFlash
+    expect(led.angle).toBeDefined()
+    expect(led.angle).not.toBeCloseTo(CLIMBS, 1)
+    expect(alone.angle).toBeCloseTo(CLIMBS, 5)
     expect(led.swapped).toBeGreaterThan(0)
     expect(alone.swapped).toBeGreaterThan(0)
     expect(Math.abs(led.swapped - alone.swapped)).toBeLessThanOrEqual(32)
-    expect(led.ms).toBeGreaterThanOrEqual(run - 48)
-    expect(alone.ms).toBeGreaterThanOrEqual(run - 48)
+    expect(Math.abs(led.ms - alone.ms)).toBeLessThanOrEqual(96)
+    expect(led.ms).toBeGreaterThanOrEqual(motion.duration.warp - motion.duration.warpFlash - 48)
   })
 
   test('while the solar system is late the rocket waits, and moving the mouse shows the mark (quickstart 25, 26)', async ({
@@ -309,6 +332,7 @@ test.describe('with a mouse', () => {
     test(`the 3D breaks ${when}: the pointer is there on the plain page (quickstart 27)`, async ({
       page,
     }) => {
+      test.slow() // a warp under software WebGL
       await overLaunch(page)
       await click(page)
       if (when === 'in flight') {
@@ -318,9 +342,10 @@ test.describe('with a mouse', () => {
       await loseContext(page)
       await page.clock.resume()
       await expect(page.locator('html')).toHaveAttribute('data-view', 'plain')
-      await expect.poll(() => lookNow(page)).not.toBe('none')
+      // Back without a move, and nothing of the flight's mark stays.
+      await expectLook(page, 'rocket')
       await page.mouse.move(300, 300)
-      await expect.poll(() => lookNow(page)).not.toBe('none')
+      await expectLook(page, 'rocket')
       await expect(page.locator('.universe-warp')).toHaveCount(0)
     })
 
@@ -358,8 +383,9 @@ test.describe('with a mouse', () => {
     await waitForCursor(page)
     await launch(page)
     await expect.poll(() => phase(page)).not.toBe('hero')
-    expect(await drawn(page)).toEqual([])
     expect(await lookNow(page)).not.toBe('none')
+    await expect(flightHud(page)).toHaveAttribute('data-journey', 'flying', { timeout: 30_000 })
+    expect(await everDrawn(page)).toBe(false)
   })
 
   test('the return and the trip keep their own rocket, with the mark for the mouse (quickstart 29)', async ({

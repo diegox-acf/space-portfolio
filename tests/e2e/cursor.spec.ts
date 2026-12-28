@@ -5,6 +5,7 @@ import {
   angle,
   docked,
   expectLook,
+  expectOnTop,
   lookNow,
   nose,
   stamps,
@@ -60,14 +61,29 @@ test.describe('with a mouse', () => {
     expect(await lookNow(page)).toBe('system')
     await page.mouse.move(200, 600)
     expect(await lookNow(page)).toBe('rocket')
-    let most = 0
-    for (let i = 1; i <= 40; i++) {
-      await page.mouse.move(200 + i * 20, 600)
+    // Read in the page at every frame: a slow machine would miss it from here.
+    await page.evaluate(() => {
+      const seen = { ahead: 180, dots: 0 }
+      Object.assign(window, { __seen: seen })
+      const look = () => {
+        const ship = document.querySelector('.cursor-ship')!
+        const { a, b } = new DOMMatrix(getComputedStyle(ship).transform)
+        seen.ahead = Math.min(seen.ahead, Math.abs((Math.atan2(b, a) * 180) / Math.PI))
+        const dots = [...document.querySelectorAll<SVGElement>('.cursor-dot')]
+        seen.dots = Math.max(seen.dots, dots.filter((dot) => Number(dot.style.opacity) > 0).length)
+        requestAnimationFrame(look)
+      }
+      look()
+    })
+    for (let i = 1; i <= 25; i++) {
+      await page.mouse.move(200 + i * 40, 600)
       await page.waitForTimeout(12)
-      most = Math.max(most, await trail(page))
     }
-    expect(Math.abs(await angle(page))).toBeLessThan(25)
-    expect(most).toBeGreaterThan(2)
+    const seen = await page.evaluate(
+      () => (window as unknown as { __seen: { ahead: number; dots: number } }).__seen,
+    )
+    expect(seen.ahead).toBeLessThan(25)
+    expect(seen.dots).toBeGreaterThan(2)
     await expect.poll(async () => Math.abs((await angle(page)) - REST)).toBeLessThan(0.5)
     await expect.poll(() => trail(page)).toBe(0)
   })
@@ -104,6 +120,42 @@ test.describe('with a mouse', () => {
       expect(measured).toBeGreaterThan(40)
       expect(worst).toBeLessThan(1)
     })
+
+  test('moving adds no layout work, and once still it asks for no frames (quickstart 30, FR-022)', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      const counted = { frames: 0 }
+      Object.assign(window, { __counted: counted })
+      const ask = window.requestAnimationFrame.bind(window)
+      window.requestAnimationFrame = (run) => {
+        counted.frames++
+        return ask(run)
+      }
+    })
+    const frames = () =>
+      page.evaluate(() => (window as unknown as { __counted: { frames: number } }).__counted.frames)
+    await openPlain(page)
+    const session = await page.context().newCDPSession(page)
+    await session.send('Performance.enable')
+    const layouts = async () => {
+      const { metrics } = await session.send('Performance.getMetrics')
+      return metrics.find(({ name }) => name === 'LayoutCount')!.value
+    }
+    await page.mouse.move(100, 500)
+    await page.waitForTimeout(300)
+    const [laidOut, asked] = [await layouts(), await frames()]
+    for (let i = 1; i <= 100; i++) await page.mouse.move(100 + i * 9, 500 + (i % 20) * 5)
+    // It did fly, and the page was laid out for something else a few times at most.
+    expect((await frames()) - asked).toBeGreaterThan(10)
+    expect((await layouts()) - laidOut).toBeLessThan(15)
+
+    await expect.poll(() => trail(page)).toBe(0)
+    await page.waitForTimeout(1000)
+    const still = await frames()
+    await page.waitForTimeout(500)
+    expect((await frames()) - still).toBe(0)
+  })
 
   for (const path of ['/', '/projects/project-1'])
     test(`every control of ${path} docks the rocket (quickstart 3, SC-003)`, async ({ page }) => {
@@ -364,7 +416,7 @@ test.describe('with a mouse', () => {
       await expect.poll(() => page.evaluate(() => document.readyState)).toBe('complete')
       await page.waitForTimeout(800)
       await expect(shipSwitch(page)).not.toBeChecked()
-      expect(await page.evaluate(() => localStorage.getItem('sp:cursor'))).toBe('off')
+      await expect.poll(() => page.evaluate(() => localStorage.getItem('sp:cursor'))).toBe('off')
       await expect(page.locator('.ship-cursor')).toHaveCount(0)
     })
 
@@ -426,14 +478,10 @@ test.describe('with a mouse', () => {
     const at = { x: screen.x + screen.width - 90, y: screen.y + 60 }
     await page.mouse.move(at.x, at.y)
     await expectLook(page, 'rocket')
-    // Drawn over the glass: without it the picture is another one.
-    await page.waitForTimeout(900)
-    const clip = { x: at.x - 5, y: at.y - 5, width: 45, height: 45 }
-    const withIt = await page.screenshot({ clip })
-    const layer = page.locator('.ship-cursor')
-    await layer.evaluate((element: HTMLElement) => (element.style.visibility = 'hidden'))
-    expect(withIt.equals(await page.screenshot({ clip }))).toBe(false)
-    await layer.evaluate((element: HTMLElement) => (element.style.visibility = ''))
+    await expectOnTop(page, at)
+    const controls = await undocked(page, terminal(page))
+    expect(controls.missed).toEqual([])
+    expect(controls.seen).toBeGreaterThan(0)
     await expect(commandLine(page)).toBeFocused()
     await run(page, 'help')
     const line = (await commandLine(page).boundingBox())!

@@ -502,7 +502,7 @@ export function SystemHud({ onObservatory, onPlain, onPage }: HudActions) {
                 tabIndex={stop}
                 aria-label="Settings"
                 aria-expanded={settings}
-                aria-controls="flight-settings"
+                aria-controls={settings ? 'flight-settings' : undefined}
                 onMouseDown={(event) => {
                   if (phase === 'landed') event.preventDefault()
                 }}

@@ -1214,6 +1214,8 @@
   @media (height < 22rem) and (width < 40rem) {
     .flight-settings {
       bottom: var(--spacing-3);
+      /* Never over the bar's two rows: its button is what closes it. */
+      max-height: min(55svh, 100svh - 2 * var(--touch) - var(--spacing-8));
     }
   }
   .flight-settings label.motion-switch {

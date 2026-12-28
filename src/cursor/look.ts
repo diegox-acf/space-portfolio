@@ -20,7 +20,7 @@ export interface LookState {
   /** The reticle shows. */
   reticle: boolean
   /** Level with the flight bar's buttons, so the gaps between them count as the bar (D-131), or
-   *  over the black hole's warning. */
+   *  over the land prompt or the black hole's warning. */
   level: boolean
   under: Under
 }
@@ -102,9 +102,9 @@ export interface Box {
 
 /**
  * What lies over the sky without taking the mouse from it: the space between the flight bar's Autopilot
- * button and the tools beside it, and the black hole's warning, through which a visitor can steer. The
- * wide space before Autopilot is outside, so it is sky. Measured when the window or the flight changes,
- * never for a movement of the mouse (FR-022).
+ * button and the tools beside it, and the land prompt and the black hole's warning, through whose words
+ * a visitor can steer. The wide space before Autopilot is outside, so it is sky. Measured when the
+ * window or the flight changes, never for a movement of the mouse (FR-022).
  */
 export function barBoxes(): Box[] {
   const bar: Box = { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity }
@@ -116,8 +116,10 @@ export function barBoxes(): Box[] {
     bar.right = Math.max(bar.right, right)
     bar.bottom = Math.max(bar.bottom, bottom)
   }
-  const warning = document.querySelector('.void-warning')?.getBoundingClientRect()
-  return [bar, ...(warning ? [warning] : [])].filter(({ left, right }) => left < right)
+  const words = [...document.querySelectorAll('.land-prompt, .void-warning')]
+  return [bar, ...words.map((element) => element.getBoundingClientRect())].filter(
+    ({ left, right }) => left < right,
+  )
 }
 
 export const within = (boxes: readonly Box[], x: number, y: number): boolean =>

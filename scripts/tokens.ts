@@ -242,7 +242,14 @@ export interface Tokens {
       leave: { until: number; straight: number }
       size: { at: number; peak: number }
       rise: { from: number; height: number }
-      angle: { from: number; way: number; upFrom: number; up: number }
+      angle: {
+        from: number
+        way: number
+        upFrom: number
+        up: number
+        ahead: number
+        most: number
+      }
       turn: number
       flame: number
       puffs: { until: number; every: number; gone: number; behind: number }

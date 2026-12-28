@@ -21,7 +21,7 @@ One of `system`, `rocket`, `mark`, `none`. The first rule that applies wins:
 
 **With `system`** nothing is drawn, and the browser shows its own pointer, or none where there is no mouse.
 
-**Level with the bar's buttons:** inside the box around the Autopilot button and the tools beside it (study). The wide space between the Observatory button and Autopilot is outside it, so it is sky. The black hole's warning counts the same way: the mouse goes through it, so a visitor can still steer there. The box is measured when the window's size or the phase changes, never while the mouse moves.
+**Level with the bar's buttons:** inside the box around the Autopilot button and the tools beside it (study). The wide space between the Observatory button and Autopilot is outside it, so it is sky. The land prompt and the black hole's warning count the same way: the mouse goes through their words, so a visitor can still steer there. The short notes over the sky (the keys' hint, the camera's name, news) stay sky. The box is measured when the window's size or the phase changes, never while the mouse moves.
 
 ## Pointer store (`src/state/pointer-store.ts`)
 
@@ -44,6 +44,8 @@ One of `system`, `rocket`, `mark`, `none`. The first rule that applies wins:
 | all four warps (out, back, to the black hole, home), so also returning; printing, flying, approaching, trapped | yes |
 | landing | until the camera has passed the ship (`landing.shipGone`) |
 | taking off | from the moment the ship is back |
+
+**Printing in** (a shared link): the ship counts as in sight, but until the picture is there the mouse is still over the page, so for that second it is the rocket.
 
 **`hole`:** in the hero its place and the reach of the pull: the token `pull.zone` for the current layout times the stage's width, so both start together. Beside `/dev/null` only while its card is open, with a reach of 0.3 of the window's width (study). Null in every other state.
 
@@ -102,7 +104,7 @@ It projects the hull's rings and the two side fins with the view's camera at res
 | Leaves along its nose | 0 → 0.46 | 130 px straight on, blended into the way to the ship's place |
 | Size | 0 → 0.55 → 1 | 1 → 2.7 → the ship's length and span |
 | Height | 0.5 → 1 | from 10 % of the screen's height below its place up to it |
-| Angle | 0.02 → 0.2 → 0.28 → 0.5 | its own → where it flies → up; never faster than 600° a second, so it turns round without a jump where the way is opposite to its nose |
+| Angle | 0.02 → 0.2 → 0.28 → 0.5 | its own → where it flies (toward its place 0.012 later) → up; never faster than 600° a second, so it turns round without a jump where the way is opposite to its nose |
 | Turn to the ship's heading | 0.75 → 1 | around the middle of the body; nothing in the chase views |
 | Puffs | until 0.75 | one every 26 ms, gone in 520 ms |
 | Stars' centre | whole warp | 0.5 of the width, 0.2 of the height (0.7 and 0.32 without a lead) |

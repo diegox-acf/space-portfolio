@@ -197,12 +197,14 @@ describe("barBoxes: the flight bar's buttons with the gaps between them", () => 
   })
 
   test('the warning at the black hole, which lets the mouse through, has one too', () => {
-    document.body.innerHTML = '<p class="void-warning"></p>'
-    vi.spyOn(document.querySelector('p')!, 'getBoundingClientRect').mockReturnValue(
-      new DOMRect(400, 70, 300, 40),
-    )
-    expect(within(barBoxes(), 500, 90)).toBe(true)
-    expect(within(barBoxes(), 500, 120)).toBe(false)
+    for (const words of ['void-warning', 'land-prompt']) {
+      document.body.innerHTML = `<p class="${words}"></p>`
+      vi.spyOn(document.querySelector('p')!, 'getBoundingClientRect').mockReturnValue(
+        new DOMRect(400, 70, 300, 40),
+      )
+      expect(within(barBoxes(), 500, 90), words).toBe(true)
+      expect(within(barBoxes(), 500, 120), words).toBe(false)
+    }
   })
 
   test('no bar on the page, or a hidden one, has no box', () => {

@@ -48,7 +48,8 @@ describe('Settings in the flight bar', () => {
   test('stands after "plain view", closed, and only where there is a mouse', () => {
     const { unmount } = show()
     expect(button()).toHaveAttribute('aria-expanded', 'false')
-    expect(button()).toHaveAttribute('aria-controls', 'flight-settings')
+    // It isn't there to be named yet.
+    expect(button()).not.toHaveAttribute('aria-controls')
     expect(button().previousElementSibling).toHaveTextContent('plain view')
     expect(panel()).toBeNull()
     unmount()
@@ -64,6 +65,7 @@ describe('Settings in the flight bar', () => {
     button().focus()
     await user.keyboard('{Enter}')
     expect(button()).toHaveAttribute('aria-expanded', 'true')
+    expect(button()).toHaveAttribute('aria-controls', 'flight-settings')
     const switches = within(panel()!).getAllByRole('switch')
     expect(switches[0]).toHaveAccessibleName('Ship cursor')
     expect(switches[1]).toHaveAccessibleName('Always reduce motion')

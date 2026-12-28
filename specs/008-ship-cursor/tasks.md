@@ -95,8 +95,8 @@
 
 ## Phase 7: Finish
 
-- [ ] T039 Quickstart 30 to 32: ten seconds of movement in the hero and in flight without layout work and at 60 fps (SC-005, FR-022); `pnpm check:size` against T001, the universe's files at most 3 KB larger (SC-006); every colour and time from the tokens (FR-024); all unit and component tests, lint, types, format
-- [ ] T040 Final reviews: code, accessibility, performance; then the end-to-end reviewer; fixes
+- [X] T039 Quickstart 30 to 32: ten seconds of movement in the hero and in flight without layout work and at 60 fps (SC-005, FR-022); `pnpm check:size` against T001, the universe's files at most 3 KB larger (SC-006); every colour and time from the tokens (FR-024); all unit and component tests, lint, types, format. Measured 2026-12-28 on a laptop screen of 144 Hz, rocket off and on: hero 143.5 and 144 fps with 216 and 220 layouts in ten seconds, flight 144 and 144 fps with 156 and 159; the rocket 4.7 KB, first load at most 0.8 KB more, the universe's files 2.9 KB more
+- [X] T040 Final reviews: code, accessibility, performance; then the end-to-end reviewer; fixes
 - [ ] T041 Docs: the list in plan.md › Docs to update, the size check in `specs/001-plain-view/contracts/commands.md`, the acceptance list in `docs/features/08-ship-cursor.md`, and the status lines and commands table in `CLAUDE.md` and `docs/README.md`
 - [ ] T042 `/speckit-converge`
 - [ ] T043 The full browser run, on GitHub with the pull request (D-122), and Lighthouse on the preview against the live site (SC-006); push and pull request with Diego's OK

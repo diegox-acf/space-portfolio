@@ -21,6 +21,7 @@ import {
 } from 'react'
 import { usePathname } from 'next/navigation'
 import type { PerspectiveCamera } from 'three'
+import { whenIdle } from '../plain/after-first-paint.ts'
 import { onReducedMotionChange, reducedMotion } from '../plain/motion-preference.ts'
 import { focusHeading, swapTo, switchToPlain } from '../plain/switch-view.ts'
 import { destinations } from '../lib/destinations.ts'
@@ -90,15 +91,6 @@ function loadSystem(): Promise<SystemModule> {
     systemImport = null
     throw error
   }))
-}
-
-function whenIdle(run: () => void): () => void {
-  if (typeof window.requestIdleCallback === 'function') {
-    const id = window.requestIdleCallback(run)
-    return () => window.cancelIdleCallback(id)
-  }
-  const id = setTimeout(run, 0)
-  return () => clearTimeout(id)
 }
 
 /** The finalize step finds the universe's chunks by this string (contracts/commands.md). */

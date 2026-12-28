@@ -4,6 +4,7 @@ import { motion } from '../../tokens/generated/tokens.ts'
 import {
   docked,
   expectLook,
+  expectOnTop,
   lookNow,
   nose,
   stamps,
@@ -137,10 +138,13 @@ test.describe('with a mouse', () => {
     await expectOnly(page, 'mark')
 
     // Holding to steer: still the mark, also over the bar, and no stamp.
+    // The click that folded the autopilot left its own.
+    await expect.poll(() => stamps(page)).toBe(0)
     await page.mouse.down()
+    // At once: a stamp grows and goes in real time.
+    expect(await stamps(page)).toBe(0)
     await page.clock.runFor(400)
     await expectOnly(page, 'mark')
-    expect(await stamps(page)).toBe(0)
     await page.mouse.move(sky.x + 40, sky.y - 40, { steps: 3 })
     await expectOnly(page, 'mark')
     await page.mouse.up()
@@ -182,21 +186,24 @@ test.describe('with a mouse', () => {
     await expectLook(page, 'rocket')
   })
 
-  test('landing and taking off change it once each way, in every camera (18)', async ({ page }) => {
-    test.slow() // three landings under software WebGL
-    await flyPaused(page)
-    await waitForCursor(page)
-    await foldAutopilot(page)
-    await page.evaluate(() => {
-      const seen: string[] = []
-      Object.assign(window, { __looks: seen })
-      new MutationObserver(() =>
-        seen.push(document.documentElement.dataset.cursor ?? 'system'),
-      ).observe(document.documentElement, { attributes: true, attributeFilter: ['data-cursor'] })
-    })
-    const looks = () =>
-      page.evaluate(() => (window as unknown as { __looks: string[] }).__looks.splice(0))
-    for (let view = 0; view < 3; view++) {
+  for (const view of ['top', 'chase', 'high'] as const)
+    test(`landing and taking off change it once each way, ${view} camera (18)`, async ({
+      page,
+    }) => {
+      test.slow() // a landing under software WebGL
+      await page.addInitScript((camera) => localStorage.setItem('sp:camera', camera), view)
+      await flyPaused(page)
+      await waitForCursor(page)
+      await foldAutopilot(page)
+      await page.evaluate(() => {
+        const seen: string[] = []
+        Object.assign(window, { __looks: seen })
+        new MutationObserver(() =>
+          seen.push(document.documentElement.dataset.cursor ?? 'system'),
+        ).observe(document.documentElement, { attributes: true, attributeFilter: ['data-cursor'] })
+      })
+      const looks = () =>
+        page.evaluate(() => (window as unknown as { __looks: string[] }).__looks.splice(0))
       await pickInAutopilot(page, '/contact')
       const { height } = page.viewportSize()!
       await page.mouse.move(12, height - 12)
@@ -210,16 +217,24 @@ test.describe('with a mouse', () => {
       const card = await undocked(page, page.getByRole('dialog'))
       expect(card.missed).toEqual([])
       expect(card.seen).toBeGreaterThan(2)
+      // Above the open card too (quickstart 20, FR-016).
+      const title = (await page.locator('#land-title').boundingBox())!
+      const at = { x: Math.round(title.x + 8), y: Math.round(title.y + title.height / 2) }
+      await page.mouse.move(at.x, at.y)
+      await page.clock.runFor(1000)
+      await expectOnTop(page, at)
       await page.mouse.move(12, height - 12)
       await looks()
       await page.keyboard.press('Escape')
       await expectAirborne(page, '/contact')
       await expectOnly(page, 'mark')
       expect(await looks()).toEqual(['mark'])
-      await page.getByRole('button', { name: /^Camera: / }).click()
-      await page.clock.runFor(1500)
-    }
-  })
+      // The land prompt lets the mouse through beside its button, and still has the rocket (FR-014).
+      await page.clock.runFor(800)
+      const name = (await page.locator('#land-name').boundingBox())!
+      await page.mouse.move(name.x + 4, name.y + name.height / 2)
+      await expectOnly(page, 'rocket')
+    })
 
   test('beside the open black hole card it stretches, over the card it does not (19)', async ({
     page,
@@ -228,6 +243,8 @@ test.describe('with a mouse', () => {
     await flyPaused(page)
     await waitForCursor(page)
     await landAt(page, '/dev/null')
+    // The card has opened out of its place.
+    await page.clock.runFor(1500)
     const card = (await page.getByRole('dialog').boundingBox())!
     const beside = { x: Math.round(card.x / 2), y: Math.round(card.y + card.height / 2) }
     await page.mouse.move(beside.x, beside.y, { steps: 3 })
@@ -256,9 +273,15 @@ test.describe('with a mouse', () => {
     await expect(page.locator('.ship-cursor')).toHaveCount(0)
     expect(await lookNow(page)).toBe('system')
     await page.keyboard.press('Space')
-    // It waits for a paint, which needs the clock.
-    await page.clock.runFor(200)
-    await waitForCursor(page)
+    // It waits for a paint, which comes in real time, and then for the page to be idle.
+    await expect
+      .poll(async () => {
+        await page.clock.runFor(100)
+        return page.locator('.ship-cursor').count()
+      })
+      .toBe(1)
+    await emptySky(page)
+    await expectLook(page, 'mark')
     await page.keyboard.press('Escape')
     await expect(panel(page)).toHaveCount(0)
     await expect(page.locator('#flight-area')).toBeFocused()
@@ -268,13 +291,33 @@ test.describe('with a mouse', () => {
     await settings(page).click()
     await expect(panel(page)).toBeVisible()
     // Above the card: what the mouse finds there is the panel.
-    await panel(page).getByRole('switch', { name: 'Always reduce motion' }).click()
+    const calm = panel(page).getByRole('switch', { name: 'Always reduce motion' })
+    await expect(calm).not.toBeChecked()
+    await calm.click()
+    await expect(calm).toBeChecked()
     await expect(page.locator('#land-title')).toBeFocused()
     await page.keyboard.press('Escape')
     await expect(panel(page)).toHaveCount(0)
     await expect(flightHud(page)).toHaveAttribute('data-journey', 'landed')
     await page.keyboard.press('Escape')
     await expectAirborne(page, '/contact')
+  })
+
+  test('at 400 % zoom Settings leaves the bar free, so its button closes it (WCAG 1.4.10)', async ({
+    page,
+  }) => {
+    test.slow() // a flight under software WebGL
+    await flyPaused(page)
+    await foldAutopilot(page)
+    for (const height of [200, 256]) {
+      await page.setViewportSize({ width: 320, height })
+      await page.clock.runFor(200)
+      await settings(page).click()
+      await expect(panel(page)).toBeVisible()
+      // A real click: it fails if anything lies over the button.
+      await settings(page).click({ timeout: 5000 })
+      await expect(panel(page)).toHaveCount(0)
+    }
   })
 
   test('the bar is one row at 768, 1024 and 1280 px, with wide fonts too; its panel is accessible (21, 22)', async ({
@@ -293,6 +336,7 @@ test.describe('with a mouse', () => {
       for (const width of [768, 1024, 1280]) {
         await page.setViewportSize({ width, height: 800 })
         await expect.poll(rows, `${fonts} fonts at ${width} px`).toEqual({ rows: 1, over: false })
+        await expect(settings(page)).toBeVisible()
       }
     }
     await check('own')

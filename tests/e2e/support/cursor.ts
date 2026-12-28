@@ -48,6 +48,26 @@ export const stamps = (page: Page) =>
   )
 
 /**
+ * The rocket at rest at `at` is drawn on top of everything: without its layer the picture is another
+ * one. What is under it has to be still first, or any two pictures would differ.
+ */
+export async function expectOnTop(page: Page, at: { x: number; y: number }) {
+  const shot = () => page.screenshot({ clip: { x: at.x - 5, y: at.y - 5, width: 45, height: 45 } })
+  let last = await shot()
+  await expect
+    .poll(async () => {
+      const before = last
+      last = await shot()
+      return before.equals(last)
+    })
+    .toBe(true)
+  const layer = page.locator('.ship-cursor')
+  await layer.evaluate((element: HTMLElement) => (element.style.visibility = 'hidden'))
+  expect(last.equals(await shot())).toBe(false)
+  await layer.evaluate((element: HTMLElement) => (element.style.visibility = ''))
+}
+
+/**
  * Points at every control inside `root` that a mouse can reach, and returns the names of those the
  * rocket doesn't dock on (SC-003).
  */

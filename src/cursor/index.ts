@@ -274,8 +274,12 @@ export function startCursor(): Cursor {
     }
     window.addEventListener('contextmenu', onMenu, { signal: listening.signal, passive: true })
     // What can change the page under a still mouse.
-    for (const type of ['click', 'keydown', 'scroll', 'load'])
-      window.addEventListener(type, again, options)
+    for (const type of ['click', 'scroll', 'load']) window.addEventListener(type, again, options)
+    // A key held to fly changes nothing more after the first time.
+    const onKey = (event: KeyboardEvent) => {
+      if (!event.repeat) again()
+    }
+    window.addEventListener('keydown', onKey, options)
     window.addEventListener('resize', onResize, options)
     window.addEventListener('toggle', onToggle, options)
     unfollows.push(
