@@ -69,7 +69,7 @@
 - [X] T031 [US2] K5, K9, K10 and K13 (contracts/routes.md): `src/plain/switch-view.ts`, `src/universe/address.ts`; the sky ends when another page opens
 - [X] T032 [US2] `tests/e2e/sky-routes.spec.ts` for K1 to K10 and K13 to K15, and `tests/e2e/sky-words.spec.ts` for the page: 3D, plain, without scripting, the page wins, axe; then `tests/e2e/{arrive,pages,seo,security,navigation,a11y}.spec.ts`
 - [X] T033 [US2] Reviews of US1 and US2 (TypeScript, React), fixes, commit
-- [ ] T034 [US2] **Gate:** push with Diego's OK; Diego tries the way in, the sky and its page on the preview, on a laptop and a real phone. Frame rate there: 60 and 30 (SC-007). If the phone misses it, research R5's two ways out come before US3. The sky can't be turned yet
+- [X] T034 [US2] **Gate:** push with Diego's OK; Diego tries the way in, the sky and its page on the preview, on a laptop and a real phone. Frame rate there: 60 and 30 (SC-007). If the phone misses it, research R5's two ways out come before US3. The sky can't be turned yet
 
 **Checkpoint**: the sky could ship as it is.
 
@@ -78,13 +78,13 @@
 **Goal**: every direction and up to the top, by hand, buttons and keys, with a compass and names.
 **Independent test**: quickstart 15, 16 and 25.
 
-- [ ] T035 [P] [US3] Write failing tests in `tests/unit/sky-view.test.ts`, then the rest of `src/universe/sky/view.ts` (data-model.md `View.turn`, `View.up`, `View.lines`, `View.names`): once round without an end, a soft stop at the top, steps, the same direction after a resize
-- [ ] T036 [US3] `src/universe/sky/look.ts`: drag and swipe that follow the hand and glide on, arrow keys, two fingers left to the browser; with reduced motion no glide and no slide (FR-016, FR-017, FR-030), with tests in `tests/component/sky-hud.test.tsx`
-- [ ] T037 [US3] The arrow buttons and `src/universe/sky/compass.ts` in `hud.tsx`, with the announcements (contracts/screen.md › The screen), tests first; 44 px on touch
-- [ ] T038 [US3] Looking up: the hill, the observatory's area and the strip's ground in `src/universe/universe.tsx`, `hud.tsx` and `sky.css`; the strip stays in place
-- [ ] T039 [US3] Write failing tests in `tests/unit/sky-names.test.ts`, then `src/universe/sky/names.ts` and the Constellations switch: names while the view moves and under a resting mouse, clear of each other, the observatory, the bar and the strip; the brightest first
-- [ ] T040 [US3] `tests/e2e/sky-look.spec.ts` for quickstart 15, 16 and 25 (SC-005); `sky.spec.ts` again
-- [ ] T041 [US3] Look at it against the study, reviews, fixes, commit
+- [X] T035 [P] [US3] Write failing tests in `tests/unit/sky-view.test.ts`, then the rest of `src/universe/sky/view.ts` (data-model.md `View.turn`, `View.up`, `View.lines`, `View.names`): once round without an end, a soft stop at the top, steps, the same direction after a resize
+- [X] T036 [US3] `src/universe/sky/look.ts`: drag and swipe that follow the hand and glide on, arrow keys, two fingers left to the browser; with reduced motion no glide and no slide (FR-016, FR-017, FR-030), with tests in `tests/component/sky-hud.test.tsx`
+- [X] T037 [US3] The arrow buttons and `src/universe/sky/compass.ts` in `hud.tsx`, with the announcements (contracts/screen.md › The screen), tests first; 44 px on touch
+- [X] T038 [US3] Looking up: the hill, the observatory's area and the strip's ground in `src/universe/universe.tsx`, `hud.tsx` and `sky.css`; the strip stays in place
+- [X] T039 [US3] Write failing tests in `tests/unit/sky-names.test.ts`, then `src/universe/sky/names.ts` and the Constellations switch: names while the view moves and under a resting mouse, clear of each other, the observatory, the bar and the strip; the brightest first
+- [X] T040 [US3] `tests/e2e/sky-look.spec.ts` for quickstart 15, 16 and 25 (SC-005); `sky.spec.ts` again
+- [X] T041 [US3] Look at it against the study, reviews, fixes, commit
 
 **Checkpoint**: the whole sky can be explored.
 

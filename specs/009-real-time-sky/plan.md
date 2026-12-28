@@ -93,7 +93,7 @@ src/universe/sky/                   loaded on demand
 ├── lens.ts, view.ts, look.ts       projection; direction; drag, keys, buttons
 ├── paint.ts, moon.ts, names.ts     the drawing
 ├── skills.ts                       the skill figures
-└── hud.tsx, compass.ts, sky.css    bar, strip, announcements
+└── hud.tsx, strip.tsx, compass.ts, sky.css    bar, strip, announcements
 src/universe/turn.ts                the turn's clock (hero's files)
 tokens/generated/sky.ts             the sky's motion tokens, a file of their own: no plain page loads them
 src/universe/sky-files.ts           loads the sky: waits, cancels, fails (hero's files)

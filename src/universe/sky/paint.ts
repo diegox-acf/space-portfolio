@@ -247,7 +247,12 @@ export function drawWord(
   text: string,
   x: number,
   y: number,
-  { colour, size = 11, gap = 1.4 }: { colour: string; size?: number; gap?: number },
+  {
+    colour,
+    size = 11,
+    gap = 1.4,
+    alpha = 1,
+  }: { colour: string; size?: number; gap?: number; alpha?: number },
   room: Box,
   taken: Box[],
 ): boolean {
@@ -259,6 +264,7 @@ export function drawWord(
   if (box[0] < room[0] || box[1] < room[1] || box[2] > room[2] || box[3] > room[3]) return false
   if (taken.some((other) => touches(box, other))) return false
   taken.push(box)
+  g.globalAlpha = alpha
   g.textAlign = 'center'
   g.lineJoin = 'round'
   g.lineWidth = 3.5
@@ -266,5 +272,6 @@ export function drawWord(
   g.strokeText(word, x + gap / 2, y)
   g.fillStyle = colour
   g.fillText(word, x + gap / 2, y)
+  g.globalAlpha = 1
   return true
 }

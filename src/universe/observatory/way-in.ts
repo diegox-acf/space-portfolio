@@ -27,6 +27,12 @@ export const wayIn = {
   pointed: false,
   /** The scene draws again, also when it holds still. */
   wake: () => {},
+  /**
+   * For the sky's own files: the announcer and the visitor's reduced motion. Handed over by the scene,
+   * because an import from there makes the build cut every page's first files differently (SC-006).
+   */
+  say: (() => {}) as (message: string) => void,
+  calm: () => false,
 }
 
 export function pointAt(pointed: boolean) {

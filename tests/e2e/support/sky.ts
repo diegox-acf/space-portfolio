@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test'
 import { unpackStars } from '../../../src/sky/star-list.ts'
 import { STAR_COUNT, STARS } from '../../../src/sky/data/stars.ts'
-import { fromStars, turned } from '../../../src/sky/horizon.ts'
+import { fromStars, onEquator, turned } from '../../../src/sky/horizon.ts'
 import { placeOfZone } from '../../../src/sky/place.ts'
 import { createLens } from '../../../src/universe/sky/lens.ts'
 import { frontOf } from '../../../src/universe/sky/view.ts'
@@ -59,19 +59,29 @@ export function recordSkyFiles(page: Page): string[] {
   return found
 }
 
-/** Where the brightest stars of this moment stand in the opening view, away from the controls. */
-export function brightStars(page: Page, zone: string, time: number, count: number) {
+/**
+ * Where the brightest stars of this moment stand in the opening view, or after looking around from it,
+ * away from the controls. `chart` gives one spot of the star chart instead.
+ */
+export function brightStars(
+  page: Page,
+  zone: string,
+  time: number,
+  count: number,
+  { turn = 0, up = 0 }: { turn?: number; up?: number } = {},
+  chart?: [number, number],
+) {
   const { width, height } = page.viewportSize()!
   const place = placeOfZone(zone)
-  const phone = width < 768
   const lens = createLens()
-  lens.size({ width, height, layout: phone ? 'phone' : 'laptop' })
-  lens.aim(frontOf(place.lat), 0)
+  lens.size({ width, height, layout: width < 768 ? 'phone' : 'laptop' })
+  lens.aim(frontOf(place.lat) + turn, up)
   const { directions } = unpackStars(STARS, STAR_COUNT)
-  const turn = fromStars(time, place)
+  const from = chart ? onEquator(...chart) : directions
+  const sky = fromStars(time, place)
   const stars: { x: number; y: number }[] = []
-  for (let i = 0; i < STAR_COUNT && stars.length < count; i++) {
-    const here = turned(turn, directions[i * 3]!, directions[i * 3 + 1]!, directions[i * 3 + 2]!)
+  for (let i = 0; i < from.length / 3 && stars.length < count; i++) {
+    const here = turned(sky, from[i * 3]!, from[i * 3 + 1]!, from[i * 3 + 2]!)
     const at = { x: 0, y: 0 }
     if (here[2] <= 0.1 || !lens.project(...here, at)) continue
     if (at.x > 8 && at.x < width - 8 && at.y > 8 && at.y < height * 0.6) stars.push(at)

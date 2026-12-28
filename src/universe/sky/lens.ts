@@ -7,7 +7,7 @@ import { LAYOUT, type LayoutName } from '../observatory/places.ts'
 
 const RAD = Math.PI / 180
 /** The strip's height on the hill, in px. */
-export const STRIP: Record<LayoutName, number> = { laptop: 72, phone: 142 }
+export const STRIP: Record<LayoutName, number> = { laptop: 72, phone: 152 }
 /** How far under the ridge the horizon lies, as a share of the stage: the hill falls off to the sides. */
 const UNDER: Record<LayoutName, number> = { laptop: 0.015, phone: 0.0875 }
 /** At least this much of the sky's edge stays above the strip, in px. */
@@ -34,6 +34,7 @@ export function createLens() {
   let opening = 30
   let looking = 30
   let horizon = 0
+  let atRest = 0
   const at = { x: 0, y: 0 }
   const forward: Vec = [1, 0, 0]
   const right: Vec = [0, -1, 0]
@@ -65,7 +66,7 @@ export function createLens() {
         else high = half
       }
       opening = low
-      horizon = tilt(opening)
+      horizon = atRest = tilt(opening)
     },
 
     /** Looks toward `az` (degrees from north through east), `raised` degrees above the opening view. */
@@ -109,6 +110,8 @@ export function createLens() {
 
     /** The horizon under the middle of the picture, in px from the top. */
     horizon: () => horizon,
+    /** How far it lies under its place in the opening view, in px: as far as the hill has sunk. */
+    sunk: () => horizon - atRest,
     /** How high the opening view looks, in degrees: the horizon then lies on the hill's ridge. */
     opening: () => opening,
     /** How far up the view can go from there. */

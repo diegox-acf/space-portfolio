@@ -8,12 +8,13 @@ import { createPortal } from 'react-dom'
 import { profile } from '../../../content/profile.ts'
 import { TonightText } from '../../plain/sky/tonight-text.tsx'
 import { useTerminalButton } from '../../plain/terminal-button.tsx'
-import { byDay, titleOf } from '../../sky/words.ts'
 import { useJourney } from '../../state/journey-store.ts'
 import { terminalStore } from '../../state/terminal-store.ts'
 import { MissionPatch } from '../../ui/mission-patch.tsx'
 import { follow, placeDome } from '../observatory/way-in.ts'
+import { keyOnSky, watchHand } from './look.ts'
 import { useSky } from './store.ts'
+import { SkyStrip } from './strip.tsx'
 import './sky.css'
 
 /** How scripts/check-size.ts finds this chunk in the build. */
@@ -46,6 +47,7 @@ export function SkyHud({ onBack, onPlain }: SkyHudProps) {
 
   // Also after a print-in, whose controls wait until it has ended.
   const area = useRef<HTMLDivElement>(null)
+  useEffect(() => watchHand(area.current!, dome.current!), [])
   useEffect(() => {
     // Somebody who has already gone to the bar during the turn stays there.
     const hud = area.current?.parentElement
@@ -53,7 +55,6 @@ export function SkyHud({ onBack, onPlain }: SkyHudProps) {
       area.current?.focus({ preventScroll: true })
   }, [phase])
 
-  const day = tonight && byDay(tonight.moment)
   return createPortal(
     <div className="sky-hud" data-entry={SKY_SCREEN_MARKER} data-journey={phase}>
       <div className="flight-bar">
@@ -78,15 +79,15 @@ export function SkyHud({ onBack, onPlain }: SkyHudProps) {
         tabIndex={0}
         role="group"
         aria-label="Tonight’s sky"
+        aria-describedby="sky-help"
+        onKeyDown={(event) => keyOnSky(event) && event.preventDefault()}
       />
+      <span id="sky-help" hidden>
+        The arrow keys look around, and so do the buttons below. Escape leads back to the
+        observatory.
+      </span>
       <span ref={dome} className="sky-dome" aria-hidden="true" onClick={onBack} />
-      {tonight && (
-        <section className="sky-strip" aria-label="Sky controls">
-          <p className="sky-caption">
-            {titleOf(tonight.place)} {day && <small>{day}</small>}
-          </p>
-        </section>
-      )}
+      {tonight && <SkyStrip tonight={tonight} />}
       {tonight && (
         <div className="sr-only">
           <TonightText tonight={tonight} />

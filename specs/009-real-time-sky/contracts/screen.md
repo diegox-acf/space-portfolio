@@ -40,7 +40,7 @@
   <section class="sky-strip" aria-label="Sky controls">
     <p class="sky-caption">Tonight's sky from Madrid <small>The sun is up; showing tonight at 22:00</small></p>
     <button>use my location</button>
-    <div role="group" aria-label="Look around">← ↓ [compass] ↑ →</div>
+    <div role="group" aria-label="Look around">← [compass] → ↑ ↓</div>
     <label>…Constellations…</label> <label>…Skills…</label>
   </section>
   <div class="sr-only">what is up tonight, as on the plain page</div>
@@ -60,7 +60,8 @@
 - **Compass:** a drawing, `aria-hidden`; the direction is in the announcement and in the group's description.
 - **The switches** are two checkboxes. Turning one on turns the other off, and both states are read.
 - **The strip** is one row on a laptop and three on a phone, each control at least 44 px on touch. It lies on the hill's colour, so its contrast doesn't depend on the sky.
-- **Looking up:** the hill sinks, the strip gets its own ground, and nothing in it moves.
+- **Looking up:** the hill sinks, the strip gets an `orange` edge once the hill is behind it, and nothing in it moves. On the way back to the hill the view looks down again during the turn.
+- **Names on arrival:** they show after the turn and fade. With reduced motion there is no turn, so none show until the visitor looks around (SC-010).
 - **At 400 % zoom** the strip may take several rows; the sky keeps at least a third of the window.
 - **The pointer** is the rocket. A mouse resting on a figure shows that figure's name.
 

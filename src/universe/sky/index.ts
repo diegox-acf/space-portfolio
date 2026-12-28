@@ -6,15 +6,18 @@ import type { RunningTier } from '../../state/universe-types.ts'
 import { moonAt, planetAt, PLANETS, sunAt, type PlanetName } from '../../sky/bodies.ts'
 import { FIGURES } from '../../sky/data/figures.ts'
 import { STAR_COUNT, STARS } from '../../sky/data/stars.ts'
-import { direction, fromStars, onEquator, type Turn, type Vec } from '../../sky/horizon.ts'
+import { direction, fromStars, onEquator, unit, type Turn, type Vec } from '../../sky/horizon.ts'
 import { deviceZone } from '../../sky/city.ts'
 import { placeOfZone } from '../../sky/place.ts'
 import { unpackStars, type StarList } from '../../sky/star-list.ts'
 import { tonightAt } from '../../sky/tonight.ts'
 import { titleOf } from '../../sky/words.ts'
 import type { LayoutName } from '../observatory/places.ts'
-import { createLens, STRIP, type Point } from './lens.ts'
+import { STRIP, type Point } from './lens.ts'
+import { wayIn } from '../observatory/way-in.ts'
+import { inTheSky, sight, tellFacing } from './look.ts'
 import { angleToward, drawMoon } from './moon.ts'
+import { drawNames, figureAt } from './names.ts'
 import {
   createField,
   drawLines,
@@ -26,7 +29,6 @@ import {
   type Lines,
 } from './paint.ts'
 import { skyStore } from './store.ts'
-import { createView } from './view.ts'
 
 export { SkyHud, type SkyHudProps } from './hud.tsx'
 
@@ -54,6 +56,9 @@ const EDGE_ROOM = 26
 interface Loaded {
   list: StarList
   figures: { points: Float64Array; pairs: readonly number[]; gaps: Float32Array }[]
+  /** The middle of each figure, three by three, and its name. */
+  middles: Float64Array
+  names: string[]
 }
 let loaded: Loaded | null = null
 
@@ -83,7 +88,13 @@ export function prepareSky(): void {
     }
     return { points, pairs, gaps }
   })
-  loaded = { list, figures }
+  const middles = new Float64Array(figures.length * 3)
+  figures.forEach(({ points }, i) => {
+    const middle: [number, number, number] = [0, 0, 0]
+    points.forEach((value, k) => void (middle[k % 3]! += value))
+    middles.set(unit(middle), i * 3)
+  })
+  loaded = { list, figures, middles, names: FIGURES.map(([name]) => name) }
 }
 
 /** Turns many directions at once, into `out`. */
@@ -104,6 +115,8 @@ export interface SkyFrame {
   shift: number
   /** 1 unless reduced motion fades it. */
   fade: number
+  /** The turn is over. */
+  settled: boolean
   reduced: boolean
   tier: RunningTier
   /** What the observatory covers. */
@@ -120,11 +133,10 @@ export type Sky = ReturnType<typeof createSky>
 
 export function createSky(canvas: HTMLCanvasElement) {
   prepareSky()
-  const { list, figures } = loaded!
+  const { list, figures, middles, names: figureNames } = loaded!
   const g = canvas.getContext('2d')
   if (!g) throw new Error('Sky: no 2D canvas')
-  const lens = createLens()
-  const view = createView()
+  const { lens, view } = sight
   const field = createField(list.count, list.mag, list.tint)
   const lines: Lines[] = figures.map(({ points, pairs, gaps }) => ({
     dirs: new Float64Array(points.length),
@@ -144,6 +156,7 @@ export function createSky(canvas: HTMLCanvasElement) {
   const size = { width: 0, height: 0, shown: 0, dpr: 1, layout: 'laptop' as LayoutName }
   let [starsAt, bodiesAt] = [-Infinity, -Infinity]
   let applied = ''
+  const stands = new Float64Array(middles.length)
   const at: Point = { x: 0, y: 0 }
   const taken: Box[] = []
 
@@ -159,6 +172,7 @@ export function createSky(canvas: HTMLCanvasElement) {
     const turn = fromStars(now, tonight().place)
     turnAll(turn, list.directions, field.dirs)
     figures.forEach(({ points }, i) => turnAll(turn, points, lines[i]!.dirs))
+    turnAll(turn, middles, stands)
   }
   const moveBodies = () => {
     const now = time()
@@ -186,9 +200,9 @@ export function createSky(canvas: HTMLCanvasElement) {
     /** Works out the place, the time and the view anew. */
     open() {
       const place = placeOfZone(deviceZone())
-      skyStore().setState({ tonight: tonightAt(place, Date.now()) })
+      skyStore().setState({ tonight: tonightAt(place, Date.now()), lines: 'figures' })
       starsAt = bodiesAt = -Infinity
-      view.open(place.lat)
+      view.open(place.lat, wayIn.calm())
     },
 
     /** `width` and `height` place things; the picture is `shown` px wide (research R7). */
@@ -198,19 +212,37 @@ export function createSky(canvas: HTMLCanvasElement) {
       if (canvas.width !== w) canvas.width = w
       if (canvas.height !== h) canvas.height = h
       lens.size(next)
+      view.within(lens.room())
+      tellFacing(false)
     },
 
-    frame(now: number, { shift, fade, reduced, tier, observatory }: SkyFrame) {
+    /**
+     * Moves the view on and points the lens; answers how far the hill has sunk, in px. `share`: how much
+     * of the turn is done, so the way back also looks down again.
+     */
+    look(now: number, share: number, reduced: boolean): number {
+      // During the turn nothing else moves the view, and the names wait for its end. With reduced
+      // motion there is no turn, so none show until the visitor looks around (SC-010).
+      if (!inTheSky()) {
+        view.still()
+        if (!reduced) view.wake()
+      }
+      if (view.frame(now, reduced)) tellFacing(true)
+      lens.aim(view.az(), view.up * share)
+      return lens.sunk()
+    },
+
+    frame(now: number, { shift, fade, settled, reduced, tier, observatory }: SkyFrame) {
       const { shown, height, dpr, layout } = size
       const place = `${Math.round(shift * 10) / 10}px`
       if (place !== applied) canvas.style.translate = applied = place
       canvas.style.opacity = String(fade)
       moveStars()
       moveBodies()
-      lens.aim(view.az(), view.up)
       g.setTransform(dpr, 0, 0, dpr, 0, 0)
       g.clearRect(0, 0, shown, height)
-      drawLines(g, lines, lens, shown)
+      const figuresShow = skyStore().getState().lines === 'figures'
+      if (figuresShow) drawLines(g, lines, lens, shown)
       drawStars(g, field, counts[tier], lens, shown, height, reduced ? null : now)
 
       const small = layout === 'phone' ? ON_PHONE : 1
@@ -247,6 +279,20 @@ export function createSky(canvas: HTMLCanvasElement) {
           drawWord(g, name, x, y + dy, { colour: palette.sun }, room, taken)
         if (!print(r + 17)) print(-r - 8)
       }
+      if (figuresShow && settled)
+        drawNames(
+          g,
+          {
+            names: figureNames,
+            stands,
+            amount: view.names,
+            over: sight.mouse ? figureAt(sight.mouse, stands, lens) : -1,
+          },
+          lens,
+          room,
+          taken,
+        )
+      sight.drawn?.()
     },
 
     /** Nothing of the sky shows: its memory goes back. */

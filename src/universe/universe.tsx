@@ -372,7 +372,7 @@ function ObservatoryScene({ tier, trail, ink, sky, onFirstFrame, onDrawn, onFail
       dome: 0,
       sign: 1,
     }
-    wayIn.wake = stage.invalidate
+    Object.assign(wayIn, { wake: stage.invalidate, say: announce, calm: reducedMotion })
 
     /** The sky for this frame, or null on the hill, where its canvas gives its memory back. */
     const skyNow = (): Sky | null => {
@@ -603,6 +603,9 @@ function ObservatoryScene({ tier, trail, ink, sky, onFirstFrame, onDrawn, onFail
 
         // The pull runs faster while the pointer is near the black hole, eased in and out.
         placeHole()
+        // Looking up in the sky: the hill sinks with the horizon (FR-009).
+        const above = skyNow()
+        observatory.sink(camera, above ? above.look(now, pose.mix, !active) : 0)
         damp(pull, 'scale', pullTarget(active), motion.duration.follow / 1000, delta)
         // Out of the picture the loop waits, and goes on when it is back.
         const passed = onHill ? delta : 0
@@ -635,9 +638,10 @@ function ObservatoryScene({ tier, trail, ink, sky, onFirstFrame, onDrawn, onFail
         observatory.footAt(camera, place.foot)
         place.sign = pose.sign
         placeWayIn(place)
-        skyNow()?.frame(now, {
+        above?.frame(now, {
           shift: slid + TRAVEL * width,
           fade: pose.fade,
+          settled: turnedTo === 1,
           reduced: !active,
           tier: startTier.current,
           observatory: [

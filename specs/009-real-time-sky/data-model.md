@@ -74,7 +74,7 @@ What is up for a place and a moment. The sky, the page, the terminal and the scr
 | `front` | direction | The side where the Moon and planets cross the sky: 180 in the north, 0 in the south; on the equator 180 |
 | `turn` | number | Added to `front`; no end, so a full turn is 360 |
 | `up` | 0 to 82 minus the opening height | Added to the opening height, which is the one that puts the horizon on the hill's ridge (study) |
-| `lines` | `figures`, `skills` or `none` | One value, so both can't be on. Starts at `figures` |
+| `lines` | `figures`, `skills` or `none` | One value, so both can't be on. Starts at `figures`. Kept in `src/universe/sky/store.ts`, where the switches read it |
 | `names` | 0 to 1 | Rises while the view moves, falls after it rests |
 
 **Lens:** 120° across on a laptop, 50° on a phone, stereographic (R6). **A step** of a button or a key: 30° sideways, 20° up or down (study).
