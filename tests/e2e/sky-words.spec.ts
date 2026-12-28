@@ -172,7 +172,7 @@ test.describe('use my location', () => {
     expect(await violations(page, 'color-contrast')).toEqual([])
   })
 
-  test('refused, ignored and not found, on the plain page', async ({ page }) => {
+  test('refused and not found, on the plain page', async ({ page }) => {
     await rememberPlain(page)
     // The browser's question, answered by the test.
     await page.addInitScript(() => {
@@ -215,7 +215,7 @@ test.describe('use my location', () => {
 test.describe('the terminal (US6, contracts/tonight.md › The terminal)', () => {
   test.use({ allowedConsoleErrors: [/net::ERR_FAILED|Failed to load|ChunkLoadError/] })
 
-  test('date and cat sky say what the sky says, over the page and in the sky', async ({ page }) => {
+  test('date and cat sky say what the page says', async ({ page }) => {
     await rememberPlain(page)
     await page.goto('/sky')
     const moon = (await page.locator('.sky-summary').getByText(/% lit/).textContent())!

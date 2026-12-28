@@ -251,7 +251,7 @@ A visitor types `date` in the terminal and gets the date, the Moon's phase and t
 
 ### On a phone
 
-Everything in this feature is there. The sign sits left of the telescope, between the tagline and the buttons, and pushes nothing off the first screen. In the sky, the caption, the arrow buttons and the two switches stand in three rows on the hill, each control at least 44 px in size. The view shows a narrower part of the sky, and fewer faint stars on weaker phones. There is no pointer, so the telescope doesn't breathe.
+Everything in this feature is there. The sign sits left of the telescope, between the tagline and the buttons, and pushes nothing off the first screen. On a short phone it moves just under the tagline, or above the name where even that has no room. In the sky, the caption, the arrow buttons and the two switches stand in three rows on the hill, each control at least 44 px in size. The view shows a narrower part of the sky, and fewer faint stars on weaker phones. There is no pointer, so the telescope doesn't breathe.
 
 ### Key Entities
 

@@ -13,6 +13,7 @@
 - It shows once the universe is ready, as Launch does, and not in plain view. In the Tab order it comes after the hero's buttons.
 - **Pointed at or focused** (the sign, or the observatory with a mouse): the observatory lights up, the sign gets brighter, the tube breathes, and the sky's files start to load. Leaving settles the tube. Focus counts only while it is visible, so coming back with the mouse or a finger leaves the tube at rest.
 - **The line** ends at the telescope and follows it when the depth effect moves the hill.
+- **On a short phone** the hero's text reaches down to the telescope. The sign then stands just under the text, or, where the buttons leave no room for it, above the name and without its line (FR-004). The observatory can still be pressed. Zoomed in, in a very low window, the text comes first too, and the sign may lie over the black hole.
 - **Pressed:** the turn. While the files load, the sign reads "Loading the sky", which is also announced, and has `aria-busy="true"`; a second press changes nothing.
 - **After "use my location"** it reads "over your location →".
 - A click with Ctrl, Cmd, Shift or the middle button is the browser's.
@@ -63,7 +64,7 @@
 - **The strip** is one row on a laptop and three on a phone, each control at least 44 px on touch. It lies on the hill's colour, so its contrast doesn't depend on the sky.
 - **Looking up:** the hill sinks, the strip gets an `orange` edge once the hill is behind it, and nothing in it moves. On the way back to the hill the view looks down again during the turn.
 - **Names on arrival:** they show after the turn and fade. With reduced motion there is no turn, so none show until the visitor looks around (SC-010).
-- **At 400 % zoom** the strip may take several rows; the sky keeps at least a third of the window.
+- **At 400 % zoom** the strip may take several rows; the sky keeps at least a third of the window, and the strip never reaches the top bar. What doesn't fit scrolls inside the strip. In a window that low there is no room for names in the picture; "plain view" has them all as text.
 - **The pointer** is the rocket. A mouse resting on a figure shows that figure's name.
 
 ## What is drawn, from back to front

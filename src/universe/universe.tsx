@@ -364,8 +364,6 @@ function ObservatoryScene({ tier, trail, ink, sky, onFirstFrame, onDrawn, onFail
     const light = { on: 0, since: 0 }
     const place: WayInPlace = {
       layout: 'laptop',
-      width: 1,
-      height: 1,
       rest: { x: 0, y: 0 },
       lens: { x: 0, y: 0 },
       foot: { x: 0, y: 0 },
@@ -465,8 +463,7 @@ function ObservatoryScene({ tier, trail, ink, sky, onFirstFrame, onDrawn, onFail
       slid = 0
       faded = 1
       for (const canvas of [gl.domElement, trailCanvas, inkCanvas]) {
-        canvas.style.removeProperty('translate')
-        canvas.style.removeProperty('opacity')
+        canvas.style.translate = canvas.style.opacity = ''
       }
       look = 0
       drag.reset()
@@ -491,8 +488,6 @@ function ObservatoryScene({ tier, trail, ink, sky, onFirstFrame, onDrawn, onFail
       // The sign's place doesn't follow the depth effect: measured from a camera at rest.
       rig.apply(camera, height, 0, 0)
       place.layout = observatory.layoutName
-      place.width = width
-      place.height = height
       place.dome = observatory.domeWidth()
       observatory.lensAt(camera, place.rest)
       if (skyOpen) sizeSky()
@@ -655,7 +650,7 @@ function ObservatoryScene({ tier, trail, ink, sky, onFirstFrame, onDrawn, onFail
         diskFrame(observatory.blackHole, camera, width, height, disk)
         painted.trail = drawTrail(tctx, width, height, flight, painted.trail)
         painted.ink = drawInk(ictx, width, height, active ? loop : null, shown, disk, painted.ink)
-        tagline.frame(delta, active)
+        tagline.frame(passed, active)
         if (!drawn.current) {
           drawn.current = true
           callbacks.current.onFirstFrame()
@@ -690,9 +685,8 @@ function ObservatoryScene({ tier, trail, ink, sky, onFirstFrame, onDrawn, onFail
       wayIn.wake = () => {}
       tonight?.close()
       for (const canvas of [gl.domElement, trailCanvas, inkCanvas]) {
-        canvas.style.removeProperty('opacity')
-        if (canvas !== gl.domElement) canvas.style.removeProperty('width')
-        canvas.style.removeProperty('translate')
+        canvas.style.translate = canvas.style.opacity = ''
+        if (canvas !== gl.domElement) canvas.style.width = ''
       }
       rig.dispose()
       pointer.dispose()

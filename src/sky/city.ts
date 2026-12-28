@@ -6,9 +6,8 @@ export const NO_CITY = 'Greenwich'
 
 const AREA = /^(Africa|America|Antarctica|Arctic|Asia|Atlantic|Australia|Europe|Indian|Pacific)\//
 
-/** Old spellings, states and names the zones write in one word. */
+/** Old spellings and names the zones write in one word. A state's own name is right as it is. */
 const TODAY: Record<string, string> = {
-  ACT: 'Canberra',
   Asmera: 'Asmara',
   Ashkhabad: 'Ashgabat',
   Calcutta: 'Kolkata',
@@ -24,20 +23,16 @@ const TODAY: Record<string, string> = {
   Knox_IN: 'Knox',
   LHI: 'Lord Howe',
   Macao: 'Macau',
-  NSW: 'Sydney',
   North: 'Darwin',
   Ponape: 'Pohnpei',
-  Queensland: 'Brisbane',
   Rangoon: 'Yangon',
   Saigon: 'Ho Chi Minh City',
   South: 'Adelaide',
-  Tasmania: 'Hobart',
   Thimbu: 'Thimphu',
   Truk: 'Chuuk',
   Ujung_Pandang: 'Makassar',
   Ulan_Bator: 'Ulaanbaatar',
   Uzhgorod: 'Uzhhorod',
-  Victoria: 'Melbourne',
   West: 'Perth',
   Yancowinna: 'Broken Hill',
   Zaporozhye: 'Zaporizhzhia',

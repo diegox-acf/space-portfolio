@@ -127,12 +127,12 @@
 
 ## Phase 9: Finish
 
-- [ ] T055 [P] The colophon's section "Night sky" in `content/colophon.ts` (contracts/tonight.md › The colophon; FR-007, FR-036)
-- [ ] T056 Measure: `pnpm check:size` against T001 (SC-006); frame rate during the turn and ten seconds of looking around, on the test laptop (SC-007); ten trips in and back without more memory, and the loop still runs (SC-008, in `tests/e2e/sky.spec.ts`)
-- [ ] T057 Access: axe on the landing page, the sky and the page at both sizes, 400 % zoom, contrast over the brightest parts, everything by keyboard, long city names (SC-012, FR-031), in `tests/e2e/sky.spec.ts`
-- [ ] T058 Final reviews in parallel (code, accessibility, performance), fixes, then the browser tests' own review; commit
-- [ ] T059 Docs: the list in plan.md › Docs to update, the sky's size limit in `docs/engineering/quality.md`, the size check in `specs/001-plain-view/contracts/commands.md`, the acceptance list in `docs/features/09-real-time-sky.md`, and the status lines and commands in `CLAUDE.md` and `docs/README.md`
-- [ ] T060 `/speckit-converge`
+- [X] T055 [P] The colophon's section "Night sky" in `content/colophon.ts` (contracts/tonight.md › The colophon; FR-007, FR-036)
+- [X] T056 Measure: `pnpm check:size` against T001 (SC-006); frame rate during the turn and ten seconds of looking around, on the test laptop (SC-007); ten trips in and back without more memory, and the loop still runs (SC-008, in `tests/e2e/sky.spec.ts`)
+- [X] T057 Access: axe on the landing page, the sky and the page at both sizes, 400 % zoom, contrast over the brightest parts, everything by keyboard, long city names (SC-012, FR-031), in `tests/e2e/sky.spec.ts`
+- [X] T058 Final reviews in parallel (code, accessibility, performance), fixes, then the browser tests' own review; commit
+- [X] T059 Docs: the list in plan.md › Docs to update, the sky's size limit in `docs/engineering/quality.md`, the size check in `specs/001-plain-view/contracts/commands.md`, the acceptance list in `docs/features/09-real-time-sky.md`, and the status lines and commands in `CLAUDE.md` and `docs/README.md`
+- [X] T060 `/speckit-converge`
 - [ ] T061 The full browser run, on GitHub with the pull request (D-122), and Lighthouse on the preview: `/sky` shows in under 2.0 s on a phone and shifts by less than 0.05, the other pages as on the live site; push and pull request with Diego's OK
 - [ ] T062 Diego's check: the sky against the real one or a planetarium program (SC-013), once more on a phone, and approval
 

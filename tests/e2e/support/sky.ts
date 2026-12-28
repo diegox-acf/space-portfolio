@@ -5,6 +5,7 @@ import { fromStars, onEquator, turned } from '../../../src/sky/horizon.ts'
 import { placeOfZone } from '../../../src/sky/place.ts'
 import { createLens } from '../../../src/universe/sky/lens.ts'
 import { frontOf } from '../../../src/universe/sky/view.ts'
+import { pauseClock } from './flight.ts'
 import { expect, settled, waitForUniverse } from './universe.ts'
 
 /** A clear winter night in Madrid: 22:00 there. */
@@ -43,6 +44,15 @@ export async function expectHill(page: Page): Promise<void> {
 export async function goIn(page: Page): Promise<void> {
   await sign(page).press('Enter')
   await expectSky(page)
+}
+
+/** Pressed, and stopped in the middle of the turn, however slow the machine: `page.clock.resume()` goes on. */
+export async function turnHalfway(page: Page): Promise<void> {
+  await pauseClock(page)
+  await sign(page).press('Enter')
+  await expect(layer(page)).toHaveAttribute('data-journey', 'turning', { timeout: 30_000 })
+  await page.clock.runFor(500)
+  await expect(layer(page)).toHaveAttribute('data-journey', 'turning')
 }
 
 /** Paths of the sky's own files that arrive from now on, found by their markers. */

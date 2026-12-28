@@ -8,6 +8,9 @@ import { placeOfZone } from '../../src/sky/place.ts'
 
 // contracts/screen.md › "use my location" (FR-024, FR-026).
 const request = vi.fn<Geolocation['getCurrentPosition']>()
+// jsdom doesn't scroll.
+const intoView = vi.fn()
+Element.prototype.scrollIntoView = intoView
 let permission = 'prompt'
 const madrid = placeOfZone('Europe/Madrid')
 const button = () => screen.getByRole('button')
@@ -26,6 +29,7 @@ const allow = (latitude: number, longitude: number) =>
 beforeEach(() => {
   resetExact()
   request.mockReset()
+  intoView.mockReset()
   permission = 'prompt'
   Object.defineProperty(navigator, 'geolocation', {
     configurable: true,
@@ -59,6 +63,14 @@ describe('the button', () => {
     expect(button()).toHaveFocus()
     await userEvent.click(button())
     expect(request).toHaveBeenCalledTimes(1)
+  })
+
+  test('a refusal scrolls into view: the strip may be too low for it', async () => {
+    render(<LocationButton place={madrid} />)
+    await press()
+    expect(intoView).not.toHaveBeenCalled()
+    await refuse(1)
+    expect(intoView).toHaveBeenCalledWith({ block: 'nearest' })
   })
 
   test.each([

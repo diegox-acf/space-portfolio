@@ -106,13 +106,13 @@ test('a drag follows the hand, up too, and a press on the observatory that moves
   test.skip(isMobile, 'a mouse')
   await openHill(page)
   await goIn(page)
-  await page.mouse.move(500, 300)
+  await page.mouse.move(700, 300)
   await page.mouse.down()
   await page.mouse.move(400, 300, { steps: 5 })
   // Held still before letting go: no glide.
   await page.waitForTimeout(150)
   await page.mouse.up()
-  await expect(announcer(page)).toHaveText(/^Facing south, |^Facing south-west, /)
+  await expect(announcer(page)).toHaveText(/^Facing south-west, /)
   const dome = await domeTop(page)
   await page.mouse.move(500, 300)
   await page.mouse.down()
@@ -132,7 +132,10 @@ test('a drag follows the hand, up too, and a press on the observatory that moves
   await page.mouse.down()
   await page.mouse.move(box.x - 60, box.y + 40, { steps: 5 })
   await page.mouse.up()
+  // A way out would go through the address first.
+  await page.waitForTimeout(500)
   await expect(skyHud(page)).toHaveAttribute('data-journey', 'sky')
+  await expect(page).toHaveURL(/\/sky$/)
 })
 
 test('a swipe turns the sky and glides on; two fingers don’t', async ({ page, isMobile }) => {
@@ -140,22 +143,30 @@ test('a swipe turns the sky and glides on; two fingers don’t', async ({ page, 
   await openHill(page)
   await goIn(page)
   const cdp = await page.context().newCDPSession(page)
+  // A hand's own pace, however slow the machine is: the glide depends on it.
+  let at = Date.now() / 1000
   const touch = (type: string, ...points: [number, number][]) =>
     cdp.send('Input.dispatchTouchEvent', {
       type: type as 'touchStart',
+      timestamp: (at += 0.016),
       touchPoints: points.map(([x, y], id) => ({ x, y, id })),
     })
   await touch('touchStart', [300, 300])
   for (let x = 280; x >= 100; x -= 20) await touch('touchMove', [x, 300])
+  // The compass is drawn again for every change of the direction, however small.
+  const compass = () =>
+    page.locator('.sky-look canvas').evaluate((canvas) => (canvas as HTMLCanvasElement).toDataURL())
   await touch('touchEnd')
+  const letGo = await compass()
+  await expect.poll(compass).not.toBe(letGo)
+  // It is announced once the glide has ended.
   await expect(announcer(page)).toHaveText(/^Facing (south-west|west), looking/)
-  const facing = () => page.locator('#sky-facing').textContent()
-  const before = await facing()
-  await touch('touchStart', [150, 300], [250, 300])
-  for (let i = 1; i <= 6; i++) await touch('touchMove', [150 - i * 10, 300], [250 + i * 10, 300])
+  const before = await compass()
+  await touch('touchStart', [250, 300], [350, 300])
+  for (let i = 1; i <= 10; i++) await touch('touchMove', [250 - i * 20, 300], [350 - i * 20, 300])
   await touch('touchEnd')
-  await page.waitForTimeout(300)
-  expect(await facing()).toBe(before)
+  await page.waitForTimeout(500)
+  expect(await compass()).toBe(before)
 })
 
 test('names come while the view moves and go after it rests; the switch takes lines and names away', async ({
@@ -194,8 +205,7 @@ test('names come while the view moves and go after it rests; the switch takes li
   const box = page.getByRole('checkbox', { name: 'Constellations' })
   await box.locator('xpath=..').click()
   await expect(box).not.toBeChecked()
-  await page.waitForTimeout(2200)
-  expect(await ink()).toBeLessThan(resting - 500)
+  await expect.poll(ink).toBeLessThan(resting - 500)
   await expectView(page, {})
 })
 
@@ -237,10 +247,14 @@ test('Skills: every tool once all the way round, and no label covers another', a
   await expect(box('Constellations')).not.toBeChecked()
 
   const width = page.viewportSize()!.width
-  // Free of the controls: between the bar and the strip.
+  // Free of the controls: between the bar's buttons and the strip.
   const bar = await skyHud(page)
     .locator('.flight-bar')
-    .evaluate((element) => element.getBoundingClientRect().bottom)
+    .evaluate((element) =>
+      Math.max(
+        ...[...element.querySelectorAll('button')].map((b) => b.getBoundingClientRect().bottom),
+      ),
+    )
   const strip = await stripTop(page)
   await page.waitForFunction(() =>
     (window as unknown as { drawn: { text: string }[] }).drawn.some(({ text }) => text === 'AWS'),
@@ -260,8 +274,9 @@ test('Skills: every tool once all the way round, and no label covers another', a
           b.box[1]! >= a.box[3]!
         expect(apart, `${a.text} and ${b.text}, step ${step}`).toBe(true)
       }
-      const whole = a.box[0]! >= 0 && a.box[2]! <= width && a.box[1]! >= bar && a.box[3]! <= strip
-      if (whole) read.add(a.text)
+      expect(a.box[1]!, `${a.text}, step ${step}`).toBeGreaterThanOrEqual(bar)
+      expect(a.box[3]!, `${a.text}, step ${step}`).toBeLessThanOrEqual(strip)
+      if (a.box[0]! >= 0 && a.box[2]! <= width) read.add(a.text)
     }
     for (const name of names)
       expect(words.filter(({ text }) => text === name).length).toBeLessThanOrEqual(1)
@@ -277,4 +292,9 @@ test('Skills: every tool once all the way round, and no label covers another', a
 
   await box('Constellations').locator('xpath=..').click()
   await expect(box('Skills')).not.toBeChecked()
+  // It is with the other switch, once the view moves.
+  await button(page, 'left').click()
+  await page.waitForFunction(() =>
+    (window as unknown as { drawn: { text: string }[] }).drawn.some(({ text }) => text === 'ORION'),
+  )
 })

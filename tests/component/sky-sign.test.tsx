@@ -128,8 +128,6 @@ describe('the way in', () => {
   test('the line ends at the telescope, and the sign leaves with the turn', () => {
     const place: WayInPlace = {
       layout: 'laptop',
-      width: 1280,
-      height: 800,
       rest: { x: 1060, y: 560 },
       lens: { x: 1050, y: 550 },
       foot: { x: 1100, y: 620 },
@@ -143,6 +141,44 @@ describe('the way in', () => {
     expect(end()).toBe('1058 544')
     placeWayIn({ ...place, sign: 0 })
     expect(sign()).not.toBeVisible()
+  })
+
+  // FR-004: the sign covers none of the hero's text and buttons.
+  test.each([
+    ['a tall phone: beside the telescope, as drawn', 844, 550, '14px 523px', '1'],
+    ['a shorter one: just under the text', 664, 418, '14px 426px', '1'],
+    ['no room there: above the name, without its line', 568, 352, '14px 151px', '0'],
+  ])('%s', (_, height, lens, translate, line) => {
+    const text = { 844: [340, 490, 664], 664: [260, 420, 484], 568: [200, 403, 427] }[height]!
+    const hero = document.createElement('div')
+    hero.className = 'hero'
+    const parts = ['hero-name', 'tagline', 'hero-actions'].map((name, i) => {
+      const part = document.createElement('div')
+      part.className = name
+      part.getBoundingClientRect = () => ({ top: text[i], bottom: text[i] }) as DOMRect
+      return part
+    })
+    hero.append(...parts)
+    const layer = document.createElement('div')
+    layer.className = 'universe-layer'
+    document.body.append(hero, layer)
+    Object.defineProperty(sign(), 'offsetHeight', { value: 43 })
+    try {
+      resize()
+      placeWayIn({
+        layout: 'phone',
+        rest: { x: 60, y: lens },
+        lens: { x: 60, y: lens },
+        foot: { x: 100, y: lens + 60 },
+        dome: 60,
+        sign: 1,
+      })
+      expect(sign().style.translate).toBe(translate)
+      expect(document.querySelector<SVGElement>('.sky-sign-line')!.style.opacity).toBe(line)
+    } finally {
+      hero.remove()
+      layer.remove()
+    }
   })
 
   test('another page forgets a press that waited', () => {

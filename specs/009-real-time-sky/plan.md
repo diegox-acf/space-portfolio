@@ -94,6 +94,7 @@ src/universe/sky/                   loaded on demand
 ├── index.ts                        marker
 ├── lens.ts, view.ts, look.ts       projection; direction; drag, keys, buttons
 ├── paint.ts, moon.ts, names.ts     the drawing
+├── gate.ts                         when a resting sky is drawn again: about 30 times a second
 ├── skills.ts                       the skill figures
 └── hud.tsx, strip.tsx, compass.ts, sky.css    bar, strip, announcements
 src/universe/turn.ts                the turn's clock (hero's files)

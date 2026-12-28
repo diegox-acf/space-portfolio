@@ -6,8 +6,6 @@ import type { LayoutName } from './layout.ts'
 
 export interface WayInPlace {
   layout: LayoutName
-  width: number
-  height: number
   /** The telescope's lens at rest, where the sign has its place, and now, where the line ends. */
   rest: Point
   lens: Point
@@ -56,13 +54,8 @@ export function placeWayIn(place: WayInPlace) {
 /** Places the pressable area over the observatory. */
 export function placeDome(element: HTMLElement | null, { foot, dome }: WayInPlace) {
   if (!element) return
-  const [w, h] = [Math.round(dome * 1.24), Math.round(dome * 1.75)]
-  const size = `${w} ${h}`
-  if (element.dataset.size !== size) {
-    element.dataset.size = size
-    element.style.width = `${w}px`
-    element.style.height = `${h}px`
-  }
-  const translate = `${Math.round(foot.x - dome * 0.62)}px ${Math.round(foot.y - dome * 1.05)}px`
-  if (element.style.translate !== translate) element.style.translate = translate
+  const css = `width:${Math.round(dome * 1.24)}px;height:${Math.round(dome * 1.75)}px;translate:${Math.round(foot.x - dome * 0.62)}px ${Math.round(foot.y - dome * 1.05)}px`
+  if (element.dataset.at === css) return
+  element.dataset.at = css
+  element.style.cssText = css
 }

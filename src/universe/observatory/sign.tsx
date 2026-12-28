@@ -12,14 +12,16 @@ import { follow, placeDome, pointAt, wayIn, type WayInPlace } from './way-in.ts'
 /** The sign's place beside the telescope (the study's), in px. */
 const GAP = { laptop: 46, phone: 62 }
 const EDGE = 14
+/** Between the sign and the hero's text or buttons. */
+const ROOM = 6
 
 export interface SkySignProps {
   onPress: () => void
 }
 
-/** The browser's own: a new tab, a new window, a download. */
+/** The browser's own: a new tab, a new window, a download. (The middle button is never a click.) */
 const isTheBrowsers = (event: MouseEvent) =>
-  event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey
+  event.ctrlKey || event.metaKey || event.shiftKey || event.altKey
 
 export function SkySign({ onPress }: SkySignProps) {
   const waiting = useSkyFiles((state) => state.waiting)
@@ -34,24 +36,32 @@ export function SkySign({ onPress }: SkySignProps) {
     const on = by.current.mouse || by.current.focus
     if (on) skyFiles().want()
     pointAt(on)
-    if (on) sign.current?.setAttribute('data-lit', '')
-    else sign.current?.removeAttribute('data-lit')
+    sign.current?.toggleAttribute('data-lit', on)
   }
 
   useEffect(() => {
     let written = ''
+    // The sign's own size, and where the hero's text begins and ends and its buttons begin: read once per
+    // change instead of every frame.
+    let [w, h, above, under, over] = [0, 0, 0, 0, 0]
     const place = (at: WayInPlace) => {
       const link = sign.current
       const svg = line.current
       if (!link || !svg) return
       placeDome(dome.current, at)
       const { layout, rest, lens } = at
-      const { offsetWidth: w, offsetHeight: h } = size
       const laptop = layout === 'laptop'
       const x = Math.round(laptop ? rest.x - w * 0.78 : Math.max(EDGE, rest.x - w - GAP.phone))
-      const y = Math.round(laptop ? rest.y - h - GAP.laptop : rest.y - h * 0.62)
+      let y = Math.round(laptop ? rest.y - h - GAP.laptop : rest.y - h * 0.62)
+      // A short phone: under the text, or else above it, too far for its line (FR-004).
+      let tied = true
+      if (!laptop && y < under) {
+        y = under
+        tied = y + h <= over
+        if (!tied) y = above - h
+      }
       const [tipX, tipY] = [Math.round(lens.x * 2) / 2, Math.round(lens.y * 2) / 2]
-      const key = [x, y, w, h, tipX, tipY, at.sign].join(' ')
+      const key = [x, y, tipX, tipY, at.sign].join()
       if (key === written) return
       written = key
       link.style.translate = `${x}px ${y}px`
@@ -59,15 +69,12 @@ export function SkySign({ onPress }: SkySignProps) {
       const to = laptop ? [tipX - 2, tipY - 8] : [tipX - 10, tipY + 2]
       for (const path of svg.querySelectorAll('path'))
         path.setAttribute('d', `M${from.join(' ')}L${to.join(' ')}`)
-      const dot = svg.querySelector('circle')
-      dot?.setAttribute('cx', String(to[0]))
-      dot?.setAttribute('cy', String(to[1]))
+      svg.querySelector('circle')?.setAttribute('transform', `translate(${to.join(' ')})`)
       const opacity = String(at.sign)
-      link.style.opacity = svg.style.opacity = opacity
+      link.style.opacity = opacity
+      svg.style.opacity = tied ? opacity : '0'
       link.style.visibility = svg.style.visibility = at.sign > 0 ? 'visible' : 'hidden'
     }
-    // The sign's own size, read once per change instead of every frame.
-    const size = { offsetWidth: 0, offsetHeight: 0 }
     // The hero's box is in the middle of a wide window; the scene's places count from the picture.
     const measure = () => {
       const slot = sign.current?.parentElement
@@ -76,9 +83,17 @@ export function SkySign({ onPress }: SkySignProps) {
         slot.style.translate = 'none'
         const box = slot.getBoundingClientRect()
         slot.style.translate = `${layer.left - box.left}px ${layer.top - box.top}px`
+        const [name, tagline, actions] = ['.hero-name', '.tagline', '.hero-actions'].map((part) =>
+          document.querySelector('.hero ' + part)?.getBoundingClientRect(),
+        )
+        if (name && tagline && actions) {
+          above = name.top - layer.top - ROOM
+          under = tagline.bottom - layer.top + ROOM
+          over = actions.top - layer.top - ROOM
+        }
       }
-      size.offsetWidth = sign.current?.offsetWidth ?? 0
-      size.offsetHeight = sign.current?.offsetHeight ?? 0
+      w = sign.current?.offsetWidth ?? 0
+      h = sign.current?.offsetHeight ?? 0
       written = ''
       // Under reduced motion no frame comes by itself.
       wayIn.wake()
@@ -87,6 +102,9 @@ export function SkySign({ onPress }: SkySignProps) {
     const watch = new ResizeObserver(measure)
     if (sign.current) watch.observe(sign.current)
     watch.observe(document.documentElement)
+    // "Continue flight" makes the buttons taller.
+    const actions = document.querySelector('.hero-actions')
+    if (actions) watch.observe(actions)
     const stop = follow(place)
     return () => {
       watch.disconnect()

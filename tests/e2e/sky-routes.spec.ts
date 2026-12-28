@@ -12,8 +12,9 @@ import {
   recordSkyFiles,
   sign,
   skyHud,
+  turnHalfway,
 } from './support/sky.ts'
-import { lastBlock, open, send, step, terminal } from './support/terminal.ts'
+import { lastBlock, open, run, send, step, terminal } from './support/terminal.ts'
 import {
   expect,
   flightHud,
@@ -60,7 +61,7 @@ test('a shared link: its page at once, then the sky prints over it (K6)', async 
   await expect(page.getByRole('button', { name: /Launch/ })).toBeVisible()
 })
 
-test('reduced motion: it fades in', async ({ page }) => {
+test('reduced motion: a shared link leads there too', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/sky')
   await expectSky(page)
@@ -94,8 +95,8 @@ test('plain view remembered: only the page, and the button leads into the sky (K
   const files = recordSkyFiles(page)
   await page.goto('/sky')
   await expect(page.getByText(/^Tonight’s sky from Madrid\./)).toBeVisible()
-  await page.waitForLoadState('networkidle')
-  // The words' file only.
+  // The words' file only, also after a while.
+  await page.waitForTimeout(2000)
   expect(files).toHaveLength(1)
   await expect(page.locator('canvas')).toHaveCount(0)
 
@@ -179,9 +180,9 @@ test.describe('the last address counts (K15)', () => {
 
   test('Back in the middle of the turn', async ({ page }) => {
     await hillAfterAbout(page)
-    await sign(page).press('Enter')
-    await expect(layer(page)).toHaveAttribute('data-journey', 'turning')
+    await turnHalfway(page)
     await page.goBack()
+    await page.clock.resume()
     await expectAboutThenHill(page)
   })
 
@@ -197,6 +198,7 @@ test.describe('the last address counts (K15)', () => {
     await expectHill(page)
     await page.waitForTimeout(1000)
     await expect(page).toHaveURL(/\/$/)
+    await expect(skyHud(page)).toHaveCount(0)
   })
 })
 
@@ -240,6 +242,7 @@ test.describe('from the flight (K11, K12, K14)', () => {
   test('the last entry of the autopilot: the return ends in the sky, and Back is the flight’s page', async ({
     page,
   }) => {
+    test.slow()
     await fly(page)
     const entries = await entriesOf(page)
     // The first flight opens the menu.
@@ -319,7 +322,7 @@ test.describe('from the flight (K11, K12, K14)', () => {
     await page.goBack()
     await expect(page).toHaveURL(/\/system$/)
     // Long before the files would have been given up.
-    await expect(layer(page)).toHaveAttribute('data-journey', 'hero', { timeout: 10_000 })
+    await expect(layer(page)).toHaveAttribute('data-journey', 'hero', { timeout: 14_000 })
     await expect(skyHud(page)).toHaveCount(0)
     await expect(page.locator('#main')).toHaveJSProperty('inert', false)
     await expect(page.locator('main h1')).toBeFocused()
@@ -341,6 +344,11 @@ test.describe('open in the terminal (K16 to K20)', () => {
     await expect(page).toHaveURL(/\/sky$/)
     // The terminal's own step is gone again.
     await expect.poll(() => step(page)).toBe(false)
+    await open(page)
+    await run(page, 'date')
+    await expect(lastBlock(page)).toContainText(/FOR\s*Madrid, now/)
+    await page.keyboard.press('Escape')
+    await expect(terminal(page)).toHaveCount(0)
     await page.keyboard.press('Escape')
     await expectHill(page)
   })

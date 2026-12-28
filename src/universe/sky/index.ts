@@ -16,6 +16,7 @@ import { titleOf } from '../../sky/words.ts'
 import type { LayoutName } from '../observatory/places.ts'
 import { STRIP, type Point } from './lens.ts'
 import { wayIn } from '../observatory/way-in.ts'
+import { createGate } from './gate.ts'
 import { inTheSky, sight, tellFacing } from './look.ts'
 import { frontOf } from './view.ts'
 import { angleToward, drawMoon } from './moon.ts'
@@ -163,6 +164,7 @@ export function createSky(canvas: HTMLCanvasElement) {
   const at: Point = { x: 0, y: 0 }
   const taken: Box[] = []
   const skills = createSkills(stack)
+  const gate = createGate()
 
   const tonight = () => skyStore().getState().tonight!
   const time = () => {
@@ -241,6 +243,7 @@ export function createSky(canvas: HTMLCanvasElement) {
       const [w, h] = [Math.round(next.shown * next.dpr), Math.round(next.height * next.dpr)]
       if (canvas.width !== w) canvas.width = w
       if (canvas.height !== h) canvas.height = h
+      gate.reset()
       lens.size(next)
       view.within(lens.room())
       skills.place(view.front, next.layout)
@@ -270,9 +273,16 @@ export function createSky(canvas: HTMLCanvasElement) {
       canvas.style.opacity = String(fade)
       moveStars()
       moveBodies()
+      const shows = skyStore().getState().lines
+      const { mouse } = sight
+      const picture = [
+        [place, fade, settled, tier, shows, starsAt, bodiesAt],
+        [view.az(), lens.horizon(), view.names.toFixed(2), mouse?.x, mouse?.y],
+      ].join()
+      // Held still there is one frame for each change, and none may be left out.
+      if (!gate.due(picture, now) && !reduced) return
       g.setTransform(dpr, 0, 0, dpr, 0, 0)
       g.clearRect(0, 0, shown, height)
-      const shows = skyStore().getState().lines
       const figuresShow = shows === 'figures'
       const skillsShow = shows === 'skills'
       if (figuresShow) drawLines(g, lines, lens, shown)
@@ -325,7 +335,7 @@ export function createSky(canvas: HTMLCanvasElement) {
             names: figureNames,
             stands,
             amount: view.names,
-            over: sight.mouse ? figureAt(sight.mouse, stands, lens) : -1,
+            over: mouse ? figureAt(mouse, stands, lens) : -1,
           },
           lens,
           room,

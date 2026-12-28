@@ -14,6 +14,7 @@ import {
   sign,
   skyArea,
   skyHud,
+  turnHalfway,
 } from './support/sky.ts'
 import { expect, flightHud, launch, test } from './support/universe.ts'
 
@@ -35,7 +36,8 @@ test('nothing of the sky is asked for until somebody heads there, and never a pe
   })
   const files = recordSkyFiles(page)
   await openHill(page)
-  await page.waitForLoadState('networkidle')
+  // Nor later, when the page has nothing else to do.
+  await page.waitForTimeout(2000)
   expect(files).toEqual([])
   await expect(sign(page)).toHaveText('Tonight’s sky over Madrid →')
   await expect(sign(page)).toHaveAttribute('href', '/sky')
@@ -69,12 +71,18 @@ test('the turn: the address follows, the hill stands still, and four ways lead b
   const hill = () => page.screenshot({ clip: ground })
   const before = await hill()
 
-  await sign(page).press('Enter')
-  await expect(layer(page)).toHaveAttribute('data-journey', 'turning')
+  await turnHalfway(page)
   expect(before.equals(await hill())).toBe(true)
   await expect(page.getByRole('button', { name: /Observatory$/ })).toBeVisible()
+  await page.clock.resume()
   await expectSky(page)
   expect(before.equals(await hill())).toBe(true)
+  if (!isMobile) {
+    // The landing page's depth effect is off here (D-145).
+    await page.mouse.move(60, 200)
+    await page.waitForTimeout(700)
+    expect(before.equals(await hill())).toBe(true)
+  }
   await expect(page).toHaveTitle(/Tonight’s sky/)
   await expect(announcer(page)).toHaveText('Tonight’s sky from Madrid')
   await expect(page.locator('#main')).toHaveJSProperty('inert', true)
@@ -102,9 +110,9 @@ test('the turn: the address follows, the hill stands still, and four ways lead b
 test('Esc in the middle turns back, and the address never changed (K2)', async ({ page }) => {
   await openHill(page)
   const entries = await length(page)
-  await sign(page).press('Enter')
-  await expect(layer(page)).toHaveAttribute('data-journey', 'turning')
+  await turnHalfway(page)
   await page.keyboard.press('Escape')
+  await page.clock.resume()
   await expectHill(page)
   expect(await length(page)).toBe(entries)
 })
@@ -179,7 +187,7 @@ test('the sign has the same place with reduced motion as without', async ({ page
   )
 })
 
-test('reduced motion: nothing slides, and the sky holds still (SC-010)', async ({ page }) => {
+test('reduced motion: the sky holds still (SC-010)', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await openHill(page)
   await goIn(page)
@@ -191,7 +199,8 @@ test('reduced motion: nothing slides, and the sky holds still (SC-010)', async (
   await expectHill(page)
 })
 
-test('in and back ten times leaves nothing behind (SC-008)', async ({ page, three }) => {
+test('in and back ten times leaves nothing behind (SC-008)', async ({ page, three, isMobile }) => {
+  test.skip(isMobile, 'the same code as on a laptop')
   test.slow()
   await openHill(page)
   await goIn(page)
@@ -208,6 +217,7 @@ test('in and back ten times leaves nothing behind (SC-008)', async ({ page, thre
   await expect(page.locator('.universe-sky')).toHaveJSProperty('width', 0)
   // The name's loop goes on.
   await expect(page.locator('.hero')).toHaveAttribute('data-phase', 'pull', { timeout: 30_000 })
+  await expect(page.locator('.hero')).not.toHaveAttribute('data-phase', 'pull', { timeout: 30_000 })
 })
 
 test.describe('when its files are late or gone (K14)', () => {
@@ -241,6 +251,8 @@ test.describe('when its files are late or gone (K14)', () => {
     await expect(layer(page)).toHaveAttribute('data-journey', /warping|flying/)
     release()
     await expect(flightHud(page)).toHaveAttribute('data-journey', 'flying', { timeout: 30_000 })
+    // The files have come meanwhile, and nobody waits for them.
+    await page.waitForTimeout(1000)
     await expect(skyHud(page)).toHaveCount(0)
     await expect(page).toHaveURL(/\/system$/)
   })
@@ -271,15 +283,226 @@ test.describe('when its files are late or gone (K14)', () => {
 
 test('the terminal waits for the turn, and the sky holds still behind it', async ({ page }) => {
   await openHill(page)
-  await goIn(page)
+  await turnHalfway(page)
+  await page.keyboard.press('Control+Backquote')
+  await page.clock.runFor(200)
+  await expect(page.getByRole('dialog', { name: /terminal/i })).toHaveCount(0)
+  await page.clock.resume()
+  await expectSky(page)
   await page
     .locator('.sky-hud')
     .getByRole('button', { name: /Terminal/ })
     .click()
   await expect(page.getByRole('dialog', { name: /terminal/i })).toBeVisible()
+  const picture = () =>
+    page.locator('.universe-sky').evaluate((canvas) => (canvas as HTMLCanvasElement).toDataURL())
+  const held = await picture()
+  await page.waitForTimeout(1500)
+  expect((await picture()) === held).toBe(true)
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog', { name: /terminal/i })).toHaveCount(0)
   // The same Esc doesn't leave the sky too.
   await expect(skyHud(page)).toHaveAttribute('data-journey', 'sky')
   await expect(skyArea(page)).toBeVisible()
+})
+
+// What everybody can read and reach (T057; FR-004, FR-031, SC-012; quickstart 23 and 24).
+test.describe('at every size', () => {
+  /** The hero's texts and buttons that the sign lies over. */
+  const covered = (page: Page) =>
+    page.locator('.hero').evaluate((hero) => {
+      const box = document.querySelector('.sky-sign')!.getBoundingClientRect()
+      const over = (at: DOMRect) =>
+        Math.min(at.right, box.right) - Math.max(at.left, box.left) > 1 &&
+        Math.min(at.bottom, box.bottom) - Math.max(at.top, box.top) > 1
+      const found: string[] = []
+      const words = document.createTreeWalker(hero, NodeFilter.SHOW_TEXT)
+      for (let node = words.nextNode(); node; node = words.nextNode()) {
+        if (!node.textContent!.trim() || node.parentElement!.closest('.sky-sign, .sr-only'))
+          continue
+        const range = document.createRange()
+        range.selectNodeContents(node)
+        if ([...range.getClientRects()].some(over)) found.push(node.textContent!.trim())
+      }
+      for (const button of hero.querySelectorAll('.hero-actions :is(a, button)'))
+        if (over(button.getBoundingClientRect())) found.push(button.textContent!.trim())
+      return found
+    })
+
+  /** The sign follows a new window size a frame or two later: wait until it has stopped. */
+  const placed = (page: Page) =>
+    sign(page).evaluate(async (link) => {
+      const frame = () => new Promise((next) => requestAnimationFrame(next))
+      let still = 0
+      for (let last = ''; still < 6;) {
+        await frame()
+        still = link.style.translate === last ? still + 1 : 0
+        last = link.style.translate
+      }
+    })
+
+  test('the sign lies over none of the hero’s texts and buttons', async ({ page, isMobile }) => {
+    await openHill(page)
+    const sizes = isMobile
+      ? [
+          [320, 568],
+          [360, 640],
+          [375, 667],
+          [360, 740],
+          [390, 844],
+        ]
+      : [
+          // 1280 × 800 at 400 % and 200 %, a tablet, a low window and a big one.
+          [320, 200],
+          [640, 400],
+          [768, 1024],
+          [1280, 640],
+          [1920, 1080],
+        ]
+    for (const [width, height] of sizes) {
+      await page.setViewportSize({ width: width!, height: height! })
+      await placed(page)
+      const size = `${width} × ${height}`
+      await expect(sign(page), size).toBeInViewport({ ratio: 1 })
+      expect(await covered(page), size).toEqual([])
+    }
+  })
+
+  /** The controls in the order Tab meets them, from the sky on and round to it again. */
+  const ORDER = [
+    'use my location',
+    'Look left',
+    'Look right',
+    'Look up',
+    'Look down',
+    'Constellations',
+    'Skills',
+    'Diegox Observatory',
+    'Terminal',
+    'plain view',
+  ]
+
+  test('400 % zoom: the sky keeps a third, and Tab shows every control in full', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'a zoomed laptop')
+    await page.setViewportSize({ width: 320, height: 200 })
+    await openHill(page)
+    await goIn(page)
+    const strip = (await page.locator('.sky-strip').boundingBox())!
+    expect(strip.height).toBeLessThanOrEqual(200 * (2 / 3))
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+    for (const name of ORDER.slice(0, 7)) {
+      await page.keyboard.press('Tab')
+      const focused = page.locator(':focus')
+      await expect(focused).toHaveAccessibleName(name)
+      // A switch is its label: the box inside is hidden.
+      const seen = await focused.evaluate((element) => {
+        const { top, bottom } = (element.closest('.sky-switch') ?? element).getBoundingClientRect()
+        const strip = document.querySelector('.sky-strip')!.getBoundingClientRect()
+        return Math.min(bottom, strip.bottom) - Math.max(top, strip.top) - (bottom - top)
+      })
+      expect(seen, `${name} is in view`).toBeGreaterThan(-1)
+    }
+    await expect(page.locator('.sky-hud .flight-bar button')).toHaveCount(3)
+    for (const button of await page.locator('.sky-hud .flight-bar button').all()) {
+      const { y, height } = (await button.boundingBox())!
+      expect(y + height).toBeLessThanOrEqual(strip.y)
+    }
+  })
+
+  test('Tab meets every control once, in the order they stand', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'a keyboard')
+    await openHill(page)
+    await goIn(page)
+    for (const name of ORDER.slice(0, 7)) {
+      await page.keyboard.press('Tab')
+      await expect(page.locator(':focus')).toHaveAccessibleName(name)
+    }
+    await skyArea(page).focus()
+    for (const name of ORDER.slice(7).reverse()) {
+      await page.keyboard.press('Shift+Tab')
+      await expect(page.locator(':focus')).toHaveAccessibleName(name)
+    }
+  })
+
+  test('every text over the sky has a ground of its own, with enough contrast', async ({
+    page,
+  }) => {
+    await openHill(page)
+    await goIn(page)
+    const ratios = await skyHud(page).evaluate((hud) => {
+      const g = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!
+      /** Any CSS colour as red, green, blue and alpha. */
+      const read = (colour: string) => {
+        g.clearRect(0, 0, 1, 1)
+        g.fillStyle = colour
+        g.fillRect(0, 0, 1, 1)
+        return [...g.getImageData(0, 0, 1, 1).data]
+      }
+      const light = (rgb: number[]) => {
+        const [r, green, b] = rgb.map((v) => {
+          const share = v / 255
+          return share <= 0.04045 ? share / 12.92 : ((share + 0.055) / 1.055) ** 2.4
+        })
+        return 0.2126 * r! + 0.7152 * green! + 0.0722 * b!
+      }
+      const found: [string, number][] = []
+      const words = document.createTreeWalker(hud, NodeFilter.SHOW_TEXT)
+      for (let node = words.nextNode(); node; node = words.nextNode()) {
+        const parent = node.parentElement!
+        const text = node.textContent!.trim()
+        if (!text || parent.closest('.sr-only, [hidden]') || !parent.getClientRects().length)
+          continue
+        let ground: Element | null = parent
+        while (
+          ground &&
+          ground !== hud &&
+          read(getComputedStyle(ground).backgroundColor)[3] !== 255
+        )
+          ground = ground.parentElement
+        if (!ground || ground === hud) found.push([text, 0])
+        else {
+          const [a, b] = [getComputedStyle(parent).color, getComputedStyle(ground).backgroundColor]
+            .map((colour) => light(read(colour).slice(0, 3)))
+            .sort((x, y) => y - x)
+          found.push([text, (a! + 0.05) / (b! + 0.05)])
+        }
+      }
+      return found
+    })
+    expect(ratios.length).toBeGreaterThan(5)
+    expect(ratios.filter(([, ratio]) => ratio < 4.5)).toEqual([])
+  })
+
+  for (const [zone, city] of [
+    ['Antarctica/DumontDUrville', 'Dumont d’Urville'],
+    ['UTC', 'Greenwich'],
+  ] as const)
+    test.describe(zone, () => {
+      test.use({ timezoneId: zone })
+      test(`${city} fits, and pushes nothing out`, async ({ page, isMobile }) => {
+        await page.setViewportSize(
+          isMobile ? { width: 320, height: 640 } : { width: 768, height: 700 },
+        )
+        await openHill(page)
+        await expect(sign(page)).toHaveAccessibleName(`Tonight’s sky over ${city}`)
+        await placed(page)
+        await expect(sign(page)).toBeInViewport({ ratio: 1 })
+        expect(await covered(page)).toEqual([])
+        await goIn(page)
+        await expect(page.locator('.sky-caption')).toContainText(`Tonight’s sky from ${city}`)
+        const out = await page.locator('.sky-strip').evaluate((strip) => {
+          const box = strip.getBoundingClientRect()
+          return [...strip.querySelectorAll('.sky-caption, button, .sky-switch')]
+            .filter((part) => {
+              const { left, right, top, bottom } = part.getBoundingClientRect()
+              return left < 0 || right > innerWidth || top < box.top - 1 || bottom > box.bottom + 1
+            })
+            .map((part) => part.textContent)
+        })
+        expect(out).toEqual([])
+      })
+    })
 })

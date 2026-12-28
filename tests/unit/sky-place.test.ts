@@ -18,7 +18,8 @@ describe('the city on the sign', () => {
     ['America/Argentina/Buenos_Aires', 'Buenos Aires'],
     ['Asia/Calcutta', 'Kolkata'],
     ['Europe/Kiev', 'Kyiv'],
-    ['Australia/Victoria', 'Melbourne'],
+    ['Australia/Victoria', 'Victoria'],
+    ['Australia/South', 'Adelaide'],
     ['Asia/Saigon', 'Ho Chi Minh City'],
   ])('%s is %s', (zone, city) => expect(cityOf(zone)).toBe(city))
 

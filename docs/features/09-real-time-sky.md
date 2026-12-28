@@ -55,18 +55,18 @@ The landing page stays the black hole's: it keeps its made-up stars and only gai
 ## Acceptance criteria
 
 - [ ] Star positions match a reference planetarium (e.g. Stellarium) for 3 test locations and times within ~1°.
-- [ ] No permission prompt unless the visitor presses "use my location"; no location data leaves the browser.
-- [ ] Daytime case shows tonight at 22:00 with the caption.
-- [ ] Star data < 60 KB compressed; nothing of the sky is downloaded before the visitor heads for it.
-- [ ] The landing page looks and loads as before, apart from the way in.
-- [ ] Every direction can be reached by drag, swipe, buttons and keyboard.
-- [ ] Skill constellations come from the content layer.
-- [ ] `/sky` says what is up tonight without 3D.
-- [ ] Reduced motion: no twinkle, no turn, no breathing telescope; dragging still works.
+- [x] No permission prompt unless the visitor presses "use my location"; no location data leaves the browser.
+- [x] Daytime case shows tonight at 22:00 with the caption.
+- [x] Star data < 60 KB compressed; nothing of the sky is downloaded before the visitor heads for it.
+- [x] The landing page looks and loads as before, apart from the way in.
+- [x] Every direction can be reached by drag, swipe, buttons and keyboard.
+- [x] Skill constellations come from the content layer.
+- [x] `/sky` says what is up tonight without 3D.
+- [x] Reduced motion: no twinkle, no turn, no breathing telescope; dragging still works.
 
 ## Mobile
 
-The sign sits left of the telescope. Swipe to look around; two skill groups in view at first; fewer faint stars on the low tier.
+The sign sits left of the telescope; on a short phone, where the hero's text reaches down to it, just under the text or above the name. Swipe to look around; two skill groups in view at first; fewer faint stars on the low tier.
 
 ## Reduced motion
 
