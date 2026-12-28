@@ -194,6 +194,40 @@ describe('feature 02 motion tokens (data-model.md › New tokens, D-062)', () =>
     expect(motion.news).toEqual({ wait: 2000, stay: 8000, enough: 6000 })
   })
 
+  test("the ship cursor holds the study's values (feature 008, D-131, D-136)", () => {
+    expect(motion.cursor).toEqual({
+      rest: -125,
+      speed: 0.3,
+      turn: 0.2,
+      flyFrom: 90,
+      keep: 160,
+      flame: { full: 540, max: 1.6, ease: 0.25 },
+      trail: { dots: 12, every: 12, behind: 32, from: 240, gone: 480 },
+      press: { to: 0.7, back: 0.22 },
+      stamp: { count: 4, gone: 450 },
+      ring: { turn: 5680, fade: 150 },
+      pull: { long: 1.1, thin: 0.4, reach: 0.3 },
+      again: { every: 100, stop: 700 },
+    })
+    // The trail fades within half a second (FR-003).
+    expect(motion.cursor.trail.gone).toBeLessThanOrEqual(500)
+  })
+
+  test('the rocket that leads through the launch (feature 008, D-132, D-135)', () => {
+    expect(motion.lead).toEqual({
+      leave: { until: 0.46, straight: 130 },
+      size: { at: 0.55, peak: 2.7 },
+      rise: { from: 0.5, height: 0.1 },
+      angle: { from: 0.02, way: 0.2, upFrom: 0.28, up: 0.5 },
+      turn: 0.75,
+      flame: 0.08,
+      puffs: { until: 0.75, every: 26, gone: 520, behind: 34 },
+      stars: { x: 0.5, y: 0.2 },
+      under: 0.3,
+      late: 300,
+    })
+  })
+
   test('the /dev/null groups hold the study’s values (feature 006, D-116, D-121)', () => {
     expect(motion.duration).toMatchObject({ trip: 2000, depart: 900, meal: 4000 })
     const { close, hold, open, calm, note } = motion.trap
@@ -287,6 +321,8 @@ describe('feature 02 motion tokens (data-model.md › New tokens, D-062)', () =>
       'framing',
       'comet',
       'news',
+      'cursor',
+      'lead',
       'pointing',
       'clocks',
       'print',

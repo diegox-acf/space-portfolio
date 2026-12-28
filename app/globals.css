@@ -2030,6 +2030,17 @@
     display: inline-flex;
     cursor: pointer;
   }
+  .footer-switches {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--spacing-6);
+  }
+  /* The ship cursor's switch: only where there is a mouse (feature 008, FR-009). */
+  @media not ((hover: hover) and (pointer: fine)) {
+    [data-js] .cursor-switch {
+      display: none;
+    }
+  }
   .switch-input {
     appearance: none;
     position: relative;

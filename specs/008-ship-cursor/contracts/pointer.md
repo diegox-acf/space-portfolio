@@ -25,7 +25,7 @@ All three: `src/cursor/` is fetched after the first paint, when the browser is i
 ## What it never does
 
 - Call `preventDefault`, stop an event, capture the pointer, or move the focus.
-- Measure the page while the mouse moves.
+- Measure the page for each movement of the mouse: only when it reaches another element.
 - Run while nothing changes: no frame is asked for once it has settled.
 - Read or keep what is typed or pressed.
 

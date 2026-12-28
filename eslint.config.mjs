@@ -67,6 +67,15 @@ const terminalPatterns = [
   },
 ]
 
+// The ship cursor arrives after the first paint, and never on a phone (feature 08, D-134).
+const cursorPatterns = [
+  {
+    regex: '(^|/)cursor/',
+    allowTypeImports: true,
+    message: 'The ship cursor loads only through a dynamic import() of src/cursor/ (D-134).',
+  },
+]
+
 export default defineConfig([
   ...nextVitals,
   ...nextTs,
@@ -99,7 +108,23 @@ export default defineConfig([
     rules: {
       'no-restricted-imports': [
         'error',
-        { paths: policyPaths, patterns: [...universePatterns, ...terminalPatterns] },
+        {
+          paths: policyPaths,
+          patterns: [...universePatterns, ...terminalPatterns, ...cursorPatterns],
+        },
+      ],
+    },
+  },
+  {
+    // Its own small program: no React and no 3D (D-134).
+    files: ['src/cursor/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [...policyPaths, 'react', 'react-dom'],
+          patterns: [...universePatterns, ...terminalPatterns],
+        },
       ],
     },
   },

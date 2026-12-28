@@ -30,6 +30,14 @@ const TERMINAL_NOT_FOUND =
   `Terminal: its files were not found (marker "${TERMINAL_MARKER}"). ` +
   "The size check couldn't measure it."
 
+/** The ship cursor's budget (quality.md, D-134): 8 KB Brotli for its code and styles. */
+export const CURSOR_LIMIT = 8 * 1024
+/** The class of its layer: only its own code and styles name it (src/cursor/). */
+export const CURSOR_MARKER = 'ship-cursor'
+const CURSOR_NOT_FOUND =
+  `Ship cursor: its files were not found (marker "${CURSOR_MARKER}"). ` +
+  "The size check couldn't measure it."
+
 export type PageSize = { page: string; type: string; bytes: number }
 
 /**
@@ -256,9 +264,8 @@ function pageStyles(html: string): string[] {
   })
 }
 
-/** The terminal's download, and whether it stays out of everything else (feature 005). */
-export function measureTerminal(dir: string): TerminalSize {
-  const read = scriptReader(dir)
+/** Every page with the scripts, styles and fonts it loads up front, and what they all share. */
+function firstLoads(dir: string) {
   const pages = posixFiles(dir)
     .filter((page) => page.endsWith('.html'))
     .sort()
@@ -266,10 +273,60 @@ export function measureTerminal(dir: string): TerminalSize {
       const html = readFileSync(join(dir, page), 'utf8')
       return { page, files: [...pageScripts(html), ...pageStyles(html)] }
     })
-  // What every page has already is not the terminal's download.
   const shared = new Set(
     (pages[0]?.files ?? []).filter((file) => pages.every(({ files }) => files.includes(file))),
   )
+  return { pages, shared }
+}
+
+export interface CursorSize {
+  code: number
+  styles: number
+  /** Where its own files must not be: a page's first load, or the universe's file list. */
+  upFront: { page: string; file: string }[]
+  /** Its files that hold 3D code. */
+  heavy: string[]
+}
+
+/**
+ * The ship cursor's download, and whether it stays its own (feature 008, D-134). The rocket's shapes
+ * are shared with the warp, so only the files that name its layer have to stay out of the rest.
+ */
+export function measureCursor(dir: string): CursorSize {
+  const read = scriptReader(dir)
+  const { pages, shared } = firstLoads(dir)
+  const files = findGroup(
+    dir,
+    readChunks(dir, CURSOR_NOT_FOUND),
+    CURSOR_MARKER,
+    CURSOR_NOT_FOUND,
+    shared,
+  ).files.map((file) => file.path)
+  const holds = (file: string, sign: string) => read(file, 'the ship cursor').body.includes(sign)
+  const own = (file: string) => /\.(js|css)$/.test(file) && holds(file, CURSOR_MARKER)
+  const total = (end: string) =>
+    files
+      .filter((file) => file.endsWith(end))
+      .reduce((sum, file) => sum + brotli(read(file, 'the ship cursor').body), 0)
+  const { hero, system } = systemPaths(dir)
+  return {
+    code: total('.js'),
+    styles: total('.css'),
+    upFront: [
+      ...pages.flatMap(({ page, files: loaded }) =>
+        loaded.filter(own).map((file) => ({ page, file })),
+      ),
+      ...[...hero, ...system].filter(own).map((file) => ({ page: 'universe/files.json', file })),
+    ],
+    heavy: files.filter((file) => holds(file, THREE_SIGN)),
+  }
+}
+
+/** The terminal's download, and whether it stays out of everything else (feature 005). */
+export function measureTerminal(dir: string): TerminalSize {
+  const read = scriptReader(dir)
+  // What every page has already is not the terminal's download.
+  const { pages, shared } = firstLoads(dir)
   const group = findGroup(
     dir,
     readChunks(dir, TERMINAL_NOT_FOUND),
@@ -329,6 +386,7 @@ export function formatSizeReport(
     system?: SystemPlace & { bytes: number }
     stray?: Stray[]
     terminal?: TerminalSize
+    cursor?: CursorSize
   },
 ): { text: string; exitCode: 0 | 1 } {
   const lines = [`Scripts (Brotli), limit ${kb(LIMIT).replace(/\.0$/, '')} KB:`]
@@ -340,7 +398,7 @@ export function formatSizeReport(
     lines.push(`  ${type.padEnd(12)}${kb(largest.bytes).padStart(5)} KB  ${largest.page}${over}`)
   }
   if (universe) {
-    const { hero, firstLoad3d: found, system, stray = [], terminal } = universe
+    const { hero, firstLoad3d: found, system, stray = [], terminal, cursor } = universe
     if (hero.bytes > HERO_LIMIT) {
       failed = true
       lines.push(`Hero: ${kb(hero.bytes)} KB is over 1 MB`)
@@ -381,6 +439,20 @@ export function formatSizeReport(
         lines.push(`First load: the terminal's ${file} is in ${page}`)
       for (const { what, file } of heavy) lines.push(`Terminal: ${what} found in ${file}`)
     }
+    if (cursor) {
+      const { code, styles, upFront, heavy } = cursor
+      const bytes = code + styles
+      if (bytes > CURSOR_LIMIT || upFront.length > 0 || heavy.length > 0) failed = true
+      lines.push(
+        bytes > CURSOR_LIMIT
+          ? `Ship cursor: ${kb(bytes)} KB is over 8 KB`
+          : `Ship cursor: ${kb(bytes)} KB (Brotli) of 8 KB · code ${kb(code)} KB + ` +
+              `styles ${kb(styles)} KB`,
+      )
+      for (const { page, file } of upFront)
+        lines.push(`First load: the ship cursor's ${file} is in ${page}`)
+      for (const file of heavy) lines.push(`Ship cursor: 3D code found in ${file}`)
+    }
     if (stray.length > 0) failed = true
     for (const { what, script, page } of stray)
       lines.push(
@@ -403,6 +475,7 @@ if (import.meta.main) {
     system: { bytes: measureSystem('out'), ...misplacedSystem('out') },
     stray: strayCode('out'),
     terminal: measureTerminal('out'),
+    cursor: measureCursor('out'),
   })
   if (exitCode === 0) console.log(text)
   else console.error(text)

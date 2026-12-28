@@ -3,6 +3,7 @@
 // `universe-warp` canvas as the flight study draws them. One flash per warp (motion.md: never
 // more than 3 a second). It reads `warpFrame()`; nothing here keeps time.
 import { palette } from '../../../tokens/generated/tokens.ts'
+import { flameOf, ROCKET, type Shape } from '../../cursor/shapes.ts'
 import { seeded } from '../logic/random.ts'
 import type { WarpFrame } from '../logic/warp.ts'
 
@@ -28,6 +29,13 @@ export interface WarpPainter {
   draw: (frame: WarpFrame | null) => void
 }
 
+function pathOf({ d }: Shape): Path2D {
+  if (typeof d === 'string') return new Path2D(d)
+  const circle = new Path2D()
+  circle.arc(d.x, 0, d.r, 0, Math.PI * 2)
+  return circle
+}
+
 export function createWarpPainter(canvas: HTMLCanvasElement): WarpPainter | null {
   const ctx = canvas.getContext('2d')
   if (!ctx) return null
@@ -37,6 +45,13 @@ export function createWarpPainter(canvas: HTMLCanvasElement): WarpPainter | null
     d: 0.01 + random() * 0.62,
     c: COLOURS[Math.floor(random() * COLOURS.length)]!,
   }))
+  const rocket = ROCKET.map((part) => [palette[part.fill], pathOf(part)] as const)
+  /** Fills a shape and draws its ink edge. */
+  const stamp = (colour: string, path: Path2D) => {
+    ctx.fillStyle = colour
+    ctx.fill(path)
+    ctx.stroke(path)
+  }
   let width = 1
   let height = 1
   let painted = true
@@ -89,40 +104,9 @@ export function createWarpPainter(canvas: HTMLCanvasElement): WarpPainter | null
     ctx.lineJoin = 'round'
     ctx.lineWidth = 2.2
     ctx.strokeStyle = palette.ink
-    ctx.fillStyle = palette.orange
-    ctx.beginPath()
-    ctx.moveTo(-29, -5)
-    ctx.lineTo(-46 - p * 20, 0)
-    ctx.lineTo(-29, 5)
-    ctx.closePath()
-    ctx.fill()
-    ctx.stroke()
-    ctx.fillStyle = palette.red
-    ctx.beginPath()
-    ctx.moveTo(-21, -7)
-    ctx.lineTo(-33, -15)
-    ctx.lineTo(-29, -6)
-    ctx.closePath()
-    ctx.moveTo(-21, 7)
-    ctx.lineTo(-33, 15)
-    ctx.lineTo(-29, 6)
-    ctx.closePath()
-    ctx.fill()
-    ctx.stroke()
-    ctx.fillStyle = palette.cream
-    ctx.beginPath()
-    ctx.moveTo(0, 0)
-    ctx.bezierCurveTo(-5, -8, -18, -9, -30, -7)
-    ctx.lineTo(-30, 7)
-    ctx.bezierCurveTo(-18, 9, -5, 8, 0, 0)
-    ctx.closePath()
-    ctx.fill()
-    ctx.stroke()
-    ctx.fillStyle = palette.teal
-    ctx.beginPath()
-    ctx.arc(-15, 0, 3.6, 0, Math.PI * 2)
-    ctx.fill()
-    ctx.stroke()
+    // Its flame grows with the speed.
+    stamp(palette.orange, new Path2D(flameOf(17 + p * 20)))
+    for (const [colour, path] of rocket) stamp(colour, path)
     ctx.restore()
   }
 

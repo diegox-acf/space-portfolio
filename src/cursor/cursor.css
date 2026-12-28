@@ -1,0 +1,63 @@
+/* The ship cursor (contracts/pointer.md). This file arrives with the rocket's code, so without it the
+   system pointer is simply there. One attribute hides the system pointer and shows the drawing. */
+html[data-cursor],
+html[data-cursor] * {
+  cursor: none !important;
+}
+
+.ship-cursor {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  overflow: hidden;
+  background: none;
+  pointer-events: none;
+  user-select: none;
+  visibility: hidden;
+  contain: strict;
+}
+.ship-cursor :is(div, svg) {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: visible;
+  transform-origin: 0 0;
+}
+html[data-cursor='rocket'] .ship-cursor {
+  visibility: visible;
+}
+.cursor-dot,
+.cursor-stamp {
+  opacity: 0;
+}
+.cursor-ring {
+  opacity: 0;
+  transition: opacity var(--cursor-fade) linear;
+}
+[data-dock] .cursor-ring {
+  opacity: 1;
+  animation: cursor-turn var(--cursor-turn) linear infinite;
+}
+.ship-cursor[data-calm] .cursor-ring {
+  animation: none;
+  transition: none;
+}
+@keyframes cursor-turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media print {
+  .ship-cursor {
+    display: none !important;
+  }
+}

@@ -1,0 +1,343 @@
+import { act, render, waitFor } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { startCursor } from '../../src/cursor/index.ts'
+import { afterFirstPaint } from '../../src/plain/after-first-paint.ts'
+import { chooseCursor, CURSOR_KEY, resetCursorChoice } from '../../src/plain/cursor-preference.ts'
+import { ShipCursor } from '../../src/plain/ship-cursor.tsx'
+import { modeStore } from '../../src/state/mode-store.ts'
+
+// contracts/pointer.md › When it exists; FR-006 to FR-008, FR-012.
+let path = '/about'
+vi.mock('next/navigation', () => ({ usePathname: () => path }))
+
+const html = document.documentElement
+let media: Record<'fine' | 'forced' | 'calm', boolean>
+const lists = new Set<{ query: string; tell: () => void }>()
+const which = (query: string) =>
+  query.includes('forced') ? 'forced' : query.includes('reduced') ? 'calm' : 'fine'
+/** The device changes: a mouse is plugged in, forced colours are turned on. */
+const device = (change: Partial<typeof media>) =>
+  act(() => {
+    Object.assign(media, change)
+    lists.forEach(({ tell }) => tell())
+  })
+
+beforeEach(() => {
+  path = '/about'
+  media = { fine: true, forced: false, calm: false }
+  lists.clear()
+  localStorage.clear()
+  resetCursorChoice()
+  vi.stubGlobal('matchMedia', (query: string) => ({
+    get matches() {
+      return media[which(query)]
+    },
+    addEventListener: (_: string, tell: () => void) => lists.add({ query, tell }),
+    removeEventListener: (_: string, tell: () => void) =>
+      lists.forEach((entry) => entry.tell === tell && lists.delete(entry)),
+  }))
+})
+afterEach(() => vi.unstubAllGlobals())
+
+/** The same wait as the component's, begun after it: whatever it was going to fetch, it has by now. */
+const pause = () =>
+  act(async () => {
+    await new Promise<void>((resolve) => afterFirstPaint(resolve))
+    // And what it fetched has started.
+    await new Promise((resolve) => setTimeout(resolve))
+  })
+
+describe('fetching it', () => {
+  const cursor = () => ({ again: vi.fn(), stop: vi.fn() })
+  const setup = () => {
+    const made = cursor()
+    const load = vi.fn(async () => ({ startCursor: () => made }))
+    return { made, load }
+  }
+
+  test('with a mouse it is fetched, but not before the page has painted', async () => {
+    const { load } = setup()
+    render(<ShipCursor load={load} />)
+    expect(load).not.toHaveBeenCalled()
+    await waitFor(() => expect(load).toHaveBeenCalledOnce())
+  })
+
+  test.each([
+    [
+      'a finger is the main pointer',
+      () => Object.assign(media, { fine: false }),
+      () => device({ fine: true }),
+    ],
+    [
+      'colours are forced',
+      () => Object.assign(media, { forced: true }),
+      () => device({ forced: false }),
+    ],
+    [
+      'it was turned off before',
+      () => localStorage.setItem(CURSOR_KEY, 'off'),
+      () => act(() => chooseCursor(true)),
+    ],
+  ])('nothing is fetched when %s, until that changes', async (_, prepare, change) => {
+    prepare()
+    const { load } = setup()
+    render(<ShipCursor load={load} />)
+    await pause()
+    expect(load).not.toHaveBeenCalled()
+    change()
+    await pause()
+    expect(load).toHaveBeenCalledOnce()
+  })
+
+  test('it follows a mouse plugged in and out, forced colours, and the switch', async () => {
+    media.fine = false
+    const { load, made } = setup()
+    render(<ShipCursor load={load} />)
+    device({ fine: true })
+    await waitFor(() => expect(load).toHaveBeenCalledTimes(1))
+    await pause()
+    device({ forced: true })
+    expect(made.stop).toHaveBeenCalledTimes(1)
+    device({ forced: false })
+    await waitFor(() => expect(load).toHaveBeenCalledTimes(2))
+    await pause()
+    act(() => chooseCursor(false))
+    expect(made.stop).toHaveBeenCalledTimes(2)
+    act(() => chooseCursor(true))
+    await waitFor(() => expect(load).toHaveBeenCalledTimes(3))
+  })
+
+  test('turned off while it is on its way, it never starts', async () => {
+    let arrive!: (module: { startCursor: () => ReturnType<typeof cursor> }) => void
+    const start = vi.fn(cursor)
+    const load = vi.fn(
+      () => new Promise<Parameters<typeof arrive>[0]>((resolve) => (arrive = resolve)),
+    )
+    render(<ShipCursor load={load} />)
+    await waitFor(() => expect(load).toHaveBeenCalled())
+    act(() => chooseCursor(false))
+    arrive({ startCursor: start })
+    await pause()
+    expect(start).not.toHaveBeenCalled()
+  })
+
+  test.each([
+    ['its files do not arrive', () => Promise.reject(new Error('offline'))],
+    [
+      'it cannot start',
+      async () => ({
+        startCursor: () => {
+          throw new Error('no')
+        },
+      }),
+    ],
+  ])('when %s, the system pointer simply stays', async (_, fail) => {
+    const load = vi.fn(fail)
+    render(<ShipCursor load={load} />)
+    await pause()
+    expect(load).toHaveBeenCalledOnce()
+    expect(html).not.toHaveAttribute('data-cursor')
+  })
+
+  test('another page: it looks again, and leaving the site stops it', async () => {
+    const { load, made } = setup()
+    const { rerender, unmount } = render(<ShipCursor load={load} />)
+    await pause()
+    path = '/contact'
+    rerender(<ShipCursor load={load} />)
+    expect(made.again).toHaveBeenCalledOnce()
+    unmount()
+    expect(made.stop).toHaveBeenCalledOnce()
+  })
+})
+
+describe('the pointer itself', () => {
+  let cursor: ReturnType<typeof startCursor>
+  // jsdom has neither: what lies under the mouse, and the stamp's animation.
+  const under = vi.fn<(x: number, y: number) => Element | null>()
+  const rise = vi.fn()
+  const status = modeStore().getState().universe
+  beforeEach(() => {
+    document.body.innerHTML = '<p>Text</p><button><b>Press</b></button><input />'
+    under.mockReset().mockReturnValue(null)
+    rise.mockReset()
+    document.elementFromPoint = under
+    Element.prototype.animate = rise
+    cursor = startCursor()
+  })
+  afterEach(() => {
+    cursor.stop()
+    modeStore().setState({ universe: status })
+    Reflect.deleteProperty(document, 'elementFromPoint')
+    Reflect.deleteProperty(Element.prototype, 'animate')
+  })
+
+  const layer = () => document.querySelector<HTMLElement>('.ship-cursor')
+  const point = (selector: string, type = 'pointermove', init: PointerEventInit = {}) =>
+    document.querySelector(selector)!.dispatchEvent(
+      new PointerEvent(type, {
+        bubbles: true,
+        cancelable: true,
+        pointerType: 'mouse',
+        clientX: 40,
+        clientY: 30,
+        ...init,
+      }),
+    )
+
+  test('nothing shows before the first movement; then the nose is where the mouse is', () => {
+    expect(layer()).toHaveAttribute('aria-hidden', 'true')
+    expect(html).not.toHaveAttribute('data-cursor')
+    point('p')
+    expect(html).toHaveAttribute('data-cursor', 'rocket')
+    expect(layer()!.querySelector<HTMLElement>('.cursor-at')!.style.transform).toBe(
+      'translate(40px, 30px)',
+    )
+  })
+
+  test('docks on a control, and gives way to the system pointer over a text field', () => {
+    point('b')
+    expect(layer()).toHaveAttribute('data-dock')
+    point('p')
+    expect(layer()).not.toHaveAttribute('data-dock')
+    point('input')
+    expect(html).not.toHaveAttribute('data-cursor')
+  })
+
+  test('a touch, leaving the window, a drag of the browser and losing the focus hide it', () => {
+    for (const leave of [
+      () => point('p', 'pointerdown', { pointerType: 'touch' }),
+      () => point('p', 'pointermove', { pointerType: 'touch' }),
+      () => point('p', 'pointerout'),
+      () => point('p', 'pointercancel'),
+      () => window.dispatchEvent(new Event('blur')),
+    ]) {
+      point('p')
+      expect(html).toHaveAttribute('data-cursor', 'rocket')
+      leave()
+      expect(html).not.toHaveAttribute('data-cursor')
+    }
+  })
+
+  test('it blocks nothing: no event is prevented, stopped or captured', () => {
+    const spies = [
+      vi.spyOn(Event.prototype, 'preventDefault'),
+      vi.spyOn(Event.prototype, 'stopPropagation'),
+      vi.spyOn(Event.prototype, 'stopImmediatePropagation'),
+    ]
+    const button = document.querySelector('button')!
+    button.focus()
+    point('b')
+    point('b', 'pointerdown')
+    // The press was handled: the docked rocket left its stamp.
+    expect(layer()).toHaveAttribute('data-dock')
+    expect(rise).toHaveBeenCalled()
+    point('p')
+    point('p', 'pointerout')
+    for (const spy of spies) {
+      expect(spy).not.toHaveBeenCalled()
+      spy.mockRestore()
+    }
+    expect(button).toHaveFocus()
+  })
+
+  test('while the 3D loads the system pointer stays, then the rocket comes by itself', async () => {
+    under.mockReturnValue(document.querySelector('p'))
+    modeStore().setState({ universe: 'loading' })
+    point('p')
+    expect(html).not.toHaveAttribute('data-cursor')
+    modeStore().setState({ universe: 'ready' })
+    await waitFor(() => expect(html).toHaveAttribute('data-cursor', 'rocket'))
+  })
+
+  test('after an error the system pointer is back, and stays when the page changes', () => {
+    cursor.stop()
+    vi.useFakeTimers()
+    const failed = vi.fn((event: Event) => event.preventDefault())
+    window.addEventListener('error', failed)
+    try {
+      const text = document.querySelector('p')!
+      under.mockReturnValue(text)
+      cursor = startCursor()
+      vi.runAllTimers()
+      point('input')
+      text.closest = () => {
+        throw new Error('no')
+      }
+      point('p')
+      expect(failed).toHaveBeenCalledOnce()
+      expect(layer()).toBeNull()
+      Reflect.deleteProperty(text, 'closest')
+      // The gate still holds it, and asks on every page.
+      cursor.again()
+      vi.runAllTimers()
+      expect(html).not.toHaveAttribute('data-cursor')
+    } finally {
+      window.removeEventListener('error', failed)
+      vi.useRealTimers()
+    }
+  })
+
+  test("the browser's menu has the system pointer, unless the page keeps it from opening", () => {
+    point('p')
+    const keep = (event: Event) => event.preventDefault()
+    document.addEventListener('contextmenu', keep)
+    point('p', 'contextmenu')
+    expect(html).toHaveAttribute('data-cursor', 'rocket')
+    document.removeEventListener('contextmenu', keep)
+    point('p', 'contextmenu')
+    expect(html).not.toHaveAttribute('data-cursor')
+  })
+
+  test('a dialog that opens is noticed at once, with a look already waiting', () => {
+    point('p')
+    cursor.again()
+    // Without popovers, as here, the rocket can't be lifted above it.
+    const dialog = document.createElement('dialog')
+    dialog.setAttribute('open', '')
+    document.body.append(dialog)
+    dialog.dispatchEvent(new Event('toggle'))
+    expect(html).not.toHaveAttribute('data-cursor')
+  })
+
+  test('once it has settled, looking again asks for no frame (FR-022)', () => {
+    cursor.stop()
+    vi.useFakeTimers()
+    try {
+      under.mockReturnValue(document.querySelector('p'))
+      cursor = startCursor()
+      point('p')
+      vi.advanceTimersByTime(5000)
+      const frames = vi.spyOn(window, 'requestAnimationFrame')
+      const looks = under.mock.calls.length
+      cursor.again()
+      vi.advanceTimersByTime(1000)
+      expect(under.mock.calls.length).toBeGreaterThan(looks)
+      expect(frames).not.toHaveBeenCalled()
+      frames.mockRestore()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  test('if starting it fails halfway, nothing stays behind', () => {
+    cursor.stop()
+    const follow = vi.spyOn(modeStore(), 'subscribe').mockImplementation(() => {
+      throw new Error('no')
+    })
+    expect(() => startCursor()).toThrow('no')
+    follow.mockRestore()
+    expect(layer()).toBeNull()
+    point('p')
+    expect(html).not.toHaveAttribute('data-cursor')
+  })
+
+  test('stopping it removes everything', () => {
+    point('p')
+    cursor.stop()
+    expect(layer()).toBeNull()
+    expect(html).not.toHaveAttribute('data-cursor')
+    point('p')
+    expect(html).not.toHaveAttribute('data-cursor')
+  })
+})

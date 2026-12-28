@@ -26,6 +26,7 @@ import { startTier, type Capability } from '../state/tier.ts'
 import type { UniverseModule, UniverseProps } from '../state/universe-types.ts'
 import { readViewChoice, visit } from '../state/view-choice.ts'
 import { motion } from '../../tokens/generated/tokens.ts'
+import { afterFirstPaint } from './after-first-paint.ts'
 import { reducedMotion } from './motion-preference.ts'
 
 export type CheckCapability = () => Promise<Capability>
@@ -40,59 +41,6 @@ const checkDevice: CheckCapability = () =>
 
 const loadScene: LoadScene = (options) =>
   import('../universe/loader.ts').then((module) => module.loadUniverse(options))
-
-function whenIdle(run: () => void): () => void {
-  // Safari has no requestIdleCallback; a zero timeout runs after the current task.
-  if (typeof window.requestIdleCallback === 'function') {
-    const id = window.requestIdleCallback(run)
-    return () => window.cancelIdleCallback(id)
-  }
-  const id = setTimeout(run, 0)
-  return () => clearTimeout(id)
-}
-
-const FIRST_TEXT = 'first-contentful-paint'
-
-/**
- * Runs `run` once the page's text is on screen, then at idle (feature 002 FR-004: the name paints
- * before any universe file). An idle callback alone can fire before the first paint, and the second
- * animation frame starts once the first is drawn, which can be before it is on screen. So where the
- * browser reports its paints, that report decides; it is not waited for longer than one scene.
- */
-function afterFirstPaint(run: () => void): () => void {
-  let stopWaiting = () => {}
-  let cancelIdle = () => {}
-  const painted = () => {
-    stopWaiting()
-    cancelIdle = whenIdle(run)
-  }
-  let frame = requestAnimationFrame(() => {
-    frame = requestAnimationFrame(() => {
-      if (
-        typeof PerformanceObserver === 'undefined' ||
-        !PerformanceObserver.supportedEntryTypes?.includes('paint')
-      ) {
-        painted()
-        return
-      }
-      const timer = setTimeout(painted, motion.duration.scene)
-      const observer = new PerformanceObserver((list) => {
-        if (list.getEntriesByName(FIRST_TEXT).length > 0) painted()
-      })
-      stopWaiting = () => {
-        clearTimeout(timer)
-        observer.disconnect()
-      }
-      // Buffered: the paint may already have been reported.
-      observer.observe({ type: 'paint', buffered: true })
-    })
-  })
-  return () => {
-    cancelAnimationFrame(frame)
-    stopWaiting()
-    cancelIdle()
-  }
-}
 
 // At T–00 the loading screen stamps and leaves before the hero shows (D-072); reduced motion has
 // no stamp, so the hero shows at once.

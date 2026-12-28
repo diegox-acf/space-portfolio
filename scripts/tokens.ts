@@ -213,6 +213,44 @@ export interface Tokens {
       calm: number
       note: number
     }
+    /**
+     * The ship cursor (feature 008, D-131): degrees, px/s and ms. `speed`, `turn`, `flame.ease` and
+     * `press.back` are shares of the way per 1/60 s; `pull` stretches by nearness, 0…1.
+     */
+    cursor: {
+      rest: number
+      speed: number
+      turn: number
+      flyFrom: number
+      keep: number
+      flame: { full: number; max: number; ease: number }
+      trail: { dots: number; every: number; behind: number; from: number; gone: number }
+      press: { to: number; back: number }
+      stamp: { count: number; gone: number }
+      /** One whole turn of the docked ring, and its fade. */
+      ring: { turn: number; fade: number }
+      /** `reach`: beside /dev/null, a share of the window's width (D-136). */
+      pull: { long: number; thin: number; reach: number }
+      /** Looking again at what is under a still mouse. */
+      again: { every: number; stop: number }
+    }
+    /**
+     * The rocket that leads through the launch (D-132, D-135): fractions of the warp's progress, px,
+     * ms (`every`, `gone`, `late`), and shares of the screen (`rise.height`, `stars`).
+     */
+    lead: {
+      leave: { until: number; straight: number }
+      size: { at: number; peak: number }
+      rise: { from: number; height: number }
+      angle: { from: number; way: number; upFrom: number; up: number }
+      turn: number
+      flame: number
+      puffs: { until: number; every: number; gone: number; behind: number }
+      stars: { x: number; y: number }
+      /** The drawing is gone when this share of the flash has passed. */
+      under: number
+      late: number
+    }
   }
   layout: {
     space: Record<string, number>
@@ -424,6 +462,8 @@ export function buildTs(tokens: Tokens): string {
         trap: motion.trap,
         comet: motion.comet,
         news: motion.news,
+        cursor: motion.cursor,
+        lead: motion.lead,
       },
       0,
     )} as const`,
