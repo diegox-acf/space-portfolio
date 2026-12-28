@@ -211,6 +211,17 @@
       flex: none;
     }
   }
+  /* Unseen, but as large as its switch with the border: at 400 % zoom Tab scrolls all of it into
+     view. */
+  .sky-switch input {
+    position: absolute;
+    inset: calc(var(--border-thin) * -1);
+    width: calc(100% + 2 * var(--border-thin));
+    height: calc(100% + 2 * var(--border-thin));
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
   .sky-switch:has(:checked) {
     background-color: var(--color-cream);
     color: var(--color-ink);

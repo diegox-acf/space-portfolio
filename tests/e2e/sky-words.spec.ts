@@ -212,7 +212,7 @@ test.describe('use my location', () => {
   })
 })
 
-test.describe('the terminal (US6, contracts/tonight.md › The terminal)', () => {
+test.describe('the terminal (US6, contracts/tonight.md)', () => {
   test.use({ allowedConsoleErrors: [/net::ERR_FAILED|Failed to load|ChunkLoadError/] })
 
   test('date and cat sky say what the page says', async ({ page }) => {

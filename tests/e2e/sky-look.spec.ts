@@ -75,7 +75,8 @@ test.describe('with reduced motion', () => {
     // The buttons come after the bar and the sky.
     for (const name of ['use my location', 'Look left', 'Look right', 'Look up', 'Look down']) {
       await page.keyboard.press('Tab')
-      await expect(page.getByRole('button', { name })).toBeFocused()
+      // The page under the sky has a location button too.
+      await expect(skyHud(page).getByRole('button', { name })).toBeFocused()
     }
     await page.keyboard.press('Tab')
     const box = page.getByRole('checkbox', { name: 'Constellations' })

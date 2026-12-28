@@ -41,7 +41,6 @@ function Switch({ shows, children }: { shows: Exclude<Lines, 'none'>; children: 
     <label className="sky-switch">
       <input
         type="checkbox"
-        className="sr-only"
         aria-describedby="sky-either"
         checked={lines === shows}
         onChange={(event) => showLines(event.currentTarget.checked ? shows : 'none')}
