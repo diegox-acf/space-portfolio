@@ -10,14 +10,14 @@ The rules every feature must meet. They feed the Spec Kit constitution and each 
 | CLS | < 0.05 | Every route |
 | INP | < 200 ms | Every route, including the universe UI |
 | First-load JS (plain view) | < 150 KB Brotli | Plain pages, before any 3D. An empty Next.js 16.5 app already uses 114 KB ([D-034](../decisions.md)) |
-| Hero download | < 1 MB compressed | Observatory: code + star data |
+| Hero download | < 1 MB compressed | Observatory |
 | Whole world | < 4 MB compressed | Everything the universe can load |
 | Triangles in view | < 150k | Any scene |
 | Draw calls | < 100 | Any scene |
 | Frame rate | 60 fps laptop · 30+ fps mid-range phone | With the device tier applied |
 | Terminal, font included | ≤ 60 KB Brotli, 0 KB before its first opening ([D-111](../decisions.md)) | Feature 05 |
 | Ship cursor | ≤ 8 KB Brotli, in no first load and never fetched on a phone ([D-134](../decisions.md)) | Feature 08. It may add less than 1 KB to every page and 3 KB to the universe's files ([D-136](../decisions.md)) |
-| Star catalogue | < 60 KB compressed | Feature 09 |
+| Star catalogue | < 60 KB compressed | Feature 09. Not part of the hero: it loads only for `/sky` ([D-138](../decisions.md)) |
 | Ambient sound | 0 KB of audio files (generated in code, [D-030](../decisions.md)) | Feature 10, started after the first click |
 
 **Test devices:** a Windows laptop (Chrome/Edge), a Mac (Safari) when available, an iPhone (Safari), a mid-range Android phone (Chrome). Throttled Chrome profiles in between.

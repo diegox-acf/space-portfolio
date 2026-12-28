@@ -31,7 +31,7 @@ Ideas and tools we postponed, with the reason, so they are not lost. Moving an i
 
 ## "My sky": the sky over La Paz
 
-- **What:** a switch in the Observatory between the visitor's sky and Diego's sky over La Paz, Bolivia, at the same moment. If it is daytime there, it follows the same rule as [feature 09](features/09-real-time-sky.md) and shows tonight at 22:00.
+- **What:** a switch on the sky's screen between the visitor's sky and Diego's sky over La Paz, Bolivia, at the same moment. If it is daytime there, it follows the same rule as [feature 09](features/09-real-time-sky.md) and shows tonight at 22:00.
 - **Would add:** something personal (Diego loves astronomy), and a southern sky most northern visitors have never seen: the Southern Cross, Alpha Centauri, the Magellanic Clouds.
 - **Needs:** feature 09 first. The sky is already computed for any location, so this adds a fixed location, a switch and a caption. The star file must cover the whole southern sky.
 - **Why not in v1:** it keeps feature 09 small.

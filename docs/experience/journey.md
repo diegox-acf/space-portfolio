@@ -13,12 +13,12 @@ The path from first paint to reading content, with timings. Each step names the 
 - A **T-minus countdown** (T–03, T–02, T–01) runs underneath. It follows progress; it never fakes time.
 - If loading takes longer than ~8 s, a "continue in plain view" link appears. It lasts this visit only ([D-058](../decisions.md)).
 
-## 3 · Observatory hero · feature 02, 09
+## 3 · Observatory hero · feature 02
 
 - The camera looks up at the **black hole** above the hill. The name sits beside it.
 - The black hole eats the name (spaghettification, the ✦ first), then a small **asteroid** with a comet trail flies in from the upper left and cracks open into the letters ([D-055](../decisions.md)). The name is readable about half of the loop.
 - Pointer movement shifts 6 depth layers (**parallax X1**). On phones, device tilt does the same.
-- Drag to look around the **real night sky** with Diego's skill constellations.
+- A printed sign at the telescope leads to **tonight's sky** (feature 09, below).
 - Buttons: **▶ Launch** (with an orbiting spark), **>_ Terminal**, and a small **plain view** link. Returning visitors also see **Continue flight**.
 - Below the hero, the home page's plain sections follow, so scrolling down reads everything ([D-057](../decisions.md)).
 
@@ -59,6 +59,11 @@ The path from first paint to reading content, with timings. Each step names the 
 
 - The last destination is remembered locally. The hero offers **Continue flight**, which skips the warp and flies there.
 
+## Tonight's sky · feature 09
+
+- The sign says "Tonight's sky over [city]". Pointed at, the telescope breathes; pressed, the visitor turns round: the black hole slides away, the observatory stays beside them, and the real sky above them fills the screen, at `/sky` ([D-138](../decisions.md), [D-140](../decisions.md)).
+- They look around in every direction, turn on Diego's skills as constellations, or give their exact location. "Diegox", Esc, the observatory or Back turns them back to the black hole.
+
 ## Terminal at any time · feature 05
 
 - `>_`, in the hero, the HUD and every plain page's header, or Ctrl + backtick opens the console: it rises, the world dims, the CRT powers on. `ls` and `cd` look around, `cat` reads a place as text, and `open` flies there and lands ([D-100](../decisions.md), [D-103](../decisions.md)). `exit`, Esc or Back powers it off, and everything behind it is as it was ([D-104](../decisions.md)).
@@ -91,6 +96,7 @@ Nearly everything works on phones. Differences:
 first paint ─► loading ─► hero ─┬─► warping ─► flying ⇄ landing ⇄ landed
                                 │                 │
                                 │      ◄── returning (reverse warp) ◄──┘
+                                ├─► sky (and back)
                                 ├─► terminal (overlay, from any state)
                                 └─► plain view (from any state)
 deep link ─► print-in ─► landed

@@ -31,6 +31,6 @@
 
 ## Notes
 
-- Checked 2026-12-28: all items pass. The five open choices each have a suggested answer in the spec, so nothing is marked for clarification; four of them are visual and wait for a comparison page.
-- Two suggestions go beyond the feature file and need Diego's answer before they count: magnitude 6 instead of "about 5", and turning all the way round instead of "within limits".
+- Checked 2026-12-28, after the rewrite for `/sky`: all items pass. The visual choices are picked (D-138 to D-140). Diego confirmed four smaller ones with the spec (2026-12-28), so nothing is marked for clarification.
 - Pixels, frame rate, kilobytes and palette names are the project's own budgets and tokens (constitution III and V), not a choice of technology.
+- "120 KB for all of the sky" is a first limit from the studies' sizes (star file about 29 KB, astronomy code about 38 KB, the rest estimated). The plan confirms it.

@@ -885,3 +885,26 @@ Study pages referenced below live in [explorations/](explorations/).
 **D-137 · Who asks for more contrast keeps their own pointer** · 2026-12-28 · From the accessibility review of feature 008; approved by Diego
 - **Decided:** where the device asks for more contrast (`prefers-contrast: more`), the system pointer stays, whatever the switch says, as with forced colours. It follows a change during the visit.
 - **Why:** people who see poorly often enlarge or recolour their pointer, and the rocket would hide it. A site can't see that, but asking for more contrast is a hint. For everybody else there is the switch.
+
+**D-138 · The real sky gets its own screen at `/sky`** · 2026-12-28 · Diego's idea, from the first study for feature 009 (`explorations/space-sky-study.html`)
+- **Decided (Diego):** the visitor's real sky is a screen of its own, reached from the observatory on the hill. The landing page keeps the black hole, the name and its made-up sky.
+- **Why:** the black hole and a real sky compete; two such features on one screen take from each other. In the study the Moon also went behind the name, and a phone had no room for the controls.
+- **What follows:** the sky fills the screen and can be looked at in every direction, also up. The star data loads only for the sky, so the landing page stays as fast as it is. `/sky` has a plain version that says what is up tonight, and it can be opened from the terminal and the autopilot.
+- **Changes D-071:** the hero's two constellations and three planets are no longer placeholders. They stay.
+- **Rejected:** the real sky behind the black hole, as feature 09 was first written.
+
+**D-139 · How the real sky looks and turns** · 2026-12-28 · Diego's picks from `explorations/space-sky-study.html` for feature 009
+- **V2 · A wide view:** whole constellations fit, also on a phone. On the sky's own screen that is about 120° across on a laptop and 50° on a phone. Rejected: the hill's scale (V1), very wide (V3).
+- **N2 · Stars to magnitude 6,** about 5,000 in the whole sky. Changes "about magnitude 5". Rejected: today's made-up stars (N0), magnitude 5 (N1, about 1,600, looks empty).
+- **P2 · The Moon and planets in poster size** at their true places. Rejected: true size (P1, nobody would see the phase), bigger still (P3).
+- **L3 · Names while you look:** faint constellation lines, and names that show while the view moves. Rejected: lines only (L1), names always (L2).
+- **K2 · Skills around you:** the groups are spread round the whole horizon. Rejected: all in front (K1), on top of the real constellations (K3). The switches Constellations and Skills turn each other off.
+- **R1 · All the way round.** Changes "within limits". Rejected: a part (R2).
+- **U1 · Controls on the hill,** always in sight. Rejected: folded into one button (U2).
+
+**D-140 · The way to the sky: a sign, a breathing telescope and a turn** · 2026-12-28 · Diego's picks from `explorations/space-sky-screen-study.html` for feature 009
+- **D2 · A printed sign** on a line to the telescope: "Tonight's sky / over [city] →". Rejected: a link under the observatory (D1), a button on the hill (D3).
+- **H1 · Pointed at, the telescope's tube breathes a little:** it grows and shrinks from where it leaves the dome, 7 % at most, 1.6 s for one breath. The observatory lights up. Rejected: the tube swinging up to the sky (it moved weirdly), the whole observatory growing, a breath of 24 % (too much), a red and a teal print slipping out (H2), a spark on the lens (H3, the suggestion), light only (H4).
+- **T2 · You turn round:** the black hole and the name slide out on the left and the real sky comes in from the right. 1.3 s, a little quicker on the way back.
+- **The observatory comes along** (Diego): the hill with the observatory, the mast and the dish is the same on both screens and stays in place while the sky turns behind it. It sinks out of the picture when the visitor looks up, and pressing it in the sky leads back. Rejected: the black hole sets (T1), through the telescope (T3, the suggestion).
+- **F1 · A compass in the bar,** between the arrows, says which way you look. Rejected: letters on the horizon (F2, Diego's first pick, changed the same day).

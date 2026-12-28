@@ -2,97 +2,119 @@
 
 **Feature Branch**: `009-real-time-sky`
 
-**Created**: 2026-12-28
+**Created**: 2026-12-28 · **Rewritten**: 2026-12-28, after both studies, for a screen of its own
 
-**Status**: Draft
+**Status**: Approved by Diego on 2026-12-28
 
-**Input**: User description: "Feature 09: the real-time sky, from docs/features/09-real-time-sky.md (the source of truth), with D-019 and D-030 (our own star file and constellation lines, place from the timezone), D-071 (the hero's placeholder constellations and planets) and what features 02 and 05 already built (the hero, its parallax and drag, the terminal's `date`). Tests are required."
+**Input**: User description: "Feature 09: the real-time sky, from docs/features/09-real-time-sky.md (the source of truth), with D-019 and D-030 (our own star file and constellation lines, place from the timezone), D-138 (its own screen at `/sky`), D-139 (how it looks and turns), D-140 (the way in) and what features 02, 04 and 05 already built (the Observatory, addresses and arriving by link, the terminal). Tests are required."
 
 **Source**: [docs/features/09-real-time-sky.md](../../docs/features/09-real-time-sky.md). If this spec disagrees with `docs/`, the doc is right.
+
+**Design base**: [space-sky-study.html](../../docs/explorations/space-sky-study.html) (V2, N2, P2, L3, K2, R1, U1) and [space-sky-screen-study.html](../../docs/explorations/space-sky-screen-study.html) (D2, H1, T2, F1). The renders win over the words here ([D-048](../../docs/decisions.md)).
 
 ## What already exists
 
 | Part | Today | Left for this feature |
 |---|---|---|
-| The hero's stars | About 1,600 made-up points in two depths, the same for everybody | The real stars for the visitor's place and time |
-| Constellations and planets | Two invented figures and three invented planets, placed by hand ([D-071](../../docs/decisions.md)) | Real figures, the Moon in its real phase, and the planets that are up |
-| Dragging the sky | Turns the whole view by about 3° each way, as decoration | A real look around |
-| The stack | Satellites around Earth, the Stack page, and the core tools on the home page | The same tools as constellations over the Observatory |
+| The Observatory | The black hole eating the name, a made-up sky, and a small observatory with a telescope that does nothing | A sign at the telescope and the way to the sky. Everything else stays as it is |
+| The stack | Satellites around Earth, the Stack page, and the core tools on the home page | The same tools as constellations in the real sky |
+| Addresses | Every destination has a page, and a shared link prints the universe over it | The same for `/sky` |
 | The terminal's `date` | Prints the date | A summary of tonight's sky as well |
 
-## Open for Diego
+## Confirmed with the spec
 
-The spec uses the suggested answer for each. The first four are visual and will be shown on a comparison page before they are settled.
+The studies didn't settle these. Diego approved the suggestions with the spec.
 
-| Choice | Suggested in this spec |
+| Question | Answer |
 |---|---|
-| **How much sky shows at once.** At the hill's scale, a phone shows 19° across, less than the Big Dipper is wide, and a laptop 60° | The sky gets a wider lens than the hill, so that whole constellations fit. Their shapes stay true; only the scale changes |
-| **How full the sky looks.** There are about 1,600 real stars down to magnitude 5 in the whole sky, and only a part of them is in view. Today's made-up sky has almost that many in view at once | Go down to magnitude 6, the limit of the naked eye under a dark sky (about 5,000 stars), and to magnitude 5 on weaker devices |
-| **How big the Moon and the planets are.** At their true size the Moon is a few pixels wide, and the planets are points | Larger than life, in the poster style, at their true positions. The site says so |
-| **Diego's skills among real stars.** Invented stars mixed into a real sky would make it wrong, and 17 labels are a lot around the name | A "Skills" switch over the sky, off at first. On, the real figures' lines step back and the skill constellations are printed on top |
-| **How far you can look around.** The feature file says "within limits" | All the way round, sideways only. The hill and the black hole stay where they are, as in a planetarium |
+| **What the plain page at `/sky` holds** | What is up tonight as text (the Moon's phase, the planets and where to look for them, the constellations), and Diego's stack by category. In plain view, the map page links to it |
+| **The way from the flight** | "Tonight's sky" is the last entry of the autopilot. The ship makes its usual trip back to the hill, which ends at the sky and not at the black hole |
+| **Launching from the sky** | Not offered. The way out is back to the hill, where Launch is |
+| **The pointer** | The rocket, everywhere on this screen. The aiming mark belongs to flying |
 
 ## User Scenarios & Testing *(mandatory)*
 
-### User Story 1 - Tonight's sky above the Observatory (Priority: P1)
+### User Story 1 - From the hill to tonight's sky (Priority: P1)
 
-A visitor opens the site and the stars above the hill are the ones outside their own window tonight. The Moon has tonight's phase, the planets that are up are where they should be, and faint lines join the constellations. A small caption says which city the sky is for. If it is daytime, the caption says so and the sky shows tonight at 22:00. Nothing asked for permission.
+A visitor on the landing page sees a small printed sign on a line to the telescope: "Tonight's sky over Madrid". They point at it, and the observatory lights up and its telescope gently grows and shrinks. They press it and turn round: the black hole and the name slide away, the observatory stays beside them, and the stars that are above their own window tonight fill the screen. The Moon has tonight's phase, and the planets are where they should be. A caption names the city. "Diegox" turns them back.
 
-**Why this priority**: this is the feature. Everything else builds on a sky that is right.
+**Why this priority**: this is the feature. Everything else builds on a sky that is right and that people can find.
 
-**Independent Test**: open the hero with the clock and the time zone set to three known places and times, and compare the positions with a planetarium program. Do it once by day, and once on a phone.
-
-**Acceptance Scenarios**:
-
-1. **Given** it is night in the visitor's time zone, **When** the hero opens, **Then** it shows the stars, the Moon and the planets that are above the horizon there at that moment, and the caption reads "Tonight's sky from [city]".
-2. **Given** the sun is up there, **When** the hero opens, **Then** it shows that day's sky at 22:00, and the caption says that the sun is up and that this is tonight at 22:00.
-3. **Given** a visitor in the southern half of the world, **When** the hero opens, **Then** they face north and see the southern sky as it looks from there, with the Moon's lit side the right way round.
-4. **Given** the hero stays open for an hour at night, **When** the visitor looks again, **Then** the sky has moved on by that hour, without a jump.
-5. **Given** the Moon is below the horizon, **When** the visitor looks all round, **Then** there is no Moon.
-6. **Given** any place and time, **When** the hero opens, **Then** no permission is asked for, and nothing about the place or the time is sent anywhere.
-7. **Given** reduced motion, **When** the hero is open, **Then** the sky is the same but still: no twinkling and no drifting.
-
----
-
-### User Story 2 - Look around (Priority: P2)
-
-The visitor drags the sky sideways, or swipes it on a phone, and turns to face another direction. The sky slides past behind the hill and the black hole, and a small compass says which way they are facing. The names of the constellations help them recognise what they see. The same works with buttons and with the keyboard.
-
-**Why this priority**: the opening view shows only a part of the sky. Looking around is what turns a background into something to explore, but the hero is complete without it.
-
-**Independent Test**: turn all the way round by dragging, by swiping on a phone, with the buttons, and with the keyboard alone. Check that scrolling and pinching still work on a phone.
+**Independent Test**: set the clock and the time zone to three known places and times, go in from the landing page, and compare the positions with a planetarium program. Do it once by day, once on a phone, and go back each time.
 
 **Acceptance Scenarios**:
 
-1. **Given** the hero, **When** the visitor drags the sky to the right, **Then** the sky follows the pointer, they face further to the left, and the compass says where. The hill, the black hole, the name and the buttons stay in place.
-2. **Given** the visitor keeps dragging the same way, **When** they have turned once around, **Then** they are back at the direction they started from, without an edge or a jump.
-3. **Given** a phone, **When** the visitor swipes sideways over the sky, **Then** they look around; **When** they swipe up or down, **Then** the page scrolls as before.
-4. **Given** a visitor who can't drag, **When** they use the look-around buttons with a click, a tap or the keyboard, **Then** they can reach every direction, and the new direction is announced to screen readers.
-5. **Given** the lines and names of the constellations are shown, **When** the visitor turns their switch off, **Then** only the stars, the Moon and the planets remain.
-6. **Given** reduced motion, **When** the visitor drags, **Then** the sky still follows; **When** they use the buttons, **Then** the view changes without a slide.
-7. **Given** the visitor launches, or opens another page, **When** they come back to the hero, **Then** they face the opening direction again.
+1. **Given** the landing page, **When** the visitor points at the sign or the observatory, or reaches the sign by keyboard, **Then** the observatory lights up and the telescope's tube grows and shrinks softly, and it settles when they leave.
+2. **Given** the landing page, **When** they press the sign or the observatory, **Then** the black hole and the name slide out on one side and the real sky comes in from the other, while the hill and the observatory stay in place, and the address becomes `/sky`.
+3. **Given** it is night in the visitor's time zone, **When** the sky opens, **Then** it shows the stars, the Moon and the planets that are above the horizon there at that moment, and the caption reads "Tonight's sky from [city]".
+4. **Given** the sun is up there, **When** the sky opens, **Then** it shows that day's sky at 22:00, and the caption says that the sun is up and that this is tonight at 22:00.
+5. **Given** a visitor in the southern half of the world, **When** the sky opens, **Then** they face north and see the southern sky as it looks from there, with the Moon's lit side the right way round.
+6. **Given** the sky, **When** they press "Diegox", the observatory, Esc or the browser's Back, **Then** the same turn brings them back to the black hole, and the keyboard focus is on the sign again.
+7. **Given** the sky stays open for an hour at night, **When** the visitor looks again, **Then** it has moved on by that hour, without a jump.
+8. **Given** any place and time, **When** the sky opens, **Then** no permission is asked for, and nothing about the place or the time is sent anywhere.
+9. **Given** reduced motion, **When** they go in or back, **Then** the picture changes with a short fade, the observatory only lights up, and the sky is still.
+10. **Given** a visitor who never goes to the sky, **When** they use the landing page, **Then** nothing of the sky was downloaded, and the page looks and behaves as before apart from the sign.
 
 ---
 
-### User Story 3 - Diego's skills as constellations (Priority: P2)
+### User Story 2 - The sky has an address, also without 3D (Priority: P1)
 
-The visitor turns on "Skills". The real figures' lines step back, and Diego's tools appear as printed constellations: one figure per category, joined by orange lines, with the tools he uses most as the brightest stars. Turning it off brings the real sky back.
+Somebody sends a friend the link `/sky`. The friend sees a page that says, for their own city, what is up tonight, and then the sky prints itself over it. On a device without 3D, or in plain view, the page stays: the Moon's phase, the planets and where to look for them, the constellations, and Diego's stack by category.
+
+**Why this priority**: every place on this site exists as a readable page. Without it, the sky would shut out screen readers, search engines and weak devices.
+
+**Independent Test**: open `/sky` with 3D, in plain view, with a screen reader, and without scripting.
+
+**Acceptance Scenarios**:
+
+1. **Given** plain view, **When** the visitor opens `/sky`, **Then** the page lists tonight's Moon phase, the planets that are up with their direction and height in words, and the constellations that are up, for their city and time.
+2. **Given** a shared link on a device with 3D, **When** it opens, **Then** the page shows first and the sky prints over it, with the same rules as any destination: somebody who is already reading isn't interrupted.
+3. **Given** no scripting, **When** `/sky` opens, **Then** the page explains what it would show, and still lists Diego's stack by category.
+4. **Given** the sky is on the screen, **When** the visitor chooses plain view, **Then** the page at `/sky` takes over, and "Enter the universe" there leads back to the sky.
+5. **Given** plain view, **When** the visitor opens the map page, **Then** it links to `/sky`.
+
+---
+
+### User Story 3 - Look around (Priority: P2)
+
+The visitor drags the sky, or swipes it on a phone, and turns to face another direction, or looks straight up. The sky moves behind the observatory, and a small compass says which way they face. While they look around, the constellations show their names; when they stop, the names rest. The same works with buttons and with the keyboard.
+
+**Why this priority**: the opening view shows only a part of the sky. Looking around is what turns a picture into something to explore, but the sky is worth seeing without it.
+
+**Independent Test**: turn all the way round and up to the top by dragging, by swiping on a phone, with the buttons, and with the keyboard alone.
+
+**Acceptance Scenarios**:
+
+1. **Given** the sky, **When** the visitor drags it to the right, **Then** it follows the pointer and they face further to the left; **When** they drag it down, **Then** they look further up and the hill sinks out of the picture. The strip and the bar stay in place.
+2. **Given** they keep turning the same way, **When** they have turned once round, **Then** they are back where they started, without an edge or a jump.
+3. **Given** they look further and further up, **When** they reach the top of the sky, **Then** the view stops there softly.
+4. **Given** a visitor who can't drag, **When** they use the arrow buttons or the arrow keys, **Then** they can reach every direction, and the new direction is announced to screen readers.
+5. **Given** the view moves, **When** they look at a constellation, **Then** its name shows, and it fades again soon after the view rests. A pointer resting on a constellation shows its name too.
+6. **Given** the Constellations switch is turned off, **When** they look around, **Then** only the stars, the Moon and the planets with their names remain.
+7. **Given** reduced motion, **When** they drag, **Then** the sky still follows the hand; **When** they use the buttons or keys, **Then** the view changes without a slide.
+
+---
+
+### User Story 4 - Diego's skills as constellations (Priority: P2)
+
+The visitor turns on "Skills". The real figures' lines give way, and Diego's tools appear as printed constellations all round them: one figure per category, joined by orange lines, with the tools he uses most as the brightest stars. Turning Constellations on again brings the real figures back.
 
 **Why this priority**: it is the part that is about Diego, and the site is his portfolio. It comes after the sky because it is an overlay on it, and the same content is already on the Stack page.
 
-**Independent Test**: turn the switch on and off with a mouse, a finger and the keyboard, and compare the names with the Stack page. Add a tool to the content and see it appear.
+**Independent Test**: turn the switch on and off with a mouse, a finger and the keyboard, look all the way round, and compare the names with the Stack page. Add a tool to the content and see it appear.
 
 **Acceptance Scenarios**:
 
-1. **Given** the hero, **When** the visitor turns Skills on, **Then** every tool on the Stack page shows as a star with its name, grouped by category, and its size says whether it is a core, a regular or an occasional tool.
-2. **Given** Skills is on, **When** the visitor looks at the sky, **Then** the skill stars can't be mistaken for real ones, and the real figures' lines and names don't cross them.
-3. **Given** Skills is on, **When** the visitor looks around, **Then** every skill constellation can be brought into view.
-4. **Given** a tool is added to the content or moved to another tier, **When** the site is built, **Then** the constellations follow without any other change.
-5. **Given** a phone, **When** Skills is on, **Then** every label can be read, and none covers another, the name or a button.
+1. **Given** the sky, **When** the visitor turns Skills on, **Then** every tool on the Stack page is somewhere round them as a star with its name, grouped by category, and its size says whether it is a core, a regular or an occasional tool.
+2. **Given** Skills is turned on, **When** they haven't turned yet, **Then** three groups are in view on a laptop and two on a phone.
+3. **Given** Skills is on, **When** they look at the sky, **Then** the skill stars can't be mistaken for real ones, and no real figure's line or name is shown.
+4. **Given** one of the two switches is on, **When** they turn on the other, **Then** the first turns off. Both may be off.
+5. **Given** a tool is added to the content or moved to another tier, **When** the site is built, **Then** the constellations follow without any other change.
+6. **Given** a phone, **When** Skills is on, **Then** every label can be read, and none covers another or a control.
 
 ---
 
-### User Story 4 - Use my exact location (Priority: P3)
+### User Story 5 - Use my exact location (Priority: P3)
 
 Somebody who lives far from the city in the caption presses "use my location". Their browser asks, they agree, and the sky and the caption change to where they really are. If they say no, nothing breaks and the guess stays.
 
@@ -104,121 +126,141 @@ Somebody who lives far from the city in the caption presses "use my location". T
 
 1. **Given** the guessed sky, **When** the visitor presses "use my location" and allows it, **Then** the sky moves to their place and the caption reads "Tonight's sky from your location".
 2. **Given** they refuse, or the browser can't find the place, **When** the answer comes, **Then** the guessed sky stays and a short message says so, without asking again.
-3. **Given** the location was allowed, **When** they fly to a planet and come back, **Then** the hero still uses it; **When** they reload or come back another day, **Then** the guess is used again until they press the button.
+3. **Given** the location was allowed, **When** they go back to the hill and in again, or fly and come back, **Then** the sky still uses it; **When** they reload or come back another day, **Then** the guess is used again until they press the button.
 4. **Given** any of these, **When** the visit is over, **Then** the location was sent nowhere and stored nowhere.
 
 ---
 
-### User Story 5 - Tonight's sky in the terminal (Priority: P3)
+### User Story 6 - From the terminal and from the flight (Priority: P3)
 
-A visitor types `date` in the terminal and gets the date, the Moon's phase and the planets that are up, for the same place and time as the sky over the Observatory.
+A visitor types `date` in the terminal and gets the date, the Moon's phase and the planets that are up. `open sky` takes them there. Somebody in flight finds "Tonight's sky" at the end of the autopilot's list and travels back to the hill, to the sky.
 
-**Why this priority**: it is a small treat for the people who open the terminal, and the only version of the sky in plain view.
+**Why this priority**: these are second ways to something that already has a front door.
 
-**Independent Test**: run `date` over the hero, in flight and on a plain page, by day and by night, with a mocked clock and time zone.
+**Independent Test**: run `date`, `cat sky` and `open sky` over the landing page, in flight, on a card and on a plain page, by day and by night, with a mocked clock and time zone. Pick the sky in the autopilot.
 
 **Acceptance Scenarios**:
 
-1. **Given** the terminal is open anywhere, **When** the visitor types `date`, **Then** it prints the date, the Moon's phase, the planets above the horizon, and the place and time they are for.
-2. **Given** no planet is up, **When** they type `date`, **Then** it says so.
-3. **Given** the visitor used their exact location in this visit, **When** they type `date`, **Then** it is for that place and says "your location".
-4. **Given** the sky can't be worked out, **When** they type `date`, **Then** it still prints the date.
+1. **Given** the terminal is open anywhere, **When** the visitor types `date`, **Then** it prints the date, the Moon's phase, the planets above the horizon, and the place and time they are for. `cat sky` prints the same summary, and `ls` lists `sky`.
+2. **Given** the terminal is open anywhere, **When** they type `open sky`, **Then** it powers off and they arrive at the sky; over a plain page, at the plain page.
+3. **Given** no planet is up, **When** they type `date`, **Then** it says so. **Given** the sky can't be worked out, **Then** it still prints the date.
+4. **Given** the visitor used their exact location in this visit, **When** they type `date`, **Then** it is for that place and says "your location".
+5. **Given** the flight, **When** they pick "Tonight's sky" in the autopilot, **Then** the trip back to the hill ends at the sky.
 
 ### Edge Cases
 
+**Coming and going**
+
+- **The sky's files are still loading when the visitor presses the sign:** the sign says so, and the turn starts when they are there. A second press doesn't start a second turn.
+- **They press Esc or "Diegox" in the middle of the turn:** it goes back from where it is.
+- **They press Launch, open the terminal or scroll down while the files load:** that counts, and the turn doesn't start behind their back.
+- **The name is just being eaten, or the asteroid is on its way:** the turn doesn't wait. When they come back, the loop goes on.
+- **The visit began at `/sky`:** "Diegox" leads to the landing page, not out of the site.
+- **The window changes size, or the phone turns:** the visitor still faces the same direction.
+- **The tab is hidden or the terminal is open:** the sky stops drawing, and catches up with the time afterwards.
+
 **Place and time**
 
-- **The browser hides the time zone** (some privacy settings report UTC), **or reports one we don't know:** the sky is drawn for Greenwich, and the caption says so.
+- **The browser hides the time zone** (some privacy settings report UTC), **or reports one we don't know:** the sky is drawn for Greenwich, and the sign and the caption say so.
 - **An old name for a time zone** (`Asia/Calcutta`) gives the same city as the new one.
+- **A long city name** fits on the sign, also on a phone.
 - **The visitor travels, or uses a VPN:** the device's time zone counts, not the network. With the exact location, "22:00" is still on the device's clock.
 - **The device's clock is wrong:** the sky is wrong by the same amount. The site can't know.
 - **The sun doesn't set** (summer in the far north): the sky at 22:00 is shown as if it were dark, and the caption says that the sun is up.
 - **The sun doesn't rise** (winter there): it is night, and the sky is the one of this moment.
-- **The sun rises or sets while the hero is open:** nothing jumps. The choice between "now" and "22:00" is made when the hero opens and when the visitor comes back to it.
-- **At a pole, or on the equator:** there is still an opening direction, and the compass works.
+- **The sun rises or sets while the sky is open:** nothing jumps. The choice between "now" and "22:00" is made when the sky opens.
+- **At a pole, or on the equator:** there is still an opening direction, and the compass is right.
 
 **The picture**
 
-- **The Moon or a planet stands behind the name, the tagline or a button:** the text stays readable.
-- **The black hole covers a part of the sky:** what is behind it is hidden. Turning brings it out.
+- **The Moon or a planet stands behind the bar or a hint:** the text stays readable.
 - **Two planets, or a planet and the Moon, stand close together:** both can be told apart, and their names don't overlap.
 - **A full Moon** doesn't wash out the stars, as it would in the real sky.
-- **The window changes size, or the phone turns:** the visitor still faces the same direction.
-- **The black hole and the drag:** a drag that starts near the hole works like any other, and the hole still pulls the name faster when the pointer is near.
+- **Straight up:** the hill and the observatory are out of view, the compass still says which way is ahead, and the way down is clear.
+- **The Moon, a planet or a name comes behind the observatory:** the observatory covers it. Names keep clear of it, and turning brings everything out.
 
 **When something fails**
 
-- **The star file doesn't arrive or is damaged:** the hero opens with a plain field of stars, without a caption, figures or planets, so it never claims a sky that isn't real. Launch and everything else work.
+- **The sky's files don't arrive or are damaged:** the plain page at `/sky` shows, with a short message and what can still be shown. The site never draws a made-up sky here. Launch and everything else work.
 - **The browser can't give a location at all:** "use my location" isn't offered.
 - **The visitor doesn't answer the browser's question:** the button shows that it is waiting, and the sky and all other controls keep working.
-- **No JavaScript, no 3D, or plain view:** nothing of this shows and none of it is downloaded, except by typing `date`.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
+**The way in and back**
+
+- **FR-001**: The landing page MUST show a printed sign on a line to the telescope, with "Tonight's sky" and the visitor's city. The sign and the observatory MUST both lead to the sky; the sign MUST be a real link to `/sky` that also works by keyboard, by touch and in a new tab.
+- **FR-002**: While the visitor points at the sign or the observatory, or the sign has the focus, the observatory MUST light up and the telescope's tube MUST grow and shrink a little from where it leaves the dome, and settle when they leave. The tube MUST stay aimed where it is, and the building MUST NOT move.
+- **FR-003**: Going in MUST turn the view from the black hole to the real sky in one movement, while the hill with the observatory stays in place, on both screens the same one. Going back MUST be the same turn reversed, by "Diegox", the observatory, Esc and the browser's Back.
+- **FR-004**: The rest of the landing page (the black hole, the name loop, its made-up sky, the actions, the loading screen and the sections below) MUST stay as it is. The sign MUST NOT cover or touch any of it, on a laptop or a phone.
+- **FR-005**: `/sky` MUST behave as the site's other addresses do: Back and Forward, a reload, and a shared link that shows the page first and prints the sky over it without interrupting a reader.
+
 **The sky**
 
-- **FR-001**: The Observatory's sky MUST show the real stars for a place and a moment, in their true directions, sized by brightness and lightly tinted by colour within the palette, from `cream` to `sun`. Apart from the skill constellations, while they are switched on (FR-018), nothing invented may stand among them.
-- **FR-002**: It MUST show the Moon, with its phase and its lit side turned as seen from there, and Mercury, Venus, Mars, Jupiter and Saturn, each when it is above the horizon. The Moon and the planets are drawn larger than life in the poster style, and the site MUST say so.
-- **FR-003**: Real constellations MUST be drawn as faint lines between their real stars, with their names, from our own drawings. They MUST cover both halves of the sky, so that from every place and at every hour at least five whole figures are above the horizon.
-- **FR-004**: Nothing below the horizon MUST show. Stars rise and set behind the hill.
-- **FR-005**: Shapes in the sky MUST be true: no figure may look stretched or squashed in the middle of the view. The whole sky MUST move as one piece, so parallax and dragging never shift stars against each other.
-- **FR-006**: The opening direction MUST be the side where the Moon and the planets cross the sky: south in the northern half of the world, north in the southern half.
-- **FR-007**: These MUST replace the hero's placeholder stars, figures and planets. The rest of the hero (the black hole, the name loop, the hill, the actions and the loading screen) MUST work as before.
+- **FR-006**: The sky MUST show the real stars down to magnitude 6 for a place and a moment, in their true directions, sized by brightness and lightly tinted by colour within the palette, from `cream` to `sun`. Apart from the skill constellations, nothing invented may stand among them.
+- **FR-007**: It MUST show the Moon, with its phase and its lit side turned as seen from there, and Mercury, Venus, Mars, Jupiter and Saturn, each with its name and when it is above the horizon. They are drawn larger than life in the poster style, and the site MUST say so.
+- **FR-008**: Real constellations MUST be drawn as faint lines between their real stars, from our own drawings. They MUST cover both halves of the sky, so that from every place and at every hour at least five whole figures are above the horizon.
+- **FR-009**: Nothing below the horizon MUST show. Stars rise and set behind the hill, which stays in place while the sky turns, and sinks out of the picture as the visitor looks up.
+- **FR-010**: The view MUST be wide: about 120° across on a laptop and 50° on a phone. Shapes MUST stay true: no figure may look stretched or squashed in the middle of the view.
+- **FR-011**: The opening direction MUST be the side where the Moon and the planets cross the sky: south in the northern half of the world, north in the southern half.
+- **FR-012**: The screen MUST have a bar at the top ("Diegox", Terminal, plain view) and a strip on the hill with the caption, "use my location", the arrow buttons with a compass between them, and the two switches. All of them MUST always be in sight.
 
 **Place and time**
 
-- **FR-008**: Without being asked, the site MUST take the place from the device's time zone, as a city in our own list. It MUST NOT ask for permission.
-- **FR-009**: At night the sky MUST be the one of this moment, and MUST keep up with the time while the hero is open. While the sun is up at that place, it MUST be that date's sky at 22:00 on the device's clock.
-- **FR-010**: A caption MUST always say which place the sky is for, and when the sky isn't the present one, why and for which time.
+- **FR-013**: Without being asked, the site MUST take the place from the device's time zone, as a city in our own list. It MUST NOT ask for permission.
+- **FR-014**: At night the sky MUST be the one of this moment, and MUST keep up with the time while it is open. While the sun is up at that place, it MUST be that date's sky at 22:00 on the device's clock.
+- **FR-015**: A caption MUST always say which place the sky is for, and when the sky isn't the present one, why and for which time.
 
 **Looking around**
 
-- **FR-011**: Dragging or swiping sideways over the sky MUST turn the view around the horizon, without an end. The hill, the black hole, the name and the controls MUST keep their places.
-- **FR-012**: Everything that dragging can do MUST also be possible with single clicks or taps, and with the keyboard alone.
-- **FR-013**: The direction the visitor faces MUST be shown, and announced to screen readers when it changes through a control.
-- **FR-014**: Swiping up and down MUST still scroll the page, and pinching MUST still zoom it.
-- **FR-015**: One switch MUST show and hide the lines and names of the real constellations. They show at first.
+- **FR-016**: Dragging or swiping MUST turn the view round the horizon without an end, and up to the top of the sky. The bar and the strip MUST keep their places.
+- **FR-017**: Everything that dragging can do MUST also be possible with single clicks or taps, and with the keyboard alone.
+- **FR-018**: The compass MUST show the direction the visitor faces, and a change through a control MUST be announced to screen readers.
+- **FR-019**: A "Constellations" switch MUST show and hide the real figures. They show at first. Their names MUST show while the view moves or the pointer rests on a figure, and fade when it rests.
 
 **Skill constellations**
 
-- **FR-016**: A "Skills" switch MUST show every stack item as a star with its name, one figure per category, joined by `orange` lines. The three tiers MUST differ in size, as core, regular and occasional do on the Stack page.
-- **FR-017**: They MUST come from the site's content alone. A category with one item is a single star, and a category without items doesn't show.
-- **FR-018**: While Skills is on, the real figures' lines and names MUST be hidden, and the skill stars MUST look different from the real ones in shape, not only in colour.
-- **FR-019**: Every skill label MUST be readable and free of the name, the tagline, the controls and other labels, on a laptop and on a phone.
+- **FR-020**: A "Skills" switch, off at first, MUST show every stack item as a star with its name, one figure per category, joined by `orange` lines and spread all round the visitor. The three tiers MUST differ in size, as core, regular and occasional do on the Stack page.
+- **FR-021**: They MUST come from the site's content alone. A category with one item is a single star, and a category without items doesn't show.
+- **FR-022**: Turning on one of the two switches MUST turn off the other. The skill stars MUST look different from the real ones in shape, not only in colour.
+- **FR-023**: Every skill label MUST be readable and free of the controls and other labels, on a laptop and on a phone. At first, three groups are in view on a laptop and two on a phone.
 
 **Exact location**
 
-- **FR-020**: Next to the caption there MUST be a "use my location" button. Only pressing it may bring up the browser's permission question. It MUST ask for a rough position, not a precise one.
-- **FR-021**: The location MUST stay in the page's memory for the visit. It MUST NOT be sent, stored, logged or put in an address.
-- **FR-022**: Refusal, failure or no answer MUST leave the sky as it was, with a short message where it helps. The button MUST stay usable.
+- **FR-024**: Next to the caption there MUST be a "use my location" button. Only pressing it may bring up the browser's permission question. It MUST ask for a rough position, not a precise one.
+- **FR-025**: The location MUST stay in the page's memory for the visit. It MUST NOT be sent, stored, logged or put in an address.
+- **FR-026**: Refusal, failure or no answer MUST leave the sky as it was, with a short message where it helps. The button MUST stay usable.
 
-**The terminal**
+**Without 3D, the terminal and the flight**
 
-- **FR-023**: `date` MUST print the date, the Moon's phase, the planets above the horizon, and the place and the time they are for, using the same rules as FR-008 and FR-009. It MUST work wherever the terminal does, and print at least the date when the rest fails.
+- **FR-027**: The plain page at `/sky` MUST say what is up tonight, with the same place and time as the sky, and list the stack by category. Without scripting it MUST explain what it would show. The map page MUST link to it, and the site map for search engines MUST include it.
+- **FR-028**: `date` MUST print the date, the Moon's phase, the planets above the horizon, and the place and the time they are for. `cat sky` MUST print the same summary and `open sky` MUST go there, wherever the terminal works.
+- **FR-029**: The autopilot MUST list "Tonight's sky" last. Picking it MUST make the usual trip back to the hill and end at the sky.
 
 **Calm, access and cost**
 
-- **FR-024**: Stars may twinkle gently. With reduced motion there MUST be no twinkling, no drifting and no sliding: the view changes at once, and dragging still follows the hand.
-- **FR-025**: All text and controls over the sky MUST keep their contrast whatever stands behind them, and MUST meet WCAG 2.2 AA, also at 400 % zoom.
-- **FR-026**: Screen readers MUST get the caption and a short summary of what is up: the Moon's phase and the planets.
-- **FR-027**: The star file MUST be under 60 KB compressed, be served by the site itself and load with the hero, within the hero's 1 MB. Plain view MUST NOT download any of this feature, and its first load MUST NOT grow noticeably. The terminal MUST stay within its own limit.
-- **FR-028**: The hero MUST keep its frame rate and drawing budgets. On weaker devices the faintest stars are left out.
-- **FR-029**: If the sky's data fails, the hero MUST open with a plain star field and no caption.
-- **FR-030**: Colours, durations and easings MUST come from the site's tokens, and the source of the star positions MUST be credited in the colophon.
+- **FR-030**: Stars may twinkle gently. With reduced motion there MUST be no twinkling, drifting, turning or breathing: the way in and back is a short fade, the view changes at once, and dragging still follows the hand.
+- **FR-031**: All text and controls over the sky MUST keep their contrast whatever stands behind them, and MUST meet WCAG 2.2 AA, also at 400 % zoom.
+- **FR-032**: Screen readers MUST get the caption and what the plain page says, whether or not the sky is drawn.
+- **FR-033**: The star file MUST be under 60 KB compressed and everything the sky needs under 120 KB. It MUST be served by the site itself, and nothing of it may be downloaded before the visitor points at, focuses or presses the way in, or gets there by another way.
+- **FR-034**: The hero's download and every plain page's first load MUST NOT grow noticeably, and the terminal MUST stay within its own limit.
+- **FR-035**: The sky MUST keep the site's frame rate and drawing budgets. On weaker devices the faintest stars are left out.
+- **FR-036**: Colours, durations and easings MUST come from the site's tokens, and the source of the star positions MUST be credited in the colophon.
 
 ### On a phone
 
-Everything in this feature is there: the sky, the swipe, the look-around buttons, the caption, both switches, "use my location" and `date`. The view shows a narrower part of the sky and fewer faint stars. The controls join the hero without pushing Launch, Terminal or plain view off the first screen, and each is at least 44 px in size.
+Everything in this feature is there. The sign sits left of the telescope, between the tagline and the buttons, and pushes nothing off the first screen. In the sky, the caption, the arrow buttons and the two switches stand in three rows on the hill, each control at least 44 px in size. The view shows a narrower part of the sky, and fewer faint stars on weaker phones. There is no pointer, so the telescope doesn't breathe.
 
 ### Key Entities
 
 - **Star**: a direction in the sky, a brightness and a colour. About 5,000 of them, the same for everybody.
 - **Figure**: a real constellation, with its name and the stars its lines join.
-- **Place**: a latitude and a longitude with the words for the caption. It comes from the time zone, from the visitor's location, or is Greenwich.
+- **Place**: a latitude and a longitude with the words for the sign and the caption. It comes from the time zone, from the visitor's location, or is Greenwich.
 - **Moment**: the time the sky is drawn for: now, or tonight at 22:00, and why.
-- **View**: the direction the visitor faces, and whether the real figures or the skills are drawn.
+- **View**: the direction the visitor faces, how high they look, and which switch is on.
+- **Tonight**: the Moon's phase, the planets and the figures that are up, for a place and a moment. The page, the terminal, screen readers and the sky all say the same.
 - **Skill figure**: a stack category with its items, their tiers and their places in the sky.
 
 ## Success Criteria *(mandatory)*
@@ -230,38 +272,42 @@ Everything in this feature is there: the sky, the swipe, the look-around buttons
 - **SC-003**: For every city in the list and every hour of four days spread over a year, at least five whole figures are above the horizon.
 - **SC-004**: In every test run, no permission question appears before "use my location" is pressed, and no request, stored value or address ever holds a place or a coordinate.
 - **SC-005**: Every direction can be reached by drag, swipe, single taps and keyboard, and a full turn ends where it began.
-- **SC-006**: The star file is under 60 KB compressed and the hero under 1 MB. A plain page's first load grows by less than 0.5 KB, and the terminal stays under 60 KB.
-- **SC-007**: The hero keeps 60 fps on the test laptop and 30 fps on a phone while the sky is turned for ten seconds, and the loading screen isn't measurably longer.
-- **SC-008**: With reduced motion, two pictures of the untouched sky taken ten seconds apart are the same.
-- **SC-009**: Every tool on the Stack page is in the skill constellations, once, in the right category and tier, and no two labels overlap at laptop and phone size.
-- **SC-010**: Automated checks find no WCAG 2.2 AA violations in the hero with the sky's controls, at laptop and phone size, and every control works by keyboard alone.
-- **SC-011**: Diego compares the site with the real sky, or with a planetarium program, from where he is, and finds it right.
+- **SC-006**: The star file is under 60 KB and all of the sky under 120 KB compressed. A visit that never heads for the sky requests none of it. The hero's own files grow by less than 5 KB, a plain page's first load by less than 0.5 KB, and the terminal stays under 60 KB.
+- **SC-007**: The turn and ten seconds of looking around keep 60 fps on the test laptop and 30 fps on a phone.
+- **SC-008**: Going in and back ten times leaves no more memory in use than the first time, and the landing page's loop still runs.
+- **SC-009**: Apart from the sign and its line, pictures of the landing page at rest are the same as before this feature, on a laptop and on a phone.
+- **SC-010**: With reduced motion, two pictures of the untouched sky taken ten seconds apart are the same.
+- **SC-011**: Every tool on the Stack page is in the skill constellations, once, in the right category and tier, and no two labels overlap at laptop and phone size.
+- **SC-012**: Automated checks find no WCAG 2.2 AA violations on the landing page, the sky and the plain page at `/sky`, at laptop and phone size, and every control works by keyboard alone.
+- **SC-013**: Diego compares the site with the real sky, or with a planetarium program, from where he is, and finds it right.
 
 ## Assumptions
 
 - **The sky is always drawn dark**, also in twilight and under a full Moon. It is a poster, not a weather report. Clouds and city lights are left out.
 - **"Up" means above the horizon** at the moment shown. Whether a planet is easy to spot, or lost in twilight, isn't judged.
-- **The horizon is flat and sits at the hill's ridge.** The bending of light near the horizon, half a degree at most, may be left out.
-- **The hill doesn't turn.** The black hole and the hill are the stage, and the sky turns behind them. Diego accepted the hero as a cartoon when he settled the site's astronomy rules (2026-12-23).
-- **The near and the far stars become one layer**, because real stars all sit equally far away. The hero loses the small shift between the two; the other layers keep theirs.
-- **The city is a guess.** Large countries with one time zone can be off by more than 10°. That is why the caption names the city and the button exists.
+- **The horizon is flat and sits at about the hill's ridge.** Where the hill is higher, it hides a few degrees more. The bending of light near the horizon, half a degree at most, may be left out.
+- **The landing page's sky stays made up.** Diego accepted the hero as a cartoon when he settled the site's astronomy rules (2026-12-23), and D-138 keeps it. Only `/sky` claims to be real.
+- **The turn isn't a true angle.** Where the black hole would stand in the real sky is left open.
+- **The city is a guess.** Large countries with one time zone can be off by more than 10°. That is why the sign and the caption name the city and the button exists.
 - **How the browser finds the location is up to the browser.** Some ask their maker's own service. The site itself sends nothing.
 - **Skill stars can't be pressed.** The Stack page, the satellites and the home page's Stack section are the ways to the content.
-- **The switches and the direction last for the visit's page**, and aren't remembered on the device.
-- **Star positions are public facts** from a free catalogue, and the lines are ours ([D-030](../../docs/decisions.md)). The catalogue's terms are checked in the plan, as D-030 asks.
+- **The sky opens fresh each time:** the opening direction, Constellations on and Skills off. Nothing about it is remembered on the device.
+- **A second visit within the same page is quick,** because the files are already there.
+- **Star positions are public facts,** and the lines are ours ([D-030](../../docs/decisions.md)). The studies used Wikidata's star data, which is public domain; the plan confirms the source.
 
 ## Dependencies
 
-- Feature 01: the content, the plain pages' budgets and the footer's reduced-motion switch.
-- Feature 02: the hero, its layers, its drag, its loading screen and its device tiers.
-- Feature 04: how the planets and the Moon look in the solar system, so that they are recognisable here.
-- Feature 05: the terminal and its `date` command.
-- Decisions: [D-019](../../docs/decisions.md), D-030, D-057, D-071, D-072, D-084 and D-085.
+- Feature 01: the content, the plain pages' budgets, the map page and the footer's reduced-motion switch.
+- Feature 02: the Observatory, its loading screen and its device tiers.
+- Feature 03 and 04: the trip back to the hill, the autopilot, addresses and arriving by link, and how the planets and the Moon look in the solar system, so that they are recognisable here.
+- Feature 05: the terminal, its places and its `date` command.
+- Feature 08: the ship cursor.
+- Decisions: [D-019](../../docs/decisions.md), D-030, D-048, D-071, D-084, D-096, D-110, D-131, D-138, D-139 and D-140.
 
 ## Out of Scope
 
 - Telescope zoom, and anything too faint for the naked eye.
 - Nebulas, galaxies, the Milky Way, comets, satellites and meteor showers.
 - Choosing another place or another time, and Diego's own sky over La Paz ([later.md](../../docs/later.md)).
-- Looking straight up, or tilting the view up and down.
-- A real-time sky in the solar system scene.
+- Launching from the sky, and a real-time sky in the solar system or behind the black hole.
+- Sound (feature 10).
