@@ -4,6 +4,7 @@
 import { experiments, extras, projects } from '../../content/index.ts'
 import { destinationPaths } from '../lib/destinations.ts'
 import { atPlace, inFlight, type JourneyState } from '../state/journey-store.ts'
+import { SKY } from '../state/start-decision.ts'
 import type { Port } from '../state/terminal-store.ts'
 
 export interface PortDeps {
@@ -18,13 +19,18 @@ export interface PortDeps {
   parkOnMap: () => void
   /** The sky takes the keyboard, as after a pick in the autopilot. */
   focusFlight: () => void
+  /** The way in on the hill (feature 009, K16). */
+  enterSky: () => void
+  /** Home, and into the sky (K17). */
+  flyToSky: () => void
 }
 
 /** Where the ship can land. */
 const PLACES = new Set(destinationPaths({ projects, experiments, extras }))
 
 export function createPort(deps: PortDeps): Port {
-  const { journey, settled, heroOnScreen, openPage, parkOnMap, focusFlight } = deps
+  const { journey, settled, heroOnScreen, openPage, parkOnMap, focusFlight, enterSky, flyToSky } =
+    deps
   const inSpace = () => {
     const { phase } = journey()
     return phase === 'hero' ? heroOnScreen() : phase === 'sky' || inFlight(phase) || atPlace(phase)
@@ -43,12 +49,16 @@ export function createPort(deps: PortDeps): Port {
     here: () => {
       if (!inSpace()) return null
       const { phase, at } = journey()
-      return { space: true, at: phase === 'landed' ? at : null }
+      const hill = phase === 'hero' ? '/' : phase === 'sky' ? SKY : null
+      return { space: true, at: phase === 'landed' ? at : hill }
     },
     go: (path) => {
       if (!inSpace()) return false
       const { phase, at, continueFlight, fly, takeOff, want } = journey()
-      if (!PLACES.has(path)) openPage(path)
+      if (path === SKY) {
+        if (phase === 'hero') enterSky()
+        else if (phase !== 'sky') flyToSky()
+      } else if (!PLACES.has(path)) openPage(path)
       else if (phase === 'hero' || phase === 'sky') continueFlight(path)
       else if (inFlight(phase)) {
         fly(path)

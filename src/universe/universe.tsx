@@ -551,13 +551,13 @@ function ObservatoryScene({ tier, trail, ink, sky, onFirstFrame, onDrawn, onFail
         ensureWordmark()
 
         // S5: one number moves the landing page's things and the sky (turn.ts).
-        const { phase: at, turn, turned } = journey()
+        const { phase: at, turn, turned, homeTo } = journey()
         if (at === 'turning' && turn) {
           turnedTo = stepTurn(turnedTo, turn, delta * 1000, !active)
           if (turnedTo === (turn === 'in' ? 1 : 0)) turned()
         } else if (inSky(journey())) turnedTo = 1
         // Under a warp the picture stays as it was.
-        else if (at === 'hero') turnedTo = 0
+        else if (at === 'hero' || (at === 'returning' && homeTo === 'hero')) turnedTo = 0
         const pose = turnPose(turnedTo, !active)
         const slide = Math.round(-pose.slide * width * 10) / 10
         if (slide !== slid || pose.fade !== faded) {
@@ -660,7 +660,8 @@ function ObservatoryScene({ tier, trail, ink, sky, onFirstFrame, onDrawn, onFail
           drawn.current = true
           callbacks.current.onFirstFrame()
         }
-        if (!mountDrawn) {
+        // A return that ends in the sky holds until its files are there, or don't come (K11, K14).
+        if (!mountDrawn && !(homeTo === 'sky' && skyFiles().getState().status === 'loading')) {
           mountDrawn = true
           callbacks.current.onDrawn()
         }
@@ -936,7 +937,9 @@ function IrisDriver({ canvas }: { canvas: RefObject<HTMLCanvasElement | null> })
 }
 
 /** The System or the sky has the screen: the plain page under it is out of reach. */
-const underway = (state: JourneyState) => inSky(state) || inSystem(state)
+const underway = (state: JourneyState) => inSky(state) || inSystem(state) || skyward(state)
+/** On the way home to the sky: its page is under the warp already. */
+const skyward = ({ phase, homeTo }: JourneyState) => phase === 'returning' && homeTo === 'sky'
 const inSystem = ({ scene, phase }: Pick<JourneyState, 'scene' | 'phase'>) =>
   scene === 'system' &&
   (phase === 'warping' ||
@@ -1137,11 +1140,14 @@ export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
           sayPlace(previous.phase === 'printing' ? 'Universe on. ' : '')
         }
         if (state.phase === 'hero' && previous.phase !== 'hero') {
-          // Another page may have ended the turn (K15).
-          const fromSky = previous.phase === 'turning' && window.location.pathname === '/'
-          if (previous.phase === 'returning' || fromSky) announce('Observatory.')
+          // Another page may have come meanwhile (K15), or the sky's own, without it (K14).
+          const onHill = window.location.pathname === '/'
+          const returned = previous.phase === 'returning'
+          const fromSky = previous.phase === 'turning' && onHill
+          if (onHill && (returned || fromSky)) announce('Observatory.')
           // The page is out of reach until this change has been rendered.
           if (fromSky) backOnSign.current = true
+          else if (returned && !onHill) focusPage()
           else focusHero()
         }
       }),
@@ -1183,8 +1189,11 @@ export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
     }
     // Its page stays, and says so (K14).
     const stopSky = skyFiles().subscribe(({ status }) => {
-      if (status !== 'failed' || mode.getState().arrival?.path !== SKY) return
-      mode.getState().giveUp()
+      const journey = journeyStore().getState()
+      const coming = skyward(journey)
+      if (status !== 'failed' || !(coming || mode.getState().arrival?.path === SKY)) return
+      if (coming) journey.hillOnly()
+      else mode.getState().giveUp()
       address.skyFailed()
     })
     if (mode.getState().arrival) arrive()
@@ -1194,6 +1203,7 @@ export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
       else if (state.universe === 'ready' && previous.universe !== 'ready') fetchIdle()
     })
     const stopJourney = journeyStore().subscribe((state, previous) => {
+      if (skyward(state) && !skyward(previous)) skyFiles().want()
       if (state.phase !== 'warping' || previous.phase === 'warping') return
       if (state.scene !== 'observatory') return
       fetchNow(() => journeyStore().getState().phase === 'warping')
@@ -1262,6 +1272,7 @@ export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
   const hud = useMemo(
     () => ({
       onObservatory: address.goHome,
+      onSky: address.flyToSky,
       onPlain: () => void switchToPlain(),
       // Another page of the site with S3, writing nothing: a link in a card (rule 16). The address change parks the flight, and Back brings it back.
       // Focus moves to the page's heading: the HUD that held it is hidden.
@@ -1294,10 +1305,12 @@ export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
               }),
           ),
         focusFlight: () => document.getElementById('flight-area')?.focus({ preventScroll: true }),
+        enterSky: pressSign,
+        flyToSky: address.flyToSky,
       }),
     )
     return () => setPort(null)
-  }, [address, hud])
+  }, [address, hud, pressSign])
 
   const skyModule = useSkyFiles((state) => state.module)
   const SkyHud = skyModule?.SkyHud

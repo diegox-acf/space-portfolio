@@ -1,5 +1,5 @@
-// The text (contracts/terminal-dom.md › Structure): one block per command. A block never changes
-// once it is printed, so it is drawn once and announced once. Only a turning disk
+// The text (contracts/terminal-dom.md › Structure): one block per command. What is printed never
+// changes, so it is drawn once and announced once; tonight's sky adds its lines later. Only a turning disk
 // and what the void eats are redrawn, and those are hidden from screen readers.
 import { Fragment, memo, useEffect, useLayoutEffect, useRef, useState, type Ref } from 'react'
 import { isExternal, plainClick } from '../lib/links.ts'

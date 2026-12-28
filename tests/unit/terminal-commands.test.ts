@@ -14,6 +14,8 @@ import { COMMANDS, bootLog, prompt, run, type Context } from '../../src/terminal
 import { lineText, type Line } from '../../src/terminal/lines.ts'
 import { colophonText, placeText } from '../../src/terminal/place-text.ts'
 import { buildTree, type Place } from '../../src/terminal/tree.ts'
+import { placeOfZone } from '../../src/sky/place.ts'
+import type { Tonight } from '../../src/sky/tonight.ts'
 import { terminal } from '../../tokens/generated/terminal.ts'
 
 // contracts/shell.md.
@@ -128,7 +130,9 @@ describe('cd', () => {
 })
 
 describe('cat', () => {
-  test.each([...tree.places.keys()])('%s: its text, remembered as the last one read', (path) => {
+  // Tonight's sky is worked out later: below.
+  const paths = [...tree.places.keys()].filter((path) => path !== '/sky')
+  test.each(paths)('%s: its text, remembered as the last one read', (path) => {
     const result = run(`cat ${path}`, laptop)
     expect(result.lines.slice(0, -2)).toEqual(placeText(place(path)))
     expect(result.effect).toEqual({ do: 'read', place: path })
@@ -165,10 +169,17 @@ describe('open (contracts/overlay.md › Travelling)', () => {
     ['/dev/null from space (feature 006)', 'null', true, null, 'AUTOPILOT ENGAGED'],
     ['a plain page (O18)', first.slug, false, '/about', `OPENING ${path}`],
     ['the plain page it is on (O19)', first.slug, false, path, 'YOU ARE HERE'],
+    ['a place from the hero (O13)', first.slug, true, '/', 'AUTOPILOT ENGAGED'],
+    ['a place from the sky', first.slug, true, '/sky', 'AUTOPILOT ENGAGED'],
+    ['the sky from the hero (K16)', 'sky', true, '/', 'OPENING /sky'],
+    ['the sky from the flight (K17)', 'sky', true, null, 'AUTOPILOT ENGAGED'],
+    ['the sky from a card (K17)', 'sky', true, path, 'AUTOPILOT ENGAGED'],
+    ['the sky, there already (K18)', 'sky', true, '/sky', 'YOU ARE HERE'],
+    ['the sky from a plain page (K19)', 'sky', false, '/', 'OPENING /sky'],
   ])('%s', (_, name, inSpace, at, line) => {
     expect(opened(`open ${name}`, { here: { space: inSpace, at } })).toEqual({
       said: [`› ${line}`],
-      effect: { do: 'open', to: name === 'null' ? '/dev/null' : path },
+      effect: { do: 'open', to: { null: '/dev/null', sky: '/sky' }[name] ?? path },
     })
   })
   test('a folder, no name or an unknown one moves nothing', () => {
@@ -362,5 +373,73 @@ describe('the boot log', () => {
     expect(lines.map(lineText).join()).toContain(profile.tagline.lead.toUpperCase())
     expect(lineText(lines.at(-1)!)).toBe('TYPE help FOR COMMANDS')
     expect(lineText(bootLog(true).at(-1)!)).toBe('TAP A KEY, OR TYPE help')
+  })
+})
+
+describe('tonight’s sky (feature 009, contracts/tonight.md › The terminal)', () => {
+  const tonight = (more: Partial<Tonight> = {}): Tonight => ({
+    place: placeOfZone('Europe/Madrid'),
+    moment: { time: 0, why: 'now' } as Tonight['moment'],
+    moon: { phase: 'waxing gibbous', lit: 58, up: false, az: 0, alt: -3 } as Tonight['moon'],
+    planets: [
+      { name: 'Jupiter', az: 100, alt: 40 },
+      { name: 'Saturn', az: 200, alt: 10 },
+    ],
+    figures: [],
+    ...more,
+  })
+  /** What the block says once the sky is worked out, or can't be. */
+  const later = (line: string, sky: Tonight | null, context: Partial<Context> = {}) =>
+    run(line, { ...laptop, ...context }).tonight?.(sky)
+
+  test('date: the date at once, and the sky under it', () => {
+    expect(said('date')).toEqual(['2026-12-25'])
+    expect(later('date', tonight())!.map(lineText)).toEqual([
+      '2026-12-25',
+      'MOON  waxing gibbous, 58 % lit',
+      'PLANETS  Jupiter, Saturn',
+      'FOR  Madrid, now',
+    ])
+  })
+
+  test('no planet up; by day; the exact location', () => {
+    const lines = later(
+      'date',
+      tonight({
+        planets: [],
+        place: { ...tonight().place, name: 'your location' },
+        moment: { ...tonight().moment, why: 'tonight' },
+      }),
+    )!.map(lineText)
+    expect(lines).toContain('PLANETS  none above the horizon')
+    expect(lines).toContain('FOR  your location, tonight at 22:00')
+  })
+
+  test('cat sky: the same without the date, and where to open it', () => {
+    expect(said('cat sky')).toEqual([])
+    expect(effect('cat sky')).toEqual({ do: 'read', place: '/sky' })
+    const lines = later('cat sky', tonight())!
+    expect(lines.map(lineText)).toEqual([
+      ...later('date', tonight())!.slice(1).map(lineText),
+      '',
+      'open sky  goes to its page',
+    ])
+    expect(lines.at(-1)).toMatchObject({
+      parts: [{ run: 'open /sky', text: 'open sky' }, '  goes to its page'],
+    })
+    expect(lineText(later('cat sky', tonight(), space)!.at(-1)!)).toBe('open sky  goes there')
+  })
+
+  test('without the file: the date alone, and cat says so', () => {
+    expect(later('date', null)!.map(lineText)).toEqual(['2026-12-25'])
+    expect(later('cat sky', null)!.map(lineText)).toEqual([
+      'The sky can’t be worked out right now.',
+    ])
+  })
+
+  test('nothing else waits for it, and help says what date tells', () => {
+    for (const line of ['cat about', 'ls', 'open sky', 'whoami'])
+      expect(run(line, laptop).tonight).toBeUndefined()
+    expect(said('help')).toContain('date  today, and what is up tonight')
   })
 })

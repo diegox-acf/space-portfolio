@@ -117,11 +117,11 @@
 **Goal**: `date`, `cat sky`, `open sky`, and the last entry of the autopilot.
 **Independent test**: quickstart 20 and 21.
 
-- [ ] T050 [US6] Write failing tests in `tests/unit/terminal-commands.test.ts` and `tests/component/terminal-console.test.tsx`, then `date` and `cat sky` (contracts/tonight.md › The terminal; research R12): `src/terminal/commands.ts`, `tree.ts`, `place-text.ts`, `session.ts`, `console.tsx`; the date at once, the summary in the same block, the date alone when the file fails; `ls`, Tab and `help`
-- [ ] T051 [US6] `open sky`, K16 to K19 (contracts/routes.md), tests first in `tests/unit/terminal-port.test.ts`: `src/universe/terminal-port.ts`, `src/universe/address.ts`; `open` for another place from inside the sky, whose `/system` is added after `/sky`
-- [ ] T052 [US6] "Tonight's sky" as the last entry in `src/universe/system/hud/autopilot.tsx` and the trip that ends in the sky, also by Back or Forward (K11, K12, K20; data-model.md `Journey.homeTo`; research R9): `src/universe/address.ts`, `src/universe/universe.tsx`; the return waits for the sky's first picture, and ends at the hill if it fails. Tests first in `tests/component/autopilot-menu.test.tsx` and `tests/unit/journey-store.test.ts`
-- [ ] T053 [US6] Quickstart 20 and 21 in `tests/e2e/sky-words.spec.ts` and `sky-routes.spec.ts`; then `tests/e2e/{terminal,terminal-phone,terminal-travel,autopilot,landing}.spec.ts`
-- [ ] T054 [US6] Reviews of US5 and US6, fixes, commit
+- [X] T050 [US6] Write failing tests in `tests/unit/terminal-commands.test.ts` and `tests/component/terminal-console.test.tsx`, then `date` and `cat sky` (contracts/tonight.md › The terminal; research R12): `src/terminal/commands.ts`, `tree.ts`, `place-text.ts`, `session.ts`, `console.tsx`; the date at once, the summary in the same block, the date alone when the file fails; `ls`, Tab and `help`
+- [X] T051 [US6] `open sky`, K16 to K19 (contracts/routes.md), tests first in `tests/unit/terminal-port.test.ts`: `src/universe/terminal-port.ts`, `src/universe/address.ts`; `open` for another place from inside the sky, whose `/system` is added after `/sky`
+- [X] T052 [US6] "Tonight's sky" as the last entry in `src/universe/system/hud/autopilot.tsx` and the trip that ends in the sky, also by Back or Forward (K11, K12, K20; data-model.md `Journey.homeTo`; research R9): `src/universe/address.ts`, `src/universe/universe.tsx`; the return waits for the sky's first picture, and ends at the hill if it fails. Tests first in `tests/component/autopilot-menu.test.tsx` and `tests/unit/journey-store.test.ts`
+- [X] T053 [US6] Quickstart 20 and 21 in `tests/e2e/sky-words.spec.ts` and `sky-routes.spec.ts`; then `tests/e2e/{terminal,terminal-phone,terminal-travel,autopilot,landing}.spec.ts`
+- [X] T054 [US6] Reviews of US5 and US6, fixes, commit
 
 **Checkpoint**: every way in works.
 

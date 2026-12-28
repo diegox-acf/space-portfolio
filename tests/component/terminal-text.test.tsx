@@ -106,14 +106,13 @@ const pageOf = (path: string, name: string) => {
 }
 
 describe('cat against the plain page', () => {
-  test.each([...tree.places.values()].map((place) => [place.path, place] as const))(
-    '%s',
-    async (path, place) => {
-      // Where it lives is only here; when it was updated is in the page's intro line.
-      const only = [place.where, ...(path === '/now' ? [`Updated ${nowUpdatedAt}`] : [])]
-      await compare(placeText(place), pageOf(path, place.name), only)
-    },
-  )
+  // `cat sky` is worked out, and has its own words (feature 009): terminal-commands.test.ts.
+  const places = [...tree.places.values()].filter(({ path }) => path !== '/sky')
+  test.each(places.map((place) => [place.path, place] as const))('%s', async (path, place) => {
+    // Where it lives is only here; when it was updated is in the page's intro line.
+    const only = [place.where, ...(path === '/now' ? [`Updated ${nowUpdatedAt}`] : [])]
+    await compare(placeText(place), pageOf(path, place.name), only)
+  })
 
   test('colophon', () => compare(colophonText(), <ColophonPage />))
 })

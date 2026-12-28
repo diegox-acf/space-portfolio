@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test'
-import { HELD_BACK } from './support/flight.ts'
+import { motion } from '../../tokens/generated/tokens.ts'
+import { HELD_BACK, pauseClock } from './support/flight.ts'
 import {
   announcer,
   expectHill,
@@ -12,7 +13,16 @@ import {
   sign,
   skyHud,
 } from './support/sky.ts'
-import { expect, readManifest, test, waitForUniverse } from './support/universe.ts'
+import { lastBlock, open, send, step, terminal } from './support/terminal.ts'
+import {
+  expect,
+  flightHud,
+  launch,
+  readManifest,
+  skipWarp,
+  test,
+  waitForUniverse,
+} from './support/universe.ts'
 
 // Feature 009, US2: the address `/sky` (contracts/routes.md K5 to K10, K13, K15).
 test.describe.configure({ timeout: 90_000 })
@@ -187,5 +197,187 @@ test.describe('the last address counts (K15)', () => {
     await expectHill(page)
     await page.waitForTimeout(1000)
     await expect(page).toHaveURL(/\/$/)
+  })
+})
+
+/** `open <name>` in the console, which says this and goes off. */
+async function openByTerminal(page: Page, name: string, says: string) {
+  await open(page)
+  await send(page, `open ${name}`)
+  await expect(lastBlock(page)).toContainText(says)
+  await expect(terminal(page)).toHaveCount(0)
+}
+const inTheAutopilot = (page: Page) =>
+  page.getByRole('menuitem', { name: 'Tonight’s sky', exact: true })
+/** In flight, launched from the hill. */
+async function fly(page: Page) {
+  await openHill(page)
+  await launch(page)
+  await skipWarp(page)
+  await expect(flightHud(page)).toHaveAttribute('data-journey', 'flying', { timeout: 30_000 })
+  await expect(page).toHaveURL(/\/system$/)
+}
+const entriesOf = (page: Page) => page.evaluate(() => history.length)
+
+/** Holds the answer to the sky's files until it is told what to do with them. */
+async function holdSky(page: Page) {
+  let decide = (_: 'go' | 'abort') => {}
+  const told = new Promise<'go' | 'abort'>((resolve) => (decide = resolve))
+  await page.route('**/*.js', async (route) => {
+    const response = await route.fetch()
+    const body = await response.text()
+    if (/sp:sky-(screen|stars)/.test(body) && (await told) === 'abort') return route.abort()
+    await route.fulfill({ response, body }).catch(() => {})
+  })
+  return (what: 'go' | 'abort') => decide(what)
+}
+
+test.describe('from the flight (K11, K12, K14)', () => {
+  test.use({
+    allowedConsoleErrors: [new RegExp(`${HELD_BACK.source}|Failed to load|ChunkLoadError`)],
+  })
+
+  test('the last entry of the autopilot: the return ends in the sky, and Back is the flight’s page', async ({
+    page,
+  }) => {
+    await fly(page)
+    const entries = await entriesOf(page)
+    // The first flight opens the menu.
+    await inTheAutopilot(page).click()
+    await expect(layer(page)).toHaveAttribute('data-journey', 'returning')
+    await expectSky(page)
+    await expect(announcer(page)).toHaveText('Tonight’s sky from Madrid')
+    await expect(page.locator('#main')).toHaveJSProperty('inert', true)
+    expect(await entriesOf(page)).toBe(entries + 1)
+    // The hill is a page further on: the flight is behind this one (K3).
+    await page.keyboard.press('Escape')
+    await expectHill(page)
+    expect(await entriesOf(page)).toBe(entries + 2)
+    await page.goBack()
+    await expect(heading(page)).toBeVisible()
+    await page.goBack()
+    await expect(page).toHaveURL(/\/system$/)
+    await expect(page.locator('#main')).toHaveJSProperty('inert', false)
+    await expect(layer(page)).toBeHidden()
+  })
+
+  test('reduced motion: a fade instead of the warp', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    // The files are there already, so only the return itself takes time.
+    await openHill(page)
+    await goIn(page)
+    await page.keyboard.press('Escape')
+    await expectHill(page)
+    await launch(page)
+    await expect(flightHud(page)).toHaveAttribute('data-journey', 'flying', { timeout: 30_000 })
+    await expect(page).toHaveURL(/\/system$/)
+    await inTheAutopilot(page).waitFor()
+    await pauseClock(page)
+    await inTheAutopilot(page).click()
+    await expect(page).toHaveURL(/\/sky$/)
+    let passed = 0
+    await expect
+      .poll(
+        async () => {
+          await page.clock.runFor(50)
+          passed += 50
+          return layer(page).getAttribute('data-journey')
+        },
+        { intervals: [0], timeout: 30_000 },
+      )
+      .toBe('sky')
+    expect(passed).toBeLessThan(motion.duration.warpReturn)
+  })
+
+  test('its files don’t come: the page, with the message and the focus on its heading', async ({
+    page,
+  }) => {
+    const decide = await holdSky(page)
+    await fly(page)
+    await inTheAutopilot(page).click()
+    await expect(layer(page)).toHaveAttribute('data-journey', 'returning')
+    decide('abort')
+    await expect(page.getByRole('alert').getByText('The sky couldn’t be drawn.')).toBeVisible({
+      timeout: 30_000,
+    })
+    await expect(page).toHaveURL(/\/sky$/)
+    await expect(layer(page)).toHaveAttribute('data-journey', 'hero', { timeout: 30_000 })
+    await expect(heading(page)).toBeFocused()
+    await expect(page.locator('#main')).toHaveJSProperty('inert', false)
+    await expect(announcer(page)).not.toHaveText('Observatory.')
+  })
+
+  // The files are still on their way, so the return holds: Back certainly comes in the middle of it.
+  test('Back while the return waits for the files: it goes on without the sky', async ({
+    page,
+  }) => {
+    await holdSky(page)
+    await fly(page)
+    await inTheAutopilot(page).click()
+    await expect(page).toHaveURL(/\/sky$/)
+    await expect(layer(page)).toHaveAttribute('data-journey', 'returning')
+    await page.goBack()
+    await expect(page).toHaveURL(/\/system$/)
+    // Long before the files would have been given up.
+    await expect(layer(page)).toHaveAttribute('data-journey', 'hero', { timeout: 10_000 })
+    await expect(skyHud(page)).toHaveCount(0)
+    await expect(page.locator('#main')).toHaveJSProperty('inert', false)
+    await expect(page.locator('main h1')).toBeFocused()
+    await expect(announcer(page)).not.toHaveText(/Tonight’s sky/)
+  })
+})
+
+test.describe('open in the terminal (K16 to K20)', () => {
+  test('over the hill, and in the sky', async ({ page }) => {
+    await openHill(page)
+    const entries = await entriesOf(page)
+    await openByTerminal(page, 'sky', '› OPENING /sky')
+    await expectSky(page)
+    expect(await entriesOf(page)).toBe(entries + 1)
+    await openByTerminal(page, 'sky', '› YOU ARE HERE')
+    // Nothing moved: the focus is back on the button that opened the terminal.
+    await expect(skyHud(page).getByRole('button', { name: 'Terminal' })).toBeFocused()
+    await expect(skyHud(page)).toHaveAttribute('data-journey', 'sky')
+    await expect(page).toHaveURL(/\/sky$/)
+    // The terminal's own step is gone again.
+    await expect.poll(() => step(page)).toBe(false)
+    await page.keyboard.press('Escape')
+    await expectHill(page)
+  })
+
+  test('over an open card, which closes first', async ({ page }) => {
+    test.slow() // a landing under software WebGL
+    await fly(page)
+    await page.keyboard.press('Escape')
+    await openByTerminal(page, 'about', '› AUTOPILOT ENGAGED')
+    await expect(flightHud(page)).toHaveAttribute('data-journey', 'landed', { timeout: 60_000 })
+    await expect(page).toHaveURL(/\/about$/)
+    await openByTerminal(page, 'sky', '› AUTOPILOT ENGAGED')
+    await expectSky(page)
+  })
+
+  test('over a plain page: the plain page', async ({ page }) => {
+    await openHill(page)
+    await page.locator('main a[href="/about"]').first().click()
+    await expect(page).toHaveURL(/\/about$/)
+    await openByTerminal(page, 'sky', '› OPENING /sky')
+    await expect(heading(page)).toBeFocused()
+    await expect(page).toHaveURL(/\/sky$/)
+    await expect(skyHud(page)).toHaveCount(0)
+  })
+
+  test('from the sky to a place, and Back to the sky', async ({ page }) => {
+    test.slow()
+    await openHill(page)
+    await goIn(page)
+    await openByTerminal(page, 'about', '› AUTOPILOT ENGAGED')
+    await expect(flightHud(page)).toHaveAttribute('data-journey', 'landed', { timeout: 60_000 })
+    // The card's entry, the flight's, then the sky's.
+    await page.goBack()
+    await expect(page).toHaveURL(/\/system$/)
+    await page.goBack()
+    await expectSky(page)
+    await page.keyboard.press('Escape')
+    await expectHill(page)
   })
 })

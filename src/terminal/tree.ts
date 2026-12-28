@@ -3,6 +3,7 @@
 import { destinationList, type DestinationLists } from '../lib/destinations.ts'
 import type { MissionProject } from '../lib/missions.ts'
 import { whereIs } from '../lib/where.ts'
+import { SKY } from '../state/start-decision.ts'
 
 export interface Place {
   /** Its address. */
@@ -47,6 +48,7 @@ const ORDER = [
   '/experiments',
   '/extras',
   '/now',
+  SKY,
   '/dev',
 ]
 
@@ -80,6 +82,10 @@ export function buildTree(lists: TreeLists): Tree {
     }
     folder.items.push(place)
   }
+  // Nobody lands there, but it is read and opened like a place (feature 009).
+  const sky = { path: SKY, name: nameOf(SKY), title: 'Tonight’s sky', where: 'the observatory' }
+  places.set(SKY, sky)
+  top.items.push(sky)
   top.items.sort((a, b) => ORDER.indexOf(a.path) - ORDER.indexOf(b.path))
   return { folders, places }
 }

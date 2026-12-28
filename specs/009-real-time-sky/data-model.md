@@ -119,6 +119,7 @@ Two new phases and two new fields. `scene` stays `observatory` in both.
 | `turning` | `leaveSky` (the address left for another page) | `hero`, while hidden |
 | `sky` | `turnBack` | `turning`, `out` |
 | `flying`, `approaching` | `returnToHero({ to: 'sky' })` | `returning`, then `sky` |
+| `returning` | `hillOnly` (the sky's files failed, or the address left: K14, K15) | `returning`, then `hero` |
 | `hero` or `parked`, with a page showing (K6, K8) | `printSky` | `printing`, then `sky`; a paused flight ends |
 | `sky` | `leaveSky` (another page opened) | `hero`, while hidden |
 | `sky` | `continueFlight` (`open /about` in the terminal) | `warping`, as from `hero` |

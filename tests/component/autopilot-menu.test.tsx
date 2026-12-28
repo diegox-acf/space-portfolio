@@ -1,11 +1,10 @@
 import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, test, vi } from 'vitest'
-import type { DestinationEntry } from '../../src/lib/destinations.ts'
-import { AutopilotMenu } from '../../src/universe/system/hud/autopilot.tsx'
+import { AutopilotMenu, type MenuEntry } from '../../src/universe/system/hud/autopilot.tsx'
 
 // contracts/flight-dom.md › Autopilot; FR-021 order, FR-024 at most two choices once open.
-const entries: DestinationEntry[] = [
+const entries: MenuEntry[] = [
   { id: '/about', name: 'About', group: 'About' },
   { id: '/now', name: 'Now', group: 'Now' },
   { id: '/projects/one', name: '[Project 1]', group: 'Projects' },
@@ -16,6 +15,7 @@ const entries: DestinationEntry[] = [
   { id: '/extras/x', name: '[Extra 1]', group: 'Extras' },
   { id: '/dev/null', name: '/dev/null', group: '/dev/null' },
   { id: '/contact', name: 'Contact', group: 'Contact' },
+  { id: '/sky', name: 'Tonight’s sky', group: 'Sky' },
 ]
 
 function setup(props: Partial<Parameters<typeof AutopilotMenu>[0]> = {}) {
@@ -55,6 +55,7 @@ describe('AutopilotMenu', () => {
       'Extras',
       '/dev/null',
       'Contact',
+      'Tonight’s sky',
     ])
     const projects = screen.getByRole('menuitem', { name: /Projects/ })
     expect(projects).toHaveAttribute('aria-haspopup', 'menu')
@@ -75,11 +76,11 @@ describe('AutopilotMenu', () => {
     await user.keyboard('{ArrowDown}')
     expect(screen.getByRole('menuitem', { name: 'Now' })).toHaveFocus()
     await user.keyboard('{End}')
-    expect(screen.getByRole('menuitem', { name: 'Contact' })).toHaveFocus()
+    expect(screen.getByRole('menuitem', { name: 'Tonight’s sky' })).toHaveFocus()
     await user.keyboard('{ArrowDown}')
     expect(about).toHaveFocus()
     await user.keyboard('{ArrowUp}')
-    expect(screen.getByRole('menuitem', { name: 'Contact' })).toHaveFocus()
+    expect(screen.getByRole('menuitem', { name: 'Tonight’s sky' })).toHaveFocus()
     await user.keyboard('{Home}')
     expect(about).toHaveFocus()
   })

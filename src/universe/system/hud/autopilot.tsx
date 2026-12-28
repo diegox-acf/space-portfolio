@@ -7,9 +7,12 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import type { DestinationEntry, DestinationGroup } from '../../../lib/destinations.ts'
 
+/** A place to land at, or tonight's sky, which is on the hill (feature 009, K11). */
+export type MenuEntry = Omit<DestinationEntry, 'group'> & { group: DestinationGroup | 'Sky' }
+
 export interface AutopilotMenuProps {
   open: boolean
-  entries: readonly DestinationEntry[]
+  entries: readonly MenuEntry[]
   coarse: boolean
   /** Bumped when the visitor opened the menu (button or F): focus moves into it. */
   focusRequest: number
@@ -18,13 +21,13 @@ export interface AutopilotMenuProps {
 }
 
 type Item =
-  | { kind: 'leaf'; entry: DestinationEntry }
-  | { kind: 'group'; group: DestinationGroup; entries: DestinationEntry[] }
+  | { kind: 'leaf'; entry: MenuEntry }
+  | { kind: 'group'; group: MenuEntry['group']; entries: MenuEntry[] }
 
 /** Groups shown as submenus; the rest are single destinations. */
-const GROUPS: readonly DestinationGroup[] = ['Projects', 'Experiments', 'Extras']
+const GROUPS: readonly MenuEntry['group'][] = ['Projects', 'Experiments', 'Extras']
 
-function toItems(entries: readonly DestinationEntry[]): Item[] {
+function toItems(entries: readonly MenuEntry[]): Item[] {
   const items: Item[] = []
   for (const entry of entries) {
     if (!GROUPS.includes(entry.group)) {

@@ -83,6 +83,8 @@ export interface JourneyState {
   swapped: () => void
   revealed: () => void
   returnToHero: (options?: { crossfade?: boolean; to?: 'hero' | 'sky' }) => void
+  /** On the way home to the sky, its files failed or the address left: it ends on the hill (K14, K15). */
+  hillOnly: () => void
   /** Arriving at `/` while the flight was parked: the scenes swap while hidden, with no warp. */
   returnHidden: () => void
   park: () => void
@@ -304,6 +306,10 @@ export function createJourneyStore(): JourneyStore {
           homeTo: options?.to ?? 'hero',
           ...calm,
         })
+      },
+
+      hillOnly: () => {
+        if (get().phase === 'returning') set({ homeTo: 'hero' })
       },
 
       returnHidden: () => {

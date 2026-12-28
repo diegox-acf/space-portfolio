@@ -716,6 +716,18 @@ describe("tonight's sky (feature 009, data-model.md › Journey)", () => {
     expect(state().phase).toBe('hero')
   })
 
+  test('its files fail on the way: the trip ends on the hill (K14)', () => {
+    fly()
+    state().returnToHero({ to: 'sky' })
+    state().hillOnly()
+    state().swapped()
+    state().revealed()
+    expect(state()).toMatchObject({ phase: 'hero', homeTo: 'hero' })
+    state().printSky()
+    state().hillOnly()
+    expect(state().homeTo).toBe('sky')
+  })
+
   test('arriving by address, before anything has shown or later (K6, K8)', () => {
     state().printSky(true)
     expect(state()).toMatchObject({ phase: 'printing', scene: 'observatory', printedIn: true })

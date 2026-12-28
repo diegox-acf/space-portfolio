@@ -1337,6 +1337,8 @@
       inset-inline: auto var(--spacing-3);
       top: calc(var(--touch) + var(--spacing-6));
       bottom: auto;
+      /* Every entry shows on a usual window, the last one too (feature 009). */
+      max-height: 75svh;
       width: 18rem;
       border-radius: var(--radius-card);
     }

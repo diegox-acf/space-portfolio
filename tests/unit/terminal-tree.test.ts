@@ -20,6 +20,7 @@ describe('the folders', () => {
       'experiments',
       'extras',
       'now',
+      'sky',
       'dev',
     ])
     expect(names('/dev')).toEqual(['null'])
@@ -31,7 +32,10 @@ describe('the folders', () => {
   })
 
   test('every destination of the site is a place, with its title and where it lives', () => {
-    expect([...tree.places.keys()].sort()).toEqual(destinations.map((d) => d.id).sort())
+    // And tonight's sky, which is a page but no place to land (feature 009).
+    const paths = [...destinations.map((d) => d.id), '/sky']
+    expect([...tree.places.keys()].sort()).toEqual(paths.sort())
+    expect(tree.places.get('/sky')).toMatchObject({ name: 'sky', where: 'the observatory' })
     expect(tree.places.get('/about')).toMatchObject({ title: 'About', where: 'the sun' })
     const first = projects[0]!
     expect(tree.places.get(`/projects/${first.slug}`)).toMatchObject({
@@ -56,7 +60,7 @@ describe('the folders', () => {
       stack: [],
       nowItems: [],
     })
-    expect(names('/', bare)).toEqual(['about', 'contact', 'dev'])
+    expect(names('/', bare)).toEqual(['about', 'contact', 'sky', 'dev'])
     expect([...bare.folders.keys()]).toEqual(['/', '/dev'])
   })
 })

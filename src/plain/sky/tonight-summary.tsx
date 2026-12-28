@@ -9,16 +9,11 @@ import { exactStore } from '../../sky/exact.ts'
 import { afterFirstPaint } from '../after-first-paint.ts'
 import { byDay, titleOf } from '../../sky/words.ts'
 import type { Tonight } from '../../sky/tonight.ts'
+import { workOut } from '../../sky/work-out.ts'
 import { LocationButton } from './location-button.tsx'
 import { TonightText } from './tonight-text.tsx'
 
 export type WorkOut = () => Promise<Tonight>
-
-const workOut: WorkOut = async () => {
-  // The whole module: taken apart here, the build would drop the marker the size check looks for.
-  const sky = await import('../../sky/index.ts')
-  return sky.tonightAt(sky.placeNow(), Date.now())
-}
 
 /** The visitor's own clock; the sky by day is the place's 22:00, and says so. */
 const clock = (time: number) =>

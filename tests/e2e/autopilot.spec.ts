@@ -30,6 +30,7 @@ async function arriveWithin(page: Page, name: string, value: string | null, limi
 
 test('every destination is at most two choices away once the menu is open (FR-024)', async ({
   page,
+  isMobile,
 }) => {
   await flyPaused(page)
   await expect(menu(page)).toBeVisible()
@@ -45,7 +46,13 @@ test('every destination is at most two choices away once the menu is open (FR-02
         names.add((await sub.textContent())!.trim())
     } else names.add((await item.textContent())!.trim())
   }
-  expect([...names].sort()).toEqual(destinations.map((d) => d.name).sort())
+  // The last entry is tonight's sky, which isn't a place to land (feature 009, K11).
+  expect([...names].at(-1)).toBe('Tonight’s sky')
+  if (!isMobile)
+    expect(await page.locator('.autopilot').evaluate((e) => e.scrollHeight - e.clientHeight)).toBe(
+      0,
+    )
+  expect([...names].slice(0, -1).sort()).toEqual(destinations.map((d) => d.name).sort())
 })
 
 test('by mouse: a grouped destination in two clicks, 2–3 s on the dotted path, then the landing', async ({

@@ -81,6 +81,7 @@ src/sky/                            pure, no 3D: shared by the page, the termina
 ├── place.ts, moment.ts             where and when
 ├── exact.ts, ask-location.ts       the visitor's own place for this visit, and the question for it
 ├── tonight.ts, words.ts            what is up, and how it is said
+├── work-out.ts                     loads all this when the page or the terminal needs it
 ├── city.ts                         time zone name → city, for the sign (small, no table)
 └── data/                           stars.ts · figures.ts · zones.ts (generated)
 src/plain/sky/                      tonight-text.tsx, tonight-summary.tsx, location-button.tsx

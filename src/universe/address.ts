@@ -16,6 +16,7 @@ import {
   type Warp,
 } from '../state/journey-store.ts'
 import { modeStore } from '../state/mode-store.ts'
+import { SKY } from '../state/start-decision.ts'
 import { destinationPaths } from '../lib/destinations.ts'
 import { experiments, extras, projects } from '../../content/index.ts'
 import { settle, skyHome, skyLed } from './logic/address.ts'
@@ -42,6 +43,8 @@ export interface Address {
   whenFlying: (run: () => void) => void
   /** The way in to tonight's sky was pressed, and its files are here (feature 009, K1). */
   enterSky: () => void
+  /** From the flight, or an open card, home and into the sky (K11, K17). */
+  flyToSky: () => void
   /** Back to the hill: "Diegox", the observatory or Esc (K2, K3). */
   leaveSky: () => void
   /** Its files didn't come: its page says so (K14). */
@@ -67,6 +70,7 @@ export function useAddress(): Address {
    * - `openedFromFlight`: the open card's entry was pushed from /system, which is right behind it.
    * - `queued`: what waits for free flight (`whenFlying`).
    * - `skyOnHero`: `/sky` was pushed from the hero, which is right behind it.
+   * - `toSky`: `/sky` was pushed for a trip that ends there; any other push of it is a page.
    * - `pendingHill`: the way back was asked for before `/sky` had arrived.
    */
   const route = useRef({
@@ -80,6 +84,7 @@ export function useAddress(): Address {
     openedFromFlight: false,
     queued: null as (() => void) | null,
     skyOnHero: false,
+    toSky: false,
     pendingHill: false,
   })
   useEffect(() => {
@@ -204,7 +209,9 @@ export function useAddress(): Address {
       }
       if (queued.pendingHome) {
         queued.pendingHome = false
-        if (path.current === '/' && !queued.pushPending) state.returnToHero({ crossfade: true })
+        const inTheSky = path.current === SKY
+        if ((inTheSky || path.current === '/') && !queued.pushPending)
+          state.returnToHero({ crossfade: true, to: inTheSky ? 'sky' : 'hero' })
         else if (queued.pushPending) queued.pendingHome = true
         else goHome()
         return true
@@ -217,7 +224,9 @@ export function useAddress(): Address {
         else follow()
         return parks
       }
-      if (path.current !== '/system' && path.current !== '/') {
+      // Launched from the sky, and its own push is still on its way.
+      const leaves = path.current === '/' || (path.current === SKY && queued.pushPending)
+      if (path.current !== '/system' && !leaves) {
         // Another page opened during the warp: park, as rule 16.
         state.park()
         return true
@@ -252,6 +261,19 @@ export function useAddress(): Address {
       if (journey.at !== id) journey.takeOff(id)
     } else if (journey.autopilot.target !== id) journey.fly(id)
   }, [])
+
+  const flyToSky = useCallback(
+    () =>
+      whenFlying(() => {
+        const state = route.current
+        if (state.homeRequested) return
+        state.homeRequested = state.toSky = true
+        // The flight is behind it.
+        state.skyOnHero = false
+        routerRef.current.push(SKY, { scroll: false })
+      }),
+    [whenFlying],
+  )
 
   const enterSky = useCallback(() => {
     // The page may have changed while the files came.
@@ -301,24 +323,30 @@ export function useAddress(): Address {
     (to: string, popped: boolean) => {
       const state = route.current
       const journey = journeyStore().getState()
+      // Where the return ends, if this address is on the hill (rule 10; K11 and K20). A link to the sky
+      // is a page, and so is Back to it over one.
+      const sky = to === SKY && journey.phase !== 'parked' && (popped || state.toSky)
+      const home = sky ? 'sky' : to === '/' ? 'hero' : null
+      if (to === SKY) state.toSky = false
       // Only the last address counts (rule 11); a launch's own push takes nothing back.
       if (popped || to !== '/system') state.queued = null
       // Between the areas, or in the black hole: the journey hears of it now, and the rest waits for
       // the reveal (feature 006, V5 to V8).
       if (onTrip(journey) || journey.phase === 'trapped') {
         const place = popped && PLACES.has(to)
-        state.pendingHome = to === '/'
-        state.pendingPark = to !== '/' && to !== '/system' && !place
+        state.pendingHome = home !== null
+        state.pendingPark = !home && to !== '/system' && !place
         if (place) travel(to)
         else if (popped) journey.takeControl()
-        if (to === '/') warpShared.skip()
-      } else if (to === '/') {
+        if (home) warpShared.skip()
+      } else if (home) {
+        const crossfade = reducedMotion()
         if (journey.phase === 'parked') journey.returnHidden()
         // A card closes first (rule 10).
         else if (atPlace(journey.phase))
-          whenFlying(() => journeyStore().getState().returnToHero({ crossfade: reducedMotion() }))
+          whenFlying(() => journeyStore().getState().returnToHero({ crossfade, to: home }))
         else if (journey.phase === 'warping') state.pendingHome = true
-        else journey.returnToHero({ crossfade: reducedMotion() })
+        else journey.returnToHero({ crossfade, to: home })
       } else if (to === '/system') {
         if (journey.phase === 'parked') {
           // Reached by a link, the entry before this one isn't the hero.
@@ -358,6 +386,8 @@ export function useAddress(): Address {
     state.moving = null
     const journey = journeyStore().getState()
     const { scene, phase } = journey
+    // Another address on the way home to the sky: it isn't wanted any more (K15).
+    if (pathname !== SKY) journey.hillOnly()
     if (scene === 'observatory') {
       // A link to it doesn't have the hero behind it, as far as anyone knows.
       if (pathname === '/sky' && !ours && !popped) state.skyOnHero = false
@@ -385,7 +415,7 @@ export function useAddress(): Address {
           if (previous.phase !== 'parked' || state.at) route.current.backIsHero = false
         }
         // Back or another page while the sky printed in (K15).
-        if (previous.phase === 'printing' && state.phase === 'sky' && path.current !== '/sky') {
+        if (previous.phase === 'printing' && state.phase === 'sky' && path.current !== SKY) {
           if (path.current === '/') state.turnBack()
           else state.leaveSky()
           return
@@ -413,9 +443,21 @@ export function useAddress(): Address {
       whenFlying,
       settled,
       enterSky,
+      flyToSky,
       leaveSky,
       skyFailed,
     }),
-    [goHome, onSwap, onRevealed, push, whenFlying, settled, enterSky, leaveSky, skyFailed],
+    [
+      goHome,
+      onSwap,
+      onRevealed,
+      push,
+      whenFlying,
+      settled,
+      enterSky,
+      flyToSky,
+      leaveSky,
+      skyFailed,
+    ],
   )
 }

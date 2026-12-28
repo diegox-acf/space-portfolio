@@ -123,3 +123,20 @@ test('names listed by Tab: printed with the line, and nothing else changes', () 
   expect(blocks.at(-1)).toMatchObject({ cwd: '/', command: 'cat ap' })
   expect(blocks).toHaveLength(3)
 })
+
+test('what is worked out later goes into its own block (feature 009)', () => {
+  now().ran('date', [text('2026-12-25')])
+  const { id } = now().blocks.at(-1)!
+  now().ran('ls', [])
+  const [, ls] = now().blocks
+  now().fill(id, [text('2026-12-25'), text('Madrid')])
+  expect(now().blocks[0]).toMatchObject({ id, command: 'date', lines: [{}, {}] })
+  expect(now().blocks[1]).toBe(ls)
+  expect(now().filled).toEqual({ id })
+  // Cleared meanwhile: nothing comes back.
+  now().clear()
+  const { filled } = now()
+  now().fill(id, [text('late')])
+  expect(now().blocks).toEqual([])
+  expect(now().filled).toBe(filled)
+})

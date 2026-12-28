@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { rememberPlain } from './support/plain.ts'
 import { expectHill, expectSky, goIn, NIGHT, openHill, sign, skyHud } from './support/sky.ts'
+import { lastBlock, open, run, send, terminal } from './support/terminal.ts'
 import { expect, settled, test } from './support/universe.ts'
 
 // Feature 009, US2: what is up tonight, in words (contracts/tonight.md; FR-027, SC-012).
@@ -208,5 +209,59 @@ test.describe('use my location', () => {
     await button(page).click()
     await expect(page.getByText(/^Tonight’s sky from your location\./)).toBeVisible()
     await nothingLeft()
+  })
+})
+
+test.describe('the terminal (US6, contracts/tonight.md › The terminal)', () => {
+  test.use({ allowedConsoleErrors: [/net::ERR_FAILED|Failed to load|ChunkLoadError/] })
+
+  test('date and cat sky say what the sky says, over the page and in the sky', async ({ page }) => {
+    await rememberPlain(page)
+    await page.goto('/sky')
+    const moon = (await page.locator('.sky-summary').getByText(/% lit/).textContent())!
+    const lit = /[a-z ]+, \d+ % lit/i.exec(moon)![0]
+    await open(page)
+    await run(page, 'date')
+    const block = lastBlock(page)
+    await expect(block).toContainText('2027-01-20')
+    await expect(block).toContainText(new RegExp(`MOON\\s*${lit}`, 'i'))
+    await expect(block).toContainText(/PLANETS\s*[A-Z][a-z]+/)
+    await expect(block).toContainText(/FOR\s*Madrid, now/)
+    await run(page, 'cat sky')
+    await expect(lastBlock(page)).toContainText(new RegExp(`MOON\\s*${lit}`, 'i'))
+    await expect(lastBlock(page)).not.toContainText('2027-01-20')
+    await lastBlock(page).getByRole('button', { name: 'open sky' }).click()
+    await expect(lastBlock(page)).toContainText('› YOU ARE HERE')
+    await expect(terminal(page)).toHaveCount(0)
+  })
+
+  test('the files don’t come: the date alone, and cat sky says so', async ({ page }) => {
+    await rememberPlain(page)
+    await page.route('**/*.js', async (route) => {
+      const response = await route.fetch()
+      if ((await response.text()).includes('sp:sky-tonight')) return route.abort()
+      return route.fulfill({ response })
+    })
+    await page.goto('/about')
+    await open(page)
+    await run(page, 'date')
+    await run(page, 'cat sky')
+    await expect(lastBlock(page)).toContainText('The sky can’t be worked out right now.')
+    await expect(page.locator('.terminal-block').nth(-2)).toHaveText(/2027-01-20$/)
+  })
+
+  test('its lines are in view once they are there', async ({ page }) => {
+    await rememberPlain(page)
+    await page.goto('/about')
+    await open(page)
+    // Enough text to fill the screen.
+    await run(page, 'cat experience')
+    await run(page, 'cat about')
+    const output = page.locator('.terminal-block').first().locator('..')
+    expect(await output.evaluate((box) => box.scrollHeight > box.clientHeight)).toBe(true)
+    await send(page, 'cat sky')
+    const offer = lastBlock(page).getByRole('button', { name: 'open sky' })
+    await expect(offer).toBeInViewport()
+    expect(await violations(page)).toEqual([])
   })
 })

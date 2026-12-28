@@ -77,7 +77,7 @@ Order in the DOM = keyboard order.
       <ul role="menu" aria-label="Projects" hidden>
         <li role="none"><button role="menuitem">[Project 1]</button></li> …
       </ul></li>
-    … Experiments ▸, Experience, Stack, Extras ▸, /dev/null, Contact (FR-021)
+    … Experiments ▸, Experience, Stack, Extras ▸, /dev/null, Contact (FR-021), Tonight’s sky (feature 009)
   </ul>
 </div>
 ```
