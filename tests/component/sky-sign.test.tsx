@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { exactStore, resetExact } from '../../src/sky/exact.ts'
 import { resetJourneyStore } from '../../src/state/journey-store.ts'
 import { resetTerminalStore } from '../../src/state/terminal-store.ts'
 import { SkySign } from '../../src/universe/observatory/sign.tsx'
@@ -50,6 +51,13 @@ afterEach(() => {
 })
 
 describe('the way in', () => {
+  test('after “use my location” it says so', () => {
+    act(() => exactStore.setState({ spot: { lat: 1, lon: 2 } }))
+    expect(sign()).toHaveAccessibleName('Tonight’s sky over your location')
+    act(resetExact)
+    expect(sign()).toHaveAccessibleName('Tonight’s sky over Madrid')
+  })
+
   test('a real link with the city, and nothing downloaded', () => {
     expect(sign()).toHaveAccessibleName('Tonight’s sky over Madrid')
     expect(sign()).toHaveAttribute('href', '/sky')

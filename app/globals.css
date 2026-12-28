@@ -520,7 +520,7 @@
   /* The page at /sky: room for the answer, so what is under it stays in place when it comes. */
   .sky-summary {
     max-width: var(--container-text);
-    min-height: 27rem;
+    min-height: 31rem;
     @variant laptop {
       min-height: 24rem;
     }
@@ -530,6 +530,25 @@
   }
   .sky-stack {
     margin-block-start: var(--spacing-8);
+  }
+  /* "use my location": in the strip and on the page. */
+  .location-button {
+    /* The strip is one row on a laptop; a finger needs more. */
+    min-height: var(--spacing-6);
+    color: var(--color-sun);
+    font-size: var(--text-small);
+    font-weight: var(--font-weight-semibold);
+    text-decoration-line: underline;
+    text-underline-offset: var(--offset-small);
+    white-space: nowrap;
+    cursor: pointer;
+    @media (any-pointer: coarse) {
+      min-height: var(--touch);
+    }
+  }
+  .location-button[aria-busy] {
+    text-decoration-line: none;
+    cursor: default;
   }
   .card-stack {
     display: grid;

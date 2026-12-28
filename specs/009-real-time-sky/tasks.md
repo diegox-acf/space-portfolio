@@ -97,7 +97,7 @@
 - [X] T043 [US4] The places in `src/universe/sky/skills.ts` are typed by the content's list of categories, so a new category without a place doesn't compile; more items than the study's shapes continue the figure (research R14), with a test in `tests/unit/sky-skills.test.ts`
 - [X] T044 [US4] Draw them in `src/universe/sky/paint.ts` (✦ with an ink edge, three sizes, `orange` joins) and add the Skills switch to `hud.tsx`: turning one switch on turns the other off, both may be off (FR-022); the figures are read to screen readers
 - [X] T045 [US4] Quickstart 17 in `tests/e2e/sky-look.spec.ts`; look at it against the study; reviews, fixes, commit
-- [ ] T046 [US4] **Gate:** push with Diego's OK; Diego tries looking around and the skills on the preview
+- [X] T046 [US4] **Gate:** push with Diego's OK; Diego tries looking around and the skills on the preview
 
 **Checkpoint**: the sky is also about Diego.
 
@@ -106,9 +106,9 @@
 **Goal**: exact on request, and nothing leaves the page.
 **Independent test**: quickstart 18 and 19.
 
-- [ ] T047 [P] [US5] Write failing tests in `tests/unit/sky-place.test.ts`, then the exact location in `src/sky/place.ts` (data-model.md › The exact location's states): the permission's state read first (research R13), rough accuracy, the time limit, one question per press, kept for the visit
-- [ ] T048 [US5] Write failing tests in `tests/component/location-button.test.tsx`, then `src/plain/sky/location-button.tsx` in the strip and on the page (contracts/screen.md › "use my location"): every answer and its message, not offered without the browser's support; the sign, the caption and the sky follow
-- [ ] T049 [US5] Quickstart 18 and 19 in `tests/e2e/sky-words.spec.ts`: allow, refuse, ignore, block, with every request, stored value and address recorded (SC-004)
+- [X] T047 [P] [US5] Write failing tests in `tests/unit/sky-place.test.ts`, then the exact location in `src/sky/place.ts` (data-model.md › The exact location's states): the permission's state read first (research R13), rough accuracy, the time limit, one question per press, kept for the visit
+- [X] T048 [US5] Write failing tests in `tests/component/location-button.test.tsx`, then `src/plain/sky/location-button.tsx` in the strip and on the page (contracts/screen.md › "use my location"): every answer and its message, not offered without the browser's support; the sign, the caption and the sky follow
+- [X] T049 [US5] Quickstart 18 and 19 in `tests/e2e/sky-words.spec.ts`: allow, refuse, ignore, block, with every request, stored value and address recorded (SC-004)
 
 **Checkpoint**: exact for those who ask.
 

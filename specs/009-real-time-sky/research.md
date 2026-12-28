@@ -149,7 +149,7 @@ The sign is a normal link to `/sky`. A click with a modifier key is the browser'
 
 **Decision:** the browser's own location request, once per press: rough accuracy, a time limit, and a position up to ten minutes old is fine. The answer goes into a variable in memory and nowhere else. The page's security rules already allow it for the site itself.
 
-**After a refusal** the browser may answer every later press at once with "no". The message then says that it is blocked in the browser. Both answers carry the same error, so the button first asks the browser for the permission's state, which shows no question; where the browser can't tell, it counts as refused.
+**After a refusal** the browser may answer every later press at once with "no". The message then says that it is blocked in the browser. Both answers carry the same error, so the button first asks the browser for the permission's state, which shows no question; where the browser can't tell, it counts as refused. The time limit starts when the visitor has said yes; the question itself may stay open.
 
 **Tests** watch every request, the storage and the address while a made-up position is given.
 

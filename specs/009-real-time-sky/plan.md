@@ -79,6 +79,7 @@ src/sky/                            pure, no 3D: shared by the page, the termina
 ├── bodies.ts                       sun, Moon, planets: direction for a place and a moment
 ├── horizon.ts                      from star positions to directions above the horizon
 ├── place.ts, moment.ts             where and when
+├── exact.ts, ask-location.ts       the visitor's own place for this visit, and the question for it
 ├── tonight.ts, words.ts            what is up, and how it is said
 ├── city.ts                         time zone name → city, for the sign (small, no table)
 └── data/                           stars.ts · figures.ts · zones.ts (generated)

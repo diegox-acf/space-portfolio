@@ -86,9 +86,11 @@
 | Refused | unchanged | "No location, so this stays the sky over Madrid" |
 | Blocked earlier | unchanged | "Your browser blocks the location for this site" |
 | Not found, or 15 s without a position | unchanged | "Your location couldn't be found" |
-| Not answered yet | unchanged | The button reads "waiting for your browser" |
+| Not answered yet | unchanged | The button reads "waiting for your browser" (`aria-busy`). After 15 s a press asks again |
 
 The view keeps its direction when the place changes, unless the visitor's half of the world changes: then it opens anew.
+
+The button is an underlined text button: under the caption on a laptop, beside it on a phone. The message shows below it and is a live region; when the location was allowed, a screen reader hears the new caption there. A message is gone the next time the strip or the page opens.
 
 ## When something fails
 

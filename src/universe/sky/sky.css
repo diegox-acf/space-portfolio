@@ -84,20 +84,55 @@
   .sky-hud[data-journey='printing'] {
     visibility: hidden;
   }
+  /* The button is beside the caption on a phone and under it on a laptop. */
+  .sky-from {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--spacing-3);
+    @variant laptop {
+      flex: 1;
+      min-width: 0;
+      flex-direction: column;
+      flex-wrap: nowrap;
+      align-items: flex-start;
+    }
+  }
   .sky-caption {
+    flex: 1;
     margin: 0;
     max-width: none;
     font-size: var(--text-small);
     font-weight: var(--font-weight-bold);
     line-height: var(--leading-tight);
     @variant laptop {
-      flex: 1;
+      flex: none;
+    }
+  }
+  /* On a phone "waiting for your browser" takes two lines, so nothing moves when it comes. */
+  .sky-from .location-button {
+    max-width: 7.5rem;
+    line-height: var(--leading-tight);
+    text-align: end;
+    white-space: normal;
+    @variant laptop {
+      max-width: none;
+      white-space: nowrap;
+    }
+  }
+  .sky-from .location-note {
+    flex-basis: 100%;
+    margin: 0;
+    font-size: var(--text-label);
+    line-height: var(--leading-tight);
+    @variant laptop {
+      flex-basis: auto;
     }
   }
   .sky-caption small {
     display: block;
     font-size: var(--text-label);
-    font-weight: var(--font-weight-normal);
+    font-weight: var(--font-weight-regular);
   }
   .sky-look {
     flex: none;

@@ -8,8 +8,8 @@ import { moonAt, planetAt, PLANETS, sunAt, type PlanetName } from '../../sky/bod
 import { FIGURES } from '../../sky/data/figures.ts'
 import { STAR_COUNT, STARS } from '../../sky/data/stars.ts'
 import { direction, fromStars, onEquator, unit, type Turn, type Vec } from '../../sky/horizon.ts'
-import { deviceZone } from '../../sky/city.ts'
-import { placeOfZone } from '../../sky/place.ts'
+import { exactStore } from '../../sky/exact.ts'
+import { placeNow } from '../../sky/place.ts'
 import { unpackStars, type StarList } from '../../sky/star-list.ts'
 import { tonightAt } from '../../sky/tonight.ts'
 import { titleOf } from '../../sky/words.ts'
@@ -17,6 +17,7 @@ import type { LayoutName } from '../observatory/places.ts'
 import { STRIP, type Point } from './lens.ts'
 import { wayIn } from '../observatory/way-in.ts'
 import { inTheSky, sight, tellFacing } from './look.ts'
+import { frontOf } from './view.ts'
 import { angleToward, drawMoon } from './moon.ts'
 import { drawNames, figureAt } from './names.ts'
 import {
@@ -196,17 +197,42 @@ export function createSky(canvas: HTMLCanvasElement) {
     pole = direction(0, place.lat)
   }
 
+  /** Works out the place and the time anew. */
+  const workOut = () => {
+    const place = placeNow()
+    skyStore().setState({ tonight: tonightAt(place, Date.now()) })
+    starsAt = bodiesAt = -Infinity
+    return place
+  }
+  const face = (lat: number) => {
+    view.open(lat, wayIn.calm())
+    skills.place(view.front, size.layout)
+  }
+  /**
+   * "use my location": the view stays, unless the other half of the world faces the other way. An answer
+   * during the turn doesn't move it; it opens the right way the next time.
+   */
+  const move = () => {
+    const { lat } = workOut()
+    if (frontOf(lat) !== view.front && inTheSky()) {
+      face(lat)
+      tellFacing(false)
+    }
+    wayIn.wake()
+  }
+  let unfollow = () => {}
+
   return {
     lens,
     view,
 
-    /** Works out the place, the time and the view anew. */
+    /** The place, the time and the view, all anew. */
     open() {
-      const place = placeOfZone(deviceZone())
-      skyStore().setState({ tonight: tonightAt(place, Date.now()), lines: 'figures' })
-      starsAt = bodiesAt = -Infinity
-      view.open(place.lat, wayIn.calm())
-      skills.place(view.front, size.layout)
+      skyStore().setState({ lines: 'figures' })
+      face(workOut().lat)
+      unfollow = exactStore.subscribe((now, before) => {
+        if (now.spot !== before.spot) move()
+      })
     },
 
     /** `width` and `height` place things; the picture is `shown` px wide (research R7). */
@@ -310,6 +336,7 @@ export function createSky(canvas: HTMLCanvasElement) {
 
     /** Nothing of the sky shows: its memory goes back. */
     close() {
+      unfollow()
       canvas.width = canvas.height = 0
       size.width = 0
     },

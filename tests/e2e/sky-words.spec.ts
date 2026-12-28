@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { rememberPlain } from './support/plain.ts'
-import { expectSky, NIGHT, openHill, sign } from './support/sky.ts'
+import { expectHill, expectSky, goIn, NIGHT, openHill, sign, skyHud } from './support/sky.ts'
 import { expect, settled, test } from './support/universe.ts'
 
 // Feature 009, US2: what is up tonight, in words (contracts/tonight.md; FR-027, SC-012).
@@ -73,4 +73,140 @@ test('the sky and the way in pass axe, and say the same as the page', async ({ p
   const words = page.locator('.sky-hud .sr-only').filter({ hasText: 'Constellations' })
   await expect(words.getByRole('heading', { name: 'Constellations' })).toBeAttached()
   await expect(words).toContainText('Orion')
+})
+
+// US5: "use my location" (quickstart 18 and 19; FR-024 to FR-026, SC-004).
+test.describe('use my location', () => {
+  /** Cape Town: the other half of the world, and digits that turn up nowhere else. */
+  const CAPE = { latitude: -33.918273, longitude: 18.423645 }
+  const button = (page: Page) => page.getByRole('button', { name: 'use my location' })
+  /** In the strip: the page under the sky has one too, out of reach. */
+  const inSky = (page: Page) => skyHud(page).getByRole('button', { name: 'use my location' })
+  const caption = (page: Page) => page.locator('.sky-caption')
+
+  /** Everything the page sends, stores, logs or puts in an address from now on. */
+  async function watch(page: Page) {
+    const seen: string[] = []
+    page.on('request', (r) => seen.push(r.url(), r.postData() ?? '', JSON.stringify(r.headers())))
+    page.on('console', (message) => seen.push(message.text()))
+    page.on('pageerror', (error) => seen.push(error.message, error.stack ?? ''))
+    page.on('framenavigated', (frame) => seen.push(frame.url()))
+    return async () => {
+      const kept = await page.evaluate(async () =>
+        JSON.stringify([
+          { ...localStorage },
+          { ...sessionStorage },
+          document.cookie,
+          location.href,
+          history.state,
+          await indexedDB.databases(),
+          await caches.keys(),
+        ]),
+      )
+      expect([...seen, kept].join('\n')).not.toMatch(/33\.9|18\.4|918273|423645/)
+    }
+  }
+
+  test('allowed: the sky, the caption and the sign follow, and it stays for the visit', async ({
+    page,
+    context,
+  }) => {
+    await context.setGeolocation(CAPE)
+    await context.grantPermissions(['geolocation'])
+    await openHill(page)
+    const nothingLeft = await watch(page)
+    await goIn(page)
+    await expect(caption(page)).toContainText('Tonight’s sky from Madrid')
+    expect(await page.getByRole('main').evaluate((e) => e.closest('[inert]') !== null)).toBe(true)
+    await inSky(page).click()
+    await expect(caption(page)).toContainText('Tonight’s sky from your location')
+    // The other half of the world: the sky opens anew, to the north.
+    await expect(page.locator('#sky-facing')).toHaveText(/^Facing north,/)
+    await expect(inSky(page)).toBeFocused()
+
+    await page.keyboard.press('Escape')
+    await expectHill(page)
+    await expect(sign(page)).toHaveText('Tonight’s sky over your location →')
+    await goIn(page)
+    await expect(caption(page)).toContainText('from your location')
+    await nothingLeft()
+
+    // A new visit starts with the guess.
+    await rememberPlain(page)
+    await page.reload()
+    await expect(page.getByText(/^Tonight’s sky from Madrid\./)).toBeVisible()
+    await nothingLeft()
+  })
+
+  test('the view keeps its direction in the same half of the world', async ({ page, context }) => {
+    await context.setGeolocation({ latitude: 59.9, longitude: 10.7 })
+    await context.grantPermissions(['geolocation'])
+    await openHill(page)
+    await goIn(page)
+    await page.getByRole('button', { name: 'Look right' }).click()
+    await page.getByRole('button', { name: 'Look right' }).click()
+    await expect(page.locator('#sky-facing')).toHaveText(/^Facing south-west,/)
+    await inSky(page).click()
+    await expect(caption(page)).toContainText('from your location')
+    // One step on from there, not from where the sky opens.
+    await page.getByRole('button', { name: 'Look right' }).click()
+    await expect(page.locator('#sky-facing')).toHaveText(/^Facing west,/)
+  })
+
+  test('blocked: the guess stays, with a message, and the strip keeps its controls', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      Permissions.prototype.query = () => Promise.resolve({ state: 'denied' } as PermissionStatus)
+    })
+    await openHill(page)
+    await goIn(page)
+    await inSky(page).click()
+    const note = skyHud(page).getByRole('status')
+    await expect(note).toHaveText('Your browser blocks the location for this site')
+    await expect(note).toBeInViewport({ ratio: 1 })
+    await expect(caption(page)).toContainText('from Madrid')
+    for (const control of await page.locator('.sky-strip button, .sky-switch').all())
+      await expect(control).toBeInViewport({ ratio: 1 })
+    expect(await violations(page, 'color-contrast')).toEqual([])
+  })
+
+  test('refused, ignored and not found, on the plain page', async ({ page }) => {
+    await rememberPlain(page)
+    // The browser's question, answered by the test.
+    await page.addInitScript(() => {
+      Permissions.prototype.query = () => Promise.resolve({ state: 'prompt' } as PermissionStatus)
+      Geolocation.prototype.getCurrentPosition = (_, no) =>
+        void Object.assign(window, {
+          say: (code: number) => no!({ code } as GeolocationPositionError),
+        })
+    })
+    await page.goto('/sky')
+    const main = page.getByRole('main')
+    const say = (code: number) =>
+      page.evaluate((c) => (window as unknown as { say: (c: number) => void }).say(c), code)
+    for (const [code, words] of [
+      [1, 'No location, so this stays the sky over Madrid'],
+      [3, 'Your location couldn’t be found'],
+    ] as const) {
+      await button(page).click()
+      await expect(main.getByRole('button', { name: 'waiting for your browser' })).toBeVisible()
+      await say(code)
+      await expect(main.getByRole('status')).toHaveText(words)
+      await expect(button(page)).toBeFocused()
+    }
+    await expect(page.getByText(/^Tonight’s sky from Madrid\./)).toBeVisible()
+    expect(await violations(page)).toEqual([])
+  })
+
+  test('allowed on the plain page: its words follow', async ({ page, context }) => {
+    await context.setGeolocation(CAPE)
+    await context.grantPermissions(['geolocation'])
+    await rememberPlain(page)
+    await page.goto('/sky')
+    const nothingLeft = await watch(page)
+    await button(page).click()
+    await expect(page.getByText(/^Tonight’s sky from your location\./)).toBeVisible()
+    await nothingLeft()
+  })
 })

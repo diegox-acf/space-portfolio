@@ -4,19 +4,20 @@
 // works out; after the first paint the answer for the visitor's city takes its place. The calculation is
 // its own file, so it isn't in the page's first load.
 import { useEffect, useState } from 'react'
+import { useStore } from 'zustand'
+import { exactStore } from '../../sky/exact.ts'
 import { afterFirstPaint } from '../after-first-paint.ts'
 import { byDay, titleOf } from '../../sky/words.ts'
 import type { Tonight } from '../../sky/tonight.ts'
+import { LocationButton } from './location-button.tsx'
 import { TonightText } from './tonight-text.tsx'
 
 export type WorkOut = () => Promise<Tonight>
 
 const workOut: WorkOut = async () => {
-  const [{ placeOfZone, tonightAt }, { deviceZone }] = await Promise.all([
-    import('../../sky/index.ts'),
-    import('../../sky/city.ts'),
-  ])
-  return tonightAt(placeOfZone(deviceZone()), Date.now())
+  // The whole module: taken apart here, the build would drop the marker the size check looks for.
+  const sky = await import('../../sky/index.ts')
+  return sky.tonightAt(sky.placeNow(), Date.now())
 }
 
 /** The visitor's own clock; the sky by day is the place's 22:00, and says so. */
@@ -25,6 +26,8 @@ const clock = (time: number) =>
 
 export function TonightSummary({ load = workOut }: { load?: WorkOut }) {
   const [tonight, setTonight] = useState<Tonight | 'failed' | null>(null)
+  /** Another place is worked out anew. */
+  const spot = useStore(exactStore, (state) => state.spot)
   useEffect(() => {
     let left = false
     const stop = afterFirstPaint(() => {
@@ -37,7 +40,7 @@ export function TonightSummary({ load = workOut }: { load?: WorkOut }) {
       left = true
       stop()
     }
-  }, [load])
+  }, [load, spot])
 
   if (tonight === 'failed')
     return (
@@ -61,6 +64,7 @@ export function TonightSummary({ load = workOut }: { load?: WorkOut }) {
         {titleOf(tonight.place)}.{' '}
         {day ? `${day}.` : `This is the sky at ${clock(tonight.moment.time)}.`}
       </p>
+      <LocationButton place={tonight.place} />
       <TonightText tonight={tonight} />
     </div>
   )

@@ -1,4 +1,5 @@
 // The sky in words (contracts/tonight.md; data-model.md › In words).
+import type { NoLocation } from './exact.ts'
 import type { Place } from './place.ts'
 import type { Moment } from './moment.ts'
 import type { Tonight } from './tonight.ts'
@@ -25,8 +26,15 @@ export const whereIs = ({ az, alt }: { az: number; alt: number }): string =>
   `${heightOf(alt)} in the ${sideOf(az)}`
 
 /** "Tonight's sky from Madrid" */
-export const titleOf = ({ from, name }: Place): string =>
-  `Tonight’s sky from ${from === 'exact' ? 'your location' : name}`
+export const titleOf = ({ name }: Pick<Place, 'name'>): string => `Tonight’s sky from ${name}`
+
+/** Why "use my location" changed nothing. */
+export const noLocation = (no: NoLocation, { name }: Place): string =>
+  no === 'refused'
+    ? `No location, so this stays the sky over ${name}`
+    : no === 'blocked'
+      ? 'Your browser blocks the location for this site'
+      : 'Your location couldn’t be found'
 
 /** What to add by day; nothing at night. */
 export const byDay = ({ why }: Moment): string | null =>
@@ -41,4 +49,4 @@ export const NO_PLANET = 'No planet is up'
 
 /** The terminal's "Madrid, now". */
 export const forWhom = ({ place, moment }: Tonight): string =>
-  `${place.from === 'exact' ? 'your location' : place.name}, ${moment.why === 'now' ? 'now' : 'tonight at 22:00'}`
+  `${place.name}, ${moment.why === 'now' ? 'now' : 'tonight at 22:00'}`

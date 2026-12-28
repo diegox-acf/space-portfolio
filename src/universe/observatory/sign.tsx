@@ -3,7 +3,9 @@
 // The way in to tonight's sky (feature 009, contracts/screen.md › The sign; D-139): a printed sign on a
 // line to the telescope, in its empty place in the hero. The observatory is pressable too.
 import { useEffect, useRef, type MouseEvent } from 'react'
+import { useStore } from 'zustand'
 import { cityOf, deviceZone } from '../../sky/city.ts'
+import { exactStore, YOUR_LOCATION } from '../../sky/exact.ts'
 import { useSkyFiles, skyFiles } from '../sky-files.ts'
 import { follow, placeDome, pointAt, wayIn, type WayInPlace } from './way-in.ts'
 
@@ -21,6 +23,7 @@ const isTheBrowsers = (event: MouseEvent) =>
 
 export function SkySign({ onPress }: SkySignProps) {
   const waiting = useSkyFiles((state) => state.waiting)
+  const exact = useStore(exactStore, (state) => state.spot !== null)
   const sign = useRef<HTMLAnchorElement>(null)
   const line = useRef<SVGSVGElement>(null)
   const dome = useRef<HTMLSpanElement>(null)
@@ -113,7 +116,7 @@ export function SkySign({ onPress }: SkySignProps) {
       >
         {waiting ? 'Loading the sky' : 'Tonight’s sky'}{' '}
         <span>
-          over {cityOf(deviceZone())} <span aria-hidden="true">→</span>
+          over {exact ? YOUR_LOCATION : cityOf(deviceZone())} <span aria-hidden="true">→</span>
         </span>
       </a>
       <svg ref={line} className="sky-sign-line" aria-hidden="true" focusable="false">

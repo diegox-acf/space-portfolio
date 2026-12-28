@@ -5,6 +5,7 @@
 import { useEffect, useRef } from 'react'
 import type { Tonight } from '../../sky/tonight.ts'
 import { byDay, titleOf } from '../../sky/words.ts'
+import { LocationButton } from '../../plain/sky/location-button.tsx'
 import { stack } from '../../../content/stack.ts'
 import { drawCompass } from './compass.ts'
 import { STRIP } from './lens.ts'
@@ -108,9 +109,12 @@ export function SkyStrip({ tonight }: { tonight: Tonight }) {
   const day = byDay(tonight.moment)
   return (
     <section ref={strip} className="sky-strip" aria-label="Sky controls">
-      <p className="sky-caption">
-        {titleOf(tonight.place)} {day && <small>{day}</small>}
-      </p>
+      <div className="sky-from">
+        <p className="sky-caption">
+          {titleOf(tonight.place)} {day && <small>{day}</small>}
+        </p>
+        <LocationButton place={tonight.place} />
+      </div>
       <div className="sky-look" role="group" aria-label="Look around" aria-describedby="sky-facing">
         <Arrow way="left" />
         <canvas ref={compass} aria-hidden="true" width={0} height={0} />

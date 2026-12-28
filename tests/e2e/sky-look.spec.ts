@@ -73,7 +73,7 @@ test.describe('with reduced motion', () => {
     await page.keyboard.press('ArrowUp')
     await expectView(page, { turn: -90, up: 20 })
     // The buttons come after the bar and the sky.
-    for (const name of ['Look left', 'Look right', 'Look up', 'Look down']) {
+    for (const name of ['use my location', 'Look left', 'Look right', 'Look up', 'Look down']) {
       await page.keyboard.press('Tab')
       await expect(page.getByRole('button', { name })).toBeFocused()
     }

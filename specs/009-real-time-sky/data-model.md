@@ -37,9 +37,9 @@ Phase 1 of [plan.md](./plan.md). Values marked "study" are those of the picked r
 
 **Order:** exact, if allowed in this visit; else the zone's city; else Greenwich.
 
-**Kept** in a variable for the visit. Never in storage, an address, a log or a request (FR-025).
+**Kept** in a variable for the visit (`src/sky/exact.ts`). Never in storage, an address, a log or a request (FR-025).
 
-**The exact location's states:** `idle` → `asking` → `on`, or back to `idle` with a reason (`refused`, `blocked`, `failed`, `timeout`). `blocked`: the browser already said no before the press. A second press while asking does nothing. `none` when the browser has no location: the button isn't shown.
+**The exact location's states:** `idle` → `asking` → `on`, or back to `idle` with a reason (`refused`, `blocked`, `failed`, `timeout`). `blocked`: the browser already said no before the press. A second press while asking does nothing for `locationWait`; after that it asks again, because a browser whose question was closed without a choice may never answer (FR-026). Then only the latest question's no counts. After `on`, a later no keeps the place that was given. `none` when the browser has no location: the button isn't shown.
 
 ## Moment (`src/sky/moment.ts`)
 
