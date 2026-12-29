@@ -58,6 +58,7 @@ function returnFocus(opener: HTMLElement | null) {
     nothing ? null : opener,
     document.getElementById('land-title'),
     document.getElementById('flight-area'),
+    document.getElementById('sky-area'),
     nothing ? null : document.querySelector<HTMLElement>('main h1'),
   ].find(reachable)
   if (!target) return

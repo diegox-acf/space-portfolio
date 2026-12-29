@@ -1,4 +1,4 @@
-import type { PlanetId } from '../../src/universe/logic/ephemeris.ts'
+import type { PlanetId } from '../../src/sky/ephemeris.ts'
 
 // research R2: NASA JPL Horizons, heliocentric longitude, ecliptic J2000, degrees.
 export const DATES = ['2010-06-15', '2026-12-23', '2027-07-01', '2030-01-01', '2050-01-01'] as const

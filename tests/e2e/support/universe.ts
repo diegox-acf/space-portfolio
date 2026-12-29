@@ -217,7 +217,7 @@ export async function settled(page: Page): Promise<void> {
 /** Drops the hero canvas's WebGL context, as a GPU reset would (US4). */
 export async function loseContext(page: Page): Promise<void> {
   await page.evaluate(() => {
-    const canvas = document.querySelector('canvas')
+    const canvas = document.querySelector<HTMLCanvasElement>('canvas[data-engine]')
     const gl = canvas?.getContext('webgl2') ?? canvas?.getContext('webgl')
     const ext = gl?.getExtension('WEBGL_lose_context')
     if (!ext) throw new Error('No WebGL context to lose')

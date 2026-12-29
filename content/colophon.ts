@@ -61,6 +61,31 @@ export const colophon: Colophon = {
       ],
     },
     {
+      title: 'Night sky',
+      items: [
+        {
+          label: 'Real',
+          note: 'the stars, the Moon and the planets stand where they are over your city, now or tonight at 22:00',
+        },
+        {
+          label: 'Wikidata',
+          note: 'the positions and the brightness of the stars, public domain',
+          href: 'https://www.wikidata.org',
+        },
+        {
+          label: 'Time zone database',
+          note: 'where the city of your time zone is, public domain',
+          href: 'https://www.iana.org/time-zones',
+        },
+        { label: 'Constellation lines', note: 'are our own drawing between the real stars' },
+        {
+          label: 'Moon and planets',
+          note: 'are drawn larger than life, or you could not see the phase of the Moon',
+        },
+        { label: 'Dark', note: 'always: the sky is drawn without twilight or city lights' },
+      ],
+    },
+    {
       title: 'Credits',
       items: [
         { label: 'Type', note: 'the system fonts of your device' },

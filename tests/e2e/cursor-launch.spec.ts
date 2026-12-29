@@ -419,7 +419,8 @@ test.describe('with a mouse', () => {
     await climbing('returning')
     await untilHero(page)
     await page.clock.runFor(1500)
-    await expectLook(page, 'rocket')
+    // Software WebGL may still be drawing those frames, and the page answers only after them.
+    await expect.poll(() => lookNow(page), { timeout: 30_000 }).toBe('rocket')
   })
 })
 

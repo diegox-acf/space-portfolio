@@ -4,7 +4,7 @@
 
 | Layer | What it is | Who it serves |
 |---|---|---|
-| **Observatory** (landing) | A night hill with a small observatory dome. Above it hangs the **black hole**, eating the name **DIEGO✦**. Drag to look around the visitor's real night sky, where Diego's skills form constellations. A cartoon. | Everyone. Calm, readable, a strong first impression. |
+| **Observatory** (landing) | A night hill with a small observatory dome. Above it hangs the **black hole**, eating the name **DIEGO✦**. A sign at the telescope leads to **tonight's sky**, a screen of its own with the visitor's real night sky, where Diego's skills form constellations ([D-138](../decisions.md)). The hill is a cartoon; the sky is right. | Everyone. Calm, readable, a strong first impression. |
 | **Solar system** (playable) | After **▶ Launch**, the real solar system in the retro-poster style ([D-084](../decisions.md)). You fly a ship from Earth; Diego's work lives on real bodies, and his projects are space missions. Landing swoops the camera into orbit and opens a card. | Visitors who want to explore and play. |
 
 Two more ways in, always available:
@@ -36,6 +36,7 @@ Two more ways in, always available:
 
 | Object | Content | URL | Notes |
 |---|---|---|---|
+| The Observatory's telescope | Tonight's real sky where the visitor is, and the stack as constellations | `/sky` | Not in the solar system: from the flight, the way there is the way back to the hill ([D-138](../decisions.md)). |
 | Sun | About: full name, bio, the mission patch, links | `/about` | Fly into the light to read about Diego. |
 | Earth | Contact: email, social links | `/contact` | Home: the flight starts beside it, so the most important action is never far. Clicking email plays a small "transmission" animation. |
 | Space station | Experience as a mission log; each of the 5 roles is a docked module with a mission patch (company, dates, what shipped) | `/experience` | Low Earth orbit at 51.6°, like the ISS. One destination; the card steps through the modules. |
@@ -55,7 +56,7 @@ Free flight without a card is `/system`.
 Grouped so 20+ destinations never become one long list. Scenery and Planet 404 are never listed.
 
 ```
-About · Now · Projects ▸ 6 · Experiments ▸ 4 · Experience · Stack · Extras ▸ 4 · /dev/null · Contact
+About · Now · Projects ▸ 6 · Experiments ▸ 4 · Experience · Stack · Extras ▸ 4 · /dev/null · Contact · Tonight's sky
 ```
 
 ## Metaphor rules

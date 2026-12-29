@@ -22,8 +22,8 @@ Every model is generated in TypeScript from primitives and simple procedural geo
 | Comet (/now) | The hero's asteroid ([D-125](../decisions.md)): its rock with a thick ink outline, and its trail of three tapered bands (`orange` with an ink edge, `sun`, `cream`) as nested cones in one mesh that points away from the sun ([D-126](../decisions.md)) | < 2k |
 | Observatory | Hill (flattened half ellipsoids with a rim-lit edge), dome (half sphere + slit), door and windows, telescope (a refractor of cylinders: tube, dew shield, rings, focuser and eyepiece, merged by material) ([D-055](../decisions.md), [D-068](../decisions.md)); radio mast with a `red` light and radio dish aimed at the black hole, merged by material ([D-063](../decisions.md)) | 7.5k |
 | Stars | `Points` (one draw call per field) | – |
-| Hero sky placeholders ([D-071](../decisions.md)) | Two constellations (`LineSegments` + small star discs) and three small planets (toon spheres with latitude bands or craters, ink hulls; one with two rings), far away. Feature 09 replaces them with the real sky | ~3k |
-| Skill constellations (Observatory) | `Points` for the skill stars (size by tier) + `LineSegments` for the `orange` joins; labels are DOM | – |
+| Hero sky placeholders ([D-071](../decisions.md)) | Two constellations (`LineSegments` + small star discs) and three small planets (toon spheres with latitude bands or craters, ink hulls; one with two rings), far away. They stay; the real sky has its own screen ([D-138](../decisions.md)) | ~3k |
+| The real sky (Sky, [D-143](../decisions.md)) | Not 3D: stars, constellation lines, Moon, planets, names and the skill constellations (✦ sized by tier, `orange` joins) are drawn on a 2D canvas behind the hill | – |
 | Orbit lines | One thin line per orbit: the real ellipse drawn through the log scale, faint `cream` | – |
 | Kuiper belt | `InstancedMesh` of the asteroid variants past Neptune | as the asteroids |
 | Planet 404 (Planet Nine, [D-086](../decisions.md)) | Lumpy sphere + little flag | 1k |
@@ -43,7 +43,8 @@ Only one scene is mounted at a time; the other is disposed (geometries, material
 
 | Scene | Contents | Camera |
 |---|---|---|
-| **Observatory** | Hill, dome, sky gradient, stars (real-time sky, feature 09), skill constellations, black hole, name letters | Fixed, looking up; parallax nudge; limited drag to look around |
+| **Observatory** | Hill, dome, sky gradient, made-up stars, black hole, name letters | Fixed, looking up; parallax nudge; limited drag |
+| **Sky** (feature 09, [D-138](../decisions.md)): a second area of the Observatory, not a scene of its own ([D-143](../decisions.md)) | The visitor's real stars, Moon and planets, real and skill constellations, and the Observatory's hill with the dome, mast and dish, which stays in place | Turns all the way round and up to the top of the sky; about 120° wide on a laptop, 50° on a phone ([D-139](../decisions.md)). The black hole and the made-up stars show with it only during the turn ([D-140](../decisions.md)) |
 | **System** | The real solar system ([D-084](../decisions.md)): the sun, planets, moons, Earth with the station and satellites, mission craft, both belts, the comet, probes, the far black hole, static star field, ship | Three flight cameras: top-down, chase, high chase ([D-073](../decisions.md)); orbit camera (landed); autopilot paths stepped by the frame driver with token easings ([D-080](../decisions.md)); swoops |
 
 ## Layout

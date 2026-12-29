@@ -15,6 +15,7 @@ const expected = [
   '/now',
   '/dev/null',
   '/contact',
+  '/sky',
   '/system',
   '/colophon',
 ]

@@ -31,7 +31,7 @@ Ideas and tools we postponed, with the reason, so they are not lost. Moving an i
 
 ## "My sky": the sky over La Paz
 
-- **What:** a switch in the Observatory between the visitor's sky and Diego's sky over La Paz, Bolivia, at the same moment. If it is daytime there, it follows the same rule as [feature 09](features/09-real-time-sky.md) and shows tonight at 22:00.
+- **What:** a switch on the sky's screen between the visitor's sky and Diego's sky over La Paz, Bolivia, at the same moment. If it is daytime there, it follows the same rule as [feature 09](features/09-real-time-sky.md) and shows tonight at 22:00.
 - **Would add:** something personal (Diego loves astronomy), and a southern sky most northern visitors have never seen: the Southern Cross, Alpha Centauri, the Magellanic Clouds.
 - **Needs:** feature 09 first. The sky is already computed for any location, so this adds a fixed location, a switch and a caption. The star file must cover the whole southern sky.
 - **Why not in v1:** it keeps feature 09 small.
@@ -49,4 +49,4 @@ Ideas and tools we postponed, with the reason, so they are not lost. Moving an i
 - **Photo mode:** a button to screenshot your ship.
 - **Translations (Spanish):** English only for v1.
 - **Look-alike web font for font A** (e.g. Selawik) for the identical look on every platform: default is the system stack; revisit after the first deploy.
-- **Pause button for the words beside the black hole and the comet's trail:** they move for as long as the card is open, and only reduced motion stops them (WCAG 2.2.2, from feature 06's accessibility review; the trail since [D-125](decisions.md)). Offered to Diego 2026-12-26, not decided yet. The Settings menu of feature 08 has the reduced-motion switch and opens over a card, but it only helps with a mouse: a phone has no Settings, and with a card open the keyboard can't reach it.
+- **Pause button for the words beside the black hole and the comet's trail:** they move for as long as the card is open, and only reduced motion stops them (WCAG 2.2.2, from feature 06's accessibility review; the trail since [D-125](decisions.md)). Offered to Diego 2026-12-26, not decided yet. The Settings menu of feature 08 has the reduced-motion switch and opens over a card, but it only helps with a mouse: a phone has no Settings, and with a card open the keyboard can't reach it. The twinkling stars of `/sky` (feature 09) belong to the same question: they are slight, and there too only reduced motion stops them.

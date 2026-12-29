@@ -22,6 +22,7 @@ const MODULES: Record<string, () => Promise<Module>> = {
   '/now': () => import('../../app/now/page.tsx'),
   '/dev/null': () => import('../../app/dev/null/page.tsx'),
   '/contact': () => import('../../app/contact/page.tsx'),
+  '/sky': () => import('../../app/sky/page.tsx'),
   '/system': () => import('../../app/system/page.tsx'),
   '/colophon': () => import('../../app/colophon/page.tsx'),
   '/projects/': () => import('../../app/projects/[slug]/page.tsx'),
@@ -40,8 +41,8 @@ const titleFor = (path: string, title: string) => (path === '/' ? pageTitle() : 
 
 describe('every page has its full metadata (FR-023)', () => {
   test('the page list covers every kind of page', () => {
-    // Home, About, Experience, Stack, Now, /dev/null, Contact, Map and Colophon, plus one per item.
-    expect(sitePages.length).toBe(9 + projects.length + experiments.length + extras.length)
+    // Home, About, Experience, Stack, Now, /dev/null, Contact, Tonight’s sky, Map and Colophon, plus one per item.
+    expect(sitePages.length).toBe(10 + projects.length + experiments.length + extras.length)
   })
 
   for (const { path, title } of sitePages) {

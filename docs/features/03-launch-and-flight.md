@@ -28,7 +28,7 @@ The playable layer: warp from the Observatory into a small retro-poster solar sy
 - All objects from [experience/concept-and-map.md](../experience/concept-and-map.md), positioned from content (date → orbit order, scope → size).
 - Planets orbit slowly and spin; asteroids tumble; station lights blink; probes drift. Time is scaled so a full orbit takes minutes, not seconds: about 2 minutes for the innermost planet, longer further out. Every visit starts from the same layout, and the autopilot follows a moving planet ([D-078](../decisions.md)).
 - Objects owned by later features (nebula 07, black hole destination 06, Planet 404 11) appear here as simple placeholders until their feature lands.
-- Background: a static star field (the real-time sky is only in the Observatory).
+- Background: a static star field (the real-time sky is only at `/sky`, [D-138](../decisions.md)).
 
 **The ship**
 - The **V2 retro rocket** (cream body, red fins, teal window), the same design as the ship cursor (feature 08).
@@ -51,7 +51,7 @@ The playable layer: warp from the Observatory into a small retro-poster solar sy
 | Observatory | HUD button | HUD button |
 
 **Autopilot**
-- A grouped menu: About · Now · Projects ▸ 6 · Experiments ▸ 4 · Experience · Stack · Extras ▸ 4 · /dev/null · Contact.
+- A grouped menu: About · Now · Projects ▸ 6 · Experiments ▸ 4 · Experience · Stack · Extras ▸ 4 · /dev/null · Contact · Tonight's sky, which flies home to the hill and into the sky (feature 09, [D-138](../decisions.md)).
 - Choosing a destination draws a dotted flight path, then flies the ship along it with a GSAP camera flight (2–3 s), ending beside it with the land prompt (the landing comes with feature 04). The ship keeps pace with the destination until the visitor steers; the prompt's Land button works on every device, and E lands from the keyboard (D-083).
 - A click (laptop) or a second tap (phone) on a destination in view starts the autopilot too; a flight key, steering or Boost during the flight hands the ship back ([D-077](../decisions.md)).
 - **Land until feature 04 ([D-076](../decisions.md)):** E or the Land button opens the destination's plain page with the S3 poster swap, without changing the remembered choice.

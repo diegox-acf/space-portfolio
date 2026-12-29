@@ -20,8 +20,8 @@ import {
   type ModeState,
   type UniverseStatus,
 } from '../state/mode-store.ts'
-import { useJourney } from '../state/journey-store.ts'
-import { decideStart, isArrivable } from '../state/start-decision.ts'
+import { inSky, useJourney } from '../state/journey-store.ts'
+import { decideStart, isArrivable, SKY } from '../state/start-decision.ts'
 import { startTier, type Capability } from '../state/tier.ts'
 import type { UniverseModule, UniverseProps } from '../state/universe-types.ts'
 import { readViewChoice, visit } from '../state/view-choice.ts'
@@ -98,8 +98,10 @@ export function UniverseGate({
   const scene = useJourney((state) => state.scene)
   const phase = useJourney((state) => state.phase)
   const area = useJourney((state) => state.area)
+  const sky = useJourney(inSky)
   const pathname = usePathname()
   const arriving = useMode((state) => state.arrival !== null)
+  const toSky = useMode((state) => state.arrival?.path === SKY)
   usePageWins(pathname)
 
   useEffect(() => {
@@ -125,7 +127,9 @@ export function UniverseGate({
       const onProgress: ModeState['setProgress'] = (progress) => {
         if (!current.signal.aborted) store.getState().setProgress(progress)
       }
-      const arriving = store.getState().arrival !== null
+      // The sky is on the hill: the System's files can wait.
+      const { arrival } = store.getState()
+      const arriving = arrival !== null && arrival.path !== SKY
       load({ signal: current.signal, onProgress, arriving })
         .then((module) => {
           if (!current.signal.aborted && !disposed) setScene(() => module.Universe)
@@ -224,6 +228,7 @@ export function UniverseGate({
     arriving ||
     phase === 'warping' ||
     phase === 'returning' ||
+    sky ||
     (scene === 'system' && phase !== 'parked')
   return (
     // Hidden, not unmounted, on other routes: coming back doesn't reload it (research R9). Fixed
@@ -233,8 +238,9 @@ export function UniverseGate({
       aria-hidden="true"
       hidden={!shown}
       data-arriving={arriving ? '' : undefined}
-      data-scene={arriving ? 'system' : scene}
+      data-scene={toSky ? 'observatory' : arriving ? 'system' : scene}
       data-journey={phase}
+      data-sky={toSky || (sky && phase !== 'turning') ? '' : undefined}
       data-area={arriving ? undefined : area}
     >
       <Scene tier={tier} onFirstFrame={onFirstFrame} onFail={onFail} />

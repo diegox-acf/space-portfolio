@@ -1,0 +1,55 @@
+UMa|Ursa Major|α β γ δ ε ζ η; δ α
+UMi|Ursa Minor|α δ ε ζ β γ η ζ
+Cas|Cassiopeia|β α γ δ ε
+Cep|Cepheus|α β γ ι ζ α; β ι
+Dra|Draco|λ κ α ι θ η ζ φ δ ξ γ β ν ξ
+Ori|Orion|α γ δ β κ ζ α; δ ε ζ; γ λ α
+Tau|Taurus|ζ α γ δ ε β; γ λ ξ
+Gem|Gemini|α τ ε μ η; β υ δ ζ γ; τ υ
+CMa|Canis Major|β α δ ε; δ η
+CMi|Canis Minor|α β
+Leo|Leo|ε μ ζ γ η α θ β δ γ; δ θ
+Vir|Virgo|β η γ θ α ζ δ γ; δ ε
+Boo|Boötes|α ε δ β γ ρ α; ζ α η
+CrB|Corona Borealis|θ β α γ δ ε
+Her|Hercules|π η ζ ε π; ζ β γ; ε δ
+Lyr|Lyra|α ζ β γ ζ
+Cyg|Cygnus|α γ β; ζ ε γ δ ι κ
+Aql|Aquila|γ α β; α δ λ; ζ δ; δ η θ
+Del|Delphinus|ε β α γ δ β
+Sge|Sagitta|γ δ α; δ β
+Peg|Pegasus|α β And.α γ α; α ζ θ ε; β η
+And|Andromeda|α δ β γ; β μ ν
+Per|Perseus|η γ α δ ε ξ ζ; α β ρ
+Aur|Auriga|α β θ Tau.β ι α
+Ari|Aries|α β γ
+Tri|Triangulum|α β γ α
+Psc|Pisces|γ θ ι λ κ γ; ι ω δ ε ν α ο η
+Cnc|Cancer|α δ γ ι; δ β
+Cet|Cetus|α γ δ ζ τ β ι η θ ζ
+Aqr|Aquarius|ε β α γ ζ η; α θ λ τ δ
+Cap|Capricornus|α β ψ ω ζ δ γ ι θ α
+Sgr|Sagittarius|ε δ γ ε ζ φ δ λ φ σ τ ζ
+Sco|Scorpius|β δ π ρ; δ σ α τ ε μ ζ η θ ι κ λ
+Lib|Libra|γ β α σ
+Oph|Ophiuchus|α κ δ ε ζ η β α
+Ser|Serpens|κ β γ κ; β δ α ε μ
+Cru|Crux|α γ; β δ
+Cen|Centaurus|α β ε ζ μ ν θ; ν ι; ε γ δ
+Lup|Lupus|ζ α β δ γ η
+Car|Carina|α χ ε ι υ θ ω β
+Vel|Vela|γ δ κ φ μ ψ λ γ
+Pup|Puppis|ρ ζ σ π ξ ρ; π ν τ
+Gru|Grus|γ δ β ε ζ; δ α β
+Phe|Phoenix|ε α β γ δ ζ β
+Eri|Eridanus|β ν ο γ π δ ε η τ4 τ5 τ6 υ4 θ ι κ φ χ α
+PsA|Piscis Austrinus|α ε μ ι β γ δ α
+Pav|Pavo|α β ε ζ; β δ
+TrA|Triangulum Australe|α β γ α
+Crv|Corvus|α ε β δ γ ε
+Hya|Hydra|σ δ ε ζ η σ; ζ θ ι α υ1 λ μ ν ξ β γ π
+Lep|Lepus|μ α β ε μ; β γ δ α; α ζ η
+Col|Columba|ε α β γ
+Ara|Ara|α β γ δ η ζ ε α
+CVn|Canes Venatici|α β
+Hyi|Hydrus|α β γ α

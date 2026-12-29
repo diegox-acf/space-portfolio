@@ -1,7 +1,12 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, test } from 'vitest'
 import { resetJourneyStorageMemory } from '../../src/state/journey-storage.ts'
-import { createJourneyStore, onTrip, type JourneyStore } from '../../src/state/journey-store.ts'
+import {
+  createJourneyStore,
+  inSky,
+  onTrip,
+  type JourneyStore,
+} from '../../src/state/journey-store.ts'
 
 // data-model.md › Journey: phases, transitions and what is remembered.
 let store: JourneyStore
@@ -635,5 +640,141 @@ describe('the black hole’s area', () => {
     state().sent()
     state().released()
     expect(state()).toMatchObject({ phase: 'flying', autopilot: { target: A } })
+  })
+})
+
+describe("tonight's sky (feature 009, data-model.md › Journey)", () => {
+  const enter = () => {
+    state().turnIn()
+    state().turned()
+  }
+
+  test('there and back; the scene stays the Observatory', () => {
+    state().turnIn()
+    expect(state()).toMatchObject({ phase: 'turning', turn: 'in', scene: 'observatory' })
+    state().turned()
+    expect(state()).toMatchObject({ phase: 'sky', turn: null, scene: 'observatory' })
+    state().turnBack()
+    expect(state()).toMatchObject({ phase: 'turning', turn: 'out' })
+    state().turned()
+    expect(state()).toMatchObject({ phase: 'hero', turn: null })
+  })
+
+  test('turned round in the middle, both ways', () => {
+    state().turnIn()
+    state().turnBack()
+    expect(state().turn).toBe('out')
+    state().turnIn()
+    expect(state().turn).toBe('in')
+    state().turnBack()
+    state().turned()
+    expect(state().phase).toBe('hero')
+  })
+
+  test('nothing else starts there: no launch, landing, park or return', () => {
+    for (const reach of [() => state().turnIn(), () => state().turned()]) {
+      reach()
+      const { phase } = state()
+      state().launch()
+      state().park()
+      state().land('/contact')
+      state().fly('/contact')
+      state().returnToHero()
+      state().returnHidden()
+      state().printIn(null)
+      expect(state().phase).toBe(phase)
+    }
+    state().turnIn()
+    expect(state().phase).toBe('sky')
+  })
+
+  test('no turn from the flight or a warp', () => {
+    state().launch()
+    state().turnIn()
+    expect(state().phase).toBe('warping')
+    state().swapped()
+    state().revealed()
+    state().turnIn()
+    state().turnBack()
+    state().turned()
+    expect(state().phase).toBe('flying')
+  })
+
+  test('the trip home can end in the sky, and the next one ends on the hill again (K11)', () => {
+    fly()
+    state().returnToHero({ to: 'sky' })
+    expect(state()).toMatchObject({ phase: 'returning', homeTo: 'sky' })
+    state().swapped()
+    state().revealed()
+    expect(state()).toMatchObject({ phase: 'sky', homeTo: 'hero', scene: 'observatory' })
+    state().turnBack()
+    state().turned()
+    fly()
+    state().returnToHero()
+    state().swapped()
+    state().revealed()
+    expect(state().phase).toBe('hero')
+  })
+
+  test('its files fail on the way: the trip ends on the hill (K14)', () => {
+    fly()
+    state().returnToHero({ to: 'sky' })
+    state().hillOnly()
+    state().swapped()
+    state().revealed()
+    expect(state()).toMatchObject({ phase: 'hero', homeTo: 'hero' })
+    state().printSky()
+    state().hillOnly()
+    expect(state().homeTo).toBe('sky')
+  })
+
+  test('arriving by address, before anything has shown or later (K6, K8)', () => {
+    state().printSky(true)
+    expect(state()).toMatchObject({ phase: 'printing', scene: 'observatory', printedIn: true })
+    expect(inSky(state())).toBe(true)
+    state().printed()
+    expect(state()).toMatchObject({ phase: 'sky', homeTo: 'hero' })
+    state().leaveSky()
+    state().printSky()
+    state().printed()
+    expect(state().phase).toBe('sky')
+  })
+
+  test('from a paused flight the flight ends', () => {
+    fly()
+    state().land('/contact')
+    state().touchDown()
+    state().park()
+    state().printSky()
+    expect(state()).toMatchObject({ at: null, parkedFrom: null, scene: 'observatory' })
+    state().printed()
+    expect(state().phase).toBe('sky')
+  })
+
+  test('another page opened: the hill is back, also from the middle of the turn', () => {
+    state().turnIn()
+    state().leaveSky()
+    expect(state()).toMatchObject({ phase: 'hero', turn: null })
+    enter()
+    state().leaveSky()
+    expect(state().phase).toBe('hero')
+    state().printSky()
+    state().leaveSky()
+    expect(state()).toMatchObject({ phase: 'hero', homeTo: 'hero' })
+    fly()
+    state().leaveSky()
+    expect(state().phase).toBe('flying')
+  })
+
+  test('open /about in the terminal flies there, as from the hero', () => {
+    enter()
+    state().continueFlight('/about')
+    expect(state()).toMatchObject({ phase: 'warping', continueTo: '/about' })
+  })
+
+  test('a failure resets it', () => {
+    state().turnIn()
+    state().reset()
+    expect(state()).toMatchObject({ phase: 'hero', turn: null, homeTo: 'hero' })
   })
 })

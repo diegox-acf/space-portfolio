@@ -72,6 +72,20 @@ describe('followJourney', () => {
     expect(facts().ship).toBe(false)
   })
 
+  test('the sky: no ship and no hole, so the pointer is the rocket everywhere (feature 009, D-139)', () => {
+    const hole = { x: 1, y: 2, r: 3 } as unknown as Parameters<typeof pullPointer>[0]
+    pullPointer(hole)
+    expect(facts().hole).toBe(hole)
+    for (const next of [journey().turnIn, journey().turned, journey().turnBack]) {
+      next()
+      pullPointer(hole)
+      expect(facts()).toMatchObject({ ship: false, warp: false, hole: null })
+    }
+    journey().turned()
+    pullPointer(hole)
+    expect(facts().hole).toBe(hole)
+  })
+
   test('every change of the flight makes the pointer look again: a prompt under a still mouse', () => {
     launch()
     const heard = vi.fn()

@@ -22,10 +22,14 @@ export function printGrid(width: number, height: number) {
   return { cell, columns: Math.ceil(width / cell) + 1, rows: Math.ceil(height / cell) + 1 }
 }
 
-/** Draws the scene through the dots at `p`; with `fade` (reduced motion) it only fades in. */
+/**
+ * Draws the scene through the dots at `p`; with `fade` (reduced motion) it only fades in. `behind` is
+ * what lies under the 3D: tonight's sky (feature 009).
+ */
 export function drawPrintIn(
   canvas: HTMLCanvasElement,
   scene: HTMLCanvasElement,
+  behind: HTMLCanvasElement | null,
   p: number,
   fade: boolean,
 ) {
@@ -56,7 +60,9 @@ export function drawPrintIn(
   sky.addColorStop(1, palette.horizon)
   ctx.fillStyle = sky
   ctx.fillRect(0, 0, width, height)
-  ctx.drawImage(scene, 0, 0, width, height)
+  // An empty canvas can't be copied: on the hill the sky's has no size.
+  for (const layer of [behind, scene])
+    if (layer && layer.width > 0) ctx.drawImage(layer, 0, 0, width, height)
   ctx.restore()
 }
 

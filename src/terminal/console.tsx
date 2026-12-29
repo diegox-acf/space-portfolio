@@ -29,6 +29,7 @@ import {
 import { motion } from '../../tokens/generated/tokens.ts'
 import { terminal } from '../../tokens/generated/terminal.ts'
 import { nowRead } from '../lib/now-read.ts'
+import { workOut } from '../sky/work-out.ts'
 import { record } from '../state/seen-now.ts'
 import { onReducedMotionChange, reducedMotion } from '../plain/motion-preference.ts'
 import type { ConsoleProps } from '../plain/terminal-host.tsx'
@@ -57,6 +58,8 @@ const tree = buildTree({ projects, experiments, extras, roles, stack, nowItems }
 const LISTED = '\n'
 
 const COARSE = '(pointer: coarse)'
+/** How long tonight's sky may take before the text says that it can't be worked out, in ms. */
+const SKY_WAIT = 15_000
 const touch = () => window.matchMedia(COARSE).matches
 
 const inFolder = (path: string) =>
@@ -73,7 +76,7 @@ const ONLY_FINISH = ['Enter', ' ', 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown']
 
 export function Console({ phase, here, onExit, onGone, onTravel }: ConsoleProps) {
   const [session] = useState(visitSession)
-  const { cwd, blocks, position, lastRead } = useStore(session)
+  const { cwd, blocks, position, lastRead, filled } = useStore(session)
   const phone = !useMedia(terminal.laptop)
   const coarse = useMedia(COARSE)
   const still = useSyncExternalStore(onReducedMotionChange, reducedMotion)
@@ -95,6 +98,7 @@ export function Console({ phase, here, onExit, onGone, onTravel }: ConsoleProps)
   )
   const { columns, more, room, turn } = useScreen(output, probe, {
     last: blocks.at(-1)?.id,
+    filled,
     step: boot.step + show.step,
     phone,
     feeds: show.upTo?.feed !== undefined,
@@ -176,8 +180,8 @@ export function Console({ phase, here, onExit, onGone, onTravel }: ConsoleProps)
   const execute = useCallback(
     (command: string): boolean => {
       if (leaving.current) return false
-      const { history, cwd: folder, ran, goTo, read, clear } = session.getState()
-      const { lines, effect } = run(command, {
+      const { history, cwd: folder, ran, fill, goTo, read, clear } = session.getState()
+      const { lines, effect, tonight } = run(command, {
         tree,
         cwd: folder,
         touch: coarse,
@@ -186,6 +190,15 @@ export function Console({ phase, here, onExit, onGone, onTravel }: ConsoleProps)
         here: host.current.here(),
       })
       ran(command, lines)
+      if (tonight) {
+        const { id } = session.getState().blocks.at(-1)!
+        const without = () => fill(id, tonight(null))
+        // A file that never comes doesn't leave it empty; one that is late still counts.
+        const late = setTimeout(without, SKY_WAIT)
+        void workOut()
+          .then((sky) => fill(id, tonight(sky)), without)
+          .finally(() => clearTimeout(late))
+      }
       stop()
       setCommands((count) => count + 1)
       setSaid(outcome(effect))

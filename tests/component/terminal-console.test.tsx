@@ -7,12 +7,16 @@ import { NOW_KEY, readSeen, resetSeenMemory } from '../../src/state/seen-now.ts'
 import { Console } from '../../src/terminal/console.tsx'
 import { text, type Part } from '../../src/terminal/lines.ts'
 import { resetVisitSession, visitSession } from '../../src/terminal/session.ts'
+import { placeOfZone } from '../../src/sky/place.ts'
+import { tonightAt, type Tonight } from '../../src/sky/tonight.ts'
 import { terminal } from '../../tokens/generated/terminal.ts'
 
 // contracts/terminal-dom.md and contracts/shell.md › Keys, Boot log. What needs real sizes (columns,
 // scrolling, both layouts) is in tests/e2e/terminal.spec.ts.
 vi.mock('../../content/now.ts', () => import('../fixtures/now-shipped.ts'))
 vi.mock('next/navigation', () => ({ usePathname: () => '/about', useRouter: () => ({}) }))
+const workOut = vi.hoisted(() => vi.fn<() => Promise<Tonight>>())
+vi.mock('../../src/sky/work-out.ts', () => ({ workOut }))
 
 let device = { laptop: true, touch: false, reduce: true }
 const listeners = new Set<() => void>()
@@ -68,6 +72,7 @@ beforeEach(() => {
   // The preference keeps its first query for the whole page.
   document.documentElement.dataset.motion = 'reduce'
   resetVisitSession()
+  workOut.mockReset().mockReturnValue(new Promise(() => {}))
   intoView.mockReset()
   onExit.mockReset()
   onGone.mockReset()
@@ -1142,5 +1147,70 @@ describe('Tab', () => {
     await userEvent.keyboard('{Shift>}{Tab}{/Shift}')
     expect(output()).toHaveFocus()
     expect(line()).toHaveValue('who')
+  })
+})
+
+describe('tonight’s sky (feature 009, contracts/tonight.md › The terminal)', () => {
+  /** A clear winter night in Madrid. */
+  const sky = tonightAt(placeOfZone('Europe/Madrid'), Date.parse('2027-01-20T21:00:00Z'))
+
+  test('date: the date at once, the sky in the same block when it is there', async () => {
+    let arrive = (_: Tonight) => {}
+    workOut.mockReturnValue(new Promise((resolve) => (arrive = resolve)))
+    show()
+    await typeIn('date{Enter}')
+    const printed = blocks().length
+    expect(last()).toHaveTextContent(/date\s*\d{4}-\d\d-\d\d$/)
+    await act(async () => arrive(sky))
+    expect(blocks()).toHaveLength(printed)
+    expect(last()).toHaveTextContent('MOON waxing gibbous')
+    expect(last()).toHaveTextContent('FOR Madrid, now')
+  })
+
+  test('the files fail: the date stands alone, and cat sky says so', async () => {
+    workOut.mockImplementation(() => Promise.reject(new Error('offline')))
+    show()
+    await typeIn('date{Enter}')
+    expect(last()).toHaveTextContent(/date\s*\d{4}-\d\d-\d\d$/)
+    await typeIn('cat sky{Enter}')
+    expect(last()).toHaveTextContent('The sky can’t be worked out right now.')
+  })
+
+  test('a file that never comes: cat sky says so after a while, and a late one still counts', async () => {
+    let arrive = (_: Tonight) => {}
+    workOut.mockReturnValue(new Promise((resolve) => (arrive = resolve)))
+    show()
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    try {
+      fireEvent.change(line(), { target: { value: 'cat sky' } })
+      fireEvent.submit(line().closest('form')!)
+      await act(() => vi.advanceTimersByTimeAsync(14_000))
+      expect(last()).not.toHaveTextContent('right now')
+      await act(() => vi.advanceTimersByTimeAsync(2000))
+      expect(last()).toHaveTextContent('The sky can’t be worked out right now.')
+      await act(async () => arrive(sky))
+      expect(last()).toHaveTextContent('FOR Madrid, now')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  test('cat sky ends in a name to press; another command first keeps its place', async () => {
+    let arrive = (_: Tonight) => {}
+    workOut.mockReturnValue(new Promise((resolve) => (arrive = resolve)))
+    show()
+    await typeIn('cat sky{Enter}whoami{Enter}')
+    await act(async () => arrive(sky))
+    expect(last()).toHaveTextContent('whoami')
+    expect(blocks().at(-2)).toHaveTextContent('open sky goes to its page')
+    await typeIn('cat sky{Enter}')
+    await userEvent.click(await within(last()).findByRole('button', { name: 'open sky' }))
+    expect(last()).toHaveTextContent('› OPENING /sky')
+  })
+
+  test('nothing else asks for the files', async () => {
+    show()
+    await typeIn('ls{Enter}open sky{Enter}')
+    expect(workOut).not.toHaveBeenCalled()
   })
 })

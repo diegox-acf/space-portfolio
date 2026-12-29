@@ -59,27 +59,30 @@ function createReader(output: HTMLElement, probe: HTMLElement, onView: (view: Vi
     room = Math.min(HIGHEST, Math.floor(output.clientHeight / (probe.offsetHeight || Infinity)))
     restore()
   }
+  /** A new result: from its first line when it is longer than the screen, else the end. */
+  const showLast = (feeds: boolean) => {
+    const block = output.lastElementChild as HTMLElement | null
+    const ended = !feeds && fed !== null && fed === block
+    fed = feeds ? block : null
+    // Someone who has scrolled away meanwhile stays where they are.
+    if (ended && reading) return restore()
+    // What is eaten is at the end of its block, and never higher than the screen.
+    if (feeds) {
+      output.scrollTop = output.scrollHeight
+      return look()
+    }
+    const { view, total } = sizes()
+    const place = block ? { top: block.offsetTop, height: block.offsetHeight } : null
+    output.scrollTop = place ? screenStart({ ...place, view, total }) : 0
+    look()
+  }
   return {
     look,
     restore,
     measure,
-    /** A new result: from its first line when it is longer than the screen, else the end. */
-    showLast: (feeds: boolean) => {
-      const block = output.lastElementChild as HTMLElement | null
-      const ended = !feeds && fed !== null && fed === block
-      fed = feeds ? block : null
-      // Someone who has scrolled away meanwhile stays where they are.
-      if (ended && reading) return restore()
-      // What is eaten is at the end of its block, and never higher than the screen.
-      if (feeds) {
-        output.scrollTop = output.scrollHeight
-        return look()
-      }
-      const { view, total } = sizes()
-      const place = block ? { top: block.offsetTop, height: block.offsetHeight } : null
-      output.scrollTop = place ? screenStart({ ...place, view, total }) : 0
-      look()
-    },
+    /** More lines in a block that was printed before. */
+    grown: (isLast: boolean, feeds: boolean) => (isLast && !reading ? showLast(feeds) : restore()),
+    showLast,
     turn: (way: 1 | -1) => {
       output.scrollTop = turnPage({ ...sizes(), line: probe.offsetHeight }, way)
       look()
@@ -90,13 +93,20 @@ function createReader(output: HTMLElement, probe: HTMLElement, onView: (view: Vi
 export function useScreen(
   output: RefObject<HTMLElement | null>,
   probe: RefObject<HTMLElement | null>,
-  /** The last block; how much of the boot log is printed; which layout. */
+  /** The last block, and the one that got more lines; how much of the boot log is printed; which layout. */
   {
     last,
+    filled,
     step,
     phone,
     feeds,
-  }: { last: number | undefined; step: number; phone: boolean; feeds: boolean },
+  }: {
+    last: number | undefined
+    filled: { id: number } | null
+    step: number
+    phone: boolean
+    feeds: boolean
+  },
 ) {
   const [view, setView] = useState<View>({ columns: 0, more: false, room: 0 })
   const reader = useRef<ReturnType<typeof createReader>>(null)
@@ -127,7 +137,14 @@ export function useScreen(
   }, [output, probe])
 
   useLayoutEffect(() => reader.current?.restore(), [view.columns, phone])
-  useLayoutEffect(() => reader.current?.showLast(feeds), [last, step, feeds])
+  const latest = useRef({ last, feeds })
+  useLayoutEffect(() => {
+    if (filled) reader.current?.grown(filled.id === latest.current.last, latest.current.feeds)
+  }, [filled])
+  useLayoutEffect(() => {
+    latest.current = { last, feeds }
+    reader.current?.showLast(feeds)
+  }, [last, step, feeds])
 
   return { ...view, turn: (way: 1 | -1) => reader.current?.turn(way) }
 }

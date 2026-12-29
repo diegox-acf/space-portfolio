@@ -48,6 +48,8 @@ export function Hero() {
       </p>
       {/* The destination paths, from the content at build time, for Continue flight (FR-032). */}
       <HeroActions paths={destinationPaths({ projects, experiments, extras })} />
+      {/* Empty here: the universe puts the way in to tonight's sky in it (feature 009). */}
+      <div className="sky-sign-slot" />
       <LoadingScreen />
     </section>
   )

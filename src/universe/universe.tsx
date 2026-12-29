@@ -19,6 +19,7 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react'
+import { createPortal } from 'react-dom'
 import { usePathname } from 'next/navigation'
 import type { PerspectiveCamera } from 'three'
 import { whenIdle } from '../plain/after-first-paint.ts'
@@ -29,6 +30,7 @@ import {
   atPlace,
   CAMERA_NAMES,
   inFlight,
+  inSky,
   journeyStore,
   onTrip,
   useJourney,
@@ -58,6 +60,8 @@ import { LAYOUT } from './observatory/layout.ts'
 import { createLead, sizeLead, stepLead, type Lead } from './logic/lead.ts'
 import { GLYPHS, advanceLoop, loopAt, type Phase } from './logic/loop.ts'
 import { createObservatory, type Observatory } from './observatory/scene.ts'
+import { SkySign } from './observatory/sign.tsx'
+import { placeWayIn, wayIn, type WayInPlace } from './observatory/way-in.ts'
 import { createDiskFrame } from './logic/fall-path.ts'
 import { diskFrame, measureGlyphs, type Glyph } from './overlay/geometry.ts'
 import { drawInk, flaring } from './overlay/ink.ts'
@@ -75,10 +79,14 @@ import { watchTrap } from './iris-driver.ts'
 import { followJourney, pullPointer } from './pointer-facts.ts'
 import { WARNING } from './system/hud/void-notices.tsx'
 import { clearPrintIn, drawPrintIn } from './print-in.ts'
+import { SKY } from '../state/start-decision.ts'
+import { skyFiles, useSkyFiles, type SkyModule } from './sky-files.ts'
+import { groundFor, stepTurn, TRAVEL, turnPose } from './turn.ts'
 import { createWarpPainter } from './warp/painter.ts'
 import { warpShared } from './warp/state.ts'
 
 type SystemModule = typeof import('./system/index.ts')
+type Sky = ReturnType<SkyModule['createSky']>
 
 /** A second Launch during the warp asks for a skip (hero-actions.tsx sends it). */
 const SKIP_EVENT = 'sp:skip-warp'
@@ -214,6 +222,30 @@ function restore(mark: Wordmark | null) {
   mark.hero.dataset.phase = 'whole'
   delete mark.hero.dataset.look
   mark.wordmark.style.removeProperty('translate')
+  slideHero(mark.hero, 0, 1)
+}
+
+/** S5 takes the hero's texts with it (feature 009); at rest nothing of it is left on the page. */
+function slideHero(hero: HTMLElement, px: number, fade: number) {
+  if (px === 0 && fade === 1) {
+    delete hero.dataset.turning
+    hero.style.removeProperty('--slide')
+    hero.style.removeProperty('--fade')
+    return
+  }
+  hero.dataset.turning = ''
+  hero.style.setProperty('--slide', `${px}px`)
+  hero.style.setProperty('--fade', String(fade))
+}
+
+/** How wide the browser draws a scrollbar: 0 where it lies over the page. */
+function scrollbarWidth(): number {
+  const box = document.createElement('div')
+  box.style.cssText = 'position:absolute;width:50px;height:50px;overflow:scroll;visibility:hidden'
+  document.body.append(box)
+  const width = box.offsetWidth - box.clientWidth
+  box.remove()
+  return width
 }
 
 const COARSE = '(pointer: coarse)'
@@ -222,6 +254,7 @@ interface SceneProps {
   tier: RunningTier
   trail: RefObject<HTMLCanvasElement | null>
   ink: RefObject<HTMLCanvasElement | null>
+  sky: RefObject<HTMLCanvasElement | null>
   onFirstFrame: () => void
   /** This mount has drawn its first frame (the warp's reveal waits for it). */
   onDrawn: () => void
@@ -234,7 +267,7 @@ interface SceneControls {
   setTier: (tier: RunningTier) => void
 }
 
-function ObservatoryScene({ tier, trail, ink, onFirstFrame, onDrawn, onFail }: SceneProps) {
+function ObservatoryScene({ tier, trail, ink, sky, onFirstFrame, onDrawn, onFail }: SceneProps) {
   const get = useThree((state) => state.get)
   const stage = useStage()
   const size = useThree((state) => state.size)
@@ -259,7 +292,8 @@ function ObservatoryScene({ tier, trail, ink, onFirstFrame, onDrawn, onFail }: S
     const tctx = trailCanvas?.getContext('2d')
     const ictx = inkCanvas?.getContext('2d')
     const layer = inkCanvas?.parentElement
-    if (!trailCanvas || !inkCanvas || !tctx || !ictx || !layer) {
+    const skyCanvas = sky.current
+    if (!trailCanvas || !inkCanvas || !tctx || !ictx || !layer || !skyCanvas) {
       // No 2D drawing: the scene can't run, so the failure path takes over (FR-024).
       callbacks.current.onFail()
       return
@@ -313,6 +347,56 @@ function ObservatoryScene({ tier, trail, ink, onFirstFrame, onDrawn, onFail }: S
     let phase: Phase = 'whole'
     let width = 1
     let height = 1
+    /** How wide the picture is: more than `width` while the scrollbar is gone (research R7). */
+    let shownWide = 1
+    const scrollbar = scrollbarWidth()
+
+    // Tonight's sky (feature 009): how far the turn is, and what it has written on the page.
+    const journey = () => journeyStore().getState()
+    const begins = journey()
+    const comesHome = begins.phase === 'returning' && begins.homeTo === 'sky'
+    let turnedTo = comesHome || (inSky(begins) && begins.phase !== 'turning') ? 1 : 0
+    let tonight: Sky | null = null
+    let skyOpen = false
+    let slid = 0
+    let faded = 1
+    /** Pointing at the observatory: how much of its light is on, and since when. */
+    const light = { on: 0, since: 0 }
+    const place: WayInPlace = {
+      layout: 'laptop',
+      rest: { x: 0, y: 0 },
+      lens: { x: 0, y: 0 },
+      foot: { x: 0, y: 0 },
+      dome: 0,
+      sign: 1,
+    }
+    Object.assign(wayIn, { wake: stage.invalidate, say: announce, calm: reducedMotion })
+
+    /** The sky for this frame, or null on the hill, where its canvas gives its memory back. */
+    const skyNow = (): Sky | null => {
+      if (turnedTo <= 0) {
+        if (skyOpen) tonight?.close()
+        skyOpen = false
+        return null
+      }
+      const { module } = skyFiles().getState()
+      if (!module) return null
+      tonight ??= module.createSky(skyCanvas)
+      if (!skyOpen) {
+        skyOpen = true
+        tonight.open()
+        sizeSky()
+      }
+      return tonight
+    }
+    const sizeSky = () =>
+      tonight?.size({
+        width,
+        height,
+        shown: shownWide,
+        dpr: get().viewport.dpr,
+        layout: observatory.layoutName,
+      })
 
     /** The black hole for the visitor's rocket (feature 008, FR-013): where the name's pull is too. */
     const forPointer: Hole = { x: 0, y: 0, reach: 0 }
@@ -331,7 +415,7 @@ function ObservatoryScene({ tier, trail, ink, onFirstFrame, onDrawn, onFail }: S
       glyphs = mark ? measureGlyphs(mark.glyphs, mark.wordmark, mark.baseline, stage) : []
       // The measure includes the name layer's offset on the wordmark: take it out.
       for (const glyph of glyphs) {
-        glyph.x -= applied.x
+        glyph.x -= applied.x - slid
         glyph.y -= applied.y
       }
       shown = glyphs.map((glyph) => ({ ...glyph }))
@@ -369,9 +453,18 @@ function ObservatoryScene({ tier, trail, ink, onFirstFrame, onDrawn, onFail }: S
     /** Finds the wordmark again when the hero was replaced (another route and back). */
     const ensureWordmark = () => {
       if (mark?.wordmark.isConnected) return
+      const found = findWordmark()
+      // Over a page without the hero there is nothing to measure.
+      if (!found && !mark) return
       watch.disconnect()
-      mark = findWordmark()
+      mark = found
       applied.x = applied.y = 0
+      // The new hero stands in its place, and so must what is drawn with it.
+      slid = 0
+      faded = 1
+      for (const canvas of [gl.domElement, trailCanvas, inkCanvas]) {
+        canvas.style.translate = canvas.style.opacity = ''
+      }
       look = 0
       drag.reset()
       wasHidden.fill(false)
@@ -384,11 +477,24 @@ function ObservatoryScene({ tier, trail, ink, onFirstFrame, onDrawn, onFail }: S
     /** Places everything for the stage's size and pixel ratio, then draws a frame. */
     const relayout = () => {
       const { size: area, viewport } = get()
-      width = Math.max(1, area.width)
-      height = Math.max(1, area.height)
-      observatory.layout(camera, width, height, viewport.dpr)
+      shownWide = Math.max(1, area.width)
+      ;({ width, height } = groundFor(
+        { width: shownWide, height: Math.max(1, area.height) },
+        { width, height },
+        turnedTo > 0 || inSky(journey()),
+        scrollbar,
+      ))
+      observatory.layout(camera, width, height, viewport.dpr, shownWide)
+      // The sign's place doesn't follow the depth effect: measured from a camera at rest.
+      rig.apply(camera, height, 0, 0)
+      place.layout = observatory.layoutName
+      place.dome = observatory.domeWidth()
+      observatory.lensAt(camera, place.rest)
+      if (skyOpen) sizeSky()
       for (const canvas of [trailCanvas, inkCanvas]) {
-        const w = Math.round(width * viewport.dpr)
+        // In px, so a scrollbar that comes or goes doesn't stretch it until the next layout.
+        canvas.style.width = `${shownWide}px`
+        const w = Math.round(shownWide * viewport.dpr)
         const h = Math.round(height * viewport.dpr)
         // Setting a canvas's size clears and reallocates it, even when it is the same.
         if (canvas.width !== w) canvas.width = w
@@ -431,9 +537,33 @@ function ObservatoryScene({ tier, trail, ink, onFirstFrame, onDrawn, onFail }: S
     // The stage's driver runs this frame (and catches what it throws, D-062).
     const unregister = stage.register({
       onResume: () => setResumes((count) => count + 1),
+      // The turn plays under reduced motion too, as a short fade.
+      get continuous() {
+        return journey().phase === 'turning'
+      },
       frame: (now, delta) => {
         const active = !reducedMotion()
         ensureWordmark()
+
+        // S5: one number moves the landing page's things and the sky (turn.ts).
+        const { phase: at, turn, turned, homeTo } = journey()
+        if (at === 'turning' && turn) {
+          turnedTo = stepTurn(turnedTo, turn, delta * 1000, !active)
+          if (turnedTo === (turn === 'in' ? 1 : 0)) turned()
+        } else if (inSky(journey())) turnedTo = 1
+        // Under a warp the picture stays as it was.
+        else if (at === 'hero' || (at === 'returning' && homeTo === 'hero')) turnedTo = 0
+        const pose = turnPose(turnedTo, !active)
+        const slide = Math.round(-pose.slide * width * 10) / 10
+        if (slide !== slid || pose.fade !== faded) {
+          slid = slide
+          faded = pose.fade
+          if (mark) slideHero(mark.hero, slid, faded)
+          for (const canvas of [trailCanvas, inkCanvas]) canvas.style.translate = `${slid}px`
+          for (const canvas of [gl.domElement, trailCanvas, inkCanvas])
+            canvas.style.opacity = String(faded)
+        }
+        const onHill = turnedTo === 0
 
         // Depth: pick the input, follow it, move the camera and the name layer (data-model.md ›
         // Parallax). Under reduced motion everything rests.
@@ -448,7 +578,8 @@ function ObservatoryScene({ tier, trail, ink, onFirstFrame, onDrawn, onFail }: S
         if (active) rig.aim(usedInput(choice))
         else rig.rest()
         const yaw = active ? drag.state.yaw : 0
-        rig.apply(camera, height, yaw)
+        rig.apply(camera, height, yaw, 1 - pose.mix)
+        observatory.slide(camera, pose.slide, TRAVEL)
         // The launch tilts the camera up while the wash rises (motion.md › S1).
         if (warpShared.tilt) {
           camera.rotation.x = warpShared.tilt
@@ -467,23 +598,65 @@ function ObservatoryScene({ tier, trail, ink, onFirstFrame, onDrawn, onFail }: S
 
         // The pull runs faster while the pointer is near the black hole, eased in and out.
         placeHole()
+        // Looking up in the sky: the hill sinks with the horizon (FR-009).
+        const above = skyNow()
+        observatory.sink(camera, above ? above.look(now, pose.mix, !active) : 0)
         damp(pull, 'scale', pullTarget(active), motion.duration.follow / 1000, delta)
-        const t = (loopTime.current = active ? advanceLoop(loopTime.current, delta, pull.scale) : 0)
+        // Out of the picture the loop waits, and goes on when it is back.
+        const passed = onHill ? delta : 0
+        const t = (loopTime.current = active
+          ? advanceLoop(loopTime.current, passed, pull.scale)
+          : 0)
         loopAt(t, loop)
         syncWordmark(active)
         observatory.frame(camera, now, active ? delta : 0, active && flaring(t), active)
         flightAt(t, active, shown, width, height, flight)
-        observatory.placeRock(camera, flight.rock, flight.x, flight.y, flight.r, width, height, t)
+        const { rock } = flight
+        observatory.placeRock(
+          camera,
+          rock && onHill,
+          flight.x,
+          flight.y,
+          flight.r,
+          width,
+          height,
+          t,
+        )
+        // Somebody points at the observatory: it lights up, and its tube breathes (FR-002).
+        if (wayIn.pointed && light.on === 0) light.since = now
+        const wanted = wayIn.pointed ? 1 : 0
+        if (active)
+          damp(light, 'on', wanted, motion.duration.hover / 2000, delta, Infinity, undefined, 0.005)
+        else light.on = wanted
+        observatory.pointedAt(light.on, active ? now - light.since : 0)
+        observatory.lensAt(camera, place.lens)
+        observatory.footAt(camera, place.foot)
+        place.sign = pose.sign
+        placeWayIn(place)
+        above?.frame(now, {
+          shift: slid + TRAVEL * width,
+          fade: pose.fade,
+          settled: turnedTo === 1,
+          reduced: !active,
+          tier: startTier.current,
+          observatory: [
+            place.foot.x - place.dome * 0.62,
+            place.foot.y - place.dome * 1.15,
+            place.foot.x + place.dome * 0.62,
+            height,
+          ],
+        })
         advance(now)
         diskFrame(observatory.blackHole, camera, width, height, disk)
         painted.trail = drawTrail(tctx, width, height, flight, painted.trail)
         painted.ink = drawInk(ictx, width, height, active ? loop : null, shown, disk, painted.ink)
-        tagline.frame(delta, active)
+        tagline.frame(passed, active)
         if (!drawn.current) {
           drawn.current = true
           callbacks.current.onFirstFrame()
         }
-        if (!mountDrawn) {
+        // A return that ends in the sky holds until its files are there, or don't come (K11, K14).
+        if (!mountDrawn && !(homeTo === 'sky' && skyFiles().getState().status === 'loading')) {
           mountDrawn = true
           callbacks.current.onDrawn()
         }
@@ -500,9 +673,21 @@ function ObservatoryScene({ tier, trail, ink, onFirstFrame, onDrawn, onFail }: S
       stage.invalidate()
     })
 
+    // The turn begins, or the sky is left: also when the picture holds still.
+    const stopJourney = journeyStore().subscribe((state, previous) => {
+      if (state.phase !== previous.phase || state.turn !== previous.turn) stage.invalidate()
+    })
+
     return () => {
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onResize)
+      stopJourney()
+      wayIn.wake = () => {}
+      tonight?.close()
+      for (const canvas of [gl.domElement, trailCanvas, inkCanvas]) {
+        canvas.style.translate = canvas.style.opacity = ''
+        if (canvas !== gl.domElement) canvas.style.width = ''
+      }
       rig.dispose()
       pointer.dispose()
       tilt.dispose()
@@ -517,7 +702,7 @@ function ObservatoryScene({ tier, trail, ink, onFirstFrame, onDrawn, onFail }: S
       observatory.dispose()
       gl.renderLists.dispose()
     }
-  }, [get, stage, trail, ink])
+  }, [get, stage, trail, ink, sky])
 
   // A new stage size or pixel ratio (and the first layout, right after the effect above).
   useEffect(() => controls.current?.relayout(), [size, dpr])
@@ -676,11 +861,13 @@ let heroShown = false
  */
 function PrintDriver({
   canvas,
+  behind,
   drawn,
 }: {
   canvas: RefObject<HTMLCanvasElement | null>
-  /** The System has drawn a frame since it mounted. */
-  drawn: RefObject<boolean>
+  behind: RefObject<HTMLCanvasElement | null>
+  /** The scene for this address has drawn a frame since it mounted. */
+  drawn: (path: string) => boolean
 }) {
   const get = useThree((state) => state.get)
   const stage = useStage()
@@ -703,9 +890,10 @@ function PrintDriver({
         if (time === null) {
           const mode = modeStore().getState()
           if (!mode.arrival) return stop()
-          if (mode.universe !== 'ready' || !drawn.current) return
           const { path } = mode.arrival
-          journey.printIn(path === '/system' ? null : path, !heroShown)
+          if (mode.universe !== 'ready' || !drawn(path)) return
+          if (path === SKY) journey.printSky(!heroShown)
+          else journey.printIn(path === '/system' ? null : path, !heroShown)
           mode.printing()
           time = 0
         } else {
@@ -715,7 +903,7 @@ function PrintDriver({
         }
         const reduced = reducedMotion()
         const p = time / (reduced ? motion.duration.reduced : motion.duration.printIn)
-        if (p < 1) drawPrintIn(element, scene, p, reduced)
+        if (p < 1) drawPrintIn(element, scene, behind.current, p, reduced)
         else {
           stop()
           journeyStore().getState().printed()
@@ -731,7 +919,7 @@ function PrintDriver({
       unsubscribe()
       stop()
     }
-  }, [canvas, drawn, get, stage])
+  }, [canvas, behind, drawn, get, stage])
   return null
 }
 
@@ -742,8 +930,11 @@ function IrisDriver({ canvas }: { canvas: RefObject<HTMLCanvasElement | null> })
   return null
 }
 
-/** The System has the screen: the plain page under it is out of reach. */
-const underway = ({ scene, phase }: Pick<JourneyState, 'scene' | 'phase'>) =>
+/** The System or the sky has the screen: the plain page under it is out of reach. */
+const underway = (state: JourneyState) => inSky(state) || inSystem(state) || skyward(state)
+/** On the way home to the sky: its page is under the warp already. */
+const skyward = ({ phase, homeTo }: JourneyState) => phase === 'returning' && homeTo === 'sky'
+const inSystem = ({ scene, phase }: Pick<JourneyState, 'scene' | 'phase'>) =>
   scene === 'system' &&
   (phase === 'warping' ||
     phase === 'printing' ||
@@ -826,6 +1017,14 @@ const REVEAL_SAYS = {
   coarse: 'Solar system. Hold the sky to steer, or open the autopilot.',
 } as const
 
+const noUpdates = () => () => {}
+
+/** Where the visitor is now, in the sky. */
+function sayPlace(before: string) {
+  const title = skyFiles().getState().module?.titleNow()
+  if (title) announce(before + title)
+}
+
 /** Focus on the hero's name after a return (feature 02's switch rule). */
 function focusHero() {
   const heading = document.getElementById('hero-name')
@@ -846,25 +1045,34 @@ function plainRegions(): HTMLElement[] {
 const SKIP = {
   content: { href: '#main', text: 'Skip to content' },
   flight: { href: '#flight-area', text: 'Skip to flight' },
+  sky: { href: '#sky-area', text: 'Skip to the sky' },
 }
 
 export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
   const trail = useRef<HTMLCanvasElement>(null)
   const ink = useRef<HTMLCanvasElement>(null)
+  const sky = useRef<HTMLCanvasElement>(null)
   const warp = useRef<HTMLCanvasElement>(null)
   const labels = useRef<HTMLDivElement>(null)
   const ready = useRef(true)
   const [system, setSystem] = useState<SystemModule | null>(null)
   /** The System has drawn since it mounted: an arrival prints in from then on. */
   const systemDrawn = useRef(false)
+  /** The same for the Observatory, and the sky over it. */
+  const hillDrawn = useRef(false)
   const scene = useJourney((state) => state.scene)
   const flying = useJourney(underway)
+  const skyShows = useJourney(inSky)
   const printing = useJourney((state) => state.phase === 'printing')
   const arriving = useMode((state) => state.arrival !== null)
-  // An arrival's first scene is the System: the Observatory is never built for it (R9).
-  const stageScene = arriving ? 'system' : scene
+  const toSky = useMode((state) => state.arrival?.path === SKY)
+  // An arrival's first scene is the System: the Observatory is never built for it (R9). The sky's is
+  // the Observatory (feature 009, K6).
+  const stageScene = toSky ? 'observatory' : arriving ? 'system' : scene
   const pathname = usePathname()
   const address = useAddress()
+  /** The way back from the sky has ended: the focus goes to the sign. */
+  const backOnSign = useRef(false)
   const fail = useRef(onFail)
   useEffect(() => {
     fail.current = onFail
@@ -872,13 +1080,14 @@ export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
 
   const markDrawn = useCallback(() => {
     ready.current = true
+    hillDrawn.current = true
   }, [])
   const first = useRef(onFirstFrame)
   useEffect(() => {
     first.current = onFirstFrame
   }, [onFirstFrame])
   const showHero = useCallback(() => {
-    heroShown = true
+    if (!modeStore().getState().arrival) heroShown = true
     first.current()
   }, [])
   const markSystemDrawn = useCallback(() => {
@@ -888,7 +1097,15 @@ export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
   }, [])
   useEffect(() => {
     if (stageScene === 'observatory') systemDrawn.current = false
+    else hillDrawn.current = false
   }, [stageScene])
+  const drawnFor = useCallback(
+    (path: string) =>
+      path === SKY
+        ? hillDrawn.current && skyFiles().getState().status === 'ready'
+        : systemDrawn.current,
+    [],
+  )
 
   // Declared before the effect whose cleanup resets the journey, so it lets go first.
   useEffect(() => followJourney(), [])
@@ -913,9 +1130,19 @@ export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
         if (previous.phase === 'printing' && (state.phase === 'landed' || state.phase === 'flying'))
           announce(`Universe on. ${state.at ? nameOf(state.at) : 'Solar system'}`)
         sayFlight(state, previous)
+        if (state.phase === 'sky' && previous.phase !== 'sky') {
+          sayPlace(previous.phase === 'printing' ? 'Universe on. ' : '')
+        }
         if (state.phase === 'hero' && previous.phase !== 'hero') {
-          if (previous.phase === 'returning') announce('Observatory.')
-          focusHero()
+          // Another page may have come meanwhile (K15), or the sky's own, without it (K14).
+          const onHill = window.location.pathname === '/'
+          const returned = previous.phase === 'returning'
+          const fromSky = previous.phase === 'turning' && onHill
+          if (onHill && (returned || fromSky)) announce('Observatory.')
+          // The page is out of reach until this change has been rendered.
+          if (fromSky) backOnSign.current = true
+          else if (returned && !onHill) focusPage()
+          else focusHero()
         }
       }),
     [address],
@@ -950,7 +1177,19 @@ export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
       loadSystem().then(take, () => !disposed && fail.current())
     }
     const mode = modeStore()
-    const arrive = () => fetchNow(() => mode.getState().arrival !== null)
+    const arrive = () => {
+      if (mode.getState().arrival?.path === SKY) skyFiles().want()
+      else fetchNow(() => mode.getState().arrival !== null)
+    }
+    // Its page stays, and says so (K14).
+    const stopSky = skyFiles().subscribe(({ status }) => {
+      const journey = journeyStore().getState()
+      const coming = skyward(journey)
+      if (status !== 'failed' || !(coming || mode.getState().arrival?.path === SKY)) return
+      if (coming) journey.hillOnly()
+      else mode.getState().giveUp()
+      address.skyFailed()
+    })
     if (mode.getState().arrival) arrive()
     else if (mode.getState().universe === 'ready') fetchIdle()
     const stopMode = mode.subscribe((state, previous) => {
@@ -958,6 +1197,7 @@ export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
       else if (state.universe === 'ready' && previous.universe !== 'ready') fetchIdle()
     })
     const stopJourney = journeyStore().subscribe((state, previous) => {
+      if (skyward(state) && !skyward(previous)) skyFiles().want()
       if (state.phase !== 'warping' || previous.phase === 'warping') return
       if (state.scene !== 'observatory') return
       fetchNow(() => journeyStore().getState().phase === 'warping')
@@ -966,12 +1206,13 @@ export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
       disposed = true
       clearTimeout(stalled)
       cancelIdle()
+      stopSky()
       stopMode()
       stopJourney()
       // Unmounted (plain view, a failure): the journey starts over at the hero.
       journeyStore().getState().reset()
     }
-  }, [])
+  }, [address])
 
   // The plain page is inert while flying, and the skip link goes to the flight area (focused
   // directly, so it adds no history entry). Again after every route change: a new page brings a
@@ -980,7 +1221,7 @@ export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
     const regions = plainRegions()
     for (const region of regions) region.inert = flying
     const link = document.querySelector<HTMLAnchorElement>('body > a.sr-only')
-    const skipTo = flying ? SKIP.flight : SKIP.content
+    const skipTo = skyShows ? SKIP.sky : flying ? SKIP.flight : SKIP.content
     if (link && link.getAttribute('href') !== skipTo.href) {
       link.setAttribute('href', skipTo.href)
       link.textContent = skipTo.text
@@ -989,14 +1230,18 @@ export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
       event.preventDefault()
       // An open card is modal: the flight area behind it does nothing.
       const card = document.getElementById('land-title')
-      ;(card ?? document.getElementById('flight-area'))?.focus()
+      ;(card ?? document.querySelector<HTMLElement>(skipTo.href))?.focus()
     }
     if (flying) link?.addEventListener('click', toFlight)
     // Not while the page is being printed over: losing its scrollbar would shift it.
     if (flying && !printing) document.documentElement.dataset.flight = ''
     else delete document.documentElement.dataset.flight
+    if (!flying && backOnSign.current) {
+      backOnSign.current = false
+      document.querySelector<HTMLElement>('.sky-sign')?.focus({ preventScroll: true })
+    }
     return () => link?.removeEventListener('click', toFlight)
-  }, [flying, printing, pathname])
+  }, [flying, skyShows, printing, pathname])
   useEffect(
     () => () => {
       for (const region of plainRegions()) region.inert = false
@@ -1010,9 +1255,18 @@ export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
     [],
   )
 
+  // The way in (contracts/screen.md › The sign): a new hero brings a new empty place for it.
+  // React asks again after each change of page.
+  const slot = useSyncExternalStore(noUpdates, () => document.querySelector('.sky-sign-slot'))
+  const pressSign = useCallback(() => {
+    skyFiles().press({ go: address.enterSky, fail: address.skyFailed })
+    if (skyFiles().getState().waiting) announce('Loading the sky')
+  }, [address])
+
   const hud = useMemo(
     () => ({
       onObservatory: address.goHome,
+      onSky: address.flyToSky,
       onPlain: () => void switchToPlain(),
       // Another page of the site with S3, writing nothing: a link in a card (rule 16). The address change parks the flight, and Back brings it back.
       // Focus moves to the page's heading: the HUD that held it is hidden.
@@ -1045,16 +1299,22 @@ export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
               }),
           ),
         focusFlight: () => document.getElementById('flight-area')?.focus({ preventScroll: true }),
+        enterSky: pressSign,
+        flyToSky: address.flyToSky,
       }),
     )
     return () => setPort(null)
-  }, [address, hud])
+  }, [address, hud, pressSign])
 
+  const skyModule = useSkyFiles((state) => state.module)
+  const SkyHud = skyModule?.SkyHud
   const Hud = system?.SystemHud
   const SystemScene = system?.SystemScene
   return (
     <>
       <div className="universe-scene" data-entry={UNIVERSE_MARKER}>
+        {/* Behind the 3D canvas, which is clear where the sky is (feature 009, D-143). */}
+        <canvas ref={sky} className="universe-sky" aria-hidden="true" width={0} height={0} />
         <UniverseBoundary onFail={onFail}>
           <Canvas
             frameloop="never"
@@ -1070,6 +1330,7 @@ export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
                   tier={tier}
                   trail={trail}
                   ink={ink}
+                  sky={sky}
                   onFirstFrame={showHero}
                   onDrawn={markDrawn}
                   onFail={onFail}
@@ -1084,7 +1345,7 @@ export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
                 />
               ) : null}
               <WarpDriver canvas={warp} ready={ready} onSwap={address.onSwap} />
-              <PrintDriver canvas={warp} drawn={systemDrawn} />
+              <PrintDriver canvas={warp} behind={sky} drawn={drawnFor} />
               <IrisDriver canvas={warp} />
             </StageDriver>
           </Canvas>
@@ -1101,6 +1362,8 @@ export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
       <div ref={labels} className="flight-labels" aria-hidden="true" />
       <canvas ref={warp} className="universe-warp" aria-hidden="true" />
       {Hud && scene === 'system' ? <Hud {...hud} /> : null}
+      {SkyHud && skyShows ? <SkyHud onBack={address.leaveSky} onPlain={hud.onPlain} /> : null}
+      {slot && scene === 'observatory' ? createPortal(<SkySign onPress={pressSign} />, slot) : null}
     </>
   )
 }

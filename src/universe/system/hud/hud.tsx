@@ -27,6 +27,7 @@ import {
   journeyStore,
   useJourney,
 } from '../../../state/journey-store.ts'
+import { SKY } from '../../../state/start-decision.ts'
 import { terminalStore, useTerminal } from '../../../state/terminal-store.ts'
 import { announce } from '../../../ui/announcer.tsx'
 import { MissionPatch } from '../../../ui/mission-patch.tsx'
@@ -37,7 +38,7 @@ import { hovers } from '../../pointer-facts.ts'
 import { TITLE_ID } from '../card/contents.tsx'
 import { LandCard } from '../card/land-card.tsx'
 import { flightRuntime, showPointing } from '../runtime.ts'
-import { AutopilotMenu } from './autopilot.tsx'
+import { AutopilotMenu, type MenuEntry } from './autopilot.tsx'
 import { BoostButton, CameraButton, FlightHint } from './controls.tsx'
 import { FREED, TrapWarning, TrapWords } from './void-notices.tsx'
 import { LandPrompt } from './land-prompt.tsx'
@@ -48,6 +49,8 @@ import { Settings } from './settings.tsx'
 
 export interface HudActions {
   onObservatory: () => void
+  /** Home, and into tonight's sky (feature 009, K11). */
+  onSky: () => void
   onPlain: () => void
   /** Opens another page of the site and parks the flight: a link in a card. */
   onPage: (href: string) => void
@@ -77,7 +80,12 @@ const NAMES = new Map(destinations.map((d) => [d.id, d.name]))
 /** What a press on a place the ship can't go to says (FR-009). */
 const NOTES = new Map<string, string>(buildScenery({ projects }).map((s) => [s.id, s.note]))
 
-export function SystemHud({ onObservatory, onPlain, onPage }: HudActions) {
+const MENU: readonly MenuEntry[] = [
+  ...destinations,
+  { id: SKY, name: 'Tonight’s sky', group: 'Sky' },
+]
+
+export function SystemHud({ onObservatory, onSky, onPlain, onPage }: HudActions) {
   const phase = useJourney((state) => state.phase)
   const camera = useJourney((state) => state.camera)
   const autopilot = useJourney((state) => state.autopilot)
@@ -343,7 +351,11 @@ export function SystemHud({ onObservatory, onPlain, onPage }: HudActions) {
     setSettings(open)
   }
 
-  const choose = (id: string) => journeyStore().getState().fly(id, 'autopilot')
+  const choose = (id: string) => {
+    if (id !== SKY) return journeyStore().getState().fly(id, 'autopilot')
+    openMenu(false)
+    onSky()
+  }
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     // During a landing the keys do nothing here; Esc is heard above.
@@ -518,7 +530,7 @@ export function SystemHud({ onObservatory, onPlain, onPage }: HudActions) {
       </div>
       <AutopilotMenu
         open={autopilot.open}
-        entries={destinations}
+        entries={MENU}
         coarse={coarse}
         focusRequest={focusRequest}
         onChoose={choose}

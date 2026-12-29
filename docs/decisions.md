@@ -885,3 +885,53 @@ Study pages referenced below live in [explorations/](explorations/).
 **D-137 · Who asks for more contrast keeps their own pointer** · 2026-12-28 · From the accessibility review of feature 008; approved by Diego
 - **Decided:** where the device asks for more contrast (`prefers-contrast: more`), the system pointer stays, whatever the switch says, as with forced colours. It follows a change during the visit.
 - **Why:** people who see poorly often enlarge or recolour their pointer, and the rocket would hide it. A site can't see that, but asking for more contrast is a hint. For everybody else there is the switch.
+
+**D-138 · The real sky gets its own screen at `/sky`** · 2026-12-28 · Diego's idea, from the first study for feature 009 (`explorations/space-sky-study.html`)
+- **Decided (Diego):** the visitor's real sky is a screen of its own, reached from the observatory on the hill. The landing page keeps the black hole, the name and its made-up sky.
+- **Why:** the black hole and a real sky compete; two such features on one screen take from each other. In the study the Moon also went behind the name, and a phone had no room for the controls.
+- **What follows:** the sky fills the screen and can be looked at in every direction, also up. The star data loads only for the sky, so the landing page stays as fast as it is. `/sky` has a plain version that says what is up tonight, and it can be opened from the terminal and the autopilot.
+- **Changes D-071:** the hero's two constellations and three planets are no longer placeholders. They stay.
+- **Rejected:** the real sky behind the black hole, as feature 09 was first written.
+
+**D-139 · How the real sky looks and turns** · 2026-12-28 · Diego's picks from `explorations/space-sky-study.html` for feature 009
+- **V2 · A wide view:** whole constellations fit, also on a phone. On the sky's own screen that is about 120° across on a laptop and 50° on a phone. Rejected: the hill's scale (V1), very wide (V3).
+- **N2 · Stars to magnitude 6,** about 5,000 in the whole sky. Changes "about magnitude 5". Rejected: today's made-up stars (N0), magnitude 5 (N1, about 1,600, looks empty).
+- **P2 · The Moon and planets in poster size** at their true places. Rejected: true size (P1, nobody would see the phase), bigger still (P3).
+- **L3 · Names while you look:** faint constellation lines, and names that show while the view moves. Rejected: lines only (L1), names always (L2).
+- **K2 · Skills around you:** the groups are spread round the whole horizon. Rejected: all in front (K1), on top of the real constellations (K3). The switches Constellations and Skills turn each other off.
+- **R1 · All the way round.** Changes "within limits". Rejected: a part (R2).
+- **U1 · Controls on the hill,** always in sight. Rejected: folded into one button (U2).
+
+**D-140 · The way to the sky: a sign, a breathing telescope and a turn** · 2026-12-28 · Diego's picks from `explorations/space-sky-screen-study.html` for feature 009
+- **D2 · A printed sign** on a line to the telescope: "Tonight's sky / over [city] →". Rejected: a link under the observatory (D1), a button on the hill (D3).
+- **H1 · Pointed at, the telescope's tube breathes a little:** it grows and shrinks from where it leaves the dome, 7 % at most, 1.6 s for one breath. The observatory lights up. Rejected: the tube swinging up to the sky (it moved weirdly), the whole observatory growing, a breath of 24 % (too much), a red and a teal print slipping out (H2), a spark on the lens (H3, the suggestion), light only (H4).
+- **T2 · You turn round:** the black hole and the name slide out on the left and the real sky comes in from the right. 1.3 s, a little quicker on the way back.
+- **The observatory comes along** (Diego): the hill with the observatory, the mast and the dish is the same on both screens and stays in place while the sky turns behind it. It sinks out of the picture when the visitor looks up, and pressing it in the sky leads back. Rejected: the black hole sets (T1), through the telescope (T3, the suggestion).
+- **F1 · A compass in the bar,** between the arrows, says which way you look. Rejected: letters on the horizon (F2, Diego's first pick, changed the same day).
+
+**D-141 · The star file comes from Wikidata** · 2026-12-28 · From `/speckit-plan` on feature 009; approved by Diego with the plan
+- **Decided:** star positions, brightness and colours are compiled from Wikidata, which is public domain (CC0), down to magnitude 6: 4,936 stars, 29 KB compressed. The places of the time zones come from the public-domain time zone database. The lines between the stars stay ours (D-030).
+- **How:** a script run by hand writes the files into the repo. The build and the site never contact either source. The colophon credits both.
+- **Rejected:** the Yale Bright Star Catalogue, named in feature 09 before: its terms of use are unclear.
+
+**D-142 · Our own formulas for the Moon and the planets** · 2026-12-28 · From `/speckit-plan` on feature 009; approved by Diego with the plan
+- **Decided:** the sky uses the solar system's own planet formulas (D-094), with the tilt of the orbits and a short formula for the Moon added. The library astronomy-engine isn't downloaded by visitors: it only checks our results in the tests.
+- **Why:** over 1,500 random places and dates from 2026 to 2040 the two never differ by more than 0.17°, where 1° is allowed. Ours is about 1.7 KB, the library 37.8 KB, and the plain page and the terminal need the same calculation.
+- **Changes D-019,** which named the library.
+
+**D-143 · The sky is a second area of the Observatory, drawn on a flat canvas** · 2026-12-28 · From `/speckit-plan` on feature 009; approved by Diego with the plan
+- **Decided:** the hill, the dome, the mast and the dish stay mounted, and only what is behind them changes. So there is still one scene at a time.
+- **The stars, lines, Moon, planets, names and skills** are drawn on a 2D canvas behind the 3D hill, as in the picked study. Lines in 3D are one device pixel wide and would nearly vanish on a phone.
+- **To check on a real phone** before the rest is built on it. If it is too slow there, the stars move to 3D points and the rest stays.
+
+**D-144 · How `/sky` behaves as an address** · 2026-12-28 · From `/speckit-plan` on feature 009; approved by Diego with the plan
+- **Decided:** as every other address (D-091, D-092, D-096). Going in, the turn plays first and the address follows; going back, the address comes first.
+- **It isn't a destination:** nobody lands there, and it isn't in Continue flight, the missions or the land prompt. The autopilot lists it last, and the trip back to the hill then ends in the sky.
+- **If the sky's files fail,** its plain page shows with a message, and the rest of the universe keeps running.
+- **Known limit:** the browser's Back during the 1.3 s of the turn acts as on the landing page, as during a launch. Esc and "Diegox" turn back.
+
+**D-145 · The hill stands still in the sky, and Back to the sky flies there** · 2026-12-28 · From `/speckit-analyze` on feature 009; approved by Diego
+- **Depth effect:** on the landing page the hill follows the mouse by up to 28 px, and so does the line of the sign, with the telescope. In the sky the effect is off: it fades out during the turn in and comes back during the turn out.
+- **Why:** the sky turns behind a hill that stays in place (D-140), and that only reads if the hill really stands still.
+- **Back or Forward to `/sky` while the flight shows:** the ship makes its usual trip back to the hill, which ends in the sky. A card closes first. This is what Back already does for the other places (D-095), and it adds to D-144.
+- **"Diegox" during the turn:** the top bar is there from the start of the turn in, so a phone, which has no Esc, can turn back too.

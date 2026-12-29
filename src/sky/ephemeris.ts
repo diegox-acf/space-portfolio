@@ -1,5 +1,6 @@
 // Where the planets and the Moon really are on a date (research R2, D-094). Pure functions of a
-// date in ms; angles in radians on the ecliptic (J2000), distances in AU.
+// date in ms; angles in radians on the ecliptic (J2000), distances in AU. The solar system draws every
+// orbit flat; the sky (feature 009, D-142) also needs how far each is tilted.
 
 export type PlanetId =
   'mercury' | 'venus' | 'earth' | 'mars' | 'jupiter' | 'saturn' | 'uranus' | 'neptune' | 'pluto'
@@ -92,4 +93,26 @@ export function moonFromSun(date: number): number {
   // The sun stands opposite the Earth's heliocentric longitude.
   const sun = heliocentric('earth', date, scratch).longitude / RAD + 180
   return wrap(((moon - sun) % 360) * RAD)
+}
+
+/** How far an orbit is tilted, and where it climbs through the ecliptic, in degrees (JPL, J2000). */
+const TILT: Partial<Record<PlanetId, readonly [tilt: number, node: number]>> = {
+  mercury: [7.005, 48.331],
+  venus: [3.395, 76.68],
+  mars: [1.85, 49.56],
+  jupiter: [1.304, 100.474],
+  saturn: [2.486, 113.662],
+}
+
+/** The planet as seen from the sun: x to the spring point, z to the ecliptic's north, in AU. */
+export function fromSun(id: PlanetId, date: number): [number, number, number] {
+  const { longitude, distance } = heliocentric(id, date, scratch)
+  const [tilt, node] = (TILT[id] ?? [0, 0]).map((angle) => angle * RAD) as [number, number]
+  const along = longitude - node
+  const [x, y] = [distance * Math.cos(along), distance * Math.sin(along) * Math.cos(tilt)]
+  return [
+    x * Math.cos(node) - y * Math.sin(node),
+    x * Math.sin(node) + y * Math.cos(node),
+    distance * Math.sin(along) * Math.sin(tilt),
+  ]
 }

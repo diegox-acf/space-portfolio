@@ -101,3 +101,48 @@ describe('FailureNotice', () => {
     await waitFor(() => expect(document.getElementById('hero-name')).toHaveFocus())
   })
 })
+
+// Feature 009, contracts/routes.md K14.
+describe('when only the sky fails', () => {
+  test('its page says so, and "try again" arrives in the sky once more', async () => {
+    window.history.replaceState({}, '', '/sky')
+    render(<FailureNotice />)
+    act(() => {
+      store().start()
+      store().checked('high')
+      store().firstFrame()
+      modeStore().setState({ noSky: true })
+    })
+    expect(screen.getByRole('alert')).toHaveTextContent('The sky couldn’t be drawn.')
+    await userEvent.click(screen.getByRole('button', { name: 'try again' }))
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(store()).toMatchObject({ universe: 'ready', arrival: { path: '/sky', by: 'button' } })
+  })
+
+  test('focus goes on at the heading: the sign, and then the button, are gone', async () => {
+    window.history.replaceState({}, '', '/sky')
+    render(
+      <main>
+        <h1>Tonight’s sky</h1>
+        <FailureNotice />
+      </main>,
+    )
+    act(() => modeStore().setState({ noSky: true }))
+    const heading = screen.getByRole('heading', { level: 1 })
+    expect(heading).toHaveFocus()
+    await userEvent.click(screen.getByRole('button', { name: 'try again' }))
+    expect(heading).toHaveFocus()
+  })
+
+  test('no other page shows it, and leaving forgets it', () => {
+    window.history.replaceState({}, '', '/sky')
+    const { rerender } = render(<FailureNotice />)
+    act(() => modeStore().setState({ noSky: true }))
+    window.history.replaceState({}, '', '/about')
+    rerender(<FailureNotice />)
+    expect(screen.queryByRole('alert')).toBeNull()
+    window.history.replaceState({}, '', '/sky')
+    rerender(<FailureNotice />)
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+})

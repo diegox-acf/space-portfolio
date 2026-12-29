@@ -7,7 +7,7 @@ import { modeStore, type UniverseStatus } from './mode-store.ts'
 import type { ViewChoice } from './view-choice.ts'
 import { swapping } from '../ui/s3-swap.ts'
 
-/** Where `open` would start from: in space or on a page to read, and the place the visitor is at. */
+/** Where `open` would start from: in space or on a page to read, and the place they are at (`/` is the hill). */
 export interface Here {
   space: boolean
   at: string | null

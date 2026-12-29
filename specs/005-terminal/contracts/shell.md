@@ -20,7 +20,7 @@ What each command prints. Names are resolved as in [data-model.md](../data-model
 | `patch` | DIEGO✦ in big letters, then `EST. <year> - SOFTWARE DEVELOPER`; the year and the job title come from the content |
 | `echo <text>` | The text; an empty line without one |
 | `echo <text> > /dev/null` | `› the void accepts your offering.` then `[ok] 0 bytes kept` |
-| `date` | Today on the visitor's device, as `2026-12-25` |
+| `date` | Today on the visitor's device, as `2026-12-25`; then tonight's sky, once it is worked out ([feature 009](../../009-real-time-sky/contracts/tonight.md)) |
 | `colophon` | The text of the `/colophon` page |
 | `history` | The commands of this visit, numbered from 1, this one included |
 | `clear` | Empties the screen |
@@ -31,7 +31,7 @@ What each command prints. Names are resolved as in [data-model.md](../data-model
 | Nothing | A new prompt |
 | Anything else, also other uses of `rm` and `>` | `?SYNTAX ERROR` |
 
-**`help`** lists, in this order: `ls [folder]` what is here · `cd <folder>` change folder · `cat <name>` read it here · `open <name>` fly there and land (`go to its page` on a plain page) · `whoami` who built this · `plot` · `patch` drawings · `date` today · `colophon` how it is built · `history` · `clear` your commands · `echo "…" > /dev/null` feed the void · `reboot` · `exit` start again · power off. It ends with `Tab completes names; on an empty line it moves on. Ctrl + backtick opens and closes.`, except where a finger is the main pointer; a zoomed laptop shows it too. `sudo` and `rm` aren't listed, and Tab doesn't offer them either: they are left to be found.
+**`help`** lists, in this order: `ls [folder]` what is here · `cd <folder>` change folder · `cat <name>` read it here · `open <name>` fly there and land (`go to its page` on a plain page) · `whoami` who built this · `plot` · `patch` drawings · `date` today, and what is up tonight · `colophon` how it is built · `history` · `clear` your commands · `echo "…" > /dev/null` feed the void · `reboot` · `exit` start again · power off. It ends with `Tab completes names; on an empty line it moves on. Ctrl + backtick opens and closes.`, except where a finger is the main pointer; a zoomed laptop shows it too. `sudo` and `rm` aren't listed, and Tab doesn't offer them either: they are left to be found.
 
 **The panic**, one line every 0.42 s and the last after 0.9 s, at most 3 s, all at once with reduced motion. Like the turning disk, it ends at a key, a tap, a new command, a hidden tab or closing, and then shows whole:
 

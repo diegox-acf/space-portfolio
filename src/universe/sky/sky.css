@@ -1,0 +1,255 @@
+/* The sky's screen (feature 009, contracts/screen.md). The bar is the flight's own. */
+@reference '../../../app/globals.css';
+
+@layer components {
+  .sky-hud {
+    position: fixed;
+    inset: 0 0 auto;
+    /* As tall as the hero's stage, so a phone's address bar moves nothing (research R7). */
+    height: 100svh;
+    z-index: 45;
+    /* As in lens.ts › STRIP. */
+    --sky-strip: 9.5rem;
+    pointer-events: none;
+    /* A drag turns the sky, it selects nothing. */
+    user-select: none;
+    color: var(--color-cream);
+  }
+  @variant laptop {
+    .sky-hud {
+      --sky-strip: 4.5rem;
+    }
+  }
+  .sky-hud .flight-bar {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 2;
+  }
+  /* On a phone the patch keeps its corner, where the flight has its Autopilot button. */
+  .sky-hud .flight-home {
+    margin-inline-end: auto;
+  }
+  .sky-area {
+    position: absolute;
+    inset: 0;
+    pointer-events: auto;
+    /* One finger turns the sky; two are the browser's zoom. */
+    touch-action: pinch-zoom;
+    cursor: grab;
+  }
+  .sky-area:active {
+    cursor: grabbing;
+  }
+  .sky-hud .sky-dome {
+    /* It sinks with the hill, under the strip and its buttons. */
+    z-index: 1;
+    touch-action: pinch-zoom;
+  }
+  .sky-area:focus-visible {
+    outline-offset: calc(var(--focus-offset) * -1 - var(--focus-ring));
+  }
+  .sky-strip {
+    position: absolute;
+    inset: auto 0 0;
+    z-index: 2;
+    /* At 400 % zoom the sky keeps at least a third of the window, and the bar stays free. */
+    min-height: min(var(--sky-strip), 66%);
+    max-height: 66%;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    /* Safe: what doesn't fit can still be scrolled to. */
+    justify-content: safe center;
+    gap: var(--spacing-1);
+    padding: var(--spacing-1) var(--spacing-3);
+    background-color: var(--color-hill);
+    pointer-events: auto;
+    transition: opacity var(--duration-hover) var(--ease-linear);
+    @variant laptop {
+      flex-direction: row;
+      align-items: safe center;
+      gap: var(--spacing-4);
+      padding-inline: var(--spacing-6);
+    }
+  }
+  /* The hill has sunk behind it: an edge of its own. */
+  .sky-strip[data-raised] {
+    box-shadow: 0 calc(var(--border-thick) * -1) 0 var(--color-orange);
+  }
+  /* It comes when the turn is over, and goes when the way back begins. */
+  .sky-hud[data-journey='turning'] .sky-strip {
+    opacity: 0;
+    visibility: hidden;
+  }
+  .sky-hud[data-journey='printing'] {
+    visibility: hidden;
+  }
+  /* The button is beside the caption on a phone and under it on a laptop. */
+  .sky-from {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--spacing-3);
+    @variant laptop {
+      flex: 1;
+      min-width: 0;
+      flex-direction: column;
+      flex-wrap: nowrap;
+      align-items: flex-start;
+    }
+  }
+  .sky-caption {
+    flex: 1;
+    margin: 0;
+    max-width: none;
+    font-size: var(--text-small);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--leading-tight);
+    @variant laptop {
+      flex: none;
+    }
+  }
+  /* On a phone "waiting for your browser" takes two lines, so nothing moves when it comes. */
+  .sky-from .location-button {
+    max-width: 7.5rem;
+    line-height: var(--leading-tight);
+    text-align: end;
+    white-space: normal;
+    @variant laptop {
+      max-width: none;
+      white-space: nowrap;
+    }
+  }
+  .sky-from .location-note {
+    flex-basis: 100%;
+    margin: 0;
+    font-size: var(--text-label);
+    line-height: var(--leading-tight);
+    @variant laptop {
+      flex-basis: auto;
+    }
+  }
+  .sky-caption small {
+    display: block;
+    font-size: var(--text-label);
+    font-weight: var(--font-weight-regular);
+  }
+  .sky-look {
+    flex: none;
+    display: flex;
+    align-items: stretch;
+    /* Its buttons are as tall as a finger needs, inside the border. */
+    height: calc(var(--touch) + 2 * var(--border-thin));
+    border: var(--border-thin) solid var(--color-cream);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-sky);
+    overflow: hidden;
+  }
+  .sky-look button {
+    flex: none;
+    width: var(--touch);
+    display: grid;
+    place-items: center;
+    color: var(--color-cream);
+    cursor: pointer;
+  }
+  /* A finger leaves no highlight behind. */
+  @media (hover: hover) {
+    .sky-look button:hover {
+      background-color: var(--color-horizon);
+    }
+  }
+  /* So the focus ring keeps its corners inside the pill. */
+  .sky-look button:first-child {
+    border-start-start-radius: var(--radius-pill);
+    border-end-start-radius: var(--radius-pill);
+  }
+  .sky-look button:last-child {
+    border-start-end-radius: var(--radius-pill);
+    border-end-end-radius: var(--radius-pill);
+  }
+  .sky-look button:focus-visible {
+    outline-offset: calc(var(--focus-ring) * -1);
+  }
+  .sky-look canvas {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border-inline: var(--border-thin) solid var(--color-cream);
+    @variant laptop {
+      flex: none;
+      width: 6rem;
+    }
+    @variant wide {
+      width: 9.375rem;
+    }
+  }
+  .sky-lines {
+    flex: none;
+    display: flex;
+    gap: var(--spacing-2);
+    @variant laptop {
+      flex: 1;
+      justify-content: flex-end;
+    }
+  }
+  .sky-switch {
+    position: relative;
+    flex: 1;
+    display: grid;
+    place-items: center;
+    min-height: var(--touch);
+    padding-inline: var(--spacing-4);
+    border: var(--border-thin) solid var(--color-cream);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-sky);
+    font-size: var(--text-small);
+    font-weight: var(--font-weight-bold);
+    white-space: nowrap;
+    cursor: pointer;
+    @variant laptop {
+      flex: none;
+    }
+  }
+  /* Unseen, but as large as its switch with the border: at 400 % zoom Tab scrolls all of it into
+     view. */
+  .sky-switch input {
+    position: absolute;
+    inset: calc(var(--border-thin) * -1);
+    width: calc(100% + 2 * var(--border-thin));
+    height: calc(100% + 2 * var(--border-thin));
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sky-switch:has(:checked) {
+    background-color: var(--color-cream);
+    color: var(--color-ink);
+  }
+  .sky-switch:has(:focus-visible) {
+    outline: var(--focus-ring) dashed var(--color-sun);
+    outline-offset: var(--focus-offset);
+  }
+  /* Forced colours drop the fill, so the system's highlight says which is on. */
+  @media (forced-colors: active) {
+    /* The system drops gradients, and the page under the sky would show through the stars. */
+    .universe-layer[data-sky] .universe-scene {
+      forced-color-adjust: none;
+    }
+    /* A picture in our own colours, on our own ground. */
+    .sky-look canvas {
+      forced-color-adjust: none;
+      background-color: var(--color-sky);
+    }
+    .sky-switch:has(:focus-visible) {
+      outline-color: Highlight;
+      outline-offset: calc(var(--focus-offset) + var(--border-thin));
+    }
+    .sky-switch:has(:checked) {
+      forced-color-adjust: none;
+      border-color: Highlight;
+      background-color: Highlight;
+      color: HighlightText;
+    }
+  }
+}

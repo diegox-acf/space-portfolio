@@ -3,6 +3,9 @@
 import { profile, taglineLine } from '../../content/index.ts'
 import { PATCH_ALT, PLOT_ALT } from './drawings.ts'
 import { GAP, text, type Line } from './lines.ts'
+import type { Tonight } from '../sky/tonight.ts'
+import { forWhom, moonLight } from '../sky/words.ts'
+import { SKY } from '../state/start-decision.ts'
 import type { Here } from '../state/terminal-store.ts'
 import { parse, type Command } from './parse.ts'
 import { colophonText, placeText } from './place-text.ts'
@@ -35,6 +38,8 @@ export type Effect =
 export interface Result {
   lines: Line[]
   effect?: Effect
+  /** All the lines, once tonight's sky is worked out; null when it can't be (feature 009). */
+  tonight?: (sky: Tonight | null) => Line[]
 }
 
 type Runner = (command: Command, context: Context) => Result
@@ -95,7 +100,9 @@ export const opening = (path: string) => text(`› OPENING ${path}`)
 /** What `open` says before it leaves (contracts/overlay.md › Travelling). */
 function departure(path: string, here: Here): Line {
   if (here.at === path) return text('› YOU ARE HERE')
-  return here.space ? text('› AUTOPILOT ENGAGED') : opening(path)
+  // From the hill it is a turn, not a flight.
+  const flies = here.space && !(path === SKY && here.at === '/')
+  return flies ? text('› AUTOPILOT ENGAGED') : opening(path)
 }
 
 const open: Runner = ({ text: typed }, { tree, cwd, here }) => {
@@ -109,15 +116,34 @@ const open: Runner = ({ text: typed }, { tree, cwd, here }) => {
   return notOne('open', typed, target.kind === 'ambiguous' ? target.choices : [])
 }
 
+/** The Moon, the planets, and what they are for (contracts/tonight.md › The terminal). */
+const skyLines = (sky: Tonight): Line[] => [
+  { kind: 'row', name: 'MOON', note: moonLight(sky.moon) },
+  {
+    kind: 'row',
+    name: 'PLANETS',
+    note: sky.planets.map(({ name }) => name).join(', ') || 'none above the horizon',
+  },
+  { kind: 'row', name: 'FOR', note: forWhom(sky) },
+]
+
 const cat: Runner = ({ text: typed }, { tree, cwd, here }) => {
   if (!typed) return say('cat: what? Try ls')
   const target = resolve(tree, typed, cwd)
   if (target.kind === 'folder') return say(`cat: ${typed} is a folder. Try ls ${typed}`)
   if (target.kind === 'place') {
     const { path } = target.item
-    const then = here.space ? 'flies there and lands' : 'goes to its page'
+    const lands = path === SKY ? 'goes there' : 'flies there and lands'
+    const then = here.space ? lands : 'goes to its page'
     const offer = text([{ run: `open ${path}`, text: `open ${typed}` }, `  ${then}`], 'dim')
-    return { lines: [...placeText(target.item), GAP, offer], effect: { do: 'read', place: path } }
+    const effect: Effect = { do: 'read', place: path }
+    if (path !== SKY) return { lines: [...placeText(target.item), GAP, offer], effect }
+    return {
+      lines: [],
+      effect,
+      tonight: (sky) =>
+        sky ? [...skyLines(sky), GAP, offer] : [text('The sky can’t be worked out right now.')],
+    }
   }
   return notOne('cat', typed, target.kind === 'ambiguous' ? target.choices : [])
 }
@@ -138,7 +164,7 @@ const help: Runner = (_, { touch, here }) => {
     ['open <name>', here.space ? 'fly there and land' : 'go to its page'],
     ['whoami', 'who built this'],
     ['plot · patch', 'drawings'],
-    ['date', 'today'],
+    ['date', 'today, and what is up tonight'],
     ['colophon', 'how it is built'],
     ['history · clear', 'your commands'],
     ['echo "…" > /dev/null', 'feed the void'],
@@ -198,7 +224,10 @@ export const COMMANDS: Record<string, Runner> = {
     effect: { do: 'animate', what: 'plot' },
   }),
   patch: () => ({ lines: patchLines() }),
-  date: (_, { today }) => say(isoDay(today)),
+  date: (_, { today }) => {
+    const { lines } = say(isoDay(today))
+    return { lines, tonight: (sky) => (sky ? [...lines, ...skyLines(sky)] : lines) }
+  },
   colophon: () => ({ lines: colophonText() }),
   history: (_, { history }) =>
     say(...[...history, 'history'].map((typed, i) => `${String(i + 1).padStart(3)}  ${typed}`)),

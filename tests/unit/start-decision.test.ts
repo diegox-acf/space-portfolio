@@ -53,6 +53,7 @@ describe('start decision (data-model.md › Start decision)', () => {
       decide({ route: '/projects/project-1', arrivable: true, ...change })
     expect(at({})).toBe('arrive')
     expect(at({ route: '/system' })).toBe('arrive')
+    expect(at({ route: '/sky' })).toBe('arrive')
     expect(at({ remembered: 'universe', constrained: true })).toBe('arrive')
     expect(at({ constrained: true })).toBe('offer')
     expect(at({ plainThisVisit: true })).toBe('offer')

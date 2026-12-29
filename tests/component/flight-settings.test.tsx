@@ -20,7 +20,9 @@ const button = () => screen.getByRole('button', { name: 'Settings' })
 const autopilot = () => screen.getByRole('button', { name: 'Autopilot' })
 const panel = () => screen.queryByRole('region', { name: 'Settings' })
 const area = () => document.getElementById('flight-area')!
-const show = () => render(<SystemHud onObservatory={vi.fn()} onPlain={vi.fn()} onPage={vi.fn()} />)
+const onSky = vi.fn()
+const show = () =>
+  render(<SystemHud onObservatory={vi.fn()} onSky={onSky} onPlain={vi.fn()} onPage={vi.fn()} />)
 
 beforeEach(() => {
   fine = true
@@ -214,4 +216,15 @@ describe('Settings in the flight bar', () => {
     expect(journey().autopilot.open).toBe(false)
     expect(panel()).not.toBeNull()
   })
+})
+
+test("the autopilot's last entry leads to tonight's sky, not to a place (feature 009, K11)", async () => {
+  show()
+  await userEvent.click(autopilot())
+  const last = screen.getAllByRole('menuitem').at(-1)!
+  expect(last).toHaveTextContent('Tonight’s sky')
+  await userEvent.click(last)
+  expect(onSky).toHaveBeenCalledOnce()
+  expect(journey().autopilot).toEqual({ open: false, target: null })
+  expect(area()).toHaveFocus()
 })

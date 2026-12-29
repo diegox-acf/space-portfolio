@@ -14,6 +14,8 @@ let settled: boolean
 const openPage = vi.fn()
 const parkOnMap = vi.fn()
 const focusFlight = vi.fn()
+const enterSky = vi.fn()
+const flyToSky = vi.fn()
 const port = () =>
   createPort({
     journey: () => journey.getState(),
@@ -22,6 +24,8 @@ const port = () =>
     openPage,
     parkOnMap,
     focusFlight,
+    enterSky,
+    flyToSky,
   })
 const now = () => journey.getState()
 
@@ -39,7 +43,7 @@ const landedOn = (id: string) => {
 beforeEach(() => {
   journey = createJourneyStore()
   onScreen = settled = true
-  for (const mock of [openPage, parkOnMap, focusFlight]) mock.mockReset()
+  for (const mock of [openPage, parkOnMap, focusFlight, enterSky, flyToSky]) mock.mockReset()
 })
 
 test('every place the test names exists', () => {
@@ -70,7 +74,7 @@ describe('ready (O4)', () => {
 
 describe('here', () => {
   test('in space: the hero on screen, the flight, and a card with its place', () => {
-    expect(port().here()).toEqual({ space: true, at: null })
+    expect(port().here()).toEqual({ space: true, at: '/' })
     fly()
     expect(port().here()).toEqual({ space: true, at: null })
     now().land(A)
@@ -186,4 +190,50 @@ test('showMap: from the flight or a card only', () => {
   now().park()
   expect(port().showMap()).toBe(false)
   expect(parkOnMap).toHaveBeenCalledTimes(2)
+})
+
+describe("in tonight's sky (feature 009)", () => {
+  test('it waits during the turn, and answers there', () => {
+    now().turnIn()
+    expect(port().ready()).toBe(false)
+    expect(port().here()).toBeNull()
+    now().turned()
+    onScreen = false
+    expect(port().ready()).toBe(true)
+    expect(port().here()).toEqual({ space: true, at: '/sky' })
+    expect(port().showMap()).toBe(false)
+  })
+
+  test('open for a place launches from there', () => {
+    now().turnIn()
+    now().turned()
+    expect(port().go(A)).toBe(true)
+    expect(now()).toMatchObject({ phase: 'warping', continueTo: A })
+  })
+
+  test('open sky: the way in on the hill, the trip home from the flight or a card (K16, K17)', () => {
+    expect(port().go('/sky')).toBe(true)
+    expect(enterSky).toHaveBeenCalledOnce()
+    expect(flyToSky).not.toHaveBeenCalled()
+    fly()
+    expect(port().go('/sky')).toBe(true)
+    now().land(A)
+    now().touchDown()
+    expect(port().go('/sky')).toBe(true)
+    expect(flyToSky).toHaveBeenCalledTimes(2)
+    expect(enterSky).toHaveBeenCalledOnce()
+    expect(openPage).not.toHaveBeenCalled()
+  })
+
+  test('open sky: there already nothing moves, and over a page it says no (K18, K19)', () => {
+    now().turnIn()
+    now().turned()
+    const before = now()
+    expect(port().go('/sky')).toBe(true)
+    expect(now()).toBe(before)
+    now().leaveSky()
+    onScreen = false
+    expect(port().go('/sky')).toBe(false)
+    for (const mock of [enterSky, flyToSky, openPage]) expect(mock).not.toHaveBeenCalled()
+  })
 })

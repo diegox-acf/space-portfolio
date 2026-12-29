@@ -34,7 +34,7 @@ test('the home page and the map are one step from every page', async ({ page }) 
   }
 })
 
-test('every page is at most 2 steps away (SC-005): the home page links to every page', async ({
+test('every page is at most 2 steps away (SC-005): the home page links to them, and the map to the sky', async ({
   page,
 }) => {
   await page.goto('/')
@@ -44,7 +44,10 @@ test('every page is at most 2 steps away (SC-005): the home page links to every 
       .evaluateAll((links) => links.map((a) => a.getAttribute('href')!.split('#')[0] || '/')),
   )
   const missing = sitePages.map((p) => p.path).filter((path) => !hrefs.has(path))
-  expect(missing).toEqual([])
+  // Tonight's sky is on the map (feature 009, FR-027), which every page links to.
+  expect(missing).toEqual(['/sky'])
+  await page.goto('/system')
+  await expect(page.locator('main a[href="/sky"]')).toBeVisible()
 })
 
 test('home sections link to their item pages', async ({ page }) => {

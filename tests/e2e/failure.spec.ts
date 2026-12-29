@@ -182,7 +182,7 @@ test.describe('data saver with the universe remembered', () => {
     await page.goto('/')
     await waitForUniverse(page, 'ready')
     const ratio = await page.evaluate(() => {
-      const canvas = document.querySelector<HTMLCanvasElement>('.universe-scene canvas')
+      const canvas = document.querySelector<HTMLCanvasElement>('canvas[data-engine]')
       return canvas ? canvas.width / canvas.clientWidth : 0
     })
     // The test laptop's GPU starts on medium (1.5); one step lower is low (1). A phone starts on
@@ -195,7 +195,7 @@ test.describe('data saver with the universe remembered', () => {
     await page.goto('/')
     await waitForUniverse(page, 'ready')
     const ratio = await page.evaluate(() => {
-      const canvas = document.querySelector<HTMLCanvasElement>('.universe-scene canvas')
+      const canvas = document.querySelector<HTMLCanvasElement>('canvas[data-engine]')
       return canvas ? canvas.width / canvas.clientWidth : 0
     })
     expect(ratio).toBeCloseTo(1.5, 1)

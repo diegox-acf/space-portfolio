@@ -2,6 +2,7 @@ import { act, cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { EnterUniverse } from '../../src/plain/enter-universe.tsx'
+import { journeyStore, resetJourneyStore } from '../../src/state/journey-store.ts'
 import { modeStore, resetModeStore } from '../../src/state/mode-store.ts'
 import { VIEW_KEY, resetViewChoiceMemory, visit } from '../../src/state/view-choice.ts'
 
@@ -148,4 +149,20 @@ describe('Enter the universe on a place’s own page (feature 004, routes.md rul
     at('/')
     await vi.waitFor(() => expect(screen.getByRole('heading', { name: 'DIEGO' })).toHaveFocus())
   })
+})
+
+test("is absent in tonight's sky and on the way there (feature 009)", () => {
+  window.history.replaceState(null, '', '/sky')
+  render(<EnterUniverse />)
+  act(() => store().stayPlain(true))
+  expect(control()).not.toBeNull()
+  act(() => {
+    modeStore().setState({ view: 'universe', universe: 'ready' })
+    journeyStore().getState().turnIn()
+  })
+  expect(control()).toBeNull()
+  act(() => journeyStore().getState().turned())
+  expect(control()).toBeNull()
+  resetJourneyStore()
+  window.history.replaceState(null, '', '/')
 })

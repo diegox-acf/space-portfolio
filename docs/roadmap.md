@@ -22,7 +22,7 @@ Build order, milestones and scope tiers. Each feature file in `features/` become
 | 06 | [/dev/null](features/06-dev-null.md) | should | 03, 04 | Reuses the hero black hole; adds graveyard, feed the void, gravity trap. |
 | 07 | [/now comet](features/07-now-comet.md) | should | 03, 04 | Small, self-contained destination. |
 | 08 | [Ship cursor](features/08-ship-cursor.md) | should | 02 (hero), 04 (reticle hand-off) | DOM-only; can be built any time after 04. |
-| 09 | [Real-time sky](features/09-real-time-sky.md) | should | 02 | Replaces the hero's placeholder star field with the visitor's real sky. |
+| 09 | [Real-time sky](features/09-real-time-sky.md) | should | 02, 04 (addresses), 05 (terminal) | A second screen at the Observatory: the visitor's real sky at `/sky` ([D-138](decisions.md)). |
 | 10 | [Sound](features/10-sound.md) | could | 02–05 | Adds sounds to moments that already exist. |
 | 11 | [Easter egg: Planet 404](features/11-easter-egg.md) | should | 03, 04, 05 | Needs the world edge, landing and the terminal. |
 | 12 | [Real content + launch](features/12-launch.md) | must | 01–05, plus the 06–11 that are in v1 | Always last: real content, final checks, domain, README. |

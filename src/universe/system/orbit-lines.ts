@@ -9,7 +9,7 @@ import {
   LineSegments,
 } from 'three'
 import { palette } from '../../../tokens/generated/tokens.ts'
-import { ELEMENTS, type PlanetId } from '../logic/ephemeris.ts'
+import { ELEMENTS, type PlanetId } from '../../sky/ephemeris.ts'
 import { aroundEarth, cometOrbit, satelliteAngles } from '../logic/places.ts'
 import { distanceFromSun, onPlane } from '../logic/scale.ts'
 import type { Destination } from '../logic/world.ts'

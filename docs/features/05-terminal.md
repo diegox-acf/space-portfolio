@@ -61,7 +61,7 @@ A working 70s **front-panel console (T4)** that navigates the whole site by comm
 | `patch` | Draw DIEGO✦ in big ASCII letters, with the year ([D-102](../decisions.md)) |
 | `echo "…"` | Print the text |
 | `echo "…" > /dev/null` | The text is eaten by the black hole (feature 06 effect; never leaves the browser) |
-| `date` | Date, and tonight's sky summary once feature 09 exists |
+| `date` | Date, and tonight's sky summary once feature 09 exists. `cat sky` prints the same summary, and `open sky` goes there ([D-138](../decisions.md)) |
 | `colophon` | How the site is built: the same text as the `/colophon` page (feature 01) |
 | `history` | Previous commands |
 | `clear` | Clear the screen |

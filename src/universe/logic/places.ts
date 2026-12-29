@@ -8,7 +8,7 @@ import {
   onEllipse,
   type Heliocentric,
   type PlanetId,
-} from './ephemeris.ts'
+} from '../../sky/ephemeris.ts'
 import type { Placed } from './range.ts'
 import { distanceFromSun, onPlane } from './scale.ts'
 import type { Destination, Scenery } from './world.ts'

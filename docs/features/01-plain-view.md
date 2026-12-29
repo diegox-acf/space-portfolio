@@ -36,6 +36,7 @@ Ship a complete, fast, accessible content site, with no 3D, that every later fea
 | `/dev/null` | Graveyard entries with lessons (feed the void comes in feature 06) |
 | `/contact` | Contact links |
 | `/system` | The map as a list (a human-readable sitemap) |
+| `/sky` | What is up tonight where the visitor is, and the stack by category (feature 09, [D-138](../decisions.md)) |
 | `/colophon` | How the site is built: stack, tools, credits, licences. Linked from the footer |
 | `/projects`, `/experiments`, `/extras` | Not pages: they forward to that section of the home page ([D-040](../decisions.md)) |
 | any unknown | 404 page (plain poster version; Planet 404 art arrives in feature 11) |

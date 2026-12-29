@@ -8,7 +8,7 @@ export type StartResult = 'unavailable' | 'offer' | 'start' | 'arrive'
 
 export interface StartInput {
   route: string
-  /** The route is a place in the System, or `/system` (contracts/routes.md rules 21 and 22). */
+  /** The route is a place in the System, `/system` (contracts/routes.md rules 21 and 22) or `/sky`. */
   arrivable: boolean
   /** The device tier, or null when the device check hasn't run (plain view remembered). */
   tier: Tier | null
@@ -48,7 +48,10 @@ export function canEnter(tier: Tier): boolean {
   return tier !== 'none'
 }
 
-/** An address the System can print in at: a place's own page, or the map (rules 21, 22, 25, 26). */
+/** Tonight's sky (feature 009): it prints in like a place, but it is on the hill and no destination. */
+export const SKY = '/sky'
+
+/** An address the universe can print in at: a place's own page, the map (rules 21, 22, 25, 26) or the sky (K6, K8). */
 export function isArrivable(path: string, places: readonly string[]): boolean {
-  return path === '/system' || places.includes(path)
+  return path === '/system' || path === SKY || places.includes(path)
 }

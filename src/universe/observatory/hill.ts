@@ -10,6 +10,7 @@ import {
   DoubleSide,
   Group,
   Mesh,
+  MeshBasicMaterial,
   Quaternion,
   SphereGeometry,
   Vector3,
@@ -26,11 +27,18 @@ import { rimMaterial } from '../materials/rim.ts'
 import { flat, shared, toon } from '../materials/toon.ts'
 import { DEPTH, halfHeight, halfWidth, type Layout } from './layout.ts'
 
-/** The telescope's resting turn, for the slow sway. */
+/** The telescope's resting turn, for the slow sway, and what lights up when it is pointed at. */
 export interface Telescope {
   rest: Quaternion
   object: Group
+  /** The building's lit edge. */
+  body: ShaderMaterial
+  /** What the open slit shows. */
+  inside: MeshBasicMaterial
 }
+
+/** The telescope's front end and its foot in the dome, along its own tube. */
+export const LENS_AT = 1.67
 
 const Y = new Vector3(0, 1, 0)
 
@@ -72,10 +80,10 @@ function observatory(body: ShaderMaterial) {
   )
   dome.position.y = domeY
   g.add(dome)
-  const inside = new Mesh(
-    new SphereGeometry(0.8, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2),
-    flat(palette.hill, BackSide),
-  )
+  // Its own material: it lights up when somebody points at the observatory.
+  const glow = new MeshBasicMaterial({ color: palette.hill, side: BackSide })
+  glow.userData.own = true
+  const inside = new Mesh(new SphereGeometry(0.8, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2), glow)
   inside.position.y = domeY
   g.add(inside)
   const door = new Mesh(new BoxGeometry(0.3, 0.44, 0.08), flat(palette.orangeInk))
@@ -92,7 +100,7 @@ function observatory(body: ShaderMaterial) {
   g.add(scope)
   scope.add(...refractor())
   g.add(mast())
-  return { g, dome, scope }
+  return { g, dome, scope, glow }
 }
 
 /** Geometries placed in one space, merged into one (one draw call). */
@@ -228,7 +236,7 @@ export function buildNear(
   key.position.z += 9
   key.target.position.copy(o.g.position)
   for (const m of [ground, body]) (m.uniforms.L!.value as Vector3).copy(dir)
-  return { rest: o.scope.quaternion.clone(), object: o.scope }
+  return { rest: o.scope.quaternion.clone(), object: o.scope, body, inside: o.glow }
 }
 
 /** Frees the hills and observatory: their geometry and rim materials are rebuilt per layout. */
@@ -241,9 +249,8 @@ export function clearNear(group: Group) {
       const geometry = object.geometry as BufferGeometry
       if (!geometry.userData.shared) geometry.dispose()
       const material = object.material as Material
-      if ((material as ShaderMaterial).isShaderMaterial && !material.userData.shared) {
-        materials.add(material)
-      }
+      const own = (material as ShaderMaterial).isShaderMaterial || material.userData.own
+      if (own && !material.userData.shared) materials.add(material)
     }
   })
   for (const material of materials) material.dispose()

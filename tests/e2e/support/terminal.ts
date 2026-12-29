@@ -7,7 +7,9 @@ import { expect } from './universe.ts'
 export const terminal = (page: Page) => page.getByRole('dialog', { name: 'Terminal' })
 /** The one in use: in flight the plain header's button is still there, but inert. */
 export const opener = (page: Page) =>
-  page.locator(':not([inert]) > nav, .hero, .flight-hud').getByRole('button', { name: 'Terminal' })
+  page
+    .locator(':not([inert]) > nav, .hero, .flight-hud, .sky-hud')
+    .getByRole('button', { name: 'Terminal' })
 /** The terminal's own history step is the current one. */
 export const step = (page: Page) =>
   page.evaluate(() => (history.state as { spTerminal?: boolean } | null)?.spTerminal === true)

@@ -22,6 +22,9 @@ import {
   pageScripts,
   pageType,
   strayCode,
+  measureSky,
+  SKY_LIMIT,
+  STARS_LIMIT,
 } from '../../scripts/check-size.ts'
 
 // contracts/commands.md › Size check output; quality.md budget: < 150 KB Brotli for the plain view.
@@ -563,5 +566,72 @@ describe('the ship cursor (feature 008, D-134)', () => {
     const heavy = report({ heavy: ['/c.js'] })
     expect(heavy.exitCode).toBe(1)
     expect(heavy.text).toContain('Ship cursor: 3D code found in /c.js')
+  })
+})
+
+describe('tonight’s sky (feature 009, contracts/files.md › Sizes)', () => {
+  const chunk = (name: string) => `_next/static/chunks/${name}`
+  const packed = `sp:sky-stars|${'AbC4'.repeat(300)}`
+  const screen = 'let m="sp:sky-screen";' + 'draw '.repeat(300)
+  const stars = `let s="${packed}";`
+  const tonight = 'let m="sp:sky-tonight";' + 'moon '.repeat(300)
+  const page = (more = '') => html(`<script src="/${chunk('site.js')}"></script>${more}`)
+  const files = { [chunk('scene.js')]: 'x', [chunk('shared.js')]: 'three' }
+  beforeEach(() => {
+    write(chunk('screen.js'), screen)
+    write(chunk('stars.js'), stars)
+    write(chunk('tonight.js'), tonight)
+    write(chunk('planets.js'), 'planets '.repeat(50))
+    const list = (...names: string[]) =>
+      `load([${names.map((name) => `"static/chunks/${name}"`).join(',')}])`
+    write(
+      chunk('site.js'),
+      list('tonight.js', 'planets.js') +
+        list('shared.js', 'screen.js', 'stars.js', 'tonight.js', 'planets.js'),
+    )
+    // The System has the planets too.
+    withSystem(files, { [chunk('planets.js')]: 'planets '.repeat(50) })
+    write('index.html', page())
+    write('about.html', page())
+  })
+
+  test('its files once each, without what the hero has', () => {
+    const planets = brotli('planets '.repeat(50))
+    expect(measureSky(out)).toEqual({
+      bytes: brotli(screen) + brotli(stars) + brotli(tonight) + planets,
+      stars: brotli(packed),
+      upFront: [],
+    })
+  })
+
+  test('in a first load, or in the universe list, it is found; the shared planets may be there', () => {
+    write('sky.html', page(`<script src="/${chunk('tonight.js')}"></script>`))
+    withSystem({ ...files, [chunk('stars.js')]: stars }, { [chunk('planets.js')]: 'planets' })
+    expect(measureSky(out).upFront).toEqual([
+      { page: 'sky.html', file: `/${chunk('tonight.js')}` },
+      { page: 'universe/files.json', file: `/${chunk('stars.js')}` },
+    ])
+  })
+
+  test('stops when a part of it cannot be found', () => {
+    write(chunk('stars.js'), 'let m="something else"')
+    expect(() => measureSky(out)).toThrow(/Sky: .*sp:sky-stars/)
+  })
+
+  const report = (sky: Partial<ReturnType<typeof measureSky>>) =>
+    formatSizeReport([{ page: 'index.html', type: 'Home', bytes: 1000 }], {
+      hero: { bytes: 1000, chunks: 900, benchmark: 100 },
+      firstLoad3d: [],
+      sky: { bytes: 53_248, stars: 24_166, upFront: [], ...sky },
+    })
+
+  test('prints its line, and fails over a limit or up front', () => {
+    expect(report({}).exitCode).toBe(0)
+    expect(report({}).text).toContain('Sky: 52.0 KB (Brotli) of 120 KB · stars 23.6 KB of 60 KB')
+    expect(report({ bytes: SKY_LIMIT + 1 }).exitCode).toBe(1)
+    expect(report({ stars: STARS_LIMIT + 1 }).exitCode).toBe(1)
+    const early = report({ upFront: [{ page: 'about.html', file: '/s.js' }] })
+    expect(early.exitCode).toBe(1)
+    expect(early.text).toContain("First load: the sky's /s.js is in about.html")
   })
 })

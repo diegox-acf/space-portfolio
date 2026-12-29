@@ -25,9 +25,13 @@ export interface SessionState {
   draft: string
   /** The place the last command read. */
   lastRead: string | null
+  /** The printed block that got its lines last, new each time. */
+  filled: { id: number } | null
 
   boot: (lines: Line[]) => void
   ran: (command: string, lines: Line[]) => void
+  /** What was worked out for a block after it was printed, if it is still there. */
+  fill: (id: number, lines: Line[]) => void
   /** What Tab found, under the line it was pressed on. That line isn't run. */
   list: (typed: string, lines: Line[]) => void
   goTo: (folder: string) => void
@@ -55,6 +59,7 @@ export function createSession(): SessionStore {
       position: 0,
       draft: '',
       lastRead: null,
+      filled: null,
 
       boot: (lines) => set({ booted: true, blocks: print({ cwd: null, command: '', lines }) }),
       ran: (command, lines) => {
@@ -68,6 +73,14 @@ export function createSession(): SessionStore {
           position: history.length,
           draft: '',
           lastRead: null,
+        })
+      },
+      fill: (id, lines) => {
+        const { blocks } = get()
+        if (!blocks.some((block) => block.id === id)) return
+        set({
+          blocks: blocks.map((block) => (block.id === id ? { ...block, lines } : block)),
+          filled: { id },
         })
       },
       list: (command, lines) => set({ blocks: print({ cwd: get().cwd, command, lines }) }),

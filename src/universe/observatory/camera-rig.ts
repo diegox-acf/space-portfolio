@@ -39,12 +39,16 @@ export function createCameraRig() {
       follow.x = follow.y = aimX = aimY = 0
     },
 
-    /** Puts the camera where the followed input and the drag's `yaw` say (once per frame). */
-    apply(camera: PerspectiveCamera, height: number, yaw: number) {
+    /**
+     * Puts the camera where the followed input and the drag's `yaw` say (once per frame). `depth` is
+     * how much of it counts: none of it in the sky, where the hill stands still (D-145).
+     */
+    apply(camera: PerspectiveCamera, height: number, yaw: number, depth = 1) {
       // Px per world unit at the hill's depth: there a move of maxX px is the full nudge.
       const scale = height / (2 * halfHeight(camera, DEPTH.hill))
-      camera.position.set((follow.x * maxX) / scale, -(follow.y * maxY) / scale, 0)
-      camera.rotation.set(0, yaw, 0)
+      const nudge = depth / scale
+      camera.position.set(follow.x * maxX * nudge, -(follow.y * maxY) * nudge, 0)
+      camera.rotation.set(0, yaw * depth, 0)
       camera.updateMatrixWorld()
     },
 
