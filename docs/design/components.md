@@ -55,7 +55,7 @@ Full name (the `h1`: small caps, `sun`, letter-spaced) above the wordmark **DIEG
 | Area | Content |
 |---|---|
 | Top left | Mission patch (small) + "Diegox"; acts as the Observatory button |
-| Top right | Autopilot, Camera, Terminal `>_`, Plain view and, where there is a mouse, the `···` Settings menu ([D-133](../decisions.md)). Mute arrives with feature 10 |
+| Top right | Autopilot, Camera, Terminal `>_`, Plain view and, where there is a mouse, the `···` Settings menu ([D-133](../decisions.md)). Feature 10 adds the round mute button after Plain view ([D-147](../decisions.md)) |
 | Bottom centre | Context prompt ("Press E to land" / Land button), first-flight hints |
 | Screen edge | Optional off-screen indicator for the nearest or chosen destination |
 

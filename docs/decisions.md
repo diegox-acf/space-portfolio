@@ -935,3 +935,16 @@ Study pages referenced below live in [explorations/](explorations/).
 - **Why:** the sky turns behind a hill that stays in place (D-140), and that only reads if the hill really stands still.
 - **Back or Forward to `/sky` while the flight shows:** the ship makes its usual trip back to the hill, which ends in the sky. A card closes first. This is what Back already does for the other places (D-095), and it adds to D-144.
 - **"Diegox" during the turn:** the top bar is there from the start of the turn in, so a phone, which has no Esc, can turn back too.
+
+**D-146 · How the site sounds: slow chords, paper and stamps** · 2026-12-29 · Picked by Diego in [space-sound-study.html](explorations/space-sound-study.html)
+- **Background (A2):** four soft chords that melt into each other, very quiet, for as long as the sound is on. It steps back during a launch and in the gravity trap.
+- **Effects (E1):** paper, stamps, wood and relays. Buttons stamp, cards slide, the launch is air that rises up to the flash, a landing is a thump with a small chime.
+- **Pointing (H0):** silent. Only a press makes a sound. This drops the "paper tick" on hover from the feature file.
+- **Values:** the study's, as measured there. All of it is made in code, which confirms the sound half of D-030.
+- **Not picked:** A0 nothing, A1 ship's hull, A3 far radio, E2 synth, H1 a tick on pointing.
+
+**D-147 · The mute button, and where there is sound** · 2026-12-29 · The button picked by Diego in the same study; the last three points are Claude's suggestions, to be confirmed with the plan of feature 010
+- **Button (B1):** a round button with a speaker, at the top right on the landing page, in flight and in the sky. In flight on a laptop, `···` stays at the very end.
+- **Plain pages are silent,** also when the terminal opens there: they have no mute button, and mute must always be in sight.
+- **The black hole's letters** and the asteroid sound for one round each time the visitor arrives at the landing page, not every 12 seconds.
+- **`M`** works in flight and in the sky, while their area has the focus, like the other single keys (WCAG 2.1.4, D-106). On the landing page the button alone does it.

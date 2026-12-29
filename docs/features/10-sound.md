@@ -4,7 +4,9 @@
 
 ## Goal
 
-Quiet, characterful sound that makes the poster world feel physical: an ambient drone and a few small effects, all made in code. Never before the first click; mute always visible.
+Quiet, characterful sound that makes the poster world feel physical: soft chords in the background and a few small effects of paper and stamps ([D-146](../decisions.md)), all made in code. Never before the first click; mute always visible.
+
+How it sounds: options **A2, E1, H0 and B1** of [space-sound-study.html](../explorations/space-sound-study.html), with its values.
 
 ## User stories
 
@@ -15,22 +17,27 @@ Quiet, characterful sound that makes the poster world feel physical: an ambient 
 
 **Unlock:** the first click on an interactive element (usually **Launch**) creates the audio context. On iPhone this is the same tap that asks for tilt permission.
 
-**Ambient drone:** generated in code with Web Audio ([D-030](../decisions.md)), soft and spacey, started after the unlock, ducked during the warp. No audio file.
+**Background (A2):** four slow chords that melt into each other, generated in code with Web Audio ([D-030](../decisions.md), [D-146](../decisions.md)), started after the unlock, ducked during the warp and in the gravity trap. No audio file.
+
+**Where:** the landing page, the flight and the sky, with the terminal and cards open over them. Plain pages are silent ([D-147](../decisions.md)).
 
 **Effects (Web Audio, generated in code, no files)**
 
 | Moment | Sound |
 |---|---|
-| Button hover / press | Paper tick / soft stamp |
-| Launch warp | Rising whoosh |
+| Button press | Soft stamp (pointing at it is silent) |
+| Launch warp | Rising whoosh, up to the flash |
+| Trips to `/dev/null` and home | The same, as short as the trip |
+| Turn to tonight's sky and back | Soft sweep of air |
 | Landing | Low thump + chime |
 | Card open / close | Paper slide |
 | Terminal keys and switches | Relay clacks; CRT hum while open |
-| Black hole eats letters | Short descending "zip" per letter |
+| Black hole eats letters | Short descending "zip" per letter, for one round per arrival ([D-147](../decisions.md)) |
+| Text fed to the void | The same zip |
 | Asteroid return (D-055) | Short whoosh, then a crack |
 | Gravity trap | Low rumble + "garbage-collected" blip |
 
-**Mute:** in the hero and the HUD, keyboard shortcut **M**, remembered locally. Muted by default? No: on after the first click, unless the visitor muted before.
+**Mute (B1):** a round speaker button at the top right of the hero, the flight and the sky, and a switch in Settings; keyboard shortcut **M** in flight and in the sky ([D-147](../decisions.md)); remembered locally. Muted by default? No: on after the first click, unless the visitor muted before.
 
 ## Acceptance criteria
 
@@ -55,5 +62,5 @@ Music player, spatial audio, voice-over.
 
 | Question | Default |
 |---|---|
-| What if the code-made drone sounds thin? | Keep it in code and tune it; a file needs a new decision ([D-030](../decisions.md)) |
+| What if the code-made background sounds thin? | Keep it in code and tune it; a file needs a new decision ([D-030](../decisions.md)) |
 | A tiny audio helper library or raw Web Audio? | Raw Web Audio with a small helper |

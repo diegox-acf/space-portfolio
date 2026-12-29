@@ -37,7 +37,7 @@ The rules every feature must meet. They feed the Spec Kit constitution and each 
 | E | Land |
 | F | Autopilot |
 | Ctrl + `` ` `` | Terminal, everywhere; `` ` `` alone only in flight ([D-106](../decisions.md)) |
-| M | Mute |
+| M | Mute, in flight and in the sky ([D-147](../decisions.md)) |
 
 - **Focus:** always visible (dashed sun ring on an ink band, [D-046](../decisions.md)); focus moves into cards and the terminal and returns afterwards.
 - **Announcements:** landing, trap and mode changes are announced through a polite live region.
