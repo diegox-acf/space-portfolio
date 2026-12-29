@@ -957,6 +957,8 @@
     position: absolute;
     inset: 0;
     z-index: 0;
+    /* During the turn the sky waits beside the stage; uncut, it would widen a phone's page. */
+    overflow: hidden;
     background: linear-gradient(
       180deg,
       var(--color-sky) 0%,

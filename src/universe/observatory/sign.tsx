@@ -92,7 +92,9 @@ export function SkySign({ onPress }: SkySignProps) {
           over = actions.top - layer.top - ROOM
         }
       }
-      w = sign.current?.offsetWidth ?? 0
+      // Not shown yet: as if very wide, so it starts at the left. Past the right side it would widen
+      // a phone's page.
+      w = sign.current?.offsetWidth || 999
       h = sign.current?.offsetHeight ?? 0
       written = ''
       // Under reduced motion no frame comes by itself.

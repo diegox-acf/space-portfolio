@@ -63,26 +63,33 @@ test('the turn: the address follows, the hill stands still, and four ways lead b
 }) => {
   await openHill(page)
   const entries = await length(page)
-  // The ground right of the door: nothing of the page or the sky lies over it.
+  // Plain ground: nothing of the page or the sky lies over it, and the hill's rim stays clear of it.
+  // On the landing page the hill still follows the depth effect, which ends during the turn (D-145).
   const { width, height } = page.viewportSize()!
   const ground = isMobile
-    ? { x: width * 0.55, y: height * 0.745, width: 40, height: 14 }
+    ? { x: width * 0.6, y: height * 0.762, width: 40, height: 14 }
     : { x: width * 0.5, y: height * 0.875, width: 160, height: 14 }
   const hill = () => page.screenshot({ clip: ground })
   const before = await hill()
 
   await turnHalfway(page)
   expect(before.equals(await hill())).toBe(true)
-  await expect(page.getByRole('button', { name: /Observatory$/ })).toBeVisible()
+  // The sky waits beside the picture, and the page is no wider for it: the bar stays where it is.
+  expect(await page.evaluate(() => innerWidth)).toBe(width)
+  await expect(page.getByRole('button', { name: /Observatory$/ })).toBeInViewport({ ratio: 1 })
+  await expect(skyHud(page).getByRole('button', { name: 'plain view' })).toBeInViewport({
+    ratio: 1,
+  })
   await page.clock.resume()
   await expectSky(page)
   expect(before.equals(await hill())).toBe(true)
-  if (!isMobile) {
-    // The landing page's depth effect is off here (D-145).
-    await page.mouse.move(60, 200)
-    await page.waitForTimeout(700)
-    expect(before.equals(await hill())).toBe(true)
-  }
+  // The depth effect is off here (D-145): the observatory doesn't drift, nor follow the mouse.
+  const dome = () => page.locator('.sky-hud .sky-dome').getAttribute('style')
+  const stands = await dome()
+  if (!isMobile) await page.mouse.move(60, 200)
+  await page.waitForTimeout(700)
+  expect(await dome()).toBe(stands)
+  expect(before.equals(await hill())).toBe(true)
   await expect(page).toHaveTitle(/Tonight’s sky/)
   await expect(announcer(page)).toHaveText('Tonight’s sky from Madrid')
   await expect(page.locator('#main')).toHaveJSProperty('inert', true)
@@ -366,6 +373,29 @@ test.describe('at every size', () => {
       await expect(sign(page), size).toBeInViewport({ ratio: 1 })
       expect(await covered(page), size).toEqual([])
     }
+  })
+
+  test.describe('a long city name', () => {
+    test.use({ timezoneId: 'Antarctica/DumontDUrville' })
+
+    test('the landing page is never wider than a phone, also while the sign comes', async ({
+      page,
+      isMobile,
+    }) => {
+      test.skip(!isMobile, 'a laptop’s window doesn’t grow with the page')
+      await page.addInitScript(() => {
+        const seen = Object.assign(window, { widest: 0 })
+        const look = () => {
+          seen.widest = Math.max(seen.widest, innerWidth)
+          requestAnimationFrame(look)
+        }
+        // The first page is empty, and as wide as a phone draws a page without a size of its own.
+        addEventListener('DOMContentLoaded', look)
+      })
+      await openHill(page)
+      const widest = () => page.evaluate(() => (window as unknown as { widest: number }).widest)
+      expect(await widest()).toBe(page.viewportSize()!.width)
+    })
   })
 
   /** The controls in the order Tab meets them, from the sky on and round to it again. */

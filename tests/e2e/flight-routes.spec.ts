@@ -359,8 +359,7 @@ test.describe('Back and Forward between places', () => {
     await page.goto('/')
     await waitForUniverse(page, 'ready')
     const link = page.locator(`main a[href="${missions[0]!.id}"]`).first()
-    // In the middle: at the window's edge the click may scroll once more, and Back returns to that.
-    await link.evaluate((element) => element.scrollIntoView({ block: 'center' }))
+    await link.scrollIntoViewIfNeeded()
     const place = await page.evaluate(() => window.scrollY)
     expect(place).toBeGreaterThan(0)
     await link.click()
