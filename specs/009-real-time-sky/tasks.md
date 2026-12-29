@@ -133,8 +133,8 @@
 - [X] T058 Final reviews in parallel (code, accessibility, performance), fixes, then the browser tests' own review; commit
 - [X] T059 Docs: the list in plan.md › Docs to update, the sky's size limit in `docs/engineering/quality.md`, the size check in `specs/001-plain-view/contracts/commands.md`, the acceptance list in `docs/features/09-real-time-sky.md`, and the status lines and commands in `CLAUDE.md` and `docs/README.md`
 - [X] T060 `/speckit-converge`
-- [ ] T061 The full browser run, on GitHub with the pull request (D-122), and Lighthouse on the preview: `/sky` shows in under 2.0 s on a phone and shifts by less than 0.05, the other pages as on the live site; push and pull request with Diego's OK
-- [ ] T062 Diego's check: the sky against the real one or a planetarium program (SC-013), once more on a phone, and approval
+- [X] T061 The full browser run, on GitHub with the pull request (D-122), and Lighthouse on the preview: `/sky` shows in under 2.0 s on a phone and shifts by less than 0.05, the other pages as on the live site; push and pull request with Diego's OK
+- [X] T062 Diego's check: the sky against the real one or a planetarium program (SC-013), once more on a phone, and approval
 
 ## Dependencies
 

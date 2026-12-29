@@ -27,7 +27,7 @@ Owner: Diego Adrian Charca Flores ("Diegox"). Solo project, built with Claude.
   - Reviewers **report only**; the main session makes the fixes. Tell every agent: pnpm only (some ECC prompts say `npx`/`npm`), and `docs/` is the source of truth.
   - At most two builder agents, only for `[P]` tasks in separate folders. Only one agent runs tests at a time. One feature at a time.
 - Spec Kit's CLI for this repo is pinned: `uvx --from specify-cli==1.5.1 specify …`. The global `specify` is an older version used by other projects: don't use or upgrade it here.
-- Status: features 01 (plain view and foundation), 02 (loading and Observatory hero), 03 (launch and flight), 04 (real solar system, landing and cards), 05 (terminal), 06 (`/dev/null`), 07 (`/now` comet) and 08 (ship cursor) are approved by Diego and merged into `main` (PR #1, 2026-12-19; PR #3, 2026-12-22; PR #4, 2026-12-23; PR #5, 2026-12-25; PR #6, 2026-12-26; PR #9, 2026-12-26; PR #10, 2026-12-27; PR #11, 2026-12-28). Feature 09 (real-time sky, `/sky`) is built on branch `009-real-time-sky` and waits for Diego's approval.
+- Status: features 01 (plain view and foundation), 02 (loading and Observatory hero), 03 (launch and flight), 04 (real solar system, landing and cards), 05 (terminal), 06 (`/dev/null`), 07 (`/now` comet), 08 (ship cursor) and 09 (real-time sky, `/sky`) are approved by Diego and merged into `main` (PR #1, 2026-12-19; PR #3, 2026-12-22; PR #4, 2026-12-23; PR #5, 2026-12-25; PR #6, 2026-12-26; PR #9, 2026-12-26; PR #10, 2026-12-27; PR #11, 2026-12-28; PR #13, 2026-12-29). Feature 10 (sound) is started on branch `010-sound`.
 
 ## Stack (details and reasons: `docs/engineering/stack.md`)
 
