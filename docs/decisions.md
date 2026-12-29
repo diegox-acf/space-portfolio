@@ -943,8 +943,19 @@ Study pages referenced below live in [explorations/](explorations/).
 - **Values:** the study's, as measured there. All of it is made in code, which confirms the sound half of D-030.
 - **Not picked:** A0 nothing, A1 ship's hull, A3 far radio, E2 synth, H1 a tick on pointing.
 
-**D-147 · The mute button, and where there is sound** · 2026-12-29 · The button picked by Diego in the same study; the last three points are Claude's suggestions, to be confirmed with the plan of feature 010
+**D-147 · The mute button, and where there is sound** · 2026-12-29 · The button picked by Diego in the same study; the last three points suggested by Claude and approved by Diego with the plan of feature 010
 - **Button (B1):** a round button with a speaker, at the top right on the landing page, in flight and in the sky. In flight on a laptop, `···` stays at the very end.
 - **Plain pages are silent,** also when the terminal opens there: they have no mute button, and mute must always be in sight.
 - **The black hole's letters** and the asteroid sound for one round each time the visitor arrives at the landing page, not every 12 seconds.
 - **`M`** works in flight and in the sky, while their area has the focus, like the other single keys (WCAG 2.1.4, D-106). On the landing page the button alone does it.
+
+**D-148 · Sound is a file of its own, and the output starts in a click** · 2026-12-29 · From `/speckit-plan` on feature 010; approved by Diego with the plan
+- **Web Audio without a library:** the picked sounds are 2.3 KB. The limit for the whole file is 10 KB, for the hero's files 2 KB more.
+- **When:** the file is fetched once the universe shows and the browser is idle, never by a muted visitor. The audio output is created inside the first click on something pressable.
+- **Why before the click:** that click must already be heard. Fetching code isn't sound: nothing for audio exists until the click.
+- **The sounds' own numbers** (pitch, decay) live in `src/audio/`, like a model's measurements. Lengths that belong to a movement come from `tokens/motion.json`.
+
+**D-149 · Sound is heard where its button is** · 2026-12-29 · From `/speckit-plan` on feature 010; approved by Diego with the plan
+- **Below the hero:** scrolling down to the landing page's text fades the sound, as on a plain page. Scrolling back brings it back.
+- **`M` on an open card** works too: with a card open, the keyboard can't reach the bar.
+- **`mute` in the terminal:** the terminal covers the button, so it gets a command of its own.

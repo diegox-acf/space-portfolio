@@ -31,5 +31,5 @@
 
 ## Notes
 
-- Checked 2026-12-29 on the draft and again after Diego's picks (A2, E1, H0, B1; D-146, D-147). Three smaller answers are Claude's suggestions, to be confirmed with the plan.
+- Checked 2026-12-29 on the draft and again after Diego's picks (A2, E1, H0, B1; D-146, D-147). The five smaller answers (D-147, D-149) were approved with the plan.
 - Kilobytes, decibels and frame rate are the project's own budgets (constitution V), not a choice of technology.

@@ -15,11 +15,11 @@ How it sounds: options **A2, E1, H0 and B1** of [space-sound-study.html](../expl
 
 ## Behaviour
 
-**Unlock:** the first click on an interactive element (usually **Launch**) creates the audio context. On iPhone this is the same tap that asks for tilt permission.
+**Unlock:** the first click on an interactive element (usually **Launch**) creates the audio context, and is already heard: the sounds' code is there by then ([D-148](../decisions.md)). On iPhone this is the same tap that asks for tilt permission.
 
 **Background (A2):** four slow chords that melt into each other, generated in code with Web Audio ([D-030](../decisions.md), [D-146](../decisions.md)), started after the unlock, ducked during the warp and in the gravity trap. No audio file.
 
-**Where:** the landing page, the flight and the sky, with the terminal and cards open over them. Plain pages are silent ([D-147](../decisions.md)).
+**Where:** the landing page, the flight and the sky, with the terminal and cards open over them. Plain pages are silent ([D-147](../decisions.md)), and so is the text below the hero, where the mute button is out of sight ([D-149](../decisions.md)).
 
 **Effects (Web Audio, generated in code, no files)**
 
@@ -37,7 +37,7 @@ How it sounds: options **A2, E1, H0 and B1** of [space-sound-study.html](../expl
 | Asteroid return (D-055) | Short whoosh, then a crack |
 | Gravity trap | Low rumble + "garbage-collected" blip |
 
-**Mute (B1):** a round speaker button at the top right of the hero, the flight and the sky, and a switch in Settings; keyboard shortcut **M** in flight and in the sky ([D-147](../decisions.md)); remembered locally. Muted by default? No: on after the first click, unless the visitor muted before.
+**Mute (B1):** a round speaker button at the top right of the hero, the flight and the sky, and a switch in Settings; keyboard shortcut **M** in flight, on an open card and in the sky ([D-147](../decisions.md), [D-149](../decisions.md)); `mute` in the terminal; remembered locally. Muted by default? No: on after the first click, unless the visitor muted before.
 
 ## Acceptance criteria
 
