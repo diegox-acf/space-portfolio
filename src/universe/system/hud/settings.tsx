@@ -1,10 +1,11 @@
 'use client'
 
-// Settings (feature 008, contracts/launch.md › Settings; D-133): the footer's two switches, for a
-// visitor who is flying. A cream panel in the autopilot's place, only where there is a mouse.
+// Settings (feature 008, contracts/launch.md › Settings; D-133): the footer's two switches and the
+// sound's (feature 010), for a visitor who is flying. A cream panel in the autopilot's place, only where there is a mouse.
 import { useEffect, useRef } from 'react'
 import { CursorSwitch } from '../../../plain/cursor-switch.tsx'
 import { MotionSwitch } from '../../../plain/motion-switch.tsx'
+import { SoundSwitch } from '../../sound/sound-switch.tsx'
 
 export interface SettingsProps {
   /** A card is open and has the keyboard: the mouse alone uses the panel. */
@@ -43,6 +44,7 @@ export function Settings({ besideCard, onClose }: SettingsProps) {
       <h2 id="flight-settings-title">Settings</h2>
       <CursorSwitch tabIndex={stop} />
       <MotionSwitch tabIndex={stop} />
+      <SoundSwitch tabIndex={stop} />
     </section>
   )
 }

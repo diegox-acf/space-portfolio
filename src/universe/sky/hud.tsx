@@ -9,9 +9,11 @@ import { profile } from '../../../content/profile.ts'
 import { TonightText } from '../../plain/sky/tonight-text.tsx'
 import { useTerminalButton } from '../../plain/terminal-button.tsx'
 import { useJourney } from '../../state/journey-store.ts'
+import { hear } from '../../state/sound.ts'
 import { terminalStore } from '../../state/terminal-store.ts'
 import { MissionPatch } from '../../ui/mission-patch.tsx'
 import { follow, placeDome } from '../observatory/way-in.ts'
+import { MuteButton, muteByKey } from '../sound/mute-button.tsx'
 import { keyOnSky, watchHand } from './look.ts'
 import { useSky } from './store.ts'
 import { SkyStrip } from './strip.tsx'
@@ -65,11 +67,13 @@ export function SkyHud({ onBack, onPlain }: SkyHudProps) {
         </button>
         <div className="flight-tools">
           <button type="button" className="flight-tool" {...terminal}>
-            <span aria-hidden="true">&gt;_</span> Terminal
+            <span aria-hidden="true">&gt;_</span>
+            <span className="flight-word"> Terminal</span>
           </button>
           <button type="button" className="flight-tool flight-plain" onClick={onPlain}>
             plain view
           </button>
+          <MuteButton shortcut />
         </div>
       </div>
       <div
@@ -80,13 +84,21 @@ export function SkyHud({ onBack, onPlain }: SkyHudProps) {
         role="group"
         aria-label="Tonight’s sky"
         aria-describedby="sky-help"
-        onKeyDown={(event) => keyOnSky(event) && event.preventDefault()}
+        onKeyDown={(event) => (muteByKey(event) || keyOnSky(event)) && event.preventDefault()}
       />
       <span id="sky-help" hidden>
-        The arrow keys look around, and so do the buttons below. Escape leads back to the
-        observatory.
+        The arrow keys look around, and so do the buttons below. M mutes the sound. Escape leads
+        back to the observatory.
       </span>
-      <span ref={dome} className="sky-dome" aria-hidden="true" onClick={onBack} />
+      <span
+        ref={dome}
+        className="sky-dome"
+        aria-hidden="true"
+        onClick={() => {
+          hear('press')
+          onBack()
+        }}
+      />
       {tonight && <SkyStrip tonight={tonight} />}
       {tonight && (
         <div className="sr-only">

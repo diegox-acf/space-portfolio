@@ -90,7 +90,7 @@ src/universe/sound/
 
 ## How it works
 
-1. **The universe shows.** Unless the visitor muted the site, the gate fetches the sound's file when the browser is idle. The file prepares its noise as plain numbers; no audio output exists yet.
+1. **The universe shows.** Unless the visitor muted the site, the gate fetches the sound's file when the browser is idle, after two seconds at the latest: a scene drawn without a graphics card leaves no idle moment. A press that comes first fetches it at once. The file prepares its noise as plain numbers; no audio output exists yet.
 2. **The first click** on a button or link creates the output and hands it to the file. The stamp of that same click is already heard.
 3. **The director** follows the journey, the terminal and the void, and plays the moment's sound. A movement has one voice: when it is skipped or turns back, it fades within 100 ms.
 4. **Out of the picture** (a plain page, the text below the hero, a hidden tab) everything fades and the output is suspended, which also saves battery.

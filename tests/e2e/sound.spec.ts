@@ -1,0 +1,369 @@
+import AxeBuilder from '@axe-core/playwright'
+import type { Page } from '@playwright/test'
+import { flyPaused, foldAutopilot, landAt, stepUntilAttr } from './support/flight.ts'
+import { expectHill, expectSky, goIn, sign, skyArea } from './support/sky.ts'
+import {
+  expectHeard,
+  expectSilent,
+  fades,
+  goingOn,
+  level,
+  listenIn,
+  names,
+  outputs,
+  played,
+  recordSoundFile,
+} from './support/sound.ts'
+import {
+  expect,
+  flightHud,
+  flyIn,
+  launch,
+  settled,
+  test,
+  waitForUniverse,
+} from './support/universe.ts'
+
+// Feature 010, US1: hear the trip, and mute it (specs/010-sound/quickstart.md).
+const mute = (page: Page) => page.getByRole('button', { name: 'Mute' })
+const area = (page: Page) => page.locator('#flight-area')
+const announcer = (page: Page) => page.locator('#announcer')
+
+/** The hero, with the sounds' file there. */
+async function openHero(page: Page) {
+  const file = recordSoundFile(page)
+  await page.goto('/')
+  await waitForUniverse(page, 'ready')
+  await expect.poll(() => file.length).toBe(1)
+  await expect(mute(page)).toBeVisible()
+  await settled(page)
+}
+
+test.beforeEach(async ({ page }) => {
+  await listenIn(page)
+})
+
+test.describe('the first press', () => {
+  test('quickstart 1: nothing sounds, and no output exists, before it', async ({ page }) => {
+    await openHero(page)
+    await page.mouse.move(200, 300)
+    await page.mouse.wheel(0, 40)
+    await page.keyboard.press('Tab')
+    await page.waitForTimeout(3000)
+    expect(await outputs(page)).toEqual([])
+  })
+
+  test('quickstart 2: Launch stamps and whooshes within 50 ms, then the chords go on', async ({
+    page,
+  }) => {
+    await openHero(page)
+    await launch(page)
+    await expectHeard(page)
+    const first = await played(page)
+    expect(first.map(({ name }) => name)).toEqual(['press', 'whoosh'])
+    for (const { name, late } of first) expect(late, name).toBeLessThan(50)
+    await expect(flightHud(page)).toHaveAttribute('data-journey', 'flying', { timeout: 30_000 })
+    await expect.poll(() => goingOn(page)).toBe(0)
+    // Only the chords are left, quiet but there.
+    await expect.poll(() => level(page), { timeout: 15_000 }).toBeGreaterThan(-45)
+    expect(await level(page)).toBeLessThan(-15)
+  })
+
+  test('quickstart 7: the mute button itself makes no sound, then or later', async ({ page }) => {
+    await openHero(page)
+    await mute(page).click()
+    await expect(mute(page)).toHaveAttribute('aria-pressed', 'true')
+    await flyIn(page)
+    expect(await outputs(page)).toEqual([])
+  })
+
+  test('quickstart 6: muted, the choice stays, and the file isn’t even asked for', async ({
+    page,
+  }) => {
+    await openHero(page)
+    await mute(page).click()
+    const file = recordSoundFile(page)
+    await page.reload()
+    await waitForUniverse(page, 'ready')
+    await expect(mute(page)).toHaveAttribute('aria-pressed', 'true')
+    await flyIn(page)
+    expect(await outputs(page)).toEqual([])
+    expect(file).toEqual([])
+  })
+
+  test('quickstart 16: muted on /system, M turns it on before anything else is pressed', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'M needs a keyboard')
+    await page.addInitScript(() => localStorage.setItem('sp:muted', 'yes'))
+    await page.goto('/system')
+    await expect(flightHud(page)).toHaveAttribute('data-journey', 'flying', { timeout: 30_000 })
+    await foldAutopilotWithKeys(page)
+    await area(page).focus()
+    await page.keyboard.press('m')
+    await expectHeard(page)
+    await expect.poll(() => names(page)).toEqual(['press'])
+    await expect(announcer(page)).toContainText('Sound on')
+  })
+})
+
+/** Without a click, which would open the output by itself. */
+async function foldAutopilotWithKeys(page: Page) {
+  if ((await flightHud(page).getAttribute('data-autopilot')) === 'open')
+    await page.keyboard.press('Escape')
+}
+
+test('quickstart 3: a skipped launch falls silent with it', async ({ page }) => {
+  await openHero(page)
+  await launch(page)
+  await expectHeard(page)
+  await page.waitForTimeout(600)
+  // The stamp is over, the whoosh isn't.
+  expect(await goingOn(page)).toBeGreaterThan(0)
+  await page.keyboard.press('Escape')
+  await page.waitForTimeout(150)
+  expect(await goingOn(page)).toBe(0)
+})
+
+test('quickstart 4: landing, its card, and closing it', async ({ page }) => {
+  test.setTimeout(120_000)
+  await flyPaused(page)
+  await foldAutopilot(page)
+  await played(page)
+  await landAt(page, '/contact')
+  const landing = (await names(page)).filter((name) => name !== 'press')
+  expect(landing).toEqual(['land', 'cardOpen'])
+  await page.getByRole('button', { name: /Take off/ }).click()
+  expect(await names(page)).toEqual(['press', 'cardClose'])
+  await stepUntilAttr(page, 'data-journey', 'approaching')
+})
+
+test('quickstart 5: the button and M, on every screen and on a card', async ({
+  page,
+  isMobile,
+}) => {
+  test.setTimeout(150_000)
+  const pressM = async (where: string, now: 'off' | 'on') => {
+    await page.keyboard.press('m')
+    await page.clock.runFor(500)
+    await (now === 'off' ? expectSilent(page) : expectHeard(page))
+    await expect(announcer(page), where).toContainText(`Sound ${now}`)
+  }
+  const press = async (now: 'off' | 'on') => {
+    await mute(page).click()
+    await page.clock.runFor(500)
+    await (now === 'off' ? expectSilent(page) : expectHeard(page))
+    await expect(mute(page)).toHaveAttribute('aria-pressed', String(now === 'off'))
+  }
+  await flyPaused(page)
+  await foldAutopilot(page)
+  await expectHeard(page)
+  await press('off')
+  await press('on')
+  // The mouse left the focus on the flight, so its keys go on working.
+  await expect(area(page)).toBeFocused()
+  if (!isMobile) {
+    await pressM('flight', 'off')
+    await pressM('flight', 'on')
+  }
+  await landAt(page, '/contact')
+  if (!isMobile) {
+    await pressM('card', 'off')
+    await pressM('card', 'on')
+  }
+})
+
+test('quickstart 5: on the landing page only the button, in the sky both', async ({
+  page,
+  isMobile,
+}) => {
+  await openHero(page)
+  if (!isMobile) {
+    await page.keyboard.press('m')
+    await expect(mute(page)).toHaveAttribute('aria-pressed', 'false')
+  }
+  await goIn(page)
+  await expectHeard(page)
+  expect(await names(page)).toEqual(['press', 'turn'])
+  await expect(mute(page)).toHaveCount(1)
+  await mute(page).click()
+  await expectSilent(page)
+  await expect(skyArea(page)).toBeFocused()
+  if (isMobile) await mute(page).click()
+  else await page.keyboard.press('m')
+  await expectHeard(page)
+  await names(page)
+  const before = await fades(page)
+  expect(before).toBeGreaterThan(0)
+  await page.locator('.sky-hud .flight-home').click()
+  await expectHill(page)
+  expect(await names(page)).toEqual(['press', 'turn back'])
+  await expect(mute(page)).toHaveCount(1)
+  // One sound all the way: it doesn't dip as the button changes places.
+  expect(await fades(page)).toBe(before)
+})
+
+test.describe('quickstart 8: heard only where its button is', () => {
+  test('below the hero it is silent, and back at the top it returns', async ({ page }) => {
+    await openHero(page)
+    await goIn(page)
+    await page.keyboard.press('Escape')
+    await expectHill(page)
+    await expectHeard(page)
+    await page.evaluate(() => window.scrollTo(0, window.innerHeight * 1.2))
+    await expectSilent(page)
+    await page.evaluate(() => window.scrollTo(0, 0))
+    await expectHeard(page)
+  })
+
+  test('a hidden tab and plain view', async ({ page }) => {
+    await openHero(page)
+    await flyIn(page)
+    await expectHeard(page)
+    const hide = (hidden: boolean) =>
+      page.evaluate((value) => {
+        Object.defineProperty(document, 'hidden', { configurable: true, value })
+        document.dispatchEvent(new Event('visibilitychange'))
+      }, hidden)
+    await hide(true)
+    await expectSilent(page)
+    await hide(false)
+    await expectHeard(page)
+    await page.locator('.flight-bar').getByRole('button', { name: 'plain view' }).click()
+    await expectSilent(page)
+    await names(page)
+    // On a plain page nothing makes a sound, and there is no button for it.
+    await expect(mute(page)).toHaveCount(0)
+    await page.locator('.site-header a').first().click()
+    expect(await names(page)).toEqual([])
+    expect(await outputs(page)).toEqual(['suspended'])
+  })
+})
+
+test('quickstart 9: muted in one tab, muted in the other', async ({ page, context }) => {
+  await openHero(page)
+  await goIn(page)
+  await expectHeard(page)
+  const other = await context.newPage()
+  await other.goto('/about')
+  await other.evaluate(() => localStorage.setItem('sp:muted', 'yes'))
+  await expectSilent(page)
+  await expect(mute(page)).toHaveAttribute('aria-pressed', 'true')
+  await other.evaluate(() => localStorage.removeItem('sp:muted'))
+  await expectHeard(page)
+  await other.close()
+})
+
+test.describe('quickstart 13: with reduced motion', () => {
+  test.use({ contextOptions: { reducedMotion: 'reduce' } })
+  test('the launch and the turn are one breath each', async ({ page }) => {
+    await openHero(page)
+    await sign(page).press('Enter')
+    await expectSky(page)
+    await expectHeard(page)
+    expect(await names(page)).toEqual(['press', 'breath'])
+    await page.keyboard.press('Escape')
+    await expectHill(page)
+    await names(page)
+    await launch(page)
+    await expect(flightHud(page)).toHaveAttribute('data-journey', 'flying', { timeout: 30_000 })
+    expect(await names(page)).toEqual(['press', 'breath'])
+  })
+})
+
+test.describe('without the sounds', () => {
+  test.use({ allowedConsoleErrors: [/net::ERR_FAILED/] })
+  test('a file that never comes: no button, and the site goes on (FR-015)', async ({ page }) => {
+    await page.route('**/_next/static/chunks/*.js', async (route) => {
+      const response = await route.fetch()
+      if ((await response.text()).includes('createDynamicsCompressor')) await route.abort()
+      else await route.fulfill({ response })
+    })
+    await page.goto('/')
+    await waitForUniverse(page, 'ready')
+    await expect(mute(page)).toHaveCount(0)
+    await flyIn(page)
+    expect(await outputs(page)).toEqual([])
+  })
+})
+
+test.describe('the button in its places', () => {
+  /** Every shown control of the bar, and whether one covers another. */
+  const boxes = (page: Page, selector: string) =>
+    page.locator(selector).evaluateAll((elements) =>
+      elements
+        .filter((element) => (element as HTMLElement).offsetParent !== null)
+        .map((element) => {
+          const { left, top, right, bottom } = element.getBoundingClientRect()
+          return { name: element.textContent || element.ariaLabel, left, top, right, bottom }
+        }),
+    )
+  const apart = (all: Awaited<ReturnType<typeof boxes>>) => {
+    for (const [i, a] of all.entries())
+      for (const b of all.slice(i + 1))
+        expect(
+          a.right <= b.left + 0.5 ||
+            b.right <= a.left + 0.5 ||
+            a.bottom <= b.top + 0.5 ||
+            b.bottom <= a.top + 0.5,
+          `${a.name} and ${b.name}`,
+        ).toBe(true)
+  }
+  const wide = (page: Page) =>
+    page.evaluate(
+      () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+    )
+  const axe = async (page: Page, where: string) =>
+    expect((await new AxeBuilder({ page }).include(where).analyze()).violations).toEqual([])
+
+  test('on the hero: in the corner, last in the Tab order, 44 px, and axe is content', async ({
+    page,
+    isMobile,
+  }) => {
+    await openHero(page)
+    const box = (await mute(page).boundingBox())!
+    expect(box).toMatchObject({ width: 44, height: 44 })
+    expect(box.y).toBeLessThan(20)
+    expect(page.viewportSize()!.width - box.x - box.width).toBeLessThan(20)
+    expect(await wide(page)).toBe(true)
+    await axe(page, '.mute-slot')
+    if (isMobile) return
+    await sign(page).focus()
+    await page.keyboard.press('Tab')
+    await expect(mute(page)).toBeFocused()
+  })
+
+  test('in flight and in the sky the bars keep to two rows, and axe is content', async ({
+    page,
+  }) => {
+    await openHero(page)
+    await flyIn(page)
+    await foldAutopilotWithKeys(page)
+    const flight = await boxes(page, '.flight-bar button')
+    apart(flight)
+    expect(new Set(flight.map(({ top }) => Math.round(top))).size).toBeLessThanOrEqual(2)
+    await axe(page, '.flight-bar')
+    await page.goto('/sky')
+    await expectSky(page)
+    const sky = await boxes(page, '.sky-hud .flight-bar button')
+    apart(sky)
+    expect(new Set(sky.map(({ top }) => Math.round(top))).size).toBeLessThanOrEqual(2)
+    await axe(page, '.sky-hud .flight-bar')
+  })
+
+  test('at 400 % zoom it covers no other control (SC-007)', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'zoom is checked on the laptop')
+    await page.setViewportSize({ width: 320, height: 256 })
+    await openHero(page)
+    apart(await boxes(page, '.mute-button, .hero button, .hero a'))
+    expect(await wide(page)).toBe(true)
+    await mute(page).click()
+    await expect(mute(page)).toHaveAttribute('aria-pressed', 'true')
+    await mute(page).click()
+    await flyIn(page)
+    await foldAutopilotWithKeys(page)
+    apart(await boxes(page, '.flight-bar button'))
+    await expect(mute(page)).toBeInViewport({ ratio: 1 })
+  })
+})

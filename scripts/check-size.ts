@@ -46,6 +46,14 @@ export const SKY_MARKERS = ['sp:sky-screen', 'sp:sky-stars', 'sp:sky-tonight'] a
 const skyNotFound = (marker: string) =>
   `Sky: its files were not found (marker "${marker}"). The size check couldn't measure it.`
 
+/** The sounds (quality.md, D-148): 10 KB Brotli, in a file of their own. */
+export const SOUND_LIMIT = 10 * 1024
+/** What only their code makes: the one limiter (src/audio/engine.ts). */
+export const SOUND_MARKER = 'createDynamicsCompressor'
+const SOUND_NOT_FOUND =
+  `Sound: its file was not found (marker "${SOUND_MARKER}"). ` +
+  "The size check couldn't measure it."
+
 export type PageSize = { page: string; type: string; bytes: number }
 
 /**
@@ -374,6 +382,35 @@ export function measureSky(dir: string): SkySize {
   }
 }
 
+export interface SoundSize {
+  bytes: number
+  /** Where its file must not be: a page's first load, or the universe's file list. */
+  upFront: { page: string; file: string }[]
+}
+
+/** The sounds' download beyond what every page and the hero have, and whether it stays its own (D-148). */
+export function measureSound(dir: string): SoundSize {
+  const read = scriptReader(dir)
+  const { pages, shared } = firstLoads(dir)
+  const { hero, system } = systemPaths(dir)
+  const chunks = readChunks(dir, SOUND_NOT_FOUND)
+  const files = findGroup(
+    dir,
+    chunks,
+    SOUND_MARKER,
+    SOUND_NOT_FOUND,
+    new Set([...shared, ...hero]),
+  ).files.map((file) => file.path)
+  const own = (file: string) =>
+    file.endsWith('.js') && read(file, 'the sounds').body.includes(SOUND_MARKER)
+  return {
+    bytes: files.reduce((sum, file) => sum + brotli(read(file, 'the sounds').body), 0),
+    upFront: [...pages, { page: 'universe/files.json', files: [...hero, ...system] }].flatMap(
+      ({ page, files: loaded }) => loaded.filter(own).map((file) => ({ page, file })),
+    ),
+  }
+}
+
 /** The terminal's download, and whether it stays out of everything else (feature 005). */
 export function measureTerminal(dir: string): TerminalSize {
   const read = scriptReader(dir)
@@ -440,6 +477,7 @@ export function formatSizeReport(
     terminal?: TerminalSize
     cursor?: CursorSize
     sky?: SkySize
+    sound?: SoundSize
   },
 ): { text: string; exitCode: 0 | 1 } {
   const lines = [`Scripts (Brotli), limit ${kb(LIMIT).replace(/\.0$/, '')} KB:`]
@@ -451,7 +489,7 @@ export function formatSizeReport(
     lines.push(`  ${type.padEnd(12)}${kb(largest.bytes).padStart(5)} KB  ${largest.page}${over}`)
   }
   if (universe) {
-    const { hero, firstLoad3d: found, system, stray = [], terminal, cursor, sky } = universe
+    const { hero, firstLoad3d: found, system, stray = [], terminal, cursor, sky, sound } = universe
     if (hero.bytes > HERO_LIMIT) {
       failed = true
       lines.push(`Hero: ${kb(hero.bytes)} KB is over 1 MB`)
@@ -518,6 +556,17 @@ export function formatSizeReport(
       for (const { page, file } of upFront)
         lines.push(`First load: the sky's ${file} is in ${page}`)
     }
+    if (sound) {
+      const { bytes, upFront } = sound
+      if (bytes > SOUND_LIMIT || upFront.length > 0) failed = true
+      lines.push(
+        bytes > SOUND_LIMIT
+          ? `Sound: ${kb(bytes)} KB is over 10 KB`
+          : `Sound: ${kb(bytes)} KB (Brotli) of 10 KB`,
+      )
+      for (const { page, file } of upFront)
+        lines.push(`First load: the sounds' ${file} is in ${page}`)
+    }
     if (stray.length > 0) failed = true
     for (const { what, script, page } of stray)
       lines.push(
@@ -542,6 +591,7 @@ if (import.meta.main) {
     terminal: measureTerminal('out'),
     cursor: measureCursor('out'),
     sky: measureSky('out'),
+    sound: measureSound('out'),
   })
   if (exitCode === 0) console.log(text)
   else console.error(text)

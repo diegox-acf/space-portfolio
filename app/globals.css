@@ -996,6 +996,46 @@
     animation: none;
   }
 
+  /* Mute (feature 010, contracts/controls.md; D-147): in the corner of the first screen, where the
+     flight's and the sky's bars have it too. */
+  .mute-slot {
+    position: absolute;
+    z-index: 4;
+    top: var(--spacing-3);
+    right: var(--spacing-3);
+    display: none;
+  }
+  html[data-view='universe'][data-universe='ready'] .hero + .mute-slot {
+    display: block;
+    animation: hero-arrive var(--duration-open) var(--ease-slide) both;
+  }
+  .hero-mute {
+    display: block;
+    width: var(--touch);
+    height: var(--touch);
+  }
+  .mute-button {
+    display: grid;
+    place-items: center;
+    width: var(--touch);
+    height: var(--touch);
+    padding: 0;
+    flex-shrink: 0;
+    border: var(--border-thin) solid var(--color-cream);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-sky);
+    color: var(--color-cream);
+    cursor: pointer;
+  }
+  .mute-button svg {
+    width: 1.5rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
   /* The way in to the sky (feature 009, contracts/screen.md › The sign; D-139). */
   .sky-sign-slot {
     position: absolute;
@@ -1306,6 +1346,13 @@
     border-color: transparent;
     text-decoration-line: underline;
     text-underline-offset: var(--offset-small);
+  }
+  /* At 400 % zoom, with a mouse: `>_` alone, as in the plain header (D-105). Otherwise the flight's bar
+     (with `···`) and the sky's would get a row more, under the Settings panel or the sky's strip. */
+  @media (width < 25rem) and (hover: hover) and (pointer: fine) {
+    .flight-word {
+      @apply sr-only;
+    }
   }
   /* The Autopilot button: beside the patch on a phone, with the tools on a laptop. */
   .flight-autopilot {

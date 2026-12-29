@@ -23,7 +23,9 @@ import {
   pageType,
   strayCode,
   measureSky,
+  measureSound,
   SKY_LIMIT,
+  SOUND_LIMIT,
   STARS_LIMIT,
 } from '../../scripts/check-size.ts'
 
@@ -633,5 +635,59 @@ describe('tonight’s sky (feature 009, contracts/files.md › Sizes)', () => {
     const early = report({ upFront: [{ page: 'about.html', file: '/s.js' }] })
     expect(early.exitCode).toBe(1)
     expect(early.text).toContain("First load: the sky's /s.js is in about.html")
+  })
+})
+
+describe('the sounds (feature 010, D-148)', () => {
+  const chunk = (name: string) => `_next/static/chunks/${name}`
+  const code = 'let l=c.createDynamicsCompressor();' + 'tone '.repeat(200)
+  const page = (more = '') => html(`<script src="/${chunk('site.js')}"></script>${more}`)
+  beforeEach(() => {
+    write(chunk('sound.js'), code)
+    write(chunk('levels.js'), 'levels')
+    write(chunk('store.js'), 'store')
+    write(
+      chunk('site.js'),
+      'load(["static/chunks/site.js","static/chunks/store.js","static/chunks/levels.js","static/chunks/sound.js"])',
+    )
+    withSystem({ [chunk('store.js')]: 'store' }, { [chunk('system.js')]: 'y' })
+    write('index.html', page())
+    write('about.html', page())
+  })
+
+  test('its files, without what every page and the hero have', () =>
+    expect(measureSound(out)).toEqual({ bytes: brotli(code) + brotli('levels'), upFront: [] }))
+
+  test('in a first load, or in either list of the universe, it is found', () => {
+    write('about.html', page(`<script src="/${chunk('sound.js')}"></script>`))
+    withSystem({ [chunk('store.js')]: 'store' }, { [chunk('sound.js')]: code })
+    expect(measureSound(out).upFront).toEqual([
+      { page: 'about.html', file: `/${chunk('sound.js')}` },
+      { page: 'universe/files.json', file: `/${chunk('sound.js')}` },
+    ])
+  })
+
+  test('stops when its file cannot be found', () => {
+    write(chunk('sound.js'), 'let m="something else"')
+    expect(() => measureSound(out)).toThrow(/Sound: .*createDynamicsCompressor/)
+  })
+
+  const report = (sound: ReturnType<typeof measureSound>) =>
+    formatSizeReport([{ page: 'index.html', type: 'Home', bytes: 1000 }], {
+      hero: { bytes: 1000, chunks: 900, benchmark: 100 },
+      firstLoad3d: [],
+      sound,
+    })
+
+  test('prints its line, and fails over 10 KB or up front', () => {
+    const fine = report({ bytes: 5120, upFront: [] })
+    expect(fine.exitCode).toBe(0)
+    expect(fine.text).toContain('Sound: 5.0 KB (Brotli) of 10 KB')
+    const over = report({ bytes: SOUND_LIMIT + 512, upFront: [] })
+    expect(over.exitCode).toBe(1)
+    expect(over.text).toMatch(/^Sound: 10\.5 KB is over 10 KB$/m)
+    const early = report({ bytes: 5120, upFront: [{ page: 'about.html', file: '/s.js' }] })
+    expect(early.exitCode).toBe(1)
+    expect(early.text).toContain("First load: the sounds' /s.js is in about.html")
   })
 })

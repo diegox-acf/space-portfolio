@@ -28,6 +28,7 @@ import {
   useJourney,
 } from '../../../state/journey-store.ts'
 import { SKY } from '../../../state/start-decision.ts'
+import { hear } from '../../../state/sound.ts'
 import { terminalStore, useTerminal } from '../../../state/terminal-store.ts'
 import { announce } from '../../../ui/announcer.tsx'
 import { MissionPatch } from '../../../ui/mission-patch.tsx'
@@ -35,6 +36,7 @@ import { createKeys } from '../../input/keys.ts'
 import { attachPress } from '../../input/press.ts'
 import { buildScenery } from '../../logic/world.ts'
 import { hovers } from '../../pointer-facts.ts'
+import { MuteButton, muteByKey } from '../../sound/mute-button.tsx'
 import { TITLE_ID } from '../card/contents.tsx'
 import { LandCard } from '../card/land-card.tsx'
 import { flightRuntime, showPointing } from '../runtime.ts'
@@ -72,7 +74,7 @@ const hasMouse = () => window.matchMedia(HAS_MOUSE).matches
 const underTerminal = () => terminalStore().getState().paused
 
 export const HELP = {
-  fine: 'W A S D or the arrow keys fly, Shift boosts, F opens the autopilot, E lands, C changes the camera.',
+  fine: 'W A S D or the arrow keys fly, Shift boosts, F opens the autopilot, E lands, C changes the camera, M mutes the sound.',
   coarse: 'Hold a finger on the sky to steer.',
 } as const
 
@@ -120,6 +122,8 @@ export function SystemHud({ onObservatory, onSky, onPlain, onPage }: HudActions)
     showNote(FREED, motion.trap.note)
   }, [freed, showNote])
   const [focusRequest, setFocusRequest] = useState(0)
+  /** This press sent the ship somewhere: its click makes the stamp (feature 010). */
+  const flew = useRef(false)
   // The first flight's hint: the store marks the flight as hinted at the reveal, after this mounts.
   const [hint, setHint] = useState(() => !journeyStore().getState().hinted)
   const hideHint = useCallback(() => setHint(false), [])
@@ -291,6 +295,7 @@ export function SystemHud({ onObservatory, onSky, onPlain, onPage }: HudActions)
           return false
         }
         journeyStore().getState().fly(id)
+        flew.current = true
         return true
       },
       hold: () => {
@@ -358,7 +363,8 @@ export function SystemHud({ onObservatory, onSky, onPlain, onPage }: HudActions)
   }
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    // During a landing the keys do nothing here; Esc is heard above.
+    if (muteByKey(event)) return event.preventDefault()
+    // During a landing the other keys do nothing here; Esc is heard above.
     if (busy) {
       if (event.key !== 'Escape' && keys.current.down(event).handled) event.preventDefault()
       keys.current.release()
@@ -430,12 +436,16 @@ export function SystemHud({ onObservatory, onSky, onPlain, onPage }: HudActions)
         aria-label="Flight"
         aria-describedby="flight-help"
         onPointerDown={(event) => {
+          flew.current = false
           // A press beside an open card leaves the focus in it.
           if (phase === 'landed') event.preventDefault()
           else area.current?.focus({ preventScroll: true })
         }}
         onMouseDown={(event) => {
           if (phase === 'landed') event.preventDefault()
+        }}
+        onClick={() => {
+          if (flew.current) hear('press')
         }}
         onPointerMove={(event) => {
           if (hovers(event)) flightRuntime().pointer = { x: event.clientX, y: event.clientY }
@@ -495,7 +505,8 @@ export function SystemHud({ onObservatory, onSky, onPlain, onPage }: HudActions)
               }}
               {...terminalButton}
             >
-              <span aria-hidden="true">&gt;_</span> Terminal
+              <span aria-hidden="true">&gt;_</span>
+              <span className="flight-word"> Terminal</span>
             </button>
             <button
               type="button"
@@ -505,6 +516,7 @@ export function SystemHud({ onObservatory, onSky, onPlain, onPage }: HudActions)
             >
               plain view
             </button>
+            <MuteButton shortcut tabIndex={stop} />
             {mouse && (
               <button
                 ref={settingsButton}

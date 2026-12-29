@@ -13,9 +13,9 @@ A change on the page, or in another tab of the site, reaches the button, the swi
 
 | Field | Values | Rules |
 |---|---|---|
-| `Gate.file` | `none`, `loading`, `ready`, `failed` | Leaves `none` only while the universe shows and the site isn't muted. `failed` hides the button for the visit |
+| `Gate.file` | `none`, `loading`, `ready`, `failed` | Leaves `none` only while the universe shows and the site isn't muted: when the browser is idle, after 2 s at the latest, or with a press that comes first. `failed` hides the button for the visit |
 | `Gate.output` | none, or the audio output | Created only inside a click on something pressable, or the key press that turns the sound on (D-150); never while muted, once per visit. If the browser stops it by itself (headphones, a phone call), the next press or return wakes it |
-| `Gate.audible` | `true`, `false` | True while the site isn't muted, the tab is visible, the universe has the screen and the journey isn't `parked`. In the phase `hero` also only while the mute button is in view, or the terminal is over it; warps and turns cover the button for a moment and don't count. False: fade (30 ms when muting, 300 ms otherwise, so a link's stamp is still heard), then suspend |
+| `Gate.audible` | `true`, `false` | True while the site isn't muted, the tab is visible, the universe has the screen and the journey isn't `parked`. In the phase `hero` also only while the mute button is in view: the terminal over it doesn't count, and below the hero the terminal is as silent as a plain page. Warps, turns and the trap's closed picture cover the button for a moment and don't count either. False: fade (30 ms when muting, 300 ms otherwise, so a link's stamp is still heard), then suspend |
 
 If the browser has no audio output at all, `file` starts as `failed`.
 
@@ -35,7 +35,7 @@ Moments while `Gate.audible` is false are dropped, never played later. A `held` 
 
 | Field | Values | Rules |
 |---|---|---|
-| `Background.level` | full, back, off | Off while not audible. Back (a fifth) during `launch`, `trip` and `trap`; full again within a second after them |
+| `Background.level` | full, back, off | Off while not audible. Back (a fifth) during `launch`, `trip` and `trap`; it rises again over about two seconds after them, as in the study |
 
 ## Round of the letters
 

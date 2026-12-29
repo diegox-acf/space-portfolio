@@ -10,7 +10,7 @@ Measured on 2026-12-29 in Chromium on Diego's laptop, with the study's code. Lou
 
 ## R2. When the file is fetched
 
-- **Decision:** its own file, fetched when the browser is idle after the universe shows, and only while the site isn't muted. A muted visitor gets it when they unmute.
+- **Decision:** its own file, fetched when the browser is idle after the universe shows (2 s later at the latest, or with an earlier press), and only while the site isn't muted. A muted visitor gets it when they unmute.
 - **Rationale:** the first press must be heard itself (FR-001), so the file has to be there before it. Fetching after the first view costs that view nothing.
 - **Alternatives:** fetching on the first press (the press would be silent); inside the hero's files (slows the first view, also for muted visitors).
 - **If the press comes first:** the output is created anyway, and sound begins when the file arrives. That one press stays silent.
