@@ -30,3 +30,5 @@ Prerequisites: `pnpm install`, `pnpm build`, `pnpm start` (port 4173). The momen
 | 13 | Reduced motion on, launch and turn to the sky | A short breath of air | A, ear |
 | 14 | A phone: with music playing, then in silent mode | The music goes on; in silent mode the site is silent | hand |
 | 15 | Ten minutes on speakers, headphones and a phone | Nothing annoys (SC-008) | ear |
+| 16 | Muted, open `/system` and press `M` before anything else | The sound comes on | A |
+| 17 | Plug headphones in and out while the chords play | They go on, on the new device, or with the next press | hand |

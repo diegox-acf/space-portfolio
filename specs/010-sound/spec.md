@@ -37,6 +37,11 @@ Suggested by Claude, approved by Diego with the plan ([D-147](../../docs/decisio
 - Q: And below the landing page's first screen? → Silent: the mute button is out of sight there.
 - Q: And in the terminal, which covers the button? → A `mute` command.
 
+From `/speckit-analyze`, agreed by Diego ([D-150](../../docs/decisions.md)):
+
+- Q: May a key start the sound? → Only `M` and `mute`, when they turn it on.
+- Q: What if a card covers the bar in a very small window? → The sound stays on; the button is back when the card closes.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Hear the trip, and mute it (Priority: P1)
@@ -94,9 +99,9 @@ The terminal clacks like a real console: its keys, its switches, and a faint hum
 
 **Starting and stopping**
 
-- **FR-001**: No audio output may be created, and nothing heard, before the visitor's first click on something that can be pressed (fetching the code ahead is allowed, D-148). That first press MUST be heard itself, unless it is the mute button.
+- **FR-001**: No audio output may be created, and nothing heard, before the visitor's first click on something that can be pressed, or the key that turns the sound on (`M`, `mute`; D-150). Fetching the code ahead is allowed (D-148). That first press MUST be heard itself, unless it is the mute button or the sounds haven't arrived yet.
 - **FR-002**: Sound MUST be on after that first press, unless the visitor muted the site before.
-- **FR-003**: A mute button MUST always be in sight on the landing page, in flight, on an open card and in the sky, in the same place where possible. It MUST say whether the sound is on in shape and in words for screen readers, and work with mouse, touch and keyboard.
+- **FR-003**: A mute button MUST always be in sight on the landing page, in flight, on an open card and in the sky, in the same place where possible. It MUST say whether the sound is on in shape and in words for screen readers, and work with mouse, touch and keyboard. Only in a very small window may an open card cover it (D-150).
 - **FR-004**: `M` MUST do the same in flight, on an open card and in the sky, under the same focus rule as the flight keys (WCAG 2.1.4). The landing page has no such area, so there the button alone does it.
 - **FR-005**: The choice MUST be remembered on the device only, and hold for the visit where nothing can be stored.
 - **FR-006**: Settings in flight MUST have the same switch, in step with the button. In the terminal, which covers the button, a `mute` command MUST do it.
@@ -110,7 +115,7 @@ The terminal clacks like a real console: its keys, its switches, and a faint hum
 - **FR-011**: The background MUST be clearly quieter than every movement sound (launch, landing, trap), repeat without a gap, and step back during a launch and in the trap.
 - **FR-012**: Sounds MUST never add up to distortion. Frequent ones (keys, letters) MUST vary slightly and be limited in number.
 - **FR-013**: On a phone the whole MUST be quieter than on a laptop, and still be heard on its small speaker.
-- **FR-014**: With reduced motion the whoosh and the rumble MUST be softer and as short as the fade that replaces the movement.
+- **FR-014**: With reduced motion the whoosh and the rumble MUST be softer, and the whoosh as short as the fade that replaces the movement. The ship's fall takes as long as ever, and so does its rumble.
 
 **Access and cost**
 

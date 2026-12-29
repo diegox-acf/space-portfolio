@@ -18,16 +18,16 @@ Measured on 2026-12-29 in Chromium on Diego's laptop, with the study's code. Lou
 ## R3. The first press
 
 - **Decision:** one listener for `click` on the document, before the button's own. If the click is on something pressable, it creates the audio output there and then.
-- **Rationale:** browsers only allow it inside such an event, Safari strictly. Enter and Space on a button are clicks too. Flight keys alone don't start sound: the constitution says "first click".
+- **Rationale:** browsers only allow it inside such an event, Safari strictly. Enter and Space on a button are clicks too. Flight keys alone don't start sound. `M` and `mute` do when they turn it on (D-150): browsers accept a key press as well.
 - **Measured:** creating the output takes 5 to 31 ms and it runs 14 to 32 ms after the click. With the noise computed in the click, it was 70 ms, over the 50 ms allowed. So the noise is computed ahead, as plain numbers.
 - **iPhone:** the output is asked to be "ambient" where the browser offers that: it mixes with the visitor's music and obeys silent mode.
 
 ## R4. Knowing what happens
 
-- **Decision:** the director subscribes to the journey, terminal and void stores. Three things report through a port because no store knows them: a letter that is eaten, the asteroid, a key in the terminal.
+- **Decision:** the director subscribes to the journey, terminal and void stores. What no store knows reports through a port: a letter or a text that is eaten, the asteroid and its crack, a key in the terminal, a press in the picture, a warp that is skipped.
 - **Rationale:** features 03 to 09 already say what they do through their stores. A port that does nothing until sound is there costs a function call.
 - **Alternatives:** calls in every component (many files, easy to forget one); DOM events (no types).
-- **Movements:** a movement's sound is planned ahead to the length in `tokens/motion.json`. When the phase changes before that, its voice fades.
+- **Movements:** a movement's sound is planned ahead to the length in `tokens/motion.json`. A warp's phase already changes at its flash, 0.45 s before the end, so only a change before the flash is an early end. A skip must report itself: while the next scene isn't ready, the phase doesn't change.
 
 ## R5. Where it can be heard
 
@@ -39,7 +39,8 @@ Measured on 2026-12-29 in Chromium on Diego's laptop, with the study's code. Lou
 ## R6. Loudness
 
 - **Decision:** the study's levels, one limiter at the end. On a phone (coarse pointer) the whole is 3 dB quieter.
-- **Measured:** chords −28 on average, and −31 through a filter that imitates a phone's small speaker. Movement sounds −17 to −20 at their loudest, −19 to −22 on the phone. 36 sounds at once peak at −2.4: no distortion.
+- **Measured:** chords −28 to −30 on average, and 3 less through a filter that imitates a phone's small speaker. Movement sounds −13 to −19 at their loudest, −19 to −25 on the phone. 36 sounds at once peak at −2.4: no distortion.
+- **The limiter's start:** in the first 0.1 s of an audio output the browser's limiter lets less through, so a press comes out 7 to 10 dB softer. The first measurement of the short sounds was taken there and read too low; the contract has the values a second later, as Diego heard them. On the site only the very first press is softer: it stays, for waiting would break FR-010.
 - **Tests:** a browser test loads the real source files and renders each sound without playing it. It holds the levels, SC-003's 6 dB and the limit. Tried: the site's own `.ts` files load in a test page without a build.
 - **What this can't tell:** whether it sounds good. That is Diego's part.
 
@@ -50,4 +51,4 @@ Measured on 2026-12-29 in Chromium on Diego's laptop, with the study's code. Lou
 
 ## R8. Sounds the study didn't have
 
-The study lacks the turn to the sky, and the shorter trips. The trips are the launch's whoosh shortened to 1.4 s. The turn is the card's sweep of air, slower and softer, 1.3 s in and 1 s out. Both follow E1, and Diego hears them for the first time on the preview after step 2.
+The study lacks the turn to the sky, and the shorter trips. The trips are the launch's whoosh, shortened to 1.4 s on the way home and 2 s to and from `/dev/null`. The turn is the card's sweep of air, slower and softer, 1.3 s in and 1 s out. Both follow E1, and Diego hears them for the first time on the preview after step 2.

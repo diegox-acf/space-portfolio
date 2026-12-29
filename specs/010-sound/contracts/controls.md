@@ -9,7 +9,8 @@
 | Flight | In the bar after "plain view", before `···`. On a phone in the second row, which stays the last (D-130) |
 | Sky | In the bar after "plain view" |
 | Name | "Mute", with `aria-pressed`: true while muted. The name never changes, so the state isn't said twice |
-| Announced | "Sound off", "Sound on", also for `M` and `mute` |
+| Announced | "Sound off", "Sound on", only for `M`: the button says its own state, and the terminal reads out what `mute` prints |
+| Focus | A press with the mouse in flight or in the sky leaves the focus where it was, so the keys go on working. If the button goes away while it has the focus (no sound after all), the focus moves to the flight's or the sky's area, or to Launch |
 | Not shown | Without an audio output in the browser, or after the file failed |
 
 It exists before the first click and then shows what will happen: waves, unless the visitor muted the site. As the very first press it mutes, and nothing is heard.
@@ -27,8 +28,8 @@ It exists before the first click and then shows what will happen: waves, unless 
 | A text field, the terminal, the landing page, a plain page | Nothing of ours |
 | With Ctrl, Alt or Meta, or held down | Nothing of ours |
 
-The card needs it: with a card open, the keyboard can't reach the bar. The flight's and the sky's help texts name the key.
+The card needs it: with a card open, the keyboard can't reach the bar, and in a very small window the card covers it (D-150). The flight's and the sky's help texts name the key.
 
 ## Unmuting
 
-The press itself creates or resumes the output, then the file is fetched if it isn't there yet. A stamp confirms it.
+The press itself creates or resumes the output, also when it is `M` or Enter after `mute` (D-150), then the file is fetched if it isn't there yet. A stamp confirms it. Unmuted from another tab, a page without an output waits for its next click.

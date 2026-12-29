@@ -959,3 +959,7 @@ Study pages referenced below live in [explorations/](explorations/).
 - **Below the hero:** scrolling down to the landing page's text fades the sound, as on a plain page. Scrolling back brings it back.
 - **`M` on an open card** works too: with a card open, the keyboard can't reach the bar.
 - **`mute` in the terminal:** the terminal covers the button, so it gets a command of its own.
+
+**D-150 · A key may turn the sound on, and a card may cover the button** · 2026-12-29 · From `/speckit-analyze` on feature 010; agreed by Diego
+- **`M` and `mute` may start the sound:** whoever presses them while the site is muted asks for it, so that key press may create the audio output, like a click. No other key starts sound. The constitution now says so (1.0.1).
+- **Very small windows:** at 400 % zoom, or with a phone's keyboard open, a card can cover the bar and its mute button. The sound stays on there: closing the card brings the button back, and `M` works meanwhile.

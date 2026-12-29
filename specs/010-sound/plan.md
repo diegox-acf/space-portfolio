@@ -12,8 +12,8 @@ The picked sounds become one small file of our own code. It listens to what the 
 |---|---|---|
 | What makes the sound ([R1](./research.md)) | The browser's Web Audio, with the study's own helpers; no library | The picked sounds are 2.3 KB; it is exactly what Diego heard |
 | When it is fetched ([R2](./research.md)) | Its own file, once the universe shows, and not when muted (**D-148**) | The first press can be heard itself, and the first view doesn't wait |
-| When it starts ([R3](./research.md)) | The first click on something pressable creates the audio output (**D-148**) | Browsers and the constitution ask for it |
-| How it knows what happens ([R4](./research.md)) | It follows the stores that exist; three places report moments no store knows | Almost no change to finished features |
+| When it starts ([R3](./research.md)) | The first click on something pressable creates the audio output (**D-148**), or the key that turns the sound on (**D-150**) | Browsers and the constitution ask for it |
+| How it knows what happens ([R4](./research.md)) | It follows the stores that exist; a small port reports what no store knows | Almost no change to finished features |
 | Where it can be heard ([R5](./research.md)) | While the flight, the sky or the hero with its button is on the screen (**D-149**) | The mute button is there, and only there |
 | How loud ([R6](./research.md)) | The study's levels behind one limiter, measured in the tests | Claude can't hear, but can measure |
 
@@ -33,7 +33,7 @@ The picked sounds become one small file of our own code. It listens to what the 
 
 **Performance Goals**: a sound starts within 50 ms of its moment; no change in frame rate
 
-**Constraints**: sound's own file < 10 KB, hero files +< 2 KB, a plain page's first load +< 0.5 KB (Brotli); no audio output before the first click; no audio files
+**Constraints**: sound's own file < 10 KB, hero files +< 2 KB, a plain page's first load +< 0.5 KB (Brotli); no audio output before the first click or the key that turns it on; no audio files
 
 **Scale/Scope**: 2 stories, 17 requirements, 8 success criteria; 1 background, 14 moments, 3 places for the mute button
 
@@ -48,7 +48,7 @@ Nothing is left to clarify.
 | III. One source | Sounds have times and strengths of their own | Pass: a sound that belongs to a movement takes its length from `tokens/motion.json`. What makes a stamp a stamp (pitch, decay) is its drawing and lives in one file, like a model's measurements |
 | IV. Code-first 3D | – | Not touched |
 | V. Budgets | New code | Pass: about 5 of 10 KB, checked by the build |
-| VI. Motion is optional | Never before the first click; nothing by sound alone | Pass: the output is created in the click. Softer and shorter with reduced motion |
+| VI. Motion is optional | Never before the first click; nothing by sound alone | Pass: the output is created in the click, or in the key press that turns the sound on (D-150, constitution 1.0.1). Softer and shorter with reduced motion |
 | VII. Metaphors | – | Pass: every sound belongs to something that is seen |
 | VIII. Privacy | – | Pass: one stored word on the device. Nothing requested from anywhere else |
 | IX. Tests | – | Pass: moments and limits test-first; browser specs for both stories |
@@ -84,7 +84,7 @@ src/universe/sound/
 └── sound-switch.tsx          for Settings
 ```
 
-**Touched:** `universe.tsx` (letters and asteroid report; the hero's button; the gate starts with the stage), the hero (an empty place for the button, as the sign has), `system/hud/hud.tsx` (button, `M`), `system/hud/settings.tsx`, the open card (`M`), `sky/hud.tsx` and `sky/look.ts` (button, `M`), the terminal (key presses report; the `mute` command), `app/globals.css`, `scripts/check-size.ts`, the help texts that list the keys.
+**Touched:** `universe.tsx` (letters, asteroid and a skipped warp report; the hero's button; the gate starts with the stage), the scene's eaten texts, the places and the observatory that are pressed, the hero (an empty place for the button, as the sign has), `system/hud/hud.tsx` (button, `M`), `system/hud/settings.tsx`, the open card (`M`), `sky/hud.tsx` and `sky/look.ts` (button, `M`), the terminal (key presses report; the `mute` command), `app/globals.css`, `scripts/check-size.ts`, the help texts that list the keys.
 
 **Structure Decision:** `src/audio/` knows the stores but no React, no three.js and nothing of the page. `src/state/sound.ts` is the only part the terminal and the universe both import.
 
@@ -92,9 +92,9 @@ src/universe/sound/
 
 1. **The universe shows.** Unless the visitor muted the site, the gate fetches the sound's file when the browser is idle. The file prepares its noise as plain numbers; no audio output exists yet.
 2. **The first click** on a button or link creates the output and hands it to the file. The stamp of that same click is already heard.
-3. **The director** follows the journey, the terminal and the void, and plays the moment's sound. A movement has one voice: when the phase changes early (a skip, a turn back), it fades within 100 ms.
+3. **The director** follows the journey, the terminal and the void, and plays the moment's sound. A movement has one voice: when it is skipped or turns back, it fades within 100 ms.
 4. **Out of the picture** (a plain page, the text below the hero, a hidden tab) everything fades and the output is suspended, which also saves battery.
-5. **Muting** fades within 30 ms, then suspends. Unmuting creates or resumes the output in that same press.
+5. **Muting** fades within 30 ms, then suspends. Unmuting creates or resumes the output in that same press, click or key.
 6. **If anything fails,** the button goes away and the site stays silent.
 
 ## Build order

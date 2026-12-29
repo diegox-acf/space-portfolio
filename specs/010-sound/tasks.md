@@ -1,6 +1,6 @@
 # Tasks: Sound
 
-**Input**: design documents in `specs/010-sound/` (spec and plan approved 2026-12-29, D-146 to D-149)
+**Input**: design documents in `specs/010-sound/` (spec and plan approved 2026-12-29, D-146 to D-149; analysis fixes with D-150)
 
 **Prerequisites**: [plan.md](./plan.md), [spec.md](./spec.md), [research.md](./research.md), [data-model.md](./data-model.md), [contracts/](./contracts/), [quickstart.md](./quickstart.md)
 
@@ -8,7 +8,7 @@
 
 **Format**: `- [ ] T### [P?] [US#?] Description with file path`. `[P]` = different files, no dependency on an unfinished task.
 
-**Rules for every task**: pnpm only; `docs/` wins over this file; colours, and lengths that belong to a movement, only from tokens; `src/audio/` never imports React, three.js or `src/universe/`, and the terminal never imports `src/universe/`. Port the sounds from `docs/explorations/space-sound-study.html` with their exact values: A2 and E1 only. An audio output is only ever created inside a click. Claude measures; Diego listens.
+**Rules for every task**: pnpm only; `docs/` wins over this file; colours, and lengths that belong to a movement, only from tokens; `src/audio/` never imports React, three.js or `src/universe/`, and the terminal never imports `src/universe/`. Port the sounds from `docs/explorations/space-sound-study.html` with their exact values: A2 and E1 only. An audio output is only ever created inside a click, or inside the key press that turns the sound on (D-150). Claude measures; Diego listens.
 
 ---
 
@@ -21,11 +21,11 @@
 
 **Purpose**: the sounds and the choice, before anything on the site uses them. **Blocks both stories.**
 
-- [ ] T003 [P] Write failing tests in `tests/unit/sound-choice.test.ts`, then `src/state/sound.ts`: data-model.md `SoundChoice.muted` with blocked storage and a change in another tab, and the port `hear` (contracts/moments.md › Rules), which does nothing until somebody listens and never throws
-- [ ] T004 `src/audio/engine.ts` from the study: limiter, echo, the two buses, the tone and the hiss, one bus per sound with its level, a voice that can be faded early; the noise prepared as plain numbers when the file loads (research R3). Tests first in `tests/unit/sound-engine.test.ts` with a recording stand-in for the output, in `tests/unit/support/audio.ts`
-- [ ] T005 `src/audio/effects.ts` from the study's E1: one function for each data-model.md `Moment.name`; the launch without its built-in stamp; `trip` and `turn` as in research R8; whoosh lengths and the flash from `tokens/motion.json`; the soft short versions for reduced motion (FR-014). Tests first in `tests/unit/sound-effects.test.ts`: every moment makes a sound, ends in time, and leaves nothing running
+- [ ] T003 [P] Write failing tests in `tests/unit/sound-choice.test.ts`, then `src/state/sound.ts`: data-model.md `SoundChoice.muted` with blocked storage and a change in another tab, data-model.md `SoundChoice.available`, and the port `hear` (contracts/moments.md › Rules), which does nothing until somebody listens and never throws
+- [ ] T004 `src/audio/engine.ts` from the study: limiter, echo, the two buses, the tone and the hiss, one bus per sound with its level, a voice that can be faded early, 3 dB quieter on a phone (FR-013); the noise prepared as plain numbers when the file loads (research R3). Tests first in `tests/unit/sound-engine.test.ts` with a recording stand-in for the output, in `tests/unit/support/audio.ts`
+- [ ] T005 `src/audio/effects.ts` from the study's E1: one function for each data-model.md `Moment.name`; the launch without its built-in stamp; `trip` and `turn` as in research R8; whoosh lengths and the flash from `tokens/motion.json`; the breath of air and the softer rumble (FR-014); `key` and `zip` never twice the same (FR-012). Tests first in `tests/unit/sound-effects.test.ts`: every moment makes a sound, ends in time, and leaves nothing running
 - [ ] T006 `src/audio/chords.ts` from the study's A2, with data-model.md `Background.level`: full, back and off, no gap where the chords repeat, stops cleanly. Tests first in `tests/unit/sound-chords.test.ts`
-- [ ] T007 `tests/e2e/sound-levels.spec.ts`: contracts/moments.md › Loudness within 3 dB, SC-003, everything at once below −1, and every sound still there on a small speaker (FR-013)
+- [ ] T007 `tests/e2e/sound-levels.spec.ts`: contracts/moments.md › Loudness within 3 dB, measured a second after the start and with fixed chance; SC-003, everything at once below −1, and every sound still there on a small speaker (FR-013)
 - [ ] T008 [P] Write failing tests in `tests/unit/check-size.test.ts`, then the line "Sound" in `scripts/check-size.ts`: its marker, 10 KB, in no page's first load and in neither list of the universe's files
 
 **Checkpoint**: each sound measures as in the study; the site is unchanged and silent.
@@ -33,21 +33,21 @@
 ## Phase 3: User Story 1 - Hear the trip, and mute it (P1) 🎯 MVP
 
 **Goal**: the launch, the flight, landings, cards and the turn are heard, with a mute button always in sight.
-**Independent test**: quickstart 1 to 9 and 13.
+**Independent test**: quickstart 1 to 9, 13 and 16.
 
-- [ ] T009 [US1] Write failing tests in `tests/unit/sound-gate.test.ts`, then `src/universe/sound/gate.ts` (research R2, R3, R5): data-model.md `Gate.file`, `Gate.output`, `Gate.audible`; fetched when idle and never while muted; created in the first click on something pressable, before that click's own handler; "ambient" where the browser offers it; the first click that is the mute button; a click before the file is there; unmuting; fade, then suspend; no audio in the browser; a failed file
-- [ ] T010 [US1] Write failing tests in `tests/unit/sound-director.test.ts`, then `src/audio/director.ts` and `src/audio/index.ts` with its marker (contracts/moments.md): `press`, `launch`, `trip`, `turn`, `land`, `cardOpen`, `cardClose` from the journey store; data-model.md `Moment.kind` and `Moment.gap`, at most 24 voices; early ends, a landing called off, a crossfade; the background steps back and returns; nothing is played later that was dropped
-- [ ] T011 [US1] Start the gate with the universe in `src/universe/universe.tsx` and end it with it: plain view, a failure or a lost context fades the sound
-- [ ] T012 [US1] Write failing tests in `tests/component/mute-button.test.tsx`, then `src/universe/sound/mute-button.tsx` and its styles in `app/globals.css` (contracts/controls.md › The mute button): name, `aria-pressed`, "Sound off" and "Sound on", hidden without sound; a click made while it loads isn't lost
+- [ ] T009 [US1] Write failing tests in `tests/unit/sound-gate.test.ts`, then `src/universe/sound/gate.ts` (research R2, R3, R5): data-model.md `Gate.file`, `Gate.output`, `Gate.audible`; fetched when idle and never while muted; created in the first click on something pressable, before that click's own handler; "ambient" where the browser offers it; the first click that is the mute button; a click before the file is there; unmuting, also by a key (D-150); fade, then suspend; the quieter phone; an output the browser stopped by itself; no audio in the browser; a failed file
+- [ ] T010 [US1] Write failing tests in `tests/unit/sound-director.test.ts`, then `src/audio/director.ts` and `src/audio/index.ts` with its marker (contracts/moments.md): `press`, `launch`, `trip`, `turn`, `land`, `cardOpen`, `cardClose` from the journey store; data-model.md `Moment.kind` and `Moment.gap`, at most 24 voices; the warp's flash and a skip, a landing called off or cut short by reduced motion, a card that was there before, a crossfade; the background steps back and returns; nothing is played later that was dropped
+- [ ] T011 [US1] Start the gate with the universe in `src/universe/universe.tsx` and end it with it: plain view, a failure or a lost context fades the sound. A skipped warp reports there, and a press on a place or the observatory in `src/universe/system/hud/hud.tsx`, `src/universe/observatory/sign.tsx` and `src/universe/sky/hud.tsx`
+- [ ] T012 [US1] Write failing tests in `tests/component/mute-button.test.tsx`, then `src/universe/sound/mute-button.tsx` and its styles in `app/globals.css` (contracts/controls.md › The mute button): name, `aria-pressed`, "Sound off" and "Sound on", hidden without sound; a click made while it loads isn't lost; the focus rules
 - [ ] T013 [US1] The button's three places: an empty slot in `src/plain/home/hero.tsx` that the universe fills, reported to the gate when it scrolls out of view (D-149); `src/universe/system/hud/hud.tsx` after "plain view", also beside an open card; `src/universe/sky/hud.tsx`. The phone's bar keeps to two rows (D-130), and the hero's button leaves with the turn to the sky
 - [ ] T014 [P] [US1] Write failing tests in `tests/component/flight-settings.test.tsx`, then `src/universe/sound/sound-switch.tsx` in `src/universe/system/hud/settings.tsx` (FR-006)
 - [ ] T015 [US1] `M` (contracts/controls.md › `M`): the command `mute` in `src/universe/input/keys.ts`, heard in `src/universe/system/hud/hud.tsx` also during a landing; in `src/universe/system/card/land-card.tsx` outside its fields; in `src/universe/sky/hud.tsx`; `aria-keyshortcuts` and the help texts in the flight and the sky. Tests first in `tests/unit/keys.test.ts`, `tests/component/land-card.test.tsx` and `tests/component/sky-hud.test.tsx`
-- [ ] T016 [US1] `tests/e2e/sound.spec.ts` for quickstart 1 to 9 and 13, laptop and phone, with axe on the three screens and 400 % zoom (SC-001, SC-002, SC-004, SC-007); a sound begins within 50 ms of its moment (FR-010)
+- [ ] T016 [US1] `tests/e2e/sound.spec.ts` for quickstart 1 to 9, 13 and 16, laptop and phone, with axe on the three screens and 400 % zoom (SC-001, SC-002, SC-004, SC-007); a sound begins within 50 ms of its moment (FR-010)
 - [ ] T017 [US1] Compare the sizes with T001: the hero's files +< 2 KB, every plain page +< 0.5 KB (FR-016)
-- [ ] T018 [US1] Run the specs this touches: `tests/e2e/{hero,a11y,launch,landing,flight,cursor-space,sky,sky-look}.spec.ts`; fix what broke
+- [ ] T018 [US1] Run the specs this touches: `tests/e2e/{hero,a11y,launch,landing,flight,cursor-space,sky,sky-look,sky-routes,failure,switching,loading}.spec.ts`; fix what broke
 - [ ] T019 [US1] Reviews in parallel (TypeScript, React), fixes, all unit and component tests, commit
 - [ ] T020 [US1] Look at it: the button on the hero, the flight, a card and the sky, laptop and phone, on and muted, against the study and T001
-- [ ] T021 [US1] **Gate: Diego listens on the preview** (pushed with Diego's OK): speakers, headphones and a phone, with music playing and in silent mode (quickstart 14); the trips and the turn, which the study didn't have (research R8); the button. Changes before phase 4
+- [ ] T021 [US1] **Gate: Diego listens on the preview** (pushed with Diego's OK): speakers, headphones and a phone, with music playing and in silent mode (quickstart 14, 17); the trips and the turn, which the study didn't have (research R8); the button. Changes before phase 4
 
 **Checkpoint**: the trip can be heard, and muted everywhere.
 
@@ -56,10 +56,10 @@
 **Goal**: the console clacks and hums, the black hole zips, the trap rumbles.
 **Independent test**: quickstart 10 to 12.
 
-- [ ] T022 [US2] Write failing tests in `tests/unit/sound-round.test.ts`, then data-model.md `Round.state` in `src/audio/director.ts`, and `src/universe/universe.tsx` reports letters, the asteroid and its impact through the port without allocating in a frame: one round per arrival, begun only by the ✦; the terminal, scrolling and the sky's turn as the data model says
-- [ ] T023 [US2] The terminal, tests first in `tests/unit/sound-director.test.ts` and `tests/component/terminal-console.test.tsx`: `switch` and `hum` from the terminal store; `src/terminal/console.tsx` reports keys, without repeats and pasted text; the hum comes back with the sound
-- [ ] T024 [US2] Write failing tests in `tests/unit/terminal-commands.test.ts`, then `mute` in `src/terminal/commands.ts` and `src/terminal/console.tsx` (contracts/controls.md › Settings and the terminal): in `help` and Tab, over a plain page, without sound in the browser
-- [ ] T025 [US2] The void and the trap in `src/audio/director.ts`, tests first in `tests/unit/sound-director.test.ts`: `zip` when a text is eaten, `trap` while the ship falls, faded when the autopilot frees it, `collected` when the picture has closed
+- [ ] T022 [US2] Write failing tests in `tests/unit/sound-round.test.ts`, then data-model.md `Round.state` in `src/audio/director.ts`, and `src/universe/universe.tsx` reports letters, the asteroid and its crack through the port without allocating in a frame: one round per arrival, begun only by the ✦; the terminal, scrolling and the sky's turn as the data model says
+- [ ] T023 [US2] The terminal, tests first in `tests/unit/sound-director.test.ts` and `tests/component/terminal-console.test.tsx`: `switch` and `hum` from the terminal store; `src/terminal/console.tsx` reports keys and presses on its buttons, without repeats and pasted text, and a text its own void has eaten; the hum comes back with the sound
+- [ ] T024 [US2] Write failing tests in `tests/unit/terminal-commands.test.ts`, then `mute` in `src/terminal/commands.ts` and `src/terminal/console.tsx` (contracts/controls.md › Settings and the terminal): in `help` and Tab, over a plain page, without sound in the browser (data-model.md `SoundChoice.available`)
+- [ ] T025 [US2] The void and the trap in `src/audio/director.ts`, tests first in `tests/unit/sound-director.test.ts`: `zip` when `src/universe/system/scene.tsx` reports a text eaten, `trap` while the ship falls, waiting under the terminal and faded when the autopilot frees it, `collected` with its words
 - [ ] T026 [US2] Add quickstart 10 to 12 to `tests/e2e/sound.spec.ts`, and run `tests/e2e/{terminal,terminal-phone,void-feed,void-trap,hero}.spec.ts`; fix what broke
 - [ ] T027 [US2] Reviews in parallel (TypeScript, React), fixes, all unit and component tests, commit
 

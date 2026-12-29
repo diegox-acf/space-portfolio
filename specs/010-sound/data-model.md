@@ -5,6 +5,7 @@
 | Field | Values | Rules |
 |---|---|---|
 | `SoundChoice.muted` | `true`, `false` | Stored as `sp:muted` = `yes`; no key, or anything else, means not muted. Blocked storage: it holds for the visit |
+| `SoundChoice.available` | `true`, `false` | False where the browser has no audio output, or once the file has failed. Then the button isn't shown, and `mute` says so |
 
 A change on the page, or in another tab of the site, reaches the button, the switch and the gate.
 
@@ -13,8 +14,8 @@ A change on the page, or in another tab of the site, reaches the button, the swi
 | Field | Values | Rules |
 |---|---|---|
 | `Gate.file` | `none`, `loading`, `ready`, `failed` | Leaves `none` only while the universe shows and the site isn't muted. `failed` hides the button for the visit |
-| `Gate.output` | none, or the audio output | Created only inside a click on something pressable, never while muted, once per visit |
-| `Gate.audible` | `true`, `false` | True while the site isn't muted, the tab is visible and the universe has the screen; on the landing page also only while the mute button is in view (or the terminal is over it). False: fade, then suspend |
+| `Gate.output` | none, or the audio output | Created only inside a click on something pressable, or the key press that turns the sound on (D-150); never while muted, once per visit. If the browser stops it by itself (headphones, a phone call), the next press or return wakes it |
+| `Gate.audible` | `true`, `false` | True while the site isn't muted, the tab is visible, the universe has the screen and the journey isn't `parked`. In the phase `hero` also only while the mute button is in view, or the terminal is over it; warps and turns cover the button for a moment and don't count. False: fade (30 ms when muting, 300 ms otherwise, so a link's stamp is still heard), then suspend |
 
 If the browser has no audio output at all, `file` starts as `failed`.
 
@@ -24,7 +25,7 @@ What the site tells the director. The full table, with triggers and ends, is [co
 
 | Field | Rules |
 |---|---|
-| `Moment.name` | One of `press`, `launch`, `trip`, `turn`, `land`, `cardOpen`, `cardClose`, `key`, `switch`, `hum`, `zip`, `asteroid`, `trap`, `collected` |
+| `Moment.name` | One of `press`, `launch`, `trip`, `turn`, `land`, `cardOpen`, `cardClose`, `key`, `switch`, `hum`, `zip`, `asteroid`, `crack`, `trap`, `collected` |
 | `Moment.kind` | `short` ends by itself; `movement` has one voice for all, and a new one or an early end fades the last; `held` (`hum`, `trap`) lasts until it is told to end |
 | `Moment.gap` | Shortest time between two of the same: `key` 45 ms, `press` 60 ms, others none |
 
@@ -40,4 +41,4 @@ Moments while `Gate.audible` is false are dropped, never played later. A `held` 
 
 | Field | Values | Rules |
 |---|---|---|
-| `Round.state` | `waiting`, `sounding`, `done` | `waiting` on arriving at the hero. The ✦, always the first letter to go, starts it, if audible. The asteroid's crack ends it. Leaving the hero and coming back waits again; opening the terminal or scrolling doesn't |
+| `Round.state` | `waiting`, `sounding`, `done` | `waiting` on arriving at the hero. The ✦, always the first letter to go, starts it, if audible. The asteroid's crack ends it, heard or not. Leaving the hero and coming back waits again; opening the terminal or scrolling doesn't |
