@@ -14,7 +14,7 @@ Lengths are names in `tokens/motion.json`. "Early end" is what fades the sound w
 | `switch` | The terminal becomes `open`, and when it becomes `closing` | short | – |
 | `hum` | The terminal becomes `open` | held | It becomes `closing` or `closed` |
 | `key` | The console reports a key that isn't a repeat | short | – |
-| `zip` | The loop hides a letter during the sounding round; a text fed to the void is eaten | short | – |
+| `zip` | A letter enters the last part of its fall (its last colour step) during the sounding round, so the zip ends at the hole; a text fed to the void is eaten | short | – |
 | `asteroid` | The loop reaches the rock's start during the sounding round; the crack at the impact | short | The hero is left |
 | `trap` | `falling` becomes true | held; grows for 2.6 s, then stays | `falling` becomes false without `trapped` |
 | `collected` | `phase` becomes `trapped`; heard when the picture has closed (`trap.close`) | short | – |
