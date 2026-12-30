@@ -27,7 +27,7 @@ Lengths are names in `tokens/motion.json`. "Early end" is what fades the sound w
 - **A crossfade** (reduced motion, Continue flight) has no whoosh: `launch`, `trip` and, with reduced motion, `turn` become one soft breath of air of `duration.reduced`. The trap's rumble is 6 dB softer with reduced motion, and as long as the fall.
 - Take-off without a card, and parking the flight for a plain page, are silent.
 - **The first click:** besides buttons and links, a click on the flight's or the sky's picture counts as one on something pressable. It only stamps if something answers.
-- **The port:** `hear(name)` from `src/state/sound.ts`, for what no store knows: `press` in the picture, `key`, `zip`, `asteroid`, `crack`, and `skip`, which isn't a sound but says that a warp was skipped. It does nothing until the director listens, and never throws.
+- **The port:** `hear(name)` from `src/state/sound.ts`, for what no store knows: `press` in the picture, `key`, `zip`, `asteroid`, `crack`, and two that aren't sounds: `skip`, a warp was skipped, and `arrived`, the landing page is here again. It does nothing until the director listens, and never throws.
 
 **Loudness** (offline render, laptop, a second after the output starts; ± 3 dB in the tests). On a phone the whole is 3 dB quieter.
 

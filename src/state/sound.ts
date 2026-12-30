@@ -63,7 +63,7 @@ export function onSound(listener: Listener): () => void {
 export const useMuted = () => useSyncExternalStore(onSound, soundMuted, () => false)
 export const useSoundAvailable = () => useSyncExternalStore(onSound, soundAvailable, () => false)
 
-/** What reports itself; `skip` isn't a sound: a warp was skipped. */
+/** What reports itself. Two aren't sounds: `skip`, a warp was skipped; `arrived`, the landing page is here. */
 export type Report =
   | 'press'
   | 'key'
@@ -74,6 +74,7 @@ export type Report =
   | 'asteroid'
   | 'crack'
   | 'skip'
+  | 'arrived'
 
 let ear: ((what: Report) => void) | null = null
 

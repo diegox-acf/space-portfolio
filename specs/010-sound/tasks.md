@@ -67,11 +67,11 @@
 
 ## Phase 5: Finish
 
-- [ ] T028 [P] The colophon's line about the sounds in `content/colophon.ts`: made in code, no recordings
-- [ ] T029 Measure: `pnpm check:size` against T001 (SC-005); frame rate with sound on and off on the landing page, in flight and in the sky (SC-006); ten trips leave no voice running and one audio output
-- [ ] T030 Final reviews in parallel (code, accessibility, performance), fixes, then the browser tests' own review; commit
-- [ ] T031 Docs: the list in plan.md › Docs to update, the size limit in `specs/001-plain-view/contracts/commands.md`, the acceptance list in `docs/features/10-sound.md`, the status lines in `CLAUDE.md` and `docs/README.md`
-- [ ] T032 `/speckit-converge`
+- [X] T028 [P] The colophon's line about the sounds in `content/colophon.ts`: made in code, no recordings
+- [X] T029 Measure: `pnpm check:size` against T001 (SC-005); frame rate with sound on and off on the landing page, in flight and in the sky (SC-006); ten trips leave no voice running and one audio output
+- [X] T030 Final reviews in parallel (code, accessibility, performance), fixes, then the browser tests' own review; commit
+- [X] T031 Docs: the list in plan.md › Docs to update, the size limit in `specs/001-plain-view/contracts/commands.md`, the acceptance list in `docs/features/10-sound.md`, the status lines in `CLAUDE.md` and `docs/README.md`
+- [X] T032 `/speckit-converge`
 - [ ] T033 The full browser run, on GitHub with the pull request (D-122), and Lighthouse on the preview against the live site; push and pull request with Diego's OK
 - [ ] T034 Diego's check: ten minutes on speakers, headphones and a phone (SC-008), and approval
 

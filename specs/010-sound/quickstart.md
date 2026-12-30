@@ -25,7 +25,7 @@ Prerequisites: `pnpm install`, `pnpm build`, `pnpm start` (port 4173). The momen
 | 8 | Scroll below the hero; open a plain page; hide the tab | It fades, and comes back with the screen | A |
 | 9 | Mute in one tab, look at another | Muted too | A |
 | 10 | Type in the terminal, hold a key, paste, close it | Clacks without a rattle; the hum ends | A, ear |
-| 11 | Watch the black hole for two rounds | Zips, whoosh and crack in the first only | A |
+| 11 | Watch the black hole for two rounds, then open a page and come back | Zips, whoosh and crack in the first only, and once more after coming back | A |
 | 12 | Fly into the trap; do it again and leave by autopilot | The rumble ends in "garbage-collected"; the second time it fades | A, ear |
 | 13 | Reduced motion on, launch and turn to the sky | A short breath of air | A, ear |
 | 14 | A phone: with music playing, then in silent mode | The music goes on; in silent mode the site is silent | hand |

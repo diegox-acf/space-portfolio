@@ -1,7 +1,14 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
-import { choose, resetSound, soundGone, soundMuted } from '../../src/state/sound.ts'
+import {
+  choose,
+  listen,
+  resetSound,
+  soundGone,
+  soundMuted,
+  type Report,
+} from '../../src/state/sound.ts'
 import { Announcer } from '../../src/ui/announcer.tsx'
 import { HeroMute, MuteButton, muteByKey } from '../../src/universe/sound/mute-button.tsx'
 import * as gate from '../../src/universe/sound/gate.ts'
@@ -176,4 +183,16 @@ describe('M', () => {
     vi.stubGlobal('AudioContext', undefined)
     expect(press()).toBe(false)
   })
+})
+
+test('the landing page says that it is here, once; the turn to the sky isn’t an arrival', () => {
+  const heard: Report[] = []
+  listen((what) => heard.push(what))
+  const { rerender, unmount } = render(<HeroMute />)
+  rerender(<HeroMute hidden />)
+  rerender(<HeroMute />)
+  expect(heard).toEqual(['arrived'])
+  unmount()
+  render(<HeroMute />)
+  expect(heard).toEqual(['arrived', 'arrived'])
 })

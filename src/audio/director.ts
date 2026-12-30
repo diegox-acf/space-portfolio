@@ -147,6 +147,8 @@ export function createDirector(
   }
 
   const onReport = (what: Report) => {
+    // Also from a plain page, which the journey doesn't notice (D-147).
+    if (what === 'arrived') return void (round = 'waiting')
     if (what === 'skip') {
       if (movement) stepBack(0)
       return cut()
@@ -207,6 +209,7 @@ export function createDirector(
       }
       holdOn()
     },
+    /** For tests: on the site it listens for the whole visit. */
     end: () => {
       for (const stop of stops) stop()
     },

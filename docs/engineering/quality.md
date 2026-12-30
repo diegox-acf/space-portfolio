@@ -18,7 +18,7 @@ The rules every feature must meet. They feed the Spec Kit constitution and each 
 | Terminal, font included | ≤ 60 KB Brotli, 0 KB before its first opening ([D-111](../decisions.md)) | Feature 05 |
 | Ship cursor | ≤ 8 KB Brotli, in no first load and never fetched on a phone ([D-134](../decisions.md)) | Feature 08. It may add less than 1 KB to every page and 3 KB to the universe's files ([D-136](../decisions.md)) |
 | Tonight's sky | < 120 KB Brotli, the star catalogue in it < 60 KB; in no first load and not in the hero ([D-138](../decisions.md)) | Feature 09. Measured 2026-12-28: 49 KB, of which 23 KB are the stars. It may add less than 0.5 KB to every page and 5 KB to the hero's files; it uses nearly all of both, so later work on the hero has to make its own room |
-| Ambient sound | 0 KB of audio files (generated in code, [D-030](../decisions.md)) | Feature 10, started after the first click |
+| Sound | 0 KB of audio files (made in code, [D-030](../decisions.md)); its code ≤ 10 KB Brotli, in no first load and never fetched by a muted visitor ([D-148](../decisions.md)) | Feature 10. Measured 2026-12-30: 3.4 KB. It may add less than 0.5 KB to every page and 2 KB to the hero's files, and uses nearly all of both (469 bytes and 1.8 KB). The frame rate is the same with sound on and off |
 
 **Test devices:** a Windows laptop (Chrome/Edge), a Mac (Safari) when available, an iPhone (Safari), a mid-range Android phone (Chrome). Throttled Chrome profiles in between.
 

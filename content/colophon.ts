@@ -97,6 +97,15 @@ export const colophon: Colophon = {
       ],
     },
     {
+      title: 'Sound',
+      items: [
+        {
+          label: 'Made in code',
+          note: 'every sound is worked out in your browser as it plays: no recordings, and nothing until you press something',
+        },
+      ],
+    },
+    {
       title: 'Licences',
       items: [{ label: '[Licence]', note: '[Licence note]' }],
     },

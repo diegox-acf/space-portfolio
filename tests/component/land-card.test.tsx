@@ -187,6 +187,7 @@ describe('M (feature 010, D-149)', () => {
     vi.stubGlobal('AudioContext', class {})
     resetSound()
     show({ id: '/dev/null' })
+    expect(screen.getByRole('dialog')).toHaveAttribute('aria-keyshortcuts', 'M')
     const field = screen.getByRole('textbox')
     expect(fireEvent.keyDown(field, { key: 'm' })).toBe(true)
     expect(soundMuted()).toBe(false)

@@ -41,10 +41,10 @@ How it sounds: options **A2, E1, H0 and B1** of [space-sound-study.html](../expl
 
 ## Acceptance criteria
 
-- [ ] No audio context is created and no audio file is requested before the first user interaction.
-- [ ] Mute works everywhere, persists across visits, and has an accessible label and state.
-- [ ] The ambient drone and all effects are generated in code (no audio files) and never clip or stack loudly.
-- [ ] The site is fully usable with sound off; no information is carried by sound alone.
+- [x] No audio context is created and no audio file is requested before the first user interaction.
+- [x] Mute works everywhere there is sound, persists across visits, and has an accessible label and state.
+- [x] The chords and all effects are generated in code (no audio files) and never clip or stack loudly.
+- [x] The site is fully usable with sound off; no information is carried by sound alone.
 
 ## Mobile
 

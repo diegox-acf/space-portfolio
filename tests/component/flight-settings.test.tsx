@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { chooseCursor, cursorOn, resetCursorChoice } from '../../src/plain/cursor-preference.ts'
 import { SiteFooter } from '../../src/plain/site-footer.tsx'
 import { journeyStore, resetJourneyStore } from '../../src/state/journey-store.ts'
-import { choose, resetSound, soundMuted } from '../../src/state/sound.ts'
+import { choose, resetSound, soundGone, soundMuted } from '../../src/state/sound.ts'
 import { resetTerminalStore, terminalStore } from '../../src/state/terminal-store.ts'
 import { SystemHud } from '../../src/universe/system/hud/hud.tsx'
 
@@ -257,6 +257,15 @@ describe('the sound in the flight (feature 010, contracts/controls.md)', () => {
     act(() => choose(false))
     expect(sound).toBeChecked()
     expect(sound.closest('[data-mutes]')).not.toBeNull()
+  })
+
+  test('the sound fails while its switch has the focus: the focus stays in the panel', async () => {
+    show()
+    await userEvent.click(button())
+    act(() => within(panel()!).getByRole('switch', { name: 'Sound' }).focus())
+    act(() => soundGone())
+    expect(within(panel()!).queryByRole('switch', { name: 'Sound' })).toBeNull()
+    expect(within(panel()!).getAllByRole('switch')[0]).toHaveFocus()
   })
 
   test('without sound in the browser there is neither', async () => {

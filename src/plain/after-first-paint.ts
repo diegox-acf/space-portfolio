@@ -1,5 +1,5 @@
-// Waiting for the page's own text before anything else is fetched: the universe (feature 002 FR-004)
-// and the ship cursor (feature 008 FR-023).
+// Waiting for the page's own text before anything else is fetched: the universe (feature 002 FR-004),
+// the ship cursor (feature 008 FR-023) and the sounds (feature 010).
 import { motion } from '../../tokens/generated/tokens.ts'
 
 /** `latest`: runs after so many ms in any case; a scene drawn without a graphics card leaves no idle. */

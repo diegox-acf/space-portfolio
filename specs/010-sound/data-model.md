@@ -41,4 +41,4 @@ Moments while `Gate.audible` is false are dropped, never played later. A `held` 
 
 | Field | Values | Rules |
 |---|---|---|
-| `Round.state` | `waiting`, `sounding`, `done` | `waiting` on arriving at the hero. The ✦, always the first letter to go, starts it, if audible. The asteroid's crack ends it, heard or not. Nothing of it is heard once the hero is left, though the warp still draws it up to the flash. Leaving the hero and coming back waits again; opening the terminal or scrolling doesn't |
+| `Round.state` | `waiting`, `sounding`, `done` | `waiting` on arriving at the hero, by a trip, a turn or from another page. The ✦, always the first letter to go, starts it, if audible. The asteroid's crack ends it, heard or not. Nothing of it is heard once the hero is left, though the warp still draws it up to the flash. Leaving the hero and coming back waits again; opening the terminal or scrolling doesn't |

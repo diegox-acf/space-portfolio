@@ -5,6 +5,7 @@
 import { useEffect, useRef, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import {
   choose,
+  hear,
   soundAvailable,
   soundMuted,
   useMuted,
@@ -20,6 +21,23 @@ const CROSS = 'M16 9.5l5 5m0-5l-5 5'
 /** Where the focus goes when the button is gone: the picture, or the hero's first button. */
 const INSTEAD = ['#flight-area', '#sky-area', '.hero-actions :is(a, button)']
 
+/** No sound after all, and the control had the focus: the first of `places` gets it (WCAG 2.4.3). */
+export function useFocusMoves(available: boolean, places: readonly string[]) {
+  const focused = useRef(false)
+  useEffect(() => {
+    if (available || !focused.current) return
+    focused.current = false
+    for (const place of places) {
+      const element = document.querySelector<HTMLElement>(place)
+      if (element) return element.focus({ preventScroll: true })
+    }
+  }, [available, places])
+  return {
+    onFocus: () => void (focused.current = true),
+    onBlur: () => void (focused.current = false),
+  }
+}
+
 export interface MuteButtonProps {
   tabIndex?: number | undefined
   /** Over a picture that has keys: `M` works there, and a mouse press leaves the focus on it. */
@@ -29,16 +47,7 @@ export interface MuteButtonProps {
 export function MuteButton({ tabIndex, shortcut }: MuteButtonProps) {
   const muted = useMuted()
   const available = useSoundAvailable()
-  const focused = useRef(false)
-  // No sound after all, and the button had the focus (WCAG 2.4.3).
-  useEffect(() => {
-    if (available || !focused.current) return
-    focused.current = false
-    for (const place of INSTEAD) {
-      const element = document.querySelector<HTMLElement>(place)
-      if (element) return element.focus({ preventScroll: true })
-    }
-  }, [available])
+  const focus = useFocusMoves(available, INSTEAD)
   if (!available) return null
   return (
     <button
@@ -53,8 +62,7 @@ export function MuteButton({ tabIndex, shortcut }: MuteButtonProps) {
       onMouseDown={(event) => {
         if (shortcut) event.preventDefault()
       }}
-      onFocus={() => (focused.current = true)}
-      onBlur={() => (focused.current = false)}
+      {...focus}
       onClick={() => choose(!soundMuted())}
     >
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -74,6 +82,7 @@ export function HeroMute({ hidden = false }: { hidden?: boolean }) {
   useEffect(() => {
     const watch = new IntersectionObserver((entries) => buttonSeen(entries.at(-1)!.isIntersecting))
     watch.observe(place.current!)
+    hear('arrived')
     return () => {
       watch.disconnect()
       buttonSeen(false)

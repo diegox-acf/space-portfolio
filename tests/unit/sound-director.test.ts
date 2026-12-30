@@ -447,6 +447,14 @@ describe('the round of the letters (data-model.md › Round.state)', () => {
     expect(played).toHaveLength(8)
   })
 
+  test('back on the landing page from another page: that is an arrival too (D-147)', () => {
+    round()
+    played.length = 0
+    hear('arrived')
+    round()
+    expect(played).toHaveLength(8)
+  })
+
   test('leaving the hero and coming back brings another; the terminal doesn’t', () => {
     round()
     terminal.getState().toggle()

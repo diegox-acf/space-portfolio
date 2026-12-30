@@ -16,6 +16,7 @@ import { nextProject } from '../../../../content/index.ts'
 import { motion } from '../../../../tokens/generated/tokens.ts'
 import { destinations } from '../../../lib/destinations.ts'
 import { plainClick } from '../../../lib/links.ts'
+import { useSoundAvailable } from '../../../state/sound.ts'
 import { Button } from '../../../ui/button.tsx'
 import { muteByKey } from '../../sound/mute-button.tsx'
 import { capture } from '../hud/controls.tsx'
@@ -139,6 +140,7 @@ export function LandCard({
     else moveSheet(0)
   }
 
+  const heard = useSoundAvailable()
   const next = id.startsWith('/projects/') ? nextProject(id.slice('/projects/'.length)) : undefined
   const name = destinations.find((d) => d.id === id)?.name ?? ''
   return (
@@ -148,6 +150,7 @@ export function LandCard({
       role="dialog"
       aria-modal="true"
       aria-labelledby={TITLE_ID}
+      aria-keyshortcuts={heard ? 'M' : undefined}
       data-opening={opening && !closing ? '' : undefined}
       data-closing={closing ? '' : undefined}
       onAnimationEnd={(event) => {
