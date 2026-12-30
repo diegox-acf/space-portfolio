@@ -18,7 +18,7 @@ It exists before the first click and then shows what will happen: waves, unless 
 ## Settings and the terminal
 
 - **Settings** (flight, with a mouse): a third switch, "Sound", on while not muted.
-- **`mute`** in the terminal turns the sound off, or on again, and prints which. It is in `help`. Over a plain page it changes the choice and says that plain pages are silent. Where the browser has no sound, it says so and changes nothing.
+- **`mute`** in the terminal turns the sound off, or on again, and prints which: `Sound off.`, `Sound on.` It is in `help`, and Tab completes it. Over a plain page it changes the choice and adds `Pages like this one are always silent.` Where there is no sound, it says `mute: there is no sound here` and changes nothing.
 
 ## `M`
 

@@ -13,7 +13,7 @@ Lengths are names in `tokens/motion.json`. "Early end" is what fades the sound w
 | `cardClose` | `phase` leaves `landed` for `takingOff` | short | – |
 | `switch` | The terminal becomes `open`, and when it becomes `closing` | short | – |
 | `hum` | The terminal becomes `open` | held | It becomes `closing` or `closed` |
-| `key` | The console reports a key that isn't a repeat, or a press on one of its buttons and names. OFF is only its `switch` | short | – |
+| `key` | The console reports a key that isn't a repeat, or a press on one of its buttons, names and links. Not for Shift and the like alone, nor for a shortcut such as Ctrl+V. OFF and Esc are only their `switch` | short | – |
 | `zip` | A letter enters the last part of its fall (its last colour step) during the sounding round, so the zip ends at the hole; a text fed to the void is eaten, in flight or in the terminal. One that a trip takes away isn't eaten | short | – |
 | `asteroid` | The loop reaches the rock's start during the sounding round | short | The hero is left |
 | `crack` | The rock hits, during the sounding round. A moment of its own: pointing near the black hole speeds the loop up | short | – |

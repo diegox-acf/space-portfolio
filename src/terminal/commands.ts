@@ -21,6 +21,8 @@ export interface Context {
   history: readonly string[]
   /** Where `open` starts from. */
   here: Here
+  /** `none`: this browser has no sound (feature 010). */
+  sound: 'on' | 'off' | 'none'
 }
 
 /** What moves once it is printed. */
@@ -33,6 +35,7 @@ export type Effect =
   | { do: 'clear' }
   | { do: 'reboot' }
   | { do: 'animate'; what: Show }
+  | { do: 'mute'; muted: boolean }
   | { do: 'exit' }
 
 export interface Result {
@@ -168,6 +171,7 @@ const help: Runner = (_, { touch, here }) => {
     ['colophon', 'how it is built'],
     ['history · clear', 'your commands'],
     ['echo "…" > /dev/null', 'feed the void'],
+    ['mute', 'sound off, or on again'],
     ['reboot · exit', 'start again · power off'],
   ]
   return say(
@@ -184,6 +188,19 @@ const echo: Runner = ({ text: typed, redirect }, { tree, cwd }) => {
     ...say('› the void accepts your offering.', text('[ok] 0 bytes kept', 'dim')),
     // It is eaten between the two lines (D-118).
     ...(typed.trim() && { effect: { do: 'animate', what: { feed: typed.trim() } } }),
+  }
+}
+
+/** The terminal covers the mute button, so it has a command for it (D-149). */
+const mute: Runner = (_, { sound, here }) => {
+  if (sound === 'none') return say('mute: there is no sound here')
+  const muted = sound === 'on'
+  return {
+    ...say(
+      `Sound ${muted ? 'off' : 'on'}.`,
+      ...(here.space ? [] : [text('Pages like this one are always silent.', 'dim')]),
+    ),
+    effect: { do: 'mute', muted },
   }
 }
 
@@ -233,6 +250,7 @@ export const COMMANDS: Record<string, Runner> = {
     say(...[...history, 'history'].map((typed, i) => `${String(i + 1).padStart(3)}  ${typed}`)),
   clear: () => ({ lines: [], effect: { do: 'clear' } }),
   echo,
+  mute,
   reboot: () => ({ lines: [], effect: { do: 'reboot' } }),
   exit: () => ({ lines: [], effect: { do: 'exit' } }),
   sudo: () => say('diego is not in the sudoers file. This incident will be reported.'),

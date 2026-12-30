@@ -51,6 +51,7 @@ export function createDirector(
   let movement: Timed = null
   /** The landing whose thump is still to come. */
   let landing: Timed = null
+  let rock: Pick<Voice, 'end' | 'fade'> | null = null
   const held = new Map<Name, Pick<Voice, 'end' | 'fade'>>()
   /** data-model.md › Round.state. */
   let round: 'waiting' | 'sounding' | 'done' = 'waiting'
@@ -66,7 +67,7 @@ export function createDirector(
     for (const voice of playing) if (voice.end <= at) playing.delete(voice)
     if (playing.size >= SHORT_MOST || at - (lastAt.get(name) ?? -1) < (GAP[name] ?? 0)) return
     lastAt.set(name, at)
-    start(name)
+    return start(name)
   }
 
   const cut = () => {
@@ -106,6 +107,10 @@ export function createDirector(
     const { phase, warp, turn } = state
     if (phase === 'hero' && was.phase !== 'hero') round = 'waiting'
     if (!hears()) return
+    if (was.phase === 'hero' && phase !== 'hero') {
+      rock?.fade(EARLY)
+      rock = null
+    }
     if (warp !== was.warp) {
       if (!warp) settle()
       else {
@@ -146,13 +151,16 @@ export function createDirector(
       if (movement) stepBack(0)
       return cut()
     }
-    if (what === 'first' && hears() && round === 'waiting') round = 'sounding'
-    const counts = round === 'sounding'
+    // The hero is drawn until the flash of a warp, but it has been left (contracts/moments.md).
+    const here = journey.getState().phase === 'hero'
+    if (what === 'first' && here && hears() && round === 'waiting') round = 'sounding'
+    const counts = here && round === 'sounding'
     // Heard or not, its crack ends the round.
     if (what === 'crack' && counts) round = 'done'
     if (!hears()) return
     if (what === 'press' || what === 'key' || what === 'zip') short(what)
-    else if (counts) short(what === 'first' || what === 'letter' ? 'zip' : what)
+    else if (what === 'asteroid' && counts) rock = short(what) ?? null
+    else if (counts) short(what === 'crack' ? what : 'zip')
   }
 
   /** Without its sound, then: nothing on the site may depend on it (FR-015). */
@@ -194,7 +202,7 @@ export function createDirector(
         for (const voice of playing) voice.fade(fade)
         playing.clear()
         held.clear()
-        movement = landing = null
+        movement = landing = rock = null
         stepBack(0)
       }
       holdOn()

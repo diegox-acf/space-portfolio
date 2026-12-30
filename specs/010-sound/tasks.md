@@ -47,7 +47,7 @@
 - [X] T018 [US1] Run the specs this touches: `tests/e2e/{hero,a11y,launch,landing,flight,cursor-space,sky,sky-look,sky-routes,failure,switching,loading}.spec.ts`; fix what broke
 - [X] T019 [US1] Reviews in parallel (TypeScript, React), fixes, all unit and component tests, commit
 - [X] T020 [US1] Look at it: the button on the hero, the flight, a card and the sky, laptop and phone, on and muted, against the study and T001
-- [ ] T021 [US1] **Gate: Diego listens on the preview** (pushed with Diego's OK): speakers, headphones and a phone, with music playing and in silent mode (quickstart 14, 17); the trips and the turn, which the study didn't have (research R8); the button. Changes before phase 4
+- [X] T021 [US1] **Gate: Diego listens on the preview** (pushed with Diego's OK): speakers, headphones and a phone, with music playing and in silent mode (quickstart 14, 17); the trips and the turn, which the study didn't have (research R8); the button. Changes before phase 4
 
 **Checkpoint**: the trip can be heard, and muted everywhere.
 
@@ -56,12 +56,12 @@
 **Goal**: the console clacks and hums, the black hole zips, the trap rumbles.
 **Independent test**: quickstart 10 to 12.
 
-- [ ] T022 [US2] Write failing tests in `tests/unit/sound-round.test.ts`, then data-model.md `Round.state` in `src/audio/director.ts`, and `src/universe/universe.tsx` reports letters, the asteroid and its crack through the port without allocating in a frame: one round per arrival, begun only by the ✦; the terminal, scrolling and the sky's turn as the data model says
-- [ ] T023 [US2] The terminal, tests first in `tests/unit/sound-director.test.ts` and `tests/component/terminal-console.test.tsx`: `switch` and `hum` from the terminal store; `src/terminal/console.tsx` reports keys and presses on its buttons, without repeats and pasted text, and a text its own void has eaten; the hum comes back with the sound
-- [ ] T024 [US2] Write failing tests in `tests/unit/terminal-commands.test.ts`, then `mute` in `src/terminal/commands.ts` and `src/terminal/console.tsx` (contracts/controls.md › Settings and the terminal): in `help` and Tab, over a plain page, without sound in the browser (data-model.md `SoundChoice.available`)
-- [ ] T025 [US2] The void and the trap in `src/audio/director.ts`, tests first in `tests/unit/sound-director.test.ts`: `zip` when `src/universe/system/scene.tsx` reports a text eaten, `trap` while the ship falls, waiting under the terminal and faded when the autopilot frees it, `collected` with its words
-- [ ] T026 [US2] Add quickstart 10 to 12 to `tests/e2e/sound.spec.ts`, and run `tests/e2e/{terminal,terminal-phone,void-feed,void-trap,hero}.spec.ts`; fix what broke
-- [ ] T027 [US2] Reviews in parallel (TypeScript, React), fixes, all unit and component tests, commit
+- [X] T022 [US2] Write failing tests in `tests/unit/sound-round.test.ts`, then data-model.md `Round.state` in `src/audio/director.ts`, and `src/universe/universe.tsx` reports letters, the asteroid and its crack through the port without allocating in a frame: one round per arrival, begun only by the ✦; the terminal, scrolling and the sky's turn as the data model says
+- [X] T023 [US2] The terminal, tests first in `tests/unit/sound-director.test.ts` and `tests/component/terminal-console.test.tsx`: `switch` and `hum` from the terminal store; `src/terminal/console.tsx` reports keys and presses on its buttons, without repeats and pasted text, and a text its own void has eaten; the hum comes back with the sound
+- [X] T024 [US2] Write failing tests in `tests/unit/terminal-commands.test.ts`, then `mute` in `src/terminal/commands.ts` and `src/terminal/console.tsx` (contracts/controls.md › Settings and the terminal): in `help` and Tab, over a plain page, without sound in the browser (data-model.md `SoundChoice.available`)
+- [X] T025 [US2] The void and the trap in `src/audio/director.ts`, tests first in `tests/unit/sound-director.test.ts`: `zip` when `src/universe/system/scene.tsx` reports a text eaten, `trap` while the ship falls, waiting under the terminal and faded when the autopilot frees it, `collected` with its words
+- [X] T026 [US2] Add quickstart 10 to 12 to `tests/e2e/sound.spec.ts`, and run `tests/e2e/{terminal,terminal-phone,void-feed,void-trap,hero}.spec.ts`; fix what broke
+- [X] T027 [US2] Reviews in parallel (TypeScript, React), fixes, all unit and component tests, commit
 
 **Checkpoint**: every moment in FR-009 has its sound.
 

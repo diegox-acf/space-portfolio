@@ -31,6 +31,7 @@ import { terminal } from '../../tokens/generated/terminal.ts'
 import { nowRead } from '../lib/now-read.ts'
 import { workOut } from '../sky/work-out.ts'
 import { record } from '../state/seen-now.ts'
+import { choose, hear, soundAvailable, soundMuted } from '../state/sound.ts'
 import { onReducedMotionChange, reducedMotion } from '../plain/motion-preference.ts'
 import type { ConsoleProps } from '../plain/terminal-host.tsx'
 import { ChipRow } from './chip-row.tsx'
@@ -73,6 +74,17 @@ function outcome(effect: Result['effect']): string {
 
 /** Keys that would do something else than finish the boot log. */
 const ONLY_FINISH = ['Enter', ' ', 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown']
+
+/** Keys that do nothing alone, and the one whose sound is the switch. */
+const QUIET = ['Shift', 'Control', 'Alt', 'AltGraph', 'Meta', 'CapsLock', 'Escape']
+/** A key that clacks (contracts/moments.md › key): what Ctrl+V pastes isn't typed. */
+function clacks(event: KeyboardEvent): boolean {
+  const { key, repeat, ctrlKey, metaKey, target } = event
+  if (repeat || QUIET.includes(key)) return false
+  if ((ctrlKey || metaKey) && !event.getModifierState('AltGraph')) return false
+  // On a button or a link the press itself is heard.
+  return !((key === 'Enter' || key === ' ') && (target as Element).closest('button, a'))
+}
 
 export function Console({ phase, here, onExit, onGone, onTravel }: ConsoleProps) {
   const [session] = useState(visitSession)
@@ -188,6 +200,7 @@ export function Console({ phase, here, onExit, onGone, onTravel }: ConsoleProps)
         today: new Date(),
         history,
         here: host.current.here(),
+        sound: !soundAvailable() ? 'none' : soundMuted() ? 'off' : 'on',
       })
       ran(command, lines)
       if (tonight) {
@@ -210,6 +223,7 @@ export function Console({ phase, here, onExit, onGone, onTravel }: ConsoleProps)
       if (effect?.do === 'clear') clear()
       if (effect?.do === 'reboot') again()
       if (effect?.do === 'animate') play(effect.what)
+      if (effect?.do === 'mute') choose(effect.muted)
       if (effect?.do === 'open') depart(effect.to)
       if (effect?.do === 'exit') host.current.onExit()
       return true
@@ -261,6 +275,7 @@ export function Console({ phase, here, onExit, onGone, onTravel }: ConsoleProps)
   }
 
   const onKeyDownCapture = (event: KeyboardEvent) => {
+    if (clacks(event)) hear('key')
     // Enter held down is still the command that started all this.
     if (event.repeat && event.key === 'Enter') {
       event.preventDefault()
@@ -296,6 +311,14 @@ export function Console({ phase, here, onExit, onGone, onTravel }: ConsoleProps)
     if (types && onText) line.current?.focus()
   }
 
+  /** Off is only its switch. */
+  const onClickCapture = ({ target }: MouseEvent) => {
+    if ((target as Element).closest('button:not(.terminal-off), a')) hear('key')
+  }
+  const onEaten = useCallback(() => {
+    hear('zip')
+    stop()
+  }, [stop])
   const onPointerDown = (event: PointerEvent) => {
     pressedBy.current = event.pointerType
     stop()
@@ -327,6 +350,7 @@ export function Console({ phase, here, onExit, onGone, onTravel }: ConsoleProps)
       onKeyDownCapture={onKeyDownCapture}
       onKeyDown={onKeyDown}
       onPointerDown={onPointerDown}
+      onClickCapture={onClickCapture}
       onKeyUp={(event) => event.stopPropagation()}
       // Android's back gesture, and any other close request.
       onCancel={(event) => {
@@ -365,7 +389,7 @@ export function Console({ phase, here, onExit, onGone, onTravel }: ConsoleProps)
                 onRun={onName}
                 onLink={onLink}
                 still={still}
-                onEaten={stop}
+                onEaten={onEaten}
               />
               <CommandLine
                 ref={line}

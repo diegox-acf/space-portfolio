@@ -2,10 +2,10 @@ import type { Page } from '@playwright/test'
 import { LAYOUT } from '../../src/universe/system/layout.ts'
 import { motion } from '../../tokens/generated/tokens.ts'
 import {
+  besideTheHole,
   expectAirborne,
   expectLanded,
-  flyPaused,
-  landAt,
+  flyIntoTheHole as flyIn,
   pickInAutopilot,
   stepUntilAttr,
 } from './support/flight.ts'
@@ -20,21 +20,6 @@ const note = (page: Page) => page.locator('.camera-note')
 const said = (page: Page) => page.locator('#announcer')
 const now = (page: Page) => page.evaluate(() => performance.now())
 const out = ({ x, z }: { x: number; z: number }) => Math.hypot(x, z)
-
-/** In free flight beside the hole, facing it, with the prompt. */
-async function besideTheHole(page: Page, options?: { reduce?: boolean }) {
-  await flyPaused(page, options)
-  await landAt(page, VOID)
-  await page.keyboard.press('Escape')
-  await expectAirborne(page, VOID)
-  await page.locator('#flight-area').focus()
-}
-
-/** Thrusts at the hole until it has the ship. */
-async function flyIn(page: Page) {
-  await page.keyboard.down('w')
-  await stepUntilAttr(page, 'data-falling', '')
-}
 
 test('prompt, warning, S2, and back beside Earth with a note; controls don’t help (quickstart 20, 21)', async ({
   page,

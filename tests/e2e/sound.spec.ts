@@ -1,6 +1,16 @@
 import AxeBuilder from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
-import { flyPaused, foldAutopilot, landAt, stepUntilAttr } from './support/flight.ts'
+import {
+  besideTheHole,
+  expectAirborne,
+  expectLanded,
+  flyIntoTheHole,
+  flyPaused,
+  foldAutopilot,
+  landAt,
+  pickInAutopilot,
+  stepUntilAttr,
+} from './support/flight.ts'
 import { expectHill, expectSky, goIn, sign, skyArea } from './support/sky.ts'
 import {
   expectHeard,
@@ -14,6 +24,7 @@ import {
   played,
   recordSoundFile,
 } from './support/sound.ts'
+import { chip, commandLine, expectClosed, lastBlock, open, send } from './support/terminal.ts'
 import {
   expect,
   flightHud,
@@ -24,7 +35,7 @@ import {
   waitForUniverse,
 } from './support/universe.ts'
 
-// Feature 010, US1: hear the trip, and mute it (specs/010-sound/quickstart.md).
+// Feature 010: hear the trip, the terminal and the black hole, and mute them (specs/010-sound/quickstart.md).
 const mute = (page: Page) => page.getByRole('button', { name: 'Mute' })
 const area = (page: Page) => page.locator('#flight-area')
 const announcer = (page: Page) => page.locator('#announcer')
@@ -366,4 +377,134 @@ test.describe('the button in its places', () => {
     apart(await boxes(page, '.flight-bar button'))
     await expect(mute(page)).toBeInViewport({ ratio: 1 })
   })
+})
+
+test.describe('the terminal', () => {
+  test('quickstart 10: its switch, its hum and its keys', async ({ page, isMobile }) => {
+    await openHero(page)
+    await flyIn(page)
+    await names(page)
+    await open(page)
+    expect((await names(page)).sort()).toEqual(['hum', 'press', 'switch'])
+    if (isMobile) {
+      await chip(page, 'ls').tap()
+      expect(await names(page)).toEqual(['key'])
+    } else {
+      await page.keyboard.type('ls', { delay: 80 })
+      expect(await names(page)).toEqual(['key', 'key'])
+      // Held down, pasted, and the shortcut that pastes.
+      await page.keyboard.down('x')
+      await page.keyboard.down('x')
+      await page.keyboard.down('x')
+      await page.keyboard.up('x')
+      await page.keyboard.insertText('pasted')
+      await page.keyboard.press('Control+KeyV')
+      expect(await names(page)).toEqual(['key'])
+    }
+    // Its own void, once the text has been eaten.
+    await send(page, 'echo "an old bug" > /dev/null')
+    await expect.poll(() => names(page), { timeout: 10_000 }).toContain('zip')
+    expect(await goingOn(page)).toBeGreaterThan(0)
+    await page.getByRole('button', { name: /^OFF/ }).click()
+    await expectClosed(page)
+    expect(await names(page)).toEqual(['switch'])
+    // The hum went with it: only the chords go on.
+    await expect.poll(() => goingOn(page)).toBe(0)
+    await expectHeard(page)
+  })
+
+  test('its command mutes and unmutes, over the button it covers', async ({ page }) => {
+    await openHero(page)
+    await flyIn(page)
+    await open(page)
+    await send(page, 'mute')
+    await expect(lastBlock(page)).toContainText('Sound off.')
+    await expectSilent(page)
+    await names(page)
+    await send(page, 'mute')
+    await expect(lastBlock(page)).toContainText('Sound on.')
+    await expectHeard(page)
+    expect(await names(page)).toEqual(expect.arrayContaining(['hum', 'press']))
+    await commandLine(page).press('Escape')
+    await expectClosed(page)
+    await expect(mute(page)).toHaveAttribute('aria-pressed', 'false')
+  })
+
+  test('over a plain page it is silent, and mute says why', async ({ page }) => {
+    await page.goto('/about')
+    await open(page)
+    await send(page, 'mute')
+    await expect(lastBlock(page)).toContainText('Sound off.')
+    await expect(lastBlock(page)).toContainText('Pages like this one are always silent.')
+    await send(page, 'mute')
+    await expect(lastBlock(page)).toContainText('Sound on.')
+    expect(await outputs(page)).toEqual([])
+  })
+})
+
+test('quickstart 11: the letters of the first round, and none of the second', async ({ page }) => {
+  test.setTimeout(90_000)
+  await openHero(page)
+  // Off and on again: that opens the output, and stays here.
+  await mute(page).click()
+  await mute(page).click()
+  await expectHeard(page)
+  const heard: string[] = []
+  const round = async (phase: string) => {
+    await expect(page.locator('.hero')).toHaveAttribute('data-phase', phase, { timeout: 20_000 })
+    heard.push(...(await names(page)).filter((name) => name !== 'press'))
+  }
+  for (const phase of ['pull', 'gone', 'return', 'whole']) await round(phase)
+  expect(heard).toEqual([...Array<string>(6).fill('zip'), 'asteroid', 'crack'])
+  for (const phase of ['pull', 'gone', 'return', 'whole']) await round(phase)
+  expect(heard).toHaveLength(8)
+})
+
+test('quickstart 12: the trap rumbles until its words, or until the autopilot frees the ship', async ({
+  page,
+}) => {
+  test.setTimeout(150_000)
+  await besideTheHole(page)
+  await names(page)
+  await flyIntoTheHole(page)
+  expect(await names(page)).toEqual(['trap'])
+  expect(await goingOn(page)).toBeGreaterThan(0)
+  await page.keyboard.up('w')
+  await stepUntilAttr(page, 'data-journey', 'trapped')
+  await stepUntilAttr(page, 'data-journey', 'flying')
+  // The words end in a stamp.
+  expect(await names(page)).toEqual(['collected', 'press'])
+  await expect.poll(() => goingOn(page)).toBe(0)
+
+  await landAt(page, '/dev/null')
+  await page.keyboard.press('Escape')
+  await expectAirborne(page, '/dev/null')
+  await page.locator('#flight-area').focus()
+  await names(page)
+  await flyIntoTheHole(page)
+  await page.keyboard.up('w')
+  await page.clock.runFor(1200)
+  await pickInAutopilot(page, '/dev/null')
+  await expect(flightHud(page)).not.toHaveAttribute('data-falling')
+  await expect.poll(() => goingOn(page)).toBe(0)
+  await expectLanded(page, '/dev/null')
+  expect(await names(page)).not.toContain('collected')
+})
+
+test('what the void eats in flight makes its zip', async ({ page }) => {
+  test.setTimeout(90_000)
+  await flyPaused(page)
+  await landAt(page, '/dev/null')
+  await names(page)
+  await page.locator('.land-card .void-input').fill('an old bug')
+  await page.getByRole('dialog').getByRole('button', { name: 'Feed the void' }).click()
+  await expect
+    .poll(
+      async () => {
+        await page.clock.runFor(500)
+        return names(page)
+      },
+      { intervals: [0], timeout: 40_000 },
+    )
+    .toContain('zip')
 })

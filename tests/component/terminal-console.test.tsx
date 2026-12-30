@@ -4,6 +4,7 @@ import { StrictMode } from 'react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { nowItems, nowSlugs, profile, projects, roles, shippedFrom } from '../../content/index.ts'
 import { NOW_KEY, readSeen, resetSeenMemory } from '../../src/state/seen-now.ts'
+import { listen, MUTED_KEY, resetSound, type Report } from '../../src/state/sound.ts'
 import { Console } from '../../src/terminal/console.tsx'
 import { text, type Part } from '../../src/terminal/lines.ts'
 import { resetVisitSession, visitSession } from '../../src/terminal/session.ts'
@@ -1212,5 +1213,102 @@ describe('tonight’s sky (feature 009, contracts/tonight.md › The terminal)',
     show()
     await typeIn('ls{Enter}open sky{Enter}')
     expect(workOut).not.toHaveBeenCalled()
+  })
+})
+
+describe('what is heard (feature 010, contracts/moments.md › key, zip)', () => {
+  let heard: Report[]
+  beforeEach(() => {
+    resetSound()
+    localStorage.clear()
+    heard = []
+    listen((what) => heard.push(what))
+  })
+  afterEach(resetSound)
+  const press = (key: string, how: object = {}) => fireEvent.keyDown(line(), { key, ...how })
+
+  test('each key once: not held down, not alone Shift or Ctrl, not a shortcut', () => {
+    show()
+    press('l')
+    press('l', { repeat: true })
+    press('Backspace')
+    expect(heard).toEqual(['key', 'key'])
+    for (const key of ['Shift', 'Control', 'Alt', 'AltGraph', 'Meta', 'CapsLock']) press(key)
+    press('v', { ctrlKey: true })
+    press('v', { metaKey: true })
+    expect(heard).toHaveLength(2)
+  })
+
+  test('a sign typed with AltGr is one, though Windows says Ctrl and Alt', () => {
+    show()
+    press('@', { ctrlKey: true, altKey: true, modifierAltGraph: true })
+    expect(heard).toEqual(['key'])
+  })
+
+  test('text that is pasted or dictated makes no sound', () => {
+    show()
+    fireEvent.change(line(), { target: { value: 'cat about' } })
+    expect(heard).toEqual([])
+  })
+
+  test('a name and a chip, by mouse and once by keyboard; Off and Esc are only the switch', async () => {
+    device = { ...device, laptop: false }
+    show()
+    fireEvent.click(screen.getByRole('button', { name: 'ls' }))
+    fireEvent.click(within(last()).getByRole('button', { name: 'projects/' }))
+    expect(heard).toEqual(['key', 'key'])
+    heard = []
+    screen.getByRole('button', { name: 'ls' }).focus()
+    await userEvent.keyboard('{Enter}')
+    expect(heard).toEqual(['key'])
+    await userEvent.keyboard(' ')
+    expect(heard).toEqual(['key', 'key'])
+    const off = screen.getByRole('button', { name: /^OFF/ })
+    fireEvent.click(off)
+    off.focus()
+    await userEvent.keyboard('{Enter}')
+    press('Escape')
+    expect(heard).toHaveLength(2)
+  })
+
+  test('its own void: a zip once the text is eaten, none when it is cut short', () => {
+    vi.useFakeTimers()
+    const feed = () => {
+      fireEvent.change(line(), { target: { value: 'echo "a bug" > /dev/null' } })
+      fireEvent.submit(line())
+    }
+    show()
+    feed()
+    act(() => void vi.advanceTimersByTime(500))
+    expect(heard).toEqual([])
+    act(() => void vi.advanceTimersByTime(1500))
+    expect(heard).toEqual(['zip'])
+    feed()
+    act(() => void vi.advanceTimersByTime(300))
+    fireEvent.pointerDown(output())
+    act(() => void vi.advanceTimersByTime(3000))
+    expect(heard).toEqual(['zip'])
+  })
+
+  test('mute stores the choice, and prints it where screen readers hear it', async () => {
+    vi.stubGlobal('AudioContext', class {})
+    here = { space: true, at: null }
+    show()
+    await typeIn('mute{Enter}')
+    expect(localStorage.getItem(MUTED_KEY)).toBe('yes')
+    // Once: in the log, not in the line for what prints nothing.
+    expect(within(output()).getAllByText('Sound off.')).toHaveLength(1)
+    expect(screen.getByRole('status')).toBeEmptyDOMElement()
+    expect(line()).toHaveFocus()
+    await typeIn('mute{Enter}')
+    expect(localStorage.getItem(MUTED_KEY)).toBeNull()
+    expect(last()).toHaveTextContent('Sound on.')
+  })
+
+  test('without sound in the browser, mute says so', async () => {
+    show()
+    await typeIn('mute{Enter}')
+    expect(last()).toHaveTextContent('there is no sound here')
+    expect(localStorage.getItem(MUTED_KEY)).toBeNull()
   })
 })

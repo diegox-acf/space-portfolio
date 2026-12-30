@@ -84,6 +84,7 @@ import { SKY } from '../state/start-decision.ts'
 import { skyFiles, useSkyFiles, type SkyModule } from './sky-files.ts'
 import { startGate } from './sound/gate.ts'
 import { HeroMute } from './sound/mute-button.tsx'
+import { tellRound } from './sound/round.ts'
 import { groundFor, stepTurn, TRAVEL, turnPose } from './turn.ts'
 import { createWarpPainter } from './warp/painter.ts'
 import { warpShared } from './warp/state.ts'
@@ -607,9 +608,9 @@ function ObservatoryScene({ tier, trail, ink, sky, onFirstFrame, onDrawn, onFail
         damp(pull, 'scale', pullTarget(active), motion.duration.follow / 1000, delta)
         // Out of the picture the loop waits, and goes on when it is back.
         const passed = onHill ? delta : 0
-        const t = (loopTime.current = active
-          ? advanceLoop(loopTime.current, passed, pull.scale)
-          : 0)
+        const before = loopTime.current
+        const t = (loopTime.current = active ? advanceLoop(before, passed, pull.scale) : 0)
+        if (active) tellRound(before, t)
         loopAt(t, loop)
         syncWordmark(active)
         observatory.frame(camera, now, active ? delta : 0, active && flaring(t), active)

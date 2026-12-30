@@ -29,6 +29,7 @@ import {
   type JourneyState,
 } from '../../state/journey-store.ts'
 import { modeStore } from '../../state/mode-store.ts'
+import { hear } from '../../state/sound.ts'
 import type { RunningTier } from '../../state/universe-types.ts'
 import { voidStore } from '../../state/void-store.ts'
 import {
@@ -195,13 +196,17 @@ export function SystemScene({ tier, stage, labels, ink, onDrawn }: SystemScenePr
       const newest = world.destinations.find((d) => d.kind === 'mission')?.id ?? null
       const newestKind = `${named.find((d) => d.id === newest)?.label ?? ''} · newest`
       const tags = labelLayer ? createLabels(labelLayer, named, newest) : null
+      const eat = (id: number) => {
+        hear('zip')
+        voidStore().getState().eaten(id)
+      }
       const words = ink.current
         ? createVoidWords(
             ink.current,
             world.hole,
             voidLines(voidFeed, devNull),
             () => voidStore().getState().meals,
-            (id) => voidStore().getState().eaten(id),
+            eat,
           )
         : null
       const inSight = { dt: 0, reduced: false, camera, right: 1, bottom: 1 }
@@ -809,8 +814,7 @@ export function SystemScene({ tier, stage, labels, ink, onDrawn }: SystemScenePr
             )
           if (area === 'void' && !words) {
             // No 2D canvas on this device: nothing to see, but the void still eats.
-            const { meals, eaten } = voidStore().getState()
-            for (const { id } of meals) eaten(id)
+            for (const { id } of voidStore().getState().meals) eat(id)
           } else if (area === 'void' && words) {
             // The card covers the right side, or the bottom: also what starts while the ship is on
             // its way to land stays clear of it.

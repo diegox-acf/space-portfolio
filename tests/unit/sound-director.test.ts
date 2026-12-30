@@ -422,6 +422,31 @@ describe('the round of the letters (data-model.md › Round.state)', () => {
     expect(played).toEqual([])
   })
 
+  test('the asteroid falls silent when the hero is left; one that has flown by doesn’t matter', () => {
+    hear('first')
+    hear('asteroid')
+    wait(0.2)
+    now().launch()
+    expect(played.find(({ name }) => name === 'asteroid')!.faded).toBe(0.1)
+    now().reset()
+    played.length = 0
+    hear('first')
+    hear('asteroid')
+    now().turnIn()
+    expect(played.find(({ name }) => name === 'asteroid')!.faded).toBe(0.1)
+  })
+
+  test('the hero is still drawn behind the warp and the turn: its round isn’t heard any more', () => {
+    hear('first')
+    now().launch()
+    played.length = 0
+    for (const what of ['letter', 'asteroid', 'crack', 'first', 'letter'] as const) hear(what)
+    expect(played).toEqual([])
+    now().reset()
+    round()
+    expect(played).toHaveLength(8)
+  })
+
   test('leaving the hero and coming back brings another; the terminal doesn’t', () => {
     round()
     terminal.getState().toggle()

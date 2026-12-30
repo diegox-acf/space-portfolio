@@ -151,6 +151,8 @@ const MARKS: Record<string, string> = {
   '420>2100': 'asteroid',
   '3100>': 'crack',
   '466>': 'collected',
+  // Another part of it, as high as a key.
+  '933>': '',
 }
 const nameOf = (from: number, to: number | null) =>
   to === 480
