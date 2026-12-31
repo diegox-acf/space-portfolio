@@ -76,7 +76,7 @@ The path from first paint to reading content, with timings. Each step names the 
 | WebGL context lost mid-flight | Switch to plain view with a short notice; the URL is kept. |
 | `prefers-reduced-motion` | Camera swoops and transitions become 250 ms fades and cuts; no parallax; still hero name with a slow glow. |
 | Visitor picks plain view | **S3 poster swap** to plain pages; the choice is remembered. A "back to the universe" link swaps back. |
-| Sound | Never before the first click. Mute is always visible and remembered. |
+| Sound | Never before the first click, or the key that turns it on ([D-150](../decisions.md)). Mute is always visible and remembered. |
 | Slow network or Save-Data on | Lower device tier; the universe is offered, not forced. A visitor who already chose the universe gets it, one tier lower ([D-059](../decisions.md)). |
 
 ## Mobile summary

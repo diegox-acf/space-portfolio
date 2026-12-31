@@ -410,6 +410,7 @@ test.describe('at every size', () => {
     'Diegox Observatory',
     'Terminal',
     'plain view',
+    'Mute',
   ]
 
   test('400 % zoom: the sky keeps a third, and Tab shows every control in full', async ({
@@ -435,7 +436,7 @@ test.describe('at every size', () => {
       })
       expect(seen, `${name} is in view`).toBeGreaterThan(-1)
     }
-    await expect(page.locator('.sky-hud .flight-bar button')).toHaveCount(3)
+    await expect(page.locator('.sky-hud .flight-bar button')).toHaveCount(4)
     for (const button of await page.locator('.sky-hud .flight-bar button').all()) {
       const { y, height } = (await button.boundingBox())!
       expect(y + height).toBeLessThanOrEqual(strip.y)

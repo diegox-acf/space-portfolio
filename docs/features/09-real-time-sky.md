@@ -2,6 +2,8 @@
 
 **Tier:** should · **Depends on:** 02, 04, 05 · **Milestone:** M5 Living sky
 
+> **Built and merged (PR #13).**
+
 ## Goal
 
 At the Observatory, a sign on the telescope leads to a screen of its own: the visitor's **real night sky** for their location and time, from edge to edge, with Diego's skills as constellations. Space nerds will check it; it should be right.

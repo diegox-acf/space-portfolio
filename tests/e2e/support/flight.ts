@@ -146,3 +146,18 @@ export async function parkOnMap(page: Page): Promise<void> {
   })
   await page.unroute(chunks)
 }
+
+/** In free flight beside the black hole, facing it, with the prompt (feature 006). */
+export async function besideTheHole(page: Page, options?: { reduce?: boolean }) {
+  await flyPaused(page, options)
+  await landAt(page, '/dev/null')
+  await page.keyboard.press('Escape')
+  await expectAirborne(page, '/dev/null')
+  await page.locator('#flight-area').focus()
+}
+
+/** Thrusts at the hole until it has the ship. */
+export async function flyIntoTheHole(page: Page) {
+  await page.keyboard.down('w')
+  await stepUntilAttr(page, 'data-falling', '')
+}

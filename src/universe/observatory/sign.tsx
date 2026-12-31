@@ -6,6 +6,7 @@ import { useEffect, useRef, type MouseEvent } from 'react'
 import { useStore } from 'zustand'
 import { cityOf, deviceZone } from '../../sky/city.ts'
 import { exactStore, YOUR_LOCATION } from '../../sky/exact.ts'
+import { hear } from '../../state/sound.ts'
 import { useSkyFiles, skyFiles } from '../sky-files.ts'
 import { follow, placeDome, pointAt, wayIn, type WayInPlace } from './way-in.ts'
 
@@ -148,7 +149,10 @@ export function SkySign({ onPress }: SkySignProps) {
         ref={dome}
         className="sky-dome"
         aria-hidden="true"
-        onClick={onPress}
+        onClick={() => {
+          hear('press')
+          onPress()
+        }}
         onPointerEnter={(event) => event.pointerType !== 'touch' && light({ mouse: true })}
         onPointerLeave={() => light({ mouse: false })}
       />

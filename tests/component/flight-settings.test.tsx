@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { chooseCursor, cursorOn, resetCursorChoice } from '../../src/plain/cursor-preference.ts'
 import { SiteFooter } from '../../src/plain/site-footer.tsx'
 import { journeyStore, resetJourneyStore } from '../../src/state/journey-store.ts'
+import { choose, resetSound, soundGone, soundMuted } from '../../src/state/sound.ts'
 import { resetTerminalStore, terminalStore } from '../../src/state/terminal-store.ts'
 import { SystemHud } from '../../src/universe/system/hud/hud.tsx'
 
@@ -227,4 +228,72 @@ test("the autopilot's last entry leads to tonight's sky, not to a place (feature
   expect(onSky).toHaveBeenCalledOnce()
   expect(journey().autopilot).toEqual({ open: false, target: null })
   expect(area()).toHaveFocus()
+})
+
+describe('the sound in the flight (feature 010, contracts/controls.md)', () => {
+  beforeEach(() => {
+    vi.stubGlobal('AudioContext', class {})
+    resetSound()
+  })
+  const mute = () => screen.getByRole('button', { name: 'Mute' })
+
+  test('the mute button stands between "plain view" and Settings', () => {
+    show()
+    expect(mute().previousElementSibling).toHaveTextContent('plain view')
+    expect(mute().nextElementSibling).toBe(button())
+  })
+
+  test('Settings has the switch as its third, on while not muted', async () => {
+    show()
+    await userEvent.click(button())
+    const switches = within(panel()!).getAllByRole('switch')
+    expect(switches).toHaveLength(3)
+    const sound = within(panel()!).getByRole('switch', { name: 'Sound' })
+    expect(switches[2]).toBe(sound)
+    expect(sound).toBeChecked()
+    await userEvent.click(sound)
+    expect(soundMuted()).toBe(true)
+    expect(mute()).toHaveAttribute('aria-pressed', 'true')
+    act(() => choose(false))
+    expect(sound).toBeChecked()
+    expect(sound.closest('[data-mutes]')).not.toBeNull()
+  })
+
+  test('the sound fails while its switch has the focus: the focus stays in the panel', async () => {
+    show()
+    await userEvent.click(button())
+    act(() => within(panel()!).getByRole('switch', { name: 'Sound' }).focus())
+    act(() => soundGone())
+    expect(within(panel()!).queryByRole('switch', { name: 'Sound' })).toBeNull()
+    expect(within(panel()!).getAllByRole('switch')[0]).toHaveFocus()
+  })
+
+  test('without sound in the browser there is neither', async () => {
+    vi.stubGlobal('AudioContext', undefined)
+    show()
+    expect(screen.queryByRole('button', { name: 'Mute' })).toBeNull()
+    await userEvent.click(button())
+    expect(within(panel()!).queryByRole('switch', { name: 'Sound' })).toBeNull()
+  })
+
+  test('M mutes on the flight area, also during a landing, and the help names it', () => {
+    show()
+    fireEvent.keyDown(area(), { key: 'm', code: 'KeyM' })
+    expect(soundMuted()).toBe(true)
+    go(() => journey().land('/contact'))
+    fireEvent.keyDown(area(), { key: 'm', code: 'KeyM' })
+    expect(soundMuted()).toBe(false)
+    expect(area()).toHaveAccessibleDescription(/M mutes the sound/)
+  })
+
+  test('beside an open card it leaves the Tab order, and the card has M', () => {
+    show()
+    go(() => {
+      journey().land('/contact')
+      journey().touchDown()
+    })
+    expect(mute()).toHaveAttribute('tabindex', '-1')
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'm', code: 'KeyM' })
+    expect(soundMuted()).toBe(true)
+  })
 })

@@ -58,7 +58,7 @@ The playable layer: warp from the Observatory into a small retro-poster solar sy
 - Open the first time (with the controls hint), then folds into a corner button. Fully keyboard-operable (arrow keys, Enter, Esc).
 
 **HUD (DOM)**
-- Top: Observatory, Autopilot, Camera view ([D-073](../decisions.md)), Terminal (`>_`), Plain view. Feature 08 adds the `···` Settings menu where there is a mouse ([D-133](../decisions.md)). Mute arrives with feature 10, with sound.
+- Top: Observatory, Autopilot, Camera view ([D-073](../decisions.md)), Terminal (`>_`), Plain view. Feature 08 adds the `···` Settings menu where there is a mouse ([D-133](../decisions.md)). Feature 10 adds the round mute button ([D-147](../decisions.md)).
 - First-flight hint for controls; the newest planet pulses until the visitor's first Land in this visit (not stored).
 - Optional "nearest destination" indicator at the screen edge for off-screen targets.
 

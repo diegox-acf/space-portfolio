@@ -24,6 +24,7 @@ A surface sets the line colour: `cream` lines on navy, `ink` lines on cream and 
 | **Launch button** | Primary button + B3 orbiting ✦ on hover and focus | Label "Launch" |
 | **Icon button** | Round, drawn 36 px inside a 44 px element (the touch area), 2 px line-colour border, 19 px icon. Hover fill `horizon` on navy, `sun` on paper; press drops 2 px | `aria-label`; the icon is `aria-hidden` |
 | **Icons** | Line icons on a 24 px grid, 2–2.3 px round strokes in the text colour: autopilot, terminal, sound, muted, menu, share, external, plain view, back, close, info | Decorative |
+| **Mute button** | Round, 44 px, `sky` with a 2 px `cream` edge and a speaker in lines: waves when on, a cross when muted ([D-147](../decisions.md)). At the top right of the landing page, last but `···` in the flight's bar, last in the sky's | Named "Mute", with `aria-pressed`; the name never changes. `M` works in flight, in the sky and on an open card |
 | **Link** | `cream` on navy, `ink` on paper, 700. A 1 px underline at rest, replaced on hover and focus by a 2.5 px line drawn from the left (L1) | Always underlined, so links inside sentences pass WCAG |
 | **Current page** | A 4 px bar under the nav link: `orange` on navy, `orangeInk` on paper | `aria-current="page"` |
 | **Chip** | Pill in the body font, 700 at chip size, 2 px ink border, `paper` fill. Interactive chips (terminal quick commands) turn `sun` on hover | Buttons when interactive |
@@ -55,7 +56,7 @@ Full name (the `h1`: small caps, `sun`, letter-spaced) above the wordmark **DIEG
 | Area | Content |
 |---|---|
 | Top left | Mission patch (small) + "Diegox"; acts as the Observatory button |
-| Top right | Autopilot, Camera, Terminal `>_`, Plain view and, where there is a mouse, the `···` Settings menu ([D-133](../decisions.md)). Mute arrives with feature 10 |
+| Top right | Autopilot, Camera, Terminal `>_`, Plain view and, where there is a mouse, the `···` Settings menu ([D-133](../decisions.md)). Feature 10 adds the round mute button after Plain view ([D-147](../decisions.md)) |
 | Bottom centre | Context prompt ("Press E to land" / Land button), first-flight hints |
 | Screen edge | Optional off-screen indicator for the nearest or chosen destination |
 
@@ -159,7 +160,7 @@ Single-line field with a monospace placeholder ("type anything; the void will ta
 
 ## Settings menu
 
-The `···` HUD button opens a cream paper panel (as the autopilot) headed "Settings": one row per switch, text on the left, switch on the right. It holds the ship-cursor and reduced-motion switches, and is only there where there is a mouse ([D-133](../decisions.md)).
+The `···` HUD button opens a cream paper panel (as the autopilot) headed "Settings": one row per switch, text on the left, switch on the right. It holds the ship-cursor, reduced-motion and sound switches, and is only there where there is a mouse ([D-133](../decisions.md)).
 
 ## Ship cursor
 

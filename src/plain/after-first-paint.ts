@@ -1,11 +1,12 @@
-// Waiting for the page's own text before anything else is fetched: the universe (feature 002 FR-004)
-// and the ship cursor (feature 008 FR-023).
+// Waiting for the page's own text before anything else is fetched: the universe (feature 002 FR-004),
+// the ship cursor (feature 008 FR-023) and the sounds (feature 010).
 import { motion } from '../../tokens/generated/tokens.ts'
 
-export function whenIdle(run: () => void): () => void {
+/** `latest`: runs after so many ms in any case; a scene drawn without a graphics card leaves no idle. */
+export function whenIdle(run: () => void, latest?: number): () => void {
   // Safari has no requestIdleCallback; a zero timeout runs after the current task.
   if (typeof window.requestIdleCallback === 'function') {
-    const id = window.requestIdleCallback(run)
+    const id = window.requestIdleCallback(run, latest ? { timeout: latest } : undefined)
     return () => window.cancelIdleCallback(id)
   }
   const id = setTimeout(run, 0)

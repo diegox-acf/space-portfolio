@@ -28,6 +28,7 @@ const laptop: Context = {
   today: new Date(2026, 11, 25, 23, 59),
   history: [],
   here: { space: false, at: null },
+  sound: 'on',
 }
 const space = { here: { space: true, at: null } }
 const said = (line: string, context: Partial<Context> = {}) =>
@@ -57,7 +58,9 @@ describe('help', () => {
     expect(words()).not.toContain('sudo')
     expect(words()).not.toContain('rm')
     expect(words()).toEqual(
-      'ls cd cat open whoami plot patch date colophon history clear echo reboot exit'.split(' '),
+      'ls cd cat open whoami plot patch date colophon history clear echo mute reboot exit'.split(
+        ' ',
+      ),
     )
     // Everything else is there.
     expect(Object.keys(COMMANDS).filter((name) => !words().includes(name))).toEqual([
@@ -243,6 +246,25 @@ test('history: numbered from 1, this one included', () => {
 test('clear and exit', () => {
   expect(run('clear', laptop)).toEqual({ lines: [], effect: { do: 'clear' } })
   expect(run('EXIT', laptop)).toEqual({ lines: [], effect: { do: 'exit' } })
+})
+
+describe('mute (feature 010, contracts/controls.md)', () => {
+  test('off, and on again: it says which', () => {
+    expect(said('mute', space)).toEqual(['Sound off.'])
+    expect(effect('mute', space)).toEqual({ do: 'mute', muted: true })
+    expect(said('mute', { ...space, sound: 'off' })).toEqual(['Sound on.'])
+    expect(effect('mute', { ...space, sound: 'off' })).toEqual({ do: 'mute', muted: false })
+  })
+
+  test('over a plain page the choice changes, and it says that those are silent', () => {
+    expect(said('mute')).toEqual(['Sound off.', 'Pages like this one are always silent.'])
+    expect(effect('mute', { sound: 'off' })).toEqual({ do: 'mute', muted: false })
+  })
+
+  test('without sound in the browser it changes nothing', () => {
+    expect(said('mute', { ...space, sound: 'none' })).toEqual(['mute: there is no sound here'])
+    expect(effect('mute', { ...space, sound: 'none' })).toBeUndefined()
+  })
 })
 
 test('an empty line prints nothing', () => {

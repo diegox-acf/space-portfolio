@@ -21,7 +21,7 @@ import {
   stepUntilAttr,
 } from './support/flight.ts'
 import { useWideFonts } from './support/fonts.ts'
-import { open, terminal } from './support/terminal.ts'
+import { open, opener, terminal } from './support/terminal.ts'
 import { expect, flightHud, flyIn, test, waitForUniverse } from './support/universe.ts'
 
 // Feature 008, US3: the pointer in space, near the black holes, and Settings (quickstart 15 to 22).
@@ -343,9 +343,18 @@ test.describe('with a mouse', () => {
     test.slow() // a flight under software WebGL
     await flyPaused(page)
     await foldAutopilot(page)
-    for (const height of [200, 256]) {
-      await page.setViewportSize({ width: 320, height })
+    for (const [width, height] of [
+      [320, 200],
+      [320, 256],
+      [360, 225],
+    ] as const) {
+      await page.setViewportSize({ width, height })
       await page.clock.runFor(200)
+      const tops = await page
+        .locator('.flight-bar button')
+        .evaluateAll((all) => all.map((button) => Math.round(button.getBoundingClientRect().top)))
+      expect(new Set(tops).size, `rows at ${width} px`).toBeLessThanOrEqual(2)
+      await expect(opener(page)).toHaveAccessibleName('Terminal')
       await settings(page).click()
       await expect(panel(page)).toBeVisible()
       // A real click: it fails if anything lies over the button.

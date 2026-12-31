@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { devNull, nowItems, nowUpdatedAt, projects, roles } from '../../content/index.ts'
+import { resetSound, soundMuted } from '../../src/state/sound.ts'
 import { LandCard, type LandCardProps } from '../../src/universe/system/card/land-card.tsx'
 
 // contracts/landing-dom.md › The card, › Focus; FR-022 to FR-025.
@@ -177,5 +178,21 @@ describe('LandCard', () => {
     await userEvent.click(tabs[2]!)
     rerender(<LandCard {...props} coarse />)
     expect(screen.getAllByRole('tab')[2]).toHaveAttribute('aria-selected', 'true')
+  })
+})
+
+describe('M (feature 010, D-149)', () => {
+  test('mutes from anywhere on the card, but is a letter in its fields', () => {
+    localStorage.clear()
+    vi.stubGlobal('AudioContext', class {})
+    resetSound()
+    show({ id: '/dev/null' })
+    expect(screen.getByRole('dialog')).toHaveAttribute('aria-keyshortcuts', 'M')
+    const field = screen.getByRole('textbox')
+    expect(fireEvent.keyDown(field, { key: 'm' })).toBe(true)
+    expect(soundMuted()).toBe(false)
+    expect(fireEvent.keyDown(document.getElementById('land-title')!, { key: 'm' })).toBe(false)
+    expect(soundMuted()).toBe(true)
+    vi.unstubAllGlobals()
   })
 })

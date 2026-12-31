@@ -40,6 +40,7 @@ import {
 } from '../state/journey-store.ts'
 import { modeStore, useMode } from '../state/mode-store.ts'
 import { pointerStore, type Hole } from '../state/pointer-store.ts'
+import { hear } from '../state/sound.ts'
 import { terminalStore } from '../state/terminal-store.ts'
 import { announce } from '../ui/announcer.tsx'
 import { s3Swap } from '../ui/s3-swap.ts'
@@ -81,6 +82,9 @@ import { WARNING } from './system/hud/void-notices.tsx'
 import { clearPrintIn, drawPrintIn } from './print-in.ts'
 import { SKY } from '../state/start-decision.ts'
 import { skyFiles, useSkyFiles, type SkyModule } from './sky-files.ts'
+import { startGate } from './sound/gate.ts'
+import { HeroMute } from './sound/mute-button.tsx'
+import { tellRound } from './sound/round.ts'
 import { groundFor, stepTurn, TRAVEL, turnPose } from './turn.ts'
 import { createWarpPainter } from './warp/painter.ts'
 import { warpShared } from './warp/state.ts'
@@ -604,9 +608,9 @@ function ObservatoryScene({ tier, trail, ink, sky, onFirstFrame, onDrawn, onFail
         damp(pull, 'scale', pullTarget(active), motion.duration.follow / 1000, delta)
         // Out of the picture the loop waits, and goes on when it is back.
         const passed = onHill ? delta : 0
-        const t = (loopTime.current = active
-          ? advanceLoop(loopTime.current, passed, pull.scale)
-          : 0)
+        const before = loopTime.current
+        const t = (loopTime.current = active ? advanceLoop(before, passed, pull.scale) : 0)
+        if (active) tellRound(before, t)
         loopAt(t, loop)
         syncWordmark(active)
         observatory.frame(camera, now, active ? delta : 0, active && flaring(t), active)
@@ -783,6 +787,7 @@ function WarpDriver({
       if (events.done) finish()
     }
     function skip() {
+      hear('skip')
       if (run) apply(run, skipWarp(run))
       stage.invalidate()
     }
@@ -1109,6 +1114,8 @@ export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
 
   // Declared before the effect whose cleanup resets the journey, so it lets go first.
   useEffect(() => followJourney(), [])
+  // What can be heard lasts as long as the universe shows (feature 010).
+  useEffect(() => startGate(), [])
 
   // Announcements, focus and the route work queued for the reveal (contracts/flight-dom.md).
   // Declared before the effect whose cleanup resets the journey, so it unsubscribes first.
@@ -1258,6 +1265,7 @@ export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
   // The way in (contracts/screen.md › The sign): a new hero brings a new empty place for it.
   // React asks again after each change of page.
   const slot = useSyncExternalStore(noUpdates, () => document.querySelector('.sky-sign-slot'))
+  const muteSlot = useSyncExternalStore(noUpdates, () => document.querySelector('.mute-slot'))
   const pressSign = useCallback(() => {
     skyFiles().press({ go: address.enterSky, fail: address.skyFailed })
     if (skyFiles().getState().waiting) announce('Loading the sky')
@@ -1364,6 +1372,10 @@ export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
       {Hud && scene === 'system' ? <Hud {...hud} /> : null}
       {SkyHud && skyShows ? <SkyHud onBack={address.leaveSky} onPlain={hud.onPlain} /> : null}
       {slot && scene === 'observatory' ? createPortal(<SkySign onPress={pressSign} />, slot) : null}
+      {/* The sky's bar has its own, in the same corner. */}
+      {muteSlot && scene === 'observatory'
+        ? createPortal(<HeroMute hidden={skyShows} />, muteSlot)
+        : null}
     </>
   )
 }

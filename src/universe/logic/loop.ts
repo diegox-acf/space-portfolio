@@ -62,12 +62,17 @@ export function landAt(i: number): number {
 }
 
 /** The fall eases in: slow at the tug, fast at the horizon (the study's `tl ** 1.7`). */
-export const fallEase = (linear: number) => linear ** 1.7
+const EASE = 1.7
+export const fallEase = (linear: number) => linear ** EASE
+/** How far a letter has fallen when it turns red. */
+const RED = 0.7
+/** When glyph `i` turns red, its last colour, in seconds. */
+export const redAt = (i: number) => pullStart(i) + PULL_DURATION * RED ** (1 / EASE)
 
 function colourAt(eased: number): ColourStep {
   if (eased < 0.22) return 0
   if (eased < 0.45) return 1
-  if (eased < 0.7) return 2
+  if (eased < RED) return 2
   return 3
 }
 

@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { placeOfZone } from '../../src/sky/place.ts'
 import { tonightAt } from '../../src/sky/tonight.ts'
 import { journeyStore, resetJourneyStore } from '../../src/state/journey-store.ts'
+import { resetSound, soundMuted } from '../../src/state/sound.ts'
 import { resetTerminalStore, terminalStore } from '../../src/state/terminal-store.ts'
 import { stack } from '../../content/stack.ts'
 import { STACK_CATEGORIES } from '../../src/lib/labels.ts'
@@ -35,6 +36,9 @@ beforeEach(() => {
       disconnect() {}
     },
   )
+  localStorage.clear()
+  vi.stubGlobal('AudioContext', class {})
+  resetSound()
   resetJourneyStore()
   resetTerminalStore()
   calm = false
@@ -321,4 +325,16 @@ describe('looking around', () => {
     await user.click(box('Skills'))
     expect(skyStore().getState().lines).toBe('none')
   })
+})
+
+test('the mute button stands last in the bar, and M works on the sky (feature 010)', () => {
+  arrive()
+  const mute = screen.getByRole('button', { name: 'Mute' })
+  expect(mute.previousElementSibling).toHaveTextContent('plain view')
+  expect(mute.nextElementSibling).toBeNull()
+  const sky = screen.getByRole('group', { name: 'Tonight’s sky' })
+  expect(sky).toHaveAccessibleDescription(/M mutes the sound/)
+  expect(fireEvent.keyDown(sky, { key: 'm' })).toBe(false)
+  expect(soundMuted()).toBe(true)
+  expect(mute).toHaveAttribute('aria-pressed', 'true')
 })

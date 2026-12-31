@@ -16,7 +16,9 @@ import { nextProject } from '../../../../content/index.ts'
 import { motion } from '../../../../tokens/generated/tokens.ts'
 import { destinations } from '../../../lib/destinations.ts'
 import { plainClick } from '../../../lib/links.ts'
+import { useSoundAvailable } from '../../../state/sound.ts'
 import { Button } from '../../../ui/button.tsx'
+import { muteByKey } from '../../sound/mute-button.tsx'
 import { capture } from '../hud/controls.tsx'
 import { CardContents, TITLE_ID } from './contents.tsx'
 import { Share } from './share.tsx'
@@ -98,8 +100,9 @@ export function LandCard({
     return () => watch.disconnect()
   }, [])
 
-  /** Tab stays inside: from the last control to the first, and back. */
+  /** Tab stays inside: from the last control to the first, and back. `M` mutes (D-149). */
   const onKeyDown = (event: KeyboardEvent) => {
+    if (muteByKey(event)) event.preventDefault()
     if (event.key !== 'Tab' || !card.current) return
     const stops = [...card.current.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
       (element) => element.tabIndex >= 0,
@@ -137,6 +140,7 @@ export function LandCard({
     else moveSheet(0)
   }
 
+  const heard = useSoundAvailable()
   const next = id.startsWith('/projects/') ? nextProject(id.slice('/projects/'.length)) : undefined
   const name = destinations.find((d) => d.id === id)?.name ?? ''
   return (
@@ -146,6 +150,7 @@ export function LandCard({
       role="dialog"
       aria-modal="true"
       aria-labelledby={TITLE_ID}
+      aria-keyshortcuts={heard ? 'M' : undefined}
       data-opening={opening && !closing ? '' : undefined}
       data-closing={closing ? '' : undefined}
       onAnimationEnd={(event) => {

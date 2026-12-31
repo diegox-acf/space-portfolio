@@ -935,3 +935,31 @@ Study pages referenced below live in [explorations/](explorations/).
 - **Why:** the sky turns behind a hill that stays in place (D-140), and that only reads if the hill really stands still.
 - **Back or Forward to `/sky` while the flight shows:** the ship makes its usual trip back to the hill, which ends in the sky. A card closes first. This is what Back already does for the other places (D-095), and it adds to D-144.
 - **"Diegox" during the turn:** the top bar is there from the start of the turn in, so a phone, which has no Esc, can turn back too.
+
+**D-146 · How the site sounds: slow chords, paper and stamps** · 2026-12-29 · Picked by Diego in [space-sound-study.html](explorations/space-sound-study.html)
+- **Background (A2):** four soft chords that melt into each other, very quiet, for as long as the sound is on. It steps back during a launch and in the gravity trap.
+- **Effects (E1):** paper, stamps, wood and relays. Buttons stamp, cards slide, the launch is air that rises up to the flash, a landing is a thump with a small chime.
+- **Pointing (H0):** silent. Only a press makes a sound. This drops the "paper tick" on hover from the feature file.
+- **Values:** the study's, as measured there. All of it is made in code, which confirms the sound half of D-030.
+- **Not picked:** A0 nothing, A1 ship's hull, A3 far radio, E2 synth, H1 a tick on pointing.
+
+**D-147 · The mute button, and where there is sound** · 2026-12-29 · The button picked by Diego in the same study; the last three points suggested by Claude and approved by Diego with the plan of feature 010
+- **Button (B1):** a round button with a speaker, at the top right on the landing page, in flight and in the sky. In flight on a laptop, `···` stays at the very end.
+- **Plain pages are silent,** also when the terminal opens there: they have no mute button, and mute must always be in sight.
+- **The black hole's letters** and the asteroid sound for one round each time the visitor arrives at the landing page, not every 12 seconds.
+- **`M`** works in flight and in the sky, while their area has the focus, like the other single keys (WCAG 2.1.4, D-106). On the landing page the button alone does it.
+
+**D-148 · Sound is a file of its own, and the output starts in a click** · 2026-12-29 · From `/speckit-plan` on feature 010; approved by Diego with the plan
+- **Web Audio without a library:** the picked sounds are 2.3 KB. The limit for the whole file is 10 KB, for the hero's files 2 KB more.
+- **When:** the file is fetched once the universe shows and the browser is idle, never by a muted visitor. The audio output is created inside the first click on something pressable.
+- **Why before the click:** that click must already be heard. Fetching code isn't sound: nothing for audio exists until the click.
+- **The sounds' own numbers** (pitch, decay) live in `src/audio/`, like a model's measurements. Lengths that belong to a movement come from `tokens/motion.json`.
+
+**D-149 · Sound is heard where its button is** · 2026-12-29 · From `/speckit-plan` on feature 010; approved by Diego with the plan
+- **Below the hero:** scrolling down to the landing page's text fades the sound, as on a plain page. Scrolling back brings it back.
+- **`M` on an open card** works too: with a card open, the keyboard can't reach the bar.
+- **`mute` in the terminal:** the terminal covers the button, so it gets a command of its own.
+
+**D-150 · A key may turn the sound on, and a card may cover the button** · 2026-12-29 · From `/speckit-analyze` on feature 010; agreed by Diego
+- **`M` and `mute` may start the sound:** whoever presses them while the site is muted asks for it, so that key press may create the audio output, like a click. No other key starts sound. The constitution now says so (1.0.1).
+- **Very small windows:** at 400 % zoom, or with a phone's keyboard open, a card can cover the bar and its mute button. The sound stays on there: closing the card brings the button back, and `M` works meanwhile.

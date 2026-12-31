@@ -29,6 +29,12 @@
   .sky-hud .flight-home {
     margin-inline-end: auto;
   }
+  /* One row on the smallest phones too. */
+  .sky-hud .flight-word {
+    @variant narrow {
+      @apply sr-only;
+    }
+  }
   .sky-area {
     position: absolute;
     inset: 0;
