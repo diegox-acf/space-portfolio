@@ -55,8 +55,8 @@ An explorer reads on a probe's card about "an odd signal beyond the heliopause".
 **Acceptance Scenarios**:
 
 1. **Given** free flight, **When** the ship reaches the edge anywhere but at the lamp, **Then** it is slowed and turned back exactly as before this feature.
-2. **Given** the ship is near the lamp, **When** the visitor keeps flying straight at it for three seconds, **Then** the stars stretch, the edge lets the ship through, and "leaving the heliopause…" shows and is announced.
-3. **Given** they turn away before that, **When** the ship leaves the course, **Then** nothing has happened and they can try again.
+2. **Given** the ship is near the lamp, **When** the visitor keeps flying straight at it for three seconds, **Then** the stars stretch more and more under the words "leaving the heliopause…", and then the edge lets the ship through and this is announced.
+3. **Given** they turn away before that, **When** the ship leaves the course, **Then** the stars and the words go back, the edge is as before, and they can try again.
 4. **Given** a phone, **When** they hold a finger on the lamp for the same time, **Then** the ship flies at it and gets through.
 5. **Given** the ship is through, **When** they fly on, **Then** the planet is ahead, in reach within ten seconds, and offers to land like any other place.
 6. **Given** they land, **When** the card opens, **Then** it shows the kicker "Planet 404", the title "Lost & found", every off-CV fact, the patch with its download, and the secret command.
@@ -81,7 +81,7 @@ Someone follows a broken link. Instead of a dull error they see a lonely little 
 2. **Given** a device that runs the universe, **When** the page has been shown and the visitor hasn't pressed or scrolled anything, **Then** the scene prints in over it, as for a shared link ([D-091](../../docs/decisions.md)), with the ship beside the planet and the buttons **Autopilot home** and **Plain view**.
 3. **Given** that scene, **When** they press **Autopilot home** or Esc, **Then** the ship flies home, beside Earth, and the address is `/system`.
 4. **Given** that scene, **When** they press **Plain view**, **Then** the plain page of scenario 1 is back.
-5. **Given** they came by a wrong address, **When** they look around, **Then** nothing opens the "Lost & found" card, and the planet doesn't count as found.
+5. **Given** they came by a wrong address, **When** they look around, **Then** nothing opens the "Lost & found" card, except asking for the planet by name, and the planet doesn't count as found.
 6. **Given** plain view, or no scripting, **When** the page opens, **Then** it is complete, and nothing 3D is downloaded.
 
 ---
@@ -111,7 +111,7 @@ A developer types `ls -a`, because one always does. There it is: `.planet-404`. 
 
 - **The lamp and the warp to the black hole:** they lie in different directions, so the two offers never show at once.
 - **Full boost, no boost, or drifting:** the three seconds count while the ship is flying at the lamp under power. A ship nobody flies never gets through.
-- **The terminal, a hidden tab or the phone turned while passing:** the time stops and goes on afterwards.
+- **The terminal, a hidden tab or the phone turned while passing:** the time stands still while the flight is paused, and for one second after the thrust has stopped ([D-157](../../docs/decisions.md)). Whoever flies on goes on where they were; after that they start again.
 - **Flying on past the planet:** the ship is turned back softly there too.
 - **Seen from inside the edge:** before it is found, the planet is too dark to see, only the lamp shows, it has no name, and a click or tap toward it does nothing.
 
@@ -141,7 +141,7 @@ A developer types `ls -a`, because one always does. There it is: `.planet-404`. 
 - **FR-001**: At one place on the edge of the solar system, a small orange lamp MUST tell that something is there (L3, D-151). It is the lamp on the planet's flag. It MUST lie on the side of the sky where Planet Nine is predicted, away from the black hole's side, and it MUST NOT have a name, a label or an announcement.
 - **FR-002**: Its rhythm MUST read 4 · 0 · 4: it goes out four times, stays dark for a long moment, goes out four times again and rests, one round in about 11 seconds. It MUST never flash more than three times per second.
 - **FR-003**: Flying straight at it under power for three seconds MUST let the ship through. Everywhere else, and on any other course, the edge MUST behave as before.
-- **FR-004**: Passing through MUST be shown by the stars stretching into short lines (G2, D-151) and announced with "leaving the heliopause…". The ship stays in the visitor's hands.
+- **FR-004**: While the ship flies at the lamp, the stars MUST stretch into short lines more and more (G2, D-151) and "leaving the heliopause…" MUST show; once the ship is through, this MUST be announced. The ship stays in the visitor's hands.
 - **FR-005**: One probe's card, and its plain page, MUST mention "an odd signal beyond the heliopause". Nothing else on the site may give the way in away.
 
 **The planet and its card**
@@ -170,7 +170,7 @@ A developer types `ls -a`, because one always does. There it is: `.planet-404`. 
 - **FR-018**: Every unknown address MUST answer with status 404 and show the same page, kept out of search engines.
 - **FR-019**: Its plain version MUST show a drawing of the planet, "404 · lost in space", and links to the home page and the map, complete without scripting: a poster with the words on one side and the planet large and cut off by the page (N1, D-151).
 - **FR-020**: Where the universe runs, the plain page MUST show first, and the scene print in after it under the rules for shared links, with **Autopilot home** and **Plain view**.
-- **FR-021**: Coming by a wrong address MUST NOT count as finding the planet or open its card.
+- **FR-021**: Coming by a wrong address MUST NOT count as finding the planet or open its card, unless the visitor asks for the planet by name.
 
 **Everyone**
 

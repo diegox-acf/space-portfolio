@@ -19,7 +19,7 @@ Replaces "unknown addresses" in rule 24 of [feature 004's routes.md](../../004-l
 | N1 | The universe may start (feature 004's rules) | Page first, then the print-in. The page wins as in rules 21 and 22: touched, or 8 s |
 | N2 | It may not (plain view remembered, no WebGL2, data saver, no scripting) | The page; nothing 3D is asked for |
 | N3 | Reached from a page of this site (`document.referrer`) | The page, with "Enter the universe" |
-| N4 | "Enter the universe" there | Counts up on the page, then the same scene |
+| N4 | "Enter the universe" there | Counts up on the page, then the same scene. Also when a flight is paused behind the page (N12): the ship is put beside the planet |
 | N5 | The 3D fails | The page, with the usual notice |
 
 ## The scene
@@ -28,7 +28,7 @@ The ship beside the planet, facing it, in free flight. The bar as in any flight.
 
 | # | Situation | What happens | History |
 |---|---|---|---|
-| N6 | **Autopilot home**, or Esc with nothing open | The ship flies to the usual spot beside Earth and stays in free flight | Replaced by `/system` as it starts |
+| N6 | **Autopilot home**, or Esc with nothing open (a menu or a printed label goes first) | The ship flies to the usual spot beside Earth and stays in free flight | Replaced by `/system` as it starts |
 | N7 | The visitor steers during that flight | The ship is theirs; outside the edge the box is back | – |
 | N8 | They steer back inside the edge themselves | The box goes | Replaced by `/system` |
 | N9 | **Plain view** | S3 to the page at the same address; `sp:view=plain` | 0 |

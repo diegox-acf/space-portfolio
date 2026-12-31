@@ -4,6 +4,8 @@ Phase 1 of [plan.md](./plan.md). Reasons are in [research.md](./research.md).
 
 ## The planet (`src/lib/planet-404.ts`, `system/layout.ts` › `planet404`)
 
+Cited as `Planet`.
+
 | Name | Value | From |
 |---|---|---|
 | `id` | `.planet-404` | R6 |
@@ -16,6 +18,8 @@ Phase 1 of [plan.md](./plan.md). Reasons are in [research.md](./research.md).
 As a place: `reach` 5.0 and arrival distance 3.85, by the usual formulas. Landable only when `outside` is `through`, or when it is the autopilot's target.
 
 ## Journey (changes to `src/state/journey-store.ts`)
+
+Cited as `Journey`.
 
 | Field | Values | Meaning |
 |---|---|---|
@@ -40,9 +44,13 @@ As a place: `reach` 5.0 and arrival distance 3.85, by the usual formulas. Landab
 
 ## The way through (`logic/heliopause.ts`)
 
-`{ held: number, since: number }`: seconds on course, and seconds since the edge let go. Not in a store: the scene keeps it, and the time stands still with the flight. Steps in [contracts/way-through.md](./contracts/way-through.md).
+Cited as `Way`.
+
+`{ held: number, idle: number, since: number }`: seconds on course, seconds without thrust, and seconds since the edge let go. Not in a store: the scene keeps it, and the time stands still with the flight. Steps in [contracts/way-through.md](./contracts/way-through.md).
 
 ## Found (`src/state/found-404.ts`)
+
+Cited as `Found`.
 
 | | |
 |---|---|
@@ -72,5 +80,6 @@ Group `planet404`:
 | `through` | 4: the top speed during `pass` |
 | `lampFrom`, `lampTo` | 70, 85 |
 | `say` | 0.3 s before the words show |
+| `grace` | 1 s: how long the count stands still without thrust (D-157) |
 
 `touch.lamp`: 7.5 px, and 9 px on a phone.

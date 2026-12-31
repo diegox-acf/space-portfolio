@@ -1,6 +1,6 @@
 # Tasks: Easter egg: Planet 404
 
-**Input**: design documents in `specs/011-easter-egg/` (spec and plan approved 2026-12-31, D-151 to D-156)
+**Input**: design documents in `specs/011-easter-egg/` (spec and plan approved 2026-12-31, D-151 to D-157)
 
 **Prerequisites**: [plan.md](./plan.md), [spec.md](./spec.md), [research.md](./research.md), [data-model.md](./data-model.md), [contracts/](./contracts/), [quickstart.md](./quickstart.md)
 
@@ -15,18 +15,18 @@
 ## Phase 1: Setup
 
 - [ ] T001 Record today's state from a fresh build, outside the repo: the output of `pnpm check:size` for T026 and T046; pictures of the flight's bar, the sky's bar, a probe's card and `/nope`, laptop and phone, for T027 and T037
-- [ ] T002 [P] Add the group `planet404` and `touch.lamp` to `tokens/motion.json` (data-model.md › Tokens), run `pnpm tokens`, and test in `tests/unit/tokens.test.ts` that the beats read 4 · 0 · 4, take about 11 s and never flash more than three times in any second (FR-002)
+- [ ] T002 [P] Add the group `planet404` and `touch.lamp` to `tokens/motion.json` (data-model.md › Tokens: `planet404.beats`, `planet404.hold`, `planet404.grace` and the rest), run `pnpm tokens`, and test in `tests/unit/tokens.test.ts` that the beats read 4 · 0 · 4, take about 11 s and never flash more than three times in any second (FR-002)
 
 ## Phase 2: Foundational
 
 **Purpose**: the planet as data, before anything shows it. **Blocks all stories.**
 
 - [ ] T003 [P] Write failing tests in `tests/unit/planet-404.test.ts`, then `src/lib/planet-404.ts`: the id, the names, the patches of colour on the sphere and their flat projection, and the words of the card (contracts/planet.md › The card), shared by card, page and terminal (research R10)
-- [ ] T004 [P] Write failing tests in `tests/unit/found-404.test.ts`, then `src/state/found-404.ts` (data-model.md › Found): `isFound`, `find` true only the first time, another tab, blocked storage, any other stored value (FR-012)
-- [ ] T005 [P] Write failing tests in `tests/unit/content-schema.test.ts` and `tests/unit/content-check.test.ts`, then `signal` in `content/schema.ts`, rule V14 in `content/check.ts` and the mark on `extra-4` in `content/extras.ts` (data-model.md › Content)
+- [ ] T004 [P] Write failing tests in `tests/unit/found-404.test.ts`, then `src/state/found-404.ts` (data-model.md `Found.key`): `isFound`, `find` true only the first time, another tab, blocked storage, any other stored value (FR-012)
+- [ ] T005 [P] Write failing tests in `tests/unit/content-schema.test.ts` and `tests/unit/content-check.test.ts`, then data-model.md `Extra.signal` in `content/schema.ts`, rule V14 in `content/check.ts` and the mark on `extra-4` in `content/extras.ts` (data-model.md › Content)
 - [ ] T006 The hint (FR-005), tests first in `tests/component/cards.test.tsx` and `tests/component/terminal-text.test.tsx`: its sentence in `src/lib/labels.ts`, shown in the full form of `src/ui/cards/extra.tsx` and printed by `src/terminal/place-text.ts`. Needs T005
-- [ ] T007 Write failing tests in `tests/unit/world.test.ts`, `tests/unit/places.test.ts` and `tests/unit/scale.test.ts`, then `planet404` in `src/universe/system/layout.ts` (data-model.md › The planet), the planet as a place of its own beside the destinations in `src/universe/logic/world.ts` and `src/universe/logic/places.ts`, and the marked extra at the fourth probe. The test "Planet 404 is never a destination" stays; `tests/unit/destinations.test.ts`, `tests/unit/site-map.test.ts` and `tests/unit/seo.test.ts` get the same check for the map and the sitemap (FR-013)
-- [ ] T008 Write failing tests in `tests/unit/journey-store.test.ts`, then `outside`, `passed`, `inside` and the landing that isn't remembered in `src/state/journey-store.ts` (data-model.md › Journey, without `printLost` and `flyHome`, which are T029): every row and rule, `null` after the hero, the sky, the void and a reset, kept while parked
+- [ ] T007 Write failing tests in `tests/unit/world.test.ts`, `tests/unit/places.test.ts` and `tests/unit/scale.test.ts`, then `planet404` in `src/universe/system/layout.ts` (data-model.md `Planet.longitude`, `Planet.au`, `Planet.radius`, `Planet.edge`), the planet as a place of its own beside the destinations in `src/universe/logic/world.ts` and `src/universe/logic/places.ts`, and the marked extra at the fourth probe. The test "Planet 404 is never a destination" stays; `tests/unit/destinations.test.ts`, `tests/unit/site-map.test.ts` and `tests/unit/seo.test.ts` get the same check for the map and the sitemap (FR-013)
+- [ ] T008 Write failing tests in `tests/unit/journey-store.test.ts`, then `outside`, `passed`, `inside` and the landing that isn't remembered in `src/state/journey-store.ts` (data-model.md `Journey.outside`, without `printLost` and `flyHome`, which are T029): every row and rule, `null` after the hero, the sky, the void and a reset, kept while parked
 
 **Checkpoint**: the site is unchanged, except for one sentence on one probe's card.
 
@@ -35,11 +35,11 @@
 **Goal**: the lamp, the way through, the planet, its card and the patch.
 **Independent test**: quickstart 1 to 10, 17 and 18.
 
-- [ ] T009 [US1] Write failing tests in `tests/unit/heliopause.test.ts`, then `src/universe/logic/heliopause.ts` (contracts/way-through.md, W1 to W5 and › The ship): 36 directions with and without boost (SC-001), at 30, 60 and 120 frames a second; drifting; turning away after two seconds; one tap of a key while counting; the pull; the edge around the planet and the way back in
-- [ ] T010 [US1] `stepFlight` takes a centre for its edges in `src/universe/logic/flight.ts`, tests first in `tests/unit/flight.test.ts`; nothing changes without one
+- [ ] T009 [US1] `stepFlight` takes a centre for its edges in `src/universe/logic/flight.ts`, tests first in `tests/unit/flight.test.ts`; nothing changes without one
+- [ ] T010 [US1] Write failing tests in `tests/unit/heliopause.test.ts`, then `src/universe/logic/heliopause.ts` (contracts/way-through.md, W1 to W5 and › The ship): 36 directions with and without boost (SC-001), at 30, 60 and 120 frames a second; drifting; turning away after two seconds; one tap of a key while counting; a second without thrust, and more than one (W3a); data-model.md `Way.held`, `Way.idle`, `Way.since`; the pull; the edge around the planet and the way back in
 - [ ] T011 [P] [US1] Write failing tests in `tests/unit/system-budget.test.ts`, then `src/universe/system/planet-404.ts`: sphere with its paint grid, flag with "404" as a paint grid, one ink hull, the lamp with its rhythm, its size, its fade by distance and its dotted ring (research R4, R10). At most 5 objects and 2,500 triangles
 - [ ] T012 [US1] Add it to `src/universe/system/assemble.ts` (research R3): inside, only the lamp is drawn; outside, the planet comes and the station, satellites and craft go. At most 80 objects and 140k triangles drawn at once, on both sides and with eight missions, in `tests/unit/system-budget.test.ts`
-- [ ] T013 [US1] Wire the way through into `src/universe/system/scene.tsx`: the count in free flight, `passed()` and `inside()` also for autopilot flights, the time standing still with the flight, the prompt and the label only outside, no pointing at the lamp (FR-001). The lamp at the picture's border under the top-down camera
+- [ ] T013 [US1] Wire the way through into `src/universe/system/scene.tsx`: the count in free flight, `passed()` and `inside()` also for autopilot flights, the time standing still with the flight, the prompt and the label only outside, no pointing at the lamp (FR-001). The lamp at the picture's border under the top-down camera (contracts/way-through.md › What shows)
 - [ ] T014 [US1] Write failing tests in `tests/unit/warp.test.ts`, then `stretch` in `src/universe/warp/painter.ts` and its driver in `src/universe/universe.tsx` (research R5): streaks only, from the lamp's place; the fade with reduced motion (FR-023)
 - [ ] T015 [US1] Write failing tests in `tests/component/leaving.test.tsx`, then `src/universe/system/hud/leaving.tsx` and its styles in `app/globals.css`: the words, the nine dots, both gone when the course is lost, "Leaving the heliopause" announced once per passage (FR-004)
 - [ ] T016 [US1] Write failing tests in `tests/unit/address.test.ts`, then the planet in `src/universe/logic/address.ts` and `src/universe/address.ts` (contracts/planet.md, P1 to P3 and P7): landed there counts as free flight (FR-009)
@@ -49,7 +49,7 @@
 - [ ] T020 [US1] The patch in the corner (H2), tests first in `tests/component/flight-controls.test.tsx` and `tests/component/sky-hud.test.tsx`: `src/universe/system/hud/hud.tsx` and `src/universe/sky/hud.tsx`; the button's name and action stay; plain pages, the loading screen and About keep the mission patch
 - [ ] T021 [US1] "Off the map" in the autopilot's list, once found, tests first in `tests/component/autopilot-menu.test.tsx`: `src/universe/system/hud/autopilot.tsx` and `src/universe/logic/autopilot.ts`; no trace in the DOM before
 - [ ] T022 [US1] `tests/e2e/planet-404.spec.ts` for the rows of quickstart 1 to 10 and 17 marked A, laptop and phone: the edge elsewhere, through by keys and by finger, the terminal in between, past the planet and back, the card, both downloads, address and history throughout, a reload, blocked storage; axe on the card and the corner, also at 400 % zoom
-- [ ] T023 [US1] Run the specs this touches: `tests/e2e/{flight,landing,cards,autopilot,pointing,real-system,void-trip,void-edges,cameras,sky,sound}.spec.ts`; fix what broke
+- [ ] T023 [US1] Run the specs this touches: `tests/e2e/{flight,landing,cards,autopilot,pointing,real-system,void-trip,void-edges,cameras,sky,sound,launch,cursor-launch,continue}.spec.ts`; fix what broke
 - [ ] T024 [US1] Measure beyond the edge: frame rate, draw calls and triangles against the plan's goals, laptop and an emulated phone
 - [ ] T025 [US1] Reviews in parallel (TypeScript, React), fixes, all unit and component tests, commit
 - [ ] T026 [US1] Compare the sizes with T001: hero files + < 1 KB, every plain page + < 0.5 KB (FR-025). Move code to the system's files if needed
@@ -63,7 +63,7 @@
 **Goal**: a wrong address shows the planet, plain and in 3D, with a way home.
 **Independent test**: quickstart 11 to 15 and 17.
 
-- [ ] T029 [US2] Write failing tests in `tests/unit/journey-store.test.ts` and `tests/unit/autopilot.test.ts`, then `printLost`, `flyHome` and the target `home` in `src/state/journey-store.ts` and `src/universe/logic/autopilot.ts` (data-model.md › Journey): ends beside Earth in free flight; while lost the planet can't be landed on by flying up to it (FR-021)
+- [ ] T029 [US2] Write failing tests in `tests/unit/journey-store.test.ts` and `tests/unit/autopilot.test.ts`, then `printLost`, `flyHome` and the target `home` in `src/state/journey-store.ts` and `src/universe/logic/autopilot.ts` (data-model.md `Journey.autopilot.target`, `Journey.outside`): ends beside Earth in free flight; while lost the planet can't be landed on by flying up to it (FR-021)
 - [ ] T030 [US2] Write failing tests in `tests/unit/finalize-export.test.ts`, then the page as a route: `app/lost/page.tsx`, saved as `404.html` by `scripts/finalize-export.ts` (contracts/not-found.md › The export); `app/not-found.tsx` shows the same component
 - [ ] T031 [US2] **First of the browser tests**, `tests/e2e/not-found.spec.ts`: from a wrong address, a link and then Back never reload the document, and neither does the address replaced by `/system` first (research R8). It must pass before T033
 - [ ] T032 [US2] The poster (N1) in `src/ui/lost-page.tsx` with its styles in `app/globals.css`: the words, the links, the planet from `src/ui/planet-404.tsx` cut off by the page, the whole flag under the header, `data-lost` on the frame. Tests first in `tests/component/lost-page.test.tsx`
@@ -104,7 +104,7 @@
 
 - Setup → Foundational → US1 → gate T028 → US2 → gate T039 → US3 → Finish.
 - Foundational: T003, T004 and T005 are independent; T006 needs T003 and T005; T007 needs T003 and T005; T008 needs T003.
-- US1: T010 needs T009; T012 needs T011; T013 needs T008, T010 and T012; T014 and T015 need T013; T016 needs T008; T018 and T019 need T017; T020 needs T004 and T017; T021 needs T004 and T007; T022 to T027 need everything before them.
+- US1: T010 needs T002 and T009; T012 needs T011; T013 needs T008, T010 and T012; T014 and T015 need T013; T016 needs T008; T018 and T019 need T017; T020 needs T004 and T017; T021 needs T004 and T007; T022 to T027 need everything before them.
 - US2: T031 needs T030; T032 needs T017 and T030; T033 needs T029 and T031; T034 and T035 need T029; T036 to T038 need everything before them.
 - US3 needs US1 only: T041 needs T040 and T019; T043 needs T008 and T013. "While lost" in T043 needs US2.
 - **MVP**: US1. It can go live alone if `cat .planet-404` (T040, T041) comes along: without it the facts exist only in 3D (constitution I).
@@ -117,7 +117,7 @@
 |---|---|
 | FR-001 | T007, T011, T013, T027 |
 | FR-002 | T002, T011 |
-| FR-003 | T009, T013, T022 |
+| FR-003 | T010, T013, T022 |
 | FR-004 | T014, T015, T022 |
 | FR-005 | T005, T006, T007 |
 | FR-006 | T003, T011, T012, T027 |
@@ -142,7 +142,7 @@
 
 | Success criteria | Tasks |
 |---|---|
-| SC-001 | T009 |
+| SC-001 | T010 |
 | SC-002, SC-008 | T028 |
 | SC-003 | T007, T044 |
 | SC-004 | T020, T022, T046 |

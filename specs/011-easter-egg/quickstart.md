@@ -21,7 +21,7 @@ Prerequisites: `pnpm install`, `pnpm build`, `pnpm start` (port 4173). Rules are
 | 2 | Fly past the Kuiper belt on the lamp's side, all three cameras | The lamp shows, 4 · 0 · 4 | hand |
 | 3 | Fly straight at it for 3 s; again, and turn away after 2 | Through; nothing | A |
 | 4 | A phone: hold a finger on it | Through | A, hand |
-| 5 | Open the terminal while the dots fill, close it | The count goes on where it was | A |
+| 5 | Open the terminal while the dots fill, close it | With thrust again within a second the count goes on where it was; later it starts again | A |
 | 6 | Fly past the planet; then back inward | Turned back softly; nothing holds the ship | A |
 | 7 | Land, read the card, download both files, take off | [planet.md](./contracts/planet.md); address `/system` throughout | A |
 | 8 | Look at the corner in flight, in `/sky`, on a plain page; reload | New, new, mission patch; the same | A |

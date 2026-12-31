@@ -2,7 +2,7 @@
 
 **Branch**: `011-easter-egg` | **Date**: 2026-12-31 | **Spec**: [spec.md](./spec.md)
 
-**Status**: Approved by Diego on 2026-12-31 (D-153 to D-156)
+**Status**: Approved by Diego on 2026-12-31 (D-153 to D-157)
 
 ## Summary
 
@@ -46,7 +46,7 @@ Nothing is left to clarify.
 
 | Principle | Before the design | After the design |
 |---|---|---|
-| I. Content first | The off-CV facts would exist only in 3D | Pass: `cat .planet-404` prints all of them on every page (D-152); the 404 page is complete HTML |
+| I. Content first | The off-CV facts would exist only in 3D | Pass: `cat .planet-404` prints all of them on every page (D-152); the 404 page is complete HTML. The planet is no destination (D-155), so it has no page of its own: without JavaScript the facts aren't shown, as the docs have it |
 | II. Print physics | Looks picked: L3 G2 P3 B3 H2 N1 | Pass: built from the study's values. Two changes Diego knows of: the poster sits lower so the flag shows, and its planet matches the 3D one |
 | III. One source | One planet in three drawings | Pass: one list of patches; timings in `tokens/motion.json`; card and terminal share content and labels |
 | IV. Code-first 3D | – | Pass: a sphere, a flag and paint grids; no files, no text in 3D |
@@ -119,7 +119,7 @@ Scenario 14 of the quickstart (no reload after the flight home) is the first tes
 
 ## Docs to update
 
-After the approval: `decisions.md` (D-153 to D-156), `features/11-easter-egg.md` (place, rule, box), `design/world-3d.md` (2.5k triangles instead of 1k; what isn't drawn beyond the edge), `engineering/architecture.md` (how `404.html` is made; `outside`), `experience/content-model.md` (`signal`, V14). While building: rule 24 in feature 004's `routes.md` and `CLAUDE.md`'s status and content rules (V1–V14).
+After the approval: `decisions.md` (D-153 to D-157), `features/11-easter-egg.md` (place, rule, box), `design/world-3d.md` (2.5k triangles instead of 1k; what isn't drawn beyond the edge), `engineering/architecture.md` (how `404.html` is made; `outside`), `experience/content-model.md` (`signal`, V14). While building: rule 24 in feature 004's `routes.md` and `CLAUDE.md`'s status and content rules (V1–V14).
 
 ## Risks
 

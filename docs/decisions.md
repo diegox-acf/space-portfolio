@@ -997,6 +997,11 @@ Study pages referenced below live in [explorations/](explorations/).
 
 **D-156 · The 404 page is an ordinary page** · 2026-12-31 · From `/speckit-plan` on feature 011; approved by Diego
 - **How:** a normal route that the build saves as `404.html`; its own address doesn't exist. Tried in the browser: from Next.js's own 404 page the next link reloads the document, which would end the flight after "Autopilot home".
-- **Arriving there** is free flight beside the planet, with "404 · lost in space" in a box. Nothing can be landed on until the ship has been home or the visitor picks the planet by name; so a wrong address never counts as finding it.
+- **Arriving there** is free flight beside the planet, with "404 · lost in space" in a box. Flying up to the planet offers no landing until the ship has been back inside the edge; only asking for it by name (`open .planet-404`, or the autopilot once it is found) lands there. So a wrong address never counts as finding it.
 - **Autopilot home** ends in free flight beside Earth, and `/system` replaces the wrong address.
 - **From a page of this site** the wrong address stays plain (D-092), with "Enter the universe" on it.
+
+**D-157 · A short pause doesn't lose the way through** · 2026-12-31 · From `/speckit-analyze` on feature 011; agreed by Diego
+- **When the thrust stops** during the three seconds, the count stands still for one second before it is lost. Turning away from the lamp still loses it at once.
+- **Why:** opening the terminal lets go of the held keys, and turning a phone can end the finger's hold. Without this second the count would always start again.
+- **A ship nobody flies still never gets through:** the count doesn't grow in that second.
