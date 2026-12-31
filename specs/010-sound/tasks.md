@@ -72,8 +72,8 @@
 - [X] T030 Final reviews in parallel (code, accessibility, performance), fixes, then the browser tests' own review; commit
 - [X] T031 Docs: the list in plan.md › Docs to update, the size limit in `specs/001-plain-view/contracts/commands.md`, the acceptance list in `docs/features/10-sound.md`, the status lines in `CLAUDE.md` and `docs/README.md`
 - [X] T032 `/speckit-converge`
-- [ ] T033 The full browser run, on GitHub with the pull request (D-122), and Lighthouse on the preview against the live site; push and pull request with Diego's OK
-- [ ] T034 Diego's check: ten minutes on speakers, headphones and a phone (SC-008), and approval
+- [X] T033 The full browser run, on GitHub with the pull request (D-122), and Lighthouse on the preview against the live site; push and pull request with Diego's OK
+- [X] T034 Diego's check: ten minutes on speakers, headphones and a phone (SC-008), and approval
 
 ## Dependencies
 
