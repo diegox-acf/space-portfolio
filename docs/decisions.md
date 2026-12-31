@@ -963,3 +963,18 @@ Study pages referenced below live in [explorations/](explorations/).
 **D-150 · A key may turn the sound on, and a card may cover the button** · 2026-12-29 · From `/speckit-analyze` on feature 010; agreed by Diego
 - **`M` and `mute` may start the sound:** whoever presses them while the site is muted asks for it, so that key press may create the audio output, like a click. No other key starts sound. The constitution now says so (1.0.1).
 - **Very small windows:** at 400 % zoom, or with a phone's keyboard open, a card can cover the bar and its mute button. The sound stays on there: closing the card brings the button back, and `M` works meanwhile.
+
+**D-151 · Planet 404: a lamp in the dark, an ice world and a new patch** · 2026-12-31 · Picked by Diego in [space-planet-404-study.html](explorations/space-planet-404-study.html)
+- **What marks the way through (L3):** a small orange lamp on the planet's flag. It goes out 4 times, stays dark for a long moment, and goes out 4 times again: 4 · 0 · 4, one round in about 11 seconds. A planet doesn't blink (D-084), but a lamp somebody left there can. This settles the "faint blinking light" of the feature file.
+- **Passing the edge (G2):** the stars stretch into short lines, like a small launch, with "leaving the heliopause…". With reduced motion it is a fade, and the lamp stays lit inside a thin dotted ring.
+- **The planet (P3):** a big, round, dark ball with ice fields and a cream pole, and the flag on it. Planet Nine is predicted at about six times Earth's mass, and a body that heavy is round. This replaces the "small, slightly wonky planet".
+- **The patch (B3):** "4 0 4" with the planet as the zero, inside a ring that reads "PLANET 404 · LOST & FOUND · PLANET NINE".
+- **In the bar (H2):** once the planet is found, this patch replaces the mission patch in the corner of the flight and of tonight's sky. Plain pages, the loading screen and About keep the mission patch.
+- **The 404 page (N1):** a poster, with the words on one side and the planet large and cut off by the page.
+- **Not picked:** L1 a jumping dot, L2 a star that goes out behind four rings; G1 a dotted curtain, G3 only the words; P1 small and wonky, P2 a ringed ice giant; B1 a portrait, B2 "not found"; H1 beside the mission patch; N2 a big 404, N3 lost.
+
+**D-152 · The off-CV facts can be read without flying** · 2026-12-31 · From `/speckit-clarify` on feature 011
+- **Decided (Diego):** `cat .planet-404` prints the card's text in the terminal on every page, plain pages included, and counts as finding the planet. `ls -a` is how people discover it.
+- **Why:** no content may exist only in 3D (constitution, principle I). It is also the way for everyone who can't fly by sight.
+- **`open .planet-404` flies there,** not `cd`: since D-103 `cd` only changes the folder. This corrects the feature file.
+- **Rejected:** facts that stay locked until the visitor has landed; reading them without it counting.

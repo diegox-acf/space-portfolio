@@ -105,7 +105,7 @@ Plain strings streamed into the black hole: abandoned project names, commit mess
 
 ### Off-CV fact (Planet 404)
 
-`{ label, text }`, e.g. `[Favourite constellation]`, `[Current hobby]`. Shown only on the Planet 404 card and by the secret terminal command.
+`{ label, text }`, e.g. `[Favourite constellation]`, `[Current hobby]`. Shown only on the Planet 404 card and in the terminal, by `cat .planet-404` and the secret command ([D-152](../decisions.md)).
 
 ### Colophon
 

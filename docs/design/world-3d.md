@@ -26,7 +26,7 @@ Every model is generated in TypeScript from primitives and simple procedural geo
 | The real sky (Sky, [D-143](../decisions.md)) | Not 3D: stars, constellation lines, Moon, planets, names and the skill constellations (✦ sized by tier, `orange` joins) are drawn on a 2D canvas behind the hill | – |
 | Orbit lines | One thin line per orbit: the real ellipse drawn through the log scale, faint `cream` | – |
 | Kuiper belt | `InstancedMesh` of the asteroid variants past Neptune | as the asteroids |
-| Planet 404 (Planet Nine, [D-086](../decisions.md)) | Lumpy sphere + little flag | 1k |
+| Planet 404 (Planet Nine, [D-086](../decisions.md)) | Dark sphere with ice fields and a cream pole, a flag with an orange lamp ([D-151](../decisions.md)) | 1k |
 
 Total in view stays well under the 150k-triangle budget. Effects (warp streaks, ship exhaust, eaten letters, the hero asteroid's trail and shards) are not models; the hero asteroid itself is one asteroid variant; they live in their feature files.
 

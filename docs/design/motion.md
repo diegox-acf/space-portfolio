@@ -57,6 +57,7 @@ Source of truth: `tokens/motion.json` (feature 01), exported to CSS custom prope
 | **S3 poster swap** | Plain view ⇄ universe | One poster slides off as the other slides in |
 | **S4 halftone print-in** | Arrival from a shared link | The scene prints in over the page as growing halftone dots (1 s); the page shows between the dots until they join ([D-096](../decisions.md)) |
 | **S5 turn round** | Observatory ⇄ tonight's sky | The black hole and the name slide out on the left while the real sky comes in from the right; the hill with the observatory stays in place, and the depth effect fades out: in the sky it is off ([D-145](../decisions.md)). 1.3 s in, 1.04 s back. Reduced motion: a 250 ms crossfade ([D-140](../decisions.md)) |
+| **Passing the edge** | Out to Planet 404 | While the ship flies at the lamp for 3 s, the stars stretch into short lines, like a small launch; then the edge is behind it ([D-151](../decisions.md)) |
 
 **Landing** ([D-087](../decisions.md), [D-095](../decisions.md)) — the camera swoops in for 2.2 s and the card opens at 72% of it; take-off reverses it in 1.3 s. Timetable in the `landing` and `framing` tokens, stepped by the frame driver.
 
@@ -109,6 +110,7 @@ On Launch ([D-132](../decisions.md), [D-135](../decisions.md), `lead` tokens) it
 | Motion | Reduced version |
 |---|---|
 | S1–S4, camera swoops, autopilot flights, camera view switches ([D-073](../decisions.md)) | 250 ms crossfade or cut |
+| Passing the edge, the lamp on Planet 404 ([D-151](../decisions.md)) | A 250 ms fade; the lamp stays lit, inside a thin dotted ring |
 | C1 / C2 cards | 250 ms fade |
 | Hero name loop | Still name, slow glow on the ✦ |
 | Tagline typewriter | First phrase, still, no cursor |
