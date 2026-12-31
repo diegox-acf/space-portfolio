@@ -86,6 +86,7 @@ Order in the DOM = keyboard order.
 - **Choosing** an item flies there (`fly(id)`) and closes the menu (on phones, the sheet).
 - **First flight:** open on arrival with the hint; focus stays on the flight area, and the menu is one Tab away.
 - **Phone:** the sheet sits above the Boost and Land buttons, scrolls inside itself, and has a close button of at least 44 px.
+- **A small window with a mouse,** as at 400 % zoom: the same sheet without the close button. It never covers the bar, so the Autopilot button closes it (WCAG 1.4.10).
 
 ## Land prompt
 

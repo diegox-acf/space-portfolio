@@ -22,6 +22,7 @@
 
 - The button stands after "plain view", only with a fine pointer. The bar stays in one row from 768 px up, with wide fonts too.
 - The panel has the autopilot's place, look and width. Opening moves the focus to its first switch; Esc, the button or choosing a destination closes it, and the focus goes where it goes after the autopilot. A press on the sky leaves it open, as with the autopilot.
+- In a small window, as at 400 % zoom, it never covers the bar, so its button closes it (WCAG 1.4.10).
 - One panel at a time. The terminal, a landing, a take-off and leaving space close it.
 - The flight goes on behind it; the flight keys work again once the flight area has the focus.
 - With a card open it follows the rest of the bar: a mouse can use it, the Tab order leaves it out. The panel then lies above the card, and presses on the button and in the panel leave the focus in the card. Esc closes the panel first; only the next Esc takes off.
