@@ -2,6 +2,8 @@
 
 **Tier:** could · **Depends on:** 02–05 · **Milestone:** M6 Polish + launch
 
+> **Built and merged (PR #14).**
+
 ## Goal
 
 Quiet, characterful sound that makes the poster world feel physical: soft chords in the background and a few small effects of paper and stamps ([D-146](../decisions.md)), all made in code. Never before the first click; mute always visible.

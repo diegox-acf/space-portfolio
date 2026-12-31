@@ -18,6 +18,7 @@ import {
   labelCentre,
   landAt,
   pickInAutopilot,
+  SMALL_WINDOWS,
   stepUntilAttr,
 } from './support/flight.ts'
 import { useWideFonts } from './support/fonts.ts'
@@ -337,17 +338,13 @@ test.describe('with a mouse', () => {
     await expectAirborne(page, '/contact')
   })
 
-  test('at 400 % zoom Settings leaves the bar free, so its button closes it (WCAG 1.4.10)', async ({
+  test('in a small window, as at 400 % zoom, Settings leaves the bar free, so its button closes it (WCAG 1.4.10)', async ({
     page,
   }) => {
     test.slow() // a flight under software WebGL
     await flyPaused(page)
     await foldAutopilot(page)
-    for (const [width, height] of [
-      [320, 200],
-      [320, 256],
-      [360, 225],
-    ] as const) {
+    for (const [width, height] of SMALL_WINDOWS) {
       await page.setViewportSize({ width, height })
       await page.clock.runFor(200)
       const tops = await page

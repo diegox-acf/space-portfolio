@@ -8,6 +8,7 @@ import {
   flyPaused,
   goByPressing,
   landAt,
+  SMALL_WINDOWS,
   stepUntilAttr,
 } from './support/flight.ts'
 
@@ -53,6 +54,38 @@ test('every destination is at most two choices away once the menu is open (FR-02
       0,
     )
   expect([...names].slice(0, -1).sort()).toEqual(destinations.map((d) => d.name).sort())
+})
+
+test('in a small window, as at 400 % zoom, the open list leaves the bar free, so its button closes it (WCAG 1.4.10)', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'browser zoom on a laptop window')
+  test.slow() // a flight under software WebGL
+  await flyPaused(page)
+  const button = page.getByRole('button', { name: 'Autopilot', exact: true })
+  for (const [width, height] of SMALL_WINDOWS) {
+    await test.step(`${width} × ${height}`, async () => {
+      await page.setViewportSize({ width, height })
+      await page.clock.runFor(200)
+      await expect(menu(page)).toBeVisible()
+      const top = (await page.locator('.autopilot').boundingBox())!.y
+      const bar = await page
+        .locator('.flight-bar button')
+        .evaluateAll((all) => Math.max(...all.map((b) => b.getBoundingClientRect().bottom)))
+      expect(top, 'the list starts under the bar').toBeGreaterThanOrEqual(bar)
+      // The last entry is in reach, and so is the first again.
+      await button.click({ timeout: 5000 })
+      await expect(menu(page)).toHaveCount(0)
+      await button.click({ timeout: 5000 })
+      await page.keyboard.press('End')
+      const last = page.getByRole('menuitem', { name: 'Tonight’s sky' })
+      await expect(last).toBeFocused()
+      await expect(last).toBeInViewport({ ratio: 0.9 })
+      await page.keyboard.press('Home')
+      await expect(page.getByRole('menuitem', { name: 'About' })).toBeInViewport({ ratio: 0.9 })
+    })
+  }
 })
 
 test('by mouse: a grouped destination in two clicks, 2–3 s on the dotted path, then the landing', async ({

@@ -62,6 +62,16 @@ export async function flyPaused(
   await expect(page).toHaveURL(/\/system$/)
 }
 
+/** Laptop windows with little room: at 400 % zoom, and low ones in which a panel could reach the bar. */
+export const SMALL_WINDOWS = [
+  [320, 200],
+  [320, 256],
+  [360, 225],
+  [320, 400],
+  [480, 360],
+  [700, 300],
+] as const
+
 /** Closes the autopilot if it is open (the first flight opens it), focus back on the flight area. */
 export async function foldAutopilot(page: Page): Promise<void> {
   if ((await flightHud(page).getAttribute('data-autopilot')) === 'open')
