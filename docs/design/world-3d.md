@@ -26,7 +26,7 @@ Every model is generated in TypeScript from primitives and simple procedural geo
 | The real sky (Sky, [D-143](../decisions.md)) | Not 3D: stars, constellation lines, Moon, planets, names and the skill constellations (✦ sized by tier, `orange` joins) are drawn on a 2D canvas behind the hill | – |
 | Orbit lines | One thin line per orbit: the real ellipse drawn through the log scale, faint `cream` | – |
 | Kuiper belt | `InstancedMesh` of the asteroid variants past Neptune | as the asteroids |
-| Planet 404 (Planet Nine, [D-086](../decisions.md)) | Dark sphere with ice fields and a cream pole, a flag with an orange lamp ([D-151](../decisions.md)) | 1k |
+| Planet 404 (Planet Nine, [D-086](../decisions.md)) | Dark sphere with ice fields and a cream pole, a flag with an orange lamp ([D-151](../decisions.md)). Drawn only from beyond the edge, where the station, the satellites and the mission craft aren't ([D-153](../decisions.md)); from inside, the lamp alone | 2.5k with its outline |
 
 Total in view stays well under the 150k-triangle budget. Effects (warp streaks, ship exhaust, eaten letters, the hero asteroid's trail and shards) are not models; the hero asteroid itself is one asteroid variant; they live in their feature files.
 
@@ -52,7 +52,7 @@ Only one scene is mounted at a time; the other is disposed (geometries, material
 The system is the real one ([D-084](../decisions.md)); the bends below keep it flyable and are stated in the colophon.
 
 - **Plane:** everything lies on the ecliptic plane, since the flight is planar (D-079). The station's and the satellites' orbits keep their real tilt.
-- **Distance:** a log scale, `7 + 14.5 · ln(a / 0.2 AU)` world units, so the order is real and every destination is ≤ ~10 s of manual flight with boost and ≤ 3 s by autopilot. The edge is at 100 units; Planet Nine sits just past it.
+- **Distance:** a log scale, `7 + 14.5 · ln(a / 0.2 AU)` world units, so the order is real and every destination is ≤ ~10 s of manual flight with boost and ≤ 3 s by autopilot. The edge is at 100 units, which is the heliopause (120 AU); Planet Nine sits just past it, at 119 ([D-153](../decisions.md)).
 - **Size:** `(radius ÷ Earth's radius)^0.4`, Earth = 1 unit; the Moon 30% under that. Moon and spacecraft orbits are drawn much closer than real; the rocket is about Earth's size.
 - **Positions and clocks** ([D-085](../decisions.md)): planets start where they are on the visit's date, from their mean orbital elements (true anomaly from the mean anomaly; within about a degree), and move on a planet clock with real speed ratios (Mercury 2 minutes an orbit). The Moon, the station, the satellites and cloud drift run on a slower local clock (the station circles Earth in about 40 s). Earth's spin matches the real time of day (UTC); the Moon shows today's phase. Both are measured from the sun's direction and run on the local clock, so they stay right while Earth moves on its orbit ([D-094](../decisions.md)). Tests set the clock.
 - **The start** ([D-097](../decisions.md)): beside Earth, on the side away from the sun. When a planet is close enough to put the ship in its land range (Mars, for a few weeks every two years), the ship starts at the nearest clear spot around Earth instead.

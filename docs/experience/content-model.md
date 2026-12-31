@@ -79,7 +79,7 @@ Fields that aren't free text use these forms: a month is written `[2025-06]` (sh
 
 ### Extra (probe)
 
-`slug`, `kind: 'certification' | 'talk' | 'open-source' | 'writing' | 'award' | 'other'`, `title`, `issuer` (or venue), `date`, `link?`, `summary`
+`slug`, `kind: 'certification' | 'talk' | 'open-source' | 'writing' | 'award' | 'other'`, `title`, `issuer` (or venue), `date`, `link?`, `summary`, `signal?` (`true` on exactly one extra: its report mentions the odd signal that leads to Planet 404, rule V14, [D-155](../decisions.md))
 
 ### Stack item (satellite / star)
 

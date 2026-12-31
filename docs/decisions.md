@@ -978,3 +978,25 @@ Study pages referenced below live in [explorations/](explorations/).
 - **Why:** no content may exist only in 3D (constitution, principle I). It is also the way for everyone who can't fly by sight.
 - **`open .planet-404` flies there,** not `cd`: since D-103 `cd` only changes the folder. This corrects the feature file.
 - **Rejected:** facts that stay locked until the visitor has landed; reading them without it counting.
+
+**D-153 · Planet 404 is where Planet Nine is predicted** · 2026-12-31 · From `/speckit-plan` on feature 011; approved by Diego
+- **The place:** ecliptic longitude 44°, 460 AU, so 119 units out on the site's scale. That is the predicted orbit's far end ([Brown & Batygin 2021](https://arxiv.org/abs/2108.09868)), where such a body spends most of its time. It is 137° away from the black hole's side.
+- **The size:** 1.5 units, as in the picked study: about 2.8 Earths across, within what is predicted.
+- **The edge is the heliopause:** 120 AU comes out at 100 units, where the edge already was.
+- **Out there** the planet is dark until the ship is through. The station, the satellites and the mission craft aren't drawn meanwhile, as beside the black hole (D-119).
+
+**D-154 · How the edge lets a ship through** · 2026-12-31 · From `/speckit-plan` on feature 011; approved by Diego
+- **The rule:** the three seconds start only while the ship is still inside the edge, under power and pointing at the lamp. While they run the edge holds the ship back without turning it; then it lets go. The numbers are tokens.
+- **Why not simply "flying at the lamp":** tried against the flight code, a ship at full thrust slid along the edge and got through by chance from many directions.
+- **The lamp** has the same size on the screen from everywhere, and shows from 70 units out: past the Kuiper belt, not from Earth. Under the top-down camera it is drawn at the picture's border.
+
+**D-155 · A place without an address** · 2026-12-31 · From `/speckit-plan` on feature 011; approved by Diego
+- **Its id is `.planet-404`,** and it isn't in the list of destinations. The map, the sitemap, the autopilot and the terminal's folders are made from that list, so none of them can give it away.
+- **Landed there counts as free flight** for the address, and it is never the remembered last place.
+- **The hint** is a mark on one extra in the content (`signal`). The content check makes sure there is exactly one (rule V14), and its probe is the one nearest to the lamp.
+
+**D-156 · The 404 page is an ordinary page** · 2026-12-31 · From `/speckit-plan` on feature 011; approved by Diego
+- **How:** a normal route that the build saves as `404.html`; its own address doesn't exist. Tried in the browser: from Next.js's own 404 page the next link reloads the document, which would end the flight after "Autopilot home".
+- **Arriving there** is free flight beside the planet, with "404 · lost in space" in a box. Nothing can be landed on until the ship has been home or the visitor picks the planet by name; so a wrong address never counts as finding it.
+- **Autopilot home** ends in free flight beside Earth, and `/system` replaces the wrong address.
+- **From a page of this site** the wrong address stays plain (D-092), with "Enter the universe" on it.

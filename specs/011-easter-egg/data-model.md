@@ -1,0 +1,76 @@
+# Data model: Planet 404
+
+Phase 1 of [plan.md](./plan.md). Reasons are in [research.md](./research.md).
+
+## The planet (`src/lib/planet-404.ts`, `system/layout.ts` › `planet404`)
+
+| Name | Value | From |
+|---|---|---|
+| `id` | `.planet-404` | R6 |
+| `longitude`, `au` | 44°, 460 (119.2 units) | R1 |
+| `radius` | 1.5 | study |
+| `edge`, `edgeSoft`, `edgeHard` | 22, 5, 27, from the planet's centre | R3 |
+| `patches` | `{ lat, lon, size, colour }[]`: 9 `horizon`, 7 `teal`, two scalloped `cream` caps on `muted` | study, P3 |
+| Flag | at (0.42, 1.42, 0.3), scale 0.95, turned −0.42; lamp 0.97 up the pole | study |
+
+As a place: `reach` 5.0 and arrival distance 3.85, by the usual formulas. Landable only when `outside` is `through`, or when it is the autopilot's target.
+
+## Journey (changes to `src/state/journey-store.ts`)
+
+| Field | Values | Meaning |
+|---|---|---|
+| `outside` | `null`, `through`, `lost` | Beyond the edge, and how the ship came there |
+| `autopilot.target` | + `home` | The usual spot beside Earth, ending in free flight |
+
+| Action | From | To |
+|---|---|---|
+| `passed()` | `flying`, `approaching`; also by autopilot on the way to the planet | `outside` `through` |
+| `inside()` | `outside` set | `outside` `null` |
+| `printLost()` | `hero`, `parked`, by an arrival at a wrong address | `printing`, then `flying` with `outside` `lost` |
+| `flyHome()` | `outside` `lost` | `flying`, target `home` |
+| `arrive('home')` | on the way | `flying`, no target; nothing lands |
+| `fly('.planet-404')` | in flight, also `lost` | target set; `outside` becomes `through` when it is past the edge |
+| `landedAt('.planet-404')` | landing | `landed`; `last` doesn't change, nothing is written |
+
+**Rules**
+
+- `outside` is `null` in the hero, the sky and the void, and after `returnToHero`, `swapped` and `reset`. Parking keeps it, as it keeps the ship's place.
+- With `outside` `lost`, `enterRange` ignores the planet.
+- A reload never restores `outside`: the flight starts beside Earth.
+
+## The way through (`logic/heliopause.ts`)
+
+`{ held: number, since: number }`: seconds on course, and seconds since the edge let go. Not in a store: the scene keeps it, and the time stands still with the flight. Steps in [contracts/way-through.md](./contracts/way-through.md).
+
+## Found (`src/state/found-404.ts`)
+
+| | |
+|---|---|
+| Key | `sp:found404`, value `1`. Anything else reads as not found |
+| `isFound()` | From storage; from memory where storage is blocked |
+| `find()` | Marks it; returns true only the first time |
+| Set by | The card opening; `cat .planet-404` |
+| Never set by | A wrong address, `ls -a`, `open` before the landing |
+| Another tab | Follows the `storage` event, as the sound choice does |
+
+## Content
+
+- `extras.ts`: optional `signal: true`. **V14**: when there are extras, exactly one has it.
+- `off-cv.ts`: unchanged. An empty list is allowed: card and terminal say "Nobody has handed anything in yet."
+
+## Tokens (`tokens/motion.json`)
+
+Group `planet404`:
+
+| Token | Value |
+|---|---|
+| `beats` | The study's list: 0.9 s lit; four times 0.36 dark, 0.36 lit; 0.35 lit; 1.7 dark; 0.7 lit; four times again; 1.9 lit. 11.31 s in all |
+| `from`, `near` | 88 units from the sun; 45 from the lamp |
+| `aim`, `keep` | 0.15 rad to start, 0.3 to go on |
+| `hold`, `pass` | 3 s, 2.4 s |
+| `slowFrom`, `slowTo`, `slow` | 96, 103, 1.5: the edge's pull while held |
+| `through` | 4: the top speed during `pass` |
+| `lampFrom`, `lampTo` | 70, 85 |
+| `say` | 0.3 s before the words show |
+
+`touch.lamp`: 7.5 px, and 9 px on a phone.
