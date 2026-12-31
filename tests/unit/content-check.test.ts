@@ -90,6 +90,18 @@ describe('checkContent', () => {
     )
   })
 
+  test('V14: exactly one extra has the signal, unless there are none', () => {
+    const list = realContent()['extras.ts'] as Record<string, unknown>[]
+    const marked = (n: number) =>
+      list.map((extra, i) => ({ ...extra, signal: i < n ? true : undefined }))
+    expect(lines('extras.ts', marked(1))).toEqual([])
+    expect(lines('extras.ts', [])).toEqual([])
+    for (const n of [0, 2])
+      expect(lines('extras.ts', marked(n))).toEqual([
+        `extras.ts › signal: ${n} extras have the signal, exactly one must (V14)`,
+      ])
+  })
+
   test('every problem is listed, not only the first', () => {
     const result = checkContent({
       ...realContent(),

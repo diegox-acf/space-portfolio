@@ -4,6 +4,11 @@ import type { ClearView } from '../logic/aside.ts'
 import type { Places } from '../logic/places.ts'
 import type { BodyId } from './bodies.ts'
 
+export interface LampFrom {
+  distance: number
+  border: boolean
+}
+
 /** What every System object gets each frame. */
 export interface FrameContext {
   /** Seconds since the last frame (0 when held still). */
@@ -16,6 +21,11 @@ export interface FrameContext {
   places: Places
   /** Where the ship is: beside the black hole the small bodies aren't drawn (D-119). */
   area: Area
+  /** Past the solar system's edge, beside Planet 404 (feature 011). */
+  outside: boolean
+  /** How Planet 404's lamp is seen: the ship's distance from the sun, and whether it is drawn at the
+   * picture's border when it lies beyond. */
+  lampFrom: Readonly<LampFrom>
   /** The two clocks' dates, in ms (D-085). */
   planetDate: number
   localDate: number

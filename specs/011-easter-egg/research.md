@@ -40,7 +40,7 @@ What is left is a ship that really does fly straight at the lamp for three secon
 
 **Why**: `stepFlight` already takes its edges as an argument; it only needs a centre. The planet is at its true place, so autopilot flights, the camera and the light work as they are.
 
-The planet is **dark until the ship is through**: from inside only the lamp is drawn. Outside, the station, the satellites and the craft aren't drawn, as beside the black hole (D-119), so the scene stays under its 80 objects and 140k triangles. Today it has 74 objects, and up to 139,186 triangles with eight missions.
+The planet is **dark until the ship is through**: from inside only the lamp is drawn. Outside, the station and the satellites aren't drawn, as beside the black hole (D-119), so the scene stays under its 80 objects and 140k triangles: they are 90 units away, and the station alone has 8,776 triangles. The other craft stay, since the probe beside the way through has its name there. Today it has 74 objects, and up to 139,186 triangles with eight missions.
 
 ## R4: The lamp
 
@@ -106,11 +106,11 @@ After "Autopilot home", the first landing pushes an address. With today's page t
 
 ## R10: One drawing, three uses
 
-**Decision**: `src/lib/planet-404.ts` holds the planet's patches of colour as places and sizes on a sphere. From it come the 3D planet's paint grid, the poster's flat drawing and the patch's zero. The poster is an SVG in the page's HTML, drawn on the server: no JavaScript, nothing to download.
+**Decision**: `src/lib/planet-404-ground.ts` holds the planet's patches of colour as places and sizes on a sphere. From it come the 3D planet's paint grid, the poster's flat drawing and the patch's zero. The poster is an SVG in the page's HTML, drawn on the server: no JavaScript, nothing to download.
 
 **Why**: Diego was told the poster would match the 3D planet better than in the study. With one list they can't differ.
 
-3D: one sphere (32 × 18) with a paint grid, the flag with "404" as a paint grid (no text in 3D), one ink hull for both, the lamp: at most 5 objects and 2,500 triangles. `world-3d.md` says 1k and is corrected; the total is unchanged because the small craft step aside (R3).
+3D: one sphere (32 × 18) with a paint grid, the flag with "404" as a paint grid (no text in 3D), one ink hull for both, the lamp: at most 5 objects and 2,500 triangles. `world-3d.md` says 1k and is corrected; the total is unchanged because the station and the satellites step aside (R3).
 
 ## R11: The patch as a file
 

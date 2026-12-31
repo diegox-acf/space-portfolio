@@ -24,6 +24,7 @@ import {
   NOW_KINDS,
   PROJECT_LINKS,
   SECTIONS,
+  SIGNAL,
   STACK_CATEGORIES,
   STACK_TIERS,
   extraKicker,
@@ -114,6 +115,7 @@ export function extraText(extra: Extra): Line[] {
   return [
     GAP,
     text(extra.summary),
+    ...(extra.signal ? [GAP, text(SIGNAL)] : []),
     ...(extra.link ? [GAP, text(linkParts(LINK_NAMES.extra, extra.link))] : []),
   ]
 }

@@ -19,6 +19,10 @@ describe('distanceFromSun', () => {
   })
 })
 
+test('Planet 404 stands at 119.2 units, outside the edge (D-153)', () => {
+  expect(distanceFromSun(460)).toBeCloseTo(119.2, 1)
+})
+
 describe('bodySize', () => {
   test('is (radius ÷ Earth’s) ^ 0.4, so the ranking is real', () => {
     expect(bodySize(1)).toBe(1)

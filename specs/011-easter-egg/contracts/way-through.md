@@ -31,7 +31,7 @@ The visitor steers all the time. An autopilot flight to the planet, or home from
 | | Usual | Reduced motion |
 |---|---|---|
 | The lamp | 4 · 0 · 4, 7.5 px (9 px on a phone), from 70 units on, whole at 85 | Lit, in a thin dotted ring |
-| The lamp under the top-down camera | From 85 units out, while it lies ahead and outside the picture: at the picture\'s border, in its direction (D-154) | The same, lit, in its ring |
+| The lamp outside the picture (any camera; the usual one looks down) | From 70 units out, while it lies ahead: at the picture's border, in its direction (D-154) | The same, lit, in its ring |
 | Counting | "leaving the heliopause…" after 0.3 s, with nine dots that fill (four, one ring, four); the stars stretch more and more | The words and the dots |
 | Through | The lines fall back over 2.4 s, the planet comes out of the dark | The picture fades to the night colour and back, 250 ms in all (motion.md) |
 | By autopilot | The same 2.4 s and the words, without the count | The fade |

@@ -1,5 +1,6 @@
 import { createStore, type StoreApi } from 'zustand/vanilla'
 import { useStore } from 'zustand'
+import { PLANET_404 } from '../lib/planet-404.ts'
 import { areaOf, type Area } from './area.ts'
 import {
   readCamera,
@@ -42,6 +43,11 @@ export interface JourneyState {
   phase: Phase
   /** Where the ship is (D-119). */
   area: Area
+  /**
+   * Past the solar system's edge, beside Planet 404 (feature 011): there through the heliopause, or
+   * lost, by a wrong address. Null everywhere else.
+   */
+  outside: 'through' | 'lost' | null
   warp: Warp | null
   camera: CameraView
   autopilot: { open: boolean; target: string | null }
@@ -103,6 +109,10 @@ export interface JourneyState {
   /** Take-off has settled. */
   airborne: () => void
   want: (id: string | null) => void
+  /** The ship is past the edge, on its way to Planet 404. */
+  passed: () => void
+  /** And back within it. */
+  inside: () => void
   /** The black hole starts to pull the ship. */
   fall: () => void
   /** It has it: S2 closes. */
@@ -166,6 +176,7 @@ const onHill = { turn: null, homeTo: 'hero' } as const
 const noFlight = {
   scene: 'observatory',
   area: 'system',
+  outside: null,
   warp: null,
   autopilot: closed,
   inRange: null,
@@ -185,18 +196,24 @@ export function createJourneyStore(): JourneyStore {
       return { autopilot: { open: !hinted, target: null }, hinted: true }
     }
     /** Beside a destination, which is then the last one (also after a landing called off). */
-    const beside = (id: string) => {
+    const beside = (id: string) => ({ inRange: id, ...remembered(id) })
+    /** Planet 404 is never the last place: Continue flight would give it away (feature 011). */
+    const remembered = (id: string) => {
+      if (id === PLANET_404) return {}
       writeLast(id)
-      return { inRange: id, last: id }
+      return { last: id }
     }
-    const landedAt = (id: string) => {
-      writeLast(id)
-      return { phase: 'landed' as const, at: id, last: id, hasLanded: true }
-    }
+    const landedAt = (id: string) => ({
+      phase: 'landed' as const,
+      at: id,
+      hasLanded: true,
+      ...remembered(id),
+    })
     return {
       scene: 'observatory',
       phase: 'hero',
       area: 'system',
+      outside: null,
       warp: null,
       camera: readCamera(),
       autopilot: closed,
@@ -261,9 +278,9 @@ export function createJourneyStore(): JourneyStore {
 
       swapped: () => {
         const { phase, warp, continueTo } = get()
-        if (phase === 'returning') set({ scene: 'observatory', area: 'system' })
+        if (phase === 'returning') set({ scene: 'observatory', area: 'system', outside: null })
         else if (phase !== 'warping') return
-        else if (warp?.direction === 'far') set({ area: 'void' })
+        else if (warp?.direction === 'far') set({ area: 'void', outside: null })
         else if (warp?.direction === 'home') set({ area: 'system' })
         // Continue flight to the black hole leads straight there.
         else set({ scene: 'system', area: continueTo ? areaOf(continueTo) : 'system' })
@@ -272,7 +289,14 @@ export function createJourneyStore(): JourneyStore {
       revealed: () => {
         const { phase, continueTo, homeTo } = get()
         if (phase === 'returning') {
-          set({ phase: homeTo, warp: null, scene: 'observatory', area: 'system', ...onHill })
+          set({
+            phase: homeTo,
+            warp: null,
+            scene: 'observatory',
+            area: 'system',
+            outside: null,
+            ...onHill,
+          })
           return
         }
         if (phase !== 'warping') return
@@ -318,6 +342,7 @@ export function createJourneyStore(): JourneyStore {
           phase: 'hero',
           scene: 'observatory',
           area: 'system',
+          outside: null,
           warp: null,
           autopilot: closed,
           inRange: null,
@@ -414,6 +439,15 @@ export function createJourneyStore(): JourneyStore {
 
       want: (id) => set({ wanted: id }),
 
+      passed: () => {
+        const { phase, area, outside } = get()
+        if (inFlight(phase) && area === 'system' && outside === null) set({ outside: 'through' })
+      },
+
+      inside: () => {
+        if (get().outside !== null) set({ outside: null })
+      },
+
       fall: () => {
         const { phase, area, falling, autopilot } = get()
         if (!inFlight(phase) || area !== 'void' || falling || autopilot.target !== null) return
@@ -436,7 +470,7 @@ export function createJourneyStore(): JourneyStore {
       },
 
       printIn: (id, first = false) => {
-        const { phase, parkedFrom, inRange, autopilot, printedIn, area, falling } = get()
+        const { phase, parkedFrom, inRange, autopilot, printedIn, area, outside, falling } = get()
         if (phase !== 'hero' && phase !== 'parked') return
         // Free flight again after a pause: its land prompt and its autopilot are still there.
         const resumes = id === null && parkedFrom !== null && parkedFrom !== 'landed'
@@ -444,6 +478,8 @@ export function createJourneyStore(): JourneyStore {
           phase: 'printing',
           scene: 'system',
           area: id ? areaOf(id) : resumes ? area : 'system',
+          // Also after a pause with the planet's card open: the ship is still there.
+          outside: id === null ? outside : null,
           falling: resumes && falling,
           warp: null,
           at: id,

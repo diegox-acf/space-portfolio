@@ -38,7 +38,13 @@ export const LAYOUT = {
     rocks: { high: 90, medium: 60, low: 30 },
   },
   /** Past the Kuiper belt, on their way out. */
-  probes: { angles: [0.9, 2.4, 3.9, 5.3], distances: [92, 95, 93, 96], radius: 0.9 },
+  probes: {
+    angles: [0.9, 2.4, 3.9, 5.3],
+    distances: [92, 95, 93, 96],
+    radius: 0.9,
+    /** Where the one that heard the signal is: nearest to Planet 404 (D-155). */
+    signal: 3,
+  },
   /** The made-up comet (D-097): nearest the sun `perihelionIn` years after the visit's date. */
   comet: {
     au: 18,
@@ -75,6 +81,11 @@ export const LAYOUT = {
     edgeHard: 78,
     offer: 62,
   },
+  /**
+   * Planet 404 at the far point of Planet Nine's predicted orbit (D-153): ecliptic degrees and AU,
+   * just outside the edge. Out there the ship has the planet's own edges, counted from its middle.
+   */
+  planet404: { longitude: 44, au: 460, radius: 1.5, edge: 22, edgeSoft: 5, edgeHard: 27 },
   /** By hand, the warp to the black hole is offered from here, on its side (D-121). */
   offer: { from: 92, within: 0.6, keep: 3 },
   /** The start beside Earth: this far out, this far aside, turned in these steps when not clear. */

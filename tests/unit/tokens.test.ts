@@ -4,6 +4,7 @@ import { describe, expect, test } from 'vitest'
 import {
   CSS_OUT,
   TERMINAL_CSS_OUT,
+  PLANET_404_TS_OUT,
   SKY_TS_OUT,
   TERMINAL_TS_OUT,
   TS_OUT,
@@ -11,6 +12,7 @@ import {
   buildCss,
   buildTerminalCss,
   buildSkyTs,
+  buildPlanet404Ts,
   buildTerminalTs,
   buildTs,
   contrastRatio,
@@ -483,6 +485,7 @@ describe('generated files', () => {
     expect(readFileSync(TERMINAL_CSS_OUT, 'utf8')).toBe(buildTerminalCss(tokens))
     expect(readFileSync(TERMINAL_TS_OUT, 'utf8')).toBe(buildTerminalTs(tokens))
     expect(readFileSync(SKY_TS_OUT, 'utf8')).toBe(buildSkyTs(tokens))
+    expect(readFileSync(PLANET_404_TS_OUT, 'utf8')).toBe(buildPlanet404Ts(tokens))
   })
 })
 
@@ -522,4 +525,33 @@ describe('our CSS has no raw values (FR-010)', () => {
       expect(source.match(/\b\d+(\.\d+)?(px|ms)\b/g) ?? []).toEqual([])
     })
   }
+})
+
+describe('Planet 404 (feature 011, data-model.md › Tokens)', () => {
+  const { beats } = tokens.motion.planet404
+
+  test('its numbers stay out of what every page downloads', () => {
+    expect(buildTs(tokens)).not.toContain('lampFrom')
+    expect(buildPlanet404Ts(tokens)).toContain('lampFrom: 70')
+  })
+
+  test('the lamp says 4 · 0 · 4 in about eleven seconds', () => {
+    const dark = beats.filter(([, lit]) => lit === 0).map(([seconds]) => seconds)
+    expect(dark).toEqual([0.36, 0.36, 0.36, 0.36, 1.7, 0.36, 0.36, 0.36, 0.36])
+    expect(beats.reduce((sum, [seconds = 0]) => sum + seconds, 0)).toBeCloseTo(11.31)
+  })
+
+  test('it never flashes more than three times in any second (FR-002)', () => {
+    // When it lights up again, over two rounds: the last one runs into the next.
+    const lights: number[] = []
+    let at = 0
+    let before = 1
+    for (const [seconds = 0, lit] of [...beats, ...beats]) {
+      if (lit === 1 && before === 0) lights.push(at)
+      before = lit ?? 1
+      at += seconds
+    }
+    for (const from of lights)
+      expect(lights.filter((t) => t >= from && t < from + 1).length).toBeLessThanOrEqual(3)
+  })
 })

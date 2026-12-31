@@ -140,6 +140,10 @@ describe('robots.txt and the sitemap (contracts/routes.md › Files)', () => {
     )
   })
 
+  test('nothing in the sitemap gives Planet 404 away (feature 011, FR-013)', () => {
+    expect(sitePages.some(({ path, title }) => /planet|404/i.test(path + title))).toBe(false)
+  })
+
   test('the home address has no trailing slash, like its canonical tag', () => {
     expect(fullAddress('/', 'https://example.com')).toBe('https://example.com')
     expect(fullAddress('/about', 'https://example.com')).toBe('https://example.com/about')

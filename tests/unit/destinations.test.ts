@@ -38,6 +38,10 @@ describe('destinationList', () => {
     expect(list).toHaveLength(2 + 6)
   })
 
+  test('Planet 404 is on no list (feature 011, FR-013)', () => {
+    expect(JSON.stringify(destinations)).not.toMatch(/planet|404/i)
+  })
+
   test('the map page, colophon and home are never destinations', () => {
     for (const path of ['/', '/system', '/colophon'])
       expect(destinationPaths({ projects, experiments, extras })).not.toContain(path)

@@ -53,6 +53,8 @@ export const LINK_NAMES = { experiment: 'Open the experiment', extra: 'Open' } a
 
 export const EXPERIMENT_KICKER = 'Experiment · asteroid'
 export const extraKicker = (kind: Extra['kind']) => `${EXTRA_KINDS[kind]} · probe`
+/** The only hint at the way to Planet 404 (feature 011, FR-005). */
+export const SIGNAL = 'Its last report mentions an odd signal beyond the heliopause.'
 export const roleKicker = (motto: string) => `Module · ${motto}`
 export const FELL_IN = 'Fell in'
 /** The stamp of a project that began on /now, before its month (feature 007, D-124). */

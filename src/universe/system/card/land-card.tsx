@@ -15,6 +15,7 @@ import {
 import { nextProject } from '../../../../content/index.ts'
 import { motion } from '../../../../tokens/generated/tokens.ts'
 import { destinations } from '../../../lib/destinations.ts'
+import { PLANET_404 } from '../../../lib/planet-404.ts'
 import { plainClick } from '../../../lib/links.ts'
 import { useSoundAvailable } from '../../../state/sound.ts'
 import { Button } from '../../../ui/button.tsx'
@@ -124,8 +125,10 @@ export function LandCard({
 
   const onLinkClick = (event: MouseEvent) => {
     if (event.defaultPrevented || !plainClick(event)) return
-    const href = (event.target as Element).closest('a')?.getAttribute('href')
-    if (!href?.startsWith('/')) return
+    const link = (event.target as Element).closest('a')
+    const href = link?.getAttribute('href')
+    // A file to keep opens no page.
+    if (!href?.startsWith('/') || link?.hasAttribute('download')) return
     event.preventDefault()
     onLink(href)
   }
@@ -200,18 +203,23 @@ export function LandCard({
             <span aria-hidden="true">→</span>
           </Button>
         ) : null}
-        <Share path={id} title={name} coarse={coarse} />
-        <a
-          className="ink-link land-plain"
-          href={id}
-          onClick={(event) => {
-            if (!plainClick(event)) return
-            event.preventDefault()
-            onPlain()
-          }}
-        >
-          Plain view
-        </a>
+        {/* Planet 404 has no address: nothing to share, and no page (feature 011). */}
+        {id === PLANET_404 ? null : (
+          <>
+            <Share path={id} title={name} coarse={coarse} />
+            <a
+              className="ink-link land-plain"
+              href={id}
+              onClick={(event) => {
+                if (!plainClick(event)) return
+                event.preventDefault()
+                onPlain()
+              }}
+            >
+              Plain view
+            </a>
+          </>
+        )}
       </footer>
     </section>
   )

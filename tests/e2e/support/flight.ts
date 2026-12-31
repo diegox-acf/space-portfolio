@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test'
 import { destinations } from '../../../src/lib/destinations.ts'
+import type { ThreeReader } from './three-hook.ts'
 import type { Touch } from './touch.ts'
 import { expect, flightHud, launch, skipWarp, TEST_DATE, waitForUniverse } from './universe.ts'
 
@@ -170,4 +171,18 @@ export async function besideTheHole(page: Page, options?: { reduce?: boolean }) 
 export async function flyIntoTheHole(page: Page) {
   await page.keyboard.down('w')
   await stepUntilAttr(page, 'data-falling', '')
+}
+
+/** Turns the ship by keys until it heads that way (radians, read again as it turns). */
+export async function face(page: Page, three: ThreeReader, heading: () => number, near = 0.12) {
+  for (let i = 0; i < 60; i++) {
+    const off = heading() - (await three.transform('ship'))!.heading
+    const turn = Math.atan2(Math.sin(off), Math.cos(off))
+    if (Math.abs(turn) < near) return
+    const key = turn > 0 ? 'a' : 'd'
+    await page.keyboard.down(key)
+    await page.clock.runFor(Math.abs(turn) > 0.6 ? 200 : 50)
+    await page.keyboard.up(key)
+  }
+  throw new Error('The ship never faced that way')
 }

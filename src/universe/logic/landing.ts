@@ -4,7 +4,7 @@ import { ROCK_AROUND, trailReach } from './comet.ts'
 import { freeArea } from './free-area.ts'
 import type { Places, Spot } from './places.ts'
 import type { Placed } from './range.ts'
-import type { Destination, Framing } from './world.ts'
+import type { Framing, LandingPlace } from './world.ts'
 
 // The landing camera (data-model.md › Framing, research R6): a swoop into a slow orbit around the
 // destination, framed as F1 (D-087), and the way back to the flight camera. Pure: the scene steps it
@@ -32,7 +32,7 @@ export interface Scene {
 }
 
 export interface LandingRun {
-  dest: Destination
+  dest: LandingPlace
   /** 0…1 through the swoop. */
   t: number
   /** Where the camera was, relative to the destination. */
@@ -47,15 +47,19 @@ export interface LandingRun {
 }
 
 const turnBetween = (a: number) => Math.atan2(Math.sin(a), Math.cos(a))
-const placeOf = (d: Destination, { places, beside }: Scene) =>
-  beside?.id === d.id ? beside : places.placed.find((p) => p.id === d.id)!
+const placeOf = (d: LandingPlace, { places, beside }: Scene) =>
+  beside?.id === d.id
+    ? beside
+    : places.planet.id === d.id
+      ? places.planet
+      : places.placed.find((p) => p.id === d.id)!
 
 /**
  * The direction a place's view turns with: the sun's for Earth, Earth's for the Moon, outward for
  * the station (which circles Earth every 40 seconds). The rest keep their side; the comet has a view
  * of its own (`aheadPose`).
  */
-function reference(d: Destination, scene: Scene, at: Spot): number {
+function reference(d: LandingPlace, scene: Scene, at: Spot): number {
   const { earth } = scene.places.bodies
   switch (d.framing.side) {
     case 'sunlit':
@@ -71,7 +75,7 @@ function reference(d: Destination, scene: Scene, at: Spot): number {
 }
 
 /** The angle to settle at, from the reference. */
-function settleSide(d: Destination, scene: Scene, at: Spot, from: CameraPose | null): number {
+function settleSide(d: LandingPlace, scene: Scene, at: Spot, from: CameraPose | null): number {
   switch (d.framing.side) {
     case 'sunlit': {
       // Turned aside when the Moon stands on that side, so it is never in front of Earth.
@@ -98,7 +102,7 @@ function settleSide(d: Destination, scene: Scene, at: Spot, from: CameraPose | n
 
 /** Starts a landing from the camera's pose; without one (a shared link) it is already settled. */
 export function createLanding(
-  dest: Destination,
+  dest: LandingPlace,
   scene: Scene,
   from: CameraPose | null,
   reduced = false,

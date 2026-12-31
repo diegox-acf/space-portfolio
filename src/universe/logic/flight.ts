@@ -40,6 +40,9 @@ export interface Edges {
   edge: number
   edgeSoft: number
   edgeHard: number
+  /** The middle they count from: the area's own, unless it says otherwise. */
+  x?: number
+  z?: number
 }
 
 /** The unit vector a heading points along. */
@@ -87,11 +90,13 @@ export function stepFlight(
   s.heading += turn * F.turn * grip * dt
 
   // The soft edge: past it the ship slows and turns back toward the centre.
-  const out = Math.hypot(s.x, s.z)
+  const cx = edges.x ?? 0
+  const cz = edges.z ?? 0
+  const out = Math.hypot(s.x - cx, s.z - cz)
   if (out > edges.edge) {
     const k = Math.min(1, (out - edges.edge) / edges.edgeSoft)
     s.speed *= Math.exp(-k * F.edgeSlow * dt)
-    const home = Math.atan2(s.x, s.z)
+    const home = Math.atan2(s.x - cx, s.z - cz)
     s.heading += wrap(home - s.heading) * k * F.edgeTurn * dt
   }
 
@@ -100,10 +105,10 @@ export function stepFlight(
 
   keepOff(s, bodies)
 
-  const d = Math.hypot(s.x, s.z)
+  const d = Math.hypot(s.x - cx, s.z - cz)
   if (d > edges.edgeHard) {
-    s.x *= edges.edgeHard / d
-    s.z *= edges.edgeHard / d
+    s.x = cx + ((s.x - cx) * edges.edgeHard) / d
+    s.z = cz + ((s.z - cz) * edges.edgeHard) / d
   }
 
   const want = reduced ? 0 : turn * F.bank * Math.min(1, Math.abs(s.speed) / 4 + 0.3)

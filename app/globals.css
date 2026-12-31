@@ -1466,6 +1466,15 @@
     text-align: start;
     cursor: pointer;
   }
+  /* Planet 404, once found: on the list, but not on the map. */
+  .autopilot-apart {
+    display: block;
+    margin-block-start: var(--spacing-1);
+    padding: var(--spacing-2) var(--spacing-3) 0;
+    border-block-start: var(--border-thin) dashed var(--color-ink);
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+  }
   .autopilot-item:hover,
   .autopilot-item[aria-expanded='true'] {
     background-color: var(--color-paper);
@@ -1623,6 +1632,50 @@
     overflow-wrap: anywhere;
     pointer-events: none;
     animation: news-in var(--duration-open) var(--ease-arrive);
+  }
+  /* On the way through the heliopause (feature 011, D-151): low in the middle, clear of a phone's Boost
+     button and of the prompts; nothing else shows there past the edge. */
+  .leaving {
+    position: absolute;
+    left: 50%;
+    bottom: calc(var(--spacing-12) * 2 + env(safe-area-inset-bottom));
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-3);
+    margin: 0;
+    padding: var(--spacing-2) var(--spacing-4);
+    border: var(--border-thin) solid var(--color-cream);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-sky);
+    font-family: var(--font-mono);
+    font-size: var(--text-small);
+    font-weight: var(--font-weight-bold);
+    /* Two rows where one has no room, as at 400 % zoom. */
+    flex-wrap: wrap;
+    justify-content: center;
+    width: max-content;
+    max-width: calc(100% - var(--spacing-3) * 2);
+    transform: translateX(-50%);
+    pointer-events: none;
+    @variant laptop {
+      bottom: var(--spacing-6);
+    }
+  }
+  .leaving-dots {
+    display: inline-flex;
+    gap: var(--spacing-1);
+  }
+  .leaving-dots > i {
+    width: var(--spacing-2);
+    height: var(--spacing-2);
+    border: var(--border-thin) solid var(--color-sun);
+    border-radius: var(--radius-pill);
+  }
+  .leaving-dots > i[data-zero] {
+    width: var(--spacing-6);
+  }
+  .leaving-dots > i[data-full] {
+    background-color: var(--color-sun);
   }
   /* S2's words, on the closed picture: the HUD around them is hidden. */
   .void-caught {
@@ -1867,6 +1920,39 @@
   }
   .land-card .about-card {
     grid-template-columns: minmax(0, 1fr);
+  }
+  /* Planet 404's "Lost & found" (feature 011). */
+  .lost-facts {
+    display: grid;
+    gap: var(--spacing-2);
+    margin-block-end: 0;
+  }
+  .lost-facts dt {
+    font-weight: var(--font-weight-bold);
+  }
+  .lost-facts dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  .lost-patch {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-4);
+  }
+  .lost-patch .ink-link {
+    display: inline-flex;
+    align-items: center;
+    min-width: var(--touch);
+    min-height: var(--touch);
+  }
+  .lost-command {
+    padding: 0 var(--spacing-1);
+    border-radius: var(--radius-field);
+    background-color: var(--color-ink);
+    color: var(--color-cream);
+    font-family: var(--font-mono);
+    white-space: nowrap;
   }
   .land-card .patch-large {
     width: calc(var(--spacing-16) * 2);
@@ -2327,6 +2413,11 @@ main:focus {
   }
   .land-handle::before {
     background-color: CanvasText;
+  }
+  /* On the way through: the full dots. */
+  .leaving-dots > i[data-full] {
+    forced-color-adjust: none;
+    background-color: Highlight;
   }
   /* The picked role: fills are dropped, so the system highlight says it. */
   .role-tab[aria-selected='true'] {

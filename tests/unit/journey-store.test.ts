@@ -778,3 +778,110 @@ describe("tonight's sky (feature 009, data-model.md › Journey)", () => {
     expect(state()).toMatchObject({ phase: 'hero', turn: null, homeTo: 'hero' })
   })
 })
+
+describe('beyond the edge (feature 011, data-model.md › Journey)', () => {
+  const PLANET = '.planet-404'
+  beforeEach(fly)
+
+  test('through and back in; once each', () => {
+    expect(state().outside).toBeNull()
+    state().passed()
+    expect(state()).toMatchObject({ outside: 'through', phase: 'flying' })
+    state().inside()
+    expect(state().outside).toBeNull()
+  })
+
+  test('only in flight, in the solar system', () => {
+    state().returnToHero()
+    state().passed()
+    expect(state().outside).toBeNull()
+    state().swapped()
+    state().revealed()
+    state().passed()
+    expect(state().outside).toBeNull()
+  })
+
+  test('landing on the planet is an ordinary landing, but it is never the last place (FR-009)', () => {
+    state().fly('/about')
+    state().arrive('/about')
+    state().touchDown()
+    state().takeOff()
+    state().airborne()
+    state().passed()
+    state().enterRange(PLANET)
+    expect(state()).toMatchObject({ phase: 'approaching', inRange: PLANET, last: '/about' })
+    state().land(PLANET)
+    state().touchDown()
+    expect(state()).toMatchObject({ phase: 'landed', at: PLANET, last: '/about', hasLanded: true })
+    state().takeOff()
+    state().airborne()
+    expect(state()).toMatchObject({
+      phase: 'approaching',
+      inRange: PLANET,
+      last: '/about',
+      outside: 'through',
+    })
+    expect(localStorage.getItem('sp:last')).toBe('/about')
+  })
+
+  test('a pause keeps it, also behind another page', () => {
+    state().passed()
+    state().park()
+    expect(state().outside).toBe('through')
+    state().unpark()
+    expect(state().outside).toBe('through')
+    state().park()
+    state().printIn(null)
+    state().printed()
+    expect(state()).toMatchObject({ phase: 'flying', outside: 'through' })
+  })
+
+  test('free flight after a pause with its card open: the ship is still out there', () => {
+    state().passed()
+    state().enterRange(PLANET)
+    state().land(PLANET)
+    state().touchDown()
+    state().park()
+    state().printIn(null)
+    state().printed()
+    expect(state()).toMatchObject({ phase: 'flying', outside: 'through' })
+  })
+
+  test('a place printed in by its address is inside again', () => {
+    state().passed()
+    state().park()
+    state().printIn('/about')
+    expect(state().outside).toBeNull()
+  })
+
+  test('it goes once the way back is covered, not at the press', () => {
+    state().passed()
+    state().returnToHero()
+    expect(state().outside).toBe('through')
+    state().swapped()
+    expect(state().outside).toBeNull()
+  })
+
+  test('a trip to the black hole ends it', () => {
+    state().passed()
+    state().fly('/dev/null')
+    state().depart()
+    expect(state().outside).toBe('through')
+    state().swapped()
+    expect(state()).toMatchObject({ area: 'void', outside: null })
+    state().revealed()
+    state().passed()
+    expect(state().outside).toBeNull()
+  })
+
+  test('the hero while parked, and a failure, clear it', () => {
+    state().passed()
+    state().park()
+    state().returnHidden()
+    expect(state().outside).toBeNull()
+    fly()
+    state().passed()
+    state().reset()
+    expect(state().outside).toBeNull()
+  })
+})

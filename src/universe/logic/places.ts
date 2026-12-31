@@ -11,7 +11,7 @@ import {
 } from '../../sky/ephemeris.ts'
 import type { Placed } from './range.ts'
 import { distanceFromSun, onPlane } from './scale.ts'
-import type { Destination, Scenery } from './world.ts'
+import { planet404, type Destination, type Scenery } from './world.ts'
 
 // Where everything is on the two clocks (data-model.md › Clocks): the one place the scene, the
 // labels, the range and the autopilot read. Near Earth, angles count from the sun's direction, so
@@ -83,6 +83,14 @@ export function earthSpin(planetDate: number, localDate: number): number {
   return heliocentric('earth', planetDate, polar).longitude + Math.PI - (12 - hours) * 15 * RAD
 }
 
+/** Where Planet 404 stands (D-153). */
+export function planet404Place(): Placed {
+  const { longitude, au } = LAYOUT.planet404
+  const { id, radius, reach } = planet404()
+  const place = { id, x: 0, y: 0, z: 0, radius, reach, landable: true, inside: 0 }
+  return onPlane(longitude * RAD, distanceFromSun(au), place)
+}
+
 const C = LAYOUT.comet
 /** The comet on its made-up ellipse, `days` after the visit's date. */
 export function cometAt(days: number, out: { x: number; z: number }): void {
@@ -108,6 +116,8 @@ export interface Places {
   placed: Placed[]
   /** Bodies with a note only. */
   scenery: Placed[]
+  /** Planet 404, which is in no list and never moves (D-155). */
+  planet: Placed
   update: (planetDate: number, localDate: number) => void
 }
 
@@ -135,7 +145,7 @@ export function createPlaces(
   const nth = new Map<string, number>()
   const seen = new Map<string, number>()
   for (const d of destinations) {
-    nth.set(d.id, seen.get(d.kind) ?? 0)
+    nth.set(d.id, d.slot ?? seen.get(d.kind) ?? 0)
     seen.set(d.kind, (seen.get(d.kind) ?? 0) + 1)
   }
   const notes = scenery.map((s): Placed => ({
@@ -161,6 +171,7 @@ export function createPlaces(
     kuiper: 0,
     placed,
     scenery: notes,
+    planet: planet404Place(),
     update: (planetDate, localDate) => {
       for (const { id } of PLANETS) {
         const { longitude, distance } = heliocentric(id as PlanetId, planetDate, polar)

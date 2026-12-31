@@ -1,5 +1,6 @@
 import { ImageResponse } from 'next/og'
 import { profile } from '../../content/index.ts'
+import { ringLetters } from '../../src/lib/ring-letters.ts'
 import { palette } from '../../tokens/generated/tokens.ts'
 
 export const dynamic = 'force-static'
@@ -15,25 +16,9 @@ const WORDMARK_SHADOW = 6
 const PATCH = 480 // the patch art is drawn on a 240 grid (src/ui/mission-patch.tsx), so × 2
 const SCALE = PATCH / 240
 const RING_RADIUS = 91 * SCALE
+const LETTER = 30
 const SPARK =
   'M0 -46 C 5 -10 10 -5 46 0 C 10 5 5 10 0 46 C -5 10 -10 5 -46 0 C -10 -5 -5 -10 0 -46 Z'
-
-/** Each letter of the ring text with its place and turn, clockwise from the top. */
-function ringLetters(text: string) {
-  const letters = [...text]
-  const box = 30
-  return letters.map((char, i) => {
-    const turn = (i / letters.length) * 360
-    const angle = (turn * Math.PI) / 180
-    return {
-      char,
-      turn,
-      left: PATCH / 2 + RING_RADIUS * Math.sin(angle) - box / 2,
-      top: PATCH / 2 - RING_RADIUS * Math.cos(angle) - box / 2,
-      box,
-    }
-  })
-}
 
 function Patch() {
   const ring = `${profile.fullName} · EST. ${profile.careerStartYear} · `.toUpperCase()
@@ -85,15 +70,15 @@ function Patch() {
           strokeWidth="8"
         />
       </svg>
-      {ringLetters(ring).map(({ char, turn, left, top, box }, i) => (
+      {ringLetters(ring, PATCH / 2, RING_RADIUS, LETTER).map(({ char, turn, left, top }, i) => (
         <div
           key={i}
           style={{
             position: 'absolute',
             left,
             top,
-            width: box,
-            height: box,
+            width: LETTER,
+            height: LETTER,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',

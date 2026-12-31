@@ -1,3 +1,4 @@
+import { PLANET_404 } from '../../lib/planet-404.ts'
 import type { JourneyState, Phase } from '../../state/journey-store.ts'
 
 // What the address does when the journey settles (contracts/routes.md rules 3–7 and 12, D-095):
@@ -24,9 +25,11 @@ const landable = (path: string) =>
   )
 
 export function settle({ phase, at, path, wanted, openedFromFlight }: Settled): AddressChange {
-  if (phase === 'landed') return at !== null && at !== path ? 'push' : 'none'
-  if (phase !== 'flying' && phase !== 'approaching') return 'none'
-  if (wanted !== null || !landable(path)) return 'none'
+  // Planet 404 has no address: on the way there and on it, it is free flight (feature 011, P1, P2).
+  const beyond = at === PLANET_404
+  if (phase === 'landed' && !beyond) return at !== null && at !== path ? 'push' : 'none'
+  if (phase !== 'flying' && phase !== 'approaching' && phase !== 'landed') return 'none'
+  if ((wanted !== null && wanted !== PLANET_404) || !landable(path)) return 'none'
   return openedFromFlight ? 'back' : 'replace'
 }
 

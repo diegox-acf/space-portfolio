@@ -31,7 +31,9 @@ import { SKY } from '../../../state/start-decision.ts'
 import { hear } from '../../../state/sound.ts'
 import { terminalStore, useTerminal } from '../../../state/terminal-store.ts'
 import { announce } from '../../../ui/announcer.tsx'
-import { MissionPatch } from '../../../ui/mission-patch.tsx'
+import { CornerPatch } from '../../../ui/patch-404.tsx'
+import { useFound } from '../../../state/found-404.ts'
+import { PLANET_404, PLANET_NAME } from '../../../lib/planet-404.ts'
 import { createKeys } from '../../input/keys.ts'
 import { attachPress } from '../../input/press.ts'
 import { buildScenery } from '../../logic/world.ts'
@@ -47,6 +49,7 @@ import { LandPrompt } from './land-prompt.tsx'
 import { NewsNote } from './news-note.tsx'
 import { quietFlight } from './quiet-flight.ts'
 import { Reticle } from './reticle.tsx'
+import { Leaving } from './leaving.tsx'
 import { Settings } from './settings.tsx'
 
 export interface HudActions {
@@ -78,13 +81,18 @@ export const HELP = {
   coarse: 'Hold a finger on the sky to steer.',
 } as const
 
-const NAMES = new Map(destinations.map((d) => [d.id, d.name]))
+const NAMES = new Map(destinations.map((d) => [d.id, d.name])).set(PLANET_404, PLANET_NAME)
 /** What a press on a place the ship can't go to says (FR-009). */
 const NOTES = new Map<string, string>(buildScenery({ projects }).map((s) => [s.id, s.note]))
 
 const MENU: readonly MenuEntry[] = [
   ...destinations,
   { id: SKY, name: 'Tonight’s sky', group: 'Sky' },
+]
+/** Once it is found (FR-011); before that nothing in the page names it. */
+const MENU_404: readonly MenuEntry[] = [
+  ...MENU,
+  { id: PLANET_404, name: PLANET_NAME, group: 'Off the map' },
 ]
 
 export function SystemHud({ onObservatory, onSky, onPlain, onPage }: HudActions) {
@@ -93,10 +101,12 @@ export function SystemHud({ onObservatory, onSky, onPlain, onPage }: HudActions)
   const autopilot = useJourney((state) => state.autopilot)
   const inRange = useJourney((state) => state.inRange)
   const space = useJourney((state) => state.area)
+  const outside = useJourney((state) => state.outside)
   const offer = useJourney((state) => state.offer)
   const falling = useJourney((state) => state.falling)
   const at = useJourney((state) => state.at)
   const fromAddress = useJourney((state) => state.printedIn)
+  const found = useFound()
   const coarse = useSyncExternalStore(subscribeCoarse, isCoarse, () => false)
   const mouse = useSyncExternalStore(subscribeMouse, hasMouse, () => false)
   const paused = useTerminal((state) => state.paused)
@@ -418,6 +428,7 @@ export function SystemHud({ onObservatory, onSky, onPlain, onPage }: HudActions)
       hidden={phase === 'parked'}
       data-journey={phase}
       data-area={space}
+      data-outside={outside ?? undefined}
       data-falling={falling ? '' : undefined}
       data-camera={camera}
       data-autopilot={autopilot.open ? 'open' : 'closed'}
@@ -466,7 +477,7 @@ export function SystemHud({ onObservatory, onSky, onPlain, onPage }: HudActions)
       <div className="flight-top">
         <div className="flight-bar">
           <button type="button" className="flight-home" tabIndex={stop} onClick={onObservatory}>
-            <MissionPatch size="small" />
+            <CornerPatch />
             {fromAddress ? (
               // The visit began at an address: the hero is still ahead. A phone shows "Start".
               <span className="flight-home-start">
@@ -542,7 +553,7 @@ export function SystemHud({ onObservatory, onSky, onPlain, onPage }: HudActions)
       </div>
       <AutopilotMenu
         open={autopilot.open}
-        entries={MENU}
+        entries={found ? MENU_404 : MENU}
         coarse={coarse}
         focusRequest={focusRequest}
         onChoose={choose}
@@ -558,6 +569,7 @@ export function SystemHud({ onObservatory, onSky, onPlain, onPage }: HudActions)
         onLeft={() => area.current?.focus({ preventScroll: true })}
       />
       <TrapWords />
+      <Leaving />
       {note && (
         <p className="camera-note" aria-hidden="true">
           {note}

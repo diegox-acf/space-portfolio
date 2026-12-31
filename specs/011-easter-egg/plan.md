@@ -50,7 +50,7 @@ Nothing is left to clarify.
 | II. Print physics | Looks picked: L3 G2 P3 B3 H2 N1 | Pass: built from the study's values. Two changes Diego knows of: the poster sits lower so the flag shows, and its planet matches the 3D one |
 | III. One source | One planet in three drawings | Pass: one list of patches; timings in `tokens/motion.json`; card and terminal share content and labels |
 | IV. Code-first 3D | – | Pass: a sphere, a flag and paint grids; no files, no text in 3D |
-| V. Budgets | 74 of 80 objects are used | Pass: 5 more, and the small craft step aside beyond the edge. The hero's 1 KB is the tight one (Risks) |
+| V. Budgets | 74 of 80 objects are used | Pass: 5 more, and the station and the satellites step aside beyond the edge. The hero's 1 KB is the tight one (Risks) |
 | VI. Motion is optional | A blinking light | Pass: 1.4 flashes a second at most; lit with reduced motion; the pass is a fade |
 | VII. Metaphors | – | Pass: Planet Nine is the planet that isn't found; the edge is the heliopause, to scale |
 | VIII. Privacy | – | Pass: one stored word on the device; nothing is sent |
@@ -74,7 +74,10 @@ specs/011-easter-egg/
 ### Source code
 
 ```text
-src/lib/planet-404.ts                 id, patches of colour, names
+src/lib/planet-404.ts                 id and name: on every page, so nothing else is in it
+src/lib/planet-404-ground.ts          patches of colour, and their flat projection
+src/lib/planet-404-art.ts             the flat drawing and the patch, as SVG markup
+src/lib/lost-found.ts                 the card's words
 src/ui/planet-404.tsx                 the flat drawing, from the same patches
 src/ui/patch-404.tsx                  the "4 0 4" patch
 src/ui/lost-page.tsx                  the plain 404 page (N1)
@@ -95,7 +98,7 @@ app/planet-404-patch.svg/route.ts, app/planet-404-patch.png/route.tsx
 ## How it works
 
 1. **Every frame in free flight** the scene hands the ship to `heliopause.ts`. Off course it answers "the usual edge". On course it counts, and holds the ship back. At three seconds it calls `passed()`.
-2. **`outside`** in the journey then says where the ship is. The scene centres the edge on the planet, shows the planet, puts the small craft away and lets the prompt offer the landing.
+2. **`outside`** in the journey then says where the ship is. The scene centres the edge on the planet, shows the planet, puts the station and the satellites away and lets the prompt offer the landing.
 3. **Landing** is the usual one. The address code treats this place as free flight, so nothing changes in the bar of the browser. The opening card marks it found.
 4. **Found** is a small store. The two bars pick the patch by it, the autopilot adds its entry, the terminal its answers.
 5. **A wrong address** gets `404.html`, a normal page with a mark on it. The gate sees the mark, loads the universe behind the page and prints in beside the planet with `outside: 'lost'`. "Autopilot home" is an autopilot flight to the usual spot, and the address becomes `/system`.

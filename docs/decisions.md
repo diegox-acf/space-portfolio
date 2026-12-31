@@ -1005,3 +1005,7 @@ Study pages referenced below live in [explorations/](explorations/).
 - **When the thrust stops** during the three seconds, the count stands still for one second before it is lost. Turning away from the lamp still loses it at once.
 - **Why:** opening the terminal lets go of the held keys, and turning a phone can end the finger's hold. Without this second the count would always start again.
 - **A ship nobody flies still never gets through:** the count doesn't grow in that second.
+
+**D-158 · Two changes from building Planet 404** · 2026-12-31 · Proposed while building feature 011; waiting for Diego's word at the preview (T028)
+- **The lamp at the picture's border in every camera,** not only the top-down one (D-154). The usual camera looks down as well, so the lamp was above the picture there, and a first-time visitor would never have seen it.
+- **The mission craft stay drawn beyond the edge** (D-153). They share one object with the probes, and the probe with the hint stands close to the edge: it would vanish beside the ship. The station and the satellites step aside as decided.

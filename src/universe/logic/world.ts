@@ -5,6 +5,7 @@ import {
   missions as missionsOf,
   type Mission,
 } from '../../lib/missions.ts'
+import { PLANET_404, PLANET_NAME } from '../../lib/planet-404.ts'
 import { whereIs } from '../../lib/where.ts'
 import { motion } from '../../../tokens/generated/tokens.ts'
 import { BODIES, type BodyId } from '../system/bodies.ts'
@@ -25,6 +26,7 @@ export type DestinationKind =
   | 'probe'
   | 'comet'
   | 'black-hole'
+  | 'planet-404'
 
 /** How a landing frames the place (data-model.md › Framing). */
 export interface Framing {
@@ -39,11 +41,11 @@ export interface Framing {
   hole?: true
 }
 
-export interface Destination {
+/** A place the ship can land at: the destinations, and Planet 404. */
+export interface LandingPlace {
   id: string
   kind: DestinationKind
   name: string
-  group: DestinationGroup
   /** What it is, under its name on the label. */
   label: string
   /** The body it circles or sits on. */
@@ -54,6 +56,13 @@ export interface Destination {
   framing: Framing
   /** Modules, satellites. */
   parts: number
+  /** Its place among its kind, where that isn't its place in the list. */
+  slot?: number
+}
+
+/** A place on the lists. */
+export interface Destination extends LandingPlace {
+  group: DestinationGroup
 }
 
 export interface Scenery {
@@ -65,7 +74,7 @@ export interface Scenery {
 export type WorldLists = {
   projects: readonly { slug: string; title: string; scope: 'S' | 'M' | 'L' }[]
   experiments: readonly { slug: string; title: string }[]
-  extras: readonly { slug: string; title: string }[]
+  extras: readonly { slug: string; title: string; signal?: true | undefined }[]
   roles: readonly unknown[]
   stack: readonly { category: string }[]
 }
@@ -79,10 +88,37 @@ const openReach = (radius: number) => radius * A.rangeScale + A.rangePad
 /** How far out a mission counts, past its body's surface: the craft is part of the place. */
 const missionRadius = (host: BodyId) => BODIES[host].size + (host === 'moon' ? 0.15 : 0.2)
 
+/** The probe that heard the signal has a place of its own; the others keep their order around it. */
+function probeSlot(extras: WorldLists['extras'], i: number): number {
+  const { signal } = LAYOUT.probes
+  const heard = extras.findIndex((extra) => extra.signal)
+  if (heard < 0) return i
+  if (i === heard) return signal
+  const others = i < heard ? i : i - 1
+  return others < signal ? others : others + 1
+}
+
+/** Planet 404: a place of its own, and in no list (D-155). */
+export function planet404(): LandingPlace {
+  const { radius } = LAYOUT.planet404
+  return {
+    id: PLANET_404,
+    kind: 'planet-404',
+    name: PLANET_NAME,
+    label: 'Planet Nine · off the map',
+    host: null,
+    radius,
+    reach: openReach(radius),
+    framing: { radius: radius + 0.1, min: F.min, side: 'approach' },
+    parts: 0,
+  }
+}
+
 export function buildWorld(lists: WorldLists): Destination[] {
   const missions = missionsOf(lists.projects)
   const categories = new Set(lists.stack.map((item) => item.category)).size
   let project = 0
+  let extra = 0
   return destinationList(lists).flatMap((entry): Destination[] => {
     const make = (
       kind: Exclude<DestinationKind, 'mission'>,
@@ -160,7 +196,7 @@ export function buildWorld(lists: WorldLists): Destination[] {
           }),
         ]
       case 'Extras':
-        return [make('probe', LAYOUT.probes.radius)]
+        return [make('probe', LAYOUT.probes.radius, { slot: probeSlot(lists.extras, extra++) })]
       case '/dev/null':
         return [
           make('black-hole', LAYOUT.blackHole.radius, {

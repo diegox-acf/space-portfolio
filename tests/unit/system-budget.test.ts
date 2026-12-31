@@ -6,7 +6,9 @@ import {
   Line,
   type BufferGeometry,
   type Material,
+  type MeshToonMaterial,
   type Object3D,
+  type ShaderMaterial,
   Vector3,
 } from 'three'
 import { describe, expect, test, vi } from 'vitest'
@@ -23,14 +25,17 @@ const DATE = Date.UTC(2026, 11, 23, 12)
 const camera = new PerspectiveCamera()
 camera.position.set(0, 40, 40)
 const frame = { dt: 0, time: 0, reduced: false, camera }
+/** Near the edge, where Planet 404's lamp shows. */
+const near = { ...frame, lampFrom: { distance: 95, border: false } }
 
 const drawn = (object: Object3D): object is Mesh =>
   object instanceof Mesh || object instanceof Points || object instanceof Line
 
+/** What is drawn at once: an object that isn't visible, or in one that isn't, costs nothing. */
 function count(root: Object3D) {
   let objects = 0
   let triangles = 0
-  root.traverse((object) => {
+  root.traverseVisible((object) => {
     if (!drawn(object)) return
     objects++
     if (!(object instanceof Mesh)) return
@@ -45,10 +50,13 @@ describe('the System scene budget', () => {
   for (const tier of ['high', 'medium', 'low'] as const) {
     test(`${tier}: at most 80 objects and under 140k triangles`, () => {
       const world = buildSystemWorld(lists, tier, DATE)
-      const { objects, triangles } = count(world.root)
+      for (const outside of [false, true]) {
+        world.place({ ...near, outside })
+        const { objects, triangles } = count(world.root)
+        expect(objects).toBeLessThanOrEqual(80)
+        expect(triangles).toBeLessThan(140_000)
+      }
       world.dispose()
-      expect(objects).toBeLessThanOrEqual(80)
-      expect(triangles).toBeLessThan(140_000)
     })
   }
 
@@ -88,11 +96,13 @@ describe('the System scene budget', () => {
         scope,
       }))
       const world = buildSystemWorld({ ...lists, projects: eight }, 'high', DATE)
-      world.place(frame)
-      const { objects, triangles } = count(world.root)
+      for (const outside of [false, true]) {
+        world.place({ ...near, outside })
+        const { objects, triangles } = count(world.root)
+        expect(objects).toBeLessThanOrEqual(80)
+        expect(triangles).toBeLessThan(140_000)
+      }
       world.dispose()
-      expect(objects).toBeLessThanOrEqual(80)
-      expect(triangles).toBeLessThan(140_000)
     }
   })
 
@@ -103,6 +113,117 @@ describe('the System scene budget', () => {
     const low = count(world.root).triangles
     world.dispose()
     expect(low).toBeLessThan(high)
+  })
+})
+
+describe('Planet 404 (feature 011, research R3, R4, R10)', () => {
+  const build = () => buildSystemWorld(lists, 'high', DATE)
+  type World = ReturnType<typeof build>
+  const get = (world: World, name: string) => world.root.getObjectByName(name)!
+  const lampOf = (world: World) => get(world, 'lamp-404') as Points
+  const uniform = (world: World, name: string) =>
+    (lampOf(world).material as ShaderMaterial).uniforms[name]!.value as unknown
+
+  test('at most 5 objects and 2,500 triangles; from inside only the lamp', () => {
+    const world = build()
+    world.place({ ...near, outside: true })
+    const whole = count(get(world, 'planet-404'))
+    expect(whole.objects).toBeLessThanOrEqual(5)
+    expect(whole.triangles).toBeLessThanOrEqual(2500)
+    world.place(near)
+    expect(count(get(world, 'planet-404'))).toEqual({ objects: 1, triangles: 0 })
+    world.dispose()
+  })
+
+  test('beside it, the station and the satellites are gone; the probes stay', () => {
+    const world = build()
+    const shown = () =>
+      ['station', 'satellites', 'craft', 'belts', 'comet'].map((name) => get(world, name).visible)
+    world.place({ ...near, outside: true })
+    expect(shown()).toEqual([false, false, true, true, true])
+    world.place(near)
+    expect(shown()).toEqual([true, true, true, true, true])
+    world.place({ ...near, area: 'void' })
+    expect(shown()).toEqual([false, false, false, false, false])
+    expect(get(world, 'planet-404').visible).toBe(false)
+    world.dispose()
+  })
+
+  test('the lamp can’t be seen from home, blinks from the edge, and stays an object out there', () => {
+    const world = build()
+    const at = (time: number, distance: number, more = {}) => {
+      world.place({ ...frame, time, lampFrom: { distance, border: false }, ...more })
+      return lampOf(world).visible
+    }
+    expect(at(0, 40)).toBe(false)
+    expect(at(0, 95)).toBe(true)
+    // The first of the four dark beats.
+    expect(at(1, 95)).toBe(false)
+    expect(at(1, 95, { outside: true })).toBe(true)
+    // Reduced motion: lit all the time, in its ring.
+    expect(at(1, 95, { reduced: true })).toBe(true)
+    expect(uniform(world, 'room')).toBeGreaterThan(2)
+    expect(at(0, 77.5)).toBe(true)
+    expect(uniform(world, 'shows')).toBeCloseTo(0.5)
+    world.dispose()
+  })
+
+  test('at the picture’s border only when it is asked to, and never beside the planet', () => {
+    const world = build()
+    world.setScreen(2, 800, { width: 1440, height: 900, phone: false })
+    const inset = (more: object) => {
+      world.place({ ...frame, ...more })
+      return (uniform(world, 'inset') as { x: number }).x
+    }
+    expect(inset({ lampFrom: { distance: 95, border: false } })).toBe(0)
+    expect(inset({ lampFrom: { distance: 95, border: true } })).toBeCloseTo(0.9)
+    expect(inset({ lampFrom: { distance: 95, border: true }, outside: true })).toBe(0)
+    expect(uniform(world, 'size')).toBe(15)
+    world.dispose()
+  })
+
+  test('its flag turns to the viewer, whichever side that is', () => {
+    const world = build()
+    const flag = get(world, 'flag-404')
+    const { x, z } = get(world, 'planet-404').position
+    for (const [dx, dz] of [
+      [9, 0],
+      [0, 9],
+      [-6, -6],
+    ] as const) {
+      const camera = new PerspectiveCamera()
+      camera.position.set(x + dx, 3, z + dz)
+      world.place({ ...near, camera, outside: true })
+      flag.updateWorldMatrix(true, false)
+      const front = new Vector3().setFromMatrixColumn(flag.matrixWorld, 2).setY(0).normalize()
+      expect(front.dot(new Vector3(dx, 0, dz).normalize())).toBeGreaterThan(0.85)
+    }
+    world.dispose()
+  })
+
+  test('it comes out of the dark, at once with reduced motion', () => {
+    const world = build()
+    const ball = () =>
+      (get(world, 'body:planet-404').children[0] as Mesh).material as MeshToonMaterial
+    world.place({ ...near, dt: 1.2, outside: true })
+    expect(ball().color.r).toBeCloseTo(0.5, 1)
+    world.place({ ...near, dt: 5, outside: true })
+    expect(ball().color.r).toBe(1)
+    world.place(near)
+    world.place({ ...near, reduced: true, outside: true })
+    expect(ball().color.r).toBe(1)
+    world.dispose()
+  })
+
+  test('the ship can’t fly through it; the flag looks at the sun', () => {
+    const world = build()
+    const { planet } = world.places
+    expect(world.colliders.some((c) => c.x === planet.x && c.radius === planet.radius)).toBe(true)
+    world.place({ ...near, outside: true })
+    world.root.updateMatrixWorld(true)
+    const front = new Vector3(0, 0, 1).transformDirection(get(world, 'planet-404').matrixWorld)
+    expect(front.dot(new Vector3(-planet.x, 0, -planet.z).normalize())).toBeCloseTo(1)
+    world.dispose()
   })
 })
 

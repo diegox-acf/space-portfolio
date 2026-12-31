@@ -86,6 +86,7 @@ import { startGate } from './sound/gate.ts'
 import { HeroMute } from './sound/mute-button.tsx'
 import { tellRound } from './sound/round.ts'
 import { groundFor, stepTurn, TRAVEL, turnPose } from './turn.ts'
+import { PLANET_404, PLANET_NAME } from '../lib/planet-404.ts'
 import { createWarpPainter } from './warp/painter.ts'
 import { warpShared } from './warp/state.ts'
 
@@ -761,6 +762,10 @@ function WarpDriver({
     painter.current = paint
     const store = journeyStore()
     let run: WarpRun | null = null
+    // A warp has the canvas to itself.
+    warpShared.stretch = (...how) => {
+      if (!run) paint?.stretch(...how)
+    }
     let unregister: (() => void) | null = null
 
     const finish = () => {
@@ -844,6 +849,7 @@ function WarpDriver({
     return () => {
       unsubscribe()
       finish()
+      warpShared.stretch = () => {}
       painter.current = null
     }
   }, [canvas, get, ready, stage])
@@ -964,7 +970,7 @@ const coarsePointer = () => window.matchMedia(COARSE).matches
 const SYSTEM_TIMEOUT = 15_000
 
 const NAMES = new Map(destinations.map((d) => [d.id, d.name]))
-const nameOf = (id: string) => NAMES.get(id) ?? id
+const nameOf = (id: string) => (id === PLANET_404 ? PLANET_NAME : (NAMES.get(id) ?? id))
 const landSays = () => (coarsePointer() ? 'Tap Land.' : 'Press E to land.')
 
 /** The trip to the black hole and back (feature 006, trip.md › Announcements). */

@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest'
+import { PLANET_404 } from '../../src/lib/planet-404.ts'
 import {
   settle,
   skyHome,
@@ -36,6 +37,25 @@ describe('the address follows the journey', () => {
       'replace',
     ],
   ])('rule %s', (_name, state, change) => {
+    expect(settle(state)).toBe(change)
+  })
+
+  // Feature 011, planet.md P1 and P2.
+  test.each<[string, Settled, ReturnType<typeof settle>]>([
+    ['landed on it, /system stays', at({ phase: 'landed', at: PLANET_404 }), 'none'],
+    ['on the way from a card, its address goes', at({ path: A, wanted: PLANET_404 }), 'replace'],
+    [
+      'the same, opened from the flight',
+      at({ path: A, wanted: PLANET_404, openedFromFlight: true }),
+      'back',
+    ],
+    [
+      'landed on it, still at a card’s address',
+      at({ phase: 'landed', at: PLANET_404, path: A }),
+      'replace',
+    ],
+    ['while the camera goes down', at({ phase: 'landing', at: PLANET_404, path: A }), 'none'],
+  ])('Planet 404: %s', (_name, state, change) => {
     expect(settle(state)).toBe(change)
   })
 

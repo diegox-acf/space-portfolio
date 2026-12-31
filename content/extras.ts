@@ -35,5 +35,6 @@ export const extras: Extra[] = [
     date: '[2023-06]',
     link: '[Article URL]',
     summary: '[What it argues.]',
+    signal: true,
   },
 ]

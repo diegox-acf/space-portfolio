@@ -2,7 +2,7 @@
 
 Phase 1 of [plan.md](./plan.md). Reasons are in [research.md](./research.md).
 
-## The planet (`src/lib/planet-404.ts`, `system/layout.ts` › `planet404`)
+## The planet (`src/lib/planet-404.ts`, `src/lib/planet-404-ground.ts`, `system/layout.ts` › `planet404`)
 
 Cited as `Planet`.
 
@@ -38,7 +38,7 @@ Cited as `Journey`.
 
 **Rules**
 
-- `outside` is `null` in the hero, the sky and the void, and after `returnToHero`, `swapped` and `reset`. Parking keeps it, as it keeps the ship's place.
+- `outside` is `null` in the hero, the sky and the void, and after `reset`. On the way there it goes at `swapped`, once the picture is covered: until then the planet stays in view. Parking keeps it, as it keeps the ship's place.
 - With `outside` `lost`, `enterRange` ignores the planet.
 - A reload never restores `outside`: the flight starts beside Earth.
 
@@ -46,7 +46,7 @@ Cited as `Journey`.
 
 Cited as `Way`.
 
-`{ held: number, idle: number, since: number }`: seconds on course, seconds without thrust, and seconds since the edge let go. Not in a store: the scene keeps it, and the time stands still with the flight. Steps in [contracts/way-through.md](./contracts/way-through.md).
+`{ held: number, idle: number, since: number | null }`: seconds on course, seconds without thrust, and seconds since the edge let go (`null` when that isn't just now). Not in a store: the scene keeps it, and the time stands still with the flight. Steps in [contracts/way-through.md](./contracts/way-through.md).
 
 ## Found (`src/state/found-404.ts`)
 
@@ -68,7 +68,7 @@ Cited as `Found`.
 
 ## Tokens (`tokens/motion.json`)
 
-Group `planet404`:
+Group `planet404`, in a generated file of its own (`tokens/generated/planet-404.ts`): every page downloads the shared one.
 
 | Token | Value |
 |---|---|
@@ -79,7 +79,6 @@ Group `planet404`:
 | `slowFrom`, `slowTo`, `slow` | 96, 103, 1.5: the edge's pull while held |
 | `through` | 4: the top speed during `pass` |
 | `lampFrom`, `lampTo` | 70, 85 |
+| `lamp` | 7.5 px across, and 9 px on a phone |
 | `say` | 0.3 s before the words show |
 | `grace` | 1 s: how long the count stands still without thrust (D-157) |
-
-`touch.lamp`: 7.5 px, and 9 px on a phone.

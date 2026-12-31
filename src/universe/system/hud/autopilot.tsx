@@ -7,8 +7,11 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import type { DestinationEntry, DestinationGroup } from '../../../lib/destinations.ts'
 
-/** A place to land at, or tonight's sky, which is on the hill (feature 009, K11). */
-export type MenuEntry = Omit<DestinationEntry, 'group'> & { group: DestinationGroup | 'Sky' }
+/** A place to land at, tonight's sky, which is on the hill (feature 009, K11), or Planet 404. */
+export type MenuEntry = Omit<DestinationEntry, 'group'> & {
+  group: DestinationGroup | 'Sky' | typeof OFF_THE_MAP
+}
+const OFF_THE_MAP = 'Off the map'
 
 export interface AutopilotMenuProps {
   open: boolean
@@ -171,8 +174,18 @@ export function AutopilotMenu({
         {items.map((item, top) => {
           const current = focus.sub === null && focus.top === top
           if (item.kind === 'leaf') {
+            const apart = item.entry.group === OFF_THE_MAP
             return (
-              <li role="none" key={item.entry.id}>
+              <li
+                role={apart ? 'group' : 'none'}
+                aria-label={apart ? OFF_THE_MAP : undefined}
+                key={item.entry.id}
+              >
+                {apart && (
+                  <span className="autopilot-apart" aria-hidden="true">
+                    {OFF_THE_MAP}
+                  </span>
+                )}
                 <button
                   type="button"
                   role="menuitem"

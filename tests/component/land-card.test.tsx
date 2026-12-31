@@ -1,9 +1,16 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { offCv } from '../../content/off-cv.ts'
 import { devNull, nowItems, nowUpdatedAt, projects, roles } from '../../content/index.ts'
 import { resetSound, soundMuted } from '../../src/state/sound.ts'
+import { PLANET_404 } from '../../src/lib/planet-404.ts'
+import { isFound, resetFound } from '../../src/state/found-404.ts'
+import { announce } from '../../src/ui/announcer.tsx'
+import { LostFound } from '../../src/universe/system/card/lost-found.tsx'
 import { LandCard, type LandCardProps } from '../../src/universe/system/card/land-card.tsx'
+
+vi.mock('../../src/ui/announcer.tsx', () => ({ announce: vi.fn() }))
 
 // contracts/landing-dom.md › The card, › Focus; FR-022 to FR-025.
 afterEach(() => cleanup())
@@ -194,5 +201,71 @@ describe('M (feature 010, D-149)', () => {
     expect(fireEvent.keyDown(document.getElementById('land-title')!, { key: 'm' })).toBe(false)
     expect(soundMuted()).toBe(true)
     vi.unstubAllGlobals()
+  })
+})
+
+describe('Lost & found, on Planet 404 (feature 011, planet.md › The card)', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    resetFound()
+    vi.mocked(announce).mockClear()
+    vi.useFakeTimers()
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+    localStorage.clear()
+  })
+
+  test('every fact, the patch, both files and the command', () => {
+    show({ id: PLANET_404 })
+    const dialog = screen.getByRole('dialog', { name: 'Lost & found' })
+    expect(within(dialog).getByText('Planet 404')).toHaveClass('kicker')
+    expect(
+      within(dialog)
+        .getAllByRole('term')
+        .map((el) => el.textContent),
+    ).toEqual(offCv.map((fact) => fact.label))
+    expect(
+      within(dialog)
+        .getAllByRole('definition')
+        .map((el) => el.textContent),
+    ).toEqual(offCv.map((fact) => fact.text))
+    for (const kind of ['SVG', 'PNG']) {
+      const link = within(dialog).getByRole('link', { name: `Download the patch as ${kind}` })
+      expect(link).toHaveAttribute('href', `/planet-404-patch.${kind.toLowerCase()}`)
+      expect(link).toHaveAttribute('download')
+    }
+    expect(dialog).toHaveTextContent('type whoami --really in the terminal')
+  })
+
+  test('without facts it says so', () => {
+    render(<LostFound titleId="t" facts={[]} />)
+    expect(screen.getByText('Nobody has handed anything in yet.')).toBeVisible()
+    expect(screen.queryByRole('term')).toBeNull()
+  })
+
+  test('Take off is alone in the footer, and a download opens no page', () => {
+    const { container, props } = show({ id: PLANET_404 })
+    const footer = container.querySelector<HTMLElement>('.land-actions')!
+    expect(footer.querySelectorAll('button, a')).toHaveLength(1)
+    expect(within(footer).getByRole('button', { name: 'Take off' })).toBeVisible()
+    const link = screen.getByRole('link', { name: 'Download the patch as SVG' })
+    link.addEventListener('click', (event) => event.preventDefault())
+    fireEvent.click(link)
+    expect(props.onLink).not.toHaveBeenCalled()
+  })
+
+  test('opening it finds the planet, and says so once, after the title', () => {
+    show({ id: PLANET_404 })
+    expect(isFound()).toBe(true)
+    expect(announce).not.toHaveBeenCalled()
+    vi.runAllTimers()
+    expect(announce).toHaveBeenCalledExactlyOnceWith(
+      'Planet 404 found. Its patch is in the corner now.',
+    )
+    cleanup()
+    show({ id: PLANET_404 })
+    vi.runAllTimers()
+    expect(announce).toHaveBeenCalledOnce()
   })
 })

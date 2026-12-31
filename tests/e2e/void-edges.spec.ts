@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
 import { WAY_OUT } from '../../src/universe/logic/area.ts'
-import { expectAirborne, flyPaused, landAt, stepUntilAttr } from './support/flight.ts'
+import { expectAirborne, face, flyPaused, landAt, stepUntilAttr } from './support/flight.ts'
 import { lastBlock, open, run } from './support/terminal.ts'
 import { expect, flightHud, test } from './support/universe.ts'
 
@@ -58,19 +58,7 @@ test('at 320 px the prompts and the warning fit', async ({ page, three }) => {
 
   // Away from the hole, to the offer of the way home, and back into the trap.
   await page.locator('#flight-area').focus()
-  const face = async (heading: () => number) => {
-    for (let i = 0; i < 60; i++) {
-      const off = heading() - (await three.transform('ship'))!.heading
-      const turn = Math.atan2(Math.sin(off), Math.cos(off))
-      if (Math.abs(turn) < 0.12) return
-      const key = turn > 0 ? 'a' : 'd'
-      await page.keyboard.down(key)
-      await page.clock.runFor(Math.abs(turn) > 0.6 ? 200 : 50)
-      await page.keyboard.up(key)
-    }
-    throw new Error('The ship never faced that way')
-  }
-  await face(() => WAY_OUT.void)
+  await face(page, three, () => WAY_OUT.void)
   await page.keyboard.down('w')
   const offer = page.locator('.land-prompt[data-offer="home"]')
   for (let i = 0; i < 80 && !(await offer.count()); i++) await page.clock.runFor(100)
@@ -79,7 +67,7 @@ test('at 320 px the prompts and the warning fit', async ({ page, three }) => {
   await fits(page, '.land-prompt')
 
   const { x, z } = (await three.transform('ship'))!
-  await face(() => Math.atan2(x, z))
+  await face(page, three, () => Math.atan2(x, z))
   await page.keyboard.down('w')
   await stepUntilAttr(page, 'data-falling', '')
   await page.keyboard.up('w')

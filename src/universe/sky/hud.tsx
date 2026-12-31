@@ -11,7 +11,7 @@ import { useTerminalButton } from '../../plain/terminal-button.tsx'
 import { useJourney } from '../../state/journey-store.ts'
 import { hear } from '../../state/sound.ts'
 import { terminalStore } from '../../state/terminal-store.ts'
-import { MissionPatch } from '../../ui/mission-patch.tsx'
+import { CornerPatch } from '../../ui/patch-404.tsx'
 import { follow, placeDome } from '../observatory/way-in.ts'
 import { MuteButton, muteByKey } from '../sound/mute-button.tsx'
 import { keyOnSky, watchHand } from './look.ts'
@@ -61,7 +61,7 @@ export function SkyHud({ onBack, onPlain }: SkyHudProps) {
     <div className="sky-hud" data-entry={SKY_SCREEN_MARKER} data-journey={phase}>
       <div className="flight-bar">
         <button type="button" className="flight-home" onClick={onBack}>
-          <MissionPatch size="small" />
+          <CornerPatch />
           <span className="flight-home-name">{profile.nickname}</span>
           <span className="sr-only">Observatory</span>
         </button>

@@ -210,7 +210,7 @@ describe('with real content: every optional field, or none', () => {
     const only = [...head, ...kickers]
     for (const link of [undefined, 'https://example.com']) {
       const e = link ? { ...experiment, link } : experiment
-      const x = link ? { ...extra, link } : extra
+      const x: Extra = link ? { ...extra, link, signal: true } : extra
       await compare(whole(experimentText(e)), <ExperimentCard experiment={e} form="full" />, only)
       await compare(whole(extraText(x)), <ExtraCard extra={x} form="full" />, only)
     }

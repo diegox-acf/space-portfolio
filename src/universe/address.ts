@@ -18,6 +18,7 @@ import {
 import { modeStore } from '../state/mode-store.ts'
 import { SKY } from '../state/start-decision.ts'
 import { destinationPaths } from '../lib/destinations.ts'
+import { PLANET_404 } from '../lib/planet-404.ts'
 import { experiments, extras, projects } from '../../content/index.ts'
 import { settle, skyHome, skyLed } from './logic/address.ts'
 import { warpShared } from './warp/state.ts'
@@ -164,8 +165,8 @@ export function useAddress(): Address {
           return
         if (state.phase === 'parked' || state.phase === 'returning') route.current.queued = null
         // The page is ready behind the card by the time it opens.
-        if (state.phase === 'landing' && previous.phase !== 'landing' && state.at)
-          routerRef.current.prefetch(state.at)
+        const lands = state.phase === 'landing' && previous.phase !== 'landing'
+        if (lands && state.at && state.at !== PLANET_404) routerRef.current.prefetch(state.at)
         follow()
       }),
     [follow],
@@ -351,7 +352,8 @@ export function useAddress(): Address {
         if (journey.phase === 'parked') {
           // Reached by a link, the entry before this one isn't the hero.
           if (!popped) state.backIsHero = false
-          journey.unpark({ closing: true })
+          // Back to Planet 404's card, which has this address too, opens it as it was.
+          journey.unpark({ closing: !(popped && journey.at === PLANET_404) })
         } else if (atPlace(journey.phase)) {
           // Also when it was on its way to another place.
           journey.want(null)
