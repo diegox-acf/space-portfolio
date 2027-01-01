@@ -51,7 +51,7 @@ const WHITE = new Color(1, 1, 1)
 const GROW_EASE = 17
 
 /** The lamp of Planet 404 isn't seen from here. */
-const NOT_SEEN: LampFrom = { distance: 0, border: false }
+const NOT_SEEN: LampFrom = { distance: 0, toPlanet: Infinity, border: false }
 
 export interface SystemWorld {
   root: Group

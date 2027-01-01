@@ -35,8 +35,8 @@ const THIN = 0.02
 const FLAG = { x: 0.42, y: 1.42, z: 0.3, turn: -0.42, scale: 0.95 }
 const POLE = { radius: 0.028, height: 0.95, middle: 0.45, lamp: 0.97 }
 const CLOTH = { width: 0.52, height: 0.34, thick: 0.012, x: 0.28, y: 0.76 }
-/** Seconds it takes to come out of the dark. */
-const DAWN = planet404Motion.pass
+/** On the way to it only the lamp shows; the planet comes out of the dark between these (D-159). */
+const { dawnFrom, dawnTo } = planet404Motion
 
 /** "404" in cells, five by seven a numeral. */
 const FOUR = ['...#.', '..##.', '.#.#.', '#..#.', '#####', '...#.', '...#.']
@@ -208,8 +208,7 @@ export function createPlanet404(): Planet404 {
   const out = new Color(palette.ink)
   const inset = new Vector2()
   const eye = new Vector3()
-  /** 0 in the dark, 1 in daylight. */
-  let day = 0
+  const pin = new Vector2()
   const u = light.uniforms as Record<
     'colour' | 'shows' | 'room' | 'size' | 'unit' | 'inset',
     { value: unknown }
@@ -226,27 +225,30 @@ export function createPlanet404(): Planet404 {
         Math.max(LEAST, 1 - (BORDER[phone ? 'phone' : 'laptop'] * 2) / height),
       )
     },
-    tick: ({ dt, time, reduced, camera, outside, lampFrom, swell }) => {
-      ground.visible = outside
-      if (outside) {
+    tick: ({ time, reduced, camera, outside, lampFrom, swell }) => {
+      // 0 in the dark, 1 in daylight.
+      const day = outside ? daylight(lampFrom.toPlanet) : 0
+      ground.visible = day > 0
+      if (day > 0) {
         object.worldToLocal(eye.copy(camera.position))
         banner.rotation.y = Math.atan2(eye.x - FLAG.x, eye.z - FLAG.z)
       }
-      if (!outside) day = 0
-      else if (day < 1) day = reduced ? 1 : Math.min(1, day + dt / DAWN)
       skin.color.setScalar(day)
       paint.color.setScalar(day)
       object.scale.setScalar(swell.get(PLANET_404) ?? 1)
 
       const on = reduced || lampLit(time)
       const shows = outside ? 1 : lampShows(lampFrom.distance)
-      // Out there it is an object, dark when it is out; from here, only a light.
-      lamp.visible = shows > 0 && (on || outside)
+      // Beside the planet it is an object, dark when it is out; from afar, only a light.
+      lamp.visible = shows > 0 && (on || day > 0)
       u.colour.value = on ? lit : out
       u.shows.value = shows
-      u.room.value = reduced && !outside ? RING : 1
-      u.inset.value = lampFrom.border && !outside ? inset : NO_BORDER
+      u.room.value = reduced && day === 0 ? RING : 1
+      // As the planet comes, the lamp moves out to the picture's very edge, where its pole then enters.
+      u.inset.value = lampFrom.border ? pin.copy(inset).lerp(EDGE, day) : NO_BORDER
     },
   }
 }
 const NO_BORDER = new Vector2()
+const EDGE = new Vector2(1, 1)
+const daylight = (away: number) => Math.min(1, Math.max(0, (dawnFrom - away) / (dawnFrom - dawnTo)))

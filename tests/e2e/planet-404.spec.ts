@@ -137,11 +137,16 @@ test('through the edge, the card, both files, and back inside (3, 6, 7, 8)', asy
   await stepUntilAttr(page, 'data-outside', 'through')
   await expect(page.locator('#announcer')).toHaveText('Leaving the heliopause')
   await expect(words(page).locator('i')).toHaveCount(0)
+  // A long way in the dark, after the lamp: no planet and no name yet (D-159).
+  const label = page.locator(`.flight-label[data-dest="${PLANET}"]`)
+  await page.clock.runFor(3000)
+  await expect(label).toHaveCount(0)
+  expect((await three.transform('body:planet-404'))!.visible).toBe(false)
   // Straight on, the prompt of a place like any other.
   await stepUntilAttr(page, 'data-in-range', PLANET)
   await page.keyboard.up('w')
   await expect(words(page)).toHaveCount(0)
-  await expect(page.locator(`.flight-label[data-dest="${PLANET}"]`)).toBeVisible()
+  await expect(label).toBeVisible()
   await expect(corner(page)).toHaveCount(0)
 
   await page.locator('#flight-area').press('e')

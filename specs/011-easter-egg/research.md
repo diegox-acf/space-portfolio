@@ -15,6 +15,8 @@ Phase 0 of [plan.md](./plan.md). Each entry: decision, why, what else was looked
 
 **Looked at**: 380 AU, the orbit's semi-major axis (116.5 units, too close to the edge for the reveal); longitude 61° from the older 2016 prediction; a third area like the black hole's (a warp and a second origin for a body that fits on the scale as it is).
 
+> **Changed by D-159 (2026-12-31):** Diego wanted a longer flight. The direction stays; the distance is 220 units, and the map's scale ends at the edge.
+
 ## R2: The three seconds
 
 **Decision**: a pure module, `logic/heliopause.ts`, steps beside `stepFlight`. The rule and its numbers are in [contracts/way-through.md](./contracts/way-through.md). In short: the count starts only **inside** the edge, on course for the lamp and under power; while it runs, the edge neither turns nor stops the ship but holds it back; after 3 s it lets go.
@@ -37,6 +39,8 @@ What is left is a ship that really does fly straight at the lamp for three secon
 ## R3: Beyond the edge
 
 **Decision**: no new area. The journey gets one field, `outside`: `null`, `'through'` or `'lost'` (R8). While it is set, the flight's edges are centred on the planet (soft at 22 units, hard at 27). Back within 100 units of the sun it is `null` again, with nothing to hold the ship up.
+
+> **Changed by D-159:** the edges are a lane from the edge to the planet, and the planet is dark until the ship is within 80 units of it.
 
 **Why**: `stepFlight` already takes its edges as an argument; it only needs a centre. The planet is at its true place, so autopilot flights, the camera and the light work as they are.
 

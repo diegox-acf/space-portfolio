@@ -10,7 +10,7 @@ The planet goes to Planet Nine's predicted place, just outside the edge we alrea
 
 | Question | Choice | Why |
 |---|---|---|
-| Where it is ([R1](./research.md)) | 44° ecliptic longitude, 460 AU: 119 units out, 1.5 in radius (**D-153**) | The published orbit's far end, on the site's own scales; opposite enough to the black hole |
+| Where it is ([R1](./research.md)) | 44° ecliptic longitude, 220 units out since D-159 (119 before), 1.5 in radius (**D-153**) | The published orbit's far end, on the site's own scales; opposite enough to the black hole |
 | How the edge opens ([R2](./research.md), [R3](./research.md)) | The count starts only inside the edge, pointing at the lamp under power (**D-154**) | Tried in 36 directions against the real flight code. The simpler rule let ships through by chance |
 | What the lamp is ([R4](./research.md)) | One point of constant size, from 70 units out (**D-154**) | Seen past the Kuiper belt, not from Earth |
 | The stars ([R5](./research.md)) | The launch's streak painter, streaks only | It exists; G2 was drawn after it |

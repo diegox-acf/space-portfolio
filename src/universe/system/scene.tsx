@@ -61,6 +61,7 @@ import {
   letGo,
   PLANET,
   stepSince,
+  toPlanet,
   type LeavingView,
 } from '../logic/heliopause.ts'
 import {
@@ -217,8 +218,8 @@ export function SystemScene({ tier, stage, labels, ink, onDrawn }: SystemScenePr
       let stretching = false
       /** Reduced motion: the way through is a short fade, unless the autopilot's own cut covers it. */
       let fades = false
-      const lampFrom = { distance: 0, border: false }
-      /** Past the edge, as the visitor sees it: under the fade the planet comes at its darkest. */
+      const lampFrom = { distance: 0, toPlanet: Infinity, border: false }
+      /** Out there, and close enough for the planet to show and have its name (D-159). */
       let beyondNow = false
       const newest = world.destinations.find((d) => d.kind === 'mission')?.id ?? null
       const newestKind = `${named.find((d) => d.id === newest)?.label ?? ''} · newest`
@@ -638,15 +639,16 @@ export function SystemScene({ tier, stage, labels, ink, onDrawn }: SystemScenePr
           context.dt = dt
           context.time = time
           context.reduced = reduced
-          const covering =
-            reduced && fades && way.since !== null && way.since * 2000 < motion.duration.reduced
-          beyondNow = area === 'system' && journey.outside !== null && !covering
-          if (beyondNow) name404()
-          context.outside = beyondNow
+          context.outside = area === 'system' && journey.outside !== null
           lampFrom.distance = fromSun(flight)
+          lampFrom.toPlanet = toPlanet(flight)
+          beyondNow = context.outside && lampFrom.toPlanet < planet404Motion.dawnFrom
+          if (beyondNow) name404()
           // Often outside the picture while the ship heads its way (D-154): the usual camera looks down.
           lampFrom.border =
+            !landed &&
             lampFrom.distance > planet404Motion.lampFrom &&
+            lampFrom.toPlanet > PLANET.reach * 2 &&
             Math.cos(facing(PLANET.x, PLANET.z) - flight.heading) > 0
           world.place(context)
           // From the print-in on: a visitor who stays on the page leaves a paused flight where it was.

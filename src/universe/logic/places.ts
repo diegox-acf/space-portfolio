@@ -83,12 +83,12 @@ export function earthSpin(planetDate: number, localDate: number): number {
   return heliocentric('earth', planetDate, polar).longitude + Math.PI - (12 - hours) * 15 * RAD
 }
 
-/** Where Planet 404 stands (D-153). */
+/** Where Planet 404 stands (D-153, D-159). */
 export function planet404Place(): Placed {
-  const { longitude, au } = LAYOUT.planet404
+  const { longitude, distance } = LAYOUT.planet404
   const { id, radius, reach } = planet404()
   const place = { id, x: 0, y: 0, z: 0, radius, reach, landable: true, inside: 0 }
-  return onPlane(longitude * RAD, distanceFromSun(au), place)
+  return onPlane(longitude * RAD, distance, place)
 }
 
 const C = LAYOUT.comet

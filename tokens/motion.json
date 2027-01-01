@@ -103,6 +103,7 @@
     "speed": 22,
     "min": 2,
     "max": 3,
+    "farSpeed": 60,
     "arriveScale": 1.5,
     "arrivePad": 1.6,
     "sunClear": 9,
@@ -285,8 +286,8 @@
       [1.9, 1]
     ],
     "from": 88,
-    "near": 45,
-    "aim": 0.15,
+    "aside": 40,
+    "aim": 0.1,
     "keep": 0.3,
     "hold": 3,
     "grace": 1,
@@ -299,6 +300,8 @@
     "lampTo": 85,
     "lamp": { "laptop": 7.5, "phone": 9 },
     "say": 0.3,
-    "announce": 1.5
+    "announce": 1.5,
+    "dawnFrom": 80,
+    "dawnTo": 60
   }
 }

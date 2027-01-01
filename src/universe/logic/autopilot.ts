@@ -19,7 +19,7 @@ export interface AutopilotRun {
   ez: number
   /** Progress 0…1. */
   t: number
-  /** Seconds, between `autopilot.min` and `autopilot.max`. */
+  /** Seconds, from `autopilot.min` to `autopilot.max`; more for a very long way. */
   duration: number
   /** Speed along the path now, for the camera and the exhaust. */
   speed: number
@@ -146,7 +146,8 @@ export function planAutopilot(
     aim(best)
   } else aim(0)
   const len = Math.hypot(run.ex - run.p0x, run.ez - run.p0z)
-  run.duration = Math.max(A.min, Math.min(A.max, len / A.speed))
+  // Planet 404 is farther than any two places of the system: longer, or it would be a blur (D-159).
+  run.duration = Math.max(A.min, Math.min(A.max, len / A.speed), len / A.farSpeed)
   return run
 }
 

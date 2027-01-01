@@ -1006,6 +1006,13 @@ Study pages referenced below live in [explorations/](explorations/).
 - **Why:** opening the terminal lets go of the held keys, and turning a phone can end the finger's hold. Without this second the count would always start again.
 - **A ship nobody flies still never gets through:** the count doesn't grow in that second.
 
-**D-158 · Two changes from building Planet 404** · 2026-12-31 · Proposed while building feature 011; waiting for Diego's word at the preview (T028)
+**D-158 · Two changes from building Planet 404** · 2026-12-31 · Found while building feature 011; approved by Diego on the preview (T028)
 - **The lamp at the picture's border in every camera,** not only the top-down one (D-154). The usual camera looks down as well, so the lamp was above the picture there, and a first-time visitor would never have seen it.
 - **The mission craft stay drawn beyond the edge** (D-153). They share one object with the probes, and the probe with the hint stands close to the edge: it would vanish beside the ship. The station and the satellites step aside as decided.
+
+**D-159 · Planet 404 is a long flight past the edge** · 2026-12-31 · Diego on the preview (T028): finding it was easy, and the planet should be much farther from the solar system; changes D-153 and D-154
+- **The place:** the same direction, 220 units out instead of 119. The map's log scale ends at the edge, the heliopause; past it the distance only says "far". From the edge it takes about 8 seconds, 6 with boost.
+- **On the way** only the lamp shows, still 4 · 0 · 4 and at the picture's border when it lies outside. The planet comes out of the dark, with its name, between 80 and 60 units from it.
+- **The lane:** out there the ship is held in a wide lane from the edge to the planet, 46 units to each side at the edge and 22 at the planet. Outside it the ship is turned back to it.
+- **A tighter aim:** the count starts within 0.1 rad of the lamp instead of 0.15. The lamp's direction changes less from far away, so more ships would have got through by chance. The edge opens after three seconds, and not before the ship is at it.
+- **The autopilot** takes up to 5 seconds for this way, more than the 3 of any other.

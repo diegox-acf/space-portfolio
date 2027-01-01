@@ -14,9 +14,6 @@ const F = motion.flight
 /** The planet, whose lamp is what the ship aims for. */
 export const PLANET: Readonly<Placed> = planet404Place()
 
-const { edge, edgeSoft, edgeHard } = LAYOUT.planet404
-/** Out there the ship has the planet's own edges. */
-const AROUND: Edges = { edge, edgeSoft, edgeHard, x: PLANET.x, z: PLANET.z }
 const NONE: Edges = { edge: Infinity, edgeSoft: 1, edgeHard: Infinity }
 
 export interface Way {
@@ -61,7 +58,7 @@ function onCourse(way: Way, s: FlightState, seconds: number): boolean {
   if (way.held === 0) {
     // A ship that the edge is already turning can't start.
     if (!pushing || s.speed <= 0 || off >= P.aim) return false
-    if (out <= P.from || out >= LAYOUT.edge || Math.hypot(dx, dz) >= P.near) return false
+    if (out <= P.from || out >= LAYOUT.edge || asideOf(s) >= P.aside) return false
   } else if (off >= P.keep || out <= P.from) return false
   way.idle = pushing ? 0 : way.idle + seconds
   if (way.idle > P.grace) return false
@@ -69,27 +66,33 @@ function onCourse(way: Way, s: FlightState, seconds: number): boolean {
   return true
 }
 
-const turning = { edge: 0, edgeSoft: 0, edgeHard: 0, x: 0, z: 0 }
+const { edge, edgeSoft, edgeHard, flare } = LAYOUT.planet404
+/** The lane from the edge out to the planet: its direction from the sun, and how long it is. */
+const FAR = fromSun(PLANET)
+const LANE = { x: PLANET.x / FAR, z: PLANET.z / FAR, long: FAR - LAYOUT.edge }
 
+/** How far aside of the line from the sun to the planet a ship is. */
+export const asideOf = (ship: { x: number; z: number }) =>
+  Math.abs(ship.x * LANE.z - ship.z * LANE.x)
+
+export const toPlanet = (ship: { x: number; z: number }) =>
+  Math.hypot(ship.x - PLANET.x, ship.z - PLANET.z)
+
+const lane = { edge: 0, edgeSoft, edgeHard: 0, x: 0, z: 0 }
 /**
- * Where the ship is turned back from: the planet's surroundings, or the edge it came through. Between
- * the two, whichever the ship is heading for; and no edge ever moves it: a hard one starts where it is.
+ * Where the ship is turned back out there: around the nearest point of the lane, which narrows toward
+ * the planet (D-159). No edge ever moves the ship: a hard one starts where it is.
  */
-export function edgesOutside(ship: { x: number; z: number; heading: number }): Readonly<Edges> {
-  const dx = PLANET.x - ship.x
-  const dz = PLANET.z - ship.z
-  const away = Math.hypot(dx, dz)
-  const out = fromSun(ship)
-  const toward = (x: number, z: number) => Math.abs(wrap(Math.atan2(-x, -z) - ship.heading))
-  const home =
-    away > edge && out - LAYOUT.edge < away - edge && toward(-ship.x, -ship.z) < toward(dx, dz)
-  const from = home ? LAYOUT : AROUND
-  turning.edge = from.edge
-  turning.edgeSoft = from.edgeSoft
-  turning.edgeHard = Math.max(from.edgeHard, home ? out : away)
-  turning.x = home ? 0 : PLANET.x
-  turning.z = home ? 0 : PLANET.z
-  return turning
+export function edgesOutside(ship: { x: number; z: number }): Readonly<Edges> {
+  const along = ship.x * LANE.x + ship.z * LANE.z - LAYOUT.edge
+  const at = Math.min(1, Math.max(0, along / LANE.long))
+  const from = LAYOUT.edge + at * LANE.long
+  lane.x = LANE.x * from
+  lane.z = LANE.z * from
+  lane.edge = edge + flare * (1 - at)
+  const off = Math.hypot(ship.x - lane.x, ship.z - lane.z)
+  lane.edgeHard = Math.max(lane.edge + edgeHard - edge, off)
+  return lane
 }
 
 /**
@@ -109,7 +112,7 @@ export function flyNearEdge(
     leaveCourse(way)
     const passing = way.since !== null
     stepSince(way, dt)
-    stepFlight(s, dt, bodies, reduced, passing ? NONE : edgesOutside(s))
+    stepFlight(s, dt, bodies, reduced, edgesOutside(s))
     if (passing) s.speed = Math.min(s.speed, P.through)
     return fromSun(s) < LAYOUT.edge ? 'inside' : null
   }
@@ -123,7 +126,8 @@ export function flyNearEdge(
   const top = s.input.boost ? F.boostMax : F.max
   const k = Math.min(1, Math.max(0, (fromSun(s) - P.slowFrom) / (P.slowTo - P.slowFrom)))
   if (k > 0) s.speed = Math.min(s.speed, top + (P.slow - top) * k)
-  if (way.held < P.hold) return null
+  // Three seconds, and at the edge: a slow ship can be short of it still.
+  if (way.held < P.hold || fromSun(s) <= LAYOUT.edge) return null
   letGo(way)
   return 'passed'
 }

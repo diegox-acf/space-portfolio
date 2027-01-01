@@ -291,7 +291,7 @@ export interface Tokens {
       /** The lamp's rhythm, 4 · 0 · 4: [seconds, 1 lit or 0 dark]. */
       beats: number[][]
       from: number
-      near: number
+      aside: number
       aim: number
       keep: number
       hold: number
@@ -299,6 +299,8 @@ export interface Tokens {
       grace: number
       pass: number
       announce: number
+      dawnFrom: number
+      dawnTo: number
       slowFrom: number
       slowTo: number
       slow: number

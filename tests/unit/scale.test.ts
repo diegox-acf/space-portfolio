@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { AU_RANGE, ELEMENTS, type PlanetId } from '../../src/sky/ephemeris.ts'
+import { LAYOUT } from '../../src/universe/system/layout.ts'
 import { bodySize, distanceFromSun, MOON_SIZE, moonSize } from '../../src/universe/logic/scale.ts'
 
 // data-model.md › Body, world-3d.md › Layout: one rule for distance, one for size (FR-002).
@@ -19,8 +20,8 @@ describe('distanceFromSun', () => {
   })
 })
 
-test('Planet 404 stands at 119.2 units, outside the edge (D-153)', () => {
-  expect(distanceFromSun(460)).toBeCloseTo(119.2, 1)
+test('the edge is the heliopause, 120 AU out (D-153)', () => {
+  expect(distanceFromSun(120)).toBeCloseTo(LAYOUT.edge, 0)
 })
 
 describe('bodySize', () => {

@@ -9,9 +9,9 @@ Cited as `Planet`.
 | Name | Value | From |
 |---|---|---|
 | `id` | `.planet-404` | R6 |
-| `longitude`, `au` | 44°, 460 (119.2 units) | R1 |
+| `longitude`, `distance` | 44°, 220 units | R1, D-159 |
 | `radius` | 1.5 | study |
-| `edge`, `edgeSoft`, `edgeHard` | 22, 5, 27, from the planet's centre | R3 |
+| `edge`, `edgeSoft`, `edgeHard`, `flare` | 22, 5, 27 to each side of the lane at the planet; 24 more at the edge | R3, D-159 |
 | `patches` | `{ lat, lon, size, colour }[]`: 9 `horizon`, 7 `teal`, two scalloped `cream` caps on `muted` | study, P3 |
 | Flag | at (0.42, 1.42, 0.3), scale 0.95, turned −0.42; lamp 0.97 up the pole | study |
 
@@ -73,8 +73,10 @@ Group `planet404`, in a generated file of its own (`tokens/generated/planet-404.
 | Token | Value |
 |---|---|
 | `beats` | The study's list: 0.9 s lit; four times 0.36 dark, 0.36 lit; 0.35 lit; 1.7 dark; 0.7 lit; four times again; 1.9 lit. 11.31 s in all |
-| `from`, `near` | 88 units from the sun; 45 from the lamp |
-| `aim`, `keep` | 0.15 rad to start, 0.3 to go on |
+| `from`, `aside` | 88 units from the sun; at most 40 aside of the line from the sun to the planet |
+| `aim`, `keep` | 0.1 rad to start, 0.3 to go on |
+| `dawnFrom`, `dawnTo` | 80 and 60 units from the planet: it comes out of the dark, and has its name from 80 |
+| `announce` | 1.5 s: the find is announced after the card's title |
 | `hold`, `pass` | 3 s, 2.4 s |
 | `slowFrom`, `slowTo`, `slow` | 96, 103, 1.5: the edge's pull while held |
 | `through` | 4: the top speed during `pass` |

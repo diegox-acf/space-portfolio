@@ -87,16 +87,17 @@ describe('Planet 404 (feature 011, D-153, D-155)', () => {
     expect(planet.reach).toBeCloseTo(5, 1)
   })
 
-  test('it stands still, 44° along the ecliptic, just outside the edge', () => {
+  test('it stands still, 44° along the ecliptic, far past the edge (D-159)', () => {
     for (const date of DATES) {
       const { x, z } = placesOn(date).planet
-      expect(Math.hypot(x, z)).toBeCloseTo(119.2, 1)
+      expect(Math.hypot(x, z)).toBeCloseTo(220)
       expect((Math.atan2(-z, x) * 180) / Math.PI).toBeCloseTo(44)
     }
-    const { edge, edgeHard } = LAYOUT
+    const { edgeHard } = LAYOUT
     expect(Math.hypot(planet.x, planet.z) - planet.radius - planet.reach).toBeGreaterThan(edgeHard)
-    // The way in and the planet's own surroundings meet.
-    expect(Math.hypot(planet.x, planet.z) - LAYOUT.planet404.edge).toBeLessThan(edge)
+    // Inside the far stars, which begin at 320.
+    const { distance, edgeHard: around } = LAYOUT.planet404
+    expect(distance + around).toBeLessThan(320)
   })
 
   test('the probe that heard the signal is the nearest one, wherever it is in the list', () => {

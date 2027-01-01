@@ -160,6 +160,7 @@ describe('feature 02 motion tokens (data-model.md › New tokens, D-062)', () =>
       speed: 22,
       min: 2,
       max: 3,
+      farSpeed: 60,
       arriveScale: 1.5,
       arrivePad: 1.6,
       sunClear: 9,

@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest'
 import { planet404Motion as P } from '../../tokens/generated/planet-404.ts'
 import { createFlight, wrap, type FlightState } from '../../src/universe/logic/flight.ts'
 import {
+  asideOf,
   createWay,
   crossed,
   DOTS,
@@ -13,6 +14,7 @@ import {
   leavingView,
   letGo,
   PLANET,
+  toPlanet,
   type Way,
 } from '../../src/universe/logic/heliopause.ts'
 import { steerToward } from '../../src/universe/logic/steer.ts'
@@ -20,7 +22,7 @@ import { LAYOUT } from '../../src/universe/system/layout.ts'
 
 // contracts/way-through.md, W1 to W5 and › The ship; SC-001; D-154, D-157.
 const planet = [{ x: PLANET.x, z: PLANET.z, radius: PLANET.radius }]
-const toPlanet = (s: { x: number; z: number }) => Math.hypot(PLANET.x - s.x, PLANET.z - s.z)
+const { edge, edgeHard, flare } = LAYOUT.planet404
 const LAMP = Math.atan2(PLANET.z, PLANET.x)
 
 /** A ship on its way straight out from the sun, at an angle from the lamp's direction. */
@@ -124,12 +126,12 @@ describe('once it is through, it stays through', () => {
   const starts: [number, number, number][] = []
   for (let from = P.from + 0.5; from < LAYOUT.edge; from += 1.5)
     for (let angle = -0.45; angle <= 0.451; angle += 0.05)
-      for (const off of [-0.12, 0, 0.12]) {
+      for (const off of [-0.08, 0, 0.08]) {
         const s = outward(angle, from)
-        if (toPlanet(s) < P.near) starts.push([from, angle, off])
+        if (asideOf(s) < P.aside) starts.push([from, angle, off])
       }
 
-  test('from everywhere a count can start: held thrust never ends up inside again', () => {
+  test('from everywhere a count can start: held thrust leads to the planet, never back first', () => {
     expect(starts.length).toBeGreaterThan(200)
     let passed = 0
     for (const [from, angle, off] of starts) {
@@ -139,17 +141,18 @@ describe('once it is through, it stays through', () => {
       const way = createWay()
       let outside = false
       let last = { x: s.x, z: s.z }
-      for (let t = 0; t < 9; t += 1 / 60) {
+      for (let t = 0; t < 30 && toPlanet(s) > edge; t += 1 / 60) {
         const event = step(way, s, 1 / 60, outside)
-        // Off by the most, the lamp can slip out of the wider aim: turned back, but not let through first.
+        if (outside) expect(asideOf(s)).toBeLessThan(edge + flare + 1)
         if (event === 'inside') throw new Error(`Back inside from ${from}, ${angle}, ${off}`)
         if (event === 'passed') outside = true
         expect(Math.hypot(s.x - last.x, s.z - last.z)).toBeLessThan(1)
         last = { x: s.x, z: s.z }
       }
+      // A little off can slip out of the wider aim: then it isn't let through at all.
       if (!outside) continue
       passed++
-      expect(toPlanet(s)).toBeLessThanOrEqual(LAYOUT.planet404.edgeHard + 1e-6)
+      expect(toPlanet(s)).toBeLessThanOrEqual(edge)
     }
     expect(passed).toBeGreaterThan(starts.length / 2)
   })
@@ -269,24 +272,49 @@ describe('the ship', () => {
     expect(slowest).toBeLessThan(P.slow + 1)
   })
 
-  test('through: slow for a moment, then as usual, inside the planet’s own edge', () => {
-    const { s, way } = counting(2)
-    s.input.boost = true
-    fly(way, s, 3)
-    // Aside, so that the planet isn't in the way.
-    s.heading += 0.9
-    let far = 0
-    let fast = 0
-    for (let t = 0; t < 12; t += 1 / 60) {
-      const passing = way.since !== null && way.since < P.pass - 0.1
-      if (step(way, s, 1 / 60, true) === 'inside') break
-      if (passing) expect(s.speed).toBeLessThan(P.through + 0.5)
-      fast = Math.max(fast, s.speed)
-      far = Math.max(far, toPlanet(s))
+  test('through: slow for a moment, then a long flight, held in the lane (D-159)', () => {
+    for (const aside of [-0.9, 0.9]) {
+      const { s, way } = counting(2)
+      s.input.boost = true
+      fly(way, s, 3)
+      s.heading += aside
+      let fast = 0
+      for (let t = 0; t < 20; t += 1 / 60) {
+        const passing = way.since !== null && way.since < P.pass - 0.1
+        if (step(way, s, 1 / 60, true) === 'inside') break
+        if (passing) expect(s.speed).toBeLessThan(P.through + 0.5)
+        fast = Math.max(fast, s.speed)
+        expect(asideOf(s)).toBeLessThanOrEqual(edgeHard + flare + 1e-9)
+      }
+      expect(fast).toBeGreaterThan(P.through * 1.5)
     }
-    expect(way.since).toBeNull()
-    expect(fast).toBeGreaterThan(P.through * 1.5)
-    expect(far).toBeLessThanOrEqual(LAYOUT.planet404.edgeHard + 1e-9)
+  })
+
+  test('from the edge to the land prompt: about 8 seconds, 6 with boost', () => {
+    for (const [boost, least, most] of [
+      [false, 7.5, 10],
+      [true, 5, 7],
+    ] as const) {
+      const { s, way } = counting(2)
+      s.input.boost = boost
+      for (let t = 0; t < 2 && step(way, s) !== 'passed'; t += 1 / 60);
+      let t = 0
+      for (; t < 40 && toPlanet(s) - PLANET.radius > PLANET.reach; t += 1 / 60) {
+        steerToward(s, PLANET, s.input)
+        step(way, s, 1 / 60, true)
+      }
+      expect(t).toBeGreaterThan(least)
+      expect(t).toBeLessThan(most)
+    }
+  })
+
+  test('the lane is wide at the edge and ends around the planet', () => {
+    const at = (from: number) =>
+      edgesOutside({ x: Math.cos(LAMP) * from, z: Math.sin(LAMP) * from })
+    expect(at(100).edge).toBeCloseTo(edge + flare)
+    expect(at(160).edge).toBeCloseTo(edge + flare / 2)
+    expect(at(220)).toMatchObject({ edge, edgeHard })
+    expect(at(240).x).toBeCloseTo(PLANET.x)
   })
 
   test('home by hand: nothing holds it at the edge, and it says so once', () => {
@@ -294,7 +322,7 @@ describe('the ship', () => {
     const way = createWay()
     let events = 0
     let outside = true
-    for (let t = 0; t < 12; t += 1 / 60) {
+    for (let t = 0; t < 20; t += 1 / 60) {
       steerToward(s, { x: 0, z: 0 }, s.input)
       if (step(way, s, 1 / 60, outside) === 'inside') {
         events++
@@ -305,20 +333,18 @@ describe('the ship', () => {
     expect(fromSun(s)).toBeLessThan(LAYOUT.edge - 5)
   })
 
-  test('handed back by the autopilot far from the planet, the usual edge takes it, with no jump', () => {
-    const a = LAMP + 0.32
-    const s = createFlight(Math.cos(a) * 104, Math.sin(a) * 104)
-    expect(toPlanet(s)).toBeGreaterThan(LAYOUT.planet404.edgeHard)
-    s.heading = Math.atan2(s.x, s.z)
-    expect(edgesOutside(s)).toMatchObject({ edge: LAYOUT.edge, x: 0, z: 0 })
+  test('handed back by the autopilot outside the lane: turned to it, with no jump', () => {
+    const a = LAMP + 0.6
+    const s = createFlight(Math.cos(a) * 110, Math.sin(a) * 110)
+    expect(asideOf(s)).toBeGreaterThan(edgeHard + flare)
     const { x, z } = s
     step(createWay(), s, 1 / 60, true)
     expect(Math.hypot(s.x - x, s.z - z)).toBeLessThan(0.1)
   })
 
   test('an autopilot flight crosses both borders without a count', () => {
-    const inside = { x: PLANET.x * 0.8, z: PLANET.z * 0.8 }
-    const out = { x: PLANET.x * 0.9, z: PLANET.z * 0.9 }
+    const inside = { x: PLANET.x * 0.45, z: PLANET.z * 0.45 }
+    const out = { x: PLANET.x * 0.46, z: PLANET.z * 0.46 }
     expect(crossed(inside, false, true)).toBeNull()
     expect(crossed(out, false, true)).toBe('passed')
     expect(crossed(out, false, false)).toBeNull()

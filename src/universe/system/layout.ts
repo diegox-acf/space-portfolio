@@ -82,10 +82,19 @@ export const LAYOUT = {
     offer: 62,
   },
   /**
-   * Planet 404 at the far point of Planet Nine's predicted orbit (D-153): ecliptic degrees and AU,
-   * just outside the edge. Out there the ship has the planet's own edges, counted from its middle.
+   * Planet 404 in the direction of Planet Nine's predicted far point (D-153), a long flight past the
+   * edge, where the map's scale ends (D-159). Out there the ship is held in a lane from the edge to the
+   * planet: `edge` to each side of it at the planet, `flare` more where it begins.
    */
-  planet404: { longitude: 44, au: 460, radius: 1.5, edge: 22, edgeSoft: 5, edgeHard: 27 },
+  planet404: {
+    longitude: 44,
+    distance: 220,
+    radius: 1.5,
+    edge: 22,
+    edgeSoft: 5,
+    edgeHard: 27,
+    flare: 24,
+  },
   /** By hand, the warp to the black hole is offered from here, on its side (D-121). */
   offer: { from: 92, within: 0.6, keep: 3 },
   /** The start beside Earth: this far out, this far aside, turned in these steps when not clear. */
