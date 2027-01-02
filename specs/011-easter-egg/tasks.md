@@ -97,8 +97,8 @@
 - [X] T047 Final reviews in parallel (code, accessibility, performance), fixes, then the browser tests' own review; commit
 - [X] T048 Docs: rule 24 in `specs/004-landing-and-cards/contracts/routes.md`, the acceptance list in `docs/features/11-easter-egg.md`, the content rules V1–V14 and the status in `CLAUDE.md`, the status in `docs/README.md`
 - [X] T049 `/speckit-converge`
-- [ ] T050 The full browser run, on GitHub with the pull request (D-122), and Lighthouse on the preview against the live site, `/nope` included; push and pull request with Diego's OK
-- [ ] T051 Diego's approval of the feature
+- [X] T050 The full browser run, on GitHub with the pull request (D-122), and Lighthouse on the preview against the live site, `/nope` included; push and pull request with Diego's OK
+- [X] T051 Diego's approval of the feature
 
 ## Dependencies
 
