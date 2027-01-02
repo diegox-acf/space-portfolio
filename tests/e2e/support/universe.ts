@@ -265,6 +265,11 @@ export async function seenLoading(
   )
 }
 
+/** The page's own code runs: before that, a click on a link loads a new document. */
+export async function listening(page: Page): Promise<void> {
+  await expect(page.locator('html')).toHaveAttribute('data-universe', /./, { timeout: 15_000 })
+}
+
 /** URLs the page requests from now on, in order. */
 export function recordRequests(page: Page): string[] {
   const urls: string[] = []

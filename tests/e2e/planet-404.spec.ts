@@ -29,6 +29,7 @@ import { createTouch } from './support/touch.ts'
 import {
   expect,
   flightHud,
+  listening,
   recordRequests,
   TEST_DATE,
   test,
@@ -39,6 +40,8 @@ import {
 // found, and that nothing gives it away before. The probe with the hint is the nearest place to it.
 const PLANET = '.planet-404'
 const PROBE = '/extras/extra-4'
+/** From the edge to the planet is some 600 frames, and CI draws them slowly (stepUntilAttr). */
+const LONG = process.env.CI ? 240_000 : 60_000
 /** The words last until 2.4 s after; the probe rests about 80 units out. */
 const { edge } = LAYOUT.planet404
 const words = (page: Page) => page.locator('.leaving')
@@ -122,7 +125,7 @@ test('elsewhere the edge turns the ship back, and nothing gives the planet away 
   page,
   three,
 }) => {
-  test.setTimeout(150_000)
+  test.setTimeout(300_000)
   await besideTheProbe(page, three)
   // Off the lamp, but outward.
   const heading = (await headingOut(three)) + 0.7
@@ -145,13 +148,14 @@ test('through the edge, the card, both files, and back inside (3, 6, 7, 8)', asy
   page,
   three,
 }) => {
-  test.setTimeout(240_000)
+  test.setTimeout(420_000)
   await besideTheProbe(page, three)
   const before = await place(page)
   await untilLeaving(page)
   await expect(words(page)).toContainText('leaving the heliopause…')
   await expect(words(page).locator('i')).toHaveCount(9)
   await stepUntilAttr(page, 'data-outside', 'through')
+  await page.clock.runFor(100)
   await expect(page.locator('#announcer')).toHaveText('Leaving the heliopause')
   await expect(words(page).locator('i')).toHaveCount(0)
   // A long way in the dark, after the lamp: no planet and no name yet (D-159).
@@ -160,7 +164,7 @@ test('through the edge, the card, both files, and back inside (3, 6, 7, 8)', asy
   await expect(label).toHaveCount(0)
   expect((await three.transform('body:planet-404'))!.visible).toBe(false)
   // Straight on, the prompt of a place like any other.
-  await stepUntilAttr(page, 'data-in-range', PLANET)
+  await stepUntilAttr(page, 'data-in-range', PLANET, LONG)
   await page.keyboard.up('w')
   await expect(words(page)).toHaveCount(0)
   await expect(label).toBeVisible()
@@ -221,7 +225,7 @@ test('through the edge, the card, both files, and back inside (3, 6, 7, 8)', asy
 })
 
 test('turning away after two seconds: nothing happens (3)', async ({ page, three }) => {
-  test.setTimeout(150_000)
+  test.setTimeout(300_000)
   await besideTheProbe(page, three)
   await untilLeaving(page)
   await page.clock.runFor(1500)
@@ -240,7 +244,7 @@ test('turning away after two seconds: nothing happens (3)', async ({ page, three
 })
 
 test('the terminal in between holds the time (5)', async ({ page, three }) => {
-  test.setTimeout(150_000)
+  test.setTimeout(300_000)
   await besideTheProbe(page, three)
   await untilLeaving(page)
   await page.clock.runFor(1000)
@@ -249,7 +253,8 @@ test('the terminal in between holds the time (5)', async ({ page, three }) => {
   expect(dots).toBeGreaterThan(1)
   await page.keyboard.up('w')
   await open(page)
-  await page.clock.runFor(5000)
+  // Longer than the second it stands still without thrust (D-157).
+  await page.clock.runFor(1500)
   await pressShortcut(page)
   await stepUntil(
     page,
@@ -266,7 +271,7 @@ test('the terminal in between holds the time (5)', async ({ page, three }) => {
 })
 
 test('the words fit a 320 px screen, as at 400 % zoom', async ({ page, three }) => {
-  test.setTimeout(150_000)
+  test.setTimeout(300_000)
   await besideTheProbe(page, three)
   await untilLeaving(page)
   await page.setViewportSize({ width: 320, height: 256 })
@@ -281,7 +286,7 @@ test('the words fit a 320 px screen, as at 400 % zoom', async ({ page, three }) 
 
 test('a finger held on the lamp (4)', async ({ page, three }, info) => {
   test.skip(info.project.name !== 'phone', 'A finger')
-  test.setTimeout(150_000)
+  test.setTimeout(300_000)
   await besideTheProbe(page, three)
   const { width, height } = page.viewportSize()!
   // Where it is drawn: outside the picture, at its border, clear of the bar (D-154).
@@ -310,7 +315,7 @@ test('reduced motion: the lamp is lit in its ring, and the way through is a fade
   page,
   three,
 }) => {
-  test.setTimeout(150_000)
+  test.setTimeout(300_000)
   await besideTheProbe(page, three, { reduce: true })
   for (let i = 0; i < 12; i++) {
     await page.clock.runFor(300)
@@ -338,7 +343,7 @@ test('reduced motion: the lamp is lit in its ring, and the way through is a fade
 
 test.describe('once it is found', () => {
   test('the autopilot flies there, also at 400 % zoom, and home again (8, 9)', async ({ page }) => {
-    test.setTimeout(150_000)
+    test.setTimeout(300_000)
     await page.addInitScript((key) => localStorage.setItem(key, '1'), FOUND_KEY)
     await flyPaused(page)
     await expect(corner(page)).toBeVisible()
@@ -374,12 +379,13 @@ test.describe('once it is found', () => {
     await expectSky(page)
     await expect(skyHud(page).locator('[data-patch="404"]')).toBeVisible()
     await page.goto('/about')
+    await listening(page)
     await expect(page.getByRole('banner').locator('svg').first()).toBeVisible()
     await expect(page.locator('[data-patch="404"]')).toHaveCount(0)
   })
 
   test('no storage: found for this visit, without an error (10)', async ({ page, three }) => {
-    test.setTimeout(150_000)
+    test.setTimeout(300_000)
     await page.addInitScript(() => {
       const blocked = () => {
         throw new DOMException('Blocked', 'SecurityError')
@@ -388,7 +394,7 @@ test.describe('once it is found', () => {
     })
     await flyThrough(page, three)
     await page.keyboard.down('w')
-    await stepUntilAttr(page, 'data-in-range', PLANET)
+    await stepUntilAttr(page, 'data-in-range', PLANET, LONG)
     await page.keyboard.up('w')
     await page.locator('#flight-area').press('e')
     await stepUntilAttr(page, 'data-journey', 'landed')
@@ -432,7 +438,7 @@ test.describe('in the terminal (16)', () => {
     page,
     isMobile,
   }) => {
-    test.setTimeout(150_000)
+    test.setTimeout(300_000)
     await flyPaused(page)
     await open(page)
     await noTrace(page)
@@ -441,7 +447,10 @@ test.describe('in the terminal (16)', () => {
     await run(page, 'cd .planet-404')
     await expect(lastBlock(page)).toContainText('is not a folder')
     await openIt(page)
-    await expect(page.locator('#announcer')).toHaveText(/Planet 404/)
+    await page.clock.runFor(2000)
+    await expect(page.locator('#announcer')).toHaveText(
+      'Planet 404 found. Its patch is in the corner now.',
+    )
 
     await open(page)
     if (isMobile) await chip(page, 'whoami --really').click()
@@ -456,7 +465,7 @@ test.describe('in the terminal (16)', () => {
   })
 
   test('from the hero, by a launch; the hero never offers it again', async ({ page }) => {
-    test.setTimeout(150_000)
+    test.setTimeout(300_000)
     await page.clock.install({ time: TEST_DATE })
     await page.goto('/')
     await waitForUniverse(page, 'ready')
@@ -502,6 +511,11 @@ test.describe('in the terminal (16)', () => {
     await page.keyboard.press('Escape')
     await expect(terminal(page)).toHaveCount(0)
     expect(await place(page)).toBe(before)
+    // Found for good: another day, its command answers.
+    await page.reload()
+    await open(page)
+    await run(page, 'whoami --really')
+    for (const { text } of offCv) await expect(lastBlock(page)).toContainText(text)
   })
 })
 

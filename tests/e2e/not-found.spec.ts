@@ -9,8 +9,16 @@ import {
   SMALL_WINDOWS,
   stepUntilAttr,
 } from './support/flight.ts'
+import { useWideFonts } from './support/fonts.ts'
 import { open, send } from './support/terminal.ts'
-import { expect, flightHud, recordRequests, test, waitForUniverse } from './support/universe.ts'
+import {
+  expect,
+  flightHud,
+  listening,
+  recordRequests,
+  test,
+  waitForUniverse,
+} from './support/universe.ts'
 
 // Feature 011, contracts/not-found.md, quickstart 11 to 15 and 17: every wrong address.
 
@@ -50,6 +58,7 @@ test.describe('research R8: the 404 page is an ordinary page', () => {
       await page.addInitScript(() => localStorage.setItem('sp:view', 'plain'))
       const answer = await page.goto(path)
       expect(answer!.status()).toBe(404)
+      await listening(page)
       const sameDocument = await keepWatch(page)
       const title = page.getByRole('heading', { level: 1 })
       await page.getByRole('main').getByRole('link', { name: 'The map of every page' }).click()
@@ -63,6 +72,8 @@ test.describe('research R8: the 404 page is an ordinary page', () => {
     })
 })
 
+/** A flight home in real time: slow frames make it slower than the clock. */
+const LONG = process.env.CI ? 90_000 : 30_000
 const box = (page: Page) => page.getByRole('region', { name: '404 · lost in space' })
 const home = (page: Page) => page.getByRole('button', { name: 'Autopilot home' })
 const entries = (page: Page) => page.evaluate(() => history.length)
@@ -143,6 +154,17 @@ test.describe('the page', () => {
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     )
     expect(wider).toBeLessThanOrEqual(0)
+    // The page cuts off the planet, and would do so with words that are too wide.
+    await useWideFonts(page)
+    const words = page.locator('main :is(h1, p, a)')
+    await expect(words).toHaveCount(4)
+    for (const word of await words.all()) {
+      const { x, width } = (await word.boundingBox())!
+      const inside = await word.evaluate((el) => el.scrollWidth - el.clientWidth)
+      expect.soft(x).toBeGreaterThanOrEqual(0)
+      expect.soft(x + width).toBeLessThanOrEqual(320)
+      expect.soft(inside).toBeLessThanOrEqual(0)
+    }
   })
 
   test('plain view remembered: nothing 3D is asked for (N2)', async ({ page }) => {
@@ -157,6 +179,7 @@ test.describe('the page', () => {
   test('a wrong link on a page of the site: the page stays plain (15, N3)', async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('sp:view', 'plain'))
     await page.goto('/about')
+    await listening(page)
     await page.evaluate(() => {
       const link = document.createElement('a')
       link.href = '/nope'
@@ -175,7 +198,7 @@ test.describe('the page', () => {
 
 test.describe('the scene', () => {
   // Real time: downloads, software rendering and the print-in run as a visitor would see them.
-  test.describe.configure({ timeout: 90_000 })
+  test.describe.configure({ timeout: process.env.CI ? 240_000 : 90_000 })
   test.use({ patient: true })
 
   test('the page first, then lost beside the planet; Autopilot home (12, 13, N1, N6, N10)', async ({
@@ -202,7 +225,7 @@ test.describe('the scene', () => {
     await page.keyboard.press('Enter')
     await expect(page).toHaveURL('/system')
     await expect(box(page)).toHaveCount(0)
-    await expect(page.locator('#announcer')).toHaveText('Back beside Earth.', { timeout: 30_000 })
+    await expect(page.locator('#announcer')).toHaveText('Back beside Earth.', { timeout: LONG })
     await expect(flightHud(page)).not.toHaveAttribute('data-outside')
     await expect(page.getByRole('dialog')).toHaveCount(0)
     expect(await entries(page)).toBe(before)
@@ -210,7 +233,7 @@ test.describe('the scene', () => {
 
     // 14: a landing, a take-off and Back, in the same document (research R8).
     await pickInAutopilot(page, '/about')
-    await expect(flightHud(page)).toHaveAttribute('data-journey', 'landed', { timeout: 30_000 })
+    await expect(flightHud(page)).toHaveAttribute('data-journey', 'landed', { timeout: LONG })
     await expect(page).toHaveURL('/about')
     expect(await entries(page)).toBe(before + 1)
     await page.goBack()
@@ -229,7 +252,7 @@ test.describe('the scene', () => {
     await pickInAutopilot(page, '/about')
     await expect(box(page)).toHaveCount(0)
     await expect(page).toHaveURL('/nope')
-    await expect(flightHud(page)).toHaveAttribute('data-journey', 'landed', { timeout: 30_000 })
+    await expect(flightHud(page)).toHaveAttribute('data-journey', 'landed', { timeout: LONG })
     await expect(page).toHaveURL('/about')
     expect(await entries(page)).toBe(before + 1)
     await page.goBack()
@@ -253,7 +276,7 @@ test.describe('the scene', () => {
     // With the terminal's own step, which Back leaves ahead.
     const before = await entries(page)
     await send(page, 'open .planet-404')
-    await expect(flightHud(page)).toHaveAttribute('data-journey', 'landed', { timeout: 30_000 })
+    await expect(flightHud(page)).toHaveAttribute('data-journey', 'landed', { timeout: LONG })
     await expect(page.getByRole('dialog', { name: 'Lost & found' })).toBeVisible()
     await expect(page).toHaveURL('/system')
     expect(await entries(page)).toBe(before)
@@ -288,6 +311,26 @@ test.describe('the scene', () => {
     await getLost(page)
     await pauseClock(page)
     const before = await entries(page)
+    // Right beside the planet: who got lost is offered no landing (N10).
+    const planet = (await three.transform('planet-404'))!
+    const toPlanet = async () => {
+      const ship = (await three.transform('ship'))!
+      return { x: ship.x - planet.x, z: ship.z - planet.z }
+    }
+    const from = await toPlanet()
+    await face(page, three, () => Math.atan2(from.x, from.z), 0.05)
+    await page.keyboard.down('w')
+    let near = Infinity
+    for (let i = 0; i < 50 && near > 4; i++) {
+      await page.clock.runFor(100)
+      const { x, z } = await toPlanet()
+      near = Math.hypot(x, z)
+    }
+    await page.keyboard.up('w')
+    expect(near).toBeLessThanOrEqual(4)
+    await page.clock.runFor(300)
+    await expect(page.locator('.land-prompt')).toHaveCount(0)
+    await expect(flightHud(page)).not.toHaveAttribute('data-in-range')
     const { x, z } = (await three.transform('ship'))!
     await face(page, three, () => Math.atan2(x, z), 0.05)
     await expect(page).toHaveURL('/nope')
@@ -316,6 +359,7 @@ test.describe('the scene', () => {
     await page.keyboard.press('Escape')
     await stepUntilAttr(page, 'data-outside', null)
     await stepUntilAttr(page, 'data-target', null)
+    await page.clock.runFor(100)
     await expect(page.locator('#announcer')).toHaveText('Back beside Earth.')
   })
 
@@ -323,7 +367,7 @@ test.describe('the scene', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await getLost(page)
     await home(page).click()
-    await expect(page.locator('#announcer')).toHaveText('Back beside Earth.', { timeout: 15_000 })
+    await expect(page.locator('#announcer')).toHaveText('Back beside Earth.', { timeout: LONG })
     await expect(flightHud(page)).not.toHaveAttribute('data-outside')
     await expect(page).toHaveURL('/system')
   })
@@ -353,7 +397,7 @@ test.describe('the scene', () => {
       for (const name of ['Autopilot home', 'Plain view']) {
         const button = box(page).getByRole('button', { name })
         await button.scrollIntoViewIfNeeded()
-        await button.click({ trial: true, timeout: 3000 })
+        await button.click({ trial: true, timeout: 10_000 })
       }
     }
   })
