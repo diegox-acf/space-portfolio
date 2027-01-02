@@ -7,8 +7,8 @@ const classes = ({ variant = 'secondary', small }: Look, extra = '') =>
   `btn btn-${variant}${small ? ' btn-small' : ''} ${extra}`.trim()
 
 /**
- * Button (B4): lifts with red and teal outlines on hover, drops onto its shadow on press; only
- * colour changes under `calm`. A small button keeps a 44 px touch area around its 36 px pill.
+ * Button: the ✦ goes round it while the mouse is on it (D-167), and it drops onto its shadow on press;
+ * nothing moves under `calm`. A small button keeps a 44 px touch area around its 36 px pill.
  */
 export function Button({
   variant,

@@ -106,13 +106,14 @@
   --border-thick: 3px;
   --offset-small: 4px;
   --offset-large: 6px;
-  --focus-ring: 3px;
+  --focus-ring: 2px;
   --focus-offset: 3px;
-  --focus-band: 6px;
+  --focus-band: 7px;
+  --focus-mark: 2.5px;
+  --focus-corner: 24px;
   --underline-rest: 1px;
   --underline-hover: 2.5px;
   --underline-offset: 4px;
-  --nudge-lift: 2px;
   --nudge-riso: 3px;
   --control-small: 36px;
   --touch: 44px;

@@ -132,8 +132,8 @@ test('the focus ring shows on the navy page and on cream cards', async ({ page }
     }
     expect(found, `Tab reaches ${selector} on ${path}`).toBe(true)
     const ring = await focusRing(page)
-    expect(ring.outline).toBe('dashed')
-    expect(ring.width).toBeGreaterThanOrEqual(3)
+    expect(ring.outline).toBe('solid')
+    expect(ring.width).toBeGreaterThanOrEqual(2)
     expect(ring.band).not.toBe('none')
   }
 })

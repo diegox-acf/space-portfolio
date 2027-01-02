@@ -49,10 +49,10 @@
   background-image: url('/grain.svg');
 }
 
-/* Focus: a dashed sun ring on a solid ink band, visible on navy and on cream (D-046).
-   Unlayered, so no utility can remove it. */
+/* Focus: one thin sun line on a solid ink band, visible on navy and on cream (D-046, D-168).
+   Unlayered, so no utility can remove it: what changes it stands here too. */
 :focus-visible {
-  outline: var(--focus-ring) dashed var(--color-sun);
+  outline: var(--focus-ring) solid var(--color-sun);
   outline-offset: var(--focus-offset);
   box-shadow: 0 0 0 var(--focus-band) var(--color-ink);
 }
@@ -61,6 +61,74 @@
   box-shadow:
     inset 0 calc(var(--current-bar) * -1) 0 var(--color-orange),
     0 0 0 var(--focus-band) var(--color-ink);
+}
+/* A card that scrolls cuts off what lies outside it: band and line are drawn inside. */
+.land-scroll:focus-visible {
+  outline-offset: calc((var(--focus-offset) + var(--focus-ring)) * -1);
+  box-shadow: inset 0 0 0 var(--focus-band) var(--color-ink);
+}
+/* The whole screen, in flight and in the sky: four corner marks with an ink edge. Forced colours drop
+   them, and give the line its colour back. */
+.flight-area:focus-visible,
+.sky-area:focus-visible {
+  outline-color: transparent;
+  outline-offset: calc((var(--focus-offset) + var(--focus-ring)) * -1);
+  box-shadow: none;
+}
+.flight-area:focus-visible::after,
+.sky-area:focus-visible::after {
+  --edge: 1px;
+  --in: var(--focus-mark);
+  --out: calc(100% - var(--focus-mark));
+  --ink-in: calc(var(--focus-mark) + 2 * var(--edge));
+  --ink-out: calc(100% - var(--ink-in));
+  --far: calc(100% - var(--edge));
+  content: '';
+  position: absolute;
+  inset: var(--spacing-2);
+  pointer-events: none;
+  /* One L in each corner: a quarter of each picture is left out. */
+  background-image:
+    conic-gradient(from 90deg at var(--in) var(--in), transparent 90deg, var(--color-sun) 0),
+    conic-gradient(from 180deg at var(--out) var(--in), transparent 90deg, var(--color-sun) 0),
+    conic-gradient(from 270deg at var(--out) var(--out), transparent 90deg, var(--color-sun) 0),
+    conic-gradient(from 0deg at var(--in) var(--out), transparent 90deg, var(--color-sun) 0),
+    conic-gradient(
+      from 90deg at var(--ink-in) var(--ink-in),
+      transparent 90deg,
+      var(--color-ink) 0
+    ),
+    conic-gradient(
+      from 180deg at var(--ink-out) var(--ink-in),
+      transparent 90deg,
+      var(--color-ink) 0
+    ),
+    conic-gradient(
+      from 270deg at var(--ink-out) var(--ink-out),
+      transparent 90deg,
+      var(--color-ink) 0
+    ),
+    conic-gradient(from 0deg at var(--ink-in) var(--ink-out), transparent 90deg, var(--color-ink) 0);
+  background-position:
+    var(--edge) var(--edge),
+    var(--far) var(--edge),
+    var(--far) var(--far),
+    var(--edge) var(--far),
+    0 0,
+    100% 0,
+    100% 100%,
+    0 100%;
+  --sun-size: var(--focus-corner) var(--focus-corner);
+  --ink-size: calc(var(--focus-corner) + 2 * var(--edge))
+    calc(var(--focus-corner) + 2 * var(--edge));
+  background-size:
+    var(--sun-size), var(--sun-size), var(--sun-size), var(--sun-size), var(--ink-size),
+    var(--ink-size), var(--ink-size), var(--ink-size);
+  background-repeat: no-repeat;
+}
+/* Over the strip at the bottom of the sky, which would hide two of them. */
+.sky-area:focus-visible::after {
+  z-index: 3;
 }
 
 /* Reduced motion: colours and outlines still change, nothing moves (FR-016, research R6).
@@ -286,21 +354,51 @@
     cursor: progress;
     transition: opacity 0s var(--duration-open);
   }
-  .btn-face::before,
-  .btn-face::after {
+  /* Pointing at a button: the ✦ goes round it like a moon (S1, D-167). Two stars, one on the other: the
+     larger one is the ink edge. Only with a mouse: a finger would leave it behind. Under reduced
+     motion it stands still. */
+  .flight-tool,
+  .mute-button {
+    position: relative;
+  }
+  /* Closer: these stand side by side near the edge of the window. */
+  .btn-small,
+  .flight-tool,
+  .mute-button {
+    --star-out: var(--spacing-1);
+  }
+  :is(.btn-face, .flight-tool, .mute-button)::before,
+  :is(.btn-face, .flight-tool, .mute-button)::after {
     content: '';
     position: absolute;
-    inset: calc(var(--border-thick) * -1);
-    border-radius: inherit;
-    border: var(--border-thick) solid var(--color-red);
+    top: 0;
+    left: 0;
+    z-index: 1;
+    width: calc(var(--spacing-4) + var(--spacing-1));
+    height: calc(var(--spacing-4) + var(--spacing-1));
+    offset-path: inset(calc(var(--star-out, var(--spacing-2)) * -1) round var(--radius-pill));
+    offset-rotate: 0deg;
+    background-color: var(--color-ink);
+    clip-path: path(
+      'M10 .6C11.3 7.6 12.4 8.7 19.4 10C12.4 11.3 11.3 12.4 10 19.4C8.7 12.4 7.6 11.3 .6 10C7.6 8.7 8.7 7.6 10 .6Z'
+    );
     opacity: 0;
     pointer-events: none;
-    transition:
-      transform var(--duration-hover) var(--ease-arrive),
-      opacity var(--duration-hover) var(--ease-arrive);
   }
-  .btn-face::after {
-    border-color: var(--color-teal);
+  :is(.btn-face, .flight-tool, .mute-button)::after {
+    width: var(--spacing-4);
+    height: var(--spacing-4);
+    background-color: var(--color-sun);
+    clip-path: path(
+      'M8 .64C8.8 6.4 9.6 7.2 15.36 8C9.6 8.8 8.8 9.6 8 15.36C7.2 9.6 6.4 8.8 .64 8C6.4 7.2 7.2 6.4 8 .64Z'
+    );
+  }
+  @media (hover: hover) {
+    :is(.btn:hover .btn-face, .flight-tool:hover, .mute-button:hover)::before,
+    :is(.btn:hover .btn-face, .flight-tool:hover, .mute-button:hover)::after {
+      opacity: 1;
+      animation: star-round var(--duration-warp) var(--ease-linear) infinite;
+    }
   }
   .btn-primary .btn-face {
     background-color: var(--color-orange);
@@ -324,34 +422,11 @@
     padding-inline: var(--spacing-4);
     font-size: var(--text-chip);
   }
-  .btn:hover .btn-face {
-    transform: translateY(calc(var(--nudge-lift) * -1));
-    box-shadow: 0 var(--offset-large) 0 var(--color-ink);
-  }
-  .btn-secondary:hover .btn-face {
-    box-shadow: 0 var(--offset-large) 0 var(--color-void);
-  }
-  :is(.card, .land-card) .btn-secondary:hover .btn-face {
-    box-shadow: 0 var(--offset-large) 0 var(--color-ink);
-  }
-  .btn:hover .btn-face::before {
-    opacity: 1;
-    transform: translate(calc(var(--nudge-riso) * -1), calc(var(--nudge-lift) * -1));
-  }
-  .btn:hover .btn-face::after {
-    opacity: 1;
-    transform: translate(var(--nudge-riso), var(--nudge-lift));
-  }
   .btn:active .btn-face {
     transform: translateY(var(--offset-small));
     box-shadow: none;
   }
-  .btn:active .btn-face::before,
-  .btn:active .btn-face::after {
-    opacity: 0;
-  }
   /* Calm: colour only, nothing moves (FR-016) */
-  .btn:hover .btn-face,
   .btn:active .btn-face {
     @variant calm {
       transform: none;
@@ -1256,9 +1331,6 @@
     pointer-events: auto;
     touch-action: none;
   }
-  .flight-area:focus-visible {
-    outline-offset: calc(var(--focus-offset) * -1 - var(--focus-ring));
-  }
   .flight-top {
     position: absolute;
     inset-inline: 0;
@@ -1834,9 +1906,6 @@
       padding-block-start: var(--spacing-3);
     }
   }
-  .land-scroll:focus-visible {
-    outline-offset: calc(var(--focus-offset) * -1 - var(--focus-ring));
-  }
   /* The plain card on the landing card's own paper: no second box. */
   .land-card .card {
     padding: 0;
@@ -2056,26 +2125,6 @@
     text-underline-offset: var(--offset-small);
     cursor: pointer;
   }
-  /* B3: the ✦ orbits the Launch button like a moon, on hover and focus (motion.md). */
-  .launch .btn-face {
-    overflow: visible;
-  }
-  .launch-spark {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: var(--spacing-4);
-    height: var(--spacing-4);
-    offset-path: inset(calc(var(--spacing-2) * -1) round var(--radius-pill));
-    offset-rotate: 0deg;
-    opacity: 0;
-    pointer-events: none;
-  }
-  .launch:is(:hover, :focus-visible) .launch-spark {
-    opacity: 1;
-    animation: launch-orbit var(--duration-warp) var(--ease-linear) infinite;
-  }
-
   /* Loading screen (hero-dom.md › Loading screen): the ring sits where the black hole will be,
      clear of the name; its buttons sit where the hero's actions will be. */
   .loading {
@@ -2356,7 +2405,9 @@ main:focus {
   .ink-link:focus-visible {
     text-decoration-color: currentColor;
   }
-  :focus-visible {
+  :focus-visible,
+  .flight-area:focus-visible,
+  .sky-area:focus-visible {
     outline-color: Highlight;
   }
   /* The loading ring: lit segments in the system highlight, so progress shows by colour too. */
@@ -2366,18 +2417,6 @@ main:focus {
   .loading-segment[data-lit] {
     stroke: Highlight;
   }
-}
-
-/* Calm buttons: the red and teal outlines stay hidden (pseudo-elements, so written out; see above). */
-@media (prefers-reduced-motion: reduce) {
-  .btn:hover .btn-face::before,
-  .btn:hover .btn-face::after {
-    opacity: 0;
-  }
-}
-[data-motion='reduce'] .btn:hover .btn-face::before,
-[data-motion='reduce'] .btn:hover .btn-face::after {
-  opacity: 0;
 }
 
 /* The patch stamps at T–00 (motion.md: arrive, open). Gone under reduced motion: there is no stamp. */
@@ -2519,7 +2558,7 @@ html[data-universe='ready'] .universe-scene {
     scale: 1;
   }
 }
-@keyframes launch-orbit {
+@keyframes star-round {
   to {
     offset-distance: 100%;
   }

@@ -19,7 +19,7 @@ The path from first paint to reading content, with timings. Each step names the 
 - The black hole eats the name (spaghettification, the ✦ first), then a small **asteroid** with a comet trail flies in from the upper left and cracks open into the letters ([D-055](../decisions.md)). The name is readable about half of the loop.
 - Pointer movement shifts 6 depth layers (**parallax X1**). On phones, device tilt does the same.
 - A printed sign at the telescope leads to **tonight's sky** (feature 09, below).
-- Buttons: **▶ Launch** (with an orbiting spark), **>_ Terminal**, and a small **plain view** link. Returning visitors also see **Continue flight**.
+- Buttons: **▶ Launch**, **>_ Terminal**, and a small **plain view** link. Returning visitors also see **Continue flight**.
 - Below the hero, the home page's plain sections follow, so scrolling down reads everything ([D-057](../decisions.md)).
 
 ## 4 · Launch (≈3 s, skippable) · feature 03

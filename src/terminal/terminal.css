@@ -162,7 +162,7 @@
   scrollbar-color: var(--terminal-dim) transparent;
 }
 .terminal-output:focus-visible {
-  outline: var(--border-thin) dashed var(--terminal-bright);
+  outline: var(--border-thin) solid var(--terminal-bright);
   outline-offset: calc(var(--border-thin) * -1);
   box-shadow: none;
 }
@@ -276,7 +276,7 @@
   text-shadow: none;
 }
 .terminal-name:focus-visible {
-  outline: var(--border-thin) dashed var(--terminal-bright);
+  outline: var(--border-thin) solid var(--terminal-bright);
   outline-offset: calc(var(--border-thin) * -1);
   box-shadow: none;
 }

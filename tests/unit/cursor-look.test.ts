@@ -92,6 +92,8 @@ describe('underOf', () => {
     ['<div role="tab"><i></i></div>', 'i'],
     ['<div role="menuitem"></div>', 'div'],
     ['<input type="submit" />', 'input'],
+    // The observatory on the landing page leads to the sky, as its sign does (D-169).
+    ['<span class="sky-dome"></span>', 'span'],
   ])('%s is a control at %s', (html, selector) => expect(at(html, selector)).toBe('control'))
 
   test.each([

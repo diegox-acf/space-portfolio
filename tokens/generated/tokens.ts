@@ -464,9 +464,11 @@ export const layout = {
   },
   touch: 44,
   focus: {
-    ring: 3,
+    ring: 2,
     offset: 3,
-    band: 6,
+    band: 7,
+    mark: 2.5,
+    corner: 24,
   },
   underline: {
     rest: 1,
@@ -485,7 +487,6 @@ export const layout = {
     card: 640,
   },
   nudge: {
-    lift: 2,
     riso: 3,
   },
   control: {

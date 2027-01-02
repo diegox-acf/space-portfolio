@@ -13,7 +13,7 @@ References: `explorations/space-mood-study.html` (mood C), `space-type-and-color
 3. **Ink outlines** on every object and card (ink colour, consistent weight).
 4. **Paper, not glass.** No blur, no glassmorphism, no glossy highlights, no neon glow (the terminal's screen is the one exception, [D-109](../decisions.md)). Bloom only on the high tier and only on the sun and black-hole disk.
 5. **Print texture** over everything: paper grain always; halftone dots for shading, haze and exhaust.
-6. **Misregistration is an accent,** not a default: hover states and the black-hole tug only.
+6. **Misregistration is an accent,** not a default: the black-hole tug only ([D-167](../decisions.md)).
 
 ## Palette P1 · Poster night
 
@@ -70,7 +70,7 @@ Note: on Mac the system stack becomes SF Pro and on Android Roboto. Accepted for
 
 ## Signature elements
 
-**Spark X (✦).** The X of "Diegox" is a four-point star. It is the letter the black hole eats first; it appears as a bullet, a loading tick, the Launch button's orbiting moon, and in the favicon.
+**Spark X (✦).** The X of "Diegox" is a four-point star. It is the letter the black hole eats first; it appears as a bullet, a loading tick, the moon that goes round a button, and in the favicon.
 
 **Mission patch.** A round embroidered-style badge: the ring reads **"DIEGO ADRIAN CHARCA FLORES"** over the top and **"EST. [YEAR]"** below, with a spark on each side; the centre has the black hole, a few stars and a banner with **DIEGOX** ([D-166](../decisions.md)). Uses:
 - centre of the loading screen (inside the 12-segment ring);
@@ -83,7 +83,7 @@ Note: on Mac the system stack becomes SF Pro and on Android Roboto. Accepted for
 
 **Halftone.** Dots for 3D shading transitions, the ship exhaust, the S4 print-in transition.
 
-**Riso misregistration.** Two ink layers (`red` and `teal`) offset by 2–3 px: B4 button hover, link hover, and the letter at the moment the black hole tugs it.
+**Riso misregistration.** Two ink layers (`red` and `teal`) offset by 2–3 px: the letter at the moment the black hole tugs it.
 
 ## 3D look (summary)
 

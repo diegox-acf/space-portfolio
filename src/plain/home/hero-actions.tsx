@@ -6,7 +6,6 @@
 // Terminal opens the console over the hero (feature 005). None of them changes the remembered view.
 import { useSyncExternalStore, type MouseEvent } from 'react'
 import { Button } from '../../ui/button.tsx'
-import { Spark } from '../../ui/spark.tsx'
 import { readLast } from '../../state/journey-storage.ts'
 import { journeyStore } from '../../state/journey-store.ts'
 import { modeStore } from '../../state/mode-store.ts'
@@ -73,8 +72,6 @@ export function HeroActions({ paths }: { paths: readonly string[] }) {
           <path d="M6 4l14 8-14 8z" fill="currentColor" />
         </svg>
         Launch
-        {/* B3: the ✦ orbits the button like a moon, on hover and focus (motion.md). */}
-        <Spark className="launch-spark" />
       </Button>
       {last && (
         <Button className="continue" onClick={() => continueTo(last)}>
