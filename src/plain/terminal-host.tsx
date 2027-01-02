@@ -6,7 +6,15 @@
 // the focus back, starts the trip that `open` asks for, and says so when the terminal doesn't load.
 // The console is in src/terminal/.
 import { usePathname, useRouter } from 'next/navigation'
-import { Component, useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react'
+import {
+  Component,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ComponentType,
+  type ReactNode,
+} from 'react'
 import { modeStore } from '../state/mode-store.ts'
 import { terminalStore, useTerminal, type Here } from '../state/terminal-store.ts'
 import { announce } from '../ui/announcer.tsx'
@@ -202,14 +210,16 @@ export function TerminalHost({ load = loadConsole }: { load?: LoadConsole }) {
 
   // Another page arrived (O12).
   const page = useRef(pathname)
-  useEffect(() => {
+  // Together with the address: a moment later it would undo a press made on the new page already.
+  useLayoutEffect(() => {
     if (page.current === pathname) return
     page.current = pathname
     trip.current = null
-    const arrived = awaited.current === pathname
-    awaited.current = null
     terminalStore().getState().left()
-    if (arrived) focusHeading()
+  }, [pathname])
+  useEffect(() => {
+    if (awaited.current === pathname) focusHeading()
+    awaited.current = null
   }, [pathname])
 
   useEffect(() => {
