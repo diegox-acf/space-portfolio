@@ -1,8 +1,14 @@
 import { useId } from 'react'
-import { profile } from '../../content/profile.ts'
 import { palette } from '../../tokens/generated/tokens.ts'
+import { BANNER_WORD, patchArt, RING_WORDS } from './patch-art.tsx'
 
 const SIZES = { small: 'patch-small', medium: 'patch-medium', large: 'patch-large' } as const
+
+/** Two half rings that both read from left to right. `middle` is the length to the middle of the words. */
+const TOP = { d: 'M120 211a91 91 0 1 1 0-182a91 91 0 1 1 0 182', middle: 91 * Math.PI }
+const BOTTOM = { d: 'M20 120a100 100 0 0 0 200 0', middle: 50 * Math.PI }
+/** The room of one letter: with it the words are as long in every font. */
+const LETTER = 11.5
 
 type Props = {
   size?: keyof typeof SIZES
@@ -11,10 +17,9 @@ type Props = {
   className?: string
 }
 
-/** The mission patch: ring text, black hole, DIEGO✦ banner (explorations/ui-kit.html). */
+/** The mission patch: the name and the year on its ring, the black hole, the nickname on a banner. */
 export function MissionPatch({ size = 'small', label, className = '' }: Props) {
-  const ring = `${useId()}-ring`
-  const text = `${profile.fullName} · EST. ${profile.careerStartYear} ·`.toUpperCase()
+  const id = useId()
   return (
     <svg
       viewBox="0 0 240 240"
@@ -24,61 +29,40 @@ export function MissionPatch({ size = 'small', label, className = '' }: Props) {
       aria-hidden={label ? undefined : true}
       focusable="false"
     >
-      <path id={ring} d="M 120 120 m -91 0 a 91 91 0 1 1 182 0 a 91 91 0 1 1 -182 0" fill="none" />
-      <circle cx="120" cy="120" r="116" fill={palette.ink} />
-      <circle
-        cx="120"
-        cy="120"
-        r="108"
-        fill={palette.cream}
-        stroke={palette.orange}
-        strokeWidth="5"
-      />
-      <circle cx="120" cy="120" r="76" fill={palette.sky} stroke={palette.ink} strokeWidth="4" />
-      <text fontSize="12.5" fontWeight="800" letterSpacing="2.6" fill={palette.ink}>
-        <textPath href={`#${ring}`}>{text}</textPath>
-      </text>
-      {/* The black hole: the disk passes behind and in front of the shadow. */}
-      <g transform="translate(120 106) scale(0.37)">
-        <path
-          d="M -170 0 A 170 44 0 0 1 170 0"
-          fill="none"
-          stroke={palette.orange}
-          strokeWidth="22"
-        />
-        <path d="M -96 2 A 96 96 0 0 1 96 2" fill="none" stroke={palette.sun} strokeWidth="12" />
-        <circle r="66" fill="none" stroke={palette.sun} strokeWidth="3" />
-        <circle r="61" fill={palette.void} stroke={palette.ink} strokeWidth="4" />
-        <path d="M -170 0 A 170 44 0 0 0 170 0" fill="none" stroke={palette.red} strokeWidth="22" />
-      </g>
-      <rect
-        x="62"
-        y="146"
-        width="116"
-        height="30"
-        rx="5"
-        fill={palette.orange}
-        stroke={palette.ink}
-        strokeWidth="3"
-      />
+      {patchArt()}
+      {(
+        [
+          [TOP, RING_WORDS.top],
+          [BOTTOM, RING_WORDS.bottom],
+        ] as const
+      ).map(([{ d, middle }, words], i) => {
+        const length = words.length * LETTER
+        return (
+          <g key={d}>
+            <path id={`${id}-${i}`} d={d} fill="none" />
+            <text fontSize="12.5" fontWeight="800" fill={palette.ink}>
+              <textPath
+                href={`#${id}-${i}`}
+                startOffset={Math.round(middle - length / 2)}
+                textLength={length}
+              >
+                {words}
+              </textPath>
+            </text>
+          </g>
+        )
+      })}
       <text
-        x="110"
-        y="168"
+        x="121"
+        y="164.5"
         textAnchor="middle"
-        fontSize="18"
+        fontSize="20"
         fontWeight="900"
-        letterSpacing="1"
+        letterSpacing="2"
         fill={palette.ink}
       >
-        DIEGO
+        {BANNER_WORD}
       </text>
-      <path
-        transform="translate(156 161) scale(0.11)"
-        d="M0 -46 C 5 -10 10 -5 46 0 C 10 5 5 10 0 46 C -5 10 -10 5 -46 0 C -10 -5 -5 -10 0 -46 Z"
-        fill={palette.sun}
-        stroke={palette.ink}
-        strokeWidth="8"
-      />
     </svg>
   )
 }

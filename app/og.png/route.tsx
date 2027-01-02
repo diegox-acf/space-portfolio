@@ -1,6 +1,7 @@
 import { ImageResponse } from 'next/og'
 import { profile } from '../../content/index.ts'
-import { ringLetters } from '../../src/lib/ring-letters.ts'
+import { arcLetters } from '../../src/lib/ring-letters.ts'
+import { BANNER, BANNER_WORD, patchArt, RING_WORDS } from '../../src/ui/patch-art.tsx'
 import { palette } from '../../tokens/generated/tokens.ts'
 
 export const dynamic = 'force-static'
@@ -13,64 +14,30 @@ const HEIGHT = 630
 // ImageResponse can't read the CSS tokens, so the image's own sizes are named here.
 const SIDE_PADDING = 80
 const WORDMARK_SHADOW = 6
-const PATCH = 480 // the patch art is drawn on a 240 grid (src/ui/mission-patch.tsx), so × 2
+const PATCH = 480 // the patch art is drawn on a 240 grid (src/ui/patch-art.tsx), so × 2
 const SCALE = PATCH / 240
-const RING_RADIUS = 91 * SCALE
+const RING_RADIUS = 95 * SCALE // the middle of the letters
 const LETTER = 30
+const LETTER_ROOM = 12 * SCALE
 const SPARK =
   'M0 -46 C 5 -10 10 -5 46 0 C 10 5 5 10 0 46 C -5 10 -10 5 -46 0 C -10 -5 -5 -10 0 -46 Z'
 
 function Patch() {
-  const ring = `${profile.fullName} · EST. ${profile.careerStartYear} · `.toUpperCase()
+  const letters = (['top', 'bottom'] as const).flatMap((side) =>
+    arcLetters(RING_WORDS[side], {
+      half: PATCH / 2,
+      radius: RING_RADIUS,
+      box: LETTER,
+      step: LETTER_ROOM,
+      side,
+    }),
+  )
   return (
     <div style={{ display: 'flex', position: 'relative', width: PATCH, height: PATCH }}>
       <svg width={PATCH} height={PATCH} viewBox="0 0 240 240">
-        <circle cx="120" cy="120" r="116" fill={palette.ink} />
-        <circle
-          cx="120"
-          cy="120"
-          r="108"
-          fill={palette.cream}
-          stroke={palette.orange}
-          strokeWidth="5"
-        />
-        <circle cx="120" cy="120" r="76" fill={palette.sky} stroke={palette.ink} strokeWidth="4" />
-        <g transform="translate(120 106) scale(0.37)">
-          <path
-            d="M -170 0 A 170 44 0 0 1 170 0"
-            fill="none"
-            stroke={palette.orange}
-            strokeWidth="22"
-          />
-          <path d="M -96 2 A 96 96 0 0 1 96 2" fill="none" stroke={palette.sun} strokeWidth="12" />
-          <circle r="66" fill="none" stroke={palette.sun} strokeWidth="3" />
-          <circle r="61" fill={palette.void} stroke={palette.ink} strokeWidth="4" />
-          <path
-            d="M -170 0 A 170 44 0 0 0 170 0"
-            fill="none"
-            stroke={palette.red}
-            strokeWidth="22"
-          />
-        </g>
-        <rect
-          x="62"
-          y="146"
-          width="116"
-          height="30"
-          rx="5"
-          fill={palette.orange}
-          stroke={palette.ink}
-          strokeWidth="3"
-        />
-        <path
-          transform="translate(156 161) scale(0.11)"
-          d={SPARK}
-          fill={palette.sun}
-          stroke={palette.ink}
-          strokeWidth="8"
-        />
+        {patchArt()}
       </svg>
-      {ringLetters(ring, PATCH / 2, RING_RADIUS, LETTER).map(({ char, turn, left, top }, i) => (
+      {letters.map(({ char, turn, left, top }, i) => (
         <div
           key={i}
           style={{
@@ -94,20 +61,20 @@ function Patch() {
       <div
         style={{
           position: 'absolute',
-          left: 62 * SCALE,
-          top: 146 * SCALE,
-          width: 94 * SCALE,
-          height: 30 * SCALE,
+          left: BANNER.x * SCALE,
+          top: BANNER.y * SCALE,
+          width: BANNER.width * SCALE,
+          height: BANNER.height * SCALE,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
           color: palette.ink,
-          fontSize: 36,
+          fontSize: 40,
           fontWeight: 700,
-          letterSpacing: 2,
+          letterSpacing: 4,
         }}
       >
-        DIEGO
+        {BANNER_WORD}
       </div>
     </div>
   )

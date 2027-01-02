@@ -1048,3 +1048,9 @@ Study pages referenced below live in [explorations/](explorations/).
 - **The speaker button tells the truth:** until the browser lets the sound begin it shows three dots instead of waves and counts as muted. Pressing it then starts the sound; before, that press muted it.
 - **The constitution's sound rule is reworded** to match (1.0.2). Nothing plays before the visitor has done something.
 - **Rejected:** starting by itself on page load. Browsers refuse it, and principle VI forbids it.
+
+**D-166 · The patch: name over, year under, DIEGOX on the banner** · 2027-01-02 · Picked by Diego in [space-polish-study.html](explorations/space-polish-study.html) (P2)
+- **Decided:** the full name reads over the top of the ring and "EST. YEAR" the right way up below it, with a spark on each side. A few stars stand around the black hole, which is a little larger. The banner says DIEGOX, without the spark.
+- **Why:** the words filled about 70 % of the ring and left the bottom empty, so the patch looked unfinished.
+- **The same length in every font:** the words get a fixed room on the ring, so they stay balanced on every system.
+- **Not picked:** P1 the old words spread all the way round, P3 a full badge with a ribbon and "Software developer".
