@@ -67,6 +67,7 @@
     "offset": 3,
     "band": 7,
     "mark": 2.5,
+    "edge": 1,
     "corner": 24
   },
   "underline": {

@@ -83,6 +83,7 @@
 
 :root {
   --duration-hover: 160ms;
+  --duration-ink: 260ms;
   --duration-open: 550ms;
   --duration-scene: 1200ms;
   --duration-flight: 2500ms;
@@ -110,6 +111,7 @@
   --focus-offset: 3px;
   --focus-band: 7px;
   --focus-mark: 2.5px;
+  --focus-edge: 1px;
   --focus-corner: 24px;
   --underline-rest: 1px;
   --underline-hover: 2.5px;

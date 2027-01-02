@@ -1069,3 +1069,9 @@ Study pages referenced below live in [explorations/](explorations/).
 
 **D-169 · The docking ring turns over the observatory too** · 2027-01-02 · Asked for by Diego
 - **Decided:** the observatory on the landing page and in the sky counts as a control, so the rocket docks there as it does on a button (D-131).
+
+**D-170 · The next ink slides in under the star** · 2027-01-02 · Asked for by Diego after seeing D-167 on the built site
+- **Decided:** pointing at a button also slides a second ink in from the left, in 260 ms, like the next colour of a print (H2 in [space-polish-study.html](explorations/space-polish-study.html)): `sun` on orange and on paper, `cream` on navy. The words and icons on it turn to ink. The star keeps going round (D-167).
+- **Why:** the star alone looked too simple.
+- **Not on the sky's Constellations and Skills switches:** there the cream fill says which one is on.
+- **Under reduced motion** the new colour is there at once.

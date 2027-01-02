@@ -15,12 +15,14 @@ test.describe('reduced motion', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/projects/project-1')
     const face = page.locator('.btn-primary .btn-face')
-    const before = await face.evaluate((el) => getComputedStyle(el).backgroundColor)
+    await expect(face).toHaveCSS('background-size', '0px 100%')
     await page.locator('.btn-primary').hover()
-    await expect
-      .poll(() => face.evaluate((el) => getComputedStyle(el).backgroundColor))
-      .not.toBe(before)
+    await expect(face).toHaveCSS('background-size', '100% 100%')
     await expect(face).toHaveCSS('transform', 'none')
+    // At once: the ink doesn't slide.
+    expect(await face.evaluate((el) => getComputedStyle(el).transitionProperty)).not.toContain(
+      'background-size',
+    )
   })
 
   test('"Always reduce" without the device setting also stops ::before and ::after moving', async ({

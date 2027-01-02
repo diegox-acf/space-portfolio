@@ -1,4 +1,5 @@
 import type { Locator, Page } from '@playwright/test'
+import { palette } from '../../tokens/generated/tokens.ts'
 import { docked, waitForCursor } from './support/cursor.ts'
 import { rememberPlain } from './support/plain.ts'
 import { expectSky, goIn, openHill } from './support/sky.ts'
@@ -9,7 +10,9 @@ import { expect, flyIn, test } from './support/universe.ts'
 /** Where the middle of a button's star is at `share` of its way round, from the middle of the button. */
 async function starAt(page: Page, face: Locator, share: number) {
   await face.evaluate((element, at) => {
+    // The star's own two: the ink goes on sliding.
     for (const animation of element.getAnimations({ subtree: true })) {
+      if (!(animation instanceof CSSAnimation)) continue
       animation.pause()
       animation.currentTime = at * Number(animation.effect!.getComputedTiming().duration)
     }
@@ -54,6 +57,8 @@ async function expectRound(page: Page, button: Locator, face = button) {
     expect(Math.hypot(Math.max(Math.abs(x) - middle, 0), y)).toBeGreaterThan(height / 2)
 }
 
+const rgb = (hex: string) =>
+  `rgb(${[1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16)).join(', ')})`
 const style = (target: Locator, name: string, pseudo?: string) =>
   target.evaluate(
     (element, [property, part]) => getComputedStyle(element, part).getPropertyValue(property!),
@@ -63,7 +68,7 @@ const style = (target: Locator, name: string, pseudo?: string) =>
 test.describe('pointing at a button', () => {
   test.skip(({ isMobile }) => isMobile, 'a phone has no pointer')
 
-  test('the star goes round it, and nothing else moves (D-167)', async ({ page }) => {
+  test('the star goes round it while the next ink slides in (D-167, D-170)', async ({ page }) => {
     await rememberPlain(page)
     await page.goto('/projects/project-1')
     const button = page.locator('.btn-primary')
@@ -72,6 +77,9 @@ test.describe('pointing at a button', () => {
     await expectRound(page, button, face)
     expect(await style(face, 'opacity', '::after')).toBe('1')
     await expect(face).toHaveCSS('transform', 'none')
+    await expect(face).toHaveCSS('background-size', '100% 100%')
+    await page.mouse.move(5, 5)
+    await expect(face).toHaveCSS('background-size', '0px 100%')
   })
 
   test('with reduced motion the star shows and stands still', async ({ page }) => {
@@ -91,7 +99,11 @@ test.describe('pointing at a button', () => {
     await openHill(page)
     await waitForCursor(page)
     await expectRound(page, page.locator('.launch'), page.locator('.launch .btn-face'))
-    await expectRound(page, page.locator('.mute-button'))
+    const speaker = page.locator('.mute-button')
+    await expectRound(page, speaker)
+    // Cream ink on navy, so what is drawn on it turns dark.
+    await expect(speaker).toHaveCSS('background-size', '100% 100%')
+    await expect(speaker).toHaveCSS('color', rgb(palette.ink))
     await page.mouse.move(300, 60)
     await expect.poll(() => docked(page)).toBe(false)
     await page.locator('.sky-dome').hover()
