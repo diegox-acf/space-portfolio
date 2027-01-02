@@ -5,6 +5,7 @@ import {
   expect,
   flightHud,
   isUniverseFile,
+  listening,
   readManifest,
   recordRequests,
   TEST_DATE,
@@ -243,6 +244,26 @@ test.describe('where a page shows (O18, O19, quickstart 13)', () => {
     await page.goBack()
     await expect(page).toHaveURL(/\/$/)
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBeCloseTo(place, -2)
+  })
+
+  test('pressed the moment another page arrives: it opens all the same', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('sp:view', 'plain'))
+    await page.goto('/system')
+    await listening(page)
+    const button = await page.getByRole('button', { name: 'Terminal' }).elementHandle()
+    // Right after the address changed, before the page's own effects have run.
+    await page.evaluate((opener) => {
+      const push = history.pushState.bind(history)
+      history.pushState = (...step: Parameters<typeof push>) => {
+        push(...step)
+        history.pushState = push
+        queueMicrotask(() => (opener as HTMLElement).click())
+      }
+    }, button)
+    await page.locator('#main').getByRole('link', { name: 'About', exact: true }).click()
+    await expect(page).toHaveURL(/\/about$/)
+    await expect(terminal(page)).toBeVisible()
+    await expect(commandLine(page)).toBeVisible()
   })
 
   test('a flight paused under a page: the page, and Back still finds the flight', async ({
