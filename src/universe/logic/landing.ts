@@ -13,7 +13,7 @@ import type { Framing, LandingPlace } from './world.ts'
 const L = motion.landing
 const F = motion.framing
 const HALF = Math.tan((motion.cameras.fov * Math.PI) / 360)
-/** The Moon's mission is seen from this far around from Earth, on the lander's side. */
+/** The Moon's mission is seen from this far around from Earth, so Earth isn't behind it. */
 const BESIDE_MOON = 1.3
 
 export interface View {

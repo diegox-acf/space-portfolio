@@ -13,7 +13,6 @@ export const skyMotion = {
     stop: 0.003,
     last: 60,
   },
-  namesRest: 1800,
   twinkle: {
     amount: 0.14,
     downTo: 4.2,

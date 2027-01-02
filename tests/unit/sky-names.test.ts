@@ -2,7 +2,7 @@ import { describe, expect, test, vi } from 'vitest'
 import { direction } from '../../src/sky/horizon.ts'
 import { drawCompass, DEGREE } from '../../src/universe/sky/compass.ts'
 import { createLens } from '../../src/universe/sky/lens.ts'
-import { drawNames, figureAt } from '../../src/universe/sky/names.ts'
+import { drawNames } from '../../src/universe/sky/names.ts'
 import type { Box } from '../../src/universe/sky/paint.ts'
 import { facing } from '../../src/universe/sky/look.ts'
 
@@ -27,53 +27,37 @@ function board() {
   }
   return { g: g as unknown as CanvasRenderingContext2D, printed }
 }
-const draw = (at: Float64Array, amount: number, over = -1, taken: Box[] = []) => {
+const draw = (at: Float64Array, taken: Box[] = []) => {
   const { g, printed } = board()
-  drawNames(g, { names, stands: at, amount, over }, lens, ROOM, taken)
+  drawNames(g, { names, stands: at }, lens, ROOM, taken)
   expect(g.globalAlpha).toBe(1)
   return printed
 }
 
 describe('constellation names', () => {
-  test('they show while the view moves, and not at rest', () => {
-    const at = stands([180, 30], [150, 30], [210, 30], [180, 55])
-    expect(draw(at, 1).map(({ text }) => text)).toEqual(['ORION', 'LEPUS', 'TAURUS', 'VELA'])
-    expect(draw(at, 0)).toEqual([])
-    expect(draw(at, 0.5)[0]!.alpha).toBeCloseTo(draw(at, 1)[0]!.alpha / 2)
-  })
-
-  test('the figure under a resting mouse shows its name alone', () => {
-    const at = stands([180, 30], [150, 30], [210, 30], [180, 55])
-    expect(draw(at, 0, 1).map(({ text }) => text)).toEqual(['LEPUS'])
+  test('every figure in sight has its name, all equally strong (D-163)', () => {
+    const printed = draw(stands([180, 30], [150, 30], [210, 30], [180, 55]))
+    expect(printed.map(({ text }) => text)).toEqual(['ORION', 'LEPUS', 'TAURUS', 'VELA'])
+    expect(new Set(printed.map(({ alpha }) => alpha)).size).toBe(1)
   })
 
   test('the brightest gets its place first; one without room waits', () => {
     // All at the same spot: the second finds room under it, the others none.
     const same = stands([180, 30], [180, 30], [180, 30], [180, 30])
-    expect(draw(same, 1).map(({ text }) => text)).toEqual(['ORION', 'LEPUS'])
+    expect(draw(same).map(({ text }) => text)).toEqual(['ORION', 'LEPUS'])
   })
 
   test('clear of the observatory, the bar and the strip, and nothing below the horizon', () => {
     const at = { x: 0, y: 0 }
     lens.project(...direction(180, 30), at)
     const observatory: Box = [at.x - 100, at.y - 100, at.x + 100, 800]
-    expect(draw(stands([180, 30], [180, 1], [180, -8], [0, 20]), 1, -1, [observatory])).toEqual([])
+    expect(draw(stands([180, 30], [180, 1], [180, -8], [0, 20]), [observatory])).toEqual([])
     lens.aim(180, 0)
-    for (const { x, y } of draw(stands([180, 30], [140, 12], [220, 40], [130, 50]), 1)) {
+    for (const { x, y } of draw(stands([180, 30], [140, 12], [220, 40], [130, 50]))) {
       expect(y).toBeGreaterThan(ROOM[1])
       expect(y).toBeLessThan(ROOM[3])
       expect(x).toBeGreaterThan(ROOM[0])
     }
-  })
-
-  test('the nearest figure within reach is the one the mouse rests on', () => {
-    const at = stands([180, 30], [150, 30], [210, 30], [180, -20])
-    const spot = { x: 0, y: 0 }
-    lens.project(...direction(150, 30), spot)
-    expect(figureAt({ x: spot.x + 20, y: spot.y - 20 }, at, lens)).toBe(1)
-    expect(figureAt({ x: spot.x + 60, y: spot.y + 60 }, at, lens)).toBe(-1)
-    lens.project(...direction(180, -20), spot)
-    expect(figureAt(spot, at, lens)).toBe(-1)
   })
 })
 

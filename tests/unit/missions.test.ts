@@ -32,8 +32,9 @@ describe('missions', () => {
   test('the scope picks the craft; from Jupiter outward a big one carries an entry probe', () => {
     expect(missions(many(8, 'S')).every((m) => m.craft === 'flyby')).toBe(true)
     expect(missions(many(8, 'M')).every((m) => m.craft === 'orbiter')).toBe(true)
+    // Nothing stands on the ground (D-161).
     expect(missions(many(8, 'L')).map((m) => m.craft)).toEqual([
-      ...Array<string>(4).fill('lander'),
+      ...Array<string>(4).fill('orbiter'),
       ...Array<string>(4).fill('orbiter-probe'),
     ])
   })
@@ -56,7 +57,7 @@ describe('missions', () => {
 
   test('only the first is the newest, and the kicker says so', () => {
     const [first, second] = missions([project(1, 'L'), project(2, 'M')])
-    expect(first).toMatchObject({ newest: true, kicker: 'The Moon · lander mission · newest' })
+    expect(first).toMatchObject({ newest: true, kicker: 'The Moon · orbiter mission · newest' })
     expect(second).toMatchObject({ newest: false, kicker: 'Venus · orbiter mission' })
     expect(missions(many(5, 'L'))[4]!.kicker).toBe('Jupiter · orbiter + entry probe mission')
     expect(missions(many(3, 'S'))[2]!.kicker).toBe('Mars · flyby mission')
@@ -77,27 +78,27 @@ describe('where the craft are (FR-007)', () => {
 
   test('one craft per mission, and an entry probe with the orbiter past the belt', () => {
     expect(spots(['L', 'M', 'S', 'L', 'L']).map((s) => [s.body, s.model])).toEqual([
-      ['moon', 'lander'],
+      ['moon', 'orbiter'],
       ['venus', 'orbiter'],
       ['mars', 'flyby'],
-      ['mercury', 'lander'],
+      ['mercury', 'orbiter'],
       ['jupiter', 'orbiter'],
       ['jupiter', 'entry'],
     ])
   })
 
-  test('a lander stands on the ground, pointing up', () => {
+  test('the Moon’s orbiter flies clear of its ground', () => {
     const [spot] = spots(['L'], 0.42)
-    const out = placeCraft(spot!, 0, 1.2, 0.3, place())
-    expect(Math.hypot(out.x, out.y, out.z)).toBeCloseTo(0.42, 6)
-    expect(Math.hypot(out.ux, out.uy, out.uz)).toBeCloseTo(1, 6)
-    expect(out.x / 0.42).toBeCloseTo(out.ux, 6)
+    for (let hour = 0; hour < 24; hour += 3) {
+      const out = placeCraft(spot!, hour * 36e5, place())
+      expect(Math.hypot(out.x, out.y, out.z)).toBeCloseTo(0.66, 6)
+    }
   })
 
   test('an orbiter keeps its distance and goes around counter-clockwise', () => {
     const spot = spots(['S', 'M'])[1]!
-    const a = placeCraft(spot, 0, 0, 0, place())
-    const b = placeCraft(spot, (spot.hours * 36e5) / 8, 0, 0, place())
+    const a = placeCraft(spot, 0, place())
+    const b = placeCraft(spot, (spot.hours * 36e5) / 8, place())
     for (const p of [a, b]) expect(Math.hypot(p.x, p.y, p.z)).toBeCloseTo(spot.distance, 6)
     expect(a.z).toBeCloseTo(0, 6)
     expect(b.z).toBeLessThan(0)
@@ -105,7 +106,7 @@ describe('where the craft are (FR-007)', () => {
 
   test('a flyby sits on its bent path at the closest point', () => {
     const [spot] = spots(['S'], 1)
-    const at = placeCraft(spot!, 0, 0, 0, place())
+    const at = placeCraft(spot!, 0, place())
     const path = { x: 0, y: 0, z: 0 }
     flybyPath(spot!, 0, path)
     expect(path).toEqual({ x: at.x, y: at.y, z: at.z })

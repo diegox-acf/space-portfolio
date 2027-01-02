@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Patch, buttons and focus · polish round</title>
+<style>
+  :root{
+    --sky:#141c38;--horizon:#2f3f6e;--hill:#0a0e1f;--cream:#f3e6c8;--paper:#fff7e6;--orange:#f08a3c;--sun:#ffd27a;
+    --red:#d9483b;--teal:#3fb8b0;--ink:#141a2e;--void:#05060c;--oink:#9a4310;--muted:#57545f;
+    --slide:cubic-bezier(.2,.7,.2,1);--arrive:cubic-bezier(.2,1.25,.35,1);--mono:ui-monospace,Consolas,monospace;--t:160ms;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#e9e4da;color:#1d1d24;font:15px/1.5 system-ui,"Segoe UI",sans-serif}
+  .wrap{max-width:1500px;margin:0 auto;padding:28px 22px 80px}
+  h1{font-size:28px;line-height:1.2;margin:0 0 6px} h2{font-size:22px;margin:44px 0 4px} h3{font-size:16px;margin:0}
+  p{margin:0 0 10px;max-width:880px}
+  .picks{position:sticky;top:0;z-index:50;background:#e9e4da;border-bottom:1.5px solid #1d1d24;padding:10px 0;margin:16px 0 0;display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;font-size:14px}
+  .picks b{font-size:15px} .picks code{font:700 13px var(--mono);background:#1d1d24;color:#fff;border-radius:6px;padding:3px 8px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:18px;margin-top:14px}
+  .opt{border:1.5px solid #1d1d24;border-radius:12px;background:#fff;overflow:hidden;display:flex;flex-direction:column}
+  .opt.sel{outline:4px solid #1d1d24}
+  .opt header{padding:12px 14px 10px;display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+  .opt header p{margin:2px 0 0;font-size:14px}
+  .pick{flex:none;font:700 13px system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid #1d1d24;background:#fff;color:#1d1d24;cursor:pointer}
+  .pick[aria-pressed=true]{background:#1d1d24;color:#fff} .pick:focus-visible{outline:3px solid #1d1d24;outline-offset:3px}
+  .night{background:linear-gradient(var(--sky) 40%,var(--horizon));color:var(--cream);padding:16px;flex:1}
+  .page{background:var(--cream);color:var(--ink);padding:16px}
+  .cap{font:600 12px var(--mono);opacity:.9;margin:0 0 9px} .row{display:flex;flex-wrap:wrap;gap:16px;align-items:center;min-height:54px} .row+.cap{margin-top:16px}
+
+  /* 1 · patch */
+  .patches{display:flex;gap:18px;align-items:center;justify-content:center;flex-wrap:wrap}
+  .patches svg{display:block} .bar{display:flex;gap:10px;align-items:center;font-weight:800;font-size:17px}
+
+  /* the site's button, as it is */
+  .btn{all:unset;box-sizing:border-box;display:inline-flex;border-radius:999px;cursor:pointer;min-height:44px}
+  .f{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 24px;border-radius:999px;border:3px solid var(--ink);font-weight:700;font-size:16px;overflow:visible;
+    transition:transform var(--t) var(--arrive),box-shadow var(--t) var(--arrive),background-color var(--t) var(--arrive),color var(--t)}
+  .f svg.i{width:1em;height:1em;flex:none}
+  .pri .f{background:var(--orange);color:var(--ink);box-shadow:0 4px 0 var(--ink)}
+  .sec .f{background:var(--sky);color:var(--cream);border-color:var(--cream);box-shadow:0 4px 0 var(--void)}
+  .page .sec .f{background:var(--cream);color:var(--ink);border-color:var(--ink);box-shadow:0 4px 0 var(--ink)}
+  .tool .f{background:var(--sky);color:var(--cream);border:2px solid var(--cream);font:700 15px var(--mono);padding:0 12px}
+  .round .f{background:var(--sky);color:var(--cream);border:2px solid var(--cream);width:44px;padding:0} .round svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .f::before,.f::after{content:"";position:absolute;pointer-events:none;border-radius:inherit}
+  .lab{position:relative;z-index:1;display:inline-flex;gap:8px;align-items:center}
+  .btn:active .f{transform:translateY(4px)!important;box-shadow:none!important}
+  .tool.btn:active .f,.round.btn:active .f{transform:translateY(2px)!important}
+
+  /* 2 · hover. .on shows it without a mouse */
+  .h0 .f::before,.h0 .f::after{inset:-3px;border:3px solid var(--red);opacity:0;transition:transform var(--t) var(--arrive),opacity var(--t) var(--arrive)} .h0 .f::after{border-color:var(--teal)}
+  .h0 :is(.pri,.sec):is(:hover,.on) .f{transform:translateY(-2px);box-shadow:0 6px 0 var(--void)} .h0 .page :is(.pri,.sec):is(:hover,.on) .f{box-shadow:0 6px 0 var(--ink)}
+  .h0 :is(.pri,.sec):is(:hover,.on) .f::before{opacity:1;transform:translate(-3px,-2px)} .h0 :is(.pri,.sec):is(:hover,.on) .f::after{opacity:1;transform:translate(3px,2px)}
+
+  .h1 .btn:is(:hover,.on) .f{background:var(--sun);color:var(--ink)} .h1 .night .btn:not(.pri):is(:hover,.on) .f{background:var(--cream)}
+
+  .h2 .f{overflow:hidden} .h2 .f::before{inset:-3px;background:var(--sun);border-radius:0;transform:translateX(-101%);transition:transform 260ms var(--slide)} .h2 .night .btn:not(.pri) .f::before{background:var(--cream)}
+  .h2 .btn:is(:hover,.on) .f::before{transform:none} .h2 .btn:is(:hover,.on) .f{color:var(--ink);background:var(--sun);transition:background-color 0s 240ms,color var(--t)} .h2 .night .btn:not(.pri):is(:hover,.on) .f{background:var(--cream)}
+
+  .h3 :is(.pri,.sec):is(:hover,.on) .f{transform:translateY(2px);box-shadow:0 2px 0 var(--void)} .h3 .page :is(.pri,.sec):is(:hover,.on) .f{box-shadow:0 2px 0 var(--ink)}
+  .h3 .pri:is(:hover,.on) .f{background:var(--sun)} .h3 .night .btn:not(.pri):is(:hover,.on) .f{background:var(--horizon)} .h3 .page .sec:is(:hover,.on) .f{background:var(--sun)}
+
+  .h4 .f::before{inset:-3px;border:2.5px solid var(--sun);opacity:0;transition:inset var(--t) var(--arrive),opacity var(--t)} .h4 .page .f::before{border-color:var(--ink)}
+  .h4 .btn:is(:hover,.on) .f::before{inset:-10px;opacity:1}
+
+  .h5 .lab>.t{background:linear-gradient(currentColor,currentColor) 0 100%/0 2.5px no-repeat;transition:background-size 220ms var(--slide);padding-bottom:1px} .h5 .btn:is(:hover,.on) .lab>.t{background-size:100% 2.5px}
+  .h5 .i{transition:transform var(--t) var(--arrive)} .h5 .btn:is(:hover,.on) .i{transform:translateX(3px)} .h5 .round:is(:hover,.on) .f{background:var(--horizon)}
+
+  .spark{position:absolute;left:0;top:0;width:16px;height:16px;offset-path:inset(-8px round 999px);offset-rotate:0deg;opacity:0;z-index:2;pointer-events:none} .spark svg{display:block;width:100%;height:100%}
+  .s1 .pri:is(:hover,.on) .spark{opacity:1;animation:orbit 3s linear infinite} @keyframes orbit{to{offset-distance:100%}}
+  .h2 .pri .f:has(.spark){overflow:visible} .h2 .pri .f:has(.spark)::before{inset:0;border-radius:999px;transform:none;clip-path:inset(0 100% 0 0 round 999px);transition:clip-path 260ms var(--slide)} .h2 .pri:is(:hover,.on) .f:has(.spark)::before{clip-path:inset(0 0 0 0 round 999px)}
+
+  /* 3 · focus. .foc shows it without a keyboard */
+  .f0 .btn:is(:focus-visible,.foc){outline:3px dashed var(--sun);outline-offset:3px;box-shadow:0 0 0 6px var(--ink)}
+  .f1 .btn:is(:focus-visible,.foc){outline:2px dashed var(--sun);outline-offset:3px;box-shadow:0 0 0 5px var(--ink)}
+  .f2 .btn:is(:focus-visible,.foc){outline:2px solid var(--sun);outline-offset:3px;box-shadow:0 0 0 3px var(--ink),0 0 0 7px var(--ink)}
+  .f3 .btn,.f4 .btn{position:relative}
+  .f3 .btn:is(:focus-visible,.foc)::after{content:"";position:absolute;inset:-9px -8px -11px;pointer-events:none;
+    --c:linear-gradient(var(--sun) 0 0);background:var(--c) 0 0/14px 3px,var(--c) 0 0/3px 14px,var(--c) 100% 0/14px 3px,var(--c) 100% 0/3px 14px,var(--c) 0 100%/14px 3px,var(--c) 0 100%/3px 14px,var(--c) 100% 100%/14px 3px,var(--c) 100% 100%/3px 14px;background-repeat:no-repeat;
+    filter:drop-shadow(1.5px 0 0 var(--ink)) drop-shadow(-1.5px 0 0 var(--ink)) drop-shadow(0 1.5px 0 var(--ink)) drop-shadow(0 -1.5px 0 var(--ink))}
+  .f4 .btn:is(:focus-visible,.foc)::after{content:"✦";position:absolute;left:50%;top:-25px;transform:translateX(-50%);color:var(--sun);font-size:19px;line-height:1;-webkit-text-stroke:3px var(--ink);paint-order:stroke fill}
+  .f4 .btn:is(:focus-visible,.foc){outline:2px solid var(--sun);outline-offset:2px;box-shadow:0 0 0 6px var(--ink)}
+
+  /* 4 · the whole screen */
+  .scr{position:relative;height:210px;overflow:hidden;background:linear-gradient(#0d1327,#141c38)} .scr canvas{position:absolute;inset:0;width:100%;height:100%}
+  .frame{position:absolute;pointer-events:none}
+  .w0 .frame{inset:3px;border:3px dashed var(--sun);box-shadow:0 0 0 3px var(--ink)} .w1 .frame{inset:0;border:2px solid var(--sun)}
+  .w2 .frame{inset:9px;--c:linear-gradient(var(--sun) 0 0);background:var(--c) 0 0/24px 2.5px,var(--c) 0 0/2.5px 24px,var(--c) 100% 0/24px 2.5px,var(--c) 100% 0/2.5px 24px,var(--c) 0 100%/24px 2.5px,var(--c) 0 100%/2.5px 24px,var(--c) 100% 100%/24px 2.5px,var(--c) 100% 100%/2.5px 24px;background-repeat:no-repeat}
+
+  /* 5 · together */
+  .hold{position:relative;border-radius:12px;overflow:hidden;background:#000;margin-top:14px}
+  .dev{position:absolute;left:0;top:0;width:1280px;height:760px;transform-origin:0 0;background:linear-gradient(var(--sky) 38%,var(--horizon));color:var(--cream);overflow:hidden;user-select:none}
+  .dev canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .dev .top{position:absolute;left:24px;top:16px} .dev .mute{position:absolute;right:16px;top:16px}
+  .dev .who{position:absolute;left:96px;top:226px} .who small{display:block;font:700 17px system-ui;letter-spacing:.16em;color:var(--sun);text-transform:uppercase} .who strong{display:block;font:900 132px/1 system-ui;letter-spacing:-.02em;text-shadow:5px 5px 0 var(--red)} .who span.l{font-size:21px;font-weight:600}
+  .dev .acts{position:absolute;left:96px;top:490px;display:flex;gap:18px;align-items:center}
+  .dev .sign{position:absolute;left:800px;top:540px;background:var(--cream);color:var(--ink);border:3px solid var(--ink);border-radius:10px;box-shadow:4px 4px 0 var(--ink);padding:4px 12px;font-weight:700} .dev .sign i{display:block;font:600 13px system-ui}
+  .dome{all:unset;position:absolute;left:1010px;top:524px;width:170px;height:170px;border-radius:14px} .dome svg{width:100%;height:100%;overflow:visible}
+  .scope{transform-origin:70px 78px} .dev.at-dome .scope{animation:breath 1.6s ease-in-out infinite} @keyframes breath{50%{transform:scale(1.07)}}
+  .dev.at-dome .body{fill:#3a4c80}
+  .ship{position:absolute;left:0;top:0;width:1px;height:1px;pointer-events:none;z-index:20;overflow:visible;display:none} .ring{transform-origin:0 0;opacity:0;transition:opacity .16s linear}
+  .live.mouse .dev,.live.mouse .dev *{cursor:none!important} .live.mouse .ship{display:block} .dock .ring{opacity:1;animation:turn 2.5s linear infinite} @keyframes turn{to{transform:rotate(1turn)}}
+  .more{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:12px;align-items:center} .more label{display:inline-flex;gap:8px;align-items:center;min-height:44px;font-weight:600}
+  @media (prefers-reduced-motion:reduce){.btn .f,.btn .f::before,.btn .f::after,.btn .i,.btn .t{transition:none!important}.spark,.scope,.ring{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Patch, buttons and focus</h1>
+  <p>Polish round before launch. Each card shows one option with the site's real colours and sizes. It opens with my suggestions picked. Press <b>Pick</b> on the ones you like; they come together on the screen at the bottom. Then tell me the codes in the bar.</p>
+  <div class="picks" id="picks" aria-live="polite"></div>
+  <div id="out"></div>
+
+  <h2>6 · Your picks together</h2>
+  <p>Point at the buttons, at the speaker and at the observatory, or press Tab to see the focus. With a mouse, the rocket is the pointer. The turning ring around it, which today shows over the buttons, now shows over the observatory too. The drawing of the screen is simplified.</p>
+  <div class="live" id="live"><div class="hold" id="hold"><div class="dev" id="dev"></div></div></div>
+</div>
+<script>
+const C = { sky:'#141c38', horizon:'#2f3f6e', cream:'#f3e6c8', orange:'#f08a3c', sun:'#ffd27a', red:'#d9483b', teal:'#3fb8b0', ink:'#141a2e', void:'#05060c' }
+const NAME = 'DIEGO ADRIAN CHARCA FLORES', YEAR = 'EST. [YEAR]'
+const SPARK = 'M0 -46 C 5 -10 10 -5 46 0 C 10 5 5 10 0 46 C -5 10 -10 5 -46 0 C -10 -5 -5 -10 0 -46 Z'
+const spark = (x, y, s, w = 8) => `<path transform="translate(${x} ${y}) scale(${s})" d="${SPARK}" fill="${C.sun}" stroke="${C.ink}" stroke-width="${w}"/>`
+
+/* ---------- the patch ---------- */
+let n = 0
+const rim = `<circle cx="120" cy="120" r="116" fill="${C.ink}"/><circle cx="120" cy="120" r="108" fill="${C.cream}" stroke="${C.orange}" stroke-width="5"/><circle cx="120" cy="120" r="76" fill="${C.sky}" stroke="${C.ink}" stroke-width="4"/>`
+const hole = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M -170 0 A 170 44 0 0 1 170 0" fill="none" stroke="${C.orange}" stroke-width="22"/><path d="M -96 2 A 96 96 0 0 1 96 2" fill="none" stroke="${C.sun}" stroke-width="12"/><circle r="66" fill="none" stroke="${C.sun}" stroke-width="3"/><circle r="61" fill="${C.void}" stroke="${C.ink}" stroke-width="4"/><path d="M -170 0 A 170 44 0 0 0 170 0" fill="none" stroke="${C.red}" stroke-width="22"/></g>`
+const banner = (y, w = 116, h = 30, size = 18) => `<rect x="${120 - w / 2}" y="${y}" width="${w}" height="${h}" rx="5" fill="${C.orange}" stroke="${C.ink}" stroke-width="3"/><text x="${120 - w * .086}" y="${y + h / 2 + size * .36}" text-anchor="middle" font-size="${size}" font-weight="900" letter-spacing="1" fill="${C.ink}">DIEGO</text>${spark(120 + w * .31, y + h / 2, size * .0061)}`
+const style = `font-size="12.5" font-weight="800" fill="${C.ink}"`
+/** Words on the ring: `top` reads over the top, `low` under it, the right way up. */
+const arcs = (top, low, gap = 2.6, size = 12.5, lowGap = gap) => { const a = `r${n++}`, b = `r${n++}`
+  return `<path id="${a}" d="M 29 120 A 91 91 0 0 1 211 120 A 91 91 0 0 1 29 120" fill="none"/><path id="${b}" d="M 20 120 A 100 100 0 0 0 220 120" fill="none"/>` +
+    // The top arc's path starts on the left, so its middle is a quarter of the way round.
+    `<text ${style} letter-spacing="${gap}" text-anchor="middle"><textPath href="#${a}" startOffset="25%">${top}</textPath></text><text font-size="${size}" font-weight="800" fill="${C.ink}" letter-spacing="${lowGap}" text-anchor="middle"><textPath href="#${b}" startOffset="50%">${low}</textPath></text>` }
+const atAngle = (deg, r = 95) => [120 + r * Math.sin(deg * Math.PI / 180), 120 - r * Math.cos(deg * Math.PI / 180)]
+const dots = (list) => list.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${C.cream}"/>`).join('')
+const PATCH = {
+  p0: () => { const a = `r${n++}`; return rim + `<path id="${a}" d="M 120 120 m -91 0 a 91 91 0 1 1 182 0 a 91 91 0 1 1 -182 0" fill="none"/><text ${style} letter-spacing="2.6"><textPath href="#${a}">${NAME} · ${YEAR} ·</textPath></text>` + hole(120, 106, .37) + banner(146) },
+  p1: () => { const text = `${NAME} ✦ ${YEAR} ✦ `; return rim + [...text].map((c, i) => { const t = i / text.length * 360, [x, y] = atAngle(t); return c === '✦' ? spark(x, y, .11) : `<text ${style} text-anchor="middle" transform="translate(${x} ${y}) rotate(${t})" y="4.4">${c}</text>` }).join('') + hole(120, 106, .37) + banner(146) },
+  p2: () => rim + arcs(NAME, YEAR) + spark(...atAngle(127), .12) + spark(...atAngle(233), .12) + dots([[84, 74, 1.6], [150, 66, 2], [168, 90, 1.4], [72, 138, 1.5], [170, 138, 1.8]]) + hole(120, 104, .4) + banner(142, 122, 31, 19),
+  p3: () => rim + arcs(NAME, 'SOFTWARE DEVELOPER', 2.1, 11, 1) + dots([[92, 62, 1.6], [150, 60, 2], [176, 84, 1.5], [63, 84, 1.8]]) + `<path d="M46 139 Q84 126 120 132 T194 139 A76 76 0 0 1 46 139Z" fill="#0a0e1f"/><path d="M46 139 Q84 126 120 132 T194 139" fill="none" stroke="${C.orange}" stroke-width="3"/>` + hole(120, 98, .38) + `<path d="M30 139 L14 153 L30 167 L44 167 L44 139Z M210 139 L226 153 L210 167 L196 167 L196 139Z" fill="${C.red}" stroke="${C.ink}" stroke-width="3" stroke-linejoin="round"/>` + banner(136, 156, 34, 22) + `<text x="120" y="186" text-anchor="middle" font-size="10" font-weight="800" letter-spacing="1" fill="${C.sun}">${YEAR}</text>`,
+}
+const patch = (id, size) => `<svg viewBox="0 0 240 240" width="${size}" height="${size}" role="img" aria-label="Patch ${id.toUpperCase()} at ${size} pixels" font-family="system-ui,Segoe UI,sans-serif">${PATCH[id]()}</svg>`
+
+/* ---------- the site's buttons ---------- */
+const PLAY = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l14 8-14 8z" fill="currentColor"/></svg>'
+const SPEAKER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4zM15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.5a8 8 0 0 1 0 11"/></svg>'
+const button = (kind, text, state = '', icon = '') => `<button type="button" class="btn ${kind} ${state}"${kind === 'round' ? ' aria-label="Mute"' : ''}><span class="f"><span class="lab">${icon}${text ? `<span class="t">${text}</span>` : ''}</span>${kind === 'pri' && text === 'Launch' ? `<span class="spark"><svg viewBox="-50 -50 100 100" aria-hidden="true"><path d="${SPARK}" fill="${C.sun}" stroke="${C.ink}" stroke-width="8"/></svg></span>` : ''}</span></button>`
+const set = (state) => button('pri', 'Launch', state, PLAY) + button('sec', '&gt;_ Terminal', state) + button('tool', 'Autopilot', state) + button('round', '', state, SPEAKER)
+const sample = (word, state) => `<div class="night"><p class="cap">Normal</p><div class="row">${set('')}</div><p class="cap">${word}</p><div class="row">${set(state)}</div></div><div class="page"><p class="cap">On a card: normal, then ${word.toLowerCase()}</p><div class="row">${button('pri', 'Take off')}${button('sec', 'plain page')}${button('pri', 'Take off', state)}${button('sec', 'plain page', state)}</div></div>`
+
+/* ---------- the options ---------- */
+const GROUPS = {
+  p: { title: '1 · The patch', text: 'Today the words fill about 70 % of the ring, so the bottom left is empty. Each card shows the patch large, as on the loading page, and small, as in the corner.',
+    o: { p0: ['P0 As it is', 'The words start at the left and stop early.'], p1: ['P1 All the way round', 'The same words, spread evenly, with a star between them. The middle stays.'], p2: ['P2 Name over, year under', 'The name over the top, the year the right way up below, a star on each side. A few stars in the middle.'], p3: ['P3 Full badge', 'The name over the top, "Software developer" below. The hill of the observatory, and a ribbon that crosses the ring.'] },
+    draw: (id) => `<div class="night"><div class="patches">${patch(id, 230)}</div><div class="bar" style="margin-top:14px">${patch(id, 48)}<span>Diegox</span><span style="width:18px"></span>${patch(id, 36)}<span style="font-size:15px">Diegox</span></div></div>` },
+  h: { title: '2 · Pointing at a button', text: 'The first row is normal, the second is what you see with the mouse on it. You can also point at any of them. The round and the square-lettered buttons are the ones in flight and in the sky; today they have no effect of their own.',
+    o: { h0: ['H0 As it is', 'Lifts, with a red and a teal edge.'], h1: ['H1 New colour', 'Only the colour changes. Nothing moves.'], h2: ['H2 Ink slides in', 'A second colour slides in from the left, like the next colour of a print.'], h3: ['H3 Half pressed', 'Sinks a little toward its shadow, as if a finger rested on it.'], h4: ['H4 Second line', 'A thin line jumps out around it.'], h5: ['H5 Underline', 'The same line that is drawn under the links. The icon leans forward.'] },
+    draw: (id) => `<div class="${id} s1x">${sample('Pointed at', 'on')}</div>` },
+  s: { title: '3 · The star around Launch', text: 'It was meant to circle the Launch button like a moon while you point at it. On the site it only spins on the left corner: a bug I found while making this page. S1 shows it repaired.',
+    o: { s1: ['S1 Keep it, repaired', 'It goes round the whole button.'], s0: ['S0 No star', 'Launch behaves like every other button.'] },
+    draw: (id) => `<div class="hh ${id}"><div class="night"><div class="row" style="padding:10px">${button('pri', 'Launch', 'on', PLAY)}</div></div></div>` },
+  f: { title: '4 · Focus', text: 'Shown when you move with the Tab key. Something has to show, or people without a mouse are lost; how strong it is, is your pick.',
+    o: { f0: ['F0 As it is', 'A thick dashed line on a dark band.'], f1: ['F1 Thin dashes', 'The same, a third thinner.'], f2: ['F2 One thin line', 'A solid line, 2 pixels.'], f3: ['F3 Corner marks', 'Four corners, like a camera that has found something.'], f4: ['F4 Thin line and a star', 'A solid line with the ✦ above it.'] },
+    draw: (id) => `<div class="${id}">${sample('Focused', 'foc')}</div>` },
+  w: { title: '5 · Focus on the whole screen', text: 'In flight and in the sky the whole picture takes the keys, so the focus frames all of it.',
+    o: { w0: ['W0 As it is', 'A dashed frame.'], w1: ['W1 Thin line', 'A solid frame, 2 pixels, right at the edge.'], w2: ['W2 Corner marks', 'Only the four corners.'] },
+    draw: (id) => `<div class="scr ${id}"><canvas data-sky></canvas><div class="frame"></div></div>` },
+}
+const pick = { p: 'p2', h: 'h2', s: 's1', f: 'f2', w: 'w2' }
+const out = document.getElementById('out')
+out.innerHTML = Object.entries(GROUPS).map(([g, { title, text, o, draw }]) => `<h2>${title}</h2><p>${text}</p><div class="grid">${Object.entries(o).map(([id, [name, about]]) => `<section class="opt" data-g="${g}" data-id="${id}"><header><div><h3>${name}</h3><p>${about}</p></div><button type="button" class="pick" aria-label="Pick ${name}">Pick</button></header>${draw(id)}</section>`).join('')}</div>`).join('')
+
+/* ---------- a bit of sky ---------- */
+function stars(canvas, w, h, count, seed = 7) {
+  const g = canvas.getContext('2d'), d = Math.min(2, devicePixelRatio || 1); canvas.width = w * d; canvas.height = h * d; g.scale(d, d)
+  const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647
+  for (let i = 0; i < count; i++) { g.globalAlpha = .35 + rnd() * .6; g.fillStyle = rnd() > .8 ? C.sun : C.cream; g.beginPath(); g.arc(rnd() * w, rnd() * h, .6 + rnd() * 1.1, 0, 7); g.fill() }
+  g.globalAlpha = 1; return g
+}
+for (const c of document.querySelectorAll('[data-sky]')) { const w = c.clientWidth, h = c.clientHeight, g = stars(c, w, h, 90)
+  g.strokeStyle = C.cream; g.globalAlpha = .35; g.beginPath(); g.ellipse(w * .5, h * .56, w * .36, h * .22, 0, 0, 7); g.stroke(); g.globalAlpha = 1
+  for (const [x, y, r, k] of [[.5, .56, 24, C.sun], [.82, .47, 9, C.teal], [.2, .66, 12, C.red]]) { g.fillStyle = C.ink; g.beginPath(); g.arc(w * x, h * y, r + 2.5, 0, 7); g.fill(); g.fillStyle = k; g.beginPath(); g.arc(w * x, h * y, r, 0, 7); g.fill() } }
+
+/* ---------- the screen with every pick ---------- */
+const dev = document.getElementById('dev'), live = document.getElementById('live'), hold = document.getElementById('hold')
+const DOME = `<svg viewBox="0 0 170 170" aria-hidden="true"><g class="scope"><path d="M58 84 L112 14 L130 28 L78 100Z" fill="${C.cream}" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/><path d="M110 12 L134 31" stroke="${C.ink}" stroke-width="9"/></g><path class="body" d="M20 104 A64 64 0 0 1 148 104Z" fill="${C.horizon}" stroke="${C.orange}" stroke-width="3"/><path d="M66 102 L70 52 A64 64 0 0 1 96 41 L92 102Z" fill="${C.void}"/><rect class="body" x="26" y="104" width="116" height="58" fill="${C.horizon}" stroke="${C.orange}" stroke-width="3"/><rect x="72" y="124" width="24" height="38" fill="${C.sun}" stroke="${C.ink}" stroke-width="3"/></svg>`
+const SHIP = `<svg class="ship" id="ship" viewBox="0 0 1 1" aria-hidden="true"><g class="ring"><circle r="24" fill="none" stroke="${C.ink}" stroke-width="6.5"/><circle r="24" fill="none" stroke="${C.sun}" stroke-width="3" stroke-dasharray="7 5.57"/></g><g transform="rotate(-125)"><path d="M-28 -5 L-45 0 L-28 5Z" fill="${C.orange}" stroke="${C.ink}" stroke-width="2"/><path d="M-21-7-33-15-29-6ZM-21 7-33 15-29 6Z" fill="${C.red}" stroke="${C.ink}" stroke-width="2"/><path d="M0 0C-5-8-18-9-30-7L-30 7C-18 9-5 8 0 0Z" fill="${C.cream}" stroke="${C.ink}" stroke-width="2.5"/><circle cx="-15" r="3.6" fill="${C.teal}" stroke="${C.ink}" stroke-width="1.8"/></g></svg>`
+dev.innerHTML = `<canvas id="bg"></canvas><div class="top bar" id="corner"></div><div class="mute">${button('round', '', '', SPEAKER)}</div>
+  <div class="who"><small>Diego Adrian Charca Flores</small><strong>DIEGO✦</strong><span class="l">Software developer</span></div>
+  <div class="acts">${button('pri', 'Launch', '', PLAY)}${button('sec', '&gt;_ Terminal')}<span style="text-decoration:underline;text-underline-offset:4px;font-weight:700">plain view</span></div>
+  <div class="sign">Diegox Observatory<i>Tonight’s sky</i></div><button type="button" class="dome" tabindex="-1" aria-label="Observatory">${DOME}</button>${SHIP}`
+{ const g = stars(document.getElementById('bg'), 1280, 760, 260, 11)
+  g.save(); g.translate(930, 210); const ring = (a, b, r1, r2, w, c) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.ellipse(0, 0, r1, r2, 0, a, b); g.stroke() }
+  ring(Math.PI, 2 * Math.PI, 230, 46, 24, C.orange); ring(Math.PI, 2 * Math.PI, 122, 112, 14, C.sun); g.fillStyle = C.void; g.beginPath(); g.arc(0, 0, 86, 0, 7); g.fill(); ring(0, 7, 90, 90, 3, C.sun); ring(0, Math.PI, 230, 46, 24, C.red); g.restore() }
+const ship0 = () => dev.appendChild(document.getElementById('ship'))
+{ const hill = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); hill.setAttribute('viewBox', '0 0 1280 760'); hill.style.cssText = 'position:absolute;inset:0;pointer-events:none'
+  hill.innerHTML = `<path d="M0 700 Q330 628 660 672 Q1010 706 1280 640 V764 H0Z" fill="#0a0e1f" stroke="${C.orange}" stroke-width="3"/>`; hill.style.zIndex = 1; dev.appendChild(hill); ship0() }
+
+const fit = () => { const k = hold.clientWidth / 1280; dev.style.transform = `scale(${k})`; hold.style.height = `${760 * k}px` }
+addEventListener('resize', fit)
+function show() {
+  for (const el of out.querySelectorAll('.opt')) { const on = pick[el.dataset.g] === el.dataset.id; el.classList.toggle('sel', on); const b = el.querySelector('.pick'); b.setAttribute('aria-pressed', on); b.textContent = on ? 'Picked' : 'Pick' }
+  // The star is shown with the hover that is picked.
+  for (const el of out.querySelectorAll('.hh')) el.className = `hh ${pick.h} ${el.closest('.opt').dataset.id}`
+  live.className = `live ${pick.h} ${pick.s} ${pick.f}${live.classList.contains('mouse') ? ' mouse' : ''}`
+  dev.classList.add('night2'); document.getElementById('corner').innerHTML = patch(pick.p, 48) + '<span>Diegox</span>'
+  document.getElementById('picks').innerHTML = `<b>Your picks</b>${Object.values(pick).map((id) => `<code>${id.toUpperCase()}</code>`).join('')}<span>The ring over the observatory needs no pick: try it on the last screen.</span>`
+}
+out.addEventListener('click', (e) => { if (!e.target.closest('.pick')) return; const { g, id } = e.target.closest('.opt').dataset; pick[g] = id; show() })
+// The rocket pointer, with its turning ring over what can be pressed: now over the observatory too.
+const ship = document.getElementById('ship')
+dev.addEventListener('pointermove', (e) => { const r = dev.getBoundingClientRect(), k = r.width / 1280, over = e.target.closest('.btn,.dome')
+  live.classList.toggle('mouse', e.pointerType === 'mouse'); ship.style.transform = `translate(${(e.clientX - r.left) / k}px,${(e.clientY - r.top) / k}px)`
+  ship.classList.toggle('dock', !!over); dev.classList.toggle('at-dome', !!e.target.closest('.dome')) })
+dev.addEventListener('pointerleave', () => { live.classList.remove('mouse'); dev.classList.remove('at-dome') })
+fit(); show()
+</script>
+</body>
+</html>

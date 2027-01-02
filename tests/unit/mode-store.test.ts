@@ -186,6 +186,30 @@ describe('Universe status transitions', () => {
     state().dropTier()
     expect(state().tier).toBe('low')
   })
+
+  test('the picture gets less sharp with it, also on a phone, whose tier can’t drop (D-164)', () => {
+    state().start()
+    state().checked('high', 2)
+    state().dropTier()
+    expect(state()).toMatchObject({ tier: 'medium', sharpness: 1.5 })
+    state().dropTier()
+    expect(state()).toMatchObject({ tier: 'low', sharpness: 1 })
+    store = createModeStore('universe')
+    state().start()
+    state().checked('low', 2)
+    state().dropTier()
+    expect(state()).toMatchObject({ tier: 'low', sharpness: 1.5 })
+  })
+
+  test('what was too slow stays lower for the visit, also after plain view (D-164)', () => {
+    state().start()
+    state().checked('high', 2)
+    state().dropTier()
+    state().pickPlain()
+    state().enter()
+    state().checked('high', 2)
+    expect(state()).toMatchObject({ tier: 'medium', sharpness: 1.5 })
+  })
 })
 
 describe('an arrival by address (feature 004, data-model.md › Arrival)', () => {

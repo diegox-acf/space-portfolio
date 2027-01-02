@@ -2,7 +2,14 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { journeyStore } from '../../src/state/journey-store.ts'
 import { modeStore } from '../../src/state/mode-store.ts'
-import { choose, listen, MUTED_KEY, resetSound, soundAvailable } from '../../src/state/sound.ts'
+import {
+  choose,
+  listen,
+  MUTED_KEY,
+  resetSound,
+  soundAvailable,
+  soundStarted,
+} from '../../src/state/sound.ts'
 import { buttonSeen, resetGate, startGate, type Sounds } from '../../src/universe/sound/gate.ts'
 import { FakeOutput } from './support/audio.ts'
 
@@ -32,6 +39,7 @@ beforeEach(() => {
     <button id="mute" data-mutes>Mute</button>
     <div class="terminal"><button id="chip">help</button></div>
     <div id="flight-area"></div>
+    <div id="sky-area"></div>
     <p id="text">Words</p>`
   outputs = []
   heard = []
@@ -75,6 +83,10 @@ const start = () => {
 }
 const click = (id: string) =>
   document.getElementById(id)!.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+const fire = (id: string, type: string, init: object = {}) =>
+  document
+    .getElementById(id)!
+    .dispatchEvent(Object.assign(new Event(type, { bubbles: true }), init))
 const idle = () => vi.advanceTimersByTimeAsync(50)
 const arrive = async () => {
   file.resolve(sounds)
@@ -188,12 +200,133 @@ describe('the first press (R3)', () => {
     expect(heard).toEqual(['press', 'press'])
   })
 
-  test('on something inside a link counts, on plain words it doesn’t', async () => {
+  test('counts anywhere, also beside the buttons; only something pressable makes the stamp (D-165)', async () => {
     await ready()
     click('text')
-    expect(outputs).toHaveLength(0)
+    expect(outputs).toHaveLength(1)
+    expect(on()).toBe(true)
+    expect(heard).toEqual([])
     click('in-link')
     expect(outputs).toHaveLength(1)
+    expect(heard).toEqual(['press'])
+  })
+
+  test.each([
+    ['a finger lets go of the sky it held', 'pointerup', { pointerType: 'touch' }],
+    ['the same on an iPhone', 'touchend', {}],
+    ['a mouse button goes down to steer', 'pointerdown', { pointerType: 'mouse' }],
+  ])('%s: no click may follow, and the sound begins', async (_, type, init) => {
+    await ready()
+    for (const id of ['text', 'launch']) fire(id, type, init)
+    expect(outputs).toHaveLength(0)
+    fire('flight-area', type, init)
+    expect(outputs).toHaveLength(1)
+    expect(heard).toEqual([])
+  })
+
+  test('a finger that only goes down isn’t a press yet: the browser would refuse the sound', async () => {
+    await ready()
+    fire('flight-area', 'pointerdown', { pointerType: 'touch' })
+    expect(outputs).toHaveLength(0)
+  })
+
+  test.each(['ArrowUp', 'w', 'f'])('flying or looking around with %s begins it', async (key) => {
+    await ready()
+    fire('sky-area', 'keydown', { key })
+    expect(outputs).toHaveLength(1)
+  })
+
+  test.each([
+    { key: 'Tab' },
+    { key: 'Escape' },
+    { key: 'Shift' },
+    { key: 'm' },
+    { key: 'M' },
+    { key: 'r', ctrlKey: true },
+    { key: 'ArrowLeft', altKey: true },
+    { key: 'r', metaKey: true },
+  ])('%j doesn’t', async (init) => {
+    await ready()
+    fire('flight-area', 'keydown', init)
+    expect(outputs).toHaveLength(0)
+  })
+
+  test('a key beside the picture doesn’t: a screen reader may be talking', async () => {
+    await ready()
+    fire('text', 'keydown', { key: 'ArrowDown' })
+    expect(outputs).toHaveLength(0)
+  })
+
+  test('none of them wakes a muted site', async () => {
+    localStorage.setItem(MUTED_KEY, 'yes')
+    start()
+    fire('flight-area', 'keydown', { key: 'w' })
+    fire('flight-area', 'pointerup', { pointerType: 'touch' })
+    click('text')
+    expect(outputs).toHaveLength(0)
+  })
+
+  test('the button knows when it has come', async () => {
+    await ready()
+    expect(soundStarted()).toBe(false)
+    click('text')
+    await vi.advanceTimersByTimeAsync(0)
+    expect(soundStarted()).toBe(true)
+  })
+
+  test('also when the browser refused the first press and allows a later one', async () => {
+    let allowed = false
+    vi.stubGlobal(
+      'AudioContext',
+      class extends FakeOutput {
+        onstatechange: (() => void) | null = null
+        constructor() {
+          super()
+          outputs.push(this)
+        }
+        override resume = () => {
+          if (!allowed) return Promise.reject(new Error('interrupted'))
+          this.state = 'running'
+          this.onstatechange?.()
+          return Promise.resolve()
+        }
+      },
+    )
+    start()
+    click('text')
+    await vi.advanceTimersByTimeAsync(0)
+    expect(soundStarted()).toBe(false)
+    allowed = true
+    click('text')
+    await vi.advanceTimersByTimeAsync(0)
+    expect(outputs).toHaveLength(1)
+    expect(soundStarted()).toBe(true)
+  })
+
+  test('and goes on waiting while the browser holds the output back', async () => {
+    let allow = () => {}
+    const held = new Promise<void>((resolve) => (allow = resolve))
+    vi.stubGlobal(
+      'AudioContext',
+      class extends FakeOutput {
+        override resume = () => held
+      },
+    )
+    await ready()
+    click('text')
+    await vi.advanceTimersByTimeAsync(0)
+    expect(soundStarted()).toBe(false)
+    allow()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(soundStarted()).toBe(true)
+  })
+
+  test('a browser that kept the output still is asked again at the next press, before the file is there', async () => {
+    start()
+    fire('flight-area', 'pointerup', { pointerType: 'touch' })
+    const wake = vi.spyOn(outputs[0]!, 'resume')
+    fire('flight-area', 'touchend')
+    expect(wake).toHaveBeenCalledOnce()
   })
 
   test('on the flight’s picture opens it without a stamp', async () => {

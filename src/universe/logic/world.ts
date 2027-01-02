@@ -34,7 +34,7 @@ export interface Framing {
   radius: number
   /** The closest the camera sits, in world units. */
   min: number
-  /** Where from: Earth's sunlit side, beside the lander, away from Earth, the side the camera came
+  /** Where from: Earth's sunlit side, beside the Moon, away from Earth, the side the camera came
    * from, or ahead of the comet (feature 007). */
   side: 'sunlit' | 'beside' | 'outward' | 'approach' | 'ahead'
   /** The black hole has a frame of its own (feature 006, void-dom.md). */
@@ -207,13 +207,13 @@ export function buildWorld(lists: WorldLists): Destination[] {
   })
 }
 
-/** Bodies no mission goes to, in the missions' order and then Pluto (FR-009). */
+/** Bodies no mission goes to, in the missions' order and then Pluto, which says what it is (FR-009, D-162). */
 export function buildScenery(lists: Pick<WorldLists, 'projects'>): Scenery[] {
   const taken = new Set<BodyId>(missionsOf(lists.projects).map((m) => m.body))
   const free = [...MISSION_BODIES, 'pluto' as const].filter((id) => !taken.has(id))
   return free.map((id) => ({
     id,
-    name: BODY_NAMES[id],
-    note: `${BODY_NAMES[id]}: no mission yet.`,
+    name: id === 'pluto' ? 'Pluto · dwarf planet' : BODY_NAMES[id],
+    note: `${id === 'pluto' ? 'Pluto, a dwarf planet' : BODY_NAMES[id]}: no mission yet.`,
   }))
 }

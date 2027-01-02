@@ -11,13 +11,11 @@ import { createView } from './view.ts'
 /** A press that moves less than this is a press, in px. */
 const SLOP = 6
 const STEP = { across: 30, up: 20 }
-const { glide, namesRest, step: STEP_TIME } = skyMotion
+const { glide, step: STEP_TIME } = skyMotion
 
 export const sight = {
   view: createView(),
   lens: createLens(),
-  /** Where a mouse rests on the sky. */
-  mouse: null as Point | null,
   /** The controls that show the direction; called when the picture has been drawn. */
   drawn: null as (() => void) | null,
 }
@@ -36,17 +34,6 @@ export function tellFacing(aloud: boolean) {
   if (aloud) wayIn.say(words)
 }
 
-let fading: ReturnType<typeof setTimeout> | undefined
-/** Something changed. Held still, the picture needs a frame now, and one when the names go. */
-function wake() {
-  wayIn.wake()
-  if (!wayIn.calm()) return
-  clearTimeout(fading)
-  fading = setTimeout(() => {
-    view.rested()
-    wayIn.wake()
-  }, namesRest)
-}
 export const inTheSky = () => journeyStore().getState().phase === 'sky'
 
 export function stepView(across: -1 | 0 | 1, up: -1 | 0 | 1) {
@@ -54,7 +41,7 @@ export function stepView(across: -1 | 0 | 1, up: -1 | 0 | 1) {
   const went = view.step(across * STEP.across, up * STEP.up, wayIn.calm())
   if (went === 'top') wayIn.say('This is the top of the sky')
   else tellFacing(true)
-  wake()
+  wayIn.wake()
 }
 
 const KEYS: Record<string, readonly [-1 | 0 | 1, -1 | 0 | 1]> = {
@@ -86,8 +73,7 @@ export function keyOnSky(event: {
 /** The real constellations, Diego's skills, or neither: turning one on turns the other off. */
 export function showLines(lines: Lines) {
   skyStore().setState({ lines })
-  view.wake()
-  wake()
+  wayIn.wake()
 }
 
 /** A hand on the sky: `area` is all of it, `dome` the observatory, where a press leads back. */
@@ -108,20 +94,12 @@ export function watchHand(area: HTMLElement, dome: HTMLElement): () => void {
     hand = { id: event.pointerId, x, y, at: event.timeStamp, from: { x, y }, far: false }
     speed.turn = speed.up = 0
     dragged = false
-    sight.mouse = null
     view.hold()
     ;(event.currentTarget as HTMLElement).setPointerCapture(event.pointerId)
   }
   const move = (event: PointerEvent) => {
     const { clientX: x, clientY: y } = event
-    if (!hand) {
-      // Touch has no resting place; a pen in the air points like a mouse.
-      if (event.pointerType === 'touch' || event.currentTarget !== area) return
-      sight.mouse = { x, y }
-      wake()
-      return
-    }
-    if (event.pointerId !== hand.id) return
+    if (event.pointerId !== hand?.id) return
     // The button came up where the page couldn't see it, or the way back has begun.
     if (event.buttons === 0 || !inTheSky()) return letGo(false)
     hand.far ||= Math.hypot(x - hand.from.x, y - hand.from.y) > SLOP
@@ -138,7 +116,7 @@ export function watchHand(area: HTMLElement, dome: HTMLElement): () => void {
     hand.x = x
     hand.y = y
     hand.at = event.timeStamp
-    wake()
+    wayIn.wake()
   }
   const letGo = (gliding: boolean) => {
     if (!hand) return
@@ -146,7 +124,7 @@ export function watchHand(area: HTMLElement, dome: HTMLElement): () => void {
     hand = null
     if (gliding) view.release(speed.turn, speed.up)
     else view.release(0, 0)
-    wake()
+    wayIn.wake()
   }
   const up = (event: PointerEvent) => {
     if (event.pointerId !== hand?.id) return
@@ -163,20 +141,7 @@ export function watchHand(area: HTMLElement, dome: HTMLElement): () => void {
     element.addEventListener('pointercancel', cancel, { signal })
     element.addEventListener('lostpointercapture', cancel, { signal })
   }
-  area.addEventListener(
-    'pointerleave',
-    () => {
-      if (!sight.mouse) return
-      sight.mouse = null
-      wake()
-    },
-    { signal },
-  )
   // The click that ends a drag isn't a press on the observatory.
   dome.addEventListener('click', (event) => dragged && event.stopPropagation(), { signal })
-  return () => {
-    done.abort()
-    clearTimeout(fading)
-    sight.mouse = null
-  }
+  return () => done.abort()
 }

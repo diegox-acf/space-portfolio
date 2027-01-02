@@ -241,7 +241,6 @@ describe('feature 02 motion tokens (data-model.md › New tokens, D-062)', () =>
       breathSize: 0.07,
       step: 480,
       glide: { decay: 220, max: 0.12, from: 0.02, stop: 0.003, last: 60 },
-      namesRest: 1800,
       twinkle: { amount: 0.14, downTo: 4.2, every: 700, beat: 1130 },
       lens: { laptop: 120, phone: 50 },
       top: 82,

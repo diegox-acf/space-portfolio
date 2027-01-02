@@ -2,19 +2,19 @@ import { beforeEach, describe, expect, test } from 'vitest'
 import { skyMotion } from '../../tokens/generated/sky.ts'
 import { createView, type View } from '../../src/universe/sky/view.ts'
 
-// data-model.md › View (FR-016, FR-017, FR-019, FR-030, SC-005).
+// data-model.md › View (FR-016, FR-017, FR-030, SC-005).
 const ROOM = 50
 let view: View
 let now: number
 /** Runs frames of 16 ms; answers whether a hand's move came to rest in one of them. */
-const run = (ms: number, reduced = false) => {
+const run = (ms: number) => {
   let rested = false
-  for (const end = now + ms; now < end; now += 16) rested = view.frame(now, reduced) || rested
+  for (const end = now + ms; now < end; now += 16) rested = view.frame(now) || rested
   return rested
 }
 beforeEach(() => {
   view = createView()
-  view.open(40, false)
+  view.open(40)
   view.within(ROOM)
   now = 1000
   run(3000)
@@ -164,54 +164,10 @@ describe('letting go', () => {
   })
 })
 
-describe('the names', () => {
-  test('they rise while the view moves, and fade after it rests', () => {
-    expect(view.names).toBeLessThan(0.02)
-    view.step(30, 0, false)
-    run(700)
-    expect(view.names).toBeGreaterThan(0.9)
-    run(skyMotion.namesRest - 400)
-    expect(view.names).toBeGreaterThan(0.9)
-    run(1500)
-    expect(view.names).toBeLessThan(0.02)
-  })
-
-  test('with reduced motion they are there or not', () => {
-    view.step(30, 0, true)
-    view.frame(now, true)
-    expect(view.names).toBe(1)
-    view.frame(now + skyMotion.namesRest + 1, true)
-    expect(view.names).toBe(0)
-    // Held still, one frame is all there is: it may come a little early, and still they go.
-    view.step(30, 0, true)
-    view.frame(now, true)
-    view.rested()
-    view.frame(now + skyMotion.namesRest - 5, true)
-    expect(view.names).toBe(0)
-  })
-
-  test('they show on arriving', () => {
-    view.open(40, false)
-    run(500)
-    expect(view.names).toBeGreaterThan(0.8)
-  })
-
-  test('with reduced motion the sky comes without a move, so they wait for one (SC-010)', () => {
-    view.step(30, 0, true)
-    view.frame(now, true)
-    view.open(40, true)
-    view.frame(now + 16, true)
-    expect(view.names).toBe(0)
-    view.step(30, 0, true)
-    view.frame(now + 32, true)
-    expect(view.names).toBe(1)
-  })
-})
-
 test('it opens anew, toward the side where the planets are', () => {
   view.step(30, 20, true)
-  view.open(-34, false)
+  view.open(-34)
   expect([view.front, view.turn, view.up]).toEqual([0, 0, 0])
-  view.open(40, false)
+  view.open(40)
   expect(view.az()).toBe(180)
 })

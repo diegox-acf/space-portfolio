@@ -25,7 +25,7 @@ The path from first paint to reading content, with timings. Each step names the 
 ## 4 · Launch (≈3 s, skippable) · feature 03
 
 - The click on Launch also unlocks sound (feature 10) and, on iPhone, asks for tilt permission.
-- **S1 warp:** the camera tilts up, stars stretch into streaks, you sweep past the black hole's bent light and come out beside Earth with the ship ready ([D-086](../decisions.md)).
+- **S1 warp:** the camera tilts up, stars stretch into streaks, and you come out beside Earth with the ship ready ([D-086](../decisions.md), [D-160](../decisions.md)).
 - Skip with a click, Space or Esc. Reduced motion: a 250 ms crossfade.
 
 ## 5 · First flight · feature 03

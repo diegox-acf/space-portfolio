@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { chooseCursor, cursorOn, resetCursorChoice } from '../../src/plain/cursor-preference.ts'
 import { SiteFooter } from '../../src/plain/site-footer.tsx'
 import { journeyStore, resetJourneyStore } from '../../src/state/journey-store.ts'
-import { choose, resetSound, soundGone, soundMuted } from '../../src/state/sound.ts'
+import { choose, resetSound, soundStarts, soundGone, soundMuted } from '../../src/state/sound.ts'
 import { resetTerminalStore, terminalStore } from '../../src/state/terminal-store.ts'
 import { SystemHud } from '../../src/universe/system/hud/hud.tsx'
 
@@ -234,6 +234,8 @@ describe('the sound in the flight (feature 010, contracts/controls.md)', () => {
   beforeEach(() => {
     vi.stubGlobal('AudioContext', class {})
     resetSound()
+    // The first press has come.
+    soundStarts()
   })
   const mute = () => screen.getByRole('button', { name: 'Mute' })
 

@@ -19,6 +19,14 @@ const ctx = {
   fillRect: () => calls.fills.push(`${ctx.fillStyle} ${ctx.globalAlpha.toFixed(2)}`),
   moveTo: (x: number, y: number) => calls.move.push([x, y]),
   lineTo: (x: number, y: number) => calls.line.push([x, y]),
+  ellipse: vi.fn(),
+  arc: vi.fn(),
+  save: () => {},
+  restore: () => {},
+  translate: () => {},
+  rotate: () => {},
+  scale: () => {},
+  fill: () => {},
 }
 const painter = () => {
   vi.stubGlobal(
@@ -43,6 +51,17 @@ beforeEach(() => {
   calls.line = []
   calls.fills = []
   cleared.mockClear()
+  ctx.ellipse.mockClear()
+  ctx.arc.mockClear()
+})
+
+test('a launch draws stars and the rocket, and no black hole sweeps past (D-160)', () => {
+  const p = painter()
+  for (let progress = 0; progress <= 1; progress += 0.05)
+    p.draw({ wash: 1, streaks: true, progress, tilt: 0, flash: 0, drift: 0 })
+  expect(calls.line.length).toBeGreaterThan(300)
+  expect(ctx.ellipse).not.toHaveBeenCalled()
+  expect(ctx.arc).not.toHaveBeenCalled()
 })
 
 describe('stretch', () => {

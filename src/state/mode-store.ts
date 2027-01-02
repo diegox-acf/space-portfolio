@@ -2,7 +2,7 @@
 // so the frame driver and the loader can read it outside React; html attributes follow it.
 import { useStore } from 'zustand'
 import { createStore, type StoreApi } from 'zustand/vanilla'
-import { dropTier, type Tier } from './tier.ts'
+import { dropTier, lessSharp, type Tier } from './tier.ts'
 import { NO_PROGRESS, type LoadProgress } from './universe-types.ts'
 import { visit, writeViewChoice, type ViewChoice } from './view-choice.ts'
 
@@ -19,6 +19,8 @@ export interface ModeState {
   view: ViewChoice
   universe: UniverseStatus
   tier: Tier | null
+  /** Pixels the universe draws for each point of the screen, at most (D-164). */
+  sharpness: number
   /** Whether "Enter the universe" is shown; null until the start decision has run (FR-020). */
   canEnter: boolean | null
   /** The loader's progress (data-model.md › Loading progress); reset each time loading starts. */
@@ -42,7 +44,7 @@ export interface ModeState {
   /** The page wins, or the visitor stopped the arrival: → off, for now only. */
   giveUp: () => void
   /** checking → loading, or → off when the device can't run it. */
-  checked: (tier: Tier) => void
+  checked: (tier: Tier, sharpness?: number) => void
   /**
    * The scene drew its first frame. With `wait` > 0 (the loading screen's stamp, D-072) the status
    * stays loading with `drawn` set, and becomes ready after `wait` ms; otherwise ready at once.
@@ -58,7 +60,7 @@ export interface ModeState {
   continueInPlain: () => void
   /** "Enter the universe": writes sp:view = universe and starts it; with a path, it arrives there. */
   enter: (path?: string) => void
-  /** PerformanceMonitor: one step lower, never up. */
+  /** PerformanceMonitor: one step lower and less sharp, never up. */
   dropTier: () => void
 }
 
@@ -72,6 +74,8 @@ export function createModeStore(initialView: ViewChoice): ModeStore {
     clearTimeout(stamp)
     stamp = undefined
   }
+  /** How often this visit was too slow: a universe that starts again starts that much lower (D-164). */
+  let slow = 0
   /** Where a press leads: the hero, or the place whose page stays until it prints in. */
   const heading = (path?: string): Pick<ModeState, 'view' | 'arrival'> =>
     path ? { view: 'plain', arrival: { path, by: 'button' } } : { view: 'universe', arrival: null }
@@ -79,6 +83,7 @@ export function createModeStore(initialView: ViewChoice): ModeStore {
     view: initialView,
     universe: 'off',
     tier: null,
+    sharpness: 1,
     canEnter: null,
     progress: NO_PROGRESS,
     drawn: false,
@@ -125,11 +130,14 @@ export function createModeStore(initialView: ViewChoice): ModeStore {
       }
       set({ universe: 'off', view: 'plain', canEnter: true, drawn: false, arrival: null })
     },
-    checked: (tier) => {
+    checked: (tier, sharpness = 1) => {
       if (get().universe !== 'checking') return
-      if (tier === 'none')
+      if (tier === 'none') {
         set({ universe: 'off', view: 'plain', tier, canEnter: false, arrival: null })
-      else set({ universe: 'loading', tier, canEnter: true })
+        return
+      }
+      for (let i = 0; i < slow; i++) [tier, sharpness] = [dropTier(tier), lessSharp(sharpness)]
+      set({ universe: 'loading', tier, sharpness, canEnter: true })
     },
     firstFrame: (wait = 0) => {
       const { universe, drawn } = get()
@@ -179,8 +187,10 @@ export function createModeStore(initialView: ViewChoice): ModeStore {
       set({ ...heading(path), noSky: false })
     },
     dropTier: () => {
-      const { tier } = get()
-      if (tier) set({ tier: dropTier(tier) })
+      const { tier, sharpness } = get()
+      if (!tier) return
+      slow++
+      set({ tier: dropTier(tier), sharpness: lessSharp(sharpness) })
     },
   }))
 }

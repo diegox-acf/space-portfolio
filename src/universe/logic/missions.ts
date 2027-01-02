@@ -1,10 +1,10 @@
 import type { Mission, MissionBody } from '../../lib/missions.ts'
 
 // Where each mission's craft is around its body (data-model.md › Mission, FR-007): a flyby at its
-// closest approach on a bent path, an orbiter on a tilted orbit, a lander on the ground, an entry
-// probe above the clouds. Pure numbers, in the body's own frame of place (its centre is 0, 0, 0).
+// closest approach on a bent path, an orbiter on a tilted orbit, an entry probe above the clouds. Pure
+// numbers, in the body's own frame of place (its centre is 0, 0, 0).
 
-export type CraftModel = 'flyby' | 'orbiter' | 'lander' | 'entry'
+export type CraftModel = 'flyby' | 'orbiter' | 'entry'
 
 export interface CraftSpot {
   body: MissionBody
@@ -27,19 +27,12 @@ export interface CraftPlace {
   turn: number
 }
 
-const RAD = Math.PI / 180
 const HOUR = 36e5
 /** The orbiters' orbits lean this much, so they show against the body. */
 const ORBIT_TILT = 0.45
 const ORBITER_HOURS = 24
 /** Mars's low orbit is a quick one. */
 const MARS_HOURS = 2
-
-/** Landing sites: [latitude, longitude] in degrees. The Moon's is Apollo 11's, on the near side. */
-const SITE: Partial<Record<MissionBody, readonly [number, number]>> = {
-  moon: [0.67, 23.47 - 90],
-}
-const PLAIN_SITE = [18, 0] as const
 
 /** Everything near the Moon is drawn smaller: Earth is close by. */
 const near = (body: MissionBody) =>
@@ -61,23 +54,13 @@ export function craftSpots(
       hours,
     })
     if (craft === 'flyby') return [at('flyby', r + 0.9 * gap)]
-    if (craft === 'lander') return [at('lander', r)]
     const orbiter = at('orbiter', r + (r > 2 ? 0.8 : 0.6) * gap)
     return craft === 'orbiter' ? [orbiter] : [orbiter, at('entry', r + 0.35)]
   })
 }
 
-/**
- * Where a craft is on a local date. `spin` is how far its body has turned and `tilt` how far its
- * axis leans (radians); only a lander rides them.
- */
-export function placeCraft(
-  spot: CraftSpot,
-  localDate: number,
-  spin: number,
-  tilt: number,
-  out: CraftPlace,
-): CraftPlace {
+/** Where a craft is on a local date. */
+export function placeCraft(spot: CraftSpot, localDate: number, out: CraftPlace): CraftPlace {
   const { distance: d } = spot
   out.turn = 0
   if (spot.model === 'orbiter') {
@@ -91,21 +74,6 @@ export function placeCraft(
     out.uy = Math.cos(ORBIT_TILT)
     out.uz = Math.sin(ORBIT_TILT)
     out.turn = a
-    return out
-  }
-  if (spot.model === 'lander') {
-    const [latitude, longitude] = SITE[spot.body] ?? PLAIN_SITE
-    const la = latitude * RAD
-    const lo = longitude * RAD + spin
-    const x = Math.cos(la) * Math.cos(lo)
-    const y = Math.sin(la)
-    const z = -Math.cos(la) * Math.sin(lo)
-    out.ux = x
-    out.uy = y * Math.cos(tilt) + z * Math.sin(tilt)
-    out.uz = -y * Math.sin(tilt) + z * Math.cos(tilt)
-    out.x = out.ux * d
-    out.y = out.uy * d
-    out.z = out.uz * d
     return out
   }
   const flyby = spot.model === 'flyby'

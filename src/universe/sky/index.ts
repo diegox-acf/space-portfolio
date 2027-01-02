@@ -20,7 +20,7 @@ import { createGate } from './gate.ts'
 import { inTheSky, sight, tellFacing } from './look.ts'
 import { frontOf } from './view.ts'
 import { angleToward, drawMoon } from './moon.ts'
-import { drawNames, figureAt } from './names.ts'
+import { drawNames } from './names.ts'
 import {
   createField,
   drawLines,
@@ -207,7 +207,7 @@ export function createSky(canvas: HTMLCanvasElement) {
     return place
   }
   const face = (lat: number) => {
-    view.open(lat, wayIn.calm())
+    view.open(lat)
     skills.place(view.front, size.layout)
   }
   /**
@@ -254,14 +254,10 @@ export function createSky(canvas: HTMLCanvasElement) {
      * Moves the view on and points the lens; answers how far the hill has sunk, in px. `share`: how much
      * of the turn is done, so the way back also looks down again.
      */
-    look(now: number, share: number, reduced: boolean): number {
-      // During the turn nothing else moves the view, and the names wait for its end. With reduced
-      // motion there is no turn, so none show until the visitor looks around (SC-010).
-      if (!inTheSky()) {
-        view.still()
-        if (!reduced) view.wake()
-      }
-      if (view.frame(now, reduced)) tellFacing(true)
+    look(now: number, share: number): number {
+      // During the turn nothing else moves the view.
+      if (!inTheSky()) view.still()
+      if (view.frame(now)) tellFacing(true)
       lens.aim(view.az(), view.up * share)
       return lens.sunk()
     },
@@ -274,10 +270,9 @@ export function createSky(canvas: HTMLCanvasElement) {
       moveStars()
       moveBodies()
       const shows = skyStore().getState().lines
-      const { mouse } = sight
       const picture = [
         [place, fade, settled, tier, shows, starsAt, bodiesAt],
-        [view.az(), lens.horizon(), view.names.toFixed(2), mouse?.x, mouse?.y],
+        [view.az(), lens.horizon()],
       ].join()
       // Held still there is one frame for each change, and none may be left out.
       if (!gate.due(picture, now) && !reduced) return
@@ -328,19 +323,7 @@ export function createSky(canvas: HTMLCanvasElement) {
         if (!print(r + 17)) print(-r - 8)
       }
       if (skillsShow) skills.names(g, { top: TOP_ROOM, bottom: room[3] }, taken)
-      if (figuresShow && settled)
-        drawNames(
-          g,
-          {
-            names: figureNames,
-            stands,
-            amount: view.names,
-            over: mouse ? figureAt(mouse, stands, lens) : -1,
-          },
-          lens,
-          room,
-          taken,
-        )
+      if (figuresShow && settled) drawNames(g, { names: figureNames, stands }, lens, room, taken)
       sight.drawn?.()
     },
 

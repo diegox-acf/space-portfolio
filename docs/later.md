@@ -37,6 +37,14 @@ Ideas and tools we postponed, with the reason, so they are not lost. Moving an i
 - **Why not in v1:** it keeps feature 09 small.
 - **Saved:** 2026-12-17.
 
+## The sky follows the phone
+
+- **What:** hold the phone up and the sky's screen shows the part of the sky behind it, as the Stellarium app does, with the phone's compass, gyroscope and location.
+- **Would add:** the page becomes a tool for finding real stars outside.
+- **Needs:** the motion sensors, which an iPhone only gives after asking the visitor; a correction from magnetic to true north; and the buttons as they are now for everyone without sensors. Location stays on the device, as today.
+- **Why not in v1:** nice to have, and a compass next to metal or a magnetic case can be far off, so it needs a way to adjust it by hand.
+- **Saved:** 2027-01-02.
+
 ## Plain view design round
 
 - **What:** a dedicated mock of every plain page from drafts screen 10, at phone and laptop size, to polish the plain view look: the page colour, the item pages, and the About, Stack, Experience, Contact, Map, Colophon and 404 layouts.

@@ -45,7 +45,6 @@ import { hear } from '../state/sound.ts'
 import { terminalStore } from '../state/terminal-store.ts'
 import { announce } from '../ui/announcer.tsx'
 import { s3Swap } from '../ui/s3-swap.ts'
-import { DPR_CAP } from '../state/tier.ts'
 import type { RunningTier, UniverseProps } from '../state/universe-types.ts'
 import { damp } from 'maath/easing'
 import { motion } from '../../tokens/generated/tokens.ts'
@@ -514,7 +513,7 @@ function ObservatoryScene({ tier, trail, ink, sky, onFirstFrame, onDrawn, onFail
     }
     controls.current = {
       relayout,
-      // The pixel ratio a tier brings is laid out by the [size, dpr] effect below.
+      // The sharpness that goes down with it is laid out by the [size, dpr] effect below.
       setTier: (next) => {
         observatory.setTier(next, camera)
         stage.invalidate()
@@ -606,7 +605,7 @@ function ObservatoryScene({ tier, trail, ink, sky, onFirstFrame, onDrawn, onFail
         placeHole()
         // Looking up in the sky: the hill sinks with the horizon (FR-009).
         const above = skyNow()
-        observatory.sink(camera, above ? above.look(now, pose.mix, !active) : 0)
+        observatory.sink(camera, above ? above.look(now, pose.mix) : 0)
         damp(pull, 'scale', pullTarget(active), motion.duration.follow / 1000, delta)
         // Out of the picture the loop waits, and goes on when it is back.
         const passed = onHill ? delta : 0
@@ -724,8 +723,22 @@ function ObservatoryScene({ tier, trail, ink, sky, onFirstFrame, onDrawn, onFail
   // while the loop moves (held still, frames are sparse and would read as slow), and started
   // over after every pause, whose gap would otherwise count as one very slow sample.
   const still = useSyncExternalStore(onReducedMotionChange, reducedMotion, () => true)
-  return still ? null : (
-    <PerformanceMonitor key={resumes} onDecline={() => modeStore().getState().dropTier()} />
+  return still ? null : <SlowWatch key={resumes} />
+}
+
+/**
+ * A laptop keeps the monitor's own limit. A phone may go down to 28 frames a second, under its budget of
+ * 30: the monitor counts both ends of a quarter of a second, so it reads those as 32.
+ */
+const PHONE_BOUNDS = (): [number, number] => [32, 60]
+const dropTier = () => modeStore().getState().dropTier()
+/** Lowers the tier and the sharpness one step when the frame rate stays low (D-164). */
+function SlowWatch() {
+  return (
+    <PerformanceMonitor
+      {...(coarsePointer() ? { bounds: PHONE_BOUNDS } : {})}
+      onDecline={dropTier}
+    />
   )
 }
 
@@ -1328,6 +1341,7 @@ export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
     return () => setPort(null)
   }, [address, hud, pressSign])
 
+  const sharpness = useMode((state) => state.sharpness)
   const skyModule = useSkyFiles((state) => state.module)
   const SkyHud = skyModule?.SkyHud
   const Hud = system?.SystemHud
@@ -1341,7 +1355,7 @@ export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
           <Canvas
             frameloop="never"
             flat
-            dpr={[1, DPR_CAP[tier]]}
+            dpr={[1, sharpness]}
             camera={{ fov: 40, near: 0.1, far: 400, position: [0, 0, 0], rotation: [0, 0, 0] }}
             gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
             aria-hidden="true"
@@ -1409,7 +1423,8 @@ function SystemStage({
   onDrawn: () => void
 }) {
   const base = useStage()
-  const parked = useJourney((state) => state.phase === 'parked')
+  // Parked, the loop is paused; during a launch the scene is still being built behind the streaks.
+  const measured = useJourney(({ phase }) => phase !== 'parked' && phase !== 'warping')
   // A pause (parked, a hidden tab) starts the monitor over, so its gap isn't one very slow sample.
   const [resumes, setResumes] = useState(0)
   const stage = useMemo<Stage>(
@@ -1432,11 +1447,8 @@ function SystemStage({
   return (
     <>
       <Scene tier={tier} stage={stage} labels={labels} ink={ink} onDrawn={onDrawn} />
-      {/* Lowers the tier one step when the frame rate stays low during flight too
-          (data-model.md › Device tier; world-3d.md). Not while parked: the loop is paused. */}
-      {!parked && (
-        <PerformanceMonitor key={resumes} onDecline={() => modeStore().getState().dropTier()} />
-      )}
+      {/* During flight too (world-3d.md › Device tiers). */}
+      {measured && <SlowWatch key={resumes} />}
     </>
   )
 }

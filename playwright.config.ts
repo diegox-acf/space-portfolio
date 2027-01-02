@@ -25,7 +25,9 @@ export default defineConfig({
     },
     {
       name: 'phone',
-      use: { ...devices['Pixel 7'] },
+      // One pixel for each point: a phone draws at two (D-164), four times the work for a machine that
+      // draws in software. failure.spec.ts checks how sharp it is with its own screen.
+      use: { ...devices['Pixel 7'], deviceScaleFactor: 1 },
     },
   ],
   ...(deployURL

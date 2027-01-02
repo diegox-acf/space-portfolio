@@ -53,8 +53,8 @@ source of truth: numbers and details live there and are linked from here.
 - Every animation MUST have the reduced-motion version defined in `docs/design/motion.md`, built in the
   same feature and keeping the same meaning.
 - Nothing may flash more than 3 times per second.
-- Sound MUST NOT start before the visitor's first click, or the key press that turns the sound on, and
-  nothing may be conveyed by sound alone.
+- Sound MUST NOT start before the visitor's first press (a click, a tap, or a key that flies, looks
+  around or turns the sound on), and nothing may be conveyed by sound alone.
 
 **Why:** motion makes some people ill, and they deserve the same site.
 
@@ -133,4 +133,4 @@ rebuilding.
 - **Exceptions:** a plan may break a rule only if it records why, which simpler option was rejected, and
   that Diego approved it.
 
-**Version**: 1.0.1 | **Ratified**: 2026-12-17 | **Last Amended**: 2026-12-29
+**Version**: 1.0.2 | **Ratified**: 2026-12-17 | **Last Amended**: 2027-01-02

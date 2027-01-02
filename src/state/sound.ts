@@ -16,6 +16,8 @@ const tell = (here: boolean) => {
 let chosen: boolean | undefined
 /** The sounds' file didn't arrive, or the browser refused. */
 let gone = false
+/** The first press has come: before it a browser lets no site be heard (D-165). */
+let started = false
 
 export function soundMuted(): boolean {
   if (chosen !== undefined) return chosen
@@ -45,12 +47,19 @@ export function soundGone(): void {
   tell(false)
 }
 
+export const soundStarted = () => started
+export function soundStarts(): void {
+  if (started) return
+  started = true
+  tell(false)
+}
+
 /** Another tab of the site chose; a null key means that everything was cleared. */
 function elsewhere(event: StorageEvent) {
   if (event.key === null || event.key === MUTED_KEY) tell(false)
 }
 
-/** Calls `listener` when the choice changes, here or in another tab, or when there is no sound after all. */
+/** Calls `listener` when the choice changes, here or in another tab, and when sound begins or can't. */
 export function onSound(listener: Listener): () => void {
   if (listeners.size === 0) window.addEventListener('storage', elsewhere)
   listeners.add(listener)
@@ -61,6 +70,7 @@ export function onSound(listener: Listener): () => void {
 }
 
 export const useMuted = () => useSyncExternalStore(onSound, soundMuted, () => false)
+export const useSoundStarted = () => useSyncExternalStore(onSound, soundStarted, () => false)
 export const useSoundAvailable = () => useSyncExternalStore(onSound, soundAvailable, () => false)
 
 /** What reports itself. Two aren't sounds: `skip`, a warp was skipped; `arrived`, the landing page is here. */
@@ -97,6 +107,6 @@ export function listen(to: (what: Report) => void): () => void {
 /** For tests: a new visit. */
 export function resetSound(): void {
   chosen = undefined
-  gone = false
+  gone = started = false
   ear = null
 }

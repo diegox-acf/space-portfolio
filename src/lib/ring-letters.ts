@@ -15,3 +15,33 @@ export function ringLetters(text: string, half: number, radius: number, box: num
     }
   })
 }
+
+/**
+ * The same for words on an arc, in the middle of the top or the right way up at the bottom. `step` is the
+ * room of one letter along the ring.
+ */
+export function arcLetters(
+  text: string,
+  {
+    half,
+    radius,
+    box,
+    step,
+    side,
+  }: Record<'half' | 'radius' | 'box' | 'step', number> & {
+    side: 'top' | 'bottom'
+  },
+) {
+  const letters = [...text]
+  const up = side === 'top' ? 1 : -1
+  return letters.map((char, i) => {
+    // From the middle of the words, clockwise at the top and the other way at the bottom.
+    const angle = (up * (i - (letters.length - 1) / 2) * step) / radius
+    return {
+      char,
+      turn: (angle * 180) / Math.PI,
+      left: half + up * radius * Math.sin(angle) - box / 2,
+      top: half - up * radius * Math.cos(angle) - box / 2,
+    }
+  })
+}

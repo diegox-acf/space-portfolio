@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { placeOfZone } from '../../src/sky/place.ts'
 import { tonightAt } from '../../src/sky/tonight.ts'
 import { journeyStore, resetJourneyStore } from '../../src/state/journey-store.ts'
-import { resetSound, soundMuted } from '../../src/state/sound.ts'
+import { resetSound, soundStarts, soundMuted } from '../../src/state/sound.ts'
 import { resetTerminalStore, terminalStore } from '../../src/state/terminal-store.ts'
 import { stack } from '../../content/stack.ts'
 import { STACK_CATEGORIES } from '../../src/lib/labels.ts'
@@ -39,6 +39,8 @@ beforeEach(() => {
   localStorage.clear()
   vi.stubGlobal('AudioContext', class {})
   resetSound()
+  // The first press has come.
+  soundStarts()
   resetJourneyStore()
   resetTerminalStore()
   calm = false
@@ -47,7 +49,7 @@ beforeEach(() => {
   onBack.mockClear()
   onPlain.mockClear()
   sight.lens.size({ width: 1280, height: 800, layout: 'laptop' })
-  sight.view.open(40, false)
+  sight.view.open(40)
   sight.view.within(sight.lens.room())
   render(
     <>

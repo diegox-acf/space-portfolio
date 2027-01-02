@@ -22,7 +22,7 @@ import {
 } from '../state/mode-store.ts'
 import { inSky, useJourney } from '../state/journey-store.ts'
 import { decideStart, fromThisSite, isArrivable, lostHere, SKY } from '../state/start-decision.ts'
-import { startTier, type Capability } from '../state/tier.ts'
+import { startSharpness, startTier, type Capability } from '../state/tier.ts'
 import type { UniverseModule, UniverseProps } from '../state/universe-types.ts'
 import { readViewChoice, visit } from '../state/view-choice.ts'
 import { motion } from '../../tokens/generated/tokens.ts'
@@ -151,7 +151,7 @@ export function UniverseGate({
         void deviceCheck().then(
           (found) => {
             if (!disposed && store.getState().universe === 'checking')
-              store.getState().checked(startTier(found))
+              store.getState().checked(startTier(found), startSharpness(found))
           },
           () => {
             // The notice offers "try again", which checks again (FR-024).

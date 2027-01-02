@@ -130,6 +130,14 @@ describe('buildScenery (FR-009)', () => {
     expect(scenery[0]).toEqual({ id: 'uranus', name: 'Uranus', note: 'Uranus: no mission yet.' })
   })
 
+  test('Pluto says what it is (D-162)', () => {
+    expect(buildScenery(lists).at(-1)).toEqual({
+      id: 'pluto',
+      name: 'Pluto · dwarf planet',
+      note: 'Pluto, a dwarf planet: no mission yet.',
+    })
+  })
+
   test('fewer projects leave more scenery; no project leaves the Moon too', () => {
     expect(buildScenery({ ...lists, projects: [] }).map((s) => s.id)).toEqual([
       'moon',

@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { offCv } from '../../content/off-cv.ts'
 import { devNull, nowItems, nowUpdatedAt, projects, roles } from '../../content/index.ts'
-import { resetSound, soundMuted } from '../../src/state/sound.ts'
+import { resetSound, soundMuted, soundStarts } from '../../src/state/sound.ts'
 import { PLANET_404 } from '../../src/lib/planet-404.ts'
 import { isFound, resetFound } from '../../src/state/found-404.ts'
 import { announce } from '../../src/ui/announcer.tsx'
@@ -193,6 +193,8 @@ describe('M (feature 010, D-149)', () => {
     localStorage.clear()
     vi.stubGlobal('AudioContext', class {})
     resetSound()
+    // The first press has come.
+    soundStarts()
     show({ id: '/dev/null' })
     expect(screen.getByRole('dialog')).toHaveAttribute('aria-keyshortcuts', 'M')
     const field = screen.getByRole('textbox')

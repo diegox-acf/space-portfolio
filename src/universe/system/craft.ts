@@ -1,5 +1,5 @@
-// The missions' craft (FR-007), one instanced mesh per model: flybys on their bent paths, orbiters,
-// landers and entry probes, placed by logic/missions.ts. The deep-space probes (extras) are the same
+// The missions' craft (FR-007), one instanced mesh per model: flybys on their bent paths, orbiters
+// and entry probes, placed by logic/missions.ts. The deep-space probes (extras) are the same
 // model as the flyby.
 import {
   BoxGeometry,
@@ -20,15 +20,11 @@ import { motion, palette } from '../../../tokens/generated/tokens.ts'
 import type { Mission } from '../../lib/missions.ts'
 import { createAsides, inTheWay } from '../logic/aside.ts'
 import { craftSpots, flybyPath, placeCraft, type CraftModel } from '../logic/missions.ts'
-import { spinOf } from '../logic/places.ts'
 import type { Placed } from '../logic/range.ts'
 import { shared, track } from '../materials/toon.ts'
 import { BODIES } from './bodies.ts'
 import type { Body } from './body.ts'
 import { baked, bare, instanced, toonColours } from './build.ts'
-import { moonTurn } from './moon.ts'
-
-const RAD = Math.PI / 180
 
 function flybyModel(): Group {
   const g = new Group()
@@ -60,26 +56,6 @@ function orbiterModel(): Group {
   return g
 }
 
-function landerModel(): Group {
-  const g = new Group()
-  const box = bare(new BoxGeometry(0.46, 0.26, 0.46), 'sun')
-  box.position.y = 0.36
-  g.add(box)
-  for (const x of [-1, 1])
-    for (const z of [-1, 1]) {
-      const leg = bare(new CylinderGeometry(0.025, 0.025, 0.45, 6), 'cream')
-      leg.position.set(x * 0.27, 0.18, z * 0.27)
-      leg.rotation.set(z * 0.45, 0, -x * 0.45)
-      const pad = bare(new CylinderGeometry(0.07, 0.07, 0.03, 10), 'cream')
-      pad.position.set(x * 0.36, 0.01, z * 0.36)
-      g.add(leg, pad)
-    }
-  const dish = bare(new ConeGeometry(0.14, 0.07, 12, 1, true), 'cream')
-  dish.position.y = 0.58
-  g.add(dish)
-  return g
-}
-
 function entryModel(): Group {
   const g = new Group()
   const shield = bare(new ConeGeometry(0.22, 0.26, 18), 'orangeInk')
@@ -93,7 +69,6 @@ function entryModel(): Group {
 const MODELS: Record<CraftModel, () => Group> = {
   flyby: flybyModel,
   orbiter: orbiterModel,
-  lander: landerModel,
   entry: entryModel,
 }
 
@@ -163,11 +138,9 @@ export function createCraft(missions: readonly Mission[], probeIds: readonly str
       used.clear()
       for (let i = 0; i < spots.length; i++) {
         const spot = spots[i]!
-        const body = BODIES[spot.body]
         const centre = places.bodies[spot.body]
-        const spin = spot.body === 'moon' ? moonTurn(places) : spinOf(body.dayHours, localDate)
-        placeCraft(spot, localDate, spin, body.tilt * RAD, at)
-        // On a body that grows, a lander stays on its ground.
+        placeCraft(spot, localDate, at)
+        // Around a body that grows, a craft keeps its distance from the ground.
         const k = swell.get(spot.body) ?? 1
         p.set(centre.x + at.x * k, centre.y + at.y * k, centre.z + at.z * k)
         q.setFromUnitVectors(up, top.set(at.ux, at.uy, at.uz))

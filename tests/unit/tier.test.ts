@@ -2,7 +2,9 @@ import { describe, expect, test } from 'vitest'
 import {
   dropTier,
   isSoftwareRenderer,
+  lessSharp,
   readConnection,
+  startSharpness,
   startTier,
   type Capability,
 } from '../../src/state/tier.ts'
@@ -46,6 +48,27 @@ describe('start tier (research R4)', () => {
 
   test('reduced motion and a coarse pointer leave the tier alone', () => {
     expect(tier({ reducedMotion: true, coarsePointer: true })).toBe('medium')
+  })
+})
+
+describe('start sharpness, in pixels for each point of the screen (D-164)', () => {
+  const sharpness = (change: Partial<Capability>) => startSharpness({ ...laptop, ...change })
+
+  test('a laptop: by its tier', () => {
+    expect(sharpness({ gpuTier: 3 })).toBe(2)
+    expect(sharpness({ gpuTier: 2 })).toBe(1.5)
+    expect(sharpness({ gpuTier: 1 })).toBe(1)
+    expect(sharpness({ gpuTier: 3, saveData: true })).toBe(1.5)
+  })
+
+  test('a phone starts sharp, though it draws the fewest things; with data saver one step less', () => {
+    expect(sharpness({ isMobile: true, gpuTier: 3 })).toBe(2)
+    expect(sharpness({ isMobile: true, gpuTier: 1 })).toBe(2)
+    expect(sharpness({ isMobile: true, slow: true })).toBe(1.5)
+  })
+
+  test('a slow frame rate takes one step at a time, never below one pixel', () => {
+    expect([2, 1.5, 1].map(lessSharp)).toEqual([1.5, 1, 1])
   })
 })
 

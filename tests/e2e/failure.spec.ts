@@ -173,10 +173,11 @@ for (const connection of [
 }
 
 test.describe('data saver with the universe remembered', () => {
-  // A pixel ratio of 2 shows the tier: high draws at 2, medium at 1.5 and low at 1 (DPR_CAP).
+  // A pixel ratio of 2 shows how sharp it draws: a laptop by its tier, high at 2, medium at 1.5 and low
+  // at 1; a phone always starts on low, but sharp (D-164).
   test.use({ deviceScaleFactor: 2 })
 
-  test('the universe starts, one tier lower (D-059)', async ({ page }) => {
+  test('the universe starts, one step lower (D-059, D-164)', async ({ page, isMobile }) => {
     await page.addInitScript(() => localStorage.setItem('sp:view', 'universe'))
     await emulateConnection(page, { saveData: true, effectiveType: '4g' })
     await page.goto('/')
@@ -185,20 +186,21 @@ test.describe('data saver with the universe remembered', () => {
       const canvas = document.querySelector<HTMLCanvasElement>('canvas[data-engine]')
       return canvas ? canvas.width / canvas.clientWidth : 0
     })
-    // The test laptop's GPU starts on medium (1.5); one step lower is low (1). A phone starts on
-    // low already, which can't drop further.
-    expect(ratio).toBeCloseTo(1, 1)
+    // One step under the test laptop's 1.5, and under a phone's 2.
+    expect(ratio).toBeCloseTo(isMobile ? 1.5 : 1, 1)
   })
 
-  test('without data saver the same laptop starts on medium', async ({ page, isMobile }) => {
-    test.skip(isMobile, 'a phone starts on low')
+  test('without data saver the same laptop draws at 1.5, and the same phone at 2', async ({
+    page,
+    isMobile,
+  }) => {
     await page.goto('/')
     await waitForUniverse(page, 'ready')
     const ratio = await page.evaluate(() => {
       const canvas = document.querySelector<HTMLCanvasElement>('canvas[data-engine]')
       return canvas ? canvas.width / canvas.clientWidth : 0
     })
-    expect(ratio).toBeCloseTo(1.5, 1)
+    expect(ratio).toBeCloseTo(isMobile ? 2 : 1.5, 1)
   })
 })
 

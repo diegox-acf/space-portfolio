@@ -170,44 +170,61 @@ test('a swipe turns the sky and glides on; two fingers don’t', async ({ page, 
   expect(await compass()).toBe(before)
 })
 
-test('names come while the view moves and go after it rests; the switch takes lines and names away', async ({
+interface Word {
+  text: string
+  box: [number, number, number, number]
+}
+declare global {
+  interface Window {
+    /** The words on the sky's canvas, as last drawn. */
+    drawn: Word[]
+  }
+}
+/** Writes down every word that the sky's canvas draws. Before `goto`. */
+async function watchWords(page: Page) {
+  await page.addInitScript(() => {
+    const drawn: Window['drawn'] = (window.drawn = [])
+    const { clearRect, fillText } = CanvasRenderingContext2D.prototype
+    const sky = (g: CanvasRenderingContext2D) => g.canvas.classList.contains('universe-sky')
+    CanvasRenderingContext2D.prototype.clearRect = function (...at) {
+      if (sky(this)) drawn.length = 0
+      clearRect.apply(this, at)
+    }
+    CanvasRenderingContext2D.prototype.fillText = function (text, x, y) {
+      if (sky(this)) {
+        const half = this.measureText(text).width / 2
+        drawn.push({ text, box: [x - half, y - parseInt(this.font.split(' ')[1]!), x + half, y] })
+      }
+      fillText.call(this, text, x, y)
+    }
+  })
+}
+
+test('names show for as long as the lines do, also while nothing moves (D-163)', async ({
   page,
-  isMobile,
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
+  await watchWords(page)
   await openHill(page)
   await goIn(page)
-  /** How many pixels of the sky's canvas have anything on them: a name has hundreds, and the stars'
-   *  own way in a few seconds changes about fifty. */
-  const ink = () =>
-    page.locator('.universe-sky').evaluate((element) => {
-      const canvas = element as HTMLCanvasElement
-      const { data } = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height)
-      let sum = 0
-      for (let i = 3; i < data.length; i += 4) sum += data[i]! > 0 ? 1 : 0
-      return sum
-    })
-  // The sky came without a move, so no name shows yet.
-  await page.waitForTimeout(500)
-  const resting = await ink()
+  // The Moon and the planets keep their names whatever the switch says.
+  const BODIES = ['MOON', 'MERCURY', 'VENUS', 'MARS', 'JUPITER', 'SATURN']
+  const inSight = async () =>
+    (await page.evaluate(() => window.drawn.map(({ text }) => text))).filter(
+      (text) => !BODIES.includes(text),
+    )
+  await expect.poll(inSight).toContain('ORION')
+  // Longer than they used to stay.
+  await page.waitForTimeout(2500)
+  expect(await inSight()).toContain('ORION')
   await button(page, 'left').click()
-  await button(page, 'right').click()
-  await expect.poll(ink).toBeGreaterThan(resting + 500)
-  await expect.poll(ink).toBeLessThan(resting + 150)
+  await page.waitForTimeout(2500)
+  expect((await inSight()).length).toBeGreaterThan(0)
 
-  if (!isMobile) {
-    // Orion: a mouse that rests on it brings its name back, and leaving takes it away.
-    const [orion] = brightStars(page, ZONE, NIGHT, 1, {}, [83.8, -0.5])
-    await page.mouse.move(orion!.x + 10, orion!.y)
-    await expect.poll(ink).toBeGreaterThan(resting + 200)
-    await page.mouse.move(orion!.x, 20)
-    await expect.poll(ink).toBeLessThan(resting + 150)
-  }
   const box = page.getByRole('checkbox', { name: 'Constellations' })
   await box.locator('xpath=..').click()
   await expect(box).not.toBeChecked()
-  await expect.poll(ink).toBeLessThan(resting - 500)
-  await expectView(page, {})
+  await expect.poll(inSight).toEqual([])
 })
 
 test('forced colours: the sky still covers the page under it', async ({ page }) => {
@@ -223,23 +240,7 @@ test('forced colours: the sky still covers the page under it', async ({ page }) 
 // Quickstart 17: US4, SC-011. The words are taken from the canvas itself, with the browser's own font.
 test('Skills: every tool once all the way round, and no label covers another', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.addInitScript(() => {
-    const drawn = ((window as unknown as { drawn: Word[] }).drawn = [] as Word[])
-    type Word = { text: string; box: [number, number, number, number] }
-    const { clearRect, fillText } = CanvasRenderingContext2D.prototype
-    const sky = (g: CanvasRenderingContext2D) => g.canvas.classList.contains('universe-sky')
-    CanvasRenderingContext2D.prototype.clearRect = function (...at) {
-      if (sky(this)) drawn.length = 0
-      clearRect.apply(this, at)
-    }
-    CanvasRenderingContext2D.prototype.fillText = function (text, x, y) {
-      if (sky(this)) {
-        const half = this.measureText(text).width / 2
-        drawn.push({ text, box: [x - half, y - parseInt(this.font.split(' ')[1]!), x + half, y] })
-      }
-      fillText.call(this, text, x, y)
-    }
-  })
+  await watchWords(page)
   await openHill(page)
   await goIn(page)
   const box = (name: string) => page.getByRole('checkbox', { name })
@@ -257,15 +258,11 @@ test('Skills: every tool once all the way round, and no label covers another', a
       ),
     )
   const strip = await stripTop(page)
-  await page.waitForFunction(() =>
-    (window as unknown as { drawn: { text: string }[] }).drawn.some(({ text }) => text === 'AWS'),
-  )
+  await page.waitForFunction(() => window.drawn.some(({ text }) => text === 'AWS'))
   const read = new Set<string>()
   const names = stack.map(({ name }) => name)
   for (let step = 0; step < 12; step++) {
-    const words = await page.evaluate(
-      () => (window as unknown as { drawn: { text: string; box: number[] }[] }).drawn,
-    )
+    const words = await page.evaluate(() => window.drawn)
     for (const [i, a] of words.entries()) {
       for (const b of words.slice(i + 1)) {
         const apart =
@@ -295,7 +292,5 @@ test('Skills: every tool once all the way round, and no label covers another', a
   await expect(box('Skills')).not.toBeChecked()
   // It is with the other switch, once the view moves.
   await button(page, 'left').click()
-  await page.waitForFunction(() =>
-    (window as unknown as { drawn: { text: string }[] }).drawn.some(({ text }) => text === 'ORION'),
-  )
+  await page.waitForFunction(() => window.drawn.some(({ text }) => text === 'ORION'))
 })

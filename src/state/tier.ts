@@ -51,8 +51,21 @@ export function startTier(capability: Capability): Tier {
   return saveData || slow ? dropTier(tier) : tier
 }
 
-/** Device pixel ratio cap per tier (data-model.md › Device tier). */
-export const DPR_CAP: Record<Exclude<Tier, 'none'>, number> = { high: 2, medium: 1.5, low: 1 }
+/** Pixels drawn for each point of the screen, at most: a laptop's, by its tier. */
+const SHARPNESS: Record<Tier, number> = { high: 2, medium: 1.5, low: 1, none: 1 }
+
+/** One step less sharp, never below one pixel for each point. */
+export const lessSharp = (sharpness: number) => (sharpness > 1.5 ? 1.5 : 1)
+
+/**
+ * How sharp a visit starts (D-164). A phone draws the fewest things but starts sharp: its screen has
+ * three pixels for each point, and one looks coarse. The frame rate takes it back where it must.
+ */
+export function startSharpness(capability: Capability): number {
+  const { isMobile, saveData, slow } = capability
+  if (!isMobile) return SHARPNESS[startTier(capability)]
+  return saveData || slow ? 1.5 : 2
+}
 
 /**
  * Whether a WebGL renderer name is a software renderer (SwiftShader, llvmpipe, softpipe,

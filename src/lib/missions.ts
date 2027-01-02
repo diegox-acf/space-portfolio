@@ -14,7 +14,7 @@ export const MISSION_BODIES = [
 ] as const
 
 export type MissionBody = (typeof MISSION_BODIES)[number]
-export type Craft = 'flyby' | 'orbiter' | 'lander' | 'orbiter-probe'
+export type Craft = 'flyby' | 'orbiter' | 'orbiter-probe'
 
 export interface Mission {
   /** The project's slug. */
@@ -46,15 +46,13 @@ export const BODY_NAMES: Record<MissionBody | 'earth' | 'pluto', string> = {
 const CRAFT_NAMES: Record<Craft, string> = {
   flyby: 'flyby',
   orbiter: 'orbiter',
-  lander: 'lander',
   'orbiter-probe': 'orbiter + entry probe',
 }
 
 function craftFor(scope: MissionProject['scope'], body: MissionBody): Craft {
   if (scope === 'S') return 'flyby'
-  if (scope === 'M') return 'orbiter'
-  // There is no ground to land on past the belt.
-  return GIANTS.has(body) ? 'orbiter-probe' : 'lander'
+  // Only a giant's clouds get a probe; nothing stands on the ground (D-161).
+  return scope === 'L' && GIANTS.has(body) ? 'orbiter-probe' : 'orbiter'
 }
 
 /** The missions of a list already in the site's order (newest first). Rule V13 keeps it to eight. */
