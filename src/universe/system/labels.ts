@@ -49,6 +49,8 @@ export interface Labels {
     /** What the land prompt names: it carries the kind line, before whatever is nearest. */
     inRange: string | null,
   ) => void
+  /** One more name, after the others (Planet 404's, once the ship is out there). */
+  add: (d: Named) => void
   /** The place whose name is under a point of the layer. */
   hit: (x: number, y: number) => string | null
   dispose: () => void
@@ -57,9 +59,10 @@ export interface Labels {
 /** Labels for `named`, in the same order as the places given to `place()`. */
 export function createLabels(
   layer: HTMLElement,
-  named: readonly Named[],
+  names: readonly Named[],
   newest: string | null,
 ): Labels {
+  const named = [...names]
   const earth = named.findIndex((d) => d.kind === 'earth')
   const newestAt = named.findIndex((d) => d.id === newest)
   const ring = document.createElement('div')
@@ -68,7 +71,7 @@ export function createLabels(
   layer.append(ring)
   let ringShown = false
   let ringSize = 0
-  const tags: Tag[] = named.map((d) => {
+  const tagFor = (d: Named): Tag => {
     const element = document.createElement('div')
     element.className = 'flight-label'
     element.dataset.dest = d.id
@@ -94,9 +97,14 @@ export function createLabels(
       width: 0,
       height: 0,
     }
-  })
+  }
+  const tags = named.map(tagFor)
 
   return {
+    add: (d) => {
+      named.push(d)
+      tags.push(tagFor(d))
+    },
     place: (camera, placed, ship, width, height, scratch, pulse, pointed, inRange) => {
       /** World units to pixels at a distance of 1. */
       const scale = height / 2 / Math.tan(MathUtils.degToRad(camera.fov / 2))
@@ -148,10 +156,9 @@ export function createLabels(
           nearest = i
         }
       }
-      for (let i = 0; i < placed.length; i++) {
+      // Every name, also one whose place isn't given now: Planet 404's, back inside the edge.
+      for (const [i, tag] of tags.entries()) {
         const p = placed[i]
-        const tag = tags[i]
-        if (!tag) continue
         // Just over the body; small things carry their name closer.
         if (p) scratch.set(p.x, p.y + p.radius + Math.min(0.6, p.radius * 0.6), p.z).project(camera)
         const show =

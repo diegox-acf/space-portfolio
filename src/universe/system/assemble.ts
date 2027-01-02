@@ -11,10 +11,10 @@ import {
   Object3D,
   PointLight,
   Points,
+  type Vector3,
 } from 'three'
 import { motion } from '../../../tokens/generated/tokens.ts'
 import { missions } from '../../lib/missions.ts'
-import type { Area } from '../../state/journey-store.ts'
 import type { RunningTier } from '../../state/universe-types.ts'
 import { createClearView, type ClearView } from '../logic/aside.ts'
 import { HOLE } from '../logic/area.ts'
@@ -27,7 +27,7 @@ import type { BlackHole } from '../observatory/black-hole.ts'
 import { createBelts } from './belts.ts'
 import { createBlackHole } from './black-hole.ts'
 import { BODIES, type BodyId } from './bodies.ts'
-import type { Body, FrameContext } from './body.ts'
+import type { Body, FrameContext, LampFrom } from './body.ts'
 import { createComet } from './comet.ts'
 import { createCraft } from './craft.ts'
 import { createEarth } from './earth.ts'
@@ -36,6 +36,7 @@ import { LAYOUT } from './layout.ts'
 import { createMoon } from './moon.ts'
 import { createOrbitLines } from './orbit-lines.ts'
 import { createPathLine, type PathLine } from './path-line.ts'
+import { createPlanet404, type Screen404 } from './planet-404.ts'
 import { createPlanets } from './planets.ts'
 import { createSatellites } from './satellites.ts'
 import type { SystemSteps } from './slices.ts'
@@ -48,6 +49,9 @@ import { createSun } from './sun.ts'
 const WHITE = new Color(1, 1, 1)
 /** How fast a place grows when pointed at (per second, exponential): about 0.2 s, as in the study. */
 const GROW_EASE = 17
+
+/** The lamp of Planet 404 isn't seen from here. */
+const NOT_SEEN: LampFrom = { distance: 0, toPlanet: Infinity, border: false }
 
 export interface SystemWorld {
   root: Group
@@ -72,8 +76,15 @@ export interface SystemWorld {
   /** The place or body the visitor points at: it grows a little and its orbit lights (FR-012). */
   point: (id: string | null) => void
   /** Runs the clocks for one frame and moves everything to where it is then. */
-  place: (frame: Pick<FrameContext, 'dt' | 'time' | 'reduced' | 'camera'> & { area?: Area }) => void
+  place: (
+    frame: Pick<FrameContext, 'dt' | 'time' | 'reduced' | 'camera'> &
+      Partial<Pick<FrameContext, 'area' | 'outside' | 'lampFrom'>>,
+  ) => void
   setPixelRatio: (dpr: number) => void
+  /** Where Planet 404's lamp is. */
+  lamp404: Vector3
+  /** CSS pixels per world unit at one unit away, and the screen: how big the lamp is. */
+  setScreen: (dpr: number, pixelsPerUnit: number, screen: Screen404) => void
   setTier: (tier: RunningTier) => void
   dispose: () => void
 }
@@ -133,6 +144,10 @@ function* assemble(root: Group, lists: WorldLists, tier: RunningTier, date: numb
   }
   /** Too small to see from beside the black hole: there they neither show nor move. */
   const small = new Set<Body>()
+  /** Nor do these beside Planet 404, whose own parts take their room (feature 011, research R3). */
+  const aroundEarth = new Set<Body>()
+  const gone = (body: Body, away: boolean, outside: boolean) =>
+    (away && small.has(body)) || (outside && aroundEarth.has(body))
   const addSmall = <T extends Body>(name: string, body: T): T => {
     body.object.name = name
     small.add(body)
@@ -157,14 +172,17 @@ function* assemble(root: Group, lists: WorldLists, tier: RunningTier, date: numb
   yield
   add(createMoon())
   yield
-  addSmall('station', createStation(partsOf('station')))
+  aroundEarth.add(addSmall('station', createStation(partsOf('station'))))
   yield
   const satellites = partsOf('satellites')
-  if (satellites > 0) addSmall('satellites', createSatellites(satellites))
+  if (satellites > 0) aroundEarth.add(addSmall('satellites', createSatellites(satellites)))
   addSmall('craft', createCraft(missions(lists.projects), idsOf('probe')))
   yield
   const belts = addSmall('belts', createBelts(idsOf('asteroid'), tier))
   addSmall('comet', createComet())
+  yield
+  const planet404 = addSmall('planet-404', createPlanet404())
+  yield
   const hole = add(createBlackHole()).model
   const orbits = add(createOrbitLines())
   yield
@@ -188,6 +206,8 @@ function* assemble(root: Group, lists: WorldLists, tier: RunningTier, date: numb
   const colliders: Collider[] = [
     { x: 0, z: 0, radius: LAYOUT.sun.radius },
     ...solid.map((s) => s.collider),
+    // Beyond the edge: nothing meets it from inside.
+    { x: places.planet.x, z: places.planet.z, radius: places.planet.radius },
   ]
   const nearEarth = solid.filter((s) => s.id === 'earth' || s.id === 'moon').map((s) => s.collider)
   const hidden = new Set<BodyId>()
@@ -196,6 +216,7 @@ function* assemble(root: Group, lists: WorldLists, tier: RunningTier, date: numb
   const byId = new Map(destinations.map((d) => [d.id, d]))
   let pointed: string | null = null
   let wasAway = false
+  let wasOutside = false
   /** What grows for it: the body a mission is on, or the place itself. */
   let growing: string | null = null
   const grow = (dt: number, reduced: boolean) => {
@@ -234,7 +255,15 @@ function* assemble(root: Group, lists: WorldLists, tier: RunningTier, date: numb
       growing = onBody ? place.host : id
       orbits.light(place ?? (body && { kind: 'mission', host: body }))
     },
-    place: ({ dt, time, reduced, camera, area = 'system' }) => {
+    place: ({
+      dt,
+      time,
+      reduced,
+      camera,
+      area = 'system',
+      outside = false,
+      lampFrom = NOT_SEEN,
+    }) => {
       grow(dt, reduced)
       const away = area === 'void'
       if (away) sky.position.set(-HOLE.x, -HOLE.y, -HOLE.z)
@@ -256,6 +285,8 @@ function* assemble(root: Group, lists: WorldLists, tier: RunningTier, date: numb
         reduced,
         camera,
         area,
+        outside,
+        lampFrom,
         places,
         planetDate,
         localDate,
@@ -268,16 +299,22 @@ function* assemble(root: Group, lists: WorldLists, tier: RunningTier, date: numb
       context.reduced = reduced
       context.camera = camera
       context.area = area
+      context.outside = outside
+      context.lampFrom = lampFrom
       context.planetDate = planetDate
       context.localDate = localDate
-      for (const body of bodies) if (!away || !small.has(body)) body.tick?.(context)
-      if (away !== wasAway) for (const { object } of small) object.visible = !away
+      for (const body of bodies) if (!gone(body, away, outside)) body.tick?.(context)
+      if (away !== wasAway || outside !== wasOutside)
+        for (const body of small) body.object.visible = !gone(body, away, outside)
       wasAway = away
+      wasOutside = outside
     },
     setPixelRatio: (dpr) => {
       stars.setPixelRatio(dpr)
       earth.setPixelRatio(dpr)
     },
+    lamp404: planet404.lamp,
+    setScreen: planet404.setScale,
     setTier: (next) => {
       belts.setTier(next)
       earth.setTier(next)

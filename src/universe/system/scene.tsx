@@ -17,11 +17,14 @@ import {
   stack,
   voidFeed,
 } from '../../../content/index.ts'
+import { planet404Motion } from '../../../tokens/generated/planet-404.ts'
 import { layout, motion } from '../../../tokens/generated/tokens.ts'
+import { isWrong } from '../../lib/destinations.ts'
 import { reducedMotion } from '../../plain/motion-preference.ts'
 import { areaOf } from '../../state/area.ts'
 import {
   atPlace,
+  HOME,
   inFlight,
   journeyStore,
   onTrip,
@@ -50,6 +53,20 @@ import {
 } from '../logic/departure.ts'
 import { stepFlight, wrap } from '../logic/flight.ts'
 import {
+  createWay,
+  crossed,
+  edgesOutside,
+  flyNearEdge,
+  fromSun,
+  leaveCourse,
+  leavingView,
+  letGo,
+  PLANET,
+  stepSince,
+  toPlanet,
+  type LeavingView,
+} from '../logic/heliopause.ts'
+import {
   blocksView,
   createLanding,
   startTakeOff,
@@ -59,6 +76,7 @@ import {
 } from '../logic/landing.ts'
 import { onLabel, onLeader } from '../logic/label-place.ts'
 import type { Hole } from '../../state/pointer-store.ts'
+import { announce } from '../../ui/announcer.tsx'
 import { pickSpot, type ScreenSpot } from '../logic/pointing.ts'
 import { createRangeTracker, keepsRange, type Placed } from '../logic/range.ts'
 import { reticleOn, reticleToward } from '../logic/reticle.ts'
@@ -67,14 +85,14 @@ import { steerToward } from '../logic/steer.ts'
 import { LAYOUT } from './layout.ts'
 import { enters, longer, stepFall, stretch, thinner } from '../logic/trap.ts'
 import { voidLines } from '../logic/void-lines.ts'
-import { buildScenery } from '../logic/world.ts'
+import { buildScenery, planet404, type LandingPlace } from '../logic/world.ts'
 import { pullPointer, tellShip } from '../pointer-facts.ts'
 import type { Stage } from '../stage-driver.ts'
 import { warpShared } from '../warp/state.ts'
 import { systemSteps, type SystemWorld } from './assemble.ts'
 import { BODIES, type BodyId } from './bodies.ts'
 import { NOZZLE } from './ship.ts'
-import { resetRuntime, showPointing, type PointingView } from './runtime.ts'
+import { resetRuntime, showLeaving, showPointing, type PointingView } from './runtime.ts'
 import { createLabels, type Named } from './labels.ts'
 import { abandon, buildInSlices } from './slices.ts'
 import { createVoidWords } from './void-words.ts'
@@ -156,7 +174,7 @@ export function SystemScene({ tier, stage, labels, ink, onDrawn }: SystemScenePr
       const before: CameraBefore = { fov: camera.fov, near: camera.near, far: camera.far }
       camera.near = 0.1
       camera.far = 600
-      const { placed, scenery } = world.places
+      const { placed, scenery, planet } = world.places
       /** The area the ship is in, as last drawn. */
       let area: Area = 'system'
       const runtime = resetRuntime(startIn(area, placed))
@@ -185,14 +203,27 @@ export function SystemScene({ tier, stage, labels, ink, onDrawn }: SystemScenePr
         })),
       ]
       const all: readonly Placed[] = [...placed, ...scenery]
+      /** Planet 404 comes last in every list, and only once the ship is out there (FR-001, FR-006). */
+      const beyond: readonly Placed[] = [...all, planet]
+      let named404 = false
       /** What can be pointed at and has a name in each area, in the labels' order. */
       const spotsIn: Record<Area, readonly (Placed | null)[]> = {
         system: all,
         void: all.map((d) => (d.id === BESIDE.id ? BESIDE : null)),
       }
       /** Turning toward the warp, low over the plane, all names would pile up on the sun. */
-      const unnamed: readonly null[] = all.map(() => null)
+      const unnamed: readonly null[] = beyond.map(() => null)
       const inReach: Record<Area, readonly Placed[]> = { system: placed, void: [BESIDE] }
+      const reachBeyond: readonly Placed[] = [...placed, planet]
+      const way = createWay()
+      const wayOut: LeavingView = { words: false, dots: null, stretch: 0 }
+      /** The stars, or the night over them, were drawn in the last frame. */
+      let stretching = false
+      /** Reduced motion: the way through is a short fade, unless the autopilot's own cut covers it. */
+      let fades = false
+      const lampFrom = { distance: 0, toPlanet: Infinity, border: false }
+      /** Out there, and close enough for the planet to show and have its name (D-159). */
+      let beyondNow = false
       const newest = world.destinations.find((d) => d.kind === 'mission')?.id ?? null
       const newestKind = `${named.find((d) => d.id === newest)?.label ?? ''} · newest`
       const tags = labelLayer ? createLabels(labelLayer, named, newest) : null
@@ -226,7 +257,7 @@ export function SystemScene({ tier, stage, labels, ink, onDrawn }: SystemScenePr
       const ease = gsap.parseEase(motion.easing.travel.gsap ?? 'none')
       const pose: Pose = { x: 0, z: 0, heading: 0 }
       // The ship only lands at the black hole in its own area.
-      const byId = new Map(placed.map((d) => [d.id, d.id === BESIDE.id ? BESIDE : d]))
+      const byId = new Map([...placed, planet].map((d) => [d.id, d.id === BESIDE.id ? BESIDE : d]))
       /** The autopilot flight now, and its reduced-motion cut (ms into it), if any. */
       let run: AutopilotRun | null = null
       let cut: number | null = null
@@ -257,10 +288,44 @@ export function SystemScene({ tier, stage, labels, ink, onDrawn }: SystemScenePr
         flight.bank = 0
         keepAt(at)
       }
+      /** Arriving at a wrong address: beside Planet 404, between it and the sun, facing it. */
+      const seatLost = () => {
+        const share = 1 - LAYOUT.planet404.lost / fromSun(planet)
+        flight.x = planet.x * share
+        flight.z = planet.z * share
+        flight.heading = facing(planet.x, planet.z)
+        flight.speed = 0
+        flight.bank = 0
+        keep.id = null
+        runtime.snaps++
+      }
       let track = createRangeTracker()
+      /** Where "Autopilot home" ends: the spot every flight starts at, which moves along with Earth. */
+      const home = { id: HOME, x: 0, z: 0, radius: 0, stop: 0, heading: 0 }
+      const aside = { x: 0, z: 0 }
+      const findHome = () => {
+        Object.assign(home, startIn('system', placed))
+        aside.x = home.x - (earth?.x ?? 0)
+        aside.z = home.z - (earth?.z ?? 0)
+        return home
+      }
+      const homeNow = () => {
+        home.x = aside.x + (earth?.x ?? 0)
+        home.z = aside.z + (earth?.z ?? 0)
+        return home
+      }
+      /** The autopilot has arrived, and the ship is at rest. */
+      const arrived = (id: string) => {
+        if (id === HOME) {
+          flight.heading = home.heading
+          announce('Back beside Earth.')
+        } else keepAt(byId.get(id)!)
+        journeyStore().getState().arrive(id)
+      }
 
       // Landings (FR-017 to FR-022): the swoop in, the card's slow orbit, and the way back out.
-      const placeOf = new Map(world.destinations.map((d) => [d.id, d]))
+      const placeOf = new Map<string, LandingPlace>(world.destinations.map((d) => [d.id, d]))
+      placeOf.set(planet.id, planet404())
       const landScene = { places: world.places, beside: BESIDE }
       const view = { aspect: 1, phone: false, width: 1, height: 1 }
       const hole: Hole = { x: 0, y: 0, reach: 0 }
@@ -303,6 +368,8 @@ export function SystemScene({ tier, stage, labels, ink, onDrawn }: SystemScenePr
         if (run) endRun()
         departure = null
         keep.id = null
+        leaveCourse(way)
+        way.since = null
         Object.assign(flight, startIn(area, placed), { speed: 0, bank: 0 })
         // Home again from inside the black hole (S2).
         stretched = 0
@@ -426,7 +493,7 @@ export function SystemScene({ tier, stage, labels, ink, onDrawn }: SystemScenePr
       const blocker = { x: 0, y: 0, z: 0, radius: 0 }
 
       // Pointing (FR-012 to FR-016): where everything is on screen, projected once a frame.
-      const pool: ScreenSpot[] = all.map((d) => ({
+      const pool: ScreenSpot[] = beyond.map((d) => ({
         id: d.id,
         x: 0,
         y: 0,
@@ -440,7 +507,7 @@ export function SystemScene({ tier, stage, labels, ink, onDrawn }: SystemScenePr
         const pixels = (d: Placed) =>
           (d.radius / point.set(d.x, d.y, d.z).distanceTo(camera.position)) * scale
         onScreen.length = 0
-        const spots = spotsIn[area]
+        const spots = beyondNow ? beyond : spotsIn[area]
         for (let i = 0; i < spots.length; i++) {
           const d = spots[i]
           if (!d) continue
@@ -471,6 +538,28 @@ export function SystemScene({ tier, stage, labels, ink, onDrawn }: SystemScenePr
         return under(clientX - box.left, clientY - box.top, reach)
       }
       const nameOf = new Map(named.map((d) => [d.id, d]))
+      /** Its name, printed for the first time once the ship is out there. */
+      const name404 = () => {
+        if (named404) return
+        named404 = true
+        const { id, name, kind, label } = placeOf.get(planet.id)!
+        const its = { id, name, kind, label, nearEarth: false }
+        nameOf.set(id, its)
+        tags?.add(its)
+      }
+      /** The way through on screen: the words go to the HUD, the stars to the stage's canvas. */
+      const showWay = (reduced: boolean) => {
+        const { words, stretch: far } = leavingView(way, wayOut)
+        showLeaving(words ? wayOut : null)
+        const fade = way.since === null ? 1 : (way.since * 1000) / motion.duration.reduced
+        const night = reduced && fades && fade < 1 ? 1 - Math.abs(fade * 2 - 1) : 0
+        // Squared: hardly there at first, then all at once.
+        const level = reduced ? 0 : far * far
+        if (level === 0 && night === 0 && !stretching) return
+        stretching = level > 0 || night > 0
+        point.copy(world.lamp404).project(camera)
+        warpShared.stretch(level, ((point.x + 1) / 2) * width, ((1 - point.y) / 2) * height, night)
+      }
       const pointing: PointingView = {
         id: null,
         name: '',
@@ -541,13 +630,14 @@ export function SystemScene({ tier, stage, labels, ink, onDrawn }: SystemScenePr
         width = Math.max(1, area.width)
         height = Math.max(1, area.height)
         box = canvas.getBoundingClientRect()
+        view.width = width
+        view.height = height
         view.phone = width < layout.breakpoint.card
         words?.resize(width, height, viewport.dpr)
         world.setPixelRatio(viewport.dpr)
-        world.exhaust.setScale(
-          viewport.dpr,
-          height / 2 / Math.tan(MathUtils.degToRad(motion.cameras.fov / 2)),
-        )
+        const perUnit = height / 2 / Math.tan(MathUtils.degToRad(motion.cameras.fov / 2))
+        world.exhaust.setScale(viewport.dpr, perUnit)
+        world.setScreen(viewport.dpr, perUnit, view)
         stage.invalidate()
       }
       controls.current = {
@@ -559,7 +649,10 @@ export function SystemScene({ tier, stage, labels, ink, onDrawn }: SystemScenePr
       }
 
       // One frame context, filled in place each frame.
-      const context = { dt: 0, time: 0, reduced: false, camera, area: area as Area }
+      const context = {
+        ...{ dt: 0, time: 0, reduced: false, camera, area: area as Area },
+        ...{ outside: false, lampFrom },
+      }
       const unregister = stage.register({
         continuous: true,
         frame: (now, delta) => {
@@ -572,6 +665,9 @@ export function SystemScene({ tier, stage, labels, ink, onDrawn }: SystemScenePr
           const shownArea = areaShown(arriving, journey)
           if (shownArea !== area) enterArea(shownArea)
           context.area = area
+          // Arriving at a wrong address, the ship is beside Planet 404 already (feature 011, N1).
+          const comesLost = arriving !== null && isWrong(arriving)
+          const lost = comesLost || (arriving === null && journey.outside === 'lost')
           const at = arriving ?? journey.at
           const here = at ? byId.get(at) : undefined
           const landed =
@@ -582,10 +678,29 @@ export function SystemScene({ tier, stage, labels, ink, onDrawn }: SystemScenePr
           context.dt = dt
           context.time = time
           context.reduced = reduced
+          context.outside = area === 'system' && (comesLost || journey.outside !== null)
+          lampFrom.distance = fromSun(flight)
+          lampFrom.toPlanet = toPlanet(flight)
+          // Lost beside it, it has no name and can't be picked (FR-021).
+          beyondNow = context.outside && !lost && lampFrom.toPlanet < planet404Motion.dawnFrom
+          if (beyondNow) name404()
+          // Often outside the picture while the ship heads its way (D-154): the usual camera looks down.
+          lampFrom.border =
+            !landed &&
+            lampFrom.distance > planet404Motion.lampFrom &&
+            lampFrom.toPlanet > PLANET.reach * 2 &&
+            Math.cos(facing(PLANET.x, PLANET.z) - flight.heading) > 0
           world.place(context)
           // From the print-in on: a visitor who stays on the page leaves a paused flight where it was.
-          if (journey.phase !== 'printing') seated = null
-          else if (here && seated !== here.id) {
+          // Lost with no flight behind the page, the ship is there from the first frame.
+          const begins = comesLost && journey.phase === 'hero'
+          if (journey.phase !== 'printing' && !begins) seated = null
+          else if (lost && journey.parkedFrom === null) {
+            if (seated !== planet.id) {
+              seated = planet.id
+              seatLost()
+            }
+          } else if (here && seated !== here.id) {
             seated = here.id
             seat(here)
           }
@@ -618,12 +733,15 @@ export function SystemScene({ tier, stage, labels, ink, onDrawn }: SystemScenePr
               }
             }
           } else if (!between) endDeparture()
-          const goal = target && !away ? byId.get(target) : undefined
+          const homeward = target === HOME
+          if (homeward && run?.target !== HOME) findHome()
+          const goal = homeward ? homeNow() : target && !away ? byId.get(target) : undefined
           if (goal && run?.target !== goal.id) {
             // A new target, or another one picked mid-flight: from where the ship is now.
             if (run) endRun()
             keep.id = null
-            run = planAutopilot(flight, goal, goal.id, crowded.has(goal.id) ? world.nearEarth : [])
+            const near = homeward || crowded.has(goal.id)
+            run = planAutopilot(flight, goal, goal.id, near ? world.nearEarth : [])
           } else if (!goal && run) endRun()
           if (run && goal) {
             const input = flight.input
@@ -648,7 +766,7 @@ export function SystemScene({ tier, stage, labels, ink, onDrawn }: SystemScenePr
                   stepAutopilot(run, run.duration, ease, goal, pose)
                   flight.x = pose.x
                   flight.z = pose.z
-                  flight.heading = facing(goal.x, goal.z)
+                  flight.heading = homeward ? home.heading : facing(goal.x, goal.z)
                   flight.speed = 0
                   flight.bank = 0
                   runtime.snaps++
@@ -656,8 +774,7 @@ export function SystemScene({ tier, stage, labels, ink, onDrawn }: SystemScenePr
                 canvas.style.opacity = String(Math.min(1, Math.abs(cut - half) / half))
                 if (cut >= total) {
                   endRun()
-                  keepAt(goal)
-                  journey.arrive(goal.id)
+                  arrived(goal.id)
                 }
               } else {
                 const before = flight.heading
@@ -674,11 +791,20 @@ export function SystemScene({ tier, stage, labels, ink, onDrawn }: SystemScenePr
                   flight.heading = facing(goal.x, goal.z)
                   flight.speed = 0
                   endRun()
-                  keepAt(goal)
-                  journey.arrive(goal.id)
+                  arrived(goal.id)
                 }
               }
             }
+          }
+          // An autopilot flight crosses the edge as if it weren't there.
+          if (target && !away && area === 'system') {
+            const { outside, passed, inside } = journeyStore().getState()
+            const border = crossed(flight, outside !== null, target === planet.id)
+            if (border === 'passed') {
+              fades = false
+              letGo(way)
+              passed()
+            } else if (border) inside()
           }
           // After an arrival the ship moves along with the destination, so the land prompt stays, until
           // the visitor steers or boosts (D-083).
@@ -709,21 +835,40 @@ export function SystemScene({ tier, stage, labels, ink, onDrawn }: SystemScenePr
           } else if (adrift || (onTrip(journey) && !departure)) {
             // Warping by hand it coasts on, under the rising streaks.
             const solid = keep.id || area === 'void' ? NO_BODIES : world.colliders
-            stepFlight(flight, dt, solid, reduced, EDGES[area])
+            const { outside, passed, inside } = journeyStore().getState()
+            if (steered && area === 'system') {
+              const border = flyNearEdge(way, flight, dt, solid, reduced, outside !== null)
+              if (border === 'passed') {
+                fades = true
+                passed()
+              } else if (border) inside()
+            } else {
+              const edges = context.outside ? edgesOutside(flight) : EDGES[area]
+              stepFlight(flight, dt, solid, reduced, edges)
+            }
             if (steered && area === 'void' && enters(flight)) journey.fall()
+          }
+
+          // Nobody at the controls: off the course, but what has begun to fade goes on.
+          if (moving && !steered) {
+            leaveCourse(way)
+            stepSince(way, dt)
           }
 
           // The land range (FR-027): reported to the store only when it changes.
           // Read afresh: an arrival this frame has just changed `last` and `inRange`.
           const latest = journeyStore().getState()
           if (adrift && !inside && !printing && !latest.falling) {
-            const change = track(flight, inReach[area], latest.last, keep.id !== null)
+            const { outside } = latest
+            const places = outside === 'through' ? reachBeyond : inReach[area]
+            // Planet 404 is never `last`: where the ship rests is said apart.
+            const change = track(flight, places, keep.id ?? latest.last, keep.id !== null)
             if (change && 'entered' in change) latest.enterRange(change.entered)
             else if (change) latest.leaveRange()
             // The warp by hand, near the edge (V4); a place in range comes first.
             if (inFlight(latest.phase)) {
               const near = journeyStore().getState().inRange !== null
-              latest.setOffer(near ? null : offerAt(area, flight, latest.offer))
+              latest.setOffer(near || outside ? null : offerAt(area, flight, latest.offer))
             }
           } else if (run && latest.inRange) {
             const near = byId.get(latest.inRange)
@@ -781,6 +926,7 @@ export function SystemScene({ tier, stage, labels, ink, onDrawn }: SystemScenePr
             runtime.iris.x = ahead ? Math.min(1, Math.max(0, (point.x + 1) / 2)) : 0.5
             runtime.iris.y = ahead ? Math.min(1, Math.max(0, (1 - point.y) / 2)) : 0.5
           }
+          showWay(reduced)
           // In free flight only: on the way somewhere, or at a place, there is nothing to choose.
           const free = adrift && inFlight(latest.phase)
           const pointed = stepPointing(free && latest.autopilot.target === null, reduced)
@@ -803,7 +949,7 @@ export function SystemScene({ tier, stage, labels, ink, onDrawn }: SystemScenePr
           } else
             tags?.place(
               camera,
-              departure ? unnamed : spotsIn[area],
+              departure ? unnamed : beyondNow ? beyond : spotsIn[area],
               flight,
               width,
               height,
@@ -837,6 +983,8 @@ export function SystemScene({ tier, stage, labels, ink, onDrawn }: SystemScenePr
         canvas.style.opacity = ''
         runtime.pick = () => null
         showPointing(null)
+        showLeaving(null)
+        if (stretching) warpShared.stretch(0, 0, 0, 0)
         runtime.spot = null
         controls.current = null
         tags?.dispose()

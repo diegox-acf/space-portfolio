@@ -38,7 +38,13 @@ export const LAYOUT = {
     rocks: { high: 90, medium: 60, low: 30 },
   },
   /** Past the Kuiper belt, on their way out. */
-  probes: { angles: [0.9, 2.4, 3.9, 5.3], distances: [92, 95, 93, 96], radius: 0.9 },
+  probes: {
+    angles: [0.9, 2.4, 3.9, 5.3],
+    distances: [92, 95, 93, 96],
+    radius: 0.9,
+    /** Where the one that heard the signal is: nearest to Planet 404 (D-155). */
+    signal: 3,
+  },
   /** The made-up comet (D-097): nearest the sun `perihelionIn` years after the visit's date. */
   comet: {
     au: 18,
@@ -75,10 +81,32 @@ export const LAYOUT = {
     edgeHard: 78,
     offer: 62,
   },
+  /**
+   * Planet 404 in the direction of Planet Nine's predicted far point (D-153), a long flight past the
+   * edge, where the map's scale ends (D-159). Out there the ship is held in a lane from the edge to the
+   * planet: `edge` to each side of it at the planet, `flare` more where it begins.
+   */
+  planet404: {
+    longitude: 44,
+    distance: 220,
+    radius: 1.5,
+    edge: 22,
+    edgeSoft: 5,
+    edgeHard: 27,
+    flare: 24,
+    /** Lost beside it (feature 011, N1): this far from its middle, on the sun's side. */
+    lost: 6.4,
+  },
   /** By hand, the warp to the black hole is offered from here, on its side (D-121). */
   offer: { from: 92, within: 0.6, keep: 3 },
   /** The start beside Earth: this far out, this far aside, turned in these steps when not clear. */
-  start: { out: 6.4, aside: 1.2, step: 15 },
+  start: {
+    out: 6.4,
+    aside: 1.2,
+    step: 15,
+    /** Autopilot home turns, from this share of the flight on, to face as it will rest there. */
+    turnFrom: 0.55,
+  },
   /** Past the soft edge the ship slows and turns home; it never goes past the hard limit. */
   edge: 100,
   edgeSoft: 8,

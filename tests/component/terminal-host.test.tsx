@@ -387,6 +387,15 @@ describe('travelling (O13 to O19)', () => {
     expect(heading()).toHaveFocus()
   })
 
+  test('Planet 404 has no page to go to instead (feature 011)', async () => {
+    asked = '.planet-404'
+    await opened()
+    act(() => at().setPort(port({ here: () => null, go: () => false })))
+    await off()
+    expect(router.push).not.toHaveBeenCalled()
+    expect(at().paused).toBe(false)
+  })
+
   test('another page than the one asked for takes no focus', async () => {
     const { rerender, button } = await opened()
     await off()

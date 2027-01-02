@@ -1,5 +1,10 @@
 import { describe, expect, test } from 'vitest'
-import { canEnter, decideStart, type StartInput } from '../../src/state/start-decision.ts'
+import {
+  canEnter,
+  decideStart,
+  fromThisSite,
+  type StartInput,
+} from '../../src/state/start-decision.ts'
 
 // data-model.md › Start decision (FR-002, FR-003, FR-021, D-058, D-059).
 const base: StartInput = {
@@ -68,6 +73,18 @@ describe('start decision (data-model.md › Start decision)', () => {
 
   test('the device check must have run unless plain view is remembered', () => {
     expect(() => decide({ tier: null })).toThrow(/device check/)
+  })
+})
+
+describe('a wrong address (feature 011, not-found.md N1 and N3)', () => {
+  const ORIGIN = 'https://example.com'
+  test('a page of this site as the referrer: the page stays plain', () => {
+    expect(fromThisSite('https://example.com/about', ORIGIN)).toBe(true)
+    expect(fromThisSite('https://example.com/', ORIGIN)).toBe(true)
+  })
+  test('another site, a look-alike or nothing: it may print in', () => {
+    for (const referrer of ['', 'https://other.com/', 'https://example.com.evil.net/', 'nonsense'])
+      expect(fromThisSite(referrer, ORIGIN), referrer).toBe(false)
   })
 })
 

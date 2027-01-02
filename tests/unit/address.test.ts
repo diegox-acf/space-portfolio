@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest'
+import { PLANET_404 } from '../../src/lib/planet-404.ts'
 import {
   settle,
   skyHome,
@@ -16,6 +17,8 @@ const at = (more: Partial<Settled>): Settled => ({
   path: '/system',
   wanted: null,
   openedFromFlight: false,
+  outside: null,
+  wrong: false,
   ...more,
 })
 
@@ -37,6 +40,47 @@ describe('the address follows the journey', () => {
     ],
   ])('rule %s', (_name, state, change) => {
     expect(settle(state)).toBe(change)
+  })
+
+  // Feature 011, planet.md P1 and P2.
+  test.each<[string, Settled, ReturnType<typeof settle>]>([
+    ['landed on it, /system stays', at({ phase: 'landed', at: PLANET_404 }), 'none'],
+    ['on the way from a card, its address goes', at({ path: A, wanted: PLANET_404 }), 'replace'],
+    [
+      'the same, opened from the flight',
+      at({ path: A, wanted: PLANET_404, openedFromFlight: true }),
+      'back',
+    ],
+    [
+      'landed on it, still at a card’s address',
+      at({ phase: 'landed', at: PLANET_404, path: A }),
+      'replace',
+    ],
+    ['while the camera goes down', at({ phase: 'landing', at: PLANET_404, path: A }), 'none'],
+  ])('Planet 404: %s', (_name, state, change) => {
+    expect(settle(state)).toBe(change)
+  })
+
+  // Feature 011, not-found.md N6 to N11: the flight began at a wrong address.
+  test.each<[string, Partial<Settled>, ReturnType<typeof settle>]>([
+    ['lost beside the planet, it stays', { outside: 'lost' }, 'none'],
+    ['N6: Autopilot home replaces it as it starts', { outside: 'lost', wanted: 'home' }, 'replace'],
+    ['N8: steered back inside', {}, 'replace'],
+    ['N11: on the way to a place, it waits', { outside: 'lost', wanted: A }, 'none'],
+    ['N11: the same, inside the edge', { wanted: A }, 'none'],
+    ['N11: landed there, its own entry', { phase: 'landed', at: A }, 'push'],
+    [
+      'the planet asked for by name: free flight',
+      { outside: 'through', wanted: PLANET_404 },
+      'replace',
+    ],
+  ])('a wrong address: %s', (_name, state, change) => {
+    for (const path of ['/nope', '/projects/nope'])
+      expect(settle(at({ path, wrong: true, ...state })), path).toBe(change)
+  })
+
+  test('lost again at /system, steering on the way home: nothing to change (N7)', () => {
+    expect(settle(at({ outside: 'lost' }))).toBe('none')
   })
 
   test('nothing changes while something still moves', () => {

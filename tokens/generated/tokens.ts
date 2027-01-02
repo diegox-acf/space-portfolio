@@ -150,6 +150,7 @@ export const motion = {
     speed: 22,
     min: 2,
     max: 3,
+    farSpeed: 60,
     arriveScale: 1.5,
     arrivePad: 1.6,
     sunClear: 9,

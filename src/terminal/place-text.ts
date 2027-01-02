@@ -14,6 +14,7 @@ import {
   stack,
   taglineFull,
 } from '../../content/index.ts'
+import { offCv } from '../../content/off-cv.ts'
 import type { Experiment, Extra, Link, Project, Role } from '../../content/schema.ts'
 import { formatMonth, formatRange } from '../lib/dates.ts'
 import {
@@ -24,6 +25,7 @@ import {
   NOW_KINDS,
   PROJECT_LINKS,
   SECTIONS,
+  SIGNAL,
   STACK_CATEGORIES,
   STACK_TIERS,
   extraKicker,
@@ -31,6 +33,8 @@ import {
   roleKicker,
 } from '../lib/labels.ts'
 import { safeHref } from '../lib/links.ts'
+import { LOST_FOUND, PATCH_FILES } from '../lib/lost-found.ts'
+import { PLANET_404 } from '../lib/planet-404.ts'
 import { GAP, text, type Line, type Part } from './lines.ts'
 import { readMarkdown } from './markdown.ts'
 import type { Place } from './tree.ts'
@@ -114,6 +118,7 @@ export function extraText(extra: Extra): Line[] {
   return [
     GAP,
     text(extra.summary),
+    ...(extra.signal ? [GAP, text(SIGNAL)] : []),
     ...(extra.link ? [GAP, text(linkParts(LINK_NAMES.extra, extra.link))] : []),
   ]
 }
@@ -146,6 +151,12 @@ function stackText(): Line[] {
     )
   })
 }
+
+/** What nobody put on the CV: on Planet 404's card, and by the secret command. */
+export const factLines = (facts = offCv): Line[] =>
+  facts.length > 0
+    ? bullets(facts.map(({ label, text }) => `${label}: ${text}`))
+    : [text(LOST_FOUND.nothing)]
 
 /** The pages that aren't one item of a list. */
 const PAGES: Record<string, (place: Place) => Line[]> = {
@@ -180,6 +191,25 @@ const PAGES: Record<string, (place: Place) => Line[]> = {
       GAP,
       text(item.whyAbandoned),
       ...section(SECTIONS.lessons, bullets(item.lessons), 4),
+    ]),
+  ],
+  [PLANET_404]: ({ title, where }) => [
+    ...heading(title, where),
+    GAP,
+    text(LOST_FOUND.lead),
+    GAP,
+    ...factLines(),
+    ...section(
+      LOST_FOUND.patch,
+      bullets(
+        PATCH_FILES.map(({ href, label }) => [{ href, text: label, file: true }, `  ${href}`]),
+      ),
+    ),
+    GAP,
+    text([
+      `${LOST_FOUND.more[0]} `,
+      { run: LOST_FOUND.command, text: LOST_FOUND.command },
+      ` ${LOST_FOUND.more[1]}`,
     ]),
   ],
 }

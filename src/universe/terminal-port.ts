@@ -3,6 +3,7 @@
 // the address, Back, the announcements and the focus follow feature 004's rules (research R5).
 import { experiments, extras, projects } from '../../content/index.ts'
 import { destinationPaths } from '../lib/destinations.ts'
+import { PLANET_404 } from '../lib/planet-404.ts'
 import { atPlace, inFlight, type JourneyState } from '../state/journey-store.ts'
 import { SKY } from '../state/start-decision.ts'
 import type { Port } from '../state/terminal-store.ts'
@@ -25,8 +26,8 @@ export interface PortDeps {
   flyToSky: () => void
 }
 
-/** Where the ship can land. */
-const PLACES = new Set(destinationPaths({ projects, experiments, extras }))
+/** Where the ship can land; Planet 404 is on no list of them (feature 011). */
+const PLACES = new Set([...destinationPaths({ projects, experiments, extras }), PLANET_404])
 
 export function createPort(deps: PortDeps): Port {
   const { journey, settled, heroOnScreen, openPage, parkOnMap, focusFlight, enterSky, flyToSky } =

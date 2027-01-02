@@ -147,8 +147,8 @@ export default defineConfig([
     },
   },
   {
-    // The preview image is drawn by ImageResponse, which only reads inline styles.
-    files: ['app/og.png/route.tsx'],
+    // The picture files are drawn by ImageResponse, which only reads inline styles.
+    files: ['app/og.png/route.tsx', 'app/planet-404-patch.png/route.tsx'],
     rules: { 'react/forbid-dom-props': 'off' },
   },
   globalIgnores([

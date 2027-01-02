@@ -1,5 +1,6 @@
 import { createStore, type StoreApi } from 'zustand/vanilla'
 import { useStore } from 'zustand'
+import { PLANET_404 } from '../lib/planet-404.ts'
 import { areaOf, type Area } from './area.ts'
 import {
   readCamera,
@@ -37,11 +38,19 @@ export type Warp = { direction: 'out' | 'back' | 'far' | 'home'; crossfade: bool
 /** The warp the visitor can take from here by hand. */
 export type Offer = 'far' | 'home'
 
+/** The autopilot's way back from Planet 404: the usual spot beside Earth, where nothing lands. */
+export const HOME = 'home'
+
 export interface JourneyState {
   scene: Scene
   phase: Phase
   /** Where the ship is (D-119). */
   area: Area
+  /**
+   * Past the solar system's edge, beside Planet 404 (feature 011): there through the heliopause, or
+   * lost, by a wrong address. Null everywhere else.
+   */
+  outside: 'through' | 'lost' | null
   warp: Warp | null
   camera: CameraView
   autopilot: { open: boolean; target: string | null }
@@ -103,6 +112,14 @@ export interface JourneyState {
   /** Take-off has settled. */
   airborne: () => void
   want: (id: string | null) => void
+  /** Arriving at a wrong address: beside Planet 404, in free flight; `first` as for `printIn`. */
+  printLost: (first?: boolean) => void
+  /** From there, home: the autopilot flies to the usual spot beside Earth. */
+  flyHome: () => void
+  /** The ship is past the edge, on its way to Planet 404. */
+  passed: () => void
+  /** And back within it. */
+  inside: () => void
   /** The black hole starts to pull the ship. */
   fall: () => void
   /** It has it: S2 closes. */
@@ -166,6 +183,7 @@ const onHill = { turn: null, homeTo: 'hero' } as const
 const noFlight = {
   scene: 'observatory',
   area: 'system',
+  outside: null,
   warp: null,
   autopilot: closed,
   inRange: null,
@@ -185,18 +203,24 @@ export function createJourneyStore(): JourneyStore {
       return { autopilot: { open: !hinted, target: null }, hinted: true }
     }
     /** Beside a destination, which is then the last one (also after a landing called off). */
-    const beside = (id: string) => {
+    const beside = (id: string) => ({ inRange: id, ...remembered(id) })
+    /** Planet 404 is never the last place: Continue flight would give it away (feature 011). */
+    const remembered = (id: string) => {
+      if (id === PLANET_404) return {}
       writeLast(id)
-      return { inRange: id, last: id }
+      return { last: id }
     }
-    const landedAt = (id: string) => {
-      writeLast(id)
-      return { phase: 'landed' as const, at: id, last: id, hasLanded: true }
-    }
+    const landedAt = (id: string) => ({
+      phase: 'landed' as const,
+      at: id,
+      hasLanded: true,
+      ...remembered(id),
+    })
     return {
       scene: 'observatory',
       phase: 'hero',
       area: 'system',
+      outside: null,
       warp: null,
       camera: readCamera(),
       autopilot: closed,
@@ -232,7 +256,8 @@ export function createJourneyStore(): JourneyStore {
           phase: 'warping',
           warp: { direction: 'out', crossfade: true },
           launchedFromHero: true,
-          last,
+          // Planet 404 isn't offered again on the hero: that would give it away.
+          ...(last !== PLANET_404 && { last }),
           continueTo: last,
         })
       },
@@ -261,9 +286,9 @@ export function createJourneyStore(): JourneyStore {
 
       swapped: () => {
         const { phase, warp, continueTo } = get()
-        if (phase === 'returning') set({ scene: 'observatory', area: 'system' })
+        if (phase === 'returning') set({ scene: 'observatory', area: 'system', outside: null })
         else if (phase !== 'warping') return
-        else if (warp?.direction === 'far') set({ area: 'void' })
+        else if (warp?.direction === 'far') set({ area: 'void', outside: null })
         else if (warp?.direction === 'home') set({ area: 'system' })
         // Continue flight to the black hole leads straight there.
         else set({ scene: 'system', area: continueTo ? areaOf(continueTo) : 'system' })
@@ -272,7 +297,14 @@ export function createJourneyStore(): JourneyStore {
       revealed: () => {
         const { phase, continueTo, homeTo } = get()
         if (phase === 'returning') {
-          set({ phase: homeTo, warp: null, scene: 'observatory', area: 'system', ...onHill })
+          set({
+            phase: homeTo,
+            warp: null,
+            scene: 'observatory',
+            area: 'system',
+            outside: null,
+            ...onHill,
+          })
           return
         }
         if (phase !== 'warping') return
@@ -318,6 +350,7 @@ export function createJourneyStore(): JourneyStore {
           phase: 'hero',
           scene: 'observatory',
           area: 'system',
+          outside: null,
           warp: null,
           autopilot: closed,
           inRange: null,
@@ -345,7 +378,9 @@ export function createJourneyStore(): JourneyStore {
       },
 
       enterRange: (id) => {
-        if (!inFlight(get().phase)) return
+        const { phase, outside } = get()
+        // Lost beside it, the planet isn't found by flying up to it (FR-021).
+        if (!inFlight(phase) || (outside === 'lost' && id === PLANET_404)) return
         set({ phase: 'approaching', offer: null, ...beside(id) })
       },
 
@@ -356,7 +391,9 @@ export function createJourneyStore(): JourneyStore {
 
       arrive: (id) => {
         if (!inFlight(get().phase)) return
-        set({ phase: 'landing', at: id, inRange: null, autopilot: closed, ...calm })
+        // The first flight, for who came by a wrong address.
+        if (id === HOME) set({ phase: 'flying', ...firstFlight() })
+        else set({ phase: 'landing', at: id, inRange: null, autopilot: closed, ...calm })
       },
 
       fly: (id, from = 'flight') => {
@@ -372,6 +409,8 @@ export function createJourneyStore(): JourneyStore {
           ...calm,
           autopilot: { open: false, target: id },
           returnFocus: from,
+          // Asked for by name, who is lost beside it has found it.
+          ...(id === PLANET_404 && get().outside ? { outside: 'through' as const } : {}),
         })
       },
 
@@ -414,6 +453,32 @@ export function createJourneyStore(): JourneyStore {
 
       want: (id) => set({ wanted: id }),
 
+      printLost: (first = false) => {
+        const { phase, printedIn } = get()
+        if (phase !== 'hero' && phase !== 'parked') return
+        set({
+          ...noFlight,
+          phase: 'printing',
+          scene: 'system',
+          outside: 'lost',
+          printedIn: printedIn || first,
+          returnFocus: 'flight',
+        })
+      },
+
+      flyHome: () => {
+        if (get().outside === 'lost') get().fly(HOME)
+      },
+
+      passed: () => {
+        const { phase, area, outside } = get()
+        if (inFlight(phase) && area === 'system' && outside === null) set({ outside: 'through' })
+      },
+
+      inside: () => {
+        if (get().outside !== null) set({ outside: null })
+      },
+
       fall: () => {
         const { phase, area, falling, autopilot } = get()
         if (!inFlight(phase) || area !== 'void' || falling || autopilot.target !== null) return
@@ -436,7 +501,7 @@ export function createJourneyStore(): JourneyStore {
       },
 
       printIn: (id, first = false) => {
-        const { phase, parkedFrom, inRange, autopilot, printedIn, area, falling } = get()
+        const { phase, parkedFrom, inRange, autopilot, printedIn, area, outside, falling } = get()
         if (phase !== 'hero' && phase !== 'parked') return
         // Free flight again after a pause: its land prompt and its autopilot are still there.
         const resumes = id === null && parkedFrom !== null && parkedFrom !== 'landed'
@@ -444,6 +509,8 @@ export function createJourneyStore(): JourneyStore {
           phase: 'printing',
           scene: 'system',
           area: id ? areaOf(id) : resumes ? area : 'system',
+          // Also after a pause with the planet's card open: the ship is still there.
+          outside: id === null ? outside : null,
           falling: resumes && falling,
           warp: null,
           at: id,
@@ -462,7 +529,8 @@ export function createJourneyStore(): JourneyStore {
         if (homeTo === 'sky') set({ phase: 'sky', ...onHill })
         else if (at) set(landedAt(at))
         else if (parkedFrom) set({ phase: parkedFrom, parkedFrom: null })
-        else set({ phase: 'flying', ...firstFlight() })
+        // Lost, there is a way home to choose first: the help comes with the flight after it.
+        else set({ phase: 'flying', ...(get().outside === 'lost' ? {} : firstFlight()) })
       },
 
       turnIn: () => {

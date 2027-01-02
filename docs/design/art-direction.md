@@ -77,7 +77,7 @@ Note: on Mac the system stack becomes SF Pro and on Android Roboto. Accepted for
 - favicon (simplified) and Open Graph / link-preview image;
 - header of the About (sun) card and plain view header;
 - the terminal `patch` command (ASCII);
-- a "Planet 404 · Lost & Found" variant as the easter-egg collectible.
+- a "Planet 404 · Lost & Found" variant as the easter-egg collectible: "4 0 4" with the planet as the zero ([D-151](../decisions.md)).
 
 **Paper grain.** A fine noise overlay on every screen (DOM: an SVG/PNG noise layer with `mix-blend-mode`; 3D: the same page overlay covers the canvas until a feature adds the post-processing pass, [D-060](../decisions.md)). Subtle: it should be felt, not seen.
 

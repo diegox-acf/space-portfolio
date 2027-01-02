@@ -173,11 +173,18 @@ describe('the other cards, short form (FR-032)', () => {
       date: '2025-02',
       summary: 'Architecture.',
     }
-    render(<ExtraCard extra={extra} form="short" />)
+    const { rerender } = render(<ExtraCard extra={{ ...extra, signal: true }} form="short" />)
     expect(screen.getByRole('link', { name: 'AWS SA' })).toHaveAttribute('href', '/extras/cert')
     expect(screen.getByText(/certification/i)).toBeInTheDocument()
     expect(screen.getByText('2025-02')).toBeInTheDocument()
     expect(screen.queryByText('Architecture.')).toBeNull()
+    // The hint at Planet 404 is on one full card only (feature 011, FR-005).
+    const hint = /an odd signal beyond the heliopause/
+    expect(screen.queryByText(hint)).toBeNull()
+    rerender(<ExtraCard extra={{ ...extra, signal: true }} form="full" />)
+    expect(screen.getByText(hint)).toBeInTheDocument()
+    rerender(<ExtraCard extra={extra} form="full" />)
+    expect(screen.queryByText(hint)).toBeNull()
   })
 
   test('role: one line with title, company and dates', () => {

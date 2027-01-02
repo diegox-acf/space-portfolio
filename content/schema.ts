@@ -1,7 +1,8 @@
 // Content schemas, checked before every build (FR-019). Fields: docs/experience/content-model.md.
 // Rules: specs/001-plain-view/data-model.md › Rules (V1–V3, V5–V7, V11) and › Placeholders;
 // V12 (the tagline): specs/002-loading-and-hero/data-model.md › Tagline. V13 (room for eight
-// missions) needs the whole list, so it lives in check.ts. V1–V13 in all.
+// missions) and V14 (one extra with the signal) need the whole list, so they live in check.ts.
+// V1–V14 in all.
 // The TypeScript types come from these schemas. Only scripts and tests import this file;
 // pages import types with `import type`, so zod never reaches the browser.
 import { z } from 'zod'
@@ -145,6 +146,8 @@ export const extraSchema = z.strictObject({
   date: month,
   link: href.optional(),
   summary: text,
+  /** Its probe heard something beyond the heliopause: the only hint at Planet 404 (D-155, V14). */
+  signal: z.literal(true).optional(),
 })
 
 export const stackItemSchema = z.strictObject({

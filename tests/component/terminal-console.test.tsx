@@ -1,10 +1,13 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { StrictMode } from 'react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { nowItems, nowSlugs, profile, projects, roles, shippedFrom } from '../../content/index.ts'
+import { offCv } from '../../content/off-cv.ts'
+import { FOUND_KEY, resetFound } from '../../src/state/found-404.ts'
 import { NOW_KEY, readSeen, resetSeenMemory } from '../../src/state/seen-now.ts'
 import { listen, MUTED_KEY, resetSound, type Report } from '../../src/state/sound.ts'
+import { Announcer } from '../../src/ui/announcer.tsx'
 import { Console } from '../../src/terminal/console.tsx'
 import { text, type Part } from '../../src/terminal/lines.ts'
 import { resetVisitSession, visitSession } from '../../src/terminal/session.ts'
@@ -73,6 +76,8 @@ beforeEach(() => {
   // The preference keeps its first query for the whole page.
   document.documentElement.dataset.motion = 'reduce'
   resetVisitSession()
+  localStorage.removeItem(FOUND_KEY)
+  resetFound()
   workOut.mockReset().mockReturnValue(new Promise(() => {}))
   intoView.mockReset()
   onExit.mockReset()
@@ -1310,5 +1315,77 @@ describe('what is heard (feature 010, contracts/moments.md › key, zip)', () =>
     await typeIn('mute{Enter}')
     expect(last()).toHaveTextContent('there is no sound here')
     expect(localStorage.getItem(MUTED_KEY)).toBeNull()
+  })
+})
+
+// contracts/terminal.md (feature 011).
+describe('the hidden entry', () => {
+  const status = () => screen.getByRole('status')
+  const LATER = { timeout: 3000 }
+  const names = () => within(screen.getByRole('list', { name: 'Commands' })).getAllByRole('button')
+
+  test('reading it over a plain page finds it, and says so once', async () => {
+    show()
+    await typeIn('ls -a{Enter}')
+    expect(localStorage.getItem(FOUND_KEY)).toBeNull()
+    await userEvent.click(within(last()).getByRole('button', { name: '.planet-404' }))
+    expect(localStorage.getItem(FOUND_KEY)).toBe('1')
+    await waitFor(() => expect(status()).toHaveTextContent(/^Planet 404 found\.$/), LATER)
+    await typeIn('cat .planet-404{Enter}')
+    expect(status()).toBeEmptyDOMElement()
+  })
+
+  test('in flight the patch in the corner is named as well', async () => {
+    here = { space: true, at: null }
+    show()
+    await typeIn('cat .planet-404{Enter}')
+    const says = 'Planet 404 found. Its patch is in the corner now.'
+    await waitFor(() => expect(status()).toHaveTextContent(says), LATER)
+  })
+
+  test('switched off before it is said: the page says it', async () => {
+    render(<Announcer />)
+    const { unmount } = show()
+    await typeIn('cat .planet-404{Enter}')
+    unmount()
+    await waitFor(() => expect(status()).toHaveTextContent('Planet 404 found.'), LATER)
+  })
+
+  test('the secret command answers only then, and is a chip on a phone', async () => {
+    device = { laptop: false, touch: true, reduce: true }
+    show()
+    expect(
+      names()
+        .map((chip) => chip.textContent)
+        .join(),
+    ).not.toMatch(/really|404/)
+    await typeIn('whoami --really{Enter}')
+    expect(last()).toHaveTextContent('not yet… keep exploring')
+    await typeIn('cat .planet-404{Enter}')
+    await userEvent.click(names().find((chip) => chip.textContent === 'whoami --really')!)
+    for (const { text } of offCv) expect(last()).toHaveTextContent(text)
+  })
+
+  test('the patch is a file to keep, not a page to go to', async () => {
+    show()
+    await typeIn('cat .planet-404{Enter}')
+    const printed = blocks().length
+    for (const kind of ['SVG', 'PNG']) {
+      const link = within(last()).getByRole('link', { name: `Download the patch as ${kind}` })
+      expect(link).toHaveAttribute('download')
+      expect(link).toHaveAttribute('href', `/planet-404-patch.${kind.toLowerCase()}`)
+      // jsdom can't download; what counts is that the console leaves the press alone.
+      link.addEventListener('click', (event) => event.preventDefault())
+      await userEvent.click(link)
+    }
+    expect(blocks()).toHaveLength(printed)
+    expect(onTravel).not.toHaveBeenCalled()
+  })
+
+  test('on a plain page open stays here', async () => {
+    show()
+    await typeIn('open .planet-404{Enter}')
+    expect(last()).toHaveTextContent('there is no way there from a plain page')
+    expect(onExit).not.toHaveBeenCalled()
   })
 })

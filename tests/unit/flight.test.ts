@@ -127,3 +127,37 @@ describe('stepFlight', () => {
     expect(Math.hypot(s.x, s.z)).toBeLessThanOrEqual(F.boostMax * F.maxStep + 1e-6)
   })
 })
+
+describe('edges around another middle (feature 011)', () => {
+  const around = { edge: 22, edgeSoft: 5, edgeHard: 27, x: 80, z: -60 }
+  const far = (s: { x: number; z: number }) => Math.hypot(s.x - around.x, s.z - around.z)
+
+  test('the ship is turned back toward that middle, and never past the hard edge', () => {
+    for (let i = 0; i < 12; i++) {
+      const s = createFlight(around.x, around.z, (i / 12) * Math.PI * 2)
+      s.input.thrust = 1
+      s.input.boost = i % 2 === 0
+      let most = 0
+      for (let t = 0; t < 12; t += 1 / 60) {
+        stepFlight(s, 1 / 60, none, false, around)
+        most = Math.max(most, far(s))
+      }
+      expect(most).toBeGreaterThan(around.edge)
+      expect(most).toBeLessThanOrEqual(around.edgeHard + 1e-9)
+    }
+  })
+
+  test('it moves as it does around the sun, only elsewhere', () => {
+    const { edge, edgeSoft, edgeHard } = around
+    const here = createFlight(20, 5, 1)
+    const there = createFlight(20 + around.x, 5 + around.z, 1)
+    here.input.thrust = there.input.thrust = 1
+    for (let i = 0; i < 300; i++) {
+      stepFlight(here, 1 / 60, none, false, { edge, edgeSoft, edgeHard })
+      stepFlight(there, 1 / 60, none, false, around)
+    }
+    expect(there.x - around.x).toBeCloseTo(here.x, 6)
+    expect(there.z - around.z).toBeCloseTo(here.z, 6)
+    expect(there.heading).toBeCloseTo(here.heading, 6)
+  })
+})

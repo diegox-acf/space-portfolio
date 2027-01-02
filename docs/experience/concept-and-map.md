@@ -46,14 +46,14 @@ Two more ways in, always available:
 | Probes | 4 extras (certifications, talks, open source…) | `/extras/<slug>` | Leaving the system past the Kuiper belt, like the Voyagers. Rewards exploring the outer system. |
 | Comet | `/now`: the things Diego is learning or building right now | `/now` | The hero's asteroid, passing through on a long ellipse with its trail pointing away from the sun. It flies alone; the items are on its card ([D-123](../decisions.md), [D-125](../decisions.md)). |
 | Black hole | `/dev/null`: 2–3 abandoned projects with lessons; feed the void; gravity trap | `/dev/null` | The same black hole as the hero. Drawn far beyond the system in the real direction of the galactic centre: a cartoon allowance ([D-086](../decisions.md)). |
-| Planet 404 (Planet Nine) | A personal card with things not on the CV, a secret command, a collectible patch | none (see [11-easter-egg](../features/11-easter-egg.md)) | The planet astronomers predict but have never found. Not in the autopilot or `ls`. Also the site's 404 page. |
+| Planet 404 (Planet Nine) | A personal card with things not on the CV, a secret command, a collectible patch | none (see [11-easter-egg](../features/11-easter-egg.md)) | The planet astronomers predict but have never found. Not in the autopilot until it is found, and never in plain `ls`. Also the site's 404 page. |
 | Uranus, Neptune, Pluto, the Kuiper belt | Scenery | – | A short note on click; not in the autopilot. |
 
 Free flight without a card is `/system`.
 
 ## Autopilot menu
 
-Grouped so 20+ destinations never become one long list. Scenery and Planet 404 are never listed.
+Grouped so 20+ destinations never become one long list. Scenery is never listed, and Planet 404 only once it is found ([D-151](../decisions.md), [D-155](../decisions.md)).
 
 ```
 About · Now · Projects ▸ 6 · Experiments ▸ 4 · Experience · Stack · Extras ▸ 4 · /dev/null · Contact · Tonight's sky

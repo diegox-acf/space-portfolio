@@ -1,5 +1,5 @@
 import type { Extra } from '../../../content/schema.ts'
-import { EXTRA_KINDS, LINK_NAMES, extraKicker } from '../../lib/labels.ts'
+import { EXTRA_KINDS, LINK_NAMES, SIGNAL, extraKicker } from '../../lib/labels.ts'
 import { Card, ContentLink, Dots, Tile, When, type Form, type Level } from './parts.tsx'
 
 /** An extra: title, kind and date; the full card adds the issuer, summary and link. */
@@ -32,6 +32,7 @@ export function ExtraCard({
       meta={<Dots parts={[extra.issuer, <When key="d" value={extra.date} />]} />}
     >
       <p className="card-lead">{extra.summary}</p>
+      {extra.signal ? <p>{SIGNAL}</p> : null}
       {extra.link ? (
         <p className="card-actions">
           <ContentLink href={extra.link}>{LINK_NAMES.extra}</ContentLink>

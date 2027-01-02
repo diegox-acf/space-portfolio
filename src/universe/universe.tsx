@@ -25,10 +25,11 @@ import type { PerspectiveCamera } from 'three'
 import { whenIdle } from '../plain/after-first-paint.ts'
 import { onReducedMotionChange, reducedMotion } from '../plain/motion-preference.ts'
 import { focusHeading, swapTo, switchToPlain } from '../plain/switch-view.ts'
-import { destinations } from '../lib/destinations.ts'
+import { destinations, isWrong } from '../lib/destinations.ts'
 import {
   atPlace,
   CAMERA_NAMES,
+  HOME,
   inFlight,
   inSky,
   journeyStore,
@@ -86,6 +87,7 @@ import { startGate } from './sound/gate.ts'
 import { HeroMute } from './sound/mute-button.tsx'
 import { tellRound } from './sound/round.ts'
 import { groundFor, stepTurn, TRAVEL, turnPose } from './turn.ts'
+import { PLANET_404, PLANET_NAME } from '../lib/planet-404.ts'
 import { createWarpPainter } from './warp/painter.ts'
 import { warpShared } from './warp/state.ts'
 
@@ -761,6 +763,10 @@ function WarpDriver({
     painter.current = paint
     const store = journeyStore()
     let run: WarpRun | null = null
+    // A warp has the canvas to itself.
+    warpShared.stretch = (...how) => {
+      if (!run) paint?.stretch(...how)
+    }
     let unregister: (() => void) | null = null
 
     const finish = () => {
@@ -844,6 +850,7 @@ function WarpDriver({
     return () => {
       unsubscribe()
       finish()
+      warpShared.stretch = () => {}
       painter.current = null
     }
   }, [canvas, get, ready, stage])
@@ -898,6 +905,7 @@ function PrintDriver({
           const { path } = mode.arrival
           if (mode.universe !== 'ready' || !drawn(path)) return
           if (path === SKY) journey.printSky(!heroShown)
+          else if (isWrong(path)) journey.printLost(!heroShown)
           else journey.printIn(path === '/system' ? null : path, !heroShown)
           mode.printing()
           time = 0
@@ -964,7 +972,8 @@ const coarsePointer = () => window.matchMedia(COARSE).matches
 const SYSTEM_TIMEOUT = 15_000
 
 const NAMES = new Map(destinations.map((d) => [d.id, d.name]))
-const nameOf = (id: string) => NAMES.get(id) ?? id
+const nameOf = (id: string) =>
+  id === PLANET_404 ? PLANET_NAME : id === HOME ? 'Earth' : (NAMES.get(id) ?? id)
 const landSays = () => (coarsePointer() ? 'Tap Land.' : 'Press E to land.')
 
 /** The trip to the black hole and back (feature 006, trip.md › Announcements). */
@@ -1134,7 +1143,12 @@ export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
           if (address.onRevealed(state, true)) return
           announce(coarsePointer() ? REVEAL_SAYS.coarse : REVEAL_SAYS.fine)
         }
-        if (previous.phase === 'printing' && (state.phase === 'landed' || state.phase === 'flying'))
+        // Lost in space says so itself (lost-box.tsx).
+        if (
+          previous.phase === 'printing' &&
+          (state.phase === 'landed' || state.phase === 'flying') &&
+          state.outside !== 'lost'
+        )
           announce(`Universe on. ${state.at ? nameOf(state.at) : 'Solar system'}`)
         sayFlight(state, previous)
         if (state.phase === 'sky' && previous.phase !== 'sky') {

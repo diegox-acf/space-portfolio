@@ -1,6 +1,7 @@
 // The content check (FR-019 to FR-021): specs/001-plain-view/data-model.md › Rules V1–V11, and
 // V12 (the tagline) in specs/002-loading-and-hero/data-model.md › Tagline, and V13 (room for eight
-// missions) in specs/004-landing-and-cards/data-model.md › Content changes. V1–V13 in all.
+// missions) in specs/004-landing-and-cards/data-model.md › Content changes, and V14 (one extra with
+// the signal) in specs/011-easter-egg/data-model.md › Content. V1–V14 in all.
 // It returns every problem, not only the first, and the list of placeholders.
 // Output format: contracts/commands.md › Content check output. Scripts and tests only.
 import { colophon } from './colophon.ts'
@@ -206,6 +207,18 @@ export function checkContent(input: ContentInput): CheckResult {
       field: '',
       message: `${projectList.length} projects, but the solar system has room for ${MISSION_BODIES.length} (V13)`,
     })
+
+  // V14: exactly one probe heard the signal, the only hint at Planet 404 (D-155).
+  const extraList = input['extras.ts']
+  if (Array.isArray(extraList) && extraList.length > 0) {
+    const count = extraList.filter((item) => isRecord(item) && item.signal === true).length
+    if (count !== 1)
+      problems.push({
+        file: 'extras.ts',
+        field: 'signal',
+        message: `${count} extras have the signal, exactly one must (V14)`,
+      })
+  }
 
   const order = (p: Location) => files.indexOf(p.file)
   problems.sort((a, b) => order(a) - order(b))

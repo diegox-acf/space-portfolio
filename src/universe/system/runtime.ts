@@ -3,6 +3,7 @@
 // visitor's input into it. One per mounted System; `resetRuntime()` starts a fresh one.
 import type { KeyInput } from '../input/keys.ts'
 import { createFlight, type FlightState } from '../logic/flight.ts'
+import type { LeavingView } from '../logic/heliopause.ts'
 import type { ShownLabel } from '../logic/label-place.ts'
 import type { Placed } from '../logic/range.ts'
 import type { Reticle } from '../logic/reticle.ts'
@@ -82,13 +83,20 @@ export interface PointingView {
   height: number
 }
 
-let painter: ((view: PointingView | null) => void) | null = null
-
-/** The HUD draws the reticle: it hands in how, and gets the function that takes it back. */
-export function paintPointing(paint: (view: PointingView | null) => void): () => void {
-  painter = paint
-  return () => {
-    if (painter === paint) painter = null
+/** What the scene says each frame and the HUD draws: the HUD hands in how, and gets the function that
+ * takes it back. */
+function channel<T>() {
+  let painter: ((view: T | null) => void) | null = null
+  return {
+    paint: (paint: (view: T | null) => void): (() => void) => {
+      painter = paint
+      return () => {
+        if (painter === paint) painter = null
+      }
+    },
+    show: (view: T | null) => painter?.(view),
   }
 }
-export const showPointing = (view: PointingView | null) => painter?.(view)
+export const { paint: paintPointing, show: showPointing } = channel<PointingView>()
+/** On the way through the heliopause (hud/leaving.tsx); null when nothing of it shows. */
+export const { paint: paintLeaving, show: showLeaving } = channel<LeavingView>()

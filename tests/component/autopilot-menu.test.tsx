@@ -1,4 +1,4 @@
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { cleanup, render, screen, within, fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { AutopilotMenu, type MenuEntry } from '../../src/universe/system/hud/autopilot.tsx'
@@ -122,5 +122,13 @@ describe('AutopilotMenu', () => {
     expect(close.className).toContain('autopilot-close')
     await user.click(close)
     expect(onClose).toHaveBeenCalled()
+  })
+
+  // What shows once it is closed (the "lost in space" box) must not take the same press.
+  test('Esc on that button is used up', () => {
+    const { onClose } = setup({ coarse: true })
+    const close = screen.getByRole('button', { name: 'Close autopilot' })
+    expect(fireEvent.keyDown(close, { key: 'Escape' })).toBe(false)
+    expect(onClose).toHaveBeenCalledOnce()
   })
 })

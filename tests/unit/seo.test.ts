@@ -87,6 +87,7 @@ describe('the launch setting (FR-025)', () => {
       () => import('../../app/experiments/page.tsx'),
       () => import('../../app/extras/page.tsx'),
       () => import('../../app/not-found.tsx'),
+      () => import('../../app/lost/page.tsx'),
     ]) {
       expect(((await load()) as Module).metadata?.robots).toMatchObject({ index: false })
     }
@@ -138,6 +139,10 @@ describe('robots.txt and the sitemap (contracts/routes.md › Files)', () => {
     expect(sitemapEntries('https://example.com').map((e) => e.url)).toEqual(
       sitePages.map((p) => fullAddress(p.path, 'https://example.com')),
     )
+  })
+
+  test('nothing in the sitemap gives Planet 404 away (feature 011, FR-013)', () => {
+    expect(sitePages.some(({ path, title }) => /planet|404/i.test(path + title))).toBe(false)
   })
 
   test('the home address has no trailing slash, like its canonical tag', () => {

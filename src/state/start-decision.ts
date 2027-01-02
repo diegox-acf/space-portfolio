@@ -51,7 +51,13 @@ export function canEnter(tier: Tier): boolean {
 /** Tonight's sky (feature 009): it prints in like a place, but it is on the hill and no destination. */
 export const SKY = '/sky'
 
-/** An address the universe can print in at: a place's own page, the map (rules 21, 22, 25, 26) or the sky (K6, K8). */
+/** The page of a wrong address marks itself (feature 011): the universe prints in there too, lost. */
+export const lostHere = () => document.querySelector('[data-lost]') !== null
+
+/** An address the universe can print in at: a place's own page, the map (rules 21, 22, 25, 26), the sky (K6, K8) or a wrong one. */
 export function isArrivable(path: string, places: readonly string[]): boolean {
-  return path === '/system' || path === SKY || places.includes(path)
+  return path === '/system' || path === SKY || places.includes(path) || lostHere()
 }
+
+/** The page was opened from a page of this site, which only a wrong link loads anew (D-092, N3). */
+export const fromThisSite = (referrer: string, origin: string) => referrer.startsWith(`${origin}/`)

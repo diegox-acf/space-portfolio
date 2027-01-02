@@ -131,6 +131,20 @@ describe('Enter the universe on a place’s own page (feature 004, routes.md rul
     expect(control()).not.toBeNull()
   })
 
+  test('on the 404 page it arrives there too (feature 011, N4)', async () => {
+    at('/nope')
+    render(
+      <>
+        <EnterUniverse places={places} />
+        <main data-lost="" />
+      </>,
+    )
+    act(() => store().stayPlain(true))
+    await userEvent.click(control()!)
+    expect(store().arrival).toEqual({ path: '/nope', by: 'button' })
+    expect(push).not.toHaveBeenCalled()
+  })
+
   test('a page that is no place opens the hero', async () => {
     at('/colophon')
     render(

@@ -15,7 +15,7 @@ const tree = buildTree({
   experiments: named(experiments, 'orbit', 'same'),
   extras: named(extras, 'zine', 'same'),
 })
-const tab = (line: string, cwd = '/') => complete(line, { tree, cwd })
+const tab = (line: string, cwd = '/') => complete(line, { tree, cwd, found: false })
 
 describe('commands', () => {
   test('one match: the whole word, then a space', () => {
@@ -115,4 +115,27 @@ test('a completed name always means the item it stands for', () => {
           kind: isFolder(item) ? 'folder' : 'place',
         })
       }
+})
+
+// contracts/terminal.md (feature 011).
+describe('the hidden entry', () => {
+  const found = (line: string, cwd = '/') => complete(line, { tree, cwd, found: true })
+
+  test('nothing before it is found', () => {
+    for (const line of ['cat .', 'open .p', 'cat .planet-40', 'cat /.p', 'whoami -'])
+      expect(tab(line)).toEqual({ line, matches: [] })
+  })
+  test('afterwards its name, after cat and open', () => {
+    for (const cwd of ['/', '/projects']) {
+      expect(found('cat .', cwd)).toEqual({ line: 'cat .planet-404 ', matches: ['.planet-404'] })
+      expect(found('open .P', cwd).line).toBe('open .planet-404 ')
+    }
+    expect(found('cat /.p').line).toBe('cat /.planet-404 ')
+    expect(found('cat ~/.p').line).toBe('cat ~/.planet-404 ')
+  })
+  test('nowhere else', () => {
+    for (const line of ['cd .', 'ls .p', 'cat ..', 'cat .x', 'cat projects/.p'])
+      expect(found(line)).toEqual({ line, matches: [] })
+    expect(found('cat ').matches).toEqual(tab('cat ').matches)
+  })
 })

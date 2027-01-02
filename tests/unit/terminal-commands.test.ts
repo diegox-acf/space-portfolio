@@ -10,10 +10,11 @@ import {
   stack,
   taglineLine,
 } from '../../content/index.ts'
+import { offCv } from '../../content/off-cv.ts'
 import { COMMANDS, bootLog, prompt, run, type Context } from '../../src/terminal/commands.ts'
 import { lineText, type Line } from '../../src/terminal/lines.ts'
-import { colophonText, placeText } from '../../src/terminal/place-text.ts'
-import { buildTree, type Place } from '../../src/terminal/tree.ts'
+import { colophonText, factLines, placeText } from '../../src/terminal/place-text.ts'
+import { buildTree, HIDDEN_PLACE, type Place } from '../../src/terminal/tree.ts'
 import { placeOfZone } from '../../src/sky/place.ts'
 import type { Tonight } from '../../src/sky/tonight.ts'
 import { terminal } from '../../tokens/generated/terminal.ts'
@@ -29,6 +30,7 @@ const laptop: Context = {
   history: [],
   here: { space: false, at: null },
   sound: 'on',
+  found: false,
 }
 const space = { here: { space: true, at: null } }
 const said = (line: string, context: Partial<Context> = {}) =>
@@ -112,7 +114,7 @@ describe('ls', () => {
   })
 
   test('options are ignored; a place is its own row', () => {
-    expect(said('ls -a')).toEqual(said('ls'))
+    expect(said('ls -l')).toEqual(said('ls'))
     expect(said('ls -la projects')).toEqual(said('ls projects'))
     expect(rows(run('ls about', laptop).lines).map((row) => row.name)).toEqual([
       { run: 'cat /about', text: 'about' },
@@ -463,5 +465,100 @@ describe('tonight’s sky (feature 009, contracts/tonight.md › The terminal)',
     for (const line of ['cat about', 'ls', 'open sky', 'whoami'])
       expect(run(line, laptop).tonight).toBeUndefined()
     expect(said('help')).toContain('date  today, and what is up tonight')
+  })
+})
+
+// contracts/terminal.md (feature 011).
+describe('the hidden entry', () => {
+  const HIDDEN = '.planet-404'
+  const both = [false, true]
+  const names = ['.planet-404', '/.planet-404', '~/.planet-404', '.PLANET-404']
+
+  test('ls never shows it, and help never names it or the secret command', () => {
+    for (const found of both) {
+      for (const cwd of tree.folders.keys())
+        expect(said('ls', { cwd, found }).join()).not.toContain('404')
+      const help = run('help', { ...laptop, found })
+        .lines.map(lineText)
+        .join()
+      expect(help).not.toMatch(/404|really/)
+    }
+  })
+
+  test('ls -a adds it to the top folder, last, from anywhere', () => {
+    for (const found of both)
+      for (const line of ['ls -a', 'ls -la', 'ls -al', 'ls --all', 'ls -a /', 'ls -a ~']) {
+        const lines = run(line, { ...laptop, found }).lines
+        expect(lines.slice(0, -1), line).toEqual(run('ls', laptop).lines)
+        expect(rows(lines).at(-1)!.name, line).toEqual({ run: `cat ${HIDDEN}`, text: HIDDEN })
+      }
+    expect(said('ls -a /', { cwd: '/projects' }).at(-1)).toContain(HIDDEN)
+  })
+
+  test('ls -a elsewhere, and other options, are ls', () => {
+    for (const cwd of ['/projects', '/dev'])
+      expect(run('ls -a', { ...laptop, cwd })).toEqual(run('ls', { ...laptop, cwd }))
+    expect(run('ls -l', laptop)).toEqual(run('ls', laptop))
+    expect(run('ls -a projects', laptop)).toEqual(run('ls projects', laptop))
+  })
+
+  test('cat reads the card on every page, from any folder', () => {
+    const text = placeText(HIDDEN_PLACE).map(lineText)
+    for (const cwd of ['/', '/projects'])
+      for (const name of names) {
+        expect(said(`cat ${name}`, { cwd }).slice(0, text.length)).toEqual(text)
+        expect(effect(`cat ${name}`, { cwd })).toEqual({ do: 'read', place: HIDDEN })
+      }
+    const words = text.join(' ')
+    for (const { label, text: fact } of offCv) {
+      expect(words).toContain(label)
+      expect(words).toContain(fact)
+    }
+    expect(words).toContain('whoami --really')
+    expect(words).toContain('/planet-404-patch.svg')
+    expect(words).toContain('/planet-404-patch.png')
+  })
+
+  test('cat offers the flight only where there is one', () => {
+    expect(said(`cat ${HIDDEN}`, space).at(-1)).toBe(`open ${HIDDEN}  flies there and lands`)
+    expect(said(`cat ${HIDDEN}`).join()).not.toContain(`open ${HIDDEN}`)
+  })
+
+  test('open flies there; on a plain page there is no way', () => {
+    for (const found of both) {
+      expect(run(`open ${HIDDEN}`, { ...laptop, ...space, found })).toMatchObject({
+        effect: { do: 'open', to: HIDDEN },
+      })
+      expect(said(`open ${HIDDEN}`, { ...space, found })).toEqual(['› AUTOPILOT ENGAGED'])
+      expect(run(`open ${HIDDEN}`, { ...laptop, found }).effect).toBeUndefined()
+      expect(said(`open ${HIDDEN}`, { found })).toEqual([
+        `open: there is no way there from a plain page. Try cat ${HIDDEN}`,
+      ])
+    }
+    expect(said(`open ${HIDDEN}`, { here: { space: true, at: HIDDEN } })).toEqual([
+      '› YOU ARE HERE',
+    ])
+  })
+
+  test('cd: it is not a folder; inside another folder there is no such thing', () => {
+    expect(said(`cd ${HIDDEN}`)).toEqual([`cd: ${HIDDEN} is not a folder. Try cat ${HIDDEN}`])
+    expect(said(`cat projects/${HIDDEN}`)).toEqual([`cat: projects/${HIDDEN}: not found. Try ls`])
+  })
+
+  test('the void takes no offering there', () => {
+    expect(said(`echo hi > ${HIDDEN}`)).toEqual(said('echo hi > about'))
+  })
+
+  test('no facts yet: a line says so', () => {
+    expect(factLines([]).map(lineText)).toEqual(['Nobody has handed anything in yet.'])
+  })
+
+  test('whoami --really: every fact once it is found, and not before', () => {
+    expect(said('whoami --really')).toEqual(['not yet… keep exploring'])
+    const all = said('whoami --really', { found: true }).join(' ')
+    for (const { label, text } of offCv) expect(all).toContain(`${label}: ${text}`)
+    for (const found of both)
+      for (const line of ['whoami --no', 'whoami really', 'whoami --really now'])
+        expect(said(line, { found }), line).toEqual(said('whoami'))
   })
 })

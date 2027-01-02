@@ -32,6 +32,11 @@ export interface WarpPainter {
    * rocket flies ahead in place of the one that climbs away (D-132).
    */
   draw: (frame: WarpFrame | null, lead?: Lead | null) => void
+  /**
+   * The stars stretch out of a point, `level` 0…1, on the way through the heliopause (feature 011,
+   * D-151); with reduced motion the night colour covers the picture instead (`night`, 0…1).
+   */
+  stretch: (level: number, x: number, y: number, night: number) => void
 }
 
 function pathOf({ d }: Shape): Path2D {
@@ -81,6 +86,28 @@ export function createWarpPainter(canvas: HTMLCanvasElement): WarpPainter | null
   let height = 1
   let painted = true
 
+  const byColour = [...new Set(streaks.map((s) => s.c))].map(
+    (colour) => [colour, streaks.filter((s) => s.c === colour)] as const,
+  )
+  const trace = (s: Streak, x: number, y: number, d: number, long: number, flat: number) => {
+    const cos = Math.cos(s.a)
+    const sin = Math.sin(s.a) * flat
+    ctx.moveTo(x + cos * d, y + sin * d)
+    ctx.lineTo(x + cos * (d + long), y + sin * (d + long))
+  }
+  const line = (s: Streak, x: number, y: number, d: number, long: number, flat: number) => {
+    ctx.strokeStyle = s.c
+    ctx.beginPath()
+    trace(s, x, y, d, long, flat)
+    ctx.stroke()
+  }
+  const cover = (colour: string, alpha: number) => {
+    ctx.globalAlpha = Math.min(1, alpha)
+    ctx.fillStyle = colour
+    ctx.fillRect(0, 0, width, height)
+    ctx.globalAlpha = 1
+  }
+
   const streaksAt = (p: number, drift: number, ahead: boolean) => {
     const u = Math.min(width, height)
     const cx = width * (ahead ? AHEAD.x : 0.7)
@@ -93,13 +120,7 @@ export function createWarpPainter(canvas: HTMLCanvasElement): WarpPainter | null
     const flow = drift * 0.35
     for (const s of streaks) {
       const d = (((s.d + flow) % 0.63) + 0.01) * u * (1 + p * 1.4)
-      const cos = Math.cos(s.a)
-      const sin = Math.sin(s.a) * 0.7
-      ctx.strokeStyle = s.c
-      ctx.beginPath()
-      ctx.moveTo(cx + cos * d, cy + sin * d)
-      ctx.lineTo(cx + cos * (d + len), cy + sin * (d + len))
-      ctx.stroke()
+      line(s, cx, cy, d, len, 0.7)
     }
     ctx.globalAlpha = 1
     // The black hole's bent light sweeps past.
@@ -169,21 +190,31 @@ export function createWarpPainter(canvas: HTMLCanvasElement): WarpPainter | null
       }
       painted = true
       ctx.clearRect(0, 0, width, height)
-      if (frame.wash > 0) {
-        ctx.globalAlpha = Math.min(1, frame.wash)
-        ctx.fillStyle = palette.hill
-        ctx.fillRect(0, 0, width, height)
-        ctx.globalAlpha = 1
-      }
+      if (frame.wash > 0) cover(palette.hill, frame.wash)
       if (frame.streaks) streaksAt(frame.progress, frame.drift, lead !== null)
       // Under the flash: over it, its outline and the ship's would show together (research R8).
       if (lead && lead.alpha > 0) leadAt(lead)
-      if (frame.flash > 0) {
-        ctx.globalAlpha = Math.min(1, frame.flash)
-        ctx.fillStyle = palette.cream
-        ctx.fillRect(0, 0, width, height)
-        ctx.globalAlpha = 1
+      if (frame.flash > 0) cover(palette.cream, frame.flash)
+    },
+    stretch: (level, x, y, night) => {
+      if (painted) ctx.clearRect(0, 0, width, height)
+      painted = level > 0 || night > 0
+      if (night > 0) cover(palette.hill, night)
+      if (level <= 0) return
+      const u = Math.max(width, height)
+      ctx.lineCap = 'round'
+      ctx.lineWidth = 1 + level
+      ctx.globalAlpha = Math.min(1, level * 2)
+      // The space around the point stays clear: the lamp is there.
+      // One stroke per colour: this is drawn over the 3D, for seconds.
+      const long = 2 + level * u * 0.3
+      for (const [colour, group] of byColour) {
+        ctx.strokeStyle = colour
+        ctx.beginPath()
+        for (const s of group) trace(s, x, y, (0.05 + s.d) * u, long, 1)
+        ctx.stroke()
       }
+      ctx.globalAlpha = 1
     },
   }
 }

@@ -60,12 +60,12 @@ terminal is an overlay flag, not a state
 | Slice | Holds |
 |---|---|
 | `mode` | plain / universe, device tier, reduced motion, pointer type |
-| `journey` | state machine value, current scene, current and previous destination. Feature 03: `src/state/journey-store.ts` holds scene, phase (`hero`, `warping`, `flying`, `approaching`, `returning`, `parked`), camera view, autopilot, in range and last destination ([D-080](../decisions.md)). Feature 04 adds the phases `printing`, `landing`, `landed` and `takingOff`, where the visit is landed, and the last place asked for ([D-095](../decisions.md)) |
+| `journey` | state machine value, current scene, current and previous destination. Feature 03: `src/state/journey-store.ts` holds scene, phase (`hero`, `warping`, `flying`, `approaching`, `returning`, `parked`), camera view, autopilot, in range and last destination ([D-080](../decisions.md)). Feature 04 adds the phases `printing`, `landing`, `landed` and `takingOff`, where the visit is landed, and the last place asked for ([D-095](../decisions.md)). Feature 11 adds `outside`: beyond the edge, and whether the ship got through or came by a wrong address ([D-155](../decisions.md), [D-156](../decisions.md)) |
 | `flight` | ship position/velocity (kept outside React renders; read in `useFrame`) |
 | `ui` | card open. The terminal's open flag has its own small store (`src/state/terminal-store.ts`), and the universe registers there how `open` travels ([D-110](../decisions.md)). From feature 03, the autopilot and the first-flight hint live in the journey store ([D-080](../decisions.md)) |
 | `pointer` | what the universe and the ship cursor tell each other: ship in sight, reticle, warp, a pulling black hole, the rocket handed to the launch. `src/state/pointer-store.ts` is the only place they meet ([D-134](../decisions.md)) |
 | `prefs` | muted (`sp:muted`, `src/state/sound.ts`), ship cursor on (`sp:cursor`, `src/plain/cursor-preference.ts`), plain view chosen, reduced motion chosen (persisted) |
-| `progress` | Planet 404 found (persisted). From feature 03, the last destination lives in the journey store (`sp:last`) |
+| `progress` | Planet 404 found (persisted, `src/state/found-404.ts`). From feature 03, the last destination lives in the journey store (`sp:last`) |
 
 Hot per-frame data (ship transform, pointer) lives in refs or transient store reads, never in React state.
 
@@ -142,4 +142,4 @@ Fixed in the feature 01 plan. `app/`, `content/`, `tokens/`, `scripts/`, `src/ui
 
 ## Static export constraints
 
-No server runtime: no middleware, no ISR, no API routes, no on-demand image optimisation (images are pre-sized or unoptimised). The 404 page is the exported `404.html`. Trailing-slash and `/dev/null` paths are verified in feature 01.
+No server runtime: no middleware, no ISR, no API routes, no on-demand image optimisation (images are pre-sized or unoptimised). The 404 page is `404.html`: an ordinary route, `app/lost/`, that the build saves under that name, because links from Next.js's own 404 page reload the document ([D-156](../decisions.md)). Trailing-slash and `/dev/null` paths are verified in feature 01.

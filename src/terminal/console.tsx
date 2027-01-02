@@ -27,13 +27,18 @@ import {
   stack,
 } from '../../content/index.ts'
 import { motion } from '../../tokens/generated/tokens.ts'
+import { planet404Motion } from '../../tokens/generated/planet-404.ts'
 import { terminal } from '../../tokens/generated/terminal.ts'
+import { FOUND, FOUND_SAYS } from '../lib/lost-found.ts'
 import { nowRead } from '../lib/now-read.ts'
+import { PLANET_404 } from '../lib/planet-404.ts'
 import { workOut } from '../sky/work-out.ts'
+import { find, isFound, useFound } from '../state/found-404.ts'
 import { record } from '../state/seen-now.ts'
 import { choose, hear, soundAvailable, soundMuted } from '../state/sound.ts'
 import { onReducedMotionChange, reducedMotion } from '../plain/motion-preference.ts'
 import type { ConsoleProps } from '../plain/terminal-host.tsx'
+import { announce } from '../ui/announcer.tsx'
 import { ChipRow } from './chip-row.tsx'
 import { chips } from './chips.ts'
 import { CommandLine } from './command-line.tsx'
@@ -89,6 +94,7 @@ function clacks(event: KeyboardEvent): boolean {
 export function Console({ phase, here, onExit, onGone, onTravel }: ConsoleProps) {
   const [session] = useState(visitSession)
   const { cwd, blocks, position, lastRead, filled } = useStore(session)
+  const found = useFound()
   const phone = !useMedia(terminal.laptop)
   const coarse = useMedia(COARSE)
   const still = useSyncExternalStore(onReducedMotionChange, reducedMotion)
@@ -105,8 +111,8 @@ export function Console({ phase, here, onExit, onGone, onTravel }: ConsoleProps)
   const pressedBy = useRef('mouse')
   const short = useVisibleHeight(dialog) && phone
   const row = useMemo(
-    () => (phone && !short ? chips(tree, cwd, lastRead) : null),
-    [phone, short, cwd, lastRead],
+    () => (phone && !short ? chips(tree, cwd, lastRead, found) : null),
+    [phone, short, cwd, lastRead, found],
   )
   const { columns, more, room, turn } = useScreen(output, probe, {
     last: blocks.at(-1)?.id,
@@ -193,13 +199,15 @@ export function Console({ phase, here, onExit, onGone, onTravel }: ConsoleProps)
     (command: string): boolean => {
       if (leaving.current) return false
       const { history, cwd: folder, ran, fill, goTo, read, clear } = session.getState()
+      const here = host.current.here()
       const { lines, effect, tonight } = run(command, {
         tree,
         cwd: folder,
         touch: coarse,
         today: new Date(),
         history,
-        here: host.current.here(),
+        here,
+        found: isFound(),
         sound: !soundAvailable() ? 'none' : soundMuted() ? 'off' : 'on',
       })
       ran(command, lines)
@@ -219,6 +227,14 @@ export function Console({ phase, here, onExit, onGone, onTravel }: ConsoleProps)
       if (effect?.do === 'read') {
         read(effect.place)
         record(nowRead(effect.place))
+        // Reading it counts as finding it, over a plain page too (D-152).
+        if (effect.place === PLANET_404 && find()) {
+          const says = here.space && here.at !== '/' ? FOUND_SAYS : FOUND
+          // It is said only this once: after the text, or a screen reader may drop it for that. Off by
+          // then, the page says it.
+          const say = () => (dialog.current?.open ? setSaid(says) : announce(says))
+          setTimeout(say, planet404Motion.announce * 1000)
+        }
       }
       if (effect?.do === 'clear') clear()
       if (effect?.do === 'reboot') again()
@@ -256,7 +272,7 @@ export function Console({ phase, here, onExit, onGone, onTravel }: ConsoleProps)
   /** The line after a first Tab: a second one on it lists the matches, once. */
   const tabbed = useRef<string | null>(null)
   const onComplete = () => {
-    const { line: completed, matches } = complete(typed, { tree, cwd })
+    const { line: completed, matches } = complete(typed, { tree, cwd, found })
     if (completed !== typed) {
       tabbed.current = completed
       setTyped(completed)

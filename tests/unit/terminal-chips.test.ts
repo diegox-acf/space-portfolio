@@ -73,6 +73,7 @@ describe('after a cat', () => {
         today: new Date(),
         history: [],
         here: { space: false, at: null },
+        found: false,
       })
       expect(effect, `${folder} from ${cwd}`).toEqual({ do: 'open', to: `${folder}/same` })
     }
@@ -94,9 +95,23 @@ test('every chip works where it shows, and no two are the same', () => {
           today: new Date(),
           history: [],
           here: { space: true, at: null },
+          found: true,
         })
         const said = lines.map(lineText).join('\n')
         expect(said, `${chip.run} in ${cwd}`).not.toMatch(/SYNTAX ERROR|not found|places:|Try /)
       }
     }
+})
+
+test('the secret command: only once Planet 404 is found, and only at the top', () => {
+  const secret = 'whoami --really'
+  const of = (cwd: string, found: boolean) => chips(tree, cwd, null, found).map(({ run }) => run)
+  for (const cwd of tree.folders.keys()) {
+    expect(of(cwd, false).join()).not.toMatch(/really|404/)
+    expect(of(cwd, true).includes(secret)).toBe(cwd === '/')
+    expect(of(cwd, true).join()).not.toContain('404')
+  }
+  expect(of('/', true).filter((run) => run !== secret)).toEqual(of('/', false))
+  // What was just read has no chip of its own: nothing to open on a plain page.
+  expect(chips(tree, '/', '.planet-404', true)).toEqual(chips(tree, '/', null, true))
 })

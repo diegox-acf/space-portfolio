@@ -18,6 +18,7 @@ import {
 } from '../../../../content/index.ts'
 import { STACK_TIERS } from '../../../lib/labels.ts'
 import { nowRead } from '../../../lib/now-read.ts'
+import { PLANET_404 } from '../../../lib/planet-404.ts'
 import { missionFor } from '../../../lib/missions.ts'
 import { voidStore } from '../../../state/void-store.ts'
 import { EmptyNote } from '../../../plain/empty-note.tsx'
@@ -32,6 +33,7 @@ import { Card, When } from '../../../ui/cards/parts.tsx'
 import { ProjectCard } from '../../../ui/cards/project.tsx'
 import { StackGroup } from '../../../ui/cards/stack-group.tsx'
 import { VoidFeed } from '../../../ui/void-feed.tsx'
+import { LostFound } from './lost-found.tsx'
 import { RoleTabs } from './role-tabs.tsx'
 import { Transmission } from './transmission.tsx'
 
@@ -130,6 +132,8 @@ function Contents({ id }: { id: string }) {
       return <Now />
     case '/dev/null':
       return <DevNull />
+    case PLANET_404:
+      return <LostFound titleId={TITLE_ID} />
   }
   const [, group, slug = ''] = id.split('/')
   if (group === 'projects') {

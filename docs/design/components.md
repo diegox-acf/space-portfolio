@@ -187,4 +187,4 @@ Same card components as the universe, without the 3D.
 
 ## 404 page
 
-Planet 404 illustration (static poster in plain view, the 3D planet in the universe), "404 · lost in space", **Autopilot home** and **Plain view** buttons.
+Planet 404 illustration: a poster in plain view, with the words on one side and the planet large and cut off by the page ([D-151](../decisions.md)); the 3D planet in the universe. "404 · lost in space", **Autopilot home** and **Plain view** buttons.

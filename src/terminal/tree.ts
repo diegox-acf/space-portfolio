@@ -2,6 +2,8 @@
 // added there appears by itself.
 import { destinationList, type DestinationLists } from '../lib/destinations.ts'
 import type { MissionProject } from '../lib/missions.ts'
+import { LOST_FOUND } from '../lib/lost-found.ts'
+import { PLANET_404, PLANET_NAME } from '../lib/planet-404.ts'
 import { whereIs } from '../lib/where.ts'
 import { SKY } from '../state/start-decision.ts'
 
@@ -37,6 +39,14 @@ export type TreeLists = DestinationLists & {
 }
 
 export const TOP = '/'
+
+/** In the top folder, but in no list of it: only `ls -a` and its own name show it (feature 011). */
+export const HIDDEN_PLACE: Place = {
+  path: PLANET_404,
+  name: PLANET_404,
+  title: LOST_FOUND.title,
+  where: PLANET_NAME,
+}
 
 /** The top folder, in the feature doc's order. */
 const ORDER = [
@@ -111,6 +121,7 @@ export function resolve(tree: Tree, typed: string, cwd: string): Resolved {
   const path = `/${parts.join('/')}`
   const here = tree.folders.get(path) ?? tree.places.get(path)
   if (here) return found(here)
+  if (name === PLANET_404 || path === `/${PLANET_404}`) return found(HIDDEN_PLACE)
   if (name.includes('/')) return { kind: 'unknown' }
   const choices = [...tree.folders.values()].flatMap((folder) =>
     folder.items.filter((item) => item.name === name),

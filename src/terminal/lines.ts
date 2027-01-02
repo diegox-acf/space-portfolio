@@ -4,8 +4,8 @@ export type Part =
   | string
   /** A name to press: it runs a command. */
   | { run: string; text: string }
-  /** A link whose address has passed `safeHref`. */
-  | { href: string; text: string }
+  /** A link whose address has passed `safeHref`; `file`: to keep, not a page to go to. */
+  | { href: string; text: string; file?: true }
 
 export type Tone = 'normal' | 'bright' | 'dim'
 

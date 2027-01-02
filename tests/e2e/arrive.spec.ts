@@ -201,7 +201,7 @@ test.describe('where the universe may not start', () => {
       const { pathname } = new URL(sent.url())
       if (paths.has(pathname) || pathname === '/universe/files.json') asked.push(pathname)
     })
-    for (const path of ['/colophon', '/nope', '/projects']) {
+    for (const path of ['/colophon', '/projects']) {
       if (path === '/projects')
         await page.addInitScript(() => localStorage.setItem('sp:view', 'plain'))
       await page.goto(path)

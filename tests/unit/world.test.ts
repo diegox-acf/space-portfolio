@@ -78,6 +78,51 @@ describe('buildWorld', () => {
   })
 })
 
+describe('Planet 404 (feature 011, D-153, D-155)', () => {
+  const { planet, placed, scenery } = placesOn(DATE)
+
+  test('a place of its own, in none of the lists', () => {
+    expect([...placed, ...scenery].some((d) => d.id === planet.id)).toBe(false)
+    expect(planet).toMatchObject({ id: '.planet-404', radius: 1.5, landable: true, y: 0 })
+    expect(planet.reach).toBeCloseTo(5, 1)
+  })
+
+  test('it stands still, 44° along the ecliptic, far past the edge (D-159)', () => {
+    for (const date of DATES) {
+      const { x, z } = placesOn(date).planet
+      expect(Math.hypot(x, z)).toBeCloseTo(220)
+      expect((Math.atan2(-z, x) * 180) / Math.PI).toBeCloseTo(44)
+    }
+    const { edgeHard } = LAYOUT
+    expect(Math.hypot(planet.x, planet.z) - planet.radius - planet.reach).toBeGreaterThan(edgeHard)
+    // Inside the far stars, which begin at 320.
+    const { distance, edgeHard: around } = LAYOUT.planet404
+    expect(distance + around).toBeLessThan(320)
+  })
+
+  test('the probe that heard the signal is the nearest one, wherever it is in the list', () => {
+    const plain = extras.map(({ slug, title }) => ({ slug, title }))
+    for (const heard of [0, 1, 3]) {
+      const list = plain.map((e, i) => (i === heard ? { ...e, signal: true as const } : e))
+      const probes = createPlaces(
+        buildWorld({ ...lists, extras: list }),
+        buildScenery(lists),
+        DATE,
+      ).placed.filter((d) => d.id.startsWith('/extras/'))
+      const far = probes.map((d) => Math.hypot(d.x - planet.x, d.z - planet.z))
+      expect(far.indexOf(Math.min(...far))).toBe(heard)
+      // No two in one place.
+      expect(new Set(probes.map((d) => d.x.toFixed(3))).size).toBe(probes.length)
+    }
+  })
+
+  test('one extra alone, and the site’s own list, keep to the known places', () => {
+    const one = buildWorld({ ...lists, extras: [{ slug: 'a', title: 'A', signal: true }] })
+    expect(one.find((d) => d.kind === 'probe')!.slot).toBe(3)
+    expect(world.filter((d) => d.kind === 'probe').map((d) => d.slot)).toEqual([0, 1, 2, 3])
+  })
+})
+
 describe('buildScenery (FR-009)', () => {
   test('bodies without a mission have a note', () => {
     const scenery = buildScenery(lists)

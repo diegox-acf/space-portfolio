@@ -963,3 +963,56 @@ Study pages referenced below live in [explorations/](explorations/).
 **D-150 · A key may turn the sound on, and a card may cover the button** · 2026-12-29 · From `/speckit-analyze` on feature 010; agreed by Diego
 - **`M` and `mute` may start the sound:** whoever presses them while the site is muted asks for it, so that key press may create the audio output, like a click. No other key starts sound. The constitution now says so (1.0.1).
 - **Very small windows:** at 400 % zoom, or with a phone's keyboard open, a card can cover the bar and its mute button. The sound stays on there: closing the card brings the button back, and `M` works meanwhile.
+
+**D-151 · Planet 404: a lamp in the dark, an ice world and a new patch** · 2026-12-31 · Picked by Diego in [space-planet-404-study.html](explorations/space-planet-404-study.html)
+- **What marks the way through (L3):** a small orange lamp on the planet's flag. It goes out 4 times, stays dark for a long moment, and goes out 4 times again: 4 · 0 · 4, one round in about 11 seconds. A planet doesn't blink (D-084), but a lamp somebody left there can. This settles the "faint blinking light" of the feature file.
+- **Passing the edge (G2):** the stars stretch into short lines, like a small launch, with "leaving the heliopause…". With reduced motion it is a fade, and the lamp stays lit inside a thin dotted ring.
+- **The planet (P3):** a big, round, dark ball with ice fields and a cream pole, and the flag on it. Planet Nine is predicted at about six times Earth's mass, and a body that heavy is round. This replaces the "small, slightly wonky planet".
+- **The patch (B3):** "4 0 4" with the planet as the zero, inside a ring that reads "PLANET 404 · LOST & FOUND · PLANET NINE".
+- **In the bar (H2):** once the planet is found, this patch replaces the mission patch in the corner of the flight and of tonight's sky. Plain pages, the loading screen and About keep the mission patch.
+- **The 404 page (N1):** a poster, with the words on one side and the planet large and cut off by the page.
+- **Not picked:** L1 a jumping dot, L2 a star that goes out behind four rings; G1 a dotted curtain, G3 only the words; P1 small and wonky, P2 a ringed ice giant; B1 a portrait, B2 "not found"; H1 beside the mission patch; N2 a big 404, N3 lost.
+
+**D-152 · The off-CV facts can be read without flying** · 2026-12-31 · From `/speckit-clarify` on feature 011
+- **Decided (Diego):** `cat .planet-404` prints the card's text in the terminal on every page, plain pages included, and counts as finding the planet. `ls -a` is how people discover it.
+- **Why:** no content may exist only in 3D (constitution, principle I). It is also the way for everyone who can't fly by sight.
+- **`open .planet-404` flies there,** not `cd`: since D-103 `cd` only changes the folder. This corrects the feature file.
+- **Rejected:** facts that stay locked until the visitor has landed; reading them without it counting.
+
+**D-153 · Planet 404 is where Planet Nine is predicted** · 2026-12-31 · From `/speckit-plan` on feature 011; approved by Diego
+- **The place:** ecliptic longitude 44°, 460 AU, so 119 units out on the site's scale. That is the predicted orbit's far end ([Brown & Batygin 2021](https://arxiv.org/abs/2108.09868)), where such a body spends most of its time. It is 137° away from the black hole's side.
+- **The size:** 1.5 units, as in the picked study: about 2.8 Earths across, within what is predicted.
+- **The edge is the heliopause:** 120 AU comes out at 100 units, where the edge already was.
+- **Out there** the planet is dark until the ship is through. The station, the satellites and the mission craft aren't drawn meanwhile, as beside the black hole (D-119).
+
+**D-154 · How the edge lets a ship through** · 2026-12-31 · From `/speckit-plan` on feature 011; approved by Diego
+- **The rule:** the three seconds start only while the ship is still inside the edge, under power and pointing at the lamp. While they run the edge holds the ship back without turning it; then it lets go. The numbers are tokens.
+- **Why not simply "flying at the lamp":** tried against the flight code, a ship at full thrust slid along the edge and got through by chance from many directions.
+- **The lamp** has the same size on the screen from everywhere, and shows from 70 units out: past the Kuiper belt, not from Earth. Under the top-down camera it is drawn at the picture's border.
+
+**D-155 · A place without an address** · 2026-12-31 · From `/speckit-plan` on feature 011; approved by Diego
+- **Its id is `.planet-404`,** and it isn't in the list of destinations. The map, the sitemap, the autopilot and the terminal's folders are made from that list, so none of them can give it away.
+- **Landed there counts as free flight** for the address, and it is never the remembered last place.
+- **The hint** is a mark on one extra in the content (`signal`). The content check makes sure there is exactly one (rule V14), and its probe is the one nearest to the lamp.
+
+**D-156 · The 404 page is an ordinary page** · 2026-12-31 · From `/speckit-plan` on feature 011; approved by Diego
+- **How:** a normal route that the build saves as `404.html`; its own address doesn't exist. Tried in the browser: from Next.js's own 404 page the next link reloads the document, which would end the flight after "Autopilot home".
+- **Arriving there** is free flight beside the planet, with "404 · lost in space" in a box. Flying up to the planet offers no landing until the ship has been back inside the edge; only asking for it by name (`open .planet-404`, or the autopilot once it is found) lands there. So a wrong address never counts as finding it.
+- **Autopilot home** ends in free flight beside Earth, and `/system` replaces the wrong address.
+- **From a page of this site** the wrong address stays plain (D-092), with "Enter the universe" on it.
+
+**D-157 · A short pause doesn't lose the way through** · 2026-12-31 · From `/speckit-analyze` on feature 011; agreed by Diego
+- **When the thrust stops** during the three seconds, the count stands still for one second before it is lost. Turning away from the lamp still loses it at once.
+- **Why:** opening the terminal lets go of the held keys, and turning a phone can end the finger's hold. Without this second the count would always start again.
+- **A ship nobody flies still never gets through:** the count doesn't grow in that second.
+
+**D-158 · Two changes from building Planet 404** · 2026-12-31 · Found while building feature 011; approved by Diego on the preview (T028)
+- **The lamp at the picture's border in every camera,** not only the top-down one (D-154). The usual camera looks down as well, so the lamp was above the picture there, and a first-time visitor would never have seen it.
+- **The mission craft stay drawn beyond the edge** (D-153). They share one object with the probes, and the probe with the hint stands close to the edge: it would vanish beside the ship. The station and the satellites step aside as decided.
+
+**D-159 · Planet 404 is a long flight past the edge** · 2026-12-31 · Diego on the preview (T028): finding it was easy, and the planet should be much farther from the solar system; changes D-153 and D-154
+- **The place:** the same direction, 220 units out instead of 119. The map's log scale ends at the edge, the heliopause; past it the distance only says "far". From the edge it takes about 8 seconds, 6 with boost.
+- **On the way** only the lamp shows, still 4 · 0 · 4 and at the picture's border when it lies outside. The planet comes out of the dark, with its name, between 80 and 60 units from it.
+- **The lane:** out there the ship is held in a wide lane from the edge to the planet, 46 units to each side at the edge and 22 at the planet. Outside it the ship is turned back to it.
+- **A tighter aim:** the count starts within 0.1 rad of the lamp instead of 0.15. The lamp's direction changes less from far away, so more ships would have got through by chance. The edge opens after three seconds, and not before the ship is at it.
+- **The autopilot** takes up to 5 seconds for this way, more than the 3 of any other.

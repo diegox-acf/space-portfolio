@@ -313,7 +313,7 @@
     border-color: var(--color-cream);
     box-shadow: 0 var(--offset-small) 0 var(--color-void);
   }
-  :is(.card, .land-card) .btn-secondary .btn-face {
+  :is(.card, .land-card, .lost-box) .btn-secondary .btn-face {
     background-color: var(--color-cream);
     color: var(--color-ink);
     border-color: var(--color-ink);
