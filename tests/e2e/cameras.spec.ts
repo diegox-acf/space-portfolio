@@ -1,9 +1,10 @@
 import { expect, flightHud, flyIn, test, waitForUniverse } from './support/universe.ts'
 import { flyPaused, foldAutopilot } from './support/flight.ts'
+import { choose, menu, openMenu } from './support/menu.ts'
 
 // US3: the three cameras (D-073, FR-016, SC-004, SC-007; contracts/controls.md › Camera views).
 
-test('C and the button go top-down → chase → high chase, each announced', async ({
+test('C and the menu go top-down → chase → high chase, each announced', async ({
   page,
   isMobile,
 }) => {
@@ -11,10 +12,13 @@ test('C and the button go top-down → chase → high chase, each announced', as
   await foldAutopilot(page)
   // A first visit starts in high chase.
   await expect(flightHud(page)).toHaveAttribute('data-camera', 'high')
-  const camera = page.getByRole('button', { name: /^Camera: / })
-  await expect(camera).toHaveAccessibleName('Camera: high chase. Change view')
-  if (isMobile) await camera.click()
-  else await page.keyboard.press('c')
+  const camera = menu(page).getByRole('button', { name: /^Camera: / })
+  if (!isMobile) await page.keyboard.press('c')
+  await openMenu(page)
+  if (isMobile) {
+    await expect(camera).toHaveAccessibleName('Camera: high chase. Change view')
+    await camera.click()
+  }
   await expect(flightHud(page)).toHaveAttribute('data-camera', 'top')
   await page.clock.runFor(150)
   await expect(page.locator('#announcer')).toHaveText('Camera: top-down.')
@@ -31,7 +35,7 @@ test('the last view is used after a reload and a new launch (SC-007)', async ({ 
   await page.goto('/')
   await waitForUniverse(page, 'ready')
   await flyIn(page)
-  await page.getByRole('button', { name: /^Camera: / }).click()
+  await choose(page, 'Camera')
   await expect(flightHud(page)).toHaveAttribute('data-camera', 'top')
   expect(await page.evaluate(() => localStorage.getItem('sp:camera'))).toBe('top')
   await page.goto('/')
@@ -43,7 +47,7 @@ test('the last view is used after a reload and a new launch (SC-007)', async ({ 
 test('reduced motion: the switch is a cut, still announced', async ({ page }) => {
   await flyPaused(page, { reduce: true })
   await foldAutopilot(page)
-  await page.getByRole('button', { name: /^Camera: / }).click()
+  await choose(page, 'Camera')
   await expect(flightHud(page)).toHaveAttribute('data-camera', 'top')
   await page.clock.runFor(150)
   await expect(page.locator('#announcer')).toHaveText('Camera: top-down.')
@@ -56,7 +60,7 @@ test('top-down at full boost stays under 100 draw calls and 150k triangles (SC-0
 }) => {
   await flyPaused(page)
   await foldAutopilot(page)
-  await page.getByRole('button', { name: /^Camera: / }).click()
+  await choose(page, 'Camera')
   await expect(flightHud(page)).toHaveAttribute('data-camera', 'top')
   if (!isMobile) {
     await page.keyboard.down('w')

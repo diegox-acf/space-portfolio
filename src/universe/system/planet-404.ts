@@ -139,8 +139,8 @@ export interface Screen404 {
   phone: boolean
 }
 
-/** At the border the lamp stays this far inside, in CSS pixels: clear of the bar, two rows on a phone. */
-const BORDER = { aside: 72, laptop: 72, phone: 128 }
+/** At the border the lamp stays this far inside, in CSS pixels: clear of the bar. */
+const BORDER = 72
 /** In a tiny window it still goes this far from the middle (1 is the screen's edge). */
 const LEAST = 0.4
 
@@ -221,8 +221,8 @@ export function createPlanet404(): Planet404 {
       u.size.value = planet404Motion.lamp[phone ? 'phone' : 'laptop'] * dpr
       u.unit.value = pixelsPerUnit * dpr
       inset.set(
-        Math.max(LEAST, 1 - (BORDER.aside * 2) / width),
-        Math.max(LEAST, 1 - (BORDER[phone ? 'phone' : 'laptop'] * 2) / height),
+        Math.max(LEAST, 1 - (BORDER * 2) / width),
+        Math.max(LEAST, 1 - (BORDER * 2) / height),
       )
     },
     tick: ({ time, reduced, camera, outside, lampFrom, swell }) => {

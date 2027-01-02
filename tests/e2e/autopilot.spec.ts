@@ -1,3 +1,4 @@
+import { knob } from './support/touch.ts'
 import type { Page } from '@playwright/test'
 import { destinations } from '../../src/lib/destinations.ts'
 import { motion } from '../../tokens/generated/tokens.ts'
@@ -10,6 +11,7 @@ import {
   landAt,
   SMALL_WINDOWS,
   stepUntilAttr,
+  unfoldAutopilot,
 } from './support/flight.ts'
 
 // The autopilot (feature 003 FR-020 to FR-028, D-077; contracts/flight-dom.md › Autopilot), which
@@ -34,6 +36,7 @@ test('every destination is at most two choices away once the menu is open (FR-02
   isMobile,
 }) => {
   await flyPaused(page)
+  await unfoldAutopilot(page)
   await expect(menu(page)).toBeVisible()
   const top = menu(page).locator(':scope > li > [role="menuitem"]')
   const names = new Set<string>()
@@ -94,6 +97,7 @@ test('by mouse: a grouped destination in two clicks, 2–3 s on the dotted path,
 }) => {
   test.slow() // many frames stepped under software WebGL
   await flyPaused(page)
+  await unfoldAutopilot(page)
   await page.getByRole('menuitem', { name: /Projects/ }).click()
   await page.getByRole('menuitem', { name: project.name }).click()
   await expect(flightHud(page)).toHaveAttribute('data-target', project.id)
@@ -201,18 +205,22 @@ test('a click, or two quick taps, on a destination in view starts the autopilot 
   await goByPressing(page, '/contact', isMobile ? touch : null)
 })
 
-test('steering hands control back: a flight key or holding the sky (D-077)', async ({
+test('steering hands control back: a flight key or the joystick (D-077, FL6)', async ({
   page,
   isMobile,
   touch,
 }) => {
   await flyPaused(page)
+  await unfoldAutopilot(page)
   await page.getByRole('menuitem', { name: 'Contact' }).click()
   await expect(flightHud(page)).toHaveAttribute('data-target', '/contact')
   await page.clock.runFor(600)
   if (isMobile) {
-    const size = page.viewportSize()!
-    await touch.start([{ x: size.width / 2, y: size.height * 0.7 }])
+    // A touch in the middle doesn't: only a push does.
+    await touch.start([await knob(page, 0, 0)])
+    await page.clock.runFor(100)
+    await expect(flightHud(page)).toHaveAttribute('data-target', '/contact')
+    await touch.move([await knob(page, 0, -1)])
     await page.clock.runFor(100)
     await touch.end()
   } else {
@@ -228,6 +236,7 @@ test('another destination picked mid-flight turns toward it from where the ship 
   three,
 }) => {
   await flyPaused(page)
+  await unfoldAutopilot(page)
   await page.getByRole('menuitem', { name: 'Now' }).click()
   await page.clock.runFor(800)
   const mid = await three.transform('ship')
@@ -244,6 +253,7 @@ test('reduced motion: a 250 ms cut, and turning it on mid-flight finishes as a c
   page,
 }) => {
   await flyPaused(page, { reduce: true })
+  await unfoldAutopilot(page)
   await page.getByRole('menuitem', { name: 'Contact' }).click()
   await page.clock.runFor(motion.duration.reduced + 100)
   await expect(flightHud(page)).toHaveAttribute('data-at', '/contact')

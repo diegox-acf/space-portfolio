@@ -1,3 +1,4 @@
+import { knob } from './support/touch.ts'
 import type { Page } from '@playwright/test'
 import { projects } from '../../content/index.ts'
 import { destinations } from '../../src/lib/destinations.ts'
@@ -12,6 +13,7 @@ import {
   labelCentre,
   landAt,
 } from './support/flight.ts'
+import { choose } from './support/menu.ts'
 import { expect, flightHud, test } from './support/universe.ts'
 
 // Feature 004, US4: knowing what a place is before going there (FR-012 to FR-016, quickstart 20, 21,
@@ -25,7 +27,7 @@ const NAMES = new Map([
 
 /** The next camera view, settled. */
 async function nextCamera(page: Page) {
-  await page.getByRole('button', { name: /^Camera: / }).click()
+  await choose(page, 'Camera')
   await page.clock.runFor(1500)
 }
 
@@ -100,8 +102,8 @@ test.describe('with a mouse', () => {
     )
     expect((await three.transform('body:earth'))!.scale).toBeCloseTo(motion.pointing.grow, 2)
     expect((await three.transform('orbit-lit'))!.visible).toBe(true)
-    // Onto the Camera button: the sky has no pointer any more.
-    await page.getByRole('button', { name: /^Camera: / }).hover()
+    // Onto the speaker: the sky has no pointer any more.
+    await page.getByRole('button', { name: 'Mute' }).hover()
     await page.clock.runFor(600)
     await expect(flightHud(page)).not.toHaveAttribute('data-hover')
     await expect(label(page)).toHaveCount(0)
@@ -238,7 +240,7 @@ test.describe('with a finger', () => {
     for (const clear of [
       () => touch.tap(empty),
       async () => {
-        await touch.start([empty])
+        await touch.start([await knob(page, 0, -1)])
         await page.clock.runFor(300)
         await touch.end()
       },

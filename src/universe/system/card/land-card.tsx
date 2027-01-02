@@ -1,6 +1,6 @@
 'use client'
 
-// The landing card (contracts/landing-dom.md › The card): one modal dialog for both sizes, a card on
+// The landing card (contracts/landing-dom.md › The card): one dialog for both sizes, a card on
 // the right on a laptop and a bottom sheet on a phone. The styles decide which, so a resize keeps the
 // scroll place, the picked role and the focus.
 import {
@@ -19,6 +19,7 @@ import { PLANET_404 } from '../../../lib/planet-404.ts'
 import { plainClick } from '../../../lib/links.ts'
 import { useSoundAvailable } from '../../../state/sound.ts'
 import { Button } from '../../../ui/button.tsx'
+import { menuStop } from '../../menu/menu.tsx'
 import { muteByKey } from '../../sound/mute-button.tsx'
 import { capture } from '../hud/controls.tsx'
 import { CardContents, TITLE_ID } from './contents.tsx'
@@ -41,6 +42,18 @@ export interface LandCardProps {
 }
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input, video[controls], [tabindex="0"]'
+
+const stopsOf = (card: Element) =>
+  [...card.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((element) => element.tabIndex >= 0)
+
+/** From the menu into the open card: to its first control, or backwards to its last (ME13). */
+export function focusCard(back: boolean): void {
+  const card = document.querySelector('.land-card')
+  if (card)
+    stopsOf(card)
+      .at(back ? -1 : 0)
+      ?.focus()
+}
 
 export function LandCard({
   id,
@@ -75,7 +88,8 @@ export function LandCard({
     element.style.setProperty('--iris-r', `${Math.ceil(reach)}px`)
   }, [closing, origin])
 
-  useEffect(() => {
+  // Before the next paint: what had the focus is hidden from screen readers now (D-180).
+  useLayoutEffect(() => {
     const title = document.getElementById(TITLE_ID)
     title?.focus({ preventScroll: true })
     // On a short sheet the patch above the title would push it out of view (WCAG 2.4.11).
@@ -101,13 +115,11 @@ export function LandCard({
     return () => watch.disconnect()
   }, [])
 
-  /** Tab stays inside: from the last control to the first, and back. `M` mutes (D-149). */
+  /** Tab goes round through the menu beside the card, both ways (D-180). `M` mutes (D-149). */
   const onKeyDown = (event: KeyboardEvent) => {
     if (muteByKey(event)) event.preventDefault()
     if (event.key !== 'Tab' || !card.current) return
-    const stops = [...card.current.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
-      (element) => element.tabIndex >= 0,
-    )
+    const stops = stopsOf(card.current)
     const first = stops[0]
     const last = stops.at(-1)
     if (!first || !last) return
@@ -116,10 +128,10 @@ export function LandCard({
       now !== null && (stop.compareDocumentPosition(now) & Node.DOCUMENT_POSITION_PRECEDING) !== 0
     if (event.shiftKey && (now === first || now === card.current || before(first))) {
       event.preventDefault()
-      last.focus()
+      ;(menuStop(true) ?? last).focus()
     } else if (!event.shiftKey && now === last) {
       event.preventDefault()
-      first.focus()
+      ;(menuStop(false) ?? first).focus()
     }
   }
 
@@ -151,7 +163,6 @@ export function LandCard({
       ref={card}
       className="land-card"
       role="dialog"
-      aria-modal="true"
       aria-labelledby={TITLE_ID}
       aria-keyshortcuts={heard ? 'M' : undefined}
       data-opening={opening && !closing ? '' : undefined}

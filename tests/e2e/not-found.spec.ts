@@ -390,7 +390,10 @@ test.describe('the scene', () => {
       if (boost)
         expect
           .soft(
-            card.x >= boost.x + boost.width || card.y + card.height <= boost.y,
+            // Under 35rem wide and 30rem high there is no room: the box lies over them.
+            (width < 560 && height < 480) ||
+              card.x + card.width <= boost.x ||
+              card.y + card.height <= boost.y,
             `Boost, ${size}`,
           )
           .toBe(true)

@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test'
 import { destinations } from '../../../src/lib/destinations.ts'
+import { choose } from './menu.ts'
 import type { ThreeReader } from './three-hook.ts'
 import type { Touch } from './touch.ts'
 import { expect, flightHud, launch, skipWarp, TEST_DATE, waitForUniverse } from './universe.ts'
@@ -73,6 +74,13 @@ export const SMALL_WINDOWS = [
   [700, 300],
 ] as const
 
+/** Opens the autopilot's list if it is closed: the first flight opens it, but not on a phone (FL15). */
+export async function unfoldAutopilot(page: Page): Promise<void> {
+  if ((await flightHud(page).getAttribute('data-autopilot')) === 'closed')
+    await page.getByRole('button', { name: 'Autopilot', exact: true }).click()
+  await expect(flightHud(page)).toHaveAttribute('data-autopilot', 'open')
+}
+
 /** Closes the autopilot if it is open (the first flight opens it), focus back on the flight area. */
 export async function foldAutopilot(page: Page): Promise<void> {
   if ((await flightHud(page).getAttribute('data-autopilot')) === 'open')
@@ -106,8 +114,7 @@ export async function goByPressing(page: Page, id: string, touch: Touch | null):
 export async function pickInAutopilot(page: Page, id: string): Promise<void> {
   const entry = destinations.find((d) => d.id === id)
   if (!entry) throw new Error(`No destination ${id}`)
-  if ((await flightHud(page).getAttribute('data-autopilot')) === 'closed')
-    await page.getByRole('button', { name: 'Autopilot', exact: true }).click()
+  await unfoldAutopilot(page)
   const item = page.locator('.autopilot').getByRole('menuitem', { name: entry.name, exact: true })
   if (!(await item.isVisible()))
     await page.getByRole('menuitem', { name: new RegExp(`^${entry.group}`) }).click()
@@ -150,7 +157,7 @@ export async function parkOnMap(page: Page): Promise<void> {
     if ((await response.text()).includes('sp:terminal-entry')) await route.abort()
     else await route.fulfill({ response })
   })
-  await flightHud(page).getByRole('button', { name: 'Terminal' }).click()
+  await choose(page, 'Terminal')
   await page.getByRole('link', { name: 'Open the map' }).click()
   await expect(page.locator('.universe-layer')).toHaveAttribute('data-journey', 'parked', {
     timeout: 15_000,

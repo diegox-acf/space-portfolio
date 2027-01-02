@@ -9,8 +9,11 @@ import { scriptElements, startTags } from './html-tags.ts'
 
 /** 150 KB, in bytes. */
 export const LIMIT = 150 * 1024
-/** The hero's budget (quality.md): 1 MB Brotli for the universe and the device's benchmark data. */
-export const HERO_LIMIT = 1024 * 1024
+/**
+ * What the hero may weigh (D-184): 280 KB Brotli for the universe and the device's benchmark data. Its
+ * budget in quality.md is 1 MB.
+ */
+export const HERO_LIMIT = 280 * 1024
 /** The whole world's budget (quality.md): 4 MB Brotli, the hero plus the System. */
 export const WORLD_LIMIT = 4 * 1024 * 1024
 /** The terminal's budget (quality.md, D-111): 60 KB Brotli for its code, styles and font. */
@@ -465,7 +468,7 @@ const kb = (bytes: number) => (bytes / 1024).toFixed(1)
 
 /**
  * One line per page type, with its largest page, then the hero and first-load lines when given.
- * Exit code 1 if any page is over the limit, the hero is over 1 MB, or 3D code is in a first load.
+ * Exit code 1 if any page is over the limit, the hero is over its limit, or 3D code is in a first load.
  */
 export function formatSizeReport(
   pages: PageSize[],
@@ -492,10 +495,10 @@ export function formatSizeReport(
     const { hero, firstLoad3d: found, system, stray = [], terminal, cursor, sky, sound } = universe
     if (hero.bytes > HERO_LIMIT) {
       failed = true
-      lines.push(`Hero: ${kb(hero.bytes)} KB is over 1 MB`)
+      lines.push(`Hero: ${kb(hero.bytes)} KB is over 280 KB (its budget is 1 MB)`)
     } else {
       lines.push(
-        `Hero: ${kb(hero.bytes)} KB (Brotli) of 1 MB · universe chunks ${kb(hero.chunks)} KB + ` +
+        `Hero: ${kb(hero.bytes)} KB (Brotli) of 280 KB · universe chunks ${kb(hero.chunks)} KB + ` +
           `largest GPU benchmark ${kb(hero.benchmark)} KB`,
       )
     }

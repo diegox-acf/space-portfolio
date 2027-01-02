@@ -1,3 +1,4 @@
+import { knob } from './support/touch.ts'
 import type { Page } from '@playwright/test'
 import { LAYOUT } from '../../src/universe/system/layout.ts'
 import { motion } from '../../tokens/generated/tokens.ts'
@@ -110,7 +111,7 @@ test('the autopilot frees it: home, or to the hole’s own orbit (quickstart 22)
   await expectLanded(page, '/contact')
 })
 
-test('a finger that steers in falls the same way, and the Autopilot button gets it out (quickstart 22)', async ({
+test('a joystick that steers in falls the same way, and the Autopilot button gets it out (quickstart 22)', async ({
   page,
   isMobile,
   touch,
@@ -118,9 +119,8 @@ test('a finger that steers in falls the same way, and the Autopilot button gets 
   test.skip(!isMobile, 'a phone')
   test.slow()
   await besideTheHole(page)
-  const { width, height } = page.viewportSize()!
-  const ahead = { x: width / 2, y: height * 0.36 }
-  await touch.start([ahead])
+  const { width } = page.viewportSize()!
+  await touch.start([await knob(page, 0, -1)])
   await stepUntilAttr(page, 'data-falling', '')
   await touch.end()
   const box = (await warning(page).boundingBox())!

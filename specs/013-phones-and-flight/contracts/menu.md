@@ -48,7 +48,7 @@ The entries and their order are the table in [FR-003](../spec.md). Looks: the st
 | Screen | Left | Right |
 |---|---|---|
 | Landing page | – | speaker, menu |
-| Flight | patch (with "Start" when the visit began at an address), Autopilot | speaker, menu |
+| Flight | patch (with "Start" when the visit began at an address); on a phone also Autopilot | on a laptop Autopilot (the drawing L2); speaker, menu |
 | Sky | patch | speaker, menu |
 
 - One row from 320 px on, at most 60 px high on a phone. Without sound the menu button takes the speaker's place.

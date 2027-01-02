@@ -1,0 +1,177 @@
+/* The menu (feature 013, contracts/menu.md; the picked study, M1 and L2): a sheet from the bottom on a
+   phone, a panel under its button on a laptop. */
+@reference '../../../app/globals.css';
+
+@layer components {
+  /* Above an open card (ME13), and the panel above everything else. */
+  .menu-button {
+    z-index: 3;
+  }
+  .menu-button[aria-expanded='true'] {
+    background-color: var(--color-cream);
+    color: var(--color-ink);
+  }
+  .menu-button:disabled {
+    border-color: color-mix(in srgb, var(--color-cream) 45%, var(--color-sky));
+    color: color-mix(in srgb, var(--color-cream) 45%, var(--color-sky));
+    cursor: default;
+  }
+  .menu-button[aria-busy='true'] {
+    opacity: 0.6;
+    cursor: progress;
+    transition: opacity 0s var(--duration-open);
+  }
+  .menu-shade {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    pointer-events: auto;
+  }
+  /* The rest of the bar goes on working beside the open menu; beside a card it can't be reached. */
+  :is(.flight-bar, .hero-corner):has(> .menu) > button {
+    position: relative;
+    z-index: 3;
+  }
+  .flight-hud[data-journey='landed'] .flight-bar > button:not(.menu-button) {
+    z-index: auto;
+  }
+  .menu {
+    /* As high as the bar: the touch size between its two margins. */
+    --menu-top: calc(var(--touch) + 2 * var(--spacing-3));
+    --switch-line: var(--color-ink);
+    position: fixed;
+    z-index: 3;
+    inset: auto var(--spacing-3) calc(var(--spacing-3) + env(safe-area-inset-bottom));
+    max-height: calc(100svh - var(--menu-top) - var(--spacing-3) - env(safe-area-inset-bottom));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--spacing-3) var(--spacing-4);
+    border: var(--border-thick) solid var(--color-ink);
+    border-radius: var(--radius-sheet);
+    background-color: var(--color-cream);
+    color: var(--color-ink);
+    font-size: var(--text-body);
+    font-weight: var(--font-weight-bold);
+    pointer-events: auto;
+    user-select: none;
+    animation: menu-in var(--duration-ink) var(--ease-slide);
+    @variant laptop {
+      inset: var(--menu-top) var(--spacing-3) auto auto;
+      width: var(--container-menu);
+      padding-block: var(--spacing-1);
+      border-radius: var(--radius-card);
+      box-shadow: var(--offset-small) var(--offset-small) 0 var(--color-ink);
+      animation: none;
+    }
+  }
+  .menu-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    @variant laptop {
+      display: none;
+    }
+  }
+  .menu-head h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--text-sheet-title);
+    font-weight: var(--font-weight-heavy);
+  }
+  .menu-close {
+    display: grid;
+    place-items: center;
+    width: var(--touch);
+    height: var(--touch);
+    /* The cross lines up with the switches under it. */
+    margin-inline-end: calc(var(--spacing-3) * -1);
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+  .menu-icon {
+    flex: none;
+    width: 1.375rem;
+    height: 1.375rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .menu-button .menu-icon {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+  .menu-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-3);
+    width: 100%;
+    min-height: var(--spacing-12);
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    text-decoration-line: none;
+  }
+  :is(button, a).menu-row {
+    cursor: pointer;
+  }
+  .menu-row:disabled {
+    color: var(--color-muted);
+    cursor: default;
+  }
+  .menu-entries > * + * {
+    border-block-start: var(--underline-rest) solid
+      color-mix(in srgb, var(--color-ink) 18%, var(--color-cream));
+  }
+  @media (hover: hover) {
+    :is(button, a).menu-row:hover:not(:disabled) {
+      background-color: var(--color-paper);
+    }
+  }
+  .menu-value {
+    margin-inline-start: auto;
+    color: var(--color-orange-ink);
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+  }
+  /* The whole row is the switch: its label lies over the icon too. */
+  .menu-switch > .menu-icon {
+    position: absolute;
+    pointer-events: none;
+  }
+  .menu-switch > .motion-switch {
+    display: flex;
+    flex: 1;
+    flex-direction: row-reverse;
+    justify-content: space-between;
+    min-height: var(--spacing-12);
+    margin: 0;
+    padding-inline-start: calc(1.375rem + var(--spacing-3));
+    font-size: inherit;
+  }
+  .menu-links {
+    display: flex;
+    gap: var(--spacing-4);
+  }
+  .menu-small {
+    display: inline-flex;
+    align-items: center;
+    min-width: var(--touch);
+    min-height: var(--touch);
+    font-size: var(--text-small);
+    text-decoration-line: underline;
+    text-underline-offset: var(--underline-offset);
+  }
+}
+
+@keyframes menu-in {
+  from {
+    transform: translateY(calc(100% + var(--spacing-3)));
+  }
+}

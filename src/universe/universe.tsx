@@ -83,7 +83,7 @@ import { clearPrintIn, drawPrintIn } from './print-in.ts'
 import { SKY } from '../state/start-decision.ts'
 import { skyFiles, useSkyFiles, type SkyModule } from './sky-files.ts'
 import { startGate } from './sound/gate.ts'
-import { HeroMute } from './sound/mute-button.tsx'
+import { HeroCorner } from './overlay/hero-corner.tsx'
 import { tellRound } from './sound/round.ts'
 import { groundFor, stepTurn, TRAVEL, turnPose } from './turn.ts'
 import { PLANET_404, PLANET_NAME } from '../lib/planet-404.ts'
@@ -1041,7 +1041,7 @@ function sayFlight(state: JourneyState, previous: JourneyState) {
 
 const REVEAL_SAYS = {
   fine: 'Solar system. Fly with W A S D, or open the autopilot with F.',
-  coarse: 'Solar system. Hold the sky to steer, or open the autopilot.',
+  coarse: 'Solar system. Steer with the joystick, or tap Autopilot.',
 } as const
 
 const noUpdates = () => () => {}
@@ -1262,7 +1262,7 @@ export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
     }
     const toFlight = (event: MouseEvent) => {
       event.preventDefault()
-      // An open card is modal: the flight area behind it does nothing.
+      // An open card has the keyboard: the flight area behind it does nothing.
       const card = document.getElementById('land-title')
       ;(card ?? document.querySelector<HTMLElement>(skipTo.href))?.focus()
     }
@@ -1292,7 +1292,7 @@ export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
   // The way in (contracts/screen.md › The sign): a new hero brings a new empty place for it.
   // React asks again after each change of page.
   const slot = useSyncExternalStore(noUpdates, () => document.querySelector('.sky-sign-slot'))
-  const muteSlot = useSyncExternalStore(noUpdates, () => document.querySelector('.mute-slot'))
+  const corner = useSyncExternalStore(noUpdates, () => document.querySelector('.corner-slot'))
   const pressSign = useCallback(() => {
     skyFiles().press({ go: address.enterSky, fail: address.skyFailed })
     if (skyFiles().getState().waiting) announce('Loading the sky')
@@ -1401,8 +1401,8 @@ export function Universe({ tier, onFirstFrame, onFail }: UniverseProps) {
       {SkyHud && skyShows ? <SkyHud onBack={address.leaveSky} onPlain={hud.onPlain} /> : null}
       {slot && scene === 'observatory' ? createPortal(<SkySign onPress={pressSign} />, slot) : null}
       {/* The sky's bar has its own, in the same corner. */}
-      {muteSlot && scene === 'observatory'
-        ? createPortal(<HeroMute hidden={skyShows} />, muteSlot)
+      {corner && scene === 'observatory'
+        ? createPortal(<HeroCorner hidden={skyShows} />, corner)
         : null}
     </>
   )

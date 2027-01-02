@@ -10,6 +10,7 @@ import {
   labelCentre,
   landAt,
   pauseClock,
+  unfoldAutopilot,
 } from './support/flight.ts'
 import { rememberPlain } from './support/plain.ts'
 import { pressShortcut } from './support/terminal.ts'
@@ -223,7 +224,7 @@ universeTest.describe('the universe screens', () => {
         await page.goto('/')
         await waitForUniverse(page, 'ready')
         await settled(page)
-        for (const name of ['Launch', 'Terminal', 'plain view'])
+        for (const name of ['Launch', 'Mute', 'Menu'])
           await expect(page.getByRole('button', { name })).toBeVisible()
         expect(await sizeless(page)).toBe(0)
         expect(await fits(page)).toBe(true)
@@ -298,9 +299,10 @@ universeTest.describe('the autopilot', () => {
     await waitForUniverse(page, 'ready')
     await page.getByRole('button', { name: /Launch/ }).click()
     await page.keyboard.press('Escape')
-    await expect(page.locator('.flight-hud')).toHaveAttribute('data-autopilot', 'open', {
+    await expect(page.locator('.flight-hud')).toHaveAttribute('data-journey', 'flying', {
       timeout: 15_000,
     })
+    await unfoldAutopilot(page)
     await page.getByRole('menuitem', { name: /Projects/ }).click()
     await expect(page.getByRole('menuitem', { name: /Projects/ })).toHaveAttribute(
       'aria-expanded',

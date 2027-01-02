@@ -1,3 +1,4 @@
+import { knob } from './support/touch.ts'
 import AxeBuilder from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
 import {
@@ -11,6 +12,7 @@ import {
   pickInAutopilot,
   stepUntilAttr,
 } from './support/flight.ts'
+import { choose, menuButton } from './support/menu.ts'
 import { expectHill, expectSky, goIn, sign, skyArea } from './support/sky.ts'
 import {
   expectHeard,
@@ -123,9 +125,8 @@ test.describe('the first press', () => {
     test.skip(!isMobile, 'a phone')
     await page.goto('/system')
     await expect(flightHud(page)).toHaveAttribute('data-journey', 'flying', { timeout: 30_000 })
-    const { width, height } = page.viewportSize()!
     expect(await outputs(page)).toEqual([])
-    await touch.start([{ x: width / 2, y: height * 0.45 }])
+    await touch.start([await knob(page, 0, -1)])
     await page.waitForTimeout(600)
     await touch.end()
     await expectHeard(page)
@@ -299,7 +300,7 @@ test.describe('quickstart 8: heard only where its button is', () => {
     await expectSilent(page)
     await hide(false)
     await expectHeard(page)
-    await page.locator('.flight-bar').getByRole('button', { name: 'plain view' }).click()
+    await choose(page, 'Plain view')
     await expectSilent(page)
     await names(page)
     // On a plain page nothing makes a sound, and there is no button for it.
@@ -391,7 +392,7 @@ test.describe('the button in its places', () => {
   const axe = async (page: Page, where: string) =>
     expect((await new AxeBuilder({ page }).include(where).analyze()).violations).toEqual([])
 
-  test('on the hero: in the corner, last in the Tab order, 44 px, and axe is content', async ({
+  test('on the hero: in the corner, before the menu, 44 px, and axe is content', async ({
     page,
     isMobile,
   }) => {
@@ -399,16 +400,18 @@ test.describe('the button in its places', () => {
     const box = (await mute(page).boundingBox())!
     expect(box).toMatchObject({ width: 44, height: 44 })
     expect(box.y).toBeLessThan(20)
-    expect(page.viewportSize()!.width - box.x - box.width).toBeLessThan(20)
+    const menu = (await menuButton(page).boundingBox())!
+    expect(menu).toMatchObject({ y: box.y, width: 44, height: 44 })
+    expect(page.viewportSize()!.width - menu.x - menu.width).toBeLessThan(20)
     expect(await wide(page)).toBe(true)
-    await axe(page, '.mute-slot')
+    await axe(page, '.corner-slot')
     if (isMobile) return
     await sign(page).focus()
     await page.keyboard.press('Tab')
     await expect(mute(page)).toBeFocused()
   })
 
-  test('in flight and in the sky the bars keep to two rows, and axe is content', async ({
+  test('in flight and in the sky the bars keep to one row, and axe is content', async ({
     page,
   }) => {
     await openHero(page)
@@ -417,14 +420,14 @@ test.describe('the button in its places', () => {
     const flight = await boxes(page, '.flight-bar button')
     expect(flight.map(({ name }) => name)).toContain('Mute')
     apart(flight)
-    expect(new Set(flight.map(({ top }) => Math.round(top))).size).toBeLessThanOrEqual(2)
+    expect(new Set(flight.map(({ top }) => Math.round(top))).size).toBe(1)
     await axe(page, '.flight-bar')
     await page.goto('/sky')
     await expectSky(page)
     const sky = await boxes(page, '.sky-hud .flight-bar button')
     expect(sky.map(({ name }) => name)).toContain('Mute')
     apart(sky)
-    expect(new Set(sky.map(({ top }) => Math.round(top))).size).toBeLessThanOrEqual(2)
+    expect(new Set(sky.map(({ top }) => Math.round(top))).size).toBe(1)
     await axe(page, '.sky-hud .flight-bar')
   })
 
@@ -433,7 +436,7 @@ test.describe('the button in its places', () => {
     test.setTimeout(150_000)
     await page.setViewportSize({ width: 320, height: 256 })
     await openHero(page)
-    apart(await boxes(page, '.mute-button, .hero button, .hero a'))
+    apart(await boxes(page, '.hero-corner button, .hero button, .hero a'))
     expect(await wide(page)).toBe(true)
     await startAndMute(page)
     await mute(page).click()

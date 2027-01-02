@@ -212,7 +212,14 @@ export interface Tokens {
       open: number
       calm: number
       note: number
+      /**
+       * Breaking free (feature 013, D-175): units/s², units/s, units, rad/s, and how far past the
+       * zone's edge the visitor has the ship again.
+       */
+      out: { accel: number; top: number; floor: number; turn: number; past: number }
     }
+    /** The joystick (feature 013, D-173): px from its middle, and the share of it that does nothing. */
+    knob: { reach: number; dead: number }
     /**
      * The ship cursor (feature 008, D-131): degrees, px/s and ms. `speed`, `turn`, `flame.ease` and
      * `press.back` are shares of the way per 1/60 s; `pull` stretches by nearness, 0…1.
@@ -324,6 +331,9 @@ export interface Tokens {
     shadow: Record<string, number>
     radius: Record<string, number>
     touch: number
+    /** The joystick, and the round buttons at a phone's right thumb (feature 013): px. */
+    stick: Record<string, number>
+    thumb: Record<string, number>
     focus: Record<string, number>
     underline: Record<string, number>
     currentBar: number
@@ -440,6 +450,8 @@ export function buildCss(tokens: Tokens): string {
   for (const [name, v] of Object.entries(layout.nudge)) root.push(`--nudge-${name}: ${px(v)};`)
   for (const [name, v] of Object.entries(layout.control)) root.push(`--control-${name}: ${px(v)};`)
   root.push(`--touch: ${px(layout.touch)};`)
+  for (const [name, v] of Object.entries(layout.stick)) root.push(`--stick-${name}: ${px(v)};`)
+  for (const [name, v] of Object.entries(layout.thumb)) root.push(`--thumb-${name}: ${px(v)};`)
   root.push(`--current-bar: ${px(layout.currentBar)};`)
   root.push(`--wordmark-shadow: ${px(layout.wordmarkShadow)};`)
 
@@ -523,6 +535,7 @@ export function buildTs(tokens: Tokens): string {
         arrival: motion.arrival,
         void: motion.void,
         trap: motion.trap,
+        knob: motion.knob,
         comet: motion.comet,
         news: motion.news,
         cursor: motion.cursor,

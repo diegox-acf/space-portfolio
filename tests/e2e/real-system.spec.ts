@@ -10,6 +10,7 @@ import {
   landAt,
   stepUntilAttr,
 } from './support/flight.ts'
+import { choose } from './support/menu.ts'
 import { expect, flightHud, test } from './support/universe.ts'
 
 // Feature 004, US1: the real solar system on the visit's date (quickstart 1, 2, 5, 24). Earth's
@@ -99,9 +100,8 @@ test('a press on a place with no mission shows a note and flies nowhere (FR-009)
   await flyPaused(page)
   await foldAutopilot(page)
   // High chase looks down at the start: the far places are in view from chase.
-  const camera = page.getByRole('button', { name: /^Camera: / })
-  await camera.click()
-  await camera.click()
+  await choose(page, 'Camera')
+  await choose(page, 'Camera')
   await page.clock.runFor(3000)
   const point = await labelCentre(page, 'pluto')
   await page.mouse.click(point.x, point.y)

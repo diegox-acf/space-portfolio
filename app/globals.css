@@ -349,8 +349,7 @@
       color var(--duration-hover) var(--ease-linear);
   }
   /* The terminal's files are on their way: `>_` dims, but only when they take long. */
-  .btn[aria-busy='true'],
-  .flight-tool[aria-busy='true'] {
+  .btn[aria-busy='true'] {
     opacity: 0.6;
     cursor: progress;
     transition: opacity 0s var(--duration-open);
@@ -360,7 +359,7 @@
      Only with a mouse: a finger would leave it behind. Under reduced motion the ink is there at once
      and the star stands still. */
   .flight-tool,
-  .mute-button {
+  .round-button {
     position: relative;
     transition:
       background-size var(--duration-ink) var(--ease-slide),
@@ -368,7 +367,7 @@
   }
   .btn-face,
   .flight-tool,
-  .mute-button {
+  .round-button {
     --next-ink: var(--color-cream);
     background-image: linear-gradient(var(--next-ink), var(--next-ink));
     background-origin: border-box;
@@ -382,11 +381,11 @@
   /* Closer: these stand side by side near the edge of the window. */
   .btn-small,
   .flight-tool,
-  .mute-button {
+  .round-button {
     --star-out: var(--spacing-1);
   }
-  :is(.btn-face, .flight-tool, .mute-button)::before,
-  :is(.btn-face, .flight-tool, .mute-button)::after {
+  :is(.btn-face, .flight-tool, .round-button)::before,
+  :is(.btn-face, .flight-tool, .round-button)::after {
     content: '';
     position: absolute;
     top: 0;
@@ -403,7 +402,7 @@
     opacity: 0;
     pointer-events: none;
   }
-  :is(.btn-face, .flight-tool, .mute-button)::after {
+  :is(.btn-face, .flight-tool, .round-button)::after {
     width: var(--spacing-4);
     height: var(--spacing-4);
     background-color: var(--color-sun);
@@ -412,12 +411,12 @@
     );
   }
   @media (hover: hover) {
-    :is(.btn:hover .btn-face, .flight-tool:hover:enabled, .mute-button:hover) {
+    :is(.btn:hover .btn-face, .flight-tool:hover:enabled, .round-button:hover) {
       background-size: 100% 100%;
       color: var(--color-ink);
     }
-    :is(.btn:hover .btn-face, .flight-tool:hover:enabled, .mute-button:hover)::before,
-    :is(.btn:hover .btn-face, .flight-tool:hover:enabled, .mute-button:hover)::after {
+    :is(.btn:hover .btn-face, .flight-tool:hover:enabled, .round-button:hover)::before,
+    :is(.btn:hover .btn-face, .flight-tool:hover:enabled, .round-button:hover)::after {
       opacity: 1;
       animation: star-round var(--duration-warp) var(--ease-linear) infinite;
     }
@@ -1088,25 +1087,28 @@
     animation: none;
   }
 
-  /* Mute (feature 010, contracts/controls.md; D-147): in the corner of the first screen, where the
-     flight's and the sky's bars have it too. */
-  .mute-slot {
+  /* The speaker (feature 010, D-147) and the menu (feature 013): in the corner of the first screen,
+     where the flight's and the sky's bars have them too. Above the hero's buttons and the sign. */
+  .corner-slot {
     position: absolute;
-    z-index: 4;
+    z-index: 5;
     top: var(--spacing-3);
     right: var(--spacing-3);
     display: none;
   }
-  html[data-view='universe'][data-universe='ready'] .hero + .mute-slot {
+  html[data-view='universe'][data-universe='ready'] .hero + .corner-slot {
     display: block;
     animation: hero-arrive var(--duration-open) var(--ease-slide) both;
   }
-  .hero-mute {
-    display: block;
-    width: var(--touch);
-    height: var(--touch);
+  .hero-corner {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--spacing-2);
+    /* It keeps its place without the buttons (hero-corner.tsx). */
+    min-width: calc(2 * var(--touch) + var(--spacing-2));
+    min-height: var(--touch);
   }
-  .mute-button {
+  .round-button {
     display: grid;
     place-items: center;
     width: var(--touch);
@@ -1119,7 +1121,7 @@
     color: var(--color-cream);
     cursor: pointer;
   }
-  .mute-button svg {
+  .round-button svg {
     width: 1.5rem;
     fill: none;
     stroke: currentColor;
@@ -1365,11 +1367,6 @@
     gap: var(--spacing-2);
     padding: var(--spacing-3);
     pointer-events: none;
-    /* On a phone all its buttons wrap together, into two rows at most (D-130). */
-    @variant max-laptop {
-      flex-wrap: wrap;
-      justify-content: flex-end;
-    }
   }
   .flight-bar button {
     pointer-events: auto;
@@ -1391,6 +1388,11 @@
     white-space: nowrap;
     flex-shrink: 0;
     cursor: pointer;
+    /* "Start" fits with wide system fonts too. */
+    @variant narrow {
+      gap: var(--spacing-1);
+      padding-inline-end: var(--spacing-1);
+    }
   }
   .flight-home-name {
     display: none;
@@ -1401,15 +1403,6 @@
   .flight-home-rest {
     @variant max-laptop {
       @apply sr-only;
-    }
-  }
-  .flight-tools {
-    display: contents;
-    @variant laptop {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-      gap: var(--spacing-2);
     }
   }
   .flight-tool {
@@ -1426,24 +1419,8 @@
     white-space: nowrap;
     flex-shrink: 0;
     cursor: pointer;
-    /* So the bar keeps to two rows with wide system fonts too (D-130). */
-    @variant narrow {
-      padding-inline: var(--spacing-2);
-    }
   }
-  .flight-plain {
-    border-color: transparent;
-    text-decoration-line: underline;
-    text-underline-offset: var(--offset-small);
-  }
-  /* At 400 % zoom, with a mouse: `>_` alone, as in the plain header (D-105). Otherwise the flight's bar
-     (with `···`) and the sky's would get a row more, under the Settings panel or the sky's strip. */
-  @media (width < 25rem) and (hover: hover) and (pointer: fine) {
-    .flight-word {
-      @apply sr-only;
-    }
-  }
-  /* The Autopilot button: beside the patch on a phone, with the tools on a laptop. */
+  /* The Autopilot button: beside the patch on a phone, with the other buttons on a laptop. */
   .flight-autopilot {
     margin-inline-end: auto;
     @variant laptop {
@@ -1456,11 +1433,13 @@
   }
 
   /* The autopilot menu (flight-dom.md › Autopilot): a cream panel under the HUD on a laptop, a
-     bottom sheet on a phone that scrolls inside itself, above Boost and Land. */
-  /* On a phone the sheet sits above the Boost and Land buttons (flight-dom.md › Autopilot). */
-  .autopilot,
-  .flight-settings {
+     bottom sheet on a phone that scrolls inside itself. */
+  /* On a phone the sheet lies over the joystick, Boost and Land (feature 013). */
+  .autopilot {
     --panel-bottom: calc(var(--touch) * 1.5 + var(--spacing-8));
+    @media (pointer: coarse) {
+      --panel-bottom: calc(var(--spacing-3) + env(safe-area-inset-bottom));
+    }
     position: absolute;
     inset-inline: var(--spacing-3);
     bottom: var(--panel-bottom);
@@ -1481,14 +1460,11 @@
       width: 18rem;
       border-radius: var(--radius-card);
     }
-    /* A small window with a mouse, as at 400 % zoom (WCAG 1.4.10): never over the bar's two rows,
-       for its button is what closes the panel. The lowest windows have it at the very bottom. */
+    /* A small window with a mouse, as at 400 % zoom (WCAG 1.4.10): never over the bar, for its
+       button is what closes the panel. The lowest windows have it at the very bottom. */
     @variant max-laptop {
       @media (hover: hover) and (pointer: fine) {
-        max-height: min(
-          55svh,
-          100svh - 2 * var(--touch) - var(--spacing-2) - var(--spacing-3) - var(--panel-bottom)
-        );
+        max-height: min(55svh, 100svh - var(--touch) - var(--spacing-6) - var(--panel-bottom));
         @media (height < 22rem) {
           --panel-bottom: var(--spacing-3);
         }
@@ -1498,19 +1474,7 @@
   .autopilot[hidden] {
     display: none;
   }
-  /* Settings (feature 008, D-133): in the autopilot's place, above an open card. */
-  .flight-settings {
-    z-index: 1;
-    --switch-line: var(--color-ink);
-  }
-  .flight-settings label.motion-switch {
-    display: flex;
-    flex-direction: row-reverse;
-    justify-content: space-between;
-    margin: 0;
-  }
-  .autopilot-title,
-  .flight-settings > h2 {
+  .autopilot-title {
     margin-block-end: var(--spacing-2);
     font-family: var(--font-display);
     font-size: var(--text-sheet-title);
@@ -1560,9 +1524,84 @@
     background-color: var(--color-paper);
   }
 
-  /* The land prompt, bottom centre; on a phone its Land button sits round at the bottom right. */
-  /* Centred without a transform: a transform would make the pill the containing block of the
-     fixed Land button inside it. */
+  /* The bottom of a phone (feature 013, D-173; the picked study, J1 and B1): the joystick at the left
+     thumb, Boost and above it Land at the right one. What shows low in the middle stays clear of them:
+     `--low` from the bottom and, where the screen is too low for that, between them. */
+  .flight-hud {
+    --thumb-low: max(var(--thumb-bottom), env(safe-area-inset-bottom));
+    --land-low: calc(var(--thumb-low) + var(--thumb-size) + var(--thumb-gap));
+    --low: calc(var(--spacing-12) + var(--spacing-6));
+    --low-width: calc(100% - var(--spacing-6));
+    @media (pointer: coarse) {
+      --low: calc(var(--thumb-low) + var(--stick-ring) + var(--stick-side));
+      &:has(.land) {
+        --low: calc(var(--land-low) + var(--thumb-size) + var(--touch) + 2 * var(--thumb-gap));
+      }
+      @media (height < 30rem) {
+        &,
+        &:has(.land) {
+          --low: var(--thumb-low);
+        }
+        @media (width >= 35rem) {
+          --low-width: calc(100% - 2 * (var(--stick-ring) + var(--stick-side) + var(--thumb-gap)));
+        }
+      }
+    }
+  }
+  .joystick {
+    position: absolute;
+    left: max(var(--stick-side), env(safe-area-inset-left));
+    bottom: max(var(--stick-side), env(safe-area-inset-bottom));
+    width: var(--stick-ring);
+    height: var(--stick-ring);
+    border-radius: var(--radius-pill);
+    pointer-events: auto;
+    touch-action: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  /* The ring alone takes the finger, and keeps it. */
+  .joystick > * {
+    pointer-events: none;
+  }
+  /* Under the open list nothing can be reached, by Tab either (WCAG 2.4.11). */
+  .flight-hud[data-pointer='coarse'][data-autopilot='open'] :is(.joystick, .boost, .land-prompt) {
+    visibility: hidden;
+  }
+  .joystick svg {
+    display: block;
+    fill: none;
+    stroke: var(--color-cream);
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+  .joystick circle {
+    fill: var(--color-sky);
+    fill-opacity: 0.72;
+  }
+  .knob {
+    position: absolute;
+    inset: 0;
+    width: var(--stick-knob);
+    height: var(--stick-knob);
+    margin: auto;
+    border: var(--border-thick) solid var(--color-ink);
+    border-radius: var(--radius-pill);
+    box-shadow: 0 var(--offset-small) 0 var(--color-ink);
+    background-color: var(--color-cream);
+    /* Moved by joystick.tsx while a finger has it; let go, it springs back. */
+    translate: var(--knob, 0 0);
+    transition: translate var(--duration-hover) var(--ease-arrive);
+    @variant calm {
+      transition: none;
+    }
+  }
+  .joystick[data-held] .knob {
+    transition: none;
+  }
+
+  /* The land prompt, bottom centre; on a phone its button is above Boost, with the place's name in a
+     pill above it. */
   .land-prompt {
     position: absolute;
     inset-inline: 0;
@@ -1581,9 +1620,11 @@
     max-width: calc(100% - var(--spacing-6));
     text-align: center;
     pointer-events: none;
-    /* On a phone it sits between Boost and Land: a long name wraps instead of running under them. */
     @media (pointer: coarse) {
-      max-width: calc(100% - 2 * (var(--touch) * 1.5 + var(--spacing-6)));
+      inset-inline: auto max(var(--thumb-side), env(safe-area-inset-right));
+      bottom: calc(var(--land-low) + var(--thumb-size) + var(--thumb-gap));
+      max-width: 12rem;
+      padding: var(--spacing-1) var(--spacing-3);
     }
   }
   /* The laptop's Land button inside the prompt (D-083). */
@@ -1598,12 +1639,14 @@
     pointer-events: auto;
     cursor: pointer;
   }
-  .land {
+  :is(.land, .boost) {
     position: fixed;
-    right: var(--spacing-4);
-    bottom: var(--spacing-4);
-    width: calc(var(--touch) * 1.5);
-    height: calc(var(--touch) * 1.5);
+    right: max(var(--thumb-side), env(safe-area-inset-right));
+    width: var(--thumb-size);
+    height: var(--thumb-size);
+  }
+  .land {
+    bottom: var(--land-low);
     border: var(--border-thick) solid var(--color-ink);
     border-radius: var(--radius-pill);
     background-color: var(--color-sun);
@@ -1614,13 +1657,9 @@
     cursor: pointer;
   }
 
-  /* The round Boost button for coarse pointers, bottom left (flight-dom.md › Phone controls). */
+  /* The round Boost button for coarse pointers (flight-dom.md › Phone controls). */
   .boost {
-    position: absolute;
-    left: var(--spacing-4);
-    bottom: var(--spacing-4);
-    width: calc(var(--touch) * 1.5);
-    height: calc(var(--touch) * 1.5);
+    bottom: var(--thumb-low);
     border: var(--border-thick) solid var(--color-cream);
     border-radius: var(--radius-pill);
     background-color: var(--color-sky);
@@ -1641,14 +1680,10 @@
   .camera-note {
     position: absolute;
     left: 50%;
-    bottom: calc(var(--spacing-12) + var(--spacing-6));
-    /* Above the round Boost button. */
-    @media (pointer: coarse) {
-      bottom: calc(var(--touch) * 1.5 + var(--spacing-8));
-    }
+    bottom: var(--low);
     translate: -50% 0;
     width: max-content;
-    max-width: calc(100% - var(--spacing-6));
+    max-width: var(--low-width);
     text-align: center;
     padding: var(--spacing-1) var(--spacing-3);
     border-radius: var(--radius-pill);
@@ -1661,7 +1696,7 @@
 
   /* The first flight's hint: appears and goes without movement. */
   /* On a phone the open sheet covers the middle of the screen: the hint waits behind it. */
-  .flight-hud:is([data-autopilot='open'], [data-settings]) .flight-hint {
+  .flight-hud[data-autopilot='open'] .flight-hint {
     visibility: hidden;
     @variant laptop {
       visibility: visible;
@@ -1846,11 +1881,10 @@
       animation: land-iris-out var(--duration-open) var(--ease-leave) forwards;
     }
   }
-  /* A short screen (under 480 px): the sheet takes everything under the HUD bar, which has two
-     rows on a phone. */
+  /* A short screen (under 480 px): the sheet takes everything under the HUD bar. */
   @media (height < 30rem) {
     .land-card {
-      top: calc(var(--touch) * 2 + var(--spacing-6));
+      top: calc(var(--touch) + var(--spacing-6));
       max-height: none;
       @variant card {
         top: calc(var(--touch) + var(--spacing-8));
@@ -1860,11 +1894,14 @@
     }
   }
   /* 400 % zoom (320 by 256): under the bar nothing would be left to read, so the sheet covers it
-     (WCAG 1.4.10). */
-  @media (height < 22rem) and (width < 40rem) {
+     (WCAG 1.4.10), all but the menu's button, which the text leaves free. */
+  @media (height < 18rem) and (width < 40rem) {
     .land-card {
       top: 0;
       border-radius: 0;
+    }
+    .land-card .land-scroll {
+      padding-inline-end: calc(var(--touch) + var(--spacing-6));
     }
   }
   /* A phone's keyboard is open (use-keyboard.ts): the sheet sits on it, under the top of what is left
@@ -2094,13 +2131,11 @@
     right: 0;
     bottom: var(--spacing-6);
     display: flex;
-    flex-direction: column;
     gap: var(--spacing-3);
     @variant laptop {
       right: auto;
       bottom: auto;
       top: 73svh;
-      flex-direction: row;
       align-items: center;
     }
     @variant short {
@@ -2109,38 +2144,27 @@
       margin-top: var(--spacing-6);
     }
   }
-  /* Continue flight makes a fourth row on phones: the stack moves into the flow from a taller
-     height too (up to 43rem, a wrapped full name included), so it never covers the tagline. */
-  @media (max-height: 43rem) and (width < 47.5rem) {
-    html[data-view='universe'][data-universe='ready'] .hero-actions:has(.continue) {
-      position: relative;
-      inset: auto;
-      margin-top: var(--spacing-6);
+  /* On a phone in one row, equally wide; Launch alone takes the row (feature 013, FR-005). */
+  .hero-actions .btn {
+    flex: 1 1 0;
+    min-width: 0;
+    @variant laptop {
+      flex: none;
     }
   }
-  .hero-actions .btn,
   .hero-actions .btn-face {
     width: 100%;
     @variant laptop {
       width: auto;
+    }
+    @variant max-laptop {
+      padding-inline: var(--spacing-3);
     }
   }
   .btn-icon {
     flex: none;
     width: 1em;
     height: 1em;
-  }
-  .hero-plain {
-    min-height: var(--touch);
-    padding-inline: var(--spacing-2);
-    border: 0;
-    background: none;
-    color: var(--color-cream);
-    font: inherit;
-    font-weight: var(--font-weight-bold);
-    text-decoration-line: underline;
-    text-underline-offset: var(--offset-small);
-    cursor: pointer;
   }
   /* Loading screen (hero-dom.md › Loading screen): the ring sits where the black hole will be,
      clear of the name; its buttons sit where the hero's actions will be. */

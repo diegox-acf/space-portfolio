@@ -7,7 +7,7 @@ import { LAYOUT, type LayoutName } from '../observatory/places.ts'
 
 const RAD = Math.PI / 180
 /** The strip's height on the hill, in px. */
-export const STRIP: Record<LayoutName, number> = { laptop: 72, phone: 152 }
+export const STRIP: Record<LayoutName, number> = { laptop: 72, phone: 104 }
 /** How far under the ridge the horizon lies, as a share of the stage: the hill falls off to the sides. */
 const UNDER: Record<LayoutName, number> = { laptop: 0.015, phone: 0.0875 }
 /** At least this much of the sky's edge stays above the strip, in px. */

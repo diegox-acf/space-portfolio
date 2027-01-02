@@ -1,15 +1,15 @@
 import type { Page } from '@playwright/test'
+import { choose, menuButton } from './menu.ts'
 import { expect } from './universe.ts'
 
 // Shared by the terminal's specs (feature 005): opening it, running a command, and knowing that it has
 // left nothing behind.
 
 export const terminal = (page: Page) => page.getByRole('dialog', { name: 'Terminal' })
-/** The one in use: in flight the plain header's button is still there, but inert. */
+/** Where the focus is before and after: the header's `>_`, which is inert behind a picture, or the menu's
+ *  button there (feature 013). */
 export const opener = (page: Page) =>
-  page
-    .locator(':not([inert]) > nav, .hero, .flight-hud, .sky-hud')
-    .getByRole('button', { name: 'Terminal' })
+  page.locator(':not([inert]) > nav').getByRole('button', { name: 'Terminal' }).or(menuButton(page))
 /** The terminal's own history step is the current one. */
 export const step = (page: Page) =>
   page.evaluate(() => (history.state as { spTerminal?: boolean } | null)?.spTerminal === true)
@@ -22,7 +22,9 @@ export async function pressShortcut(page: Page) {
 }
 
 export async function open(page: Page) {
-  await opener(page).click()
+  await expect(opener(page)).toBeVisible()
+  if (await menuButton(page).isVisible()) await choose(page, 'Terminal')
+  else await opener(page).click()
   await expect(terminal(page)).toBeVisible()
   expect(await step(page)).toBe(true)
 }

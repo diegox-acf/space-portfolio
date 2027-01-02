@@ -1,9 +1,8 @@
 'use client'
 
-// Small flight controls (contracts/flight-dom.md): the Camera button in the HUD bar (D-073), the
-// round Boost button for coarse pointers (D-074), and the first flight's hint.
+// Small flight controls (contracts/flight-dom.md): the round Boost button for coarse pointers (D-074,
+// D-173), and the first flight's hint.
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
-import { CAMERA_NAMES, type CameraView } from '../../../state/journey-store.ts'
 
 /** Keeps a pointer on its control; a pointer that is already gone has nothing to capture. */
 export function capture(element: Element, pointerId: number) {
@@ -14,34 +13,44 @@ export function capture(element: Element, pointerId: number) {
   }
 }
 
-export function CameraButton({
-  view,
-  disabled = false,
-  onNext,
-}: {
-  view: CameraView
-  disabled?: boolean
-  onNext: () => void
-}) {
-  return (
-    <button
-      type="button"
-      className="flight-tool flight-camera"
-      aria-keyshortcuts="C"
-      disabled={disabled}
-      aria-label={`Camera: ${CAMERA_NAMES[view]}. Change view`}
-      onClick={onNext}
-    >
-      Camera
-    </button>
-  )
+/**
+ * Everything lets go (feature 013, FL13) when the controls are off, the tab is hidden or the phone is
+ * turned. A finger still down then has to be lifted first.
+ */
+export function useLetGo(live: boolean, letGo: () => void) {
+  const now = useRef(letGo)
+  useEffect(() => {
+    now.current = letGo
+  })
+  useEffect(() => {
+    if (!live) now.current()
+  }, [live])
+  useEffect(() => {
+    const turned = () => now.current()
+    const hidden = () => {
+      if (document.visibilityState === 'hidden') now.current()
+    }
+    const upright = window.matchMedia('(orientation: portrait)')
+    upright.addEventListener('change', turned)
+    document.addEventListener('visibilitychange', hidden)
+    return () => {
+      upright.removeEventListener('change', turned)
+      document.removeEventListener('visibilitychange', hidden)
+    }
+  }, [])
 }
 
 /**
  * Held: boosts while pressed. Each finger, and the keyboard, holds it on its own, so another finger
  * steering (which moves focus to the flight area) never lets it go; it lets go when it unmounts.
  */
-export function BoostButton({ onChange }: { onChange: (on: boolean) => void }) {
+export function BoostButton({
+  live,
+  onChange,
+}: {
+  live: boolean
+  onChange: (on: boolean) => void
+}) {
   const [on, setOn] = useState(false)
   const holders = useRef(new Set<number | 'key'>())
   const changed = useRef(onChange)
@@ -54,7 +63,14 @@ export function BoostButton({ onChange }: { onChange: (on: boolean) => void }) {
     },
     [],
   )
+  useLetGo(live, () => {
+    if (holders.current.size === 0) return
+    holders.current.clear()
+    setOn(false)
+    changed.current(false)
+  })
   const hold = (by: number | 'key') => {
+    if (!live) return
     const was = holders.current.size > 0
     holders.current.add(by)
     if (!was) {
@@ -75,8 +91,9 @@ export function BoostButton({ onChange }: { onChange: (on: boolean) => void }) {
   const onKey = (event: KeyboardEvent<HTMLButtonElement>, down: boolean) => {
     if (event.key !== ' ' && event.key !== 'Enter') return
     event.preventDefault()
-    if (down) hold('key')
-    else release('key')
+    // Held on after everything let go: a new press first.
+    if (down && !event.repeat) hold('key')
+    else if (!down) release('key')
   }
   return (
     <button
@@ -99,7 +116,7 @@ export function BoostButton({ onChange }: { onChange: (on: boolean) => void }) {
 
 const HINT = {
   fine: 'W A S D fly · Shift boost · F autopilot · E land · C camera',
-  coarse: 'Hold a finger on the sky to steer · Boost · Land',
+  coarse: 'Steer with the joystick, or tap Autopilot',
 } as const
 
 /** Not a live region: the flight area's description already carries the same help. */

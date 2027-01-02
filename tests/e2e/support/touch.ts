@@ -1,7 +1,8 @@
 import type { CDPSession, Page } from '@playwright/test'
+import { motion } from '../../../tokens/generated/tokens.ts'
 
 // Real touch events through Chromium's DevTools Protocol (feature 003 research R10): Playwright's
-// touchscreen only taps, and flying needs a held, moving finger and a second finger for Boost.
+// touchscreen only taps, and flying needs a held, moving finger on the joystick and a second finger for Boost.
 
 export type Point = { x: number; y: number; id?: number }
 
@@ -15,6 +16,15 @@ export interface Touch {
   /** A quick tap: down and up at once, without moving. */
   tap: (point: Point) => Promise<void>
   session: CDPSession
+}
+
+/** A point on the joystick, as shares of the knob's reach from its middle: 0, -1 is fully up. */
+export async function knob(page: Page, x: number, y: number): Promise<Point> {
+  const box = (await page.locator('.joystick').boundingBox())!
+  return {
+    x: box.x + box.width / 2 + x * motion.knob.reach,
+    y: box.y + box.height / 2 + y * motion.knob.reach,
+  }
 }
 
 const points = (list: Point[]) =>

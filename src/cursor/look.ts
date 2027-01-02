@@ -106,13 +106,13 @@ export interface Box {
 
 /**
  * What lies over the sky without taking the mouse from it: the space between the flight bar's Autopilot
- * button and the tools beside it, and the land prompt and the black hole's warning, through whose words
+ * button and the ones beside it, and the land prompt and the black hole's warning, through whose words
  * a visitor can steer. The wide space before Autopilot is outside, so it is sky. Measured when the
  * window or the flight changes, never for a movement of the mouse (FR-022).
  */
 export function barBoxes(): Box[] {
   const bar: Box = { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity }
-  for (const button of document.querySelectorAll('.flight-bar button:not(.flight-home)')) {
+  for (const button of document.querySelectorAll('.flight-bar > button:not(.flight-home)')) {
     const { left, top, right, bottom, width } = button.getBoundingClientRect()
     if (width === 0) continue
     bar.left = Math.min(bar.left, left)

@@ -22,6 +22,7 @@ const night = Date.parse('2027-01-20T21:00:00Z')
 const day = Date.parse('2027-01-20T12:00:00Z')
 const over = (zone: string, now: number) =>
   act(() => skyStore().setState({ tonight: tonightAt(placeOfZone(zone), now) }))
+const openMenu = () => userEvent.click(screen.getByRole('button', { name: 'Menu' }))
 const arrive = () =>
   act(() => {
     journey().turnIn()
@@ -38,6 +39,8 @@ beforeEach(() => {
   )
   localStorage.clear()
   vi.stubGlobal('AudioContext', class {})
+  const matches = { matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() }
+  vi.stubGlobal('matchMedia', () => matches)
   resetSound()
   // The first press has come.
   soundStarts()
@@ -68,8 +71,7 @@ describe('the sky’s screen', () => {
   test('the bar, the sky and the caption', () => {
     arrive()
     expect(screen.getByRole('button', { name: /^Diegox/ })).toBeVisible()
-    expect(screen.getByRole('button', { name: /Terminal/ })).toBeVisible()
-    expect(screen.getByRole('button', { name: 'plain view' })).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Menu' })).toBeVisible()
     expect(screen.getByRole('group', { name: 'Tonight’s sky' })).toHaveAttribute('tabindex', '0')
     const strip = screen.getByRole('region', { name: 'Sky controls' })
     expect(strip).toHaveTextContent('Tonight’s sky from Madrid')
@@ -85,10 +87,20 @@ describe('the sky’s screen', () => {
 
   test('somebody who went to the bar during the turn stays there', () => {
     act(() => journey().turnIn())
-    const plain = screen.getByRole('button', { name: 'plain view' })
-    act(() => plain.focus())
+    const mute = screen.getByRole('button', { name: 'Mute' })
+    act(() => mute.focus())
     act(() => journey().turned())
-    expect(plain).toHaveFocus()
+    expect(mute).toHaveFocus()
+  })
+
+  test('a menu opened during the turn stays open; leaving closes it', async () => {
+    act(() => journey().turnIn())
+    await openMenu()
+    act(() => journey().turned())
+    expect(document.getElementById('menu')).not.toBeNull()
+    expect(document.getElementById('menu')!.contains(document.activeElement)).toBe(true)
+    act(() => journey().turnBack())
+    expect(document.getElementById('menu')).toBeNull()
   })
 
   test('arriving puts the focus on the sky', () => {
@@ -240,6 +252,7 @@ describe('looking around', () => {
 
   test('the buttons do the same, and the top of the sky is said', async () => {
     const user = userEvent.setup()
+    await openMenu()
     const press = (name: string) => user.click(screen.getByRole('button', { name }))
     await press('Look right')
     expect(view.turn).toBe(30)
@@ -291,7 +304,8 @@ describe('looking around', () => {
 
   test('the Constellations switch', async () => {
     const user = userEvent.setup()
-    const box = screen.getByRole('checkbox', { name: 'Constellations' })
+    await openMenu()
+    const box = screen.getByRole('switch', { name: 'Constellations' })
     expect(box).toBeChecked()
     await user.click(box)
     expect(box).not.toBeChecked()
@@ -302,7 +316,8 @@ describe('looking around', () => {
 
   test('Skills turns Constellations off and the reverse; both may be off (FR-022)', async () => {
     const user = userEvent.setup()
-    const box = (name: string) => screen.getByRole('checkbox', { name })
+    await openMenu()
+    const box = (name: string) => screen.getByRole('switch', { name })
     const list = () => screen.queryByRole('list', { name: 'Skills in the sky' })
     expect(box('Skills')).not.toBeChecked()
     expect(list()).toBeNull()
@@ -329,11 +344,54 @@ describe('looking around', () => {
   })
 })
 
-test('the mute button stands last in the bar, and M works on the sky (feature 010)', () => {
+describe('the menu (feature 013)', () => {
+  test('its entries, the sky’s own first (FR-003)', async () => {
+    arrive()
+    await openMenu()
+    const menu = screen.getByRole('region', { name: 'Menu' })
+    const names = [...menu.querySelectorAll('.menu-entries :is(button, label)')].map(
+      (element) => element.getAttribute('aria-label') ?? element.textContent,
+    )
+    expect(names).toEqual([
+      ...['Look left', 'Look right', 'Look up', 'Look down', 'Constellations', 'Skills'],
+      ...['Terminal', 'Plain view', 'Always reduce motion'],
+    ])
+    expect(screen.getByRole('button', { name: 'Look left' })).toHaveFocus()
+  })
+
+  test('the arrows leave it open; Esc closes it first and only then leads back', async () => {
+    const user = userEvent.setup()
+    calm = true
+    arrive()
+    await openMenu()
+    await user.click(screen.getByRole('button', { name: 'Look right' }))
+    expect(sight.view.turn).toBeGreaterThan(0)
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape' })
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape', repeat: true })
+    expect(screen.queryByRole('region', { name: 'Menu' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Menu' })).toHaveFocus()
+    expect(onBack).not.toHaveBeenCalled()
+    await user.keyboard('{Escape}')
+    expect(onBack).toHaveBeenCalledOnce()
+  })
+
+  test('Plain view closes it first; the way back closes it too', async () => {
+    arrive()
+    await openMenu()
+    await userEvent.click(screen.getByRole('button', { name: 'Plain view' }))
+    expect(onPlain).toHaveBeenCalledOnce()
+    expect(screen.queryByRole('region', { name: 'Menu' })).toBeNull()
+    await openMenu()
+    act(() => journey().turnBack())
+    expect(screen.queryByRole('region', { name: 'Menu' })).toBeNull()
+  })
+})
+
+test('the speaker stands beside the menu, and M works on the sky (feature 010)', () => {
   arrive()
   const mute = screen.getByRole('button', { name: 'Mute' })
-  expect(mute.previousElementSibling).toHaveTextContent('plain view')
-  expect(mute.nextElementSibling).toBeNull()
+  expect(mute.previousElementSibling).toHaveClass('flight-home')
+  expect(mute.nextElementSibling).toBe(screen.getByRole('button', { name: 'Menu' }))
   const sky = screen.getByRole('group', { name: 'Tonight’s sky' })
   expect(sky).toHaveAccessibleDescription(/M mutes the sound/)
   expect(fireEvent.keyDown(sky, { key: 'm' })).toBe(false)

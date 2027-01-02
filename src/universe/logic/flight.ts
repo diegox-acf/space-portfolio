@@ -12,6 +12,8 @@ export interface FlightInput {
   /** −1 right … 1 left. */
   turn: number
   boost: boolean
+  /** The share of the top speed it may reach, 0…1: the joystick's push (feature 013). */
+  most: number
 }
 
 export interface FlightState {
@@ -32,7 +34,7 @@ export interface Body {
 }
 
 export function createFlight(x: number, z: number, heading = 0): FlightState {
-  return { x, z, heading, speed: 0, bank: 0, input: { thrust: 0, turn: 0, boost: false } }
+  return { x, z, heading, speed: 0, bank: 0, input: { thrust: 0, turn: 0, boost: false, most: 1 } }
 }
 
 /** How far the ship can go from its area's centre: past the soft edge it slows and turns back. */
@@ -77,7 +79,7 @@ export function stepFlight(
   const dt = Math.min(seconds, F.maxStep)
   const { thrust, turn } = s.input
   const boost = s.input.boost && thrust > 0
-  const max = boost ? F.boostMax : F.max
+  const max = (boost ? F.boostMax : F.max) * s.input.most
 
   if (thrust > 0) s.speed += F.accel * thrust * (boost ? F.boostAccel : 1) * dt
   else if (thrust < 0) s.speed += F.brake * thrust * dt

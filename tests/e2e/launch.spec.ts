@@ -30,6 +30,7 @@ const stepUntil = (page: Page, phase: string) => stepUntilAttr(page, 'data-journ
 
 test('Launch plays the warp: /system behind the cover, then the System, focus on the flight area', async ({
   page,
+  isMobile,
 }) => {
   await openHero(page)
   await launch(page)
@@ -41,8 +42,8 @@ test('Launch plays the warp: /system behind the cover, then the System, focus on
   await expect(layer(page)).toHaveAttribute('data-scene', 'system')
   await stepUntil(page, 'flying')
   await expect(page.locator('#flight-area')).toBeFocused()
-  // The first flight opens the autopilot (FR-020).
-  await expect(flightHud(page)).toHaveAttribute('data-autopilot', 'open')
+  // The first flight opens the autopilot (FR-020), but not over a phone's joystick (FL15).
+  await expect(flightHud(page)).toHaveAttribute('data-autopilot', isMobile ? 'closed' : 'open')
   await expect(page.locator('#main')).toHaveJSProperty('inert', true)
   // The announcer writes on a zero timeout: let it fire.
   await page.clock.runFor(50)

@@ -50,7 +50,7 @@ Constraints that shape every change:
 | `pnpm test:e2e` | Playwright, laptop and phone, against `pnpm start` (`BASE_URL=…` points it at a deploy). Always name the specs to run: the full run happens on GitHub |
 | `pnpm lint`, `pnpm format`, `pnpm format:check`, `pnpm typecheck` | Code quality |
 | `pnpm check:content` | Checks `content/` (rules V1–V14, no phone numbers) and lists the placeholders |
-| `pnpm check:size` | Brotli size after a build: fails if a plain page's first load is over 150 KB, the hero over 1 MB, the terminal over 60 KB, the ship cursor over 8 KB, tonight's sky over 120 KB (its stars over 60 KB), sound over 10 KB, or a plain page loads 3D, terminal, ship cursor, sky or sound code up front |
+| `pnpm check:size` | Brotli size after a build: fails if a plain page's first load is over 150 KB, the hero over 1 MB or its files over 280 KB, the terminal over 60 KB, the ship cursor over 8 KB, tonight's sky over 120 KB (its stars over 60 KB), sound over 10 KB, or a plain page loads 3D, terminal, ship cursor, sky or sound code up front |
 | `pnpm tokens` | Regenerates `tokens/generated/` from `tokens/*.json` |
 | `pnpm sky:data` | Rebuilds the star list and the places in `src/sky/data/` from Wikidata and the time zone database. Only needed when those should change |
 

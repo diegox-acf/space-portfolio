@@ -275,6 +275,8 @@ test.describe('where a page shows (O18, O19, quickstart 13)', () => {
     await parkOnMap(page)
     await page.locator('#main').getByRole('link', { name: 'About', exact: true }).click()
     await expect(page).toHaveURL(/\/about$/)
+    // A press while the address is still changing is forgotten (O4): the page has to be there.
+    await expect(heading(page)).toHaveText('About')
     await open(page)
     await send(page, 'open null')
     await expect(lastBlock(page)).toContainText('› OPENING /dev/null')

@@ -31,6 +31,27 @@ describe('stepFlight', () => {
     expect(b.speed).toBeLessThan(bhi!)
   })
 
+  // Feature 013, research R4: a light push of the joystick stays slow, however long it lasts.
+  test.each([false, true])(
+    '`most` is the share of the top speed it may reach, boost %s',
+    (boost) => {
+      const s = createFlight(0, 55)
+      Object.assign(s.input, { thrust: 0.2, most: 0.2, boost })
+      run(s, 5)
+      const top = boost ? F.boostMax : F.max
+      expect(s.speed).toBeGreaterThan(top * 0.15)
+      expect(s.speed).toBeLessThan(top * 0.3)
+      // Slower again when the push gets lighter.
+      s.speed = F.max
+      run(s, 2)
+      expect(s.speed).toBeLessThan(top * 0.3)
+    },
+  )
+
+  test('without a knob nothing is held back: `most` is 1', () => {
+    expect(createFlight(0, 0).input.most).toBe(1)
+  })
+
   test('braking stops the ship, then backs it up slowly', () => {
     const s = createFlight(0, 0)
     s.speed = 10

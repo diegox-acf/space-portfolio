@@ -9,7 +9,7 @@
     height: 100svh;
     z-index: 45;
     /* As in lens.ts › STRIP. */
-    --sky-strip: 9.5rem;
+    --sky-strip: 6.5rem;
     pointer-events: none;
     /* A drag turns the sky, it selects nothing. */
     user-select: none;
@@ -23,17 +23,11 @@
   .sky-hud .flight-bar {
     position: absolute;
     inset: 0 0 auto;
-    z-index: 2;
+    /* With the open menu over the strip. */
+    z-index: 3;
   }
-  /* On a phone the patch keeps its corner, where the flight has its Autopilot button. */
   .sky-hud .flight-home {
     margin-inline-end: auto;
-  }
-  /* One row on the smallest phones too. */
-  .sky-hud .flight-word {
-    @variant narrow {
-      @apply sr-only;
-    }
   }
   .sky-area {
     position: absolute;
@@ -59,20 +53,20 @@
     min-height: min(var(--sky-strip), 66%);
     max-height: 66%;
     overflow-y: auto;
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: auto 1fr;
     /* Safe: what doesn't fit can still be scrolled to. */
-    justify-content: safe center;
-    gap: var(--spacing-1);
-    padding: var(--spacing-1) var(--spacing-3);
+    align-content: safe center;
+    align-items: center;
+    gap: var(--spacing-1) var(--spacing-2);
+    padding: var(--spacing-1) var(--spacing-3) var(--spacing-2);
     background-color: var(--color-hill);
     pointer-events: auto;
     transition: opacity var(--duration-hover) var(--ease-linear);
     @variant laptop {
-      flex-direction: row;
-      align-items: safe center;
-      gap: var(--spacing-4);
-      padding-inline: var(--spacing-6);
+      /* The button and the compass stand in the middle. */
+      grid-template-columns: 1fr auto auto 1fr;
+      padding: var(--spacing-1) var(--spacing-6);
     }
   }
   /* The hill has sunk behind it: an edge of its own. */
@@ -87,49 +81,15 @@
   .sky-hud[data-journey='printing'] {
     visibility: hidden;
   }
-  /* The button is beside the caption on a phone and under it on a laptop. */
-  .sky-from {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    column-gap: var(--spacing-3);
-    @variant laptop {
-      flex: 1;
-      min-width: 0;
-      flex-direction: column;
-      flex-wrap: nowrap;
-      align-items: flex-start;
-    }
-  }
   .sky-caption {
-    flex: 1;
+    grid-column: 1 / -1;
     margin: 0;
     max-width: none;
     font-size: var(--text-small);
     font-weight: var(--font-weight-bold);
     line-height: var(--leading-tight);
     @variant laptop {
-      flex: none;
-    }
-  }
-  /* On a phone "waiting for your browser" takes two lines, so nothing moves when it comes. */
-  .sky-from .location-button {
-    max-width: 7.5rem;
-    line-height: var(--leading-tight);
-    text-align: end;
-    white-space: normal;
-    @variant laptop {
-      max-width: none;
-      white-space: nowrap;
-    }
-  }
-  .sky-from .location-note {
-    flex-basis: 100%;
-    margin: 0;
-    font-size: var(--text-label);
-    line-height: var(--leading-tight);
-    @variant laptop {
-      flex-basis: auto;
+      grid-column: 1;
     }
   }
   .sky-caption small {
@@ -137,124 +97,99 @@
     font-size: var(--text-label);
     font-weight: var(--font-weight-regular);
   }
-  .sky-look {
-    flex: none;
-    display: flex;
-    align-items: stretch;
-    /* Its buttons are as tall as a finger needs, inside the border. */
-    height: calc(var(--touch) + 2 * var(--border-thin));
+  /* The browser's answer, under the caption. */
+  .sky-strip > .location-note {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin: 0;
+    font-size: var(--text-label);
+    line-height: var(--leading-tight);
+    @variant laptop {
+      grid-column: 1;
+    }
+  }
+  .sky-locate,
+  .sky-compass {
+    grid-row: 3;
+    height: var(--spacing-12);
     border: var(--border-thin) solid var(--color-cream);
     border-radius: var(--radius-pill);
     background-color: var(--color-sky);
-    overflow: hidden;
+    @variant laptop {
+      grid-row: 1 / span 2;
+    }
   }
-  .sky-look button {
-    flex: none;
-    width: var(--touch);
+  .sky-locate {
     display: grid;
     place-items: center;
+    width: var(--spacing-12);
     color: var(--color-cream);
     cursor: pointer;
+    @variant laptop {
+      grid-column: 2;
+    }
+  }
+  .sky-locate[aria-busy] {
+    border-style: dashed;
+    cursor: progress;
+  }
+  .sky-locate svg {
+    width: 1.5rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
   }
   /* A finger leaves no highlight behind. */
   @media (hover: hover) {
-    .sky-look button:hover {
+    .sky-locate:hover {
       background-color: var(--color-horizon);
     }
   }
-  /* So the focus ring keeps its corners inside the pill. */
-  .sky-look button:first-child {
-    border-start-start-radius: var(--radius-pill);
-    border-end-start-radius: var(--radius-pill);
-  }
-  .sky-look button:last-child {
-    border-start-end-radius: var(--radius-pill);
-    border-end-end-radius: var(--radius-pill);
-  }
-  .sky-look canvas {
-    flex: 1;
+  .sky-compass {
+    grid-column: 2;
+    width: 100%;
     min-width: 0;
-    height: 100%;
-    border-inline: var(--border-thin) solid var(--color-cream);
     @variant laptop {
-      flex: none;
-      width: 6rem;
-    }
-    @variant wide {
-      width: 9.375rem;
+      grid-column: 3;
+      width: 18rem;
     }
   }
-  .sky-lines {
-    flex: none;
-    display: flex;
-    gap: var(--spacing-2);
-    @variant laptop {
-      flex: 1;
-      justify-content: flex-end;
-    }
-  }
-  .sky-switch {
-    position: relative;
+  /* In the menu (entries.tsx). */
+  .menu-words {
     flex: 1;
+  }
+  .sky-arrow {
+    flex: none;
     display: grid;
     place-items: center;
-    min-height: var(--touch);
-    padding-inline: var(--spacing-4);
-    border: var(--border-thin) solid var(--color-cream);
+    width: var(--touch);
+    height: var(--touch);
+    border: var(--border-thin) solid var(--color-ink);
     border-radius: var(--radius-pill);
-    background-color: var(--color-sky);
-    font-size: var(--text-small);
-    font-weight: var(--font-weight-bold);
-    white-space: nowrap;
+    background: none;
+    color: inherit;
     cursor: pointer;
-    @variant laptop {
-      flex: none;
+  }
+  .menu-row:has(> .sky-arrow) {
+    gap: var(--spacing-1);
+    min-height: calc(var(--touch) + 2 * var(--spacing-1));
+  }
+  @media (hover: hover) {
+    .sky-arrow:hover {
+      background-color: var(--color-paper);
     }
   }
-  /* Unseen, but as large as its switch with the border: at 400 % zoom Tab scrolls all of it into
-     view. */
-  .sky-switch input {
-    position: absolute;
-    inset: calc(var(--border-thin) * -1);
-    width: calc(100% + 2 * var(--border-thin));
-    height: calc(100% + 2 * var(--border-thin));
-    margin: 0;
-    opacity: 0;
-    pointer-events: none;
-  }
-  .sky-switch:has(:checked) {
-    background-color: var(--color-cream);
-    color: var(--color-ink);
-  }
-  .sky-switch:has(:focus-visible) {
-    outline: var(--focus-ring) solid var(--color-sun);
-    outline-offset: var(--focus-offset);
-  }
-  /* Forced colours drop the fill, so the system's highlight says which is on. */
+  /* Forced colours: the sky and its compass are pictures in our own colours. */
   @media (forced-colors: active) {
     /* The system drops gradients, and the page under the sky would show through the stars. */
     .universe-layer[data-sky] .universe-scene {
       forced-color-adjust: none;
     }
     /* A picture in our own colours, on our own ground. */
-    .sky-look canvas {
+    .sky-compass {
       forced-color-adjust: none;
       background-color: var(--color-sky);
     }
-    .sky-switch:has(:focus-visible) {
-      outline-color: Highlight;
-      outline-offset: calc(var(--focus-offset) + var(--border-thin));
-    }
-    .sky-switch:has(:checked) {
-      forced-color-adjust: none;
-      border-color: Highlight;
-      background-color: Highlight;
-      color: HighlightText;
-    }
   }
-}
-
-/* The pill cuts off what lies outside it. Unlayered, as the line it changes (app/globals.css). */
-.sky-look button:focus-visible {
-  outline-offset: calc(var(--focus-ring) * -1);
 }

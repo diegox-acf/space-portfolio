@@ -12,7 +12,8 @@ import {
   type Report,
 } from '../../src/state/sound.ts'
 import { Announcer } from '../../src/ui/announcer.tsx'
-import { HeroMute, MuteButton, muteByKey } from '../../src/universe/sound/mute-button.tsx'
+import { HeroCorner } from '../../src/universe/overlay/hero-corner.tsx'
+import { MuteButton, muteByKey } from '../../src/universe/sound/mute-button.tsx'
 import * as gate from '../../src/universe/sound/gate.ts'
 
 // contracts/controls.md › The mute button, › `M` (FR-003, FR-004, FR-006).
@@ -144,7 +145,7 @@ describe('the mute button', () => {
   })
 })
 
-test('the hero’s button tells the gate whether it can be seen (D-149)', () => {
+test('the hero’s corner tells the gate whether it can be seen (D-149)', () => {
   const seen = vi.spyOn(gate, 'buttonSeen')
   let tell: (entries: { isIntersecting: boolean }[]) => void = () => {}
   const disconnect = vi.fn()
@@ -158,7 +159,7 @@ test('the hero’s button tells the gate whether it can be seen (D-149)', () => 
       disconnect = disconnect
     },
   )
-  const { unmount } = render(<HeroMute />)
+  const { unmount } = render(<HeroCorner />)
   tell([{ isIntersecting: false }, { isIntersecting: true }])
   expect(seen).toHaveBeenLastCalledWith(true)
   tell([{ isIntersecting: false }])
@@ -169,10 +170,10 @@ test('the hero’s button tells the gate whether it can be seen (D-149)', () => 
   expect(disconnect).toHaveBeenCalled()
 })
 
-test('in the sky the hero’s place stays without its button, so the way back has no gap in the sound', () => {
-  const { container, rerender } = render(<HeroMute />)
+test('in the sky the hero’s place stays without its buttons, so the way back has no gap in the sound', () => {
+  const { container, rerender } = render(<HeroCorner />)
   const place = container.firstElementChild
-  rerender(<HeroMute hidden />)
+  rerender(<HeroCorner hidden />)
   expect(screen.queryByRole('button')).toBeNull()
   expect(container.firstElementChild).toBe(place)
 })
@@ -217,11 +218,11 @@ describe('M', () => {
 test('the landing page says that it is here, once; the turn to the sky isn’t an arrival', () => {
   const heard: Report[] = []
   listen((what) => heard.push(what))
-  const { rerender, unmount } = render(<HeroMute />)
-  rerender(<HeroMute hidden />)
-  rerender(<HeroMute />)
+  const { rerender, unmount } = render(<HeroCorner />)
+  rerender(<HeroCorner hidden />)
+  rerender(<HeroCorner />)
   expect(heard).toEqual(['arrived'])
   unmount()
-  render(<HeroMute />)
+  render(<HeroCorner />)
   expect(heard).toEqual(['arrived', 'arrived'])
 })

@@ -50,7 +50,10 @@ test('nothing remembered, or a stale value: no Continue flight', async ({ page }
   expect(await page.evaluate(() => localStorage.getItem('sp:last'))).toBeNull()
 })
 
-test('a 360 × 640 phone: the four buttons never cover the tagline', async ({ page, isMobile }) => {
+test('a 360 × 640 phone: Launch and Continue flight stand side by side, equally wide, clear of the tagline (FR-005)', async ({
+  page,
+  isMobile,
+}) => {
   test.skip(!isMobile, 'a phone size')
   await page.setViewportSize({ width: 360, height: 640 })
   await page.goto('/')
@@ -61,4 +64,9 @@ test('a 360 × 640 phone: the four buttons never cover the tagline', async ({ pa
   const tagline = (await page.locator('.hero .tagline').boundingBox())!
   const actions = (await page.locator('.hero-actions').boundingBox())!
   expect(actions.y).toBeGreaterThanOrEqual(tagline.y + tagline.height - 1)
+  const [launch, go] = (await page
+    .locator('.hero-actions button')
+    .evaluateAll((all) => all.map((one) => one.getBoundingClientRect().toJSON()))) as DOMRect[]
+  expect(launch!.top).toBe(go!.top)
+  expect(launch!.width).toBeCloseTo(go!.width, 0)
 })

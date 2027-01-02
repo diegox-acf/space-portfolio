@@ -100,12 +100,14 @@ test('a shared link to the black hole: printed in beside it, and take-off stays 
 
 test('/system: the map, then free flight beside Earth with the first flight’s help (rule 22)', async ({
   page,
+  isMobile,
 }) => {
   await page.goto('/system')
   await expect(page.getByRole('heading', { level: 1, name: 'Map' })).toBeVisible()
   await expect(flightHud(page)).toHaveAttribute('data-journey', 'flying', { timeout: 60_000 })
   await expect(announcer(page)).toHaveText('Universe on. Solar system')
-  await expect(flightHud(page)).toHaveAttribute('data-autopilot', 'open')
+  await expect(flightHud(page)).toHaveAttribute('data-autopilot', isMobile ? 'closed' : 'open')
+  await expect(page.locator('.flight-hint')).toBeAttached()
   await expect(page).toHaveURL(/\/system$/)
   // On a phone the button shows "Start", and the whole bar still fits 320 px.
   await page.setViewportSize({ width: 320, height: 640 })

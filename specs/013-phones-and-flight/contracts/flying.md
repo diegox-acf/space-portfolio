@@ -35,7 +35,7 @@
 
 ## Places on the screen
 
-Nothing overlaps from 320 × 568 upright and 568 × 320 sideways on: bar, joystick, Boost, Land with its pill, note, hint, warning, "leaving the heliopause…", the box of Lost in space. The open autopilot list and the menu may lie over the joystick.
+Nothing overlaps from 320 × 568 upright and 568 × 320 sideways on: bar, joystick, Boost, Land with its pill, note, hint, warning, "leaving the heliopause…", the box of Lost in space. The menu may lie over the joystick. While the autopilot's list is open on a phone, the joystick, Boost and Land hide and let go.
 
 ## The line of keys (laptop)
 

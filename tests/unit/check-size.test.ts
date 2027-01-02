@@ -224,12 +224,12 @@ describe('formatSizeReport with the hero and the first-load guard', () => {
 
   test('prints the hero and first-load lines after the page lines', () => {
     const report = formatSizeReport(pages, {
-      hero: { bytes: 288_154, chunks: 277_197, benchmark: 10_957 },
+      hero: { bytes: 274_944, chunks: 263_987, benchmark: 10_957 },
       firstLoad3d: [],
     })
     expect(report.exitCode).toBe(0)
     expect(report.text.split('\n').slice(-2)).toEqual([
-      'Hero: 281.4 KB (Brotli) of 1 MB · universe chunks 270.7 KB + largest GPU benchmark 10.7 KB',
+      'Hero: 268.5 KB (Brotli) of 280 KB · universe chunks 257.8 KB + largest GPU benchmark 10.7 KB',
       'First load: no 3D code on any page',
     ])
   })
@@ -245,14 +245,14 @@ describe('formatSizeReport with the hero and the first-load guard', () => {
     )
   })
 
-  test('a hero over 1 MB fails', () => {
+  test('a hero over 280 KB fails (D-184)', () => {
     const bytes = HERO_LIMIT + 50 * 1024
     const report = formatSizeReport(pages, {
       hero: { bytes, chunks: bytes - 1024, benchmark: 1024 },
       firstLoad3d: [],
     })
     expect(report.exitCode).toBe(1)
-    expect(report.text).toContain('Hero: 1074.0 KB is over 1 MB')
+    expect(report.text).toContain('Hero: 330.0 KB is over 280 KB')
   })
 })
 
@@ -313,7 +313,7 @@ describe('formatSizeReport with the whole world', () => {
     const report = formatSizeReport(pages, { hero, firstLoad3d: [], system: clean })
     expect(report.exitCode).toBe(0)
     expect(report.text.split('\n').slice(-3)).toEqual([
-      'Hero: 247.6 KB (Brotli) of 1 MB · universe chunks 236.9 KB + largest GPU benchmark 10.7 KB',
+      'Hero: 247.6 KB (Brotli) of 280 KB · universe chunks 236.9 KB + largest GPU benchmark 10.7 KB',
       'Whole world: 288.1 KB (Brotli) of 4 MB · hero 247.6 KB + system 40.5 KB',
       'First load: no 3D code on any page',
     ])

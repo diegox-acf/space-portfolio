@@ -5,7 +5,6 @@
 import { useEffect, useRef, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import {
   choose,
-  hear,
   soundAvailable,
   soundMuted,
   soundStarted,
@@ -14,7 +13,6 @@ import {
   useSoundStarted,
 } from '../../state/sound.ts'
 import { announce } from '../../ui/announcer.tsx'
-import { buttonSeen } from './gate.ts'
 
 const SPEAKER = 'M4 9.5v5h3.5l4.5 4v-13l-4.5 4z'
 const WAVES = 'M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.5a8 8 0 0 1 0 11'
@@ -28,17 +26,17 @@ const silent = () => soundMuted() || !soundStarted()
 /** Where the focus goes when the button is gone: the picture, or the hero's first button. */
 const INSTEAD = ['#flight-area', '#sky-area', '.hero-actions :is(a, button)']
 
-/** No sound after all, and the control had the focus: the first of `places` gets it (WCAG 2.4.3). */
-export function useFocusMoves(available: boolean, places: readonly string[]) {
+/** No sound after all, and the button had the focus: the first of them gets it (WCAG 2.4.3). */
+function useFocusMoves(available: boolean) {
   const focused = useRef(false)
   useEffect(() => {
     if (available || !focused.current) return
     focused.current = false
-    for (const place of places) {
+    for (const place of INSTEAD) {
       const element = document.querySelector<HTMLElement>(place)
       if (element) return element.focus({ preventScroll: true })
     }
-  }, [available, places])
+  }, [available])
   return {
     onFocus: () => void (focused.current = true),
     onBlur: () => void (focused.current = false),
@@ -46,24 +44,26 @@ export function useFocusMoves(available: boolean, places: readonly string[]) {
 }
 
 export interface MuteButtonProps {
-  tabIndex?: number | undefined
+  /** Behind an open card: nothing reaches it (D-180). */
+  behind?: boolean
   /** Over a picture that has keys: `M` works there, and a mouse press leaves the focus on it. */
   shortcut?: boolean
 }
 
-export function MuteButton({ tabIndex, shortcut }: MuteButtonProps) {
+export function MuteButton({ behind, shortcut }: MuteButtonProps) {
   const muted = useMuted()
   const started = useSoundStarted()
   const available = useSoundAvailable()
-  const focus = useFocusMoves(available, INSTEAD)
+  const focus = useFocusMoves(available)
   if (!available) return null
   return (
     <button
       type="button"
-      className="mute-button"
+      className="round-button mute-button"
       // The gate makes no stamp for it (gate.ts).
       data-mutes=""
-      tabIndex={tabIndex}
+      tabIndex={behind ? -1 : undefined}
+      aria-hidden={behind || undefined}
       aria-label="Mute"
       aria-pressed={muted || !started}
       aria-keyshortcuts={shortcut ? 'M' : undefined}
@@ -77,29 +77,6 @@ export function MuteButton({ tabIndex, shortcut }: MuteButtonProps) {
         <path d={SPEAKER + (muted ? CROSS : started ? WAVES : DOTS)} />
       </svg>
     </button>
-  )
-}
-
-/**
- * On the landing page the sound follows it: out of view, silent (D-149). While the picture turns to the
- * sky or back, the sky's bar has the button and this is only its empty place: coming after the turn, it
- * would cut the sound for a moment.
- */
-export function HeroMute({ hidden = false }: { hidden?: boolean }) {
-  const place = useRef<HTMLSpanElement>(null)
-  useEffect(() => {
-    const watch = new IntersectionObserver((entries) => buttonSeen(entries.at(-1)!.isIntersecting))
-    watch.observe(place.current!)
-    hear('arrived')
-    return () => {
-      watch.disconnect()
-      buttonSeen(false)
-    }
-  }, [])
-  return (
-    <span ref={place} className="hero-mute">
-      {hidden ? null : <MuteButton />}
-    </span>
   )
 }
 

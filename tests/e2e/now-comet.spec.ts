@@ -34,6 +34,7 @@ async function expectBarAbove(page: Page) {
     .locator('.flight-bar button')
     .evaluateAll((all) => all.map((button) => button.getBoundingClientRect().bottom))
   expect(Math.max(...bottoms)).toBeLessThanOrEqual(freeArea(width, height).top)
+  expect(new Set(bottoms.map(Math.round)).size).toBe(1)
 }
 
 async function expectWhole(page: Page, three: ThreeReader) {
@@ -125,7 +126,7 @@ test.describe('by a shared link', () => {
     expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([])
   })
 
-  test('arriving by its address, on the narrowest phone too: "Start" in one line, the bar in two rows', async ({
+  test('arriving by its address, on the narrowest phone too: "Start" in one line, the bar in one row', async ({
     page,
   }) => {
     test.slow()

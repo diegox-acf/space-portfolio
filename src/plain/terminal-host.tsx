@@ -159,7 +159,9 @@ export function TerminalHost({ load = loadConsole }: { load?: LoadConsole }) {
       if (state.paused !== previous.paused) lockPage(state.paused)
       if (state.phase === previous.phase) return
       if (previous.phase === 'closed') {
-        opener.current = document.activeElement as HTMLElement | null
+        // An entry of the menu goes with it: its button has the focus after that (feature 013, ME10).
+        const active = document.activeElement as HTMLElement | null
+        opener.current = active?.closest('.menu') ? document.querySelector('.menu-button') : active
         // The page wins over a 3D that is still loading behind it (O5).
         const mode = modeStore().getState()
         if (mode.arrival) mode.giveUp()

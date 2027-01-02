@@ -1,3 +1,4 @@
+import { knob } from './support/touch.ts'
 import { expect, flightHud, test } from './support/universe.ts'
 import { flyPaused, foldAutopilot } from './support/flight.ts'
 import { LAYOUT } from '../../src/universe/system/layout.ts'
@@ -54,7 +55,7 @@ test('keys: A turns, W thrusts, Shift boosts; nothing without focus', async ({
   expect(dist(b, c)).toBeGreaterThan(dist(a, b) * 1.2)
 })
 
-test('holding the sky steers toward the point (a mouse after 180 ms, a finger at once)', async ({
+test('holding the sky steers a mouse toward the point, after 180 ms; on a phone it does nothing (FL12)', async ({
   page,
   three,
   isMobile,
@@ -72,13 +73,18 @@ test('holding the sky steers toward the point (a mouse after 180 ms, a finger at
   }
   await page.clock.runFor(1500)
   const during = (await three.transform('ship'))!
-  if (isMobile) await touch.end()
-  else await page.mouse.up()
+  if (isMobile) {
+    await touch.end()
+    expect(dist(during, before)).toBeLessThan(0.1)
+    await expect(flightHud(page)).not.toHaveAttribute('data-target')
+    return
+  }
+  await page.mouse.up()
   expect(dist(during, before)).toBeGreaterThan(2)
   expect(Math.abs(turn(during.heading - before.heading))).toBeGreaterThan(0.2)
 })
 
-test('phone: a second finger on Boost speeds the steering finger up', async ({
+test('phone: a second finger on Boost speeds the joystick’s ship up (FL8)', async ({
   page,
   three,
   isMobile,
@@ -91,10 +97,9 @@ test('phone: a second finger on Boost speeds the steering finger up', async ({
   await page.keyboard.down('a')
   await page.clock.runFor(2300)
   await page.keyboard.up('a')
-  const size = page.viewportSize()!
   const boost = (await page.getByRole('button', { name: 'Boost' }).boundingBox())!
-  // Above the horizon: the ship aims straight ahead.
-  const steer = { x: size.width * 0.5, y: size.height * 0.08 }
+  // Straight ahead.
+  const steer = await knob(page, 0, -1)
   const finger = { x: boost.x + boost.width / 2, y: boost.y + boost.height / 2, id: 1 }
   await touch.start([{ ...steer, id: 0 }])
   await page.clock.runFor(1500)

@@ -196,11 +196,15 @@ const noFlight = {
 
 export function createJourneyStore(): JourneyStore {
   return createStore<JourneyState>()((set, get) => {
-    /** The first free flight on this device shows its help: the menu open, and the hint. */
+    /**
+     * The first free flight on this device shows its help: the autopilot's list and the hint; on a phone
+     * the hint alone, for the list would cover the joystick (feature 013, D-173).
+     */
     const firstFlight = () => {
       const { hinted } = get()
       if (!hinted) writeHint('flight')
-      return { autopilot: { open: !hinted, target: null }, hinted: true }
+      const open = !hinted && !window.matchMedia('(pointer: coarse)').matches
+      return { autopilot: { open, target: null }, hinted: true }
     }
     /** Beside a destination, which is then the last one (also after a landing called off). */
     const beside = (id: string) => ({ inRange: id, ...remembered(id) })

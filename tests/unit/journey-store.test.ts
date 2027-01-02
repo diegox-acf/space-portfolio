@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, test } from 'vitest'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { resetJourneyStorageMemory } from '../../src/state/journey-storage.ts'
 import {
   createJourneyStore,
@@ -20,6 +20,7 @@ beforeEach(() => {
 afterEach(() => {
   localStorage.clear()
   resetJourneyStorageMemory()
+  vi.unstubAllGlobals()
 })
 
 /** Launch, swap and reveal: the visitor is flying. */
@@ -81,6 +82,13 @@ describe('launch and return', () => {
     fly()
     expect(state()).toMatchObject({ phase: 'flying', warp: null, hinted: true })
     expect(state().autopilot.open).toBe(true)
+    expect(JSON.parse(localStorage.getItem('sp:hints') ?? '[]')).toEqual(['flight'])
+  })
+
+  test('on a phone the first reveal leaves the list closed: it would cover the joystick (FL15)', () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(pointer: coarse)' }))
+    fly()
+    expect(state()).toMatchObject({ autopilot: { open: false, target: null }, hinted: true })
     expect(JSON.parse(localStorage.getItem('sp:hints') ?? '[]')).toEqual(['flight'])
   })
 

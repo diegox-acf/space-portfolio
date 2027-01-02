@@ -1,4 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
+import { lookAround } from './support/menu.ts'
 import { rememberPlain } from './support/plain.ts'
 import { expectHill, expectSky, goIn, NIGHT, openHill, sign, skyHud } from './support/sky.ts'
 import { lastBlock, open, run, send, terminal } from './support/terminal.ts'
@@ -144,13 +145,12 @@ test.describe('use my location', () => {
     await context.grantPermissions(['geolocation'])
     await openHill(page)
     await goIn(page)
-    await page.getByRole('button', { name: 'Look right' }).click()
-    await page.getByRole('button', { name: 'Look right' }).click()
+    await lookAround(page, 'right', 2)
     await expect(page.locator('#sky-facing')).toHaveText(/^Facing south-west,/)
     await inSky(page).click()
     await expect(caption(page)).toContainText('from your location')
     // One step on from there, not from where the sky opens.
-    await page.getByRole('button', { name: 'Look right' }).click()
+    await lookAround(page, 'right')
     await expect(page.locator('#sky-facing')).toHaveText(/^Facing west,/)
   })
 
@@ -167,7 +167,7 @@ test.describe('use my location', () => {
     await expect(note).toHaveText('Your browser blocks the location for this site')
     await expect(note).toBeInViewport({ ratio: 1 })
     await expect(caption(page)).toContainText('from Madrid')
-    for (const control of await page.locator('.sky-strip button, .sky-switch').all())
+    for (const control of await page.locator('.sky-strip button, .sky-compass').all())
       await expect(control).toBeInViewport({ ratio: 1 })
     expect(await violations(page, 'color-contrast')).toEqual([])
   })

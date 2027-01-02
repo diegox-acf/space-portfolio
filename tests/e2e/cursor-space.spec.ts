@@ -22,13 +22,12 @@ import {
   stepUntilAttr,
 } from './support/flight.ts'
 import { useWideFonts } from './support/fonts.ts'
-import { open, opener, terminal } from './support/terminal.ts'
+import { menu, menuButton, openMenu } from './support/menu.ts'
+import { open, terminal } from './support/terminal.ts'
 import { expect, flightHud, flyIn, test, waitForUniverse } from './support/universe.ts'
 
-// Feature 008, US3: the pointer in space, near the black holes, and Settings (quickstart 15 to 22).
-const settings = (page: Page) => page.getByRole('button', { name: 'Settings', exact: true })
-const panel = (page: Page) => page.getByRole('region', { name: 'Settings' })
-const shipSwitch = (page: Page) => panel(page).getByRole('switch', { name: 'Ship cursor' })
+// Feature 008, US3: the pointer in space, near the black holes, and the menu (quickstart 15 to 22; feature 013).
+const shipSwitch = (page: Page) => menu(page).getByRole('switch', { name: 'Ship cursor' })
 
 /** Everything that stands for the mouse right now, read from what is drawn: exactly one (SC-002). */
 const pointers = (page: Page) =>
@@ -191,16 +190,16 @@ test.describe('with a mouse', () => {
     await expect(flightHud(page)).toHaveAttribute('data-hover', /./)
     await expectOnly(page, 'reticle')
 
-    await settings(page).hover()
+    await menuButton(page).hover()
     await page.clock.runFor(100)
     await expectOnly(page, 'rocket')
     expect(await docked(page)).toBe(true)
-    const [camera, button] = await Promise.all([
-      page.getByRole('button', { name: /^Camera: / }).boundingBox(),
+    const [next, button] = await Promise.all([
+      page.getByRole('button', { name: 'Mute' }).boundingBox(),
       page.getByRole('button', { name: 'Autopilot', exact: true }).boundingBox(),
     ])
     const middle = button!.y + button!.height / 2
-    await page.mouse.move((button!.x + button!.width + camera!.x) / 2, middle)
+    await page.mouse.move((button!.x + button!.width + next!.x) / 2, middle)
     await expectOnly(page, 'rocket')
     expect(await docked(page)).toBe(false)
     // The wide space before Autopilot is sky.
@@ -293,17 +292,19 @@ test.describe('with a mouse', () => {
     expect((await stretch(page)).long).toBeLessThan(1.02)
   })
 
-  test('Settings by keyboard and by mouse, also with a card open (21)', async ({ page }) => {
+  test('the menu by keyboard and by mouse, also with a card open (21)', async ({ page }) => {
     test.slow() // a landing under software WebGL
     await flyPaused(page)
     await waitForCursor(page)
     await foldAutopilot(page)
-    await settings(page).focus()
+    await menuButton(page).focus()
     await page.keyboard.press('Enter')
-    await expect(shipSwitch(page)).toBeFocused()
+    await expect(menu(page).getByRole('button', { name: /^Camera/ })).toBeFocused()
+    // Behind the open menu there is no sky to aim at.
     await emptySky(page)
-    await expectLook(page, 'mark')
+    await expectLook(page, 'rocket')
     // Off at once, without closing anything; on again by the keyboard.
+    await shipSwitch(page).focus()
     await page.keyboard.press('Space')
     await expect(page.locator('.ship-cursor')).toHaveCount(0)
     expect(await lookNow(page)).toBe('system')
@@ -315,30 +316,29 @@ test.describe('with a mouse', () => {
         return page.locator('.ship-cursor').count()
       })
       .toBe(1)
+    await page.keyboard.press('Escape')
+    await expect(menu(page)).toHaveCount(0)
+    await expect(menuButton(page)).toBeFocused()
     await emptySky(page)
     await expectLook(page, 'mark')
-    await page.keyboard.press('Escape')
-    await expect(panel(page)).toHaveCount(0)
-    await expect(page.locator('#flight-area')).toBeFocused()
 
     await landAt(page, '/contact')
     await expect(page.locator('#land-title')).toBeFocused()
-    await settings(page).click()
-    await expect(panel(page)).toBeVisible()
-    // Above the card: what the mouse finds there is the panel.
-    const calm = panel(page).getByRole('switch', { name: 'Always reduce motion' })
+    await openMenu(page)
+    // Above the card: what the mouse finds there is the menu.
+    const calm = menu(page).getByRole('switch', { name: 'Always reduce motion' })
     await expect(calm).not.toBeChecked()
     await calm.click()
     await expect(calm).toBeChecked()
-    await expect(page.locator('#land-title')).toBeFocused()
     await page.keyboard.press('Escape')
-    await expect(panel(page)).toHaveCount(0)
+    await expect(menu(page)).toHaveCount(0)
+    await expect(page.locator('#land-title')).toBeFocused()
     await expect(flightHud(page)).toHaveAttribute('data-journey', 'landed')
     await page.keyboard.press('Escape')
     await expectAirborne(page, '/contact')
   })
 
-  test('in a small window, as at 400 % zoom, Settings leaves the bar free, so its button closes it (WCAG 1.4.10)', async ({
+  test('in a small window, as at 400 % zoom, the menu leaves the bar free, so its button closes it (WCAG 1.4.10)', async ({
     page,
   }) => {
     test.slow() // a flight under software WebGL
@@ -348,26 +348,24 @@ test.describe('with a mouse', () => {
       await page.setViewportSize({ width, height })
       await page.clock.runFor(200)
       const tops = await page
-        .locator('.flight-bar button')
+        .locator('.flight-bar > button')
         .evaluateAll((all) => all.map((button) => Math.round(button.getBoundingClientRect().top)))
-      expect(new Set(tops).size, `rows at ${width} px`).toBeLessThanOrEqual(2)
-      await expect(opener(page)).toHaveAccessibleName('Terminal')
-      await settings(page).click()
-      await expect(panel(page)).toBeVisible()
+      expect(new Set(tops).size, `rows at ${width} px`).toBe(1)
+      await openMenu(page)
       // A real click: it fails if anything lies over the button.
-      await settings(page).click({ timeout: 5000 })
-      await expect(panel(page)).toHaveCount(0)
+      await menuButton(page).click({ timeout: 5000 })
+      await expect(menu(page)).toHaveCount(0)
     }
   })
 
-  test('the bar is one row at 768, 1024 and 1280 px, with wide fonts too; its panel is accessible (21, 22)', async ({
+  test('the bar is one row at 768, 1024 and 1280 px, with wide fonts too; the menu is accessible (21, 22)', async ({
     page,
   }) => {
     await page.goto('/')
     await waitForUniverse(page, 'ready')
     await flyIn(page)
     const rows = () =>
-      page.locator('.flight-bar button').evaluateAll((buttons) => {
+      page.locator('.flight-bar > button').evaluateAll((buttons) => {
         const tops = buttons.map((button) => Math.round(button.getBoundingClientRect().top))
         const right = Math.max(...buttons.map((button) => button.getBoundingClientRect().right))
         return { rows: new Set(tops).size, over: right > innerWidth }
@@ -376,15 +374,14 @@ test.describe('with a mouse', () => {
       for (const width of [768, 1024, 1280]) {
         await page.setViewportSize({ width, height: 800 })
         await expect.poll(rows, `${fonts} fonts at ${width} px`).toEqual({ rows: 1, over: false })
-        await expect(settings(page)).toBeVisible()
+        await expect(menuButton(page)).toBeVisible()
       }
     }
     await check('own')
     await useWideFonts(page)
     await check('wide')
     // Here, because axe needs a clock that runs.
-    await settings(page).click()
-    await expect(panel(page)).toBeVisible()
+    await openMenu(page)
     const audit = await new AxeBuilder({ page }).include('.flight-hud').analyze()
     expect(audit.violations).toEqual([])
   })
@@ -406,10 +403,11 @@ test.describe('with a mouse', () => {
   })
 })
 
-test('a phone has no Settings button (FR-010)', async ({ page, isMobile }) => {
+test('a phone’s menu has no switch for the ship cursor (FR-010)', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'a laptop has one')
   await page.goto('/')
   await waitForUniverse(page, 'ready')
   await flyIn(page)
-  await expect(settings(page)).toHaveCount(0)
+  await openMenu(page)
+  await expect(shipSwitch(page)).toHaveCount(0)
 })

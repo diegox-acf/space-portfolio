@@ -51,10 +51,10 @@ describe('LandCard', () => {
     expect(card).not.toHaveAttribute('data-opening')
   })
 
-  test('a modal dialog named by its heading, which takes the focus', () => {
+  test('a dialog named by its heading, which takes the focus; not modal, for the menu is beside it (D-180)', () => {
     show()
     const dialog = screen.getByRole('dialog', { name: projects[0]!.title })
-    expect(dialog).toHaveAttribute('aria-modal', 'true')
+    expect(dialog).not.toHaveAttribute('aria-modal')
     const heading = within(dialog).getByRole('heading', { level: 2 })
     expect(heading).toHaveAttribute('id', 'land-title')
     expect(heading).toHaveFocus()
@@ -119,7 +119,7 @@ describe('LandCard', () => {
     expect(props.onPlain).toHaveBeenCalledOnce()
   })
 
-  test('Tab goes around inside the card, both ways', async () => {
+  test('without a menu beside it Tab goes around inside the card, both ways', async () => {
     const user = userEvent.setup()
     show()
     const last = screen.getByRole('link', { name: 'Plain view' })

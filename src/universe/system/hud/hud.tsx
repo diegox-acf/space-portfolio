@@ -2,8 +2,9 @@
 
 // The flight HUD (contracts/flight-dom.md): outside the hidden layer, rendered only while the System
 // shows. The flight area takes focus, keys and presses; the bar holds the Observatory button, the
-// Autopilot, Terminal and plain view; the autopilot menu, the land prompt and the first flight's
-// hint sit over the scene; phones get the round Boost button. While landed the card has the keyboard
+// Autopilot, the speaker and the menu (feature 013); the autopilot's list, the land prompt and the
+// first flight's hint sit over the scene; phones get the joystick and the
+// round Boost button. While landed the card has the keyboard
 // (landing-dom.md). State attributes come from the journey store, never per frame.
 import {
   useCallback,
@@ -17,9 +18,7 @@ import { createPortal } from 'react-dom'
 import { profile, projects } from '../../../../content/index.ts'
 import { motion } from '../../../../tokens/generated/tokens.ts'
 import { destinations } from '../../../lib/destinations.ts'
-import { HAS_MOUSE } from '../../../plain/cursor-preference.ts'
 import { reducedMotion } from '../../../plain/motion-preference.ts'
-import { useTerminalButton } from '../../../plain/terminal-button.tsx'
 import {
   atPlace,
   CAMERA_NAMES,
@@ -37,22 +36,25 @@ import { PLANET_404, PLANET_NAME } from '../../../lib/planet-404.ts'
 import { createKeys } from '../../input/keys.ts'
 import { attachPress } from '../../input/press.ts'
 import { buildScenery } from '../../logic/world.ts'
+import { PlainEntry, SiteSwitches, TerminalEntry } from '../../menu/entries.tsx'
+import { MenuIcon } from '../../menu/icon.tsx'
+import { Menu, useMenu } from '../../menu/menu.tsx'
 import { hovers } from '../../pointer-facts.ts'
 import { MuteButton, muteByKey } from '../../sound/mute-button.tsx'
 import { TITLE_ID } from '../card/contents.tsx'
-import { LandCard } from '../card/land-card.tsx'
+import { focusCard, LandCard } from '../card/land-card.tsx'
 import { flightRuntime, showPointing } from '../runtime.ts'
 import { AutopilotMenu, type MenuEntry } from './autopilot.tsx'
-import { BoostButton, CameraButton, FlightHint } from './controls.tsx'
+import { BoostButton, FlightHint } from './controls.tsx'
 import { FREED, TrapWarning, TrapWords } from './void-notices.tsx'
 import { LandPrompt } from './land-prompt.tsx'
 import { NewsNote } from './news-note.tsx'
 import { quietFlight } from './quiet-flight.ts'
+import { Joystick } from './joystick.tsx'
 import { Reticle } from './reticle.tsx'
 import { Leaving } from './leaving.tsx'
 import { LostBox } from './lost-box.tsx'
 import '../planet-404.css'
-import { Settings } from './settings.tsx'
 
 export interface HudActions {
   onObservatory: () => void
@@ -65,22 +67,19 @@ export interface HudActions {
 
 const COARSE = '(pointer: coarse)'
 
-const follows = (query: string) => (listener: () => void) => {
-  const media = window.matchMedia(query)
+const subscribeCoarse = (listener: () => void) => {
+  const media = window.matchMedia(COARSE)
   media.addEventListener('change', listener)
   return () => media.removeEventListener('change', listener)
 }
-const subscribeCoarse = follows(COARSE)
 const isCoarse = () => window.matchMedia(COARSE).matches
-const subscribeMouse = follows(HAS_MOUSE)
-const hasMouse = () => window.matchMedia(HAS_MOUSE).matches
 
 /** Esc is the terminal's, wherever the browser left the focus. */
 const underTerminal = () => terminalStore().getState().paused
 
 export const HELP = {
   fine: 'W A S D or the arrow keys fly, Shift boosts, F opens the autopilot, E lands, C changes the camera, M mutes the sound.',
-  coarse: 'Hold a finger on the sky to steer.',
+  coarse: 'Fly to a place with Autopilot. By touch, the joystick at the bottom left steers.',
 } as const
 
 const NAMES = new Map(destinations.map((d) => [d.id, d.name])).set(PLANET_404, PLANET_NAME)
@@ -111,9 +110,7 @@ export function SystemHud({ onObservatory, onSky, onPlain, onPage }: HudActions)
   const fromAddress = useJourney((state) => state.printedIn)
   const found = useFound()
   const coarse = useSyncExternalStore(subscribeCoarse, isCoarse, () => false)
-  const mouse = useSyncExternalStore(subscribeMouse, hasMouse, () => false)
   const paused = useTerminal((state) => state.paused)
-  const terminalButton = useTerminalButton()
   const area = useRef<HTMLDivElement>(null)
   const autopilotButton = useRef<HTMLButtonElement>(null)
   const previous = useRef(phase)
@@ -148,18 +145,9 @@ export function SystemHud({ onObservatory, onSky, onPlain, onPage }: HudActions)
   if (shown !== card) setCard(shown)
   const busy = atPlace(phase)
 
-  // Settings (feature 008): one panel at a time; a trip, a landing, a take-off, another page and a
-  // chosen destination close it, the autopilot letting go doesn't.
-  const settingsButton = useRef<HTMLButtonElement>(null)
-  const [settings, setSettings] = useState(false)
-  const closeSettings = useCallback(() => setSettings(false), [])
-  const place = inFlight(phase) ? 'flight' : phase
-  const [was, setWas] = useState({ place, target: autopilot.target })
-  if (was.place !== place || was.target !== autopilot.target) {
-    setWas({ place, target: autopilot.target })
-    if (was.place !== place || autopilot.target) setSettings(false)
-  }
-  if (settings && (paused || !mouse || autopilot.open)) setSettings(false)
+  /** The card has the keyboard, and only the menu can be reached beside it (ME13, ME14). */
+  const landed = phase === 'landed'
+  const menu = useMenu()
   // Landing is flying: the first flight's hint has done its work.
   if (hint && phase === 'landing') setHint(false)
 
@@ -169,7 +157,7 @@ export function SystemHud({ onObservatory, onSky, onPlain, onPage }: HudActions)
   const failed = useTerminal((state) => state.failed)
   const quiet = quietFlight({
     ...{ phase, autopilot, inRange, offer, falling },
-    ...{ speaking, settings, terminal, paused, failed },
+    ...{ speaking, menu: menu.open, terminal, paused, failed },
   })
 
   // After the warp's reveal or the print-in, after unparking and after take-off, focus moves to the flight area, or
@@ -194,15 +182,14 @@ export function SystemHud({ onObservatory, onSky, onPlain, onPage }: HudActions)
       area.current?.focus({ preventScroll: true })
   }, [phase])
 
-  // Parked (a page, Back), landing, or under the terminal: every held control lets go, so the ship never flies by itself
-  // when it comes back.
-  const held = inFlight(phase) && !paused
+  // Parked (a page, Back), landing, under the terminal or behind the menu (ME11): every held control lets
+  // go, so the ship never flies by itself when it comes back.
+  const held = inFlight(phase) && !paused && !menu.open
   useEffect(() => {
     if (held) return
     if (keys.current.release()) keys.current.read(flightRuntime().controls.keys)
     const runtime = flightRuntime()
     runtime.controls.steer = null
-    runtime.controls.boost = false
     // Nor does anything stay pointed at; the mouse counts again from its next move.
     runtime.pointer = null
     runtime.held = null
@@ -221,7 +208,7 @@ export function SystemHud({ onObservatory, onSky, onPlain, onPage }: HudActions)
     const onKey = (event: globalThis.KeyboardEvent) => {
       if (event.key !== 'Escape' || event.defaultPrevented || underTerminal()) return
       // Esc puts away what an input method suggests; it isn't for the card. Nor is a key still held
-      // after it closed Settings.
+      // after it closed the menu.
       if (event.isComposing || event.repeat) return
       event.preventDefault()
       journeyStore().getState().takeOff()
@@ -269,23 +256,13 @@ export function SystemHud({ onObservatory, onSky, onPlain, onPage }: HudActions)
       area.current?.focus({ preventScroll: true })
   }, [autopilot.open])
 
-  // The same when Settings closes; an open card keeps the focus it has.
-  const hadSettings = useRef(settings)
-  useEffect(() => {
-    const before = hadSettings.current
-    hadSettings.current = settings
-    if (!before || settings) return
-    const active = document.activeElement
-    if (!active || active === document.body || active === settingsButton.current)
-      area.current?.focus({ preventScroll: true })
-  }, [settings])
-
   // Presses on the sky: a click on a destination flies there; a finger's first tap shows its label and
   // the second flies (FR-015). A place with no mission shows a note. A hold takes the controls.
   useEffect(() => {
     const element = area.current
     if (!element) return
     return attachPress(element, {
+      steers: () => !isCoarse(),
       pick: (x, y, finger) => flightRuntime().pick(x, y, finger),
       settle: () => {
         flightRuntime().held = null
@@ -303,8 +280,8 @@ export function SystemHud({ onObservatory, onSky, onPlain, onPage }: HudActions)
           return false
         }
         if (finger && !again) {
-          // Another finger is steering, and steering clears it.
-          if (!runtime.controls.steer) runtime.held = id
+          // Somebody steers meanwhile, and steering clears it.
+          if (!runtime.controls.steer && !runtime.controls.knob) runtime.held = id
           return false
         }
         journeyStore().getState().fly(id)
@@ -337,11 +314,12 @@ export function SystemHud({ onObservatory, onSky, onPlain, onPage }: HudActions)
     showNote(`Camera: ${CAMERA_NAMES[journeyStore().getState().camera]}`, motion.hud.cameraNote)
   }
 
+  const takeShip = () => journeyStore().getState().takeControl()
   const boost = (on: boolean) => {
-    flightRuntime().controls.boost = on
+    flightRuntime().controls.push = on
     if (on) {
       hideHint()
-      journeyStore().getState().takeControl()
+      takeShip()
     }
   }
 
@@ -359,19 +337,14 @@ export function SystemHud({ onObservatory, onSky, onPlain, onPage }: HudActions)
     journeyStore().getState().depart({ crossfade: reducedMotion() })
   }
 
-  const openMenu = (open: boolean) => {
+  const openList = (open: boolean) => {
     journeyStore().getState().toggleAutopilot(open)
     if (open) setFocusRequest((n) => n + 1)
   }
 
-  const openSettings = (open: boolean) => {
-    if (open && autopilot.open) openMenu(false)
-    setSettings(open)
-  }
-
   const choose = (id: string) => {
     if (id !== SKY) return journeyStore().getState().fly(id, 'autopilot')
-    openMenu(false)
+    openList(false)
     onSky()
   }
 
@@ -386,7 +359,7 @@ export function SystemHud({ onObservatory, onSky, onPlain, onPage }: HudActions)
     // Esc on the flight area closes an open autopilot (D-083).
     if (event.key === 'Escape' && journeyStore().getState().autopilot.open) {
       event.preventDefault()
-      openMenu(false)
+      openList(false)
       return
     }
     const result = keys.current.down(event)
@@ -394,6 +367,8 @@ export function SystemHud({ onObservatory, onSky, onPlain, onPage }: HudActions)
     if (!result.handled) return
     event.preventDefault()
     if (result.held) {
+      // Behind the open menu nobody steers (ME11).
+      if (menu.open) return void keys.current.release()
       hideHint()
       writeInput()
       // Shift alone (as in Shift+Tab) doesn't take the controls; Boost works with thrust.
@@ -403,7 +378,7 @@ export function SystemHud({ onObservatory, onSky, onPlain, onPage }: HudActions)
     // F opens the autopilot, or moves focus into it when it is already open (D-083).
     if (result.command === 'autopilot') {
       if (journeyStore().getState().autopilot.open) setFocusRequest((n) => n + 1)
-      else openMenu(true)
+      else openList(true)
     } else if (result.command === 'terminal') terminalStore().getState().toggle()
     else if (result.command === 'camera') changeCamera()
     else if (result.command === 'land') {
@@ -419,8 +394,8 @@ export function SystemHud({ onObservatory, onSky, onPlain, onPage }: HudActions)
 
   const rangeName = inRange ? (NAMES.get(inRange) ?? inRange) : null
 
-  // The card has the keyboard: the bar and the sky leave the Tab order.
-  const stop = phase === 'landed' ? -1 : undefined
+  // Behind a card: out of the Tab order, and not there for a screen reader (D-180).
+  const behind = { tabIndex: landed ? -1 : undefined, 'aria-hidden': landed || undefined }
   const origin = useCallback(() => flightRuntime().spot, [])
   const takeOff = useCallback(() => journeyStore().getState().takeOff(), [])
 
@@ -435,7 +410,6 @@ export function SystemHud({ onObservatory, onSky, onPlain, onPage }: HudActions)
       data-falling={falling ? '' : undefined}
       data-camera={camera}
       data-autopilot={autopilot.open ? 'open' : 'closed'}
-      data-settings={settings ? '' : undefined}
       data-target={autopilot.target ?? undefined}
       data-in-range={inRange ?? undefined}
       data-at={at ?? undefined}
@@ -445,18 +419,19 @@ export function SystemHud({ onObservatory, onSky, onPlain, onPage }: HudActions)
         ref={area}
         id="flight-area"
         className="flight-area"
-        tabIndex={stop ?? 0}
+        {...behind}
+        tabIndex={landed ? -1 : 0}
         role="group"
         aria-label="Flight"
         aria-describedby="flight-help"
         onPointerDown={(event) => {
           flew.current = false
           // A press beside an open card leaves the focus in it.
-          if (phase === 'landed') event.preventDefault()
+          if (landed) event.preventDefault()
           else area.current?.focus({ preventScroll: true })
         }}
         onMouseDown={(event) => {
-          if (phase === 'landed') event.preventDefault()
+          if (landed) event.preventDefault()
         }}
         onClick={() => {
           if (flew.current) hear('press')
@@ -472,12 +447,12 @@ export function SystemHud({ onObservatory, onSky, onPlain, onPage }: HudActions)
         onKeyUp={onKeyUp}
         onBlur={releaseKeys}
       />
-      <p id="flight-help" className="sr-only">
+      <p id="flight-help" className="sr-only" aria-hidden={landed || undefined}>
         {coarse ? HELP.coarse : HELP.fine}
       </p>
       {/* Before the bar: the first thing after the sky in the Tab order. */}
       <LostBox
-        open={lost && flying && autopilot.target === null && !autopilot.open && !settings}
+        open={lost && flying && autopilot.target === null && !autopilot.open && !menu.open}
         onPlain={onPlain}
         onLeft={() => area.current?.focus({ preventScroll: true })}
       />
@@ -485,7 +460,7 @@ export function SystemHud({ onObservatory, onSky, onPlain, onPage }: HudActions)
       {/* The bar and, under it, the first flight's hint: the hint follows however the bar wraps. */}
       <div className="flight-top">
         <div className="flight-bar">
-          <button type="button" className="flight-home" tabIndex={stop} onClick={onObservatory}>
+          <button type="button" className="flight-home" {...behind} onClick={onObservatory}>
             <CornerPatch />
             {fromAddress ? (
               // The visit began at an address: the hero is still ahead. A phone shows "Start".
@@ -506,69 +481,46 @@ export function SystemHud({ onObservatory, onSky, onPlain, onPage }: HudActions)
             type="button"
             className="flight-tool flight-autopilot"
             disabled={busy}
+            aria-hidden={landed || undefined}
             aria-expanded={autopilot.open}
             aria-controls="autopilot"
             aria-keyshortcuts="F"
-            onClick={() => openMenu(!autopilot.open)}
+            onClick={() => {
+              if (coarse) hideHint()
+              openList(!autopilot.open)
+            }}
           >
             Autopilot
           </button>
-          <div className="flight-tools">
-            <CameraButton view={camera} disabled={busy} onNext={changeCamera} />
+          <MuteButton shortcut behind={landed} />
+          <Menu menu={menu} disabled={busy && !landed} onLeave={landed ? focusCard : undefined}>
             <button
               type="button"
-              className="flight-tool"
-              tabIndex={stop}
-              // A press beside an open card leaves the focus in it.
-              onMouseDown={(event) => {
-                if (phase === 'landed') event.preventDefault()
-              }}
-              {...terminalButton}
+              className="menu-row"
+              aria-keyshortcuts="C"
+              disabled={busy}
+              aria-label={`Camera: ${CAMERA_NAMES[camera]}. Change view`}
+              onClick={changeCamera}
             >
-              <span aria-hidden="true">&gt;_</span>
-              <span className="flight-word"> Terminal</span>
+              <MenuIcon name="camera" />
+              Camera <span className="menu-value">{CAMERA_NAMES[camera]}</span>
             </button>
-            <button
-              type="button"
-              className="flight-tool flight-plain"
-              tabIndex={stop}
-              onClick={onPlain}
-            >
-              plain view
-            </button>
-            <MuteButton shortcut tabIndex={stop} />
-            {mouse && (
-              <button
-                ref={settingsButton}
-                type="button"
-                className="flight-tool"
-                disabled={busy && phase !== 'landed'}
-                tabIndex={stop}
-                aria-label="Settings"
-                aria-expanded={settings}
-                aria-controls={settings ? 'flight-settings' : undefined}
-                onMouseDown={(event) => {
-                  if (phase === 'landed') event.preventDefault()
-                }}
-                onClick={() => openSettings(!settings)}
-              >
-                ···
-              </button>
-            )}
-          </div>
+            <TerminalEntry />
+            <PlainEntry onPlain={onPlain} />
+            <SiteSwitches />
+          </Menu>
         </div>
         {falling ? <TrapWarning /> : hint && !busy && !lost && <FlightHint coarse={coarse} />}
         <NewsNote quiet={quiet} />
       </div>
-      <AutopilotMenu
-        open={autopilot.open}
-        entries={found ? MENU_404 : MENU}
-        coarse={coarse}
-        focusRequest={focusRequest}
-        onChoose={choose}
-        onClose={() => openMenu(false)}
-      />
-      {settings && <Settings besideCard={phase === 'landed'} onClose={closeSettings} />}
+      {/* A phone's open list lies over them: they hide and let go (app/globals.css). Unmounted outside
+          free flight or on a fine pointer, which lets go too. */}
+      {coarse && flying && (
+        <>
+          <Joystick live={held && !autopilot.open} onTouch={hideHint} onPush={takeShip} />
+          <BoostButton live={held && !autopilot.open} onChange={boost} />
+        </>
+      )}
       <LandPrompt
         dest={!busy && inRange && rangeName ? { id: inRange, name: rangeName } : null}
         offer={!busy && !inRange ? offer : null}
@@ -577,6 +529,14 @@ export function SystemHud({ onObservatory, onSky, onPlain, onPage }: HudActions)
         onWarp={warp}
         onLeft={() => area.current?.focus({ preventScroll: true })}
       />
+      <AutopilotMenu
+        open={autopilot.open}
+        entries={found ? MENU_404 : MENU}
+        coarse={coarse}
+        focusRequest={focusRequest}
+        onChoose={choose}
+        onClose={() => openList(false)}
+      />
       <TrapWords />
       <Leaving />
       {note && (
@@ -584,8 +544,6 @@ export function SystemHud({ onObservatory, onSky, onPlain, onPage }: HudActions)
           {note}
         </p>
       )}
-      {/* Unmounted outside free flight or on a fine pointer, which lets go of a held Boost. */}
-      {coarse && flying && <BoostButton onChange={boost} />}
       {card && (
         <LandCard
           key={card}

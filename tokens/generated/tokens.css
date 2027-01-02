@@ -69,6 +69,7 @@
   --container-page: 1040px;
   --container-text: 680px;
   --container-card: 390px;
+  --container-menu: 300px;
 
   --breakpoint-laptop: 760px;
   --breakpoint-card: 640px;
@@ -119,6 +120,13 @@
   --nudge-riso: 3px;
   --control-small: 36px;
   --touch: 44px;
+  --stick-ring: 124px;
+  --stick-knob: 56px;
+  --stick-side: 18px;
+  --thumb-size: 76px;
+  --thumb-side: 16px;
+  --thumb-bottom: 18px;
+  --thumb-gap: 12px;
   --current-bar: 4px;
   --wordmark-shadow: 4px;
 }
