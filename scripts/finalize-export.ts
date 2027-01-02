@@ -2,6 +2,7 @@
 // and writes each page's security policy (research R1, contracts/headers.md).
 import { createHash } from 'node:crypto'
 import {
+  existsSync,
   mkdirSync,
   readFileSync,
   readdirSync,
@@ -32,7 +33,7 @@ function entries(dir: string): string[] {
 /**
  * Deletes the output of routes that are not pages:
  * - `_none`: the one entry a dynamic route returns when its content type is empty;
- * - `_not-found`: Next.js's copy of the 404 page (404.html is the one that is served).
+ * - `_not-found`: Next.js's own 404 page (ours is saved as 404.html, see `saveNotFound`).
  */
 function removeEmptyRoutes(dir: string): string[] {
   const removed: string[] = []
@@ -86,6 +87,18 @@ export function finalizeExport(dir: string): FinalizeResult {
   const removed = removeEmptyRoutes(dir)
   const renamed = fixPrefetchNames(dir)
   return { renamed, removed }
+}
+
+/**
+ * The 404 page is a route of its own, saved under the name every host serves (feature 011, research
+ * R8): from Next.js's own 404 page the next link reloads the document, which would end a flight that
+ * began there. `/lost` itself doesn't exist, so it answers 404 like any other unknown address.
+ */
+export function saveNotFound(dir: string): void {
+  const page = join(dir, 'lost.html')
+  if (!existsSync(page)) throw new Error('Finalize: lost.html is missing, so there is no 404 page')
+  renameSync(page, join(dir, '404.html'))
+  for (const rest of ['lost.txt', 'lost']) rmSync(join(dir, rest), { recursive: true, force: true })
 }
 
 // --- Page security policy (CSP) -------------------------------------------------------------
@@ -209,6 +222,7 @@ export function writeUniverseManifest(dir: string): UniverseManifest {
 
 if (import.meta.main) {
   const { renamed, removed } = finalizeExport('out')
+  saveNotFound('out')
   const pages = addPolicies('out')
   const universe = writeUniverseManifest('out')
   console.log(

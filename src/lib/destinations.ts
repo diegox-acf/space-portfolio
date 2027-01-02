@@ -53,3 +53,10 @@ export function destinationPaths(lists: DestinationLists): string[] {
 
 /** The site's destinations, from the content. */
 export const destinations = destinationList({ projects, experiments, extras })
+
+const PLACES = new Set(destinations.map((d) => d.id))
+/**
+ * Of the addresses the universe prints in at, the wrong ones: no place, nor the map or the sky
+ * (feature 011). Pages it never prints in at, such as the colophon, aren't told apart.
+ */
+export const isWrong = (path: string) => path !== '/system' && path !== '/sky' && !PLACES.has(path)

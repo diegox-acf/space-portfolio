@@ -1,9 +1,22 @@
 import { describe, expect, test } from 'vitest'
 import { experiments, extras, projects } from '../../content/index.ts'
-import { destinationList, destinationPaths, destinations } from '../../src/lib/destinations.ts'
+import {
+  destinationList,
+  destinationPaths,
+  destinations,
+  isWrong,
+} from '../../src/lib/destinations.ts'
 import { sitePages } from '../../src/lib/site-map.ts'
 
 // research R7, D-080: a destination's id is its plain page's path; the menu order is FR-021's.
+describe('isWrong', () => {
+  test('neither a place, the map nor the sky', () => {
+    for (const d of destinations) expect(isWrong(d.id), d.id).toBe(false)
+    for (const path of ['/system', '/sky']) expect(isWrong(path), path).toBe(false)
+    for (const path of ['/nope', '/projects/nope', '/projects']) expect(isWrong(path)).toBe(true)
+  })
+})
+
 describe('destinationList', () => {
   test('lists every destination in the autopilot order (FR-021)', () => {
     const groups = [...new Set(destinations.map((d) => d.group))]

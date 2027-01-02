@@ -19,10 +19,12 @@ import {
 } from '../../../content/index.ts'
 import { planet404Motion } from '../../../tokens/generated/planet-404.ts'
 import { layout, motion } from '../../../tokens/generated/tokens.ts'
+import { isWrong } from '../../lib/destinations.ts'
 import { reducedMotion } from '../../plain/motion-preference.ts'
 import { areaOf } from '../../state/area.ts'
 import {
   atPlace,
+  HOME,
   inFlight,
   journeyStore,
   onTrip,
@@ -74,6 +76,7 @@ import {
 } from '../logic/landing.ts'
 import { onLabel, onLeader } from '../logic/label-place.ts'
 import type { Hole } from '../../state/pointer-store.ts'
+import { announce } from '../../ui/announcer.tsx'
 import { pickSpot, type ScreenSpot } from '../logic/pointing.ts'
 import { createRangeTracker, keepsRange, type Placed } from '../logic/range.ts'
 import { reticleOn, reticleToward } from '../logic/reticle.ts'
@@ -285,7 +288,40 @@ export function SystemScene({ tier, stage, labels, ink, onDrawn }: SystemScenePr
         flight.bank = 0
         keepAt(at)
       }
+      /** Arriving at a wrong address: beside Planet 404, between it and the sun, facing it. */
+      const seatLost = () => {
+        const share = 1 - LAYOUT.planet404.lost / fromSun(planet)
+        flight.x = planet.x * share
+        flight.z = planet.z * share
+        flight.heading = facing(planet.x, planet.z)
+        flight.speed = 0
+        flight.bank = 0
+        keep.id = null
+        runtime.snaps++
+      }
       let track = createRangeTracker()
+      /** Where "Autopilot home" ends: the spot every flight starts at, which moves along with Earth. */
+      const home = { id: HOME, x: 0, z: 0, radius: 0, stop: 0, heading: 0 }
+      const aside = { x: 0, z: 0 }
+      const findHome = () => {
+        Object.assign(home, startIn('system', placed))
+        aside.x = home.x - (earth?.x ?? 0)
+        aside.z = home.z - (earth?.z ?? 0)
+        return home
+      }
+      const homeNow = () => {
+        home.x = aside.x + (earth?.x ?? 0)
+        home.z = aside.z + (earth?.z ?? 0)
+        return home
+      }
+      /** The autopilot has arrived, and the ship is at rest. */
+      const arrived = (id: string) => {
+        if (id === HOME) {
+          flight.heading = home.heading
+          announce('Back beside Earth.')
+        } else keepAt(byId.get(id)!)
+        journeyStore().getState().arrive(id)
+      }
 
       // Landings (FR-017 to FR-022): the swoop in, the card's slow orbit, and the way back out.
       const placeOf = new Map<string, LandingPlace>(world.destinations.map((d) => [d.id, d]))
@@ -629,6 +665,9 @@ export function SystemScene({ tier, stage, labels, ink, onDrawn }: SystemScenePr
           const shownArea = areaShown(arriving, journey)
           if (shownArea !== area) enterArea(shownArea)
           context.area = area
+          // Arriving at a wrong address, the ship is beside Planet 404 already (feature 011, N1).
+          const comesLost = arriving !== null && isWrong(arriving)
+          const lost = comesLost || (arriving === null && journey.outside === 'lost')
           const at = arriving ?? journey.at
           const here = at ? byId.get(at) : undefined
           const landed =
@@ -639,10 +678,11 @@ export function SystemScene({ tier, stage, labels, ink, onDrawn }: SystemScenePr
           context.dt = dt
           context.time = time
           context.reduced = reduced
-          context.outside = area === 'system' && journey.outside !== null
+          context.outside = area === 'system' && (comesLost || journey.outside !== null)
           lampFrom.distance = fromSun(flight)
           lampFrom.toPlanet = toPlanet(flight)
-          beyondNow = context.outside && lampFrom.toPlanet < planet404Motion.dawnFrom
+          // Lost beside it, it has no name and can't be picked (FR-021).
+          beyondNow = context.outside && !lost && lampFrom.toPlanet < planet404Motion.dawnFrom
           if (beyondNow) name404()
           // Often outside the picture while the ship heads its way (D-154): the usual camera looks down.
           lampFrom.border =
@@ -652,8 +692,15 @@ export function SystemScene({ tier, stage, labels, ink, onDrawn }: SystemScenePr
             Math.cos(facing(PLANET.x, PLANET.z) - flight.heading) > 0
           world.place(context)
           // From the print-in on: a visitor who stays on the page leaves a paused flight where it was.
-          if (journey.phase !== 'printing') seated = null
-          else if (here && seated !== here.id) {
+          // Lost with no flight behind the page, the ship is there from the first frame.
+          const begins = comesLost && journey.phase === 'hero'
+          if (journey.phase !== 'printing' && !begins) seated = null
+          else if (lost && journey.parkedFrom === null) {
+            if (seated !== planet.id) {
+              seated = planet.id
+              seatLost()
+            }
+          } else if (here && seated !== here.id) {
             seated = here.id
             seat(here)
           }
@@ -686,12 +733,15 @@ export function SystemScene({ tier, stage, labels, ink, onDrawn }: SystemScenePr
               }
             }
           } else if (!between) endDeparture()
-          const goal = target && !away ? byId.get(target) : undefined
+          const homeward = target === HOME
+          if (homeward && run?.target !== HOME) findHome()
+          const goal = homeward ? homeNow() : target && !away ? byId.get(target) : undefined
           if (goal && run?.target !== goal.id) {
             // A new target, or another one picked mid-flight: from where the ship is now.
             if (run) endRun()
             keep.id = null
-            run = planAutopilot(flight, goal, goal.id, crowded.has(goal.id) ? world.nearEarth : [])
+            const near = homeward || crowded.has(goal.id)
+            run = planAutopilot(flight, goal, goal.id, near ? world.nearEarth : [])
           } else if (!goal && run) endRun()
           if (run && goal) {
             const input = flight.input
@@ -716,7 +766,7 @@ export function SystemScene({ tier, stage, labels, ink, onDrawn }: SystemScenePr
                   stepAutopilot(run, run.duration, ease, goal, pose)
                   flight.x = pose.x
                   flight.z = pose.z
-                  flight.heading = facing(goal.x, goal.z)
+                  flight.heading = homeward ? home.heading : facing(goal.x, goal.z)
                   flight.speed = 0
                   flight.bank = 0
                   runtime.snaps++
@@ -724,8 +774,7 @@ export function SystemScene({ tier, stage, labels, ink, onDrawn }: SystemScenePr
                 canvas.style.opacity = String(Math.min(1, Math.abs(cut - half) / half))
                 if (cut >= total) {
                   endRun()
-                  keepAt(goal)
-                  journey.arrive(goal.id)
+                  arrived(goal.id)
                 }
               } else {
                 const before = flight.heading
@@ -742,8 +791,7 @@ export function SystemScene({ tier, stage, labels, ink, onDrawn }: SystemScenePr
                   flight.heading = facing(goal.x, goal.z)
                   flight.speed = 0
                   endRun()
-                  keepAt(goal)
-                  journey.arrive(goal.id)
+                  arrived(goal.id)
                 }
               }
             }
@@ -795,8 +843,8 @@ export function SystemScene({ tier, stage, labels, ink, onDrawn }: SystemScenePr
                 passed()
               } else if (border) inside()
             } else {
-              const beyond = area === 'system' && outside !== null
-              stepFlight(flight, dt, solid, reduced, beyond ? edgesOutside(flight) : EDGES[area])
+              const edges = context.outside ? edgesOutside(flight) : EDGES[area]
+              stepFlight(flight, dt, solid, reduced, edges)
             }
             if (steered && area === 'void' && enters(flight)) journey.fall()
           }

@@ -94,11 +94,19 @@ export const LAYOUT = {
     edgeSoft: 5,
     edgeHard: 27,
     flare: 24,
+    /** Lost beside it (feature 011, N1): this far from its middle, on the sun's side. */
+    lost: 6.4,
   },
   /** By hand, the warp to the black hole is offered from here, on its side (D-121). */
   offer: { from: 92, within: 0.6, keep: 3 },
   /** The start beside Earth: this far out, this far aside, turned in these steps when not clear. */
-  start: { out: 6.4, aside: 1.2, step: 15 },
+  start: {
+    out: 6.4,
+    aside: 1.2,
+    step: 15,
+    /** Autopilot home turns, from this share of the flight on, to face as it will rest there. */
+    turnFrom: 0.55,
+  },
   /** Past the soft edge the ship slows and turns home; it never goes past the hard limit. */
   edge: 100,
   edgeSoft: 8,

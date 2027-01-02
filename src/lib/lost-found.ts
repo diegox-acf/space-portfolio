@@ -1,4 +1,9 @@
-// What Planet 404's card and the terminal say (feature 011).
+// What Planet 404's card, the terminal and the 404 page say (feature 011).
+/** Every wrong address, on its page and in the flight (contracts/not-found.md). */
+export const LOST = {
+  title: '404 · lost in space',
+  text: 'This address drifted out of the solar system.',
+} as const
 /** Its card's words (contracts/planet.md › The card). */
 export const LOST_FOUND = {
   title: 'Lost & found',

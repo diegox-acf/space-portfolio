@@ -27,7 +27,7 @@ describe('site map (FR-005)', () => {
 
   test('leaves out the forwards and the 404 page', () => {
     const paths = sitePages.map((p) => p.path)
-    for (const path of ['/projects', '/experiments', '/extras', '/404', '/_not-found']) {
+    for (const path of ['/projects', '/experiments', '/extras', '/404', '/lost', '/_not-found']) {
       expect(paths).not.toContain(path)
     }
   })

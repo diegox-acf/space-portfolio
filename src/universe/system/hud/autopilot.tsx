@@ -149,7 +149,10 @@ export function AutopilotMenu({
       hidden={!open}
       // Esc closes it from anywhere inside, the phone sheet's close button included.
       onKeyDown={(event) => {
-        if (event.key === 'Escape' && !event.defaultPrevented) onClose()
+        if (event.key !== 'Escape' || event.defaultPrevented) return
+        // Used up: the box of "lost in space", which shows again once this is closed, leaves it alone.
+        event.preventDefault()
+        onClose()
       }}
     >
       <h2 id="autopilot-title" className="autopilot-title">

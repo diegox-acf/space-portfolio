@@ -50,6 +50,7 @@ import { NewsNote } from './news-note.tsx'
 import { quietFlight } from './quiet-flight.ts'
 import { Reticle } from './reticle.tsx'
 import { Leaving } from './leaving.tsx'
+import { LostBox } from './lost-box.tsx'
 import { Settings } from './settings.tsx'
 
 export interface HudActions {
@@ -102,6 +103,7 @@ export function SystemHud({ onObservatory, onSky, onPlain, onPage }: HudActions)
   const inRange = useJourney((state) => state.inRange)
   const space = useJourney((state) => state.area)
   const outside = useJourney((state) => state.outside)
+  const lost = outside === 'lost'
   const offer = useJourney((state) => state.offer)
   const falling = useJourney((state) => state.falling)
   const at = useJourney((state) => state.at)
@@ -161,7 +163,7 @@ export function SystemHud({ onObservatory, onSky, onPlain, onPage }: HudActions)
   if (hint && phase === 'landing') setHint(false)
 
   // When the message for a returning visitor may speak (feature 007, D-128).
-  const speaking = hint || note !== null
+  const speaking = hint || lost || note !== null
   const terminal = useTerminal((state) => state.phase)
   const failed = useTerminal((state) => state.failed)
   const quiet = quietFlight({
@@ -230,10 +232,10 @@ export function SystemHud({ onObservatory, onSky, onPlain, onPage }: HudActions)
   // The hint fades after `hud.hint` (the terminal stops the clock), or at the first flight input.
   const flying = inFlight(phase)
   useEffect(() => {
-    if (!hint || !flying || paused) return
+    if (!hint || !flying || paused || lost) return
     const timer = setTimeout(hideHint, motion.hud.hint)
     return () => clearTimeout(timer)
-  }, [hint, flying, paused, hideHint])
+  }, [hint, flying, paused, lost, hideHint])
 
   // Esc puts the printed label away, wherever the focus is (WCAG 1.4.13); an open menu closes first.
   useEffect(() => {
@@ -472,6 +474,12 @@ export function SystemHud({ onObservatory, onSky, onPlain, onPage }: HudActions)
       <p id="flight-help" className="sr-only">
         {coarse ? HELP.coarse : HELP.fine}
       </p>
+      {/* Before the bar: the first thing after the sky in the Tab order. */}
+      <LostBox
+        open={lost && flying && autopilot.target === null && !autopilot.open && !settings}
+        onPlain={onPlain}
+        onLeft={() => area.current?.focus({ preventScroll: true })}
+      />
       <Reticle />
       {/* The bar and, under it, the first flight's hint: the hint follows however the bar wraps. */}
       <div className="flight-top">
@@ -548,7 +556,7 @@ export function SystemHud({ onObservatory, onSky, onPlain, onPage }: HudActions)
             )}
           </div>
         </div>
-        {falling ? <TrapWarning /> : hint && !busy && <FlightHint coarse={coarse} />}
+        {falling ? <TrapWarning /> : hint && !busy && !lost && <FlightHint coarse={coarse} />}
         <NewsNote quiet={quiet} />
       </div>
       <AutopilotMenu

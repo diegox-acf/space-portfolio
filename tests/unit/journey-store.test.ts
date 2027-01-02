@@ -885,3 +885,119 @@ describe('beyond the edge (feature 011, data-model.md › Journey)', () => {
     expect(state().outside).toBeNull()
   })
 })
+
+describe('lost in space (feature 011, not-found.md; data-model.md › Journey)', () => {
+  const PLANET = '.planet-404'
+  const lost = () => {
+    state().printLost(true)
+    state().printed()
+  }
+
+  test('a wrong address prints in beside the planet, in free flight', () => {
+    state().printLost(true)
+    expect(state()).toMatchObject({
+      phase: 'printing',
+      scene: 'system',
+      area: 'system',
+      outside: 'lost',
+      at: null,
+      printedIn: true,
+    })
+    state().printed()
+    expect(state()).toMatchObject({ phase: 'flying', outside: 'lost', at: null })
+  })
+
+  test('the first flight’s help waits for the flight home: nothing stands in front of the box', () => {
+    lost()
+    expect(state()).toMatchObject({ autopilot: { open: false, target: null }, hinted: false })
+    state().flyHome()
+    state().inside()
+    state().arrive('home')
+    expect(state()).toMatchObject({ autopilot: { open: true, target: null }, hinted: true })
+  })
+
+  test('a paused flight is left for it, and its card too (N4)', () => {
+    fly()
+    state().fly('/about')
+    state().arrive('/about')
+    state().touchDown()
+    state().park()
+    state().printLost()
+    expect(state()).toMatchObject({
+      phase: 'printing',
+      outside: 'lost',
+      at: null,
+      inRange: null,
+      parkedFrom: null,
+      printedIn: false,
+    })
+  })
+
+  test('not from the middle of a flight', () => {
+    fly()
+    state().printLost()
+    expect(state()).toMatchObject({ phase: 'flying', outside: null })
+  })
+
+  test('Autopilot home ends in free flight: nothing lands, nothing is remembered (N6)', () => {
+    lost()
+    state().flyHome()
+    expect(state()).toMatchObject({
+      phase: 'flying',
+      outside: 'lost',
+      autopilot: { open: false, target: 'home' },
+    })
+    state().inside()
+    expect(state().outside).toBeNull()
+    state().arrive('home')
+    expect(state()).toMatchObject({ phase: 'flying', at: null, inRange: null, last: null })
+    expect(state().autopilot.target).toBeNull()
+    expect(localStorage.getItem('sp:last')).toBeNull()
+  })
+
+  test('steering on the way home: still lost outside the edge, not inside (N7, N8)', () => {
+    lost()
+    state().flyHome()
+    state().takeControl()
+    expect(state()).toMatchObject({ outside: 'lost', autopilot: { target: null } })
+    state().inside()
+    expect(state().outside).toBeNull()
+  })
+
+  test('only who is lost flies home', () => {
+    fly()
+    state().flyHome()
+    expect(state().autopilot.target).toBeNull()
+    state().passed()
+    state().flyHome()
+    expect(state().autopilot.target).toBeNull()
+  })
+
+  test('the planet can’t be landed on by flying up to it (N10, FR-021)', () => {
+    lost()
+    state().enterRange(PLANET)
+    expect(state()).toMatchObject({ phase: 'flying', inRange: null })
+  })
+
+  test('asked for by name, it is there like any place (FR-021)', () => {
+    lost()
+    state().fly(PLANET)
+    expect(state()).toMatchObject({ outside: 'through', autopilot: { target: PLANET } })
+    state().arrive(PLANET)
+    state().touchDown()
+    expect(state()).toMatchObject({ phase: 'landed', at: PLANET })
+  })
+
+  test('another place picked: lost until the ship is inside (N11)', () => {
+    lost()
+    state().fly('/about')
+    expect(state()).toMatchObject({ outside: 'lost', autopilot: { target: '/about' } })
+  })
+
+  test('a pause keeps it (N12)', () => {
+    lost()
+    state().park()
+    state().unpark()
+    expect(state()).toMatchObject({ phase: 'flying', outside: 'lost' })
+  })
+})

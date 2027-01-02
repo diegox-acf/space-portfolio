@@ -6,6 +6,8 @@ import type { AutopilotRun } from '../../src/universe/logic/autopilot.ts'
 const run: AutopilotRun = {
   target: '/a',
   side: 0,
+  bow: 0.12,
+  off: 0,
   p0x: 0,
   p0z: 10,
   cx: 5,

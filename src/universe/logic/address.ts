@@ -1,5 +1,5 @@
 import { PLANET_404 } from '../../lib/planet-404.ts'
-import type { JourneyState, Phase } from '../../state/journey-store.ts'
+import { HOME, type JourneyState, type Phase } from '../../state/journey-store.ts'
 
 // What the address does when the journey settles (contracts/routes.md rules 3–7 and 12, D-095):
 // a card adds one entry; leaving it goes back to the flight it was opened from, or replaces it.
@@ -14,6 +14,10 @@ export interface Settled {
   wanted: string | null
   /** This address was pushed from `/system` by a landing, so that entry is right behind it. */
   openedFromFlight: boolean
+  /** Beyond the edge, and how the ship came there. */
+  outside: JourneyState['outside']
+  /** This is the wrong address the flight began at (feature 011, not-found.md N6 to N11). */
+  wrong: boolean
 }
 
 export type AddressChange = 'none' | 'push' | 'back' | 'replace'
@@ -24,12 +28,16 @@ const landable = (path: string) =>
     path,
   )
 
-export function settle({ phase, at, path, wanted, openedFromFlight }: Settled): AddressChange {
+export function settle(now: Settled): AddressChange {
+  const { phase, at, path, wanted, openedFromFlight, outside, wrong } = now
   // Planet 404 has no address: on the way there and on it, it is free flight (feature 011, P1, P2).
   const beyond = at === PLANET_404
   if (phase === 'landed' && !beyond) return at !== null && at !== path ? 'push' : 'none'
   if (phase !== 'flying' && phase !== 'approaching' && phase !== 'landed') return 'none'
-  if ((wanted !== null && wanted !== PLANET_404) || !landable(path)) return 'none'
+  if (wanted !== null && wanted !== PLANET_404 && wanted !== HOME) return 'none'
+  // Lost beside the planet, the wrong address stays until the ship is on its way home.
+  if (wrong && outside === 'lost' && wanted !== HOME) return 'none'
+  if (!wrong && !landable(path)) return 'none'
   return openedFromFlight ? 'back' : 'replace'
 }
 

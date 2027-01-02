@@ -88,6 +88,51 @@ describe('planAutopilot', () => {
   })
 })
 
+describe('a spot in free space (feature 011: the way home)', () => {
+  const linearEnd = (
+    from: { x: number; z: number },
+    avoid: { x: number; z: number; radius: number }[],
+  ) => {
+    const spot = { x: 20, z: 10, radius: 0, stop: 0 }
+    const auto = planAutopilot(from, spot, 'home', avoid)
+    let gap = Infinity
+    const out = pose()
+    for (let i = 0; i <= 200; i++) {
+      autopilotPose(auto, i / 200, out)
+      for (const body of avoid)
+        gap = Math.min(gap, Math.hypot(out.x - body.x, out.z - body.z) - body.radius)
+    }
+    return { end: out, gap }
+  }
+
+  test('the ship ends on the spot itself, not beside it', () => {
+    const { end } = linearEnd({ x: 158, z: 153 }, [])
+    expect(end.x).toBeCloseTo(20, 6)
+    expect(end.z).toBeCloseTo(10, 6)
+  })
+
+  test('the way bends around a body that stands in it', () => {
+    const inTheWay = { x: 26, z: 16, radius: 1.5 }
+    const { end, gap } = linearEnd({ x: 158, z: 153 }, [inTheWay])
+    expect(gap).toBeGreaterThan(LAYOUT.bodyPad * 0.9)
+    expect(Math.hypot(end.x - 20, end.z - 10)).toBeLessThan(1e-6)
+  })
+})
+
+describe('a long way across the sun', () => {
+  test('bent around it, also when it bows wide to stay off a body', () => {
+    for (const z of [0, 15, -15]) {
+      const spot = { x: -20, z: 4, radius: 0, stop: 0 }
+      const auto = planAutopilot({ x: 200, z }, spot, 'home', [{ x: -18, z: 2, radius: 1.5 }])
+      const out = pose()
+      for (let i = 0; i <= 400; i++) {
+        autopilotPose(auto, i / 400, out)
+        expect(Math.hypot(out.x, out.z), `from ${z}`).toBeGreaterThan(LAYOUT.sun.radius)
+      }
+    }
+  })
+})
+
 describe('stepAutopilot', () => {
   test('ends at the arrival distance from where the target is now, facing it', () => {
     const target = { x: 0, z: -20, radius: 1 }

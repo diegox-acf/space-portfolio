@@ -72,6 +72,8 @@ export function useAddress(): Address {
    * - `queued`: what waits for free flight (`whenFlying`).
    * - `skyOnHero`: `/sky` was pushed from the hero, which is right behind it.
    * - `toSky`: `/sky` was pushed for a trip that ends there; any other push of it is a page.
+   * - `wrongAt`: the wrong address the flight printed in at (feature 011); it stays until the ship is
+   *   on its way home.
    * - `pendingHill`: the way back was asked for before `/sky` had arrived.
    */
   const route = useRef({
@@ -87,6 +89,7 @@ export function useAddress(): Address {
     skyOnHero: false,
     toSky: false,
     pendingHill: false,
+    wrongAt: null as string | null,
   })
   useEffect(() => {
     path.current = pathname
@@ -106,6 +109,9 @@ export function useAddress(): Address {
       path: path.current,
       wanted: journey.wanted ?? journey.autopilot.target,
       openedFromFlight: state.openedFromFlight,
+      // Something waits for the flight's own address, such as the terminal's map: no longer lost.
+      outside: state.queued ? null : journey.outside,
+      wrong: path.current === state.wrongAt,
     })
     if (change === 'push' && journey.at) {
       state.openedFromFlight = path.current === '/system'
@@ -152,7 +158,9 @@ export function useAddress(): Address {
           state.phase === previous.phase &&
           // Steering away on the way to the next mission: the address settles too (rule 12).
           target === previous.autopilot.target &&
-          state.wanted === previous.wanted
+          state.wanted === previous.wanted &&
+          // Lost, and back inside the edge by hand.
+          state.outside === previous.outside
         )
           return
         // A reveal has its own rules (onRevealed), and so has a print-in; parked and returning, the
@@ -414,7 +422,9 @@ export function useAddress(): Address {
           // This page wasn't opened from the flight, whatever was before (rule 5); only a paused
           // flight that goes on still knows what is behind it.
           route.current.openedFromFlight = false
-          if (previous.phase !== 'parked' || state.at) route.current.backIsHero = false
+          const lost = state.outside === 'lost' && state.parkedFrom === null
+          route.current.wrongAt = lost ? path.current : null
+          if (previous.phase !== 'parked' || state.at || lost) route.current.backIsHero = false
         }
         // Back or another page while the sky printed in (K15).
         if (previous.phase === 'printing' && state.phase === 'sky' && path.current !== SKY) {
@@ -424,7 +434,8 @@ export function useAddress(): Address {
         }
         if (previous.phase !== 'printing' || (state.phase !== 'landed' && state.phase !== 'flying'))
           return
-        if (path.current !== (state.at ?? '/system')) lead(path.current, true)
+        const printedAt = state.at ?? route.current.wrongAt ?? '/system'
+        if (path.current !== printedAt) lead(path.current, true)
       }),
     [lead],
   )

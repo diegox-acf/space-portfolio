@@ -21,7 +21,7 @@ import {
   type UniverseStatus,
 } from '../state/mode-store.ts'
 import { inSky, useJourney } from '../state/journey-store.ts'
-import { decideStart, isArrivable, SKY } from '../state/start-decision.ts'
+import { decideStart, fromThisSite, isArrivable, lostHere, SKY } from '../state/start-decision.ts'
 import { startTier, type Capability } from '../state/tier.ts'
 import type { UniverseModule, UniverseProps } from '../state/universe-types.ts'
 import { readViewChoice, visit } from '../state/view-choice.ts'
@@ -173,9 +173,13 @@ export function UniverseGate({
 
     const decide = async () => {
       const remembered = readViewChoice()
+      const route = window.location.pathname
       const input = {
-        route: window.location.pathname,
-        arrivable: isArrivable(window.location.pathname, places),
+        route,
+        // A wrong link on this site opens the page of a wrong address, and stays there.
+        arrivable:
+          isArrivable(route, places) &&
+          !(lostHere() && fromThisSite(document.referrer, window.location.origin)),
         quickWebGL2: 'WebGL2RenderingContext' in window,
         remembered,
         ...visit.get(),

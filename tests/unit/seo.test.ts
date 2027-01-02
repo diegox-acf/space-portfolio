@@ -87,6 +87,7 @@ describe('the launch setting (FR-025)', () => {
       () => import('../../app/experiments/page.tsx'),
       () => import('../../app/extras/page.tsx'),
       () => import('../../app/not-found.tsx'),
+      () => import('../../app/lost/page.tsx'),
     ]) {
       expect(((await load()) as Module).metadata?.robots).toMatchObject({ index: false })
     }

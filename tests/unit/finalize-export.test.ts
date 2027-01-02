@@ -1,8 +1,16 @@
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, test } from 'vitest'
-import { finalizeExport } from '../../scripts/finalize-export.ts'
+import { finalizeExport, saveNotFound } from '../../scripts/finalize-export.ts'
 
 // A small copy of what `next build` writes on Windows (research R8).
 const FIXTURE = 'tests/fixtures/export'
@@ -69,5 +77,28 @@ describe('empty routes', () => {
     for (const page of ['index.html', 'about.html', 'dev/null.html', 'projects/project-1.html']) {
       expect(has(page)).toBe(true)
     }
+  })
+})
+
+describe('the 404 page (feature 011, research R8)', () => {
+  const write = (path: string, text: string) => {
+    mkdirSync(dirname(join(out, path)), { recursive: true })
+    writeFileSync(join(out, path), text)
+  }
+
+  test('the lost route becomes 404.html, and nothing of its own address is left', () => {
+    write('lost.html', '<main data-lost>an ordinary page</main>')
+    write('lost.txt', 'data')
+    write('lost/__next._tree.txt', 'tree')
+    write('lost/__next.lost/__PAGE__.txt', 'page')
+    saveNotFound(out)
+    expect(readFileSync(join(out, '404.html'), 'utf8')).toBe(
+      '<main data-lost>an ordinary page</main>',
+    )
+    for (const path of ['lost.html', 'lost.txt', 'lost']) expect(has(path), path).toBe(false)
+  })
+
+  test('without it the build stops: the flight would end at the next link', () => {
+    expect(() => saveNotFound(out)).toThrow(/lost\.html/)
   })
 })

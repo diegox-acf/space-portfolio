@@ -113,6 +113,70 @@
     margin-block: 0 var(--spacing-8);
   }
 
+  /* The 404 page (feature 011, N1): a poster, wider than the other pages. The planet is cut off by the
+     page; it hangs low enough for the whole flag to show under the header. */
+  .lost {
+    --art: min(133vw, 32.5rem);
+    position: relative;
+    overflow: hidden;
+    max-width: none;
+    /* Under the planet on a phone: its lower edge is at 86 % of the drawing. */
+    padding-block-start: calc(var(--art) * 0.9 + var(--spacing-8));
+    @variant laptop {
+      --art: min(68vw, 53.75rem);
+      box-sizing: border-box;
+      min-height: calc(var(--art) * 0.84);
+      padding-block-start: calc(var(--art) * 0.28);
+      padding-inline: max(
+        var(--spacing-6),
+        calc((100% - var(--container-page)) / 2 + var(--spacing-6))
+      );
+    }
+  }
+  /* The footer's line is where the page cuts it off. */
+  .lost + .site-footer {
+    margin-block-start: 0;
+  }
+  .lost-words {
+    position: relative;
+    z-index: 1;
+    @variant laptop {
+      max-width: calc(50% - var(--spacing-8));
+    }
+    .page-title {
+      margin-block-end: var(--spacing-3);
+      @variant laptop {
+        font-size: clamp(var(--text-page-title), 3.4vw, 2.75rem);
+      }
+    }
+  }
+  .lost-planet {
+    position: absolute;
+    top: calc(var(--art) * 0.05);
+    inset-inline-end: calc(var(--art) * -0.23);
+    width: var(--art);
+    height: var(--art);
+    overflow: visible;
+    pointer-events: none;
+    @variant laptop {
+      inset-inline: calc(50% - var(--art) * 0.105) auto;
+    }
+  }
+  /* A narrow and very low window, as at 400 % zoom: the words first, the planet under them. */
+  @variant max-laptop {
+    @media (height < 30rem) {
+      .lost {
+        padding-block-start: var(--spacing-8);
+      }
+      .lost-planet {
+        position: relative;
+        inset: 0;
+        display: block;
+        margin: var(--spacing-12) auto 0;
+      }
+    }
+  }
+
   /* Header and footer: cream text and a 3 px cream line (Plain view layout) */
   .site-header {
     padding-block: var(--spacing-2);
@@ -313,7 +377,7 @@
     border-color: var(--color-cream);
     box-shadow: 0 var(--offset-small) 0 var(--color-void);
   }
-  :is(.card, .land-card) .btn-secondary .btn-face {
+  :is(.card, .land-card, .lost-box) .btn-secondary .btn-face {
     background-color: var(--color-cream);
     color: var(--color-ink);
     border-color: var(--color-ink);
@@ -1632,6 +1696,58 @@
     overflow-wrap: anywhere;
     pointer-events: none;
     animation: news-in var(--duration-open) var(--ease-arrive);
+  }
+  /* "404 · lost in space" beside Planet 404 (feature 011, FR-020): low in the middle, above a phone's
+     Boost button. */
+  .lost-box {
+    position: absolute;
+    inset-inline: 0;
+    bottom: calc(var(--touch) * 1.5 + var(--spacing-8) + env(safe-area-inset-bottom));
+    width: min(27.5rem, 92%);
+    margin-inline: auto;
+    padding: var(--spacing-3);
+    border: var(--border-thick) solid var(--color-ink);
+    border-radius: var(--radius-card);
+    box-shadow: var(--offset-large) var(--offset-large) 0 var(--color-ink);
+    background-color: var(--color-cream);
+    color: var(--color-ink);
+    text-align: center;
+    pointer-events: auto;
+    @media (pointer: fine) {
+      bottom: var(--spacing-8);
+    }
+    /* A small window, as at 400 % zoom: never over the bar's two rows. */
+    @media (height < 30rem) {
+      bottom: var(--spacing-3);
+      max-height: calc(100svh - 2 * var(--touch) - var(--spacing-12));
+      overflow-y: auto;
+    }
+    /* No room above Boost: beside it. */
+    @media (height < 30rem) and (pointer: coarse) {
+      inset-inline: calc(var(--touch) * 1.5 + var(--spacing-6)) var(--spacing-3);
+      width: auto;
+      max-width: 27.5rem;
+    }
+    h2 {
+      margin: 0;
+      font-size: var(--text-tagline);
+      font-weight: var(--font-weight-heavy);
+      line-height: var(--leading-tight);
+    }
+    p {
+      margin: var(--spacing-1) 0 var(--spacing-3);
+    }
+  }
+  /* The camera's name would cover its buttons: under the bar's two rows instead. */
+  .flight-hud:has(.lost-box) .camera-note {
+    top: calc(var(--touch) * 2 + var(--spacing-12));
+    bottom: auto;
+  }
+  .lost-ways {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--spacing-2) var(--spacing-3);
   }
   /* On the way through the heliopause (feature 011, D-151): low in the middle, clear of a phone's Boost
      button and of the prompts; nothing else shows there past the edge. */

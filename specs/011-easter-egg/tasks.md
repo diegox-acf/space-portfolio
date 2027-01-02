@@ -54,7 +54,7 @@
 - [X] T025 [US1] Reviews in parallel (TypeScript, React), fixes, all unit and component tests, commit
 - [X] T026 [US1] Compare the sizes with T001: hero files + < 1 KB, every plain page + < 0.5 KB (FR-025). Move code to the system's files if needed
 - [X] T027 [US1] Look at it: lamp in all three cameras, passage, planet, card, corner and autopilot entry, laptop and phone, against the study and T001
-- [ ] T028 [US1] **Gate: Diego on the preview** (pushed with Diego's OK), laptop and phone: first the search with only the probe's hint (SC-008), then the lamp under each camera, the feel of the edge, the planet and the card, the time from Earth (SC-002). Changes before phase 4
+- [X] T028 [US1] **Gate: Diego on the preview** (pushed with Diego's OK), laptop and phone: first the search with only the probe's hint (SC-008), then the lamp under each camera, the feel of the edge, the planet and the card, the time from Earth (SC-002). Changes before phase 4
 
 **Checkpoint**: the easter egg works, by flight.
 
@@ -63,16 +63,16 @@
 **Goal**: a wrong address shows the planet, plain and in 3D, with a way home.
 **Independent test**: quickstart 11 to 15 and 17.
 
-- [ ] T029 [US2] Write failing tests in `tests/unit/journey-store.test.ts` and `tests/unit/autopilot.test.ts`, then `printLost`, `flyHome` and the target `home` in `src/state/journey-store.ts` and `src/universe/logic/autopilot.ts` (data-model.md `Journey.autopilot.target`, `Journey.outside`): ends beside Earth in free flight; while lost the planet can't be landed on by flying up to it (FR-021)
-- [ ] T030 [US2] Write failing tests in `tests/unit/finalize-export.test.ts`, then the page as a route: `app/lost/page.tsx`, saved as `404.html` by `scripts/finalize-export.ts` (contracts/not-found.md › The export); `app/not-found.tsx` shows the same component
-- [ ] T031 [US2] **First of the browser tests**, `tests/e2e/not-found.spec.ts`: from a wrong address, a link and then Back never reload the document, and neither does the address replaced by `/system` first (research R8). It must pass before T033
-- [ ] T032 [US2] The poster (N1) in `src/ui/lost-page.tsx` with its styles in `app/globals.css`: the words, the links, the planet from `src/ui/planet-404.tsx` cut off by the page, the whole flag under the header, `data-lost` on the frame. Tests first in `tests/component/lost-page.test.tsx`
-- [ ] T033 [US2] Write failing tests in `tests/unit/start-decision.test.ts`, `tests/component/universe-gate.test.tsx` and `tests/component/enter-universe.test.tsx`, then N1 to N5: `src/state/start-decision.ts`, `src/plain/universe-gate.tsx`, `src/plain/enter-universe.tsx` and the print-in in `src/universe/universe.tsx`; a page of this site as the referrer stays plain
-- [ ] T034 [US2] Write failing tests in `tests/component/lost-box.test.tsx`, then `src/universe/system/hud/lost-box.tsx`, used by `hud.tsx` in the same folder (contracts/not-found.md › The scene): the box, Esc with nothing open, the announcement, no prompt and no label, the box again after steering away
-- [ ] T035 [US2] Write failing tests in `tests/unit/address.test.ts`, then N6 to N12 in `src/universe/logic/address.ts` and `src/universe/address.ts`: the wrong address is replaced once, a landing adds one entry, Back to it parks the flight
-- [ ] T036 [US2] Quickstart 11 to 15 and 17 in `tests/e2e/not-found.spec.ts`, laptop and phone: ten made-up addresses with and without scripting (SC-005), axe on the page and the scene, 400 % zoom; then run `tests/e2e/{pages,a11y,security,seo,arrive,switching,failure,flight-routes}.spec.ts`, where `/nope` stays plain today, and fix what broke
-- [ ] T037 [US2] Look at the page and the scene, laptop and phone, also with wide fonts, against the study and T001; measure the page's largest text on a slowed phone (SC-006)
-- [ ] T038 [US2] Reviews in parallel (TypeScript, React), fixes, all unit and component tests, commit
+- [X] T029 [US2] Write failing tests in `tests/unit/journey-store.test.ts` and `tests/unit/autopilot.test.ts`, then `printLost`, `flyHome` and the target `home` in `src/state/journey-store.ts` and `src/universe/logic/autopilot.ts` (data-model.md `Journey.autopilot.target`, `Journey.outside`): ends beside Earth in free flight; while lost the planet can't be landed on by flying up to it (FR-021)
+- [X] T030 [US2] Write failing tests in `tests/unit/finalize-export.test.ts`, then the page as a route: `app/lost/page.tsx`, saved as `404.html` by `scripts/finalize-export.ts` (contracts/not-found.md › The export); `app/not-found.tsx` shows the same component
+- [X] T031 [US2] **First of the browser tests**, `tests/e2e/not-found.spec.ts`: from a wrong address, a link and then Back never reload the document, and neither does the address replaced by `/system` first (research R8). It must pass before T033
+- [X] T032 [US2] The poster (N1) in `src/ui/lost-page.tsx` with its styles in `app/globals.css`: the words, the links, the planet from `src/ui/planet-404.tsx` cut off by the page, the whole flag under the header, `data-lost` on the frame. Tests first in `tests/component/lost-page.test.tsx`
+- [X] T033 [US2] Write failing tests in `tests/unit/start-decision.test.ts`, `tests/component/universe-gate.test.tsx` and `tests/component/enter-universe.test.tsx`, then N1 to N5: `src/state/start-decision.ts`, `src/plain/universe-gate.tsx`, `src/plain/enter-universe.tsx` and the print-in in `src/universe/universe.tsx`; a page of this site as the referrer stays plain
+- [X] T034 [US2] Write failing tests in `tests/component/lost-box.test.tsx`, then `src/universe/system/hud/lost-box.tsx`, used by `hud.tsx` in the same folder (contracts/not-found.md › The scene): the box, Esc with nothing open, the announcement, no prompt and no label, the box again after steering away
+- [X] T035 [US2] Write failing tests in `tests/unit/address.test.ts`, then N6 to N12 in `src/universe/logic/address.ts` and `src/universe/address.ts`: the wrong address is replaced once, a landing adds one entry, Back to it parks the flight
+- [X] T036 [US2] Quickstart 11 to 15 and 17 in `tests/e2e/not-found.spec.ts`, laptop and phone: ten made-up addresses with and without scripting (SC-005), axe on the page and the scene, 400 % zoom; then run `tests/e2e/{pages,a11y,security,seo,arrive,switching,failure,flight-routes}.spec.ts`, where `/nope` stays plain today, and fix what broke
+- [X] T037 [US2] Look at the page and the scene, laptop and phone, also with wide fonts, against the study and T001; measure the page's largest text on a slowed phone (SC-006)
+- [X] T038 [US2] Reviews in parallel (TypeScript, React), fixes, all unit and component tests, commit
 - [ ] T039 [US2] **Gate: Diego looks at the poster and the scene on the preview** (pushed with Diego's OK), and flies home
 
 **Checkpoint**: every wrong address leads somewhere.

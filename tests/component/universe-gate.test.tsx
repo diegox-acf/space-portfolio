@@ -345,6 +345,46 @@ describe('arriving by address', () => {
     expect(load).not.toHaveBeenCalled()
   })
 
+  // Feature 011, not-found.md N1 to N3: the page of a wrong address carries a mark.
+  describe('at a wrong address', () => {
+    const openLost = (referrer = '') => {
+      vi.spyOn(document, 'referrer', 'get').mockReturnValue(referrer)
+      at('/projects/nope', 'plain')
+      render(
+        <>
+          <main data-lost="" />
+          <UniverseGate places={places} check={device()} load={load} />
+        </>,
+      )
+    }
+    afterEach(() => vi.restoreAllMocks())
+
+    test('it arrives like a place, with the System behind the page (N1)', async () => {
+      openLost('https://search.example/')
+      await waitFor(() => expect(layer()).not.toBeNull())
+      expect(state()).toMatchObject({
+        arrival: { path: '/projects/nope', by: 'address' },
+        view: 'plain',
+      })
+      expect(load).toHaveBeenCalledWith(expect.objectContaining({ arriving: true }))
+      expect(layer()).toHaveAttribute('data-scene', 'system')
+    })
+
+    test('followed from a page of this site: plain, with the offer (N3)', async () => {
+      openLost(`${window.location.origin}/about`)
+      await waitFor(() => expect(state().canEnter).toBe(true))
+      expect(state()).toMatchObject({ universe: 'off', arrival: null })
+      expect(load).not.toHaveBeenCalled()
+    })
+
+    test('plain view remembered: nothing is asked for (N2)', async () => {
+      localStorage.setItem(VIEW_KEY, 'plain')
+      openLost()
+      await waitFor(() => expect(state().canEnter).toBe(true))
+      expect(load).not.toHaveBeenCalled()
+    })
+  })
+
   test('asked for with the button, a scroll does not stop it', async () => {
     html.setAttribute('data-touched', '')
     open('/about')
