@@ -17,6 +17,7 @@ With `v` the speed as a share of the top speed with Boost, `go = v^0.7`, and `b`
 | EN1 | Heard while the ship flies, by hand, by autopilot and on its way out of the pull |
 | EN2 | Silent at rest, on landing, at a place, under the terminal, in a trip, when muted, in a hidden tab, on a plain page |
 | EN3 | It never starts the sound: the first press rule stays (D-165) |
+| EN3a | Lifting the finger from the joystick or the Boost button counts as a first press, like a hold on the sky; neither makes the stamp's sound |
 | EN4 | Without the sound file, or after a failure, nothing else changes |
 | EN5 | Chords, engine and effects together stay under today's limit |
 

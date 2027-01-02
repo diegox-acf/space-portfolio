@@ -11,7 +11,7 @@
 | FL3 | The ship turns to the knob's direction on the screen: up is away from the viewer. From above that is north, behind the ship it is straight ahead |
 | FL4 | Thrust and top speed are the share it is pushed; while the ship is more than 1.4 rad off, 30 % thrust |
 | FL5 | Lifted: the knob springs back (reduced motion: is back), the ship coasts |
-| FL6 | The first touch ends an autopilot flight and the hint |
+| FL6 | Any touch of it ends the hint; only a push out of the dead zone ends an autopilot flight |
 | FL7 | `aria-hidden`: a screen reader flies with Autopilot, which does all of it |
 
 ## Boost, Land, tap

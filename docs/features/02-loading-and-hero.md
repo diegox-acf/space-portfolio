@@ -79,7 +79,7 @@ The first impression: a loading screen with the mission patch, then the Observat
 - [ ] 60 fps on a typical laptop, 30+ fps on a mid-range phone, with the device tier applied.
 - [ ] Screen readers announce the full name, the tagline and the three actions; the canvas is hidden from assistive tech.
 - [ ] The tagline's phrase is erased and the next one typed after 3 s whole, on its own line under "Software developer" ([D-070](../decisions.md)); it stays on the first phrase with reduced motion and in plain view; screen readers hear every phrase once and never a flip ([D-065](../decisions.md)). The About section shows every phrase, also with JavaScript off ([D-066](../decisions.md)), and the swap from the still line to the board moves nothing.
-- [ ] Launch, Terminal and plain view are reachable by keyboard in that order.
+- [ ] Launch, Terminal and plain view are reachable by keyboard in that order; from feature 13 on, the last two in the menu ([D-171](../decisions.md)).
 - [ ] Switching works both ways with S3, the choice survives a reload, and the change is announced to screen readers.
 - [ ] With plain view remembered, no universe code is downloaded (checked in a test).
 - [ ] A crash or a lost WebGL context (forced in a test) shows the plain page, the notice and "try again"; the URL stays the same.

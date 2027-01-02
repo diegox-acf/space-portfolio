@@ -69,7 +69,7 @@ Key `sp:keys`, value `closed`; no key means open. Blocked storage: for the visit
 
 ## Handover (change to `src/state/pointer-store.ts`)
 
-`from?: number`: the height, in px from the top, above which the rocket may be seen in the beginning. Only a tapped button sets it.
+`above?: number`: the height, in px from the top, above which the rocket may be seen in the beginning. Only a tapped button sets it.
 
 ## Tokens
 
@@ -77,6 +77,7 @@ Key `sp:keys`, value `closed`; no key means open. Blocked storage: for the visit
 |---|---|---|
 | `layout.json` | `stick.ring`, `knob`, `side` | 124, 56, 18 px |
 | | `thumb.size`, `side`, `bottom`, `gap` | 76, 16, 18, 12 px |
+| | `width.menu` | 300 px |
 | `motion.json` | `knob.reach`, `dead` | 42 px, 0.14 |
 | | `trap.out`: `accel`, `top`, `floor`, `turn`, `past` | 60, 24, 0.3, 9, 2 |
 | | `planet404.aim` | 0.358 rad (was 0.1) |

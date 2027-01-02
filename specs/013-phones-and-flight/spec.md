@@ -284,11 +284,11 @@ A tap on Launch, and a rocket rises out of the button, climbs through the stars 
 
 - **FR-019**: While the ship falls, a new press of Boost (key or button) MUST turn it round and bring it out of the pull within two seconds, without being held, from anywhere until the iris begins to close. Then the visitor has the ship.
 - **FR-020**: A Boost held since before the pull began MUST NOT count. The warning MUST say "Press Boost to break free", and it MUST be announced.
-- **FR-021**: Near the lamp, a course within 20° of it MUST count toward the three seconds, and the ship MUST be turned gently toward the lamp while it does. Steering away MUST win at once. The distance, the darkness, the rhythm, the three seconds and the single hint MUST NOT change.
+- **FR-021**: Near the lamp, a course within 20° of it MUST count toward the three seconds, and the ship MUST be turned gently toward the lamp while it does. Steering away MUST win at once. After the edge has turned the ship back, the closer aim of before MUST apply until the visitor steers ([D-182](../../docs/decisions.md)). The distance, the darkness, the rhythm, the three seconds and the single hint MUST NOT change.
 
 **The pause switch**
 
-- **FR-022**: With "Pause moving details" on, nothing on the three screens may move by itself: the name loop, the typed line and its cursor, the black hole's disk, the idle drift on phones, planets, craft, asteroids and the comet, blinking lights, the drifting words, the twinkling. The name MUST stand whole, with one whole phrase under it.
+- **FR-022**: With "Pause moving details" on, nothing on the three screens may move by itself: the name loop, the typed line and its cursor, the black hole's disk, the idle drift on phones, planets, craft, asteroids and the comet, blinking lights, the drifting words, the twinkling and the stars' real turn, which catches up when the visitor turns the sky or ends the pause ([D-183](../../docs/decisions.md)). The name MUST stand whole, with one whole phrase under it.
 - **FR-023**: What the visitor causes MUST move as before. Planet 404's lamp MUST stay lit inside its dotted ring.
 - **FR-024**: The switch MUST act at once, also with a card open, be remembered on the device only, and let everything go on without a jump when it is turned off.
 
@@ -300,7 +300,7 @@ A tap on Launch, and a rocket rises out of the button, climbs through the stars 
 
 **The engine and the rocket**
 
-- **FR-028**: With sound on, the ship's engine MUST be heard in flight (N1): made in code, following the speed, stronger with Boost, silent at rest. It MUST fade out under the terminal, on landing, when muted and in a hidden tab, and MUST NOT start before the visitor's first press.
+- **FR-028**: With sound on, the ship's engine MUST be heard in flight (N1): made in code, following the speed, stronger with Boost, silent at rest. It MUST fade out under the terminal, on landing, when muted and in a hidden tab, and MUST NOT start before the visitor's first press. The joystick and Boost count as one.
 - **FR-029**: On a phone a tap on Launch MUST let the rocket rise from the button, lead through the warp and become the ship without a jump. By keyboard and with reduced motion the launch MUST stay as it is. A tap during the warp still skips it.
 
 **Everyone**

@@ -16,5 +16,5 @@
 
 - **Planet 404's lamp**: lit, in its dotted ring, as with reduced motion.
 - **The name's sounds**: none while it stands still.
-- **The star on buttons** circles only under a pointer, so it stays as it is.
+- **The star on buttons and the ship cursor's ring** turn only under a pointer, so they stay as they are.
 - **Terminal and plain pages**: not part of it.

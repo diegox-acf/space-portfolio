@@ -15,7 +15,7 @@ The entries and their order are the table in [FR-003](../spec.md). Looks: the st
 | # | Rule |
 |---|---|
 | ME4 | A region named "Menu", right after the button in the page's order. Title "Menu" and a close button on a phone, neither on a laptop |
-| ME5 | Below the laptop breakpoint a sheet, 10 px from the edges, sliding up; above it a panel under the button, 300 px wide. With reduced motion both are simply there |
+| ME5 | Below the laptop breakpoint a sheet with the margins of the autopilot's, sliding up; above it a panel under the button, `width.menu` wide. With reduced motion both are simply there |
 | ME6 | It scrolls inside itself and never covers the bar. At 400 % zoom every entry can be reached |
 | ME7 | The focus goes to its first entry. Tab past the last entry leaves it, and it stays open |
 | ME8 | Camera, arrows and switches leave it open. Terminal, Plain view and the links close it first, then do what the old buttons did |

@@ -41,6 +41,10 @@ Source of truth: `tokens/motion.json` (feature 01), exported to CSS custom prope
 
 **Buttons** — hover: the next ink slides in from the left (`ink`, `slide`; [D-170](../decisions.md)) and the ✦ goes round the button like a moon, once in 3 s ([D-167](../decisions.md)); only with a mouse. Press: the button drops onto its hard offset shadow (stamp).
 
+**The menu** ([D-171](../decisions.md)) — on a phone the sheet slides up from the bottom, on a laptop the panel comes down a little from its button (260 ms, `slide`). It closes at once. Reduced motion: it is simply there.
+
+**The joystick** ([D-173](../decisions.md)) — the knob is exactly under the finger; let go, it springs back to the middle (`hover`, `arrive`). Reduced motion: it is back at once.
+
 **Links** — ink-draw underline (draws left to right on hover, `hover` duration).
 
 **Focus** — a thin `sun` line on a solid `ink` band, offset 3 px, so it shows on navy and on cream ([D-046](../decisions.md), [D-168](../decisions.md)); four corner marks where the whole screen has the focus. Never removed, never animated away.
@@ -58,6 +62,7 @@ Source of truth: `tokens/motion.json` (feature 01), exported to CSS custom prope
 | **S3 poster swap** | Plain view ⇄ universe | One poster slides off as the other slides in |
 | **S4 halftone print-in** | Arrival from a shared link | The scene prints in over the page as growing halftone dots (1 s); the page shows between the dots until they join ([D-096](../decisions.md)) |
 | **S5 turn round** | Observatory ⇄ tonight's sky | The black hole and the name slide out on the left while the real sky comes in from the right; the hill with the observatory stays in place, and the depth effect fades out: in the sky it is off ([D-145](../decisions.md)). 1.3 s in, 1.04 s back. Reduced motion: a 250 ms crossfade ([D-140](../decisions.md)) |
+| **Breaking free** | Boost during the fall | The ship swings round and climbs straight out of the pull, 1.4 s at most, and springs back to its own shape ([D-175](../decisions.md)). Reduced motion: the same way out, without the stretch |
 | **Passing the edge** | Out to Planet 404 | While the ship flies at the lamp for 3 s, the stars stretch into short lines, like a small launch; then the edge is behind it ([D-151](../decisions.md)) |
 
 **Landing** ([D-087](../decisions.md), [D-095](../decisions.md)) — the camera swoops in for 2.2 s and the card opens at 72% of it; take-off reverses it in 1.3 s. Timetable in the `landing` and `framing` tokens, stepped by the frame driver.
