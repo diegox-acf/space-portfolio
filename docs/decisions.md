@@ -1124,3 +1124,24 @@ Study pages referenced below live in [explorations/](explorations/).
 
 **D-179 · On a phone the rocket rises from the Launch button** · 2027-01-02 · Diego, testing the whole site; changes D-132
 - **Decided:** a tap on Launch lets the rocket rise out of the button. It leads the way through the stars and becomes the ship, as on a laptop. By keyboard and with reduced motion the launch stays as it was.
+
+**D-180 · A card is no longer the only thing on the page** · 2027-01-02 · Approved by Diego with the plan of feature 13; adds to D-171
+- **Decided:** an open card is still a dialog, but without `aria-modal`. Tab goes from its last control to the menu button, through the open menu, and back to the card's first. Everything else behind the card stays unreachable.
+- **Why:** `aria-modal` tells a screen reader that nothing outside the card exists, and the pause switch (D-178) is in the menu.
+- **Rejected:** a second menu button inside every card.
+
+**D-181 · A section address is plain for now** · 2027-01-02 · Approved by Diego with the plan of feature 13; details of D-172
+- **Decided:** opening or following an address like `/#projects` shows the plain page and unloads the universe. Nothing is remembered, as with "continue in plain view" (D-058). A paused flight is over then; "Enter the universe" starts at the landing page.
+- **Rejected:** keeping the universe loaded behind the plain page, which needs a third state between the two views.
+
+**D-182 · The way to Planet 404 in numbers** · 2027-01-02 · Approved by Diego with the plan of feature 13; details of D-176
+- **Decided:** the count starts within 20.5° of the lamp and goes on within 30°. While it runs, the ship leans toward the lamp by at most 0.5 rad a second, unless the visitor turns the other way. A ship that the edge has turned back needs the old aim of 5.7° (0.1 rad) until somebody steers.
+- **Tried** against the real flight code: 30 of 30 courses 20° off got through, 0 of 30 at 25°. Flying outward in 36 directions with nobody steering for 40 seconds (without Boost), 7 got through without the last rule and 4 with it; three of those are the lamp's direction and its two neighbours.
+
+**D-183 · The pause also holds the real sky** · 2027-01-02 · Approved by Diego with the plan of feature 13; details of D-178
+- **Decided:** what moves by itself runs on a second clock that waits while the switch is on, so everything goes on where it stood. The stars' real turn, a quarter of a degree a minute, waits too, and catches up in the first frame in which the visitor turns the sky or ends the pause.
+- **Rejected:** using reduced motion for it, which also stops what the visitor causes and lets the planets move on.
+
+**D-184 · One size limit for the hero's files** · 2027-01-02 · Approved by Diego with the plan of feature 13; replaces the growth allowances for the hero's files in D-136, D-148 and the plan of feature 09
+- **Decided:** at most 280 KB (Brotli), for features 13 and 14 together, checked by `pnpm check:size`. Measured 2027-01-02: 268.5 KB. Feature 13 uses at most 7 KB.
+- **Why:** every feature had an allowance of its own, and 0.02 KB were left. The budget of 1 MB stays.

@@ -45,11 +45,11 @@ The picked looks are in [space-phone-study.html](../explorations/space-phone-stu
 | Map, Colophon (small links) | yes | – | – |
 
 - The `···` Settings menu and its sound switch go: the speaker is always beside the menu. Every key keeps working.
-- With a card open the menu opens above the card, and the keyboard reaches it too: Tab goes on from the card to the menu button, and closing the menu leads back. Its Camera is switched off there.
+- With a card open the menu opens above the card, and the keyboard reaches it too: Tab goes on from the card to the menu button, and closing the menu leads back ([D-180](../decisions.md)). Its Camera is switched off there.
 
 **The landing page is only the picture** ([D-172](../decisions.md))
 - In the 3D view the text sections below the hero and the footer are gone. Plain view keeps all of it, and so do search engines and visitors without JavaScript.
-- An address with a section (`/#projects`, and `/projects`, `/experiments` and `/extras`, which lead there) opens the plain home page at that section, without changing the remembered view.
+- An address with a section (`/#projects`, and `/projects`, `/experiments` and `/extras`, which lead there) opens the plain home page at that section, without changing the remembered view. The universe is unloaded then, so a paused flight is over ([D-181](../decisions.md)).
 
 **The joystick** ([D-173](../decisions.md))
 - Where the main pointer is a finger: a ring with a round knob at the bottom left, always in the same place (J1). Boost is at the bottom right, held; Land appears above it near a place, with the place's name (B1). Autopilot stays at the top beside the patch (A1).
@@ -66,7 +66,7 @@ The picked looks are in [space-phone-study.html](../explorations/space-phone-stu
 - A Boost that was already held when the pull began doesn't count: let go and press again. So whoever rushes in still sees the fall.
 
 **The way to Planet 404** ([D-176](../decisions.md))
-- Flying within **20°** of the lamp now counts, and the ship is turned gently toward it, so the three seconds are easy to keep. Steering away always wins.
+- Flying within **20°** of the lamp now counts, and the ship is turned gently toward it, so the three seconds are easy to keep. Steering away always wins. After the edge has turned the ship back, it needs a closer aim until somebody steers, so nobody gets through by bouncing ([D-182](../decisions.md)).
 - Everything else stays: the distance, the dark, the 4 · 0 · 4, the single hint.
 
 **The engine** ([D-177](../decisions.md))
@@ -74,6 +74,7 @@ The picked looks are in [space-phone-study.html](../explorations/space-phone-stu
 
 **Pause moving details** ([D-178](../decisions.md))
 - Everything that moves by itself stands still: the name being eaten (it stands whole), the typed line (one whole phrase), the black hole's disk, planets and craft, the comet, the drifting words, the twinkling stars. What the visitor causes still moves: flying, landing, turning the sky, opening a card. Planet 404's lamp stays lit in its dotted ring, as with reduced motion, so it can still be found.
+- The stars' real movement waits too, and catches up when the visitor turns the sky ([D-183](../decisions.md)).
 - It is remembered on the device, and it can be switched with a card open too.
 
 **The rocket on a phone** ([D-179](../decisions.md))
@@ -106,4 +107,4 @@ The loading page, smooth planets, an icy comet and star names (feature 14). A jo
 
 ## Open questions
 
-None left. Answered in [D-171](../decisions.md) to [D-179](../decisions.md).
+None left. Answered in [D-171](../decisions.md) to [D-184](../decisions.md).

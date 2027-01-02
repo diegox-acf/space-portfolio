@@ -24,7 +24,7 @@ On the home page in universe mode, the Observatory hero is the whole page; the s
 
 | Route | Plain page | Universe |
 |---|---|---|
-| `/` | Home with all sections | Observatory hero only ([D-172](../decisions.md)); with a section in the address, the plain page |
+| `/` | Home with all sections | Observatory hero only ([D-172](../decisions.md)); with a section in the address, the plain page, and the universe is unloaded ([D-181](../decisions.md)) |
 | `/system` | Map as a list | Free flight, no card |
 | `/sky` | What is up tonight, as text | Tonight's sky, on its own screen ([D-138](../decisions.md)) |
 | `/about` | About | Landed on the sun |
@@ -69,7 +69,7 @@ terminal is an overlay flag, not a state
 
 Hot per-frame data (ship transform, pointer) lives in refs or transient store reads, never in React state.
 
-**One stage driver ([D-080](../decisions.md)):** the universe component owns the canvas's only frame loop. The mounted scene registers its frame; the driver also draws the warp, then calls `advance()`. The HUD (React DOM) renders outside the `aria-hidden` layer ([D-082](../decisions.md)).
+**One stage driver ([D-080](../decisions.md)):** the universe component owns the canvas's only frame loop. The mounted scene registers its frame; the driver also draws the warp, then calls `advance()`. The HUD (React DOM) renders outside the `aria-hidden` layer ([D-082](../decisions.md)). From feature 13 on, what moves by itself counts on a second clock, which waits while "Pause moving details" is on ([D-183](../decisions.md)).
 
 ## URL ⇄ world sync
 

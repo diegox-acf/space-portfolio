@@ -16,7 +16,7 @@
 ## Behaviour
 
 **Finding it**
-- Planet 404 is a long flight beyond the soft boundary of the system (feature 03; past the Kuiper belt, in the direction where Planet Nine is predicted, [D-153](../decisions.md), [D-159](../decisions.md)): about 8 seconds through the dark, after the lamp. Normally the boundary turns the ship back; flying straight at a **small orange lamp** at the edge for three seconds, from inside and under power, lets the ship through: the stars stretch, "leaving the heliopause…" ([D-151](../decisions.md), [D-154](../decisions.md)). A course within 20° counts, and the ship is turned gently toward the lamp ([D-176](../decisions.md), feature 13).
+- Planet 404 is a long flight beyond the soft boundary of the system (feature 03; past the Kuiper belt, in the direction where Planet Nine is predicted, [D-153](../decisions.md), [D-159](../decisions.md)): about 8 seconds through the dark, after the lamp. Normally the boundary turns the ship back; flying straight at a **small orange lamp** at the edge for three seconds, from inside and under power, lets the ship through: the stars stretch, "leaving the heliopause…" ([D-151](../decisions.md), [D-154](../decisions.md)). A course within 20° counts, and the ship is turned gently toward the lamp ([D-176](../decisions.md), [D-182](../decisions.md), feature 13).
 - Hints, never instructions: one probe's card mentions "an odd signal beyond the heliopause"; the lamp blinks a slow pattern (`4-0-4`).
 - Not in the autopilot until it is found; never on the map page, in the sitemap or in plain `ls` ([D-155](../decisions.md)).
 
