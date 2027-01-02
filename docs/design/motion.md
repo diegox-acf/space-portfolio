@@ -41,6 +41,10 @@ Source of truth: `tokens/motion.json` (feature 01), exported to CSS custom prope
 
 **Buttons** — hover: the next ink slides in from the left (`ink`, `slide`; [D-170](../decisions.md)) and the ✦ goes round the button like a moon, once in 3 s ([D-167](../decisions.md)); only with a mouse. Press: the button drops onto its hard offset shadow (stamp).
 
+**The menu** ([D-171](../decisions.md)) — on a phone the sheet slides up from the bottom, on a laptop the panel comes down a little from its button (260 ms, `slide`). It closes at once. Reduced motion: it is simply there.
+
+**The joystick** ([D-173](../decisions.md)) — the knob is exactly under the finger; let go, it springs back to the middle (`hover`, `arrive`). Reduced motion: it is back at once.
+
 **Links** — ink-draw underline (draws left to right on hover, `hover` duration).
 
 **Focus** — a thin `sun` line on a solid `ink` band, offset 3 px, so it shows on navy and on cream ([D-046](../decisions.md), [D-168](../decisions.md)); four corner marks where the whole screen has the focus. Never removed, never animated away.
@@ -53,11 +57,12 @@ Source of truth: `tokens/motion.json` (feature 01), exported to CSS custom prope
 
 | Transition | Used for | Feel |
 |---|---|---|
-| **S1 warp** | Launch (reversed to return to the Observatory, 1.4 s) | A night wash rises while the camera tilts up, stars stretch into streaks, the rocket climbs away, a night flash fades on the ship near the sun. Drawn as in `space-flight-study.html`; timetable in the `warp` token ([D-082](../decisions.md), [D-160](../decisions.md)). Shorter, 2 s, for the trip to the black hole and back ([D-116](../decisions.md)). A click on Launch with the ship cursor on: the visitor's own rocket leaves the pointer, leads the way through the stars and is the ship on the other side ([D-132](../decisions.md)) |
+| **S1 warp** | Launch (reversed to return to the Observatory, 1.4 s) | A night wash rises while the camera tilts up, stars stretch into streaks, the rocket climbs away, a night flash fades on the ship near the sun. Drawn as in `space-flight-study.html`; timetable in the `warp` token ([D-082](../decisions.md), [D-160](../decisions.md)). Shorter, 2 s, for the trip to the black hole and back ([D-116](../decisions.md)). A click on Launch with the ship cursor on: the visitor's own rocket leaves the pointer, leads the way through the stars and is the ship on the other side ([D-132](../decisions.md)). A tap: it rises out of the Launch button ([D-179](../decisions.md)) |
 | **S2 iris** | Gravity trap into `/dev/null` | The ship stretches like the hero's letters, then a black circle closes on the black hole; "garbage-collected"; it opens beside Earth ([D-117](../decisions.md)) |
 | **S3 poster swap** | Plain view ⇄ universe | One poster slides off as the other slides in |
 | **S4 halftone print-in** | Arrival from a shared link | The scene prints in over the page as growing halftone dots (1 s); the page shows between the dots until they join ([D-096](../decisions.md)) |
 | **S5 turn round** | Observatory ⇄ tonight's sky | The black hole and the name slide out on the left while the real sky comes in from the right; the hill with the observatory stays in place, and the depth effect fades out: in the sky it is off ([D-145](../decisions.md)). 1.3 s in, 1.04 s back. Reduced motion: a 250 ms crossfade ([D-140](../decisions.md)) |
+| **Breaking free** | Boost during the fall | The ship swings round and climbs straight out of the pull, 1.4 s at most, and springs back to its own shape ([D-175](../decisions.md)). Reduced motion: the same way out, without the stretch |
 | **Passing the edge** | Out to Planet 404 | While the ship flies at the lamp for 3 s, the stars stretch into short lines, like a small launch; then the edge is behind it ([D-151](../decisions.md)) |
 
 **Landing** ([D-087](../decisions.md), [D-095](../decisions.md)) — the camera swoops in for 2.2 s and the card opens at 72% of it; take-off reverses it in 1.3 s. Timetable in the `landing` and `framing` tokens, stepped by the frame driver.
@@ -66,13 +71,15 @@ Source of truth: `tokens/motion.json` (feature 01), exported to CSS custom prope
 
 **The telescope** ([D-140](../decisions.md)) — while the visitor points at it or at its sign, or focuses the sign, the observatory lights up and the telescope's tube grows and shrinks a little from where it leaves the dome: 7% at most, 1.6 s for one breath. It settles when they leave. Reduced motion: it only lights up.
 
-**Looking around in the sky** — a drag follows the hand and glides on for a moment after it lets go; a press on an arrow button or key turns one step in 480 ms. The constellations' names are always there ([D-163](../decisions.md)). The brighter stars twinkle by 14 %. Reduced motion: each step is a jump, and nothing glides or twinkles.
+**Looking around in the sky** — a drag follows the hand and glides on for a moment after it lets go; a press on an arrow, in the menu or on the keyboard, turns one step in 480 ms. The constellations' names are always there ([D-163](../decisions.md)). The brighter stars twinkle by 14 %. Reduced motion: each step is a jump, and nothing glides or twinkles.
 
 **Terminal** — the console rises (`slide`, `open`), the world dims, the CRT powers on: dot → horizontal line → picture (750 ms, from 300 ms). Power-off reverses it in 400 ms, and the console sinks (`leave`). The boot log takes at most 4 s. These times are in `tokens/terminal.json`. Switch flicks on Enter. `plot`: the black hole's disk turns for six seconds ([D-102](../decisions.md)).
 
 **Hero name loop** — see [features/02-loading-and-hero.md](../features/02-loading-and-hero.md): 12 s loop, readable ≥ 1/3, spaghettification (the ✦ first), then the asteroid return ([D-055](../decisions.md)).
 
 **Tagline typewriter** ([D-065](../decisions.md), [D-070](../decisions.md)) — each phrase stays whole for 3 s, then is erased (28 ms a letter), a 180 ms pause, and the next one is typed (42 ms a letter plus up to 30 ms of random unevenness). The `sun` block cursor blinks once a second (`steps`, no fade).
+
+**Paused** ([D-178](../decisions.md)) — with "Pause moving details" on, all that moves by itself stands still: the name whole, one whole phrase, the disk, planets, comet, words and stars. What the visitor causes moves as always. It is not reduced motion: launches and landings keep their full movement.
 
 **Loading → hero** ([D-072](../decisions.md)) — at T–00 the patch stamps (`arrive`, `open`) and the loading screen fades out (`slide`, `open`); then the scene, the hero's buttons and the tagline fade in together (`slide`, `open`). The two never overlap.
 

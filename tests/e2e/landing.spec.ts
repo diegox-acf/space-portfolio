@@ -1,4 +1,6 @@
+import { knob } from './support/touch.ts'
 import type { Page } from '@playwright/test'
+import { menu, openMenu } from './support/menu.ts'
 import { destinations } from '../../src/lib/destinations.ts'
 import { motion } from '../../tokens/generated/tokens.ts'
 import { expect, flightHud, test } from './support/universe.ts'
@@ -167,30 +169,36 @@ test('steering an autopilot flight lands nothing (D-077)', async ({ page, isMobi
   await expect(page).toHaveURL(/\/system$/)
 })
 
-test('while landed: Autopilot and Camera wait, no Boost, prompt or hint, the bar out of the Tab order (D-097)', async ({
+test('while landed: Autopilot and Camera wait, no Boost, prompt or hint, the bar out of the Tab order but for the menu (D-097, D-180)', async ({
   page,
 }) => {
   test.slow()
   await flyPaused(page)
   await landAt(page, '/contact')
-  await expect(page.getByRole('button', { name: 'Autopilot', exact: true })).toBeDisabled()
-  await expect(page.getByRole('button', { name: /^Camera/ })).toBeDisabled()
+  // Behind the card nothing of the bar is there for a screen reader, so it is found by its class.
+  await expect(page.locator('.flight-autopilot')).toBeDisabled()
   for (const gone of ['.boost', '.land-prompt', '.flight-hint'])
     await expect(page.locator(gone)).toHaveCount(0)
   await expect(page.locator('.flight-labels')).toHaveCSS('visibility', 'hidden')
   const stops = await page
-    .locator('.flight-bar button:not([disabled]), #flight-area')
+    .locator('.flight-bar button:not([disabled], .menu-button), #flight-area')
     .evaluateAll((els) => els.map((el) => (el as HTMLElement).tabIndex))
   expect(new Set(stops)).toEqual(new Set([-1]))
-  // The flight's keys do nothing, and Tab stays in the card.
+  // The flight's keys do nothing, and Tab goes round through the card and the menu's button.
   await page.keyboard.press('c')
   await page.keyboard.press('f')
   await expect(flightHud(page)).toHaveAttribute('data-autopilot', 'closed')
   await expect(flightHud(page)).toHaveAttribute('data-camera', 'high')
   for (let i = 0; i < 6; i++) {
     await page.keyboard.press('Tab')
-    expect(await page.evaluate(() => !!document.activeElement?.closest('.land-card'))).toBe(true)
+    expect(
+      await page.evaluate(() => !!document.activeElement?.closest('.land-card, .menu-button')),
+    ).toBe(true)
   }
+  await openMenu(page)
+  await expect(menu(page).getByRole('button', { name: /^Camera/ })).toBeDisabled()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('#land-title')).toBeFocused()
   // A press on the sky beside the card keeps the focus in it.
   await page.mouse.click(20, 120)
   expect(await page.evaluate(() => !!document.activeElement?.closest('.land-card'))).toBe(true)
@@ -233,8 +241,7 @@ test('Next mission: straight from A to B; steering away on the way settles on /s
   await stepUntilAttr(page, 'data-target', c!.id)
   await page.clock.runFor(300)
   if (isMobile) {
-    const size = page.viewportSize()!
-    await touch.start([{ x: size.width / 2, y: size.height * 0.6 }])
+    await touch.start([await knob(page, 0, -1)])
     await page.clock.runFor(100)
     await touch.end()
   } else {

@@ -1,6 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
-import { motion } from '../../tokens/generated/tokens.ts'
 import { offCv } from '../../content/off-cv.ts'
 import { FOUND_KEY } from '../../src/state/found-404.ts'
 import { LAYOUT } from '../../src/universe/system/layout.ts'
@@ -12,6 +11,7 @@ import {
   landAt,
   pauseClock,
   stepUntilAttr,
+  unfoldAutopilot,
 } from './support/flight.ts'
 import { openHill, goIn, expectSky, skyHud } from './support/sky.ts'
 import {
@@ -25,7 +25,7 @@ import {
   terminal,
 } from './support/terminal.ts'
 import type { ThreeReader } from './support/three-hook.ts'
-import { createTouch } from './support/touch.ts'
+import { createTouch, knob } from './support/touch.ts'
 import {
   expect,
   flightHud,
@@ -284,28 +284,20 @@ test('the words fit a 320 px screen, as at 400 % zoom', async ({ page, three }) 
   await page.keyboard.up('w')
 })
 
-test('a finger held on the lamp (4)', async ({ page, three }, info) => {
+test('by joystick toward the lamp (4)', async ({ page, three }, info) => {
   test.skip(info.project.name !== 'phone', 'A finger')
   test.setTimeout(300_000)
   await besideTheProbe(page, three)
-  const { width, height } = page.viewportSize()!
-  // Where it is drawn: outside the picture, at its border, clear of the bar (D-154).
-  const lamp = async () => {
-    const { at } = (await three.seen('lamp-404'))!
-    const half = Math.tan((motion.cameras.fov * Math.PI) / 360) * -at.z
-    const [x, y] = [at.x / half / (width / height), at.y / half]
-    const over = Math.max(
-      Math.abs(x) / (1 - (72 * 2) / width),
-      Math.abs(y) / (1 - (128 * 2) / height),
-      1,
-    )
-    return { x: ((x / over + 1) / 2) * width, y: ((1 - y / over) / 2) * height }
+  // The view behind the ship: up is straight ahead, and a little to a side corrects.
+  const toward = async () => {
+    const off = (await headingOut(three)) - (await shipAt(three)).heading
+    const a = Math.atan2(Math.sin(off), Math.cos(off))
+    return knob(page, -Math.sin(a), -Math.cos(a))
   }
   const touch = await createTouch(page)
-  await touch.start([await lamp()])
-  await page.clock.runFor(400)
+  await touch.start([await toward()])
   await stepUntil(page, 'through', async () => {
-    await touch.move([await lamp()])
+    await touch.move([await toward()])
     return (await flightHud(page).getAttribute('data-outside')) === 'through'
   })
   await touch.end()
@@ -347,8 +339,7 @@ test.describe('once it is found', () => {
     await page.addInitScript((key) => localStorage.setItem(key, '1'), FOUND_KEY)
     await flyPaused(page)
     await expect(corner(page)).toBeVisible()
-    if ((await flightHud(page).getAttribute('data-autopilot')) === 'closed')
-      await page.getByRole('button', { name: 'Autopilot', exact: true }).click()
+    await unfoldAutopilot(page)
     await page.getByRole('menuitem', { name: 'Planet 404' }).click()
     await stepUntilAttr(page, 'data-journey', 'landed')
     await expect(flightHud(page)).toHaveAttribute('data-at', PLANET)

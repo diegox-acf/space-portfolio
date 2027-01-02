@@ -51,6 +51,17 @@ afterEach(() => {
 })
 
 describe('the button', () => {
+  test('in the sky’s strip it is an icon with the same name (feature 013, FR-009)', async () => {
+    render(<LocationButton place={madrid} round />)
+    expect(screen.getByRole('button', { name: 'use my location' })).toHaveClass('sky-locate')
+    expect(button().querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
+    await press()
+    expect(button()).toHaveAccessibleName('waiting for your browser')
+    await refuse(1)
+    expect(note()).toBeVisible()
+    expect(note()).not.toBeEmptyDOMElement()
+  })
+
   test('while the browser asks, it says so and keeps the focus', async () => {
     render(<LocationButton place={madrid} />)
     expect(button()).toHaveTextContent('use my location')

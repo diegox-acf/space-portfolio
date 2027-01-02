@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import type { Page, Response } from '@playwright/test'
 import { motion } from '../../tokens/generated/tokens.ts'
+import { choose } from './support/menu.ts'
 import {
   expect,
   isUniverseFile,
@@ -75,7 +76,7 @@ test('plain view from the hero: S3, "Plain view on", focus on the h1, remembered
   await page.goto('/')
   await waitForUniverse(page, 'ready')
   await watchSwap(page)
-  await page.locator('.hero-plain').click()
+  await choose(page, 'Plain view')
   await expect(page.locator('html')).toHaveAttribute('data-view', 'plain')
   await expect(announcer(page)).toHaveText('Plain view on')
   await expect(page.locator('#hero-name')).toBeFocused()
@@ -127,7 +128,7 @@ test('Terminal opens with no poster swap and writes nothing', async ({ page }) =
   await page.goto('/')
   await waitForUniverse(page, 'ready')
   await watchSwap(page)
-  await page.getByRole('button', { name: 'Terminal' }).click()
+  await choose(page, 'Terminal')
   await expect(page.getByRole('dialog', { name: 'Terminal' })).toBeVisible()
   await expect(page).toHaveURL(/\/$/)
   expect((await swap(page)).moved).toBe(false)
@@ -166,7 +167,7 @@ test('reduced motion: S3 is a 250 ms fade', async ({ page }) => {
   await page.goto('/')
   await waitForUniverse(page, 'ready')
   await watchSwap(page)
-  await page.locator('.hero-plain').click()
+  await choose(page, 'Plain view')
   await expect(page.locator('html')).toHaveAttribute('data-view', 'plain')
   await expect(announcer(page)).toHaveText('Plain view on')
   const seen = await swap(page)

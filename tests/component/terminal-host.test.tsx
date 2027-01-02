@@ -498,6 +498,19 @@ describe('where the focus returns', () => {
     expect(screen.getByRole('heading', { name: 'About' })).toHaveFocus()
   })
 
+  test('opened by the shortcut from an entry of the menu, which closes: its button gets it (feature 013)', async () => {
+    render(page())
+    const menu = document.body.appendChild(document.createElement('div'))
+    menu.innerHTML =
+      '<button class="menu-button"></button><div class="menu"><button></button></div>'
+    menu.querySelector<HTMLElement>('.menu button')!.focus()
+    await act(async () => void shortcut())
+    menu.querySelector('.menu')!.remove()
+    await close()
+    expect(menu.querySelector('.menu-button')).toHaveFocus()
+    menu.remove()
+  })
+
   test('nothing had it on a plain page: nothing gets it', async () => {
     render(page())
     await act(async () => at().toggle())

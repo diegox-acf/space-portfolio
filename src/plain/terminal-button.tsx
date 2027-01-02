@@ -1,7 +1,7 @@
 'use client'
 
-// `>_` (contracts/terminal-dom.md › Openers): in the header of every plain page, in the hero and in
-// the flight's bar, which draws its own.
+// `>_` (contracts/terminal-dom.md › Openers): in the header of every plain page. The screens of
+// the universe have it in their menu, which draws its own.
 import { terminalStore, useTerminal } from '../state/terminal-store.ts'
 import { Button } from '../ui/button.tsx'
 

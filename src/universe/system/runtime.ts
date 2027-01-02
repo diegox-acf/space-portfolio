@@ -2,6 +2,7 @@
 // scene steps it each frame, and the HUD (a separate React tree, outside the canvas) writes the
 // visitor's input into it. One per mounted System; `resetRuntime()` starts a fresh one.
 import type { KeyInput } from '../input/keys.ts'
+import type { Knob } from '../logic/knob.ts'
 import { createFlight, type FlightState } from '../logic/flight.ts'
 import type { LeavingView } from '../logic/heliopause.ts'
 import type { ShownLabel } from '../logic/label-place.ts'
@@ -17,9 +18,15 @@ export interface FlightRuntime {
   snaps: number
   /**
    * The visitor's controls, written by the HUD and merged into `flight.input` by the scene each
-   * frame: held keys, the point a hold steers toward (client coordinates), the Boost button.
+   * frame: held keys; the point a mouse's hold steers toward (client coordinates), never where the
+   * main pointer is a finger; the joystick's knob, null in its dead zone; the held Boost button.
    */
-  controls: { keys: KeyInput; steer: { x: number; y: number } | null; boost: boolean }
+  controls: {
+    keys: KeyInput
+    steer: { x: number; y: number } | null
+    knob: Knob | null
+    push: boolean
+  }
   /**
    * What is under a point in client coordinates (a press's), set by the scene: a destination's path,
    * or the id of a body that only has a note. A finger reaches a little further than a mouse.
@@ -46,7 +53,10 @@ function fresh(start: StartSpot = { x: 0, z: 0, heading: 0 }): FlightRuntime {
     flight: createFlight(start.x, start.z, start.heading),
     placed: [],
     snaps: 0,
-    controls: { keys: { thrust: 0, turn: 0, boost: false }, steer: null, boost: false },
+    controls: {
+      keys: { thrust: 0, turn: 0, boost: false },
+      ...{ steer: null, knob: null, push: false },
+    },
     pick: () => null,
     pointer: null,
     held: null,

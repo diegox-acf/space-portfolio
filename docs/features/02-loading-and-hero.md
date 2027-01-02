@@ -53,10 +53,10 @@ The first impression: a loading screen with the mission patch, then the Observat
 **Hero UI (DOM over the canvas)**
 - Full name line (`h1`, small caps above the wordmark), wordmark DIEGO✦ (accessible name "Diegox"), tagline ([D-050](../decisions.md)).
 - **The tagline turns** ([D-065](../decisions.md)): the lead "Software developer" stays, and the phrase on its own line under it ([D-067](../decisions.md)) is typed: each phrase stays whole for 3 s, then is erased and the next one typed in, with a `sun` block cursor ([D-070](../decisions.md)). Screen readers hear the lead and every phrase once; the board is hidden from them. Plain view shows the still line (the lead and the first phrase) in the hero, and the About section lists the lead and every phrase ([D-066](../decisions.md)).
-- **▶ Launch** (with the circling ✦ on hover, as every button), **>_ Terminal**, small **plain view** link. Until features 03 and 05 exist, Launch scrolls down to the Projects section below the hero ([D-057](../decisions.md)) and Terminal leads to the map page with S3, without changing the remembered choice ([D-056](../decisions.md)).
+- **▶ Launch** (with the circling ✦ on hover, as every button), **>_ Terminal**, small **plain view** link. Until features 03 and 05 exist, Launch scrolls down to the Projects section below the hero ([D-057](../decisions.md)) and Terminal leads to the map page with S3, without changing the remembered choice ([D-056](../decisions.md)). Feature 13 moves Terminal and plain view into the menu ([D-171](../decisions.md)).
 - **Continue flight** for returning visitors (feature 03 provides the target).
 - Drag to nudge the view (limited range). Looking around for real is what `/sky` is for ([D-138](../decisions.md)).
-- **The hero is the home page's first screen** ([D-057](../decisions.md)): scrolling down shows the same plain sections as plain view, and the footer, visible to everyone. The scene pauses once it is scrolled away.
+- **The hero is the home page's first screen** ([D-057](../decisions.md)): scrolling down shows the same plain sections as plain view, and the footer, visible to everyone. The scene pauses once it is scrolled away. Feature 13 takes them out of the 3D view: there the hero is the whole page ([D-172](../decisions.md)).
 
 **Switching between plain view and the universe**
 - From the universe: the **plain view** link. From plain pages: **Enter the universe** in the header. Both play the **S3 poster swap**.
@@ -79,7 +79,7 @@ The first impression: a loading screen with the mission patch, then the Observat
 - [ ] 60 fps on a typical laptop, 30+ fps on a mid-range phone, with the device tier applied.
 - [ ] Screen readers announce the full name, the tagline and the three actions; the canvas is hidden from assistive tech.
 - [ ] The tagline's phrase is erased and the next one typed after 3 s whole, on its own line under "Software developer" ([D-070](../decisions.md)); it stays on the first phrase with reduced motion and in plain view; screen readers hear every phrase once and never a flip ([D-065](../decisions.md)). The About section shows every phrase, also with JavaScript off ([D-066](../decisions.md)), and the swap from the still line to the board moves nothing.
-- [ ] Launch, Terminal and plain view are reachable by keyboard in that order.
+- [ ] Launch, Terminal and plain view are reachable by keyboard in that order; from feature 13 on, the last two in the menu ([D-171](../decisions.md)).
 - [ ] Switching works both ways with S3, the choice survives a reload, and the change is announced to screen readers.
 - [ ] With plain view remembered, no universe code is downloaded (checked in a test).
 - [ ] A crash or a lost WebGL context (forced in a test) shows the plain page, the notice and "try again"; the URL stays the same.

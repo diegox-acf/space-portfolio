@@ -248,6 +248,18 @@ describe('feature 02 motion tokens (data-model.md › New tokens, D-062)', () =>
     })
   })
 
+  test('the joystick, the thumb’s buttons, the menu and the way out of the pull (feature 013)', () => {
+    expect(motion.knob).toEqual({ reach: 42, dead: 0.14 })
+    expect(motion.trap.out).toEqual({ accel: 60, top: 24, floor: 0.3, turn: 9, past: 2 })
+    const { stick, thumb, width } = tokens.layout
+    expect(stick).toEqual({ ring: 124, knob: 56, side: 18 })
+    expect(thumb).toEqual({ size: 76, side: 16, bottom: 18, gap: 12 })
+    expect(width.menu).toBe(300)
+    const css = buildCss(tokens)
+    for (const line of ['--stick-ring: 124px;', '--thumb-size: 76px;', '--container-menu: 300px;'])
+      expect(css).toContain(line)
+  })
+
   test('the /dev/null groups hold the study’s values (feature 006, D-116, D-121)', () => {
     expect(motion.duration).toMatchObject({ trip: 2000, depart: 900, meal: 4000 })
     const { close, hold, open, calm, note } = motion.trap

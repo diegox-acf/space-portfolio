@@ -53,8 +53,8 @@ export function Hero() {
         <div className="sky-sign-slot" />
         <LoadingScreen />
       </section>
-      {/* Empty too: the universe's mute button, in the corner of the first screen (feature 010). */}
-      <div className="mute-slot" />
+      {/* Empty too: the universe's speaker and menu, in the corner of the first screen (feature 013). */}
+      <div className="corner-slot" />
     </>
   )
 }

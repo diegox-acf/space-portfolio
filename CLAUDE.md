@@ -27,7 +27,7 @@ Owner: Diego Adrian Charca Flores ("Diegox"). Solo project, built with Claude.
   - Reviewers **report only**; the main session makes the fixes. Tell every agent: pnpm only (some ECC prompts say `npx`/`npm`), and `docs/` is the source of truth.
   - At most two builder agents, only for `[P]` tasks in separate folders. Only one agent runs tests at a time. One feature at a time.
 - Spec Kit's CLI for this repo is pinned: `uvx --from specify-cli==1.5.1 specify …`. The global `specify` is an older version used by other projects: don't use or upgrade it here.
-- Status: features 01 (plain view and foundation), 02 (loading and Observatory hero), 03 (launch and flight), 04 (real solar system, landing and cards), 05 (terminal), 06 (`/dev/null`), 07 (`/now` comet), 08 (ship cursor), 09 (real-time sky, `/sky`), 10 (sound) and 11 (Planet 404) are approved by Diego and merged into `main` (PR #1, 2026-12-19; PR #3, 2026-12-22; PR #4, 2026-12-23; PR #5, 2026-12-25; PR #6, 2026-12-26; PR #9, 2026-12-26; PR #10, 2026-12-27; PR #11, 2026-12-28; PR #13, 2026-12-29; PR #14, 2026-12-31; PR #16, 2027-01-01). Next: feature 12 (launch).
+- Status: features 01 (plain view and foundation), 02 (loading and Observatory hero), 03 (launch and flight), 04 (real solar system, landing and cards), 05 (terminal), 06 (`/dev/null`), 07 (`/now` comet), 08 (ship cursor), 09 (real-time sky, `/sky`), 10 (sound) and 11 (Planet 404) are approved by Diego and merged into `main` (PR #1, 2026-12-19; PR #3, 2026-12-22; PR #4, 2026-12-23; PR #5, 2026-12-25; PR #6, 2026-12-26; PR #9, 2026-12-26; PR #10, 2026-12-27; PR #11, 2026-12-28; PR #13, 2026-12-29; PR #14, 2026-12-31; PR #16, 2027-01-01). The first two steps of the polish round (D-160 to D-170) are merged too (PR #18, PR #19, 2027-01-02). Now: feature 13 (phones and flight), then 14 (first impression and space), then 12 (launch).
 
 ## Stack (details and reasons: `docs/engineering/stack.md`)
 
@@ -50,7 +50,7 @@ Constraints that shape every change:
 | `pnpm test:e2e` | Playwright, laptop and phone, against `pnpm start` (`BASE_URL=…` points it at a deploy). Always name the specs to run: the full run happens on GitHub |
 | `pnpm lint`, `pnpm format`, `pnpm format:check`, `pnpm typecheck` | Code quality |
 | `pnpm check:content` | Checks `content/` (rules V1–V14, no phone numbers) and lists the placeholders |
-| `pnpm check:size` | Brotli size after a build: fails if a plain page's first load is over 150 KB, the hero over 1 MB, the terminal over 60 KB, the ship cursor over 8 KB, tonight's sky over 120 KB (its stars over 60 KB), sound over 10 KB, or a plain page loads 3D, terminal, ship cursor, sky or sound code up front |
+| `pnpm check:size` | Brotli size after a build: fails if a plain page's first load is over 150 KB, the hero over 1 MB or its files over 280 KB, the terminal over 60 KB, the ship cursor over 8 KB, tonight's sky over 120 KB (its stars over 60 KB), sound over 10 KB, or a plain page loads 3D, terminal, ship cursor, sky or sound code up front |
 | `pnpm tokens` | Regenerates `tokens/generated/` from `tokens/*.json` |
 | `pnpm sky:data` | Rebuilds the star list and the places in `src/sky/data/` from Wikidata and the time zone database. Only needed when those should change |
 

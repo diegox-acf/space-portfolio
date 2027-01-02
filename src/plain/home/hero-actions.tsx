@@ -1,9 +1,8 @@
 'use client'
 
-// The hero's actions (contracts/hero-dom.md; FR-018; D-056, D-057): ▶ Launch, Continue flight
-// (when a destination is remembered, FR-032), >_ Terminal and a small plain view link, in that
-// keyboard order. Launch starts the warp into the System once the universe is ready (feature 003);
-// Terminal opens the console over the hero (feature 005). None of them changes the remembered view.
+// The hero's actions (contracts/hero-dom.md; FR-018; D-056, D-057): ▶ Launch, and Continue flight when a
+// destination is remembered (FR-032). Launch starts the warp into the System once the universe is ready
+// (feature 003). Terminal and plain view are in the menu (feature 013, universe/menu).
 import { useSyncExternalStore, type MouseEvent } from 'react'
 import { Button } from '../../ui/button.tsx'
 import { readLast } from '../../state/journey-storage.ts'
@@ -11,8 +10,6 @@ import { journeyStore } from '../../state/journey-store.ts'
 import { modeStore } from '../../state/mode-store.ts'
 import { pointerStore } from '../../state/pointer-store.ts'
 import { reducedMotion } from '../motion-preference.ts'
-import { switchToPlain } from '../switch-view.ts'
-import { TerminalButton } from '../terminal-button.tsx'
 
 function launch({ detail }: MouseEvent) {
   // The warp (feature 003); reduced motion crossfades instead (motion.md › S1).
@@ -78,10 +75,6 @@ export function HeroActions({ paths }: { paths: readonly string[] }) {
           Continue flight
         </Button>
       )}
-      <TerminalButton />
-      <button type="button" className="hero-plain" onClick={() => void switchToPlain()}>
-        plain view
-      </button>
     </div>
   )
 }

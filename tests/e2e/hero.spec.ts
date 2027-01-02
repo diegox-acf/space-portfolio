@@ -3,6 +3,7 @@ import { inflateSync } from 'node:zlib'
 import type { Page } from '@playwright/test'
 import { profile, taglineFull, taglineLine, taglineSpoken } from '../../content/index.ts'
 import { layout, motion } from '../../tokens/generated/tokens.ts'
+import { choose } from './support/menu.ts'
 import { expect, settled, TEST_DATE, test, waitForUniverse } from './support/universe.ts'
 
 // US2: the Observatory hero and its name loop (FR-008 to FR-019, SC-003; contracts/hero-dom.md).
@@ -206,12 +207,11 @@ test.describe('the hero page', () => {
     const actions = page.locator('.hero-actions')
     for (const control of [
       actions.getByRole('button', { name: 'Launch' }),
-      actions.getByRole('button', { name: 'Terminal' }),
-      actions.getByRole('button', { name: 'plain view' }),
-      // The way in to the sky comes after them (feature 009).
+      // The way in to the sky comes after it (feature 009).
       page.getByRole('link', { name: /^Tonight’s sky over / }),
-      // The last one: mute (feature 010).
+      // The corner comes last: the speaker (feature 010) and the menu (feature 013).
       page.getByRole('button', { name: 'Mute' }),
+      page.getByRole('button', { name: 'Menu' }),
     ]) {
       await page.keyboard.press('Tab')
       await expect(control).toBeFocused()
@@ -245,7 +245,7 @@ test.describe('the hero page', () => {
     await expect(page.locator('.universe-layer')).toHaveAttribute('data-journey', /warping|flying/)
     await page.goto('/')
     await waitForUniverse(page, 'ready')
-    await page.getByRole('button', { name: 'Terminal' }).click()
+    await choose(page, 'Terminal')
     await expect(page.getByRole('dialog', { name: 'Terminal' })).toBeVisible()
     await expect(page).toHaveURL(/\/$/)
     await page.goto('/')

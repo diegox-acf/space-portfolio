@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test'
 import { stack } from '../../content/stack.ts'
+import { lookAround, menu, menuButton, openMenu } from './support/menu.ts'
 import {
   announcer,
   brightStars,
@@ -17,7 +18,6 @@ test.describe.configure({ timeout: 90_000 })
 test.use({ testDate: NIGHT, timezoneId: 'Europe/Madrid' })
 
 const ZONE = 'Europe/Madrid'
-const button = (page: Page, way: string) => page.getByRole('button', { name: `Look ${way}` })
 /** The brightest stars stand where the view says they are. */
 async function expectView(page: Page, view: { turn?: number; up?: number }) {
   const stars = brightStars(page, ZONE, NIGHT, 6, view)
@@ -45,22 +45,22 @@ test.describe('with reduced motion', () => {
     await expectView(page, {})
     const strip = await stripTop(page)
     const dome = await domeTop(page)
-    await button(page, 'right').click()
+    await lookAround(page, 'right')
     await expect(announcer(page)).toHaveText('Facing south-west, looking halfway up')
     await expectView(page, { turn: 30 })
-    for (let i = 0; i < 11; i++) await button(page, 'right').click()
+    await lookAround(page, 'right', 11)
     await expectView(page, { turn: 360 })
     expect(await domeTop(page)).toBe(dome)
 
-    await button(page, 'up').click()
+    await lookAround(page, 'up')
     await expectView(page, { up: 20 })
     expect(await domeTop(page)).toBeGreaterThan(dome + 50)
-    for (let i = 0; i < 4; i++) await button(page, 'up').click()
+    await lookAround(page, 'up', 4)
     await expect(announcer(page)).toHaveText('This is the top of the sky')
     await expect(page.locator('.sky-strip')).toHaveAttribute('data-raised', '')
     await expectView(page, { up: 90 })
     expect(await stripTop(page)).toBe(strip)
-    for (let i = 0; i < 5; i++) await button(page, 'down').click()
+    await lookAround(page, 'down', 5)
     await expect(page.locator('.sky-strip')).not.toHaveAttribute('data-raised')
     await expectView(page, {})
   })
@@ -72,22 +72,24 @@ test.describe('with reduced motion', () => {
     await expect(announcer(page)).toHaveText('Facing east, looking halfway up')
     await page.keyboard.press('ArrowUp')
     await expectView(page, { turn: -90, up: 20 })
-    // The buttons come after the bar and the sky.
-    for (const name of ['use my location', 'Look left', 'Look right', 'Look up', 'Look down']) {
-      await page.keyboard.press('Tab')
-      // The page under the sky has a location button too.
-      await expect(skyHud(page).getByRole('button', { name })).toBeFocused()
-    }
+    // The strip's button comes after the sky, and the page under it has one too.
     await page.keyboard.press('Tab')
-    const box = page.getByRole('checkbox', { name: 'Constellations' })
+    await expect(skyHud(page).getByRole('button', { name: 'use my location' })).toBeFocused()
+    await menuButton(page).focus()
+    await page.keyboard.press('Enter')
+    for (const way of ['left', 'right', 'up', 'down']) {
+      await expect(menu(page).getByRole('button', { name: `Look ${way}` })).toBeFocused()
+      await page.keyboard.press('Tab')
+    }
+    const box = page.getByRole('switch', { name: 'Constellations' })
     await expect(box).toBeFocused()
     await page.keyboard.press('Space')
     await expect(box).not.toBeChecked()
   })
 
   test('another window size keeps the direction', async ({ page, isMobile }) => {
-    await button(page, 'right').click()
-    await button(page, 'up').click()
+    await lookAround(page, 'right')
+    await lookAround(page, 'up')
     await expectView(page, { turn: 30, up: 20 })
     await page.setViewportSize(
       isMobile ? { width: 844, height: 390 } : { width: 1000, height: 700 },
@@ -156,7 +158,7 @@ test('a swipe turns the sky and glides on; two fingers don’t', async ({ page, 
   for (let x = 280; x >= 100; x -= 20) await touch('touchMove', [x, 300])
   // The compass is drawn again for every change of the direction, however small.
   const compass = () =>
-    page.locator('.sky-look canvas').evaluate((canvas) => (canvas as HTMLCanvasElement).toDataURL())
+    page.locator('.sky-compass').evaluate((canvas) => (canvas as HTMLCanvasElement).toDataURL())
   await touch('touchEnd')
   const letGo = await compass()
   await expect.poll(compass).not.toBe(letGo)
@@ -217,12 +219,13 @@ test('names show for as long as the lines do, also while nothing moves (D-163)',
   // Longer than they used to stay.
   await page.waitForTimeout(2500)
   expect(await inSight()).toContain('ORION')
-  await button(page, 'left').click()
+  await lookAround(page, 'left')
   await page.waitForTimeout(2500)
   expect((await inSight()).length).toBeGreaterThan(0)
 
-  const box = page.getByRole('checkbox', { name: 'Constellations' })
-  await box.locator('xpath=..').click()
+  await openMenu(page)
+  const box = page.getByRole('switch', { name: 'Constellations' })
+  await box.click()
   await expect(box).not.toBeChecked()
   await expect.poll(inSight).toEqual([])
 })
@@ -232,9 +235,10 @@ test('forced colours: the sky still covers the page under it', async ({ page }) 
   await openHill(page)
   await goIn(page)
   await expect(page.locator('.universe-scene')).toHaveCSS('background-image', /linear-gradient/)
-  for (const way of ['left', 'right', 'up', 'down'] as const)
-    await expect(button(page, way)).toBeVisible()
-  await expect(page.getByRole('checkbox', { name: 'Constellations' })).toBeChecked()
+  await openMenu(page)
+  for (const way of ['left', 'right', 'up', 'down'])
+    await expect(menu(page).getByRole('button', { name: `Look ${way}` })).toBeVisible()
+  await expect(page.getByRole('switch', { name: 'Constellations' })).toBeChecked()
 })
 
 // Quickstart 17: US4, SC-011. The words are taken from the canvas itself, with the browser's own font.
@@ -243,10 +247,12 @@ test('Skills: every tool once all the way round, and no label covers another', a
   await watchWords(page)
   await openHill(page)
   await goIn(page)
-  const box = (name: string) => page.getByRole('checkbox', { name })
-  await box('Skills').locator('xpath=..').click()
+  const box = (name: string) => page.getByRole('switch', { name })
+  await openMenu(page)
+  await box('Skills').click()
   await expect(box('Skills')).toBeChecked()
   await expect(box('Constellations')).not.toBeChecked()
+  await menuButton(page).click()
 
   const width = page.viewportSize()!.width
   // Free of the controls: between the bar's buttons and the strip.
@@ -278,7 +284,7 @@ test('Skills: every tool once all the way round, and no label covers another', a
     }
     for (const name of names)
       expect(words.filter(({ text }) => text === name).length).toBeLessThanOrEqual(1)
-    await button(page, 'right').click()
+    await lookAround(page, 'right')
     // The picture follows in the next frame.
     await page.evaluate(
       () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
@@ -288,9 +294,11 @@ test('Skills: every tool once all the way round, and no label covers another', a
   // No real figure is named while they show.
   expect(read).not.toContain('ORION')
 
-  await box('Constellations').locator('xpath=..').click()
+  await openMenu(page)
+  await box('Constellations').click()
   await expect(box('Skills')).not.toBeChecked()
+  await menuButton(page).click()
   // It is with the other switch, once the view moves.
-  await button(page, 'left').click()
+  await lookAround(page, 'left')
   await page.waitForFunction(() => window.drawn.some(({ text }) => text === 'ORION'))
 })

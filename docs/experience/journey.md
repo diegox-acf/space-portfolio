@@ -19,8 +19,8 @@ The path from first paint to reading content, with timings. Each step names the 
 - The black hole eats the name (spaghettification, the ✦ first), then a small **asteroid** with a comet trail flies in from the upper left and cracks open into the letters ([D-055](../decisions.md)). The name is readable about half of the loop.
 - Pointer movement shifts 6 depth layers (**parallax X1**). On phones, device tilt does the same.
 - A printed sign at the telescope leads to **tonight's sky** (feature 09, below).
-- Buttons: **▶ Launch**, **>_ Terminal**, and a small **plain view** link. Returning visitors also see **Continue flight**.
-- Below the hero, the home page's plain sections follow, so scrolling down reads everything ([D-057](../decisions.md)).
+- Buttons: **▶ Launch**, and **Continue flight** for returning visitors. The speaker and the **menu** are at the top right; the menu has the terminal, plain view, contact and the switches ([D-171](../decisions.md)).
+- The picture is the whole page. To read everything as text there is plain view ([D-172](../decisions.md)).
 
 ## 4 · Launch (≈3 s, skippable) · feature 03
 
@@ -30,9 +30,9 @@ The path from first paint to reading content, with timings. Each step names the 
 
 ## 5 · First flight · feature 03
 
-- A one-time controls hint: WASD/arrows on desktop, hold a finger on the sky to steer on phones ([D-074](../decisions.md)).
-- Three camera views, switched with the HUD camera button or `C`; the first flight starts in the high chase ([D-073](../decisions.md)).
-- The **autopilot menu** is open the first time, then folds into a corner button.
+- On a laptop a line of keys at the bottom left, until the visitor closes it ([D-174](../decisions.md)). On a phone a joystick, with a short hint the first time ([D-173](../decisions.md)).
+- Three camera views, switched in the menu or with `C`; the first flight starts in the high chase ([D-073](../decisions.md)).
+- The **autopilot menu** is open the first time on a laptop, then folds into its button. On a phone it starts closed ([D-173](../decisions.md)).
 - A dashed ring pulses around the newest mission so people know where to go.
 
 ## 6 · Landing and reading · feature 04
@@ -66,7 +66,7 @@ The path from first paint to reading content, with timings. Each step names the 
 
 ## Terminal at any time · feature 05
 
-- `>_`, in the hero, the HUD and every plain page's header, or Ctrl + backtick opens the console: it rises, the world dims, the CRT powers on. `ls` and `cd` look around, `cat` reads a place as text, and `open` flies there and lands ([D-100](../decisions.md), [D-103](../decisions.md)). `exit`, Esc or Back powers it off, and everything behind it is as it was ([D-104](../decisions.md)).
+- "Terminal" in the menu, `>_` in every plain page's header, or Ctrl + backtick opens the console: it rises, the world dims, the CRT powers on. `ls` and `cd` look around, `cat` reads a place as text, and `open` flies there and lands ([D-100](../decisions.md), [D-103](../decisions.md)). `exit`, Esc or Back powers it off, and everything behind it is as it was ([D-104](../decisions.md)).
 
 ## Fallbacks and preferences
 
@@ -84,10 +84,10 @@ The path from first paint to reading content, with timings. Each step names the 
 Nearly everything works on phones. Differences:
 
 - Tilt instead of pointer parallax (permission asked at the first tap).
-- Touch to steer, with Boost and Land buttons ([D-074](../decisions.md)); autopilot is the main way to travel.
+- A joystick, with Boost and Land buttons ([D-173](../decisions.md)); the autopilot is one tap away.
 - Cards are bottom sheets (C2).
 - Terminal is only the amber screen, full height, with the DATA lamps and quick-command chips; the phone's keyboard opens only on a tap on the command line ([D-101](../decisions.md), [D-107](../decisions.md)).
-- No ship cursor (touch has no pointer), and no Settings menu in the flight bar ([D-133](../decisions.md)). The first tap on a destination shows its label, the second flies there and lands ([D-089](../decisions.md)).
+- No ship cursor (touch has no pointer) and no line of keys. The first tap on a destination shows its label, the second flies there and lands ([D-089](../decisions.md)).
 - Lower device tier by default: fewer stars and asteroids, no bloom.
 
 ## Journey states

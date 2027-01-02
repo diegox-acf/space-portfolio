@@ -250,7 +250,7 @@ describe('reach by hand (SC-002)', () => {
       )
       // Straight flight at full thrust with boost, on the real flight model; a turn adds under 1 s.
       const ship = createFlight(0, 0, 0)
-      ship.input = { thrust: 1, turn: 0, boost: true }
+      ship.input = { thrust: 1, turn: 0, boost: true, most: 1 }
       let time = 0
       let flown = 0
       while (flown < farthest && time < 20) {

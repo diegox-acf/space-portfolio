@@ -26,7 +26,7 @@ interface Shape {
  */
 const WHERE: Record<Category, Record<LayoutName, Spot>> = {
   language: { laptop: [-40, 37], phone: [0, 54] },
-  infra: { laptop: [0, 40], phone: [0, 28] },
+  infra: { laptop: [0, 40], phone: [0, 30] },
   frontend: { laptop: [40, 36], phone: [100, 50] },
   backend: { laptop: [110, 40], phone: [100, 26] },
   data: { laptop: [180, 38], phone: [-100, 50] },

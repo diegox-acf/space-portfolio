@@ -12,6 +12,7 @@ import {
   pickInAutopilot,
   stepUntilAttr,
 } from './support/flight.ts'
+import { choose } from './support/menu.ts'
 import { lastBlock, open, poweredOff, send } from './support/terminal.ts'
 import { expect, flightHud, loseContext, test, waitForUniverse } from './support/universe.ts'
 
@@ -103,9 +104,8 @@ test('a press on the far black hole starts the same trip (quickstart 3)', async 
   await flyPaused(page)
   await foldAutopilot(page)
   // The high camera looks down at the start: far places are in view from chase.
-  const camera = page.getByRole('button', { name: /^Camera: / })
-  await camera.click()
-  await camera.click()
+  await choose(page, 'Camera')
+  await choose(page, 'Camera')
   await page.clock.runFor(3000)
   await goByPressing(page, VOID, isMobile ? touch : null)
   await stepUntilAttr(page, 'data-journey', 'warping')

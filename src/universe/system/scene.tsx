@@ -29,6 +29,7 @@ import {
   journeyStore,
   onTrip,
   type Area,
+  type CameraView,
   type JourneyState,
 } from '../../state/journey-store.ts'
 import { modeStore } from '../../state/mode-store.ts'
@@ -74,6 +75,7 @@ import {
   type LandingRun,
   type TakeOffRun,
 } from '../logic/landing.ts'
+import { mergeInput, steerByKnob } from '../logic/knob.ts'
 import { onLabel, onLeader } from '../logic/label-place.ts'
 import type { Hole } from '../../state/pointer-store.ts'
 import { announce } from '../../ui/announcer.tsx'
@@ -382,7 +384,7 @@ export function SystemScene({ tier, stage, labels, ink, onDrawn }: SystemScenePr
       const facing = (x: number, z: number) => Math.atan2(-(x - flight.x), -(z - flight.z))
       const ray = new Vector3()
       const onPlane = { x: 0, z: 0 }
-      const aim = { thrust: 0, turn: 0 }
+      const aim = { thrust: 0, turn: 0, most: 1 }
       /** Where the canvas sits, measured on each relayout (it fills the viewport in flight). */
       let box = canvas.getBoundingClientRect()
       /**
@@ -411,20 +413,16 @@ export function SystemScene({ tier, stage, labels, ink, onDrawn }: SystemScenePr
         onPlane.z = camera.position.z + ray.z * t
         return onPlane
       }
-      /** Merges the held keys, a steering hold and Boost into the flight's input (T058). */
-      const mergeInput = () => {
-        const { keys, steer, boost } = runtime.controls
-        let thrust = keys.thrust
-        let turn = keys.turn
-        const point = steer ? planeAt(steer.x, steer.y) : null
-        if (point) {
+      /** The visitor's controls, as the flight's input. */
+      const readControls = (view: CameraView) => {
+        const { keys, steer, knob, push } = runtime.controls
+        const point = steer && !knob ? planeAt(steer.x, steer.y) : null
+        if (knob) steerByKnob(knob, view === 'top' ? 0 : rig.yaw, flight.heading, aim)
+        else if (point) {
           steerToward(flight, point, aim)
-          if (thrust === 0) thrust = aim.thrust
-          if (turn === 0) turn = aim.turn
+          aim.most = 1
         }
-        flight.input.thrust = thrust
-        flight.input.turn = turn
-        flight.input.boost = keys.boost || boost
+        mergeInput(keys, knob || point ? aim : null, push, flight.input)
       }
 
       /** One frame at a place: the camera's pose goes to the rig, and the store hears what happened. */
@@ -573,9 +571,9 @@ export function SystemScene({ tier, stage, labels, ink, onDrawn }: SystemScenePr
       const pointer = { x: 0, y: 0 }
       /** What the reticle is on this frame, drawn; the camera and the matrices are this frame's. */
       const stepPointing = (free: boolean, reduced: boolean): string | null => {
-        const { keys, steer, boost } = runtime.controls
-        if (!free || keys.thrust !== 0 || keys.turn !== 0 || boost) runtime.held = null
-        const mouse = free && !steer ? runtime.pointer : null
+        const { keys, steer, knob, push } = runtime.controls
+        if (!free || keys.thrust !== 0 || keys.turn !== 0 || knob || push) runtime.held = null
+        const mouse = free && !steer && !knob ? runtime.pointer : null
         if (!mouse && !runtime.held) {
           showPointing(null)
           return null
@@ -708,7 +706,7 @@ export function SystemScene({ tier, stage, labels, ink, onDrawn }: SystemScenePr
             flight.input.thrust = 0
             flight.input.turn = 0
             flight.input.boost = false
-          } else if (moving) mergeInput()
+          } else if (moving) readControls(journey.camera)
 
           // The autopilot (D-077, D-078): a flight to the target, which keeps moving on its orbit.
           const printing = journey.phase === 'printing'
@@ -746,8 +744,8 @@ export function SystemScene({ tier, stage, labels, ink, onDrawn }: SystemScenePr
           if (run && goal) {
             const input = flight.input
             if (input.thrust !== 0 || input.turn !== 0) {
-              // A flight key or a hold hands control back where the ship is (Boost works with
-              // thrust, so Shift alone, as in Shift+Tab, doesn't).
+              // A flight key, a hold, the knob or the Boost button hands control back where the ship
+              // is (Shift alone, as in Shift+Tab, doesn't).
               flight.speed = run.speed
               endRun()
               journey.takeControl()

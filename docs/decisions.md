@@ -1075,3 +1075,73 @@ Study pages referenced below live in [explorations/](explorations/).
 - **Why:** the star alone looked too simple.
 - **Not on the sky's Constellations and Skills switches:** there the cream fill says which one is on.
 - **Under reduced motion** the new colour is there at once.
+
+## Phones and flight
+
+**D-171 · One menu on all three screens** · 2027-01-02 · Picked by Diego in [space-phone-study.html](explorations/space-phone-study.html) (M1, H2, S1, L2); changes D-097, D-130, D-133, D-140 and D-147
+- **Decided:** a round burger button beside the speaker on the landing page, in flight and in the sky, on a phone and on a laptop. It holds the terminal, plain view, the camera, the sky's arrows and switches, and the site's own switches. On a phone it opens a sheet from the bottom (M1), on a laptop a panel under the button.
+- **In sight stay:** Launch and Continue flight, side by side on a phone (H2); Autopilot in flight; the location icon and the compass in the sky (S1); the speaker everywhere.
+- **The laptop is the same as the phone** (L2), the sky's strip too (Diego's answer in clarify). The keys `C`, `` ` ``, `F`, `E`, `M` and the arrows work as before.
+- **The `···` Settings menu goes,** with its sound switch: the speaker is always beside the menu.
+- **With a card open** the menu lies above the card and can be reached by keyboard as well (changes D-136): the pause switch (D-178) is in it, and what moves behind a card has to be stoppable without a mouse.
+- **Why:** on a phone the bar took two rows over the sun, and the landing page had four things to press.
+- **Not picked:** M2 a full-screen poster, M3 a small panel on a phone too; H1 one button under the other; S2 the switches stay on the hill; L1 a laptop keeps its buttons.
+
+**D-172 · The 3D landing page is only the picture** · 2027-01-02 · Diego, testing the whole site; changes D-057 and the second half of D-149
+- **Decided:** in the 3D view the text sections below the hero and the footer are gone, for everybody. Plain view keeps them.
+- **Why:** they were there because nothing could be read before the solar system existed. Now every section has its place in space, in the terminal and in plain view.
+- **Addresses with a section** (`/#projects`, and the lists that lead there, D-093) open the plain home page at that section. The remembered view doesn't change.
+
+**D-173 · A joystick on phones** · 2027-01-02 · Picked by Diego in the same study (J1, T1, B1, A1); changes D-074 and, on phones, the open list of the first flight
+- **Decided:** a ring with a knob at the bottom left, always in the same place. The ship turns to where the knob points on the screen and flies there, the same in all three cameras. Boost is at the bottom right, Land above it near a place, Autopilot at the top beside the patch.
+- **It replaces holding a finger on the sky.** Where the main pointer isn't a finger, holding the sky still steers, as before.
+- **The autopilot's list stays closed on a phone's first flight** (Diego's answer in clarify): it would cover the joystick. A hint names both.
+- **Why:** after flying the real site on a phone, Diego wanted a fixed control: a finger on the sky hides what it flies to.
+- **Not picked:** J2 a little rocket as the knob, J3 a stick under the thumb; T2 steering like a car; B2 Boost and Land around the corner, B3 side by side; A2 Autopilot at the bottom.
+
+**D-174 · The keys as one line of plain words** · 2027-01-02 · Picked by Diego in the same study (K2) and made simpler at Diego's request: no border, no background
+- **Decided:** at the bottom left of the flight on a laptop, keys in `sun` and words in `cream`, with the ink edge of the planets' names (D-123) so they read over anything. It stays until it is closed, then stays closed on this device; the menu has a switch for it.
+- **Replaces** the first flight's hint on a laptop, which went after 8 seconds.
+- **Not picked:** K1 a card, K3 a little keyboard.
+
+**D-175 · Boost breaks out of the black hole** · 2027-01-02 · Diego, testing the whole site; changes D-117
+- **Decided:** a press of Boost during the fall turns the ship round and pulls it out, from anywhere, until the iris closes. Without it the ship falls as before. The autopilot still frees it too.
+- **A new press counts** (Diego's answer in clarify): a Boost held since before the pull does nothing until it is pressed again. So those who rush in still see the fall, and the warning can say what to do.
+- **Rejected:** a held Boost that always wins, which would keep everyone who boosts there from ever seeing the fall.
+
+**D-176 · A wider way to Planet 404** · 2027-01-02 · Diego, testing the whole site; changes the aim of D-154 and D-159
+- **Found:** a course 5° off the lamp got through, one 6° off never did.
+- **Decided:** 20° counts, and the ship is turned gently toward the lamp while it does. Steering away always wins. The distance, the dark, the lamp and the three seconds stay, so it is still hard to find, but no longer hard to enter.
+
+**D-177 · The ship's engine is heard** · 2027-01-02 · Picked by Diego in the same study (N1); adds to D-146
+- **Decided:** a deep, soft rumble that follows the speed and is stronger with Boost, silent at rest. Made in code, with the study's values.
+- **Not picked:** N2 the rumble with a stream of air, N3 two soft notes.
+
+**D-178 · A switch that makes everything stand still** · 2027-01-02 · Offered to Diego on 2026-12-26, agreed 2027-01-02; the extent is Diego's answer in clarify
+- **Decided:** "Pause moving details" in the menu stops all that moves by itself on the three screens: the name loop, the typed line, the disk, planets and craft, the comet, the drifting words, the twinkling. What the visitor causes still moves. It is remembered on the device and can be switched with a card open.
+- **Why:** WCAG 2.2.2 asks for a way to stop what moves for more than five seconds beside other content. Until now only reduced motion did, and a phone had no switch for it in flight.
+- **Rejected:** stopping only the words, the trail and the twinkling.
+
+**D-179 · On a phone the rocket rises from the Launch button** · 2027-01-02 · Diego, testing the whole site; changes D-132
+- **Decided:** a tap on Launch lets the rocket rise out of the button. It leads the way through the stars and becomes the ship, as on a laptop. By keyboard and with reduced motion the launch stays as it was.
+
+**D-180 · A card is no longer the only thing on the page** · 2027-01-02 · Approved by Diego with the plan of feature 13; adds to D-171
+- **Decided:** an open card is still a dialog, but without `aria-modal`. Tab goes from its last control to the menu button, through the open menu, and back to the card's first. Everything else behind the card stays unreachable.
+- **Why:** `aria-modal` tells a screen reader that nothing outside the card exists, and the pause switch (D-178) is in the menu.
+- **Rejected:** a second menu button inside every card.
+
+**D-181 · A section address is plain for now** · 2027-01-02 · Approved by Diego with the plan of feature 13; details of D-172
+- **Decided:** opening or following an address like `/#projects` shows the plain page and unloads the universe. Nothing is remembered, as with "continue in plain view" (D-058). A paused flight is over then; "Enter the universe" starts at the landing page.
+- **Rejected:** keeping the universe loaded behind the plain page, which needs a third state between the two views.
+
+**D-182 · The way to Planet 404 in numbers** · 2027-01-02 · Approved by Diego with the plan of feature 13; details of D-176
+- **Decided:** the count starts within 20.5° of the lamp and goes on within 30°. While it runs, the ship leans toward the lamp by at most 0.5 rad a second, unless the visitor turns the other way. A ship that the edge has turned back needs the old aim of 5.7° (0.1 rad) until somebody steers.
+- **Tried** against the real flight code: 30 of 30 courses 20° off got through, 0 of 30 at 25°. Flying outward in 36 directions with nobody steering for 40 seconds (without Boost), 7 got through without the last rule and 4 with it; three of those are the lamp's direction and its two neighbours.
+
+**D-183 · The pause also holds the real sky** · 2027-01-02 · Approved by Diego with the plan of feature 13; details of D-178
+- **Decided:** what moves by itself runs on a second clock that waits while the switch is on, so everything goes on where it stood. The stars' real turn, a quarter of a degree a minute, waits too, and catches up in the first frame in which the visitor turns the sky or ends the pause.
+- **Rejected:** using reduced motion for it, which also stops what the visitor causes and lets the planets move on.
+
+**D-184 · One size limit for the hero's files** · 2027-01-02 · Approved by Diego with the plan of feature 13; replaces the growth allowances for the hero's files in D-136, D-148 and the plan of feature 09
+- **Decided:** at most 280 KB (Brotli), for features 13 and 14 together, checked by `pnpm check:size`. Measured 2027-01-02: 268.5 KB. Feature 13 uses at most 7 KB.
+- **Why:** every feature had an allowance of its own, and 0.02 KB were left. The budget of 1 MB stays.

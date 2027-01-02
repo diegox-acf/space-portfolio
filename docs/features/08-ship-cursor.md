@@ -32,7 +32,7 @@ The mouse pointer becomes a small **retro rocket** (V2: cream body, red fins, te
 - Implemented as one small DOM/SVG layer moved with `transform` only, outside React and without GSAP: a loop of its own that rests when nothing changes ([D-134](../decisions.md)).
 - The native cursor is hidden only once the rocket is drawn (its stylesheet arrives with its code and acts on `<html data-cursor>`), so a script failure leaves the normal pointer.
 - Where the device forces its colours or asks for more contrast, the system pointer stays ([D-137](../decisions.md)).
-- A "Ship cursor" switch in the footer and in the flight bar's `···` Settings menu ([D-133](../decisions.md)), remembered locally. Both only where there is a mouse. With a card open, Settings lies above the card, the keyboard stays in the card, and Esc closes Settings first ([D-136](../decisions.md)).
+- A "Ship cursor" switch in the footer and in the flight bar's `···` Settings menu ([D-133](../decisions.md)), remembered locally. Both only where there is a mouse. With a card open, Settings lies above the card, the keyboard stays in the card, and Esc closes Settings first ([D-136](../decisions.md)). From feature 13 on, the switch is in the menu of all three screens ([D-171](../decisions.md)).
 - The picked render is [space-cursor-study.html](../explorations/space-cursor-study.html).
 
 ## Acceptance criteria
@@ -49,7 +49,7 @@ The mouse pointer becomes a small **retro rocket** (V2: cream body, red fins, te
 
 ## Mobile
 
-Not shown (touch has no pointer), and neither are its switch and the Settings menu. A phone never downloads the rocket's own files; the universe's files grow by at most 3 KB for the launch and Settings ([D-136](../decisions.md)).
+Not shown (touch has no pointer), and neither are its switch and the Settings menu. A phone never downloads the rocket's own files; the universe's files grow by at most 3 KB for the launch and Settings ([D-136](../decisions.md)). From feature 13 on, the rocket rises from the Launch button there ([D-179](../decisions.md)).
 
 ## Reduced motion
 

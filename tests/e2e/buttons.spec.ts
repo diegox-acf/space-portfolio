@@ -128,18 +128,14 @@ test.describe('the keyboard in the whole screen (D-168)', () => {
   test('in flight', async ({ page, isMobile }) => {
     await page.goto('/')
     await flyIn(page)
-    if (!isMobile) await expectRound(page, page.locator('.flight-tools .flight-tool').first())
+    if (!isMobile) await expectRound(page, page.locator('.flight-tool').first())
     await expectCorners(page, page.locator('#flight-area'))
   })
 
-  test('in the sky, where the look buttons keep their line too', async ({ page }) => {
+  test('in the sky', async ({ page }) => {
     await openHill(page)
     await goIn(page)
     await expectSky(page)
     await expectCorners(page, page.locator('#sky-area'))
-    const look = page.getByRole('button', { name: 'Look left' })
-    await look.focus()
-    // The pill around them cuts off what lies outside.
-    expect(parseFloat(await style(look, 'outline-offset'))).toBeLessThan(0)
   })
 })

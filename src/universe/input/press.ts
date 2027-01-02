@@ -1,12 +1,15 @@
 // The press path on the flight area (contracts/controls.md, data-model.md › Press): Pointer Events
 // with capture. A quick tap says what it is on (D-077, FR-015); a hold hands control
 // back and steers toward the point under the pointer (a finger at once, a mouse after
-// `touch.tapMs`); letting go coasts. Presses that start on
+// `touch.tapMs`); letting go coasts. Where the main pointer is a finger only taps count: the joystick
+// steers there (feature 013, FL12). Presses that start on
 // the HUD, Boost or Land never reach the flight area, so they never count.
 import { classifyPress, steersYet } from '../logic/steer.ts'
 import { motion } from '../../../tokens/generated/tokens.ts'
 
 export interface PressHandlers {
+  /** Whether a hold steers. */
+  steers: () => boolean
   /** The place under a point, in client coordinates, or null. */
   pick: (clientX: number, clientY: number, finger: boolean) => string | null
   /** A tap on a place, or on the empty sky: whether the ship flies off, so other holds let go. */
@@ -100,6 +103,7 @@ export function attachPress(area: HTMLElement, handlers: PressHandlers): () => v
     }
     const id = event.pointerId
     downs.set(id, down)
+    if (!handlers.steers()) return
     const kind = kindOf(event.pointerType)
     if (steersYet(kind, 0)) startHold(id, down)
     down.timer = setTimeout(() => {

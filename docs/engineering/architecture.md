@@ -18,13 +18,13 @@ A **static Next.js site** (App Router, `output: 'export'`). Every route is a rea
                  └───────────────────────────────────────────────────────────────────────┘
 ```
 
-On the home page in universe mode, the Observatory hero is the first screen and the plain sections follow below it, visible to everyone ([D-057](../decisions.md)). On destinations (feature 04), the plain content is visually replaced by the canvas and cards but stays in the DOM (screen readers and search engines read it). In plain mode the universe is never downloaded.
+On the home page in universe mode, the Observatory hero is the whole page; the sections show only in plain view ([D-172](../decisions.md)). On destinations (feature 04), the plain content is visually replaced by the canvas and cards but stays in the DOM (screen readers and search engines read it). In plain mode the universe is never downloaded.
 
 ## Routes
 
 | Route | Plain page | Universe |
 |---|---|---|
-| `/` | Home with all sections | Observatory hero, the plain sections below ([D-057](../decisions.md)) |
+| `/` | Home with all sections | Observatory hero only ([D-172](../decisions.md)); with a section in the address, the plain page, and the universe is unloaded ([D-181](../decisions.md)) |
 | `/system` | Map as a list | Free flight, no card |
 | `/sky` | What is up tonight, as text | Tonight's sky, on its own screen ([D-138](../decisions.md)) |
 | `/about` | About | Landed on the sun |
@@ -69,7 +69,7 @@ terminal is an overlay flag, not a state
 
 Hot per-frame data (ship transform, pointer) lives in refs or transient store reads, never in React state.
 
-**One stage driver ([D-080](../decisions.md)):** the universe component owns the canvas's only frame loop. The mounted scene registers its frame; the driver also draws the warp, then calls `advance()`. The HUD (React DOM) renders outside the `aria-hidden` layer ([D-082](../decisions.md)).
+**One stage driver ([D-080](../decisions.md)):** the universe component owns the canvas's only frame loop. The mounted scene registers its frame; the driver also draws the warp, then calls `advance()`. The HUD (React DOM) renders outside the `aria-hidden` layer ([D-082](../decisions.md)). From feature 13 on, what moves by itself counts on a second clock, which waits while "Pause moving details" is on ([D-183](../decisions.md)).
 
 ## URL ⇄ world sync
 
@@ -131,7 +131,7 @@ Fixed in the feature 01 plan. `app/`, `content/`, `tokens/`, `scripts/`, `src/ui
 
 ## Persistence
 
-`localStorage` only, prefixed `sp:` — `sp:view`, `sp:motion`, `sp:muted`, `sp:cursor`, `sp:camera`, `sp:last`, `sp:found404`, `sp:hints`, `sp:now` (the slugs of the now items seen on this device, [D-124](../decisions.md): reading `/now` as card, page or terminal text adds them; reading the project, or seeing the message, removes them). No cookies; no backend.
+`localStorage` only, prefixed `sp:` — `sp:view`, `sp:motion`, `sp:muted`, `sp:cursor`, `sp:camera`, `sp:last`, `sp:found404`, `sp:hints`, `sp:keys` (the line of keys is closed, [D-174](../decisions.md)), `sp:pause` ([D-178](../decisions.md)), `sp:now` (the slugs of the now items seen on this device, [D-124](../decisions.md): reading `/now` as card, page or terminal text adds them; reading the project, or seeing the message, removes them). No cookies; no backend.
 
 ## Failure handling
 

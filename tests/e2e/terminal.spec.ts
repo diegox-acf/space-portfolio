@@ -11,6 +11,7 @@ import {
   pickInAutopilot,
   stepUntilAttr,
 } from './support/flight.ts'
+import { choose } from './support/menu.ts'
 import {
   commandLine,
   expectClosed,
@@ -430,7 +431,7 @@ test.describe('in flight', () => {
     await fly(page)
     await landAt(page, '/contact')
     const card = page.locator('.land-card')
-    await opener(page).click()
+    await choose(page, 'Terminal')
     await expect(terminal(page)).toBeVisible()
     await expect(card).toBeHidden()
     await page.keyboard.press('Escape')
@@ -438,7 +439,7 @@ test.describe('in flight', () => {
     await expect(card).toBeVisible()
     expect(await card.evaluate((element) => element.contains(document.activeElement))).toBe(true)
     await expect(page).toHaveURL(/\/contact$/)
-    await opener(page).click()
+    await choose(page, 'Terminal')
     await expect(terminal(page)).toBeVisible()
     await page.evaluate(() => {
       history.back()

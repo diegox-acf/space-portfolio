@@ -1,7 +1,9 @@
+import { unfoldAutopilot } from './support/flight.ts'
 import { createHash } from 'node:crypto'
 import { expect, test, type Page } from '@playwright/test'
 import { inlineScripts } from '../../scripts/finalize-export.ts'
 import { sitePages } from '../../src/lib/site-map.ts'
+import { choose } from './support/menu.ts'
 import { test as universeTest, waitForUniverse } from './support/universe.ts'
 import { rememberPlain } from './support/plain.ts'
 import { pressShortcut } from './support/terminal.ts'
@@ -226,7 +228,7 @@ universeTest.describe('the universe journeys', () => {
       await page.goto('/')
       await waitForUniverse(page, 'ready')
 
-      await page.locator('.hero-plain').click()
+      await choose(page, 'Plain view')
       await expect(page.locator('html')).toHaveAttribute('data-view', 'plain')
       await page.getByRole('button', { name: 'Enter the universe' }).click()
       await waitForUniverse(page, 'ready')
@@ -260,6 +262,7 @@ universeTest.describe('the flight', () => {
       await page.getByRole('button', { name: /Launch/ }).click()
       await expect(hud).toHaveAttribute('data-journey', 'flying', { timeout: 15_000 })
       // A landing, Share and a take-off, in real time.
+      await unfoldAutopilot(page)
       await page.getByRole('menuitem', { name: 'Contact' }).click()
       await expect(hud).toHaveAttribute('data-journey', 'landed', { timeout: 60_000 })
       await page.getByRole('button', { name: 'Share' }).click()

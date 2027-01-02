@@ -6,8 +6,8 @@ import { Hero } from '../../src/plain/home/hero.tsx'
 import { journeyStore } from '../../src/state/journey-store.ts'
 import { modeStore, resetModeStore } from '../../src/state/mode-store.ts'
 import { pointerStore } from '../../src/state/pointer-store.ts'
-import { resetTerminalStore, terminalStore } from '../../src/state/terminal-store.ts'
 import { VIEW_KEY, resetViewChoiceMemory, visit } from '../../src/state/view-choice.ts'
+import { HeroCorner } from '../../src/universe/overlay/hero-corner.tsx'
 
 // contracts/hero-dom.md › Home page, universe mode; D-056, D-057, FR-018, FR-019.
 vi.mock('next/navigation', () => ({ usePathname: () => '/', useRouter: () => ({ push: vi.fn() }) }))
@@ -36,9 +36,19 @@ beforeEach(() => {
   visit.reset()
   resetModeStore()
   Element.prototype.scrollIntoView = vi.fn()
+  const matches = { matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() }
+  vi.stubGlobal('matchMedia', () => matches)
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      observe() {}
+      disconnect() {}
+    },
+  )
 })
 afterEach(() => {
   cleanup()
+  vi.unstubAllGlobals()
   for (const name of ['data-view', 'data-universe', 'data-motion']) html.removeAttribute(name)
 })
 
@@ -55,17 +65,12 @@ describe('Hero', () => {
     expect(screen.getByText(taglineLine())).toBeInTheDocument()
   })
 
-  test('the actions come in the order Launch, Terminal, plain view, all drawn as buttons', () => {
+  test('Launch is the only action, drawn as a button; Terminal and plain view are in the menu', () => {
     renderHome()
     const actions = document.querySelector('.hero-actions') as HTMLElement
     const controls = [...actions.querySelectorAll<HTMLElement>('button, a')]
-    expect(controls.map((control) => control.textContent?.trim())).toEqual([
-      'Launch',
-      'Terminal',
-      'plain view',
-    ])
+    expect(controls.map((control) => control.textContent?.trim())).toEqual(['Launch'])
     expect(controls[0]).toHaveClass('btn')
-    expect(controls[1]).toHaveClass('btn')
   })
 
   test('Launch scrolls to Projects and focuses its heading, without changing the remembered view', async () => {
@@ -125,17 +130,6 @@ describe('Hero', () => {
     })
   })
 
-  test('Terminal is a button that asks for the terminal (feature 005)', async () => {
-    resetTerminalStore()
-    renderHome()
-    const button = screen.getByRole('button', { name: 'Terminal' })
-    expect(button).toHaveAttribute('aria-haspopup', 'dialog')
-    await userEvent.click(button)
-    expect(terminalStore().getState().phase).toBe('loading')
-    expect(button).toHaveAttribute('aria-busy', 'true')
-    act(() => resetTerminalStore())
-  })
-
   test('plain view picks plain view and keeps focus on the hero heading', async () => {
     renderHome()
     act(() => {
@@ -143,7 +137,9 @@ describe('Hero', () => {
       modeStore().getState().checked('high')
       modeStore().getState().firstFrame()
     })
-    await userEvent.click(screen.getByRole('button', { name: 'plain view' }))
+    render(<HeroCorner />)
+    await userEvent.click(screen.getByRole('button', { name: 'Menu' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Plain view' }))
     // The switch plays S3 first (contracts/view-switching.md), then focuses the h1.
     await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveFocus())
     expect(localStorage.getItem(VIEW_KEY)).toBe('plain')

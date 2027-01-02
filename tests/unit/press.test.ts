@@ -6,10 +6,11 @@ import { attachPress } from '../../src/universe/input/press.ts'
 const pointer = (type: string, id: number, x: number, y: number) =>
   new PointerEvent(type, { pointerId: id, pointerType: 'touch', clientX: x, clientY: y, button: 0 })
 
-function setup(pick: string | null = null, flies = true) {
+function setup(pick: string | null = null, flies = true, steers = true) {
   const area = document.createElement('div')
   document.body.append(area)
   const handlers = {
+    steers: () => steers,
     pick: vi.fn(() => pick),
     tap: vi.fn((id: string | null) => id !== null && flies),
     settle: vi.fn(),
@@ -35,6 +36,22 @@ describe('attachPress', () => {
     expect(handlers.steer).toHaveBeenLastCalledWith({ x: 40, y: 10 })
     area.dispatchEvent(pointer('pointerup', 1, 40, 10))
     expect(handlers.steer).toHaveBeenLastCalledWith(null)
+  })
+
+  test('on a phone only taps count: a longer touch, or one that moves, does nothing (FL12)', () => {
+    vi.useFakeTimers()
+    const { area, handlers } = setup('/about', true, false)
+    area.dispatchEvent(pointer('pointerdown', 1, 10, 10))
+    area.dispatchEvent(pointer('pointermove', 1, 90, 10))
+    area.dispatchEvent(pointer('pointerup', 1, 90, 10))
+    area.dispatchEvent(pointer('pointerdown', 1, 10, 10))
+    vi.advanceTimersByTime(500)
+    area.dispatchEvent(pointer('pointerup', 1, 10, 10))
+    for (const nothing of ['tap', 'settle', 'hold', 'steer'] as const)
+      expect(handlers[nothing]).not.toHaveBeenCalled()
+    area.dispatchEvent(pointer('pointerdown', 1, 10, 10))
+    area.dispatchEvent(pointer('pointerup', 1, 10, 10))
+    expect(handlers.tap).toHaveBeenCalledExactlyOnceWith('/about', true)
   })
 
   test('when a second finger lifts, the first steers again', () => {

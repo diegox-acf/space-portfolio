@@ -35,7 +35,7 @@ test('works by keyboard, both ways', async () => {
   expect(localStorage.getItem(CURSOR_KEY)).toBeNull()
 })
 
-test('two switches stay in step (the footer and Settings)', async () => {
+test('two switches stay in step (the footer and the menu)', async () => {
   const user = userEvent.setup()
   render(
     <>

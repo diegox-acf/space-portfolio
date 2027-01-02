@@ -183,14 +183,16 @@ describe("barsOf: where an element's own scrollbars start", () => {
 
 describe("barBoxes: the flight bar's buttons with the gaps between them", () => {
   afterEach(() => vi.restoreAllMocks())
-  test('from Autopilot to the last tool; the Observatory button is not part of it', () => {
+  test('from Autopilot to the menu button; the Observatory button and the menu are not part of it', () => {
     document.body.innerHTML =
-      '<div class="flight-bar"><button class="flight-home"></button><button class="flight-autopilot"></button><div><button></button><button></button></div></div>'
+      '<div class="flight-bar"><button class="flight-home"></button><button class="flight-autopilot"></button><button></button><button></button><section class="menu"><button></button></section></div>'
     const boxes = [
       new DOMRect(12, 12, 120, 44),
       new DOMRect(700, 12, 90, 44),
       new DOMRect(800, 10, 90, 44),
       new DOMRect(900, 12, 100, 44),
+      // In the open menu, which lies over the sky itself.
+      new DOMRect(720, 70, 280, 400),
     ]
     document.querySelectorAll('button').forEach((button, i) => {
       vi.spyOn(button, 'getBoundingClientRect').mockReturnValue(boxes[i]!)

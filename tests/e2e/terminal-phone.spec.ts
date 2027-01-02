@@ -3,13 +3,13 @@ import { projects } from '../../content/index.ts'
 import { expect, test } from './support/universe.ts'
 import { useWideFonts } from './support/fonts.ts'
 import { expectLanded, flyPaused } from './support/flight.ts'
+import { choose } from './support/menu.ts'
 import {
   chip,
   commandLine,
   expectClosed,
   lastBlock,
   open,
-  opener,
   poweredOff,
   run,
   showOnly,
@@ -59,7 +59,7 @@ test.describe('on a phone', () => {
   }) => {
     test.slow() // many frames stepped under software WebGL
     await flyPaused(page, { reduce: true })
-    await opener(page).tap()
+    await choose(page, 'Terminal')
     await expect(output(page)).toBeFocused()
     for (const [name, says] of [
       ['projects/', 'cd projects'],

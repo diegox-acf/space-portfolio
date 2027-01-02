@@ -35,7 +35,7 @@ The black hole as a destination: the Unix bin where discarded data disappears. I
 
 **Gravity trap**
 - Nothing marks the danger zone. It begins before the disk; the land prompt shows farther out ([D-117](../decisions.md)).
-- Flying the ship manually into it starts a pull, and a warning says that only the autopilot gets it out. Steering and boost don't help. A fall takes 3 to 5 s. The ship stretches like the letters; at the event horizon the **S2 iris** closes on the black hole → message "garbage-collected" → respawn beside Earth with a short toast ("You were freed from memory. Try the autopilot.").
+- Flying the ship manually into it starts a pull, and a warning says how to get out: a new press of Boost, from anywhere ([D-175](../decisions.md), feature 13), or the autopilot. Steering doesn't help. A fall takes 3 to 5 s. The ship stretches like the letters; at the event horizon the **S2 iris** closes on the black hole → message "garbage-collected" → respawn beside Earth with a short toast ("You were freed from memory. Try the autopilot.").
 - The autopilot never gets trapped: its path stays outside the danger zone and lands in a stable orbit.
 
 **Terminal:** `echo "…" > /dev/null` draws a small black hole in characters on the amber screen, which eats the text, and prints `[ok] 0 bytes kept` (C2, [D-118](../decisions.md)).
@@ -51,7 +51,7 @@ The black hole as a destination: the Unix bin where discarded data disappears. I
 
 ## Mobile
 
-The feed input sits in the bottom sheet; the keyboard closes after each text and the effect plays above the sheet (K1, [D-116](../decisions.md)). The trap works the same with touch steering ([D-074](../decisions.md)).
+The feed input sits in the bottom sheet; the keyboard closes after each text and the effect plays above the sheet (K1, [D-116](../decisions.md)). The trap works the same with the joystick ([D-173](../decisions.md)).
 
 ## Reduced motion
 

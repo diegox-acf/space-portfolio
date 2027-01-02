@@ -304,6 +304,17 @@ export const motion = {
     open: 700,
     calm: 125,
     note: 5000,
+    out: {
+      accel: 60,
+      top: 24,
+      floor: 0.3,
+      turn: 9,
+      past: 2,
+    },
+  },
+  knob: {
+    reach: 42,
+    dead: 0.14,
   },
   comet: {
     tumble: 32000,
@@ -464,6 +475,17 @@ export const layout = {
     pill: 9999,
   },
   touch: 44,
+  stick: {
+    ring: 124,
+    knob: 56,
+    side: 18,
+  },
+  thumb: {
+    size: 76,
+    side: 16,
+    bottom: 18,
+    gap: 12,
+  },
   focus: {
     ring: 2,
     offset: 3,
@@ -483,6 +505,7 @@ export const layout = {
     page: 1040,
     text: 680,
     card: 390,
+    menu: 300,
   },
   breakpoint: {
     laptop: 760,

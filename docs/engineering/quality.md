@@ -10,15 +10,15 @@ The rules every feature must meet. They feed the Spec Kit constitution and each 
 | CLS | < 0.05 | Every route |
 | INP | < 200 ms | Every route, including the universe UI |
 | First-load JS (plain view) | < 150 KB Brotli | Plain pages, before any 3D. An empty Next.js 16.5 app already uses 114 KB ([D-034](../decisions.md)) |
-| Hero download | < 1 MB compressed | Observatory |
+| Hero download | < 1 MB compressed; the hero's files ≤ 280 KB Brotli ([D-184](../decisions.md)) | Observatory. Measured 2027-01-02: 268.5 KB |
 | Whole world | < 4 MB compressed | Everything the universe can load |
 | Triangles in view | < 150k | Any scene |
 | Draw calls | < 100 | Any scene |
 | Frame rate | 60 fps laptop · 30+ fps mid-range phone | With the device tier applied |
 | Terminal, font included | ≤ 60 KB Brotli, 0 KB before its first opening ([D-111](../decisions.md)) | Feature 05 |
-| Ship cursor | ≤ 8 KB Brotli, in no first load and never fetched on a phone ([D-134](../decisions.md)) | Feature 08. It may add less than 1 KB to every page and 3 KB to the universe's files ([D-136](../decisions.md)) |
-| Tonight's sky | < 120 KB Brotli, the star catalogue in it < 60 KB; in no first load and not in the hero ([D-138](../decisions.md)) | Feature 09. Measured 2026-12-28: 49 KB, of which 23 KB are the stars. It may add less than 0.5 KB to every page and 5 KB to the hero's files; it uses nearly all of both, so later work on the hero has to make its own room |
-| Sound | 0 KB of audio files (made in code, [D-030](../decisions.md)); its code ≤ 10 KB Brotli, in no first load and never fetched by a muted visitor ([D-148](../decisions.md)) | Feature 10. Measured 2026-12-30: 3.4 KB. It may add less than 0.5 KB to every page and 2 KB to the hero's files, and uses nearly all of both (469 bytes and 1.8 KB). The frame rate is the same with sound on and off |
+| Ship cursor | ≤ 8 KB Brotli, in no first load and never fetched on a phone ([D-134](../decisions.md)) | Feature 08. It may add less than 1 KB to every page ([D-136](../decisions.md)) |
+| Tonight's sky | < 120 KB Brotli, the star catalogue in it < 60 KB; in no first load and not in the hero ([D-138](../decisions.md)) | Feature 09. Measured 2026-12-28: 49 KB, of which 23 KB are the stars. It may add less than 0.5 KB to every page, and uses nearly all of it |
+| Sound | 0 KB of audio files (made in code, [D-030](../decisions.md)); its code ≤ 10 KB Brotli, in no first load and never fetched by a muted visitor ([D-148](../decisions.md)) | Feature 10. Measured 2026-12-30: 3.4 KB. It may add less than 0.5 KB to every page, and uses nearly all of it (469 bytes). The frame rate is the same with sound on and off |
 
 **Test devices:** a Windows laptop (Chrome/Edge), a Mac (Safari) when available, an iPhone (Safari), a mid-range Android phone (Chrome). Throttled Chrome profiles in between.
 
@@ -82,7 +82,7 @@ The rules every feature must meet. They feed the Spec Kit constitution and each 
 | End-to-end | Playwright (Chromium), at laptop size and as an emulated Android phone with touch | Plain view journeys on every route; deep link; terminal navigation; a WebGL smoke test (canvas mounts, launch, autopilot landing, URL changes). The universe tests use Playwright's fake clock (`page.clock`) to step animations, and report a desktop GPU name so detect-gpu doesn't rate headless SwiftShader as tier 0; flight tests also send trusted touch through a DevTools Protocol session and read the ship, draw calls and memory through three's devtools hook ([D-080](../decisions.md)); every universe test sets the date before the page loads, since the planets depend on it ([D-094](../decisions.md)); failures are forced from the test side, never by switches in the site ([D-062](../decisions.md)) |
 | Accessibility | @axe-core/playwright, inside the end-to-end tests | WCAG 2.2 AA rules on every plain route, open cards and the terminal. Keyboard tests and the accessibility review still apply: axe finds only part of the problems |
 | Visual / manual | Screenshots on the test devices | Each milestone. Emulation does not show real phone speed, Safari problems or device tilt, so real phones are checked here |
-| Performance | Lighthouse (manual per milestone), bundle-size check in CI (page scripts under 150 KB, hero under 1 MB, whole world under 4 MB, terminal at most 60 KB and in no first load, ship cursor at most 8 KB and in no first load, tonight's sky at most 120 KB and its stars 60 KB, in no first load and not in the hero, no three.js, markdown rendering or land map in any first load), the dev stats overlay while building | Budgets above |
+| Performance | Lighthouse (manual per milestone), bundle-size check in CI (page scripts under 150 KB, hero under 1 MB and its files at most 280 KB, whole world under 4 MB, terminal at most 60 KB and in no first load, ship cursor at most 8 KB and in no first load, tonight's sky at most 120 KB and its stars 60 KB, in no first load and not in the hero, no three.js, markdown rendering or land map in any first load), the dev stats overlay while building | Budgets above |
 
 **Keep test runs light** (Diego's machine): run only the tests a change touches, with one worker. The full browser run happens on GitHub, never here ([D-122](../decisions.md)).
 

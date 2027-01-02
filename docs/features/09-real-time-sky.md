@@ -28,7 +28,7 @@ The landing page stays the black hole's: it keeps its made-up stars and only gai
 
 **The screen**
 - Address `/sky`. Stars from edge to edge above the landing page's hill with its observatory, which stays beside the visitor while the sky turns behind it, and sinks out of the picture when they look up. The landing page's depth effect is off here ([D-145](../decisions.md)). No black hole, no name, no Launch.
-- Top bar as in flight: patch and "Diegox", `>_` Terminal, plain view. Bottom strip on the hill (U1): caption, "use my location", four arrow buttons with a small **compass** between them (F1), and the switches Constellations and Skills.
+- Top bar as in flight: patch and "Diegox", `>_` Terminal, plain view. Bottom strip on the hill (U1): caption, "use my location", four arrow buttons with a small **compass** between them (F1), and the switches Constellations and Skills. From feature 13 on, the strip keeps the caption, a location icon and the compass; the rest is in the menu ([D-171](../decisions.md)).
 - **Wide view** (V2): about 120° across on a laptop and 50° on a phone. Shapes stay true.
 
 **Location**

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { destinations } from '../../src/lib/destinations.ts'
 import { createJourneyStore, type JourneyStore } from '../../src/state/journey-store.ts'

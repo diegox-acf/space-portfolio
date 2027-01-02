@@ -1,19 +1,21 @@
 'use client'
 
-// The sky's screen (feature 009, contracts/screen.md › The screen): the bar, the sky itself for the
-// keyboard, the strip on the hill, and what is up tonight for screen readers. The picture behind it is
+// The sky's screen (feature 009, contracts/screen.md › The screen): the bar with the speaker and the
+// menu (feature 013), the sky itself for the keyboard, the strip on the hill, and what is up tonight for screen readers. The picture behind it is
 // drawn by index.ts.
 import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { profile } from '../../../content/profile.ts'
 import { TonightText } from '../../plain/sky/tonight-text.tsx'
-import { useTerminalButton } from '../../plain/terminal-button.tsx'
 import { useJourney } from '../../state/journey-store.ts'
 import { hear } from '../../state/sound.ts'
 import { terminalStore } from '../../state/terminal-store.ts'
 import { CornerPatch } from '../../ui/patch-404.tsx'
+import { PlainEntry, SiteSwitches, TerminalEntry } from '../menu/entries.tsx'
+import { Menu, useMenu } from '../menu/menu.tsx'
 import { follow, placeDome } from '../observatory/way-in.ts'
 import { MuteButton, muteByKey } from '../sound/mute-button.tsx'
+import { SkyEntries } from './entries.tsx'
 import { keyOnSky, watchHand } from './look.ts'
 import { useSky } from './store.ts'
 import { SkyStrip } from './strip.tsx'
@@ -31,13 +33,15 @@ export interface SkyHudProps {
 export function SkyHud({ onBack, onPlain }: SkyHudProps) {
   const phase = useJourney((state) => state.phase)
   const tonight = useSky((state) => state.tonight)
-  const terminal = useTerminalButton()
+  const menu = useMenu()
   const dome = useRef<HTMLSpanElement>(null)
   useEffect(() => follow((place) => placeDome(dome.current, place)), [])
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return
+      // Still held after it closed the menu.
+      if (event.repeat) return
       // The terminal closes first.
       if (terminalStore().getState().phase !== 'closed') return
       event.preventDefault()
@@ -65,16 +69,13 @@ export function SkyHud({ onBack, onPlain }: SkyHudProps) {
           <span className="flight-home-name">{profile.nickname}</span>
           <span className="sr-only">Observatory</span>
         </button>
-        <div className="flight-tools">
-          <button type="button" className="flight-tool" {...terminal}>
-            <span aria-hidden="true">&gt;_</span>
-            <span className="flight-word"> Terminal</span>
-          </button>
-          <button type="button" className="flight-tool flight-plain" onClick={onPlain}>
-            plain view
-          </button>
-          <MuteButton shortcut />
-        </div>
+        <MuteButton shortcut />
+        <Menu menu={menu}>
+          <SkyEntries />
+          <TerminalEntry />
+          <PlainEntry onPlain={onPlain} />
+          <SiteSwitches />
+        </Menu>
       </div>
       <div
         ref={area}
@@ -87,8 +88,8 @@ export function SkyHud({ onBack, onPlain }: SkyHudProps) {
         onKeyDown={(event) => (muteByKey(event) || keyOnSky(event)) && event.preventDefault()}
       />
       <span id="sky-help" hidden>
-        The arrow keys look around, and so do the buttons below. M mutes the sound. Escape leads
-        back to the observatory.
+        The arrow keys look around, and so do the buttons in the menu. M mutes the sound. Escape
+        leads back to the observatory.
       </span>
       <span
         ref={dome}

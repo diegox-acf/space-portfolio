@@ -16,7 +16,7 @@
 ## Behaviour
 
 **Finding it**
-- Planet 404 is a long flight beyond the soft boundary of the system (feature 03; past the Kuiper belt, in the direction where Planet Nine is predicted, [D-153](../decisions.md), [D-159](../decisions.md)): about 8 seconds through the dark, after the lamp. Normally the boundary turns the ship back; flying straight at a **small orange lamp** at the edge for three seconds, from inside and under power, lets the ship through: the stars stretch, "leaving the heliopause…" ([D-151](../decisions.md), [D-154](../decisions.md)).
+- Planet 404 is a long flight beyond the soft boundary of the system (feature 03; past the Kuiper belt, in the direction where Planet Nine is predicted, [D-153](../decisions.md), [D-159](../decisions.md)): about 8 seconds through the dark, after the lamp. Normally the boundary turns the ship back; flying straight at a **small orange lamp** at the edge for three seconds, from inside and under power, lets the ship through: the stars stretch, "leaving the heliopause…" ([D-151](../decisions.md), [D-154](../decisions.md)). A course within 20° counts, and the ship is turned gently toward the lamp ([D-176](../decisions.md), [D-182](../decisions.md), feature 13).
 - Hints, never instructions: one probe's card mentions "an odd signal beyond the heliopause"; the lamp blinks a slow pattern (`4-0-4`).
 - Not in the autopilot until it is found; never on the map page, in the sitemap or in plain `ls` ([D-155](../decisions.md)).
 
@@ -44,7 +44,7 @@
 - [x] Landing shows the Lost & found card; the patch downloads; the flight and the sky show it in the corner afterwards.
 - [x] `ls -a`, `cat .planet-404`, `open .planet-404` and `whoami --really` behave as described.
 - [x] Unknown URLs render the Planet 404 page with a 404 status in the static export, in both modes.
-- [x] Reduced motion and mobile versions work (on phones, holding a finger on the lamp for three seconds lets you through, [D-074](../decisions.md)).
+- [x] Reduced motion and mobile versions work (on phones, holding a finger on the lamp for three seconds lets you through, [D-074](../decisions.md); from feature 13 on, steering at it with the joystick, [D-173](../decisions.md)).
 
 ## Mobile
 

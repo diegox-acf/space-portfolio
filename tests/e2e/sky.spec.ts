@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test'
 import { HELD_BACK } from './support/flight.ts'
+import { choose, menu, menuButton } from './support/menu.ts'
 import {
   announcer,
   brightStars,
@@ -77,7 +78,7 @@ test('the turn: the address follows, the hill stands still, and four ways lead b
   // The sky waits beside the picture, and the page is no wider for it: the bar stays where it is.
   expect(await page.evaluate(() => innerWidth)).toBe(width)
   await expect(page.getByRole('button', { name: /Observatory$/ })).toBeInViewport({ ratio: 1 })
-  await expect(skyHud(page).getByRole('button', { name: 'plain view' })).toBeInViewport({
+  await expect(menuButton(page)).toBeInViewport({
     ratio: 1,
   })
   await page.clock.resume()
@@ -296,10 +297,7 @@ test('the terminal waits for the turn, and the sky holds still behind it', async
   await expect(page.getByRole('dialog', { name: /terminal/i })).toHaveCount(0)
   await page.clock.resume()
   await expectSky(page)
-  await page
-    .locator('.sky-hud')
-    .getByRole('button', { name: /Terminal/ })
-    .click()
+  await choose(page, 'Terminal')
   await expect(page.getByRole('dialog', { name: /terminal/i })).toBeVisible()
   const picture = () =>
     page.locator('.universe-sky').evaluate((canvas) => (canvas as HTMLCanvasElement).toDataURL())
@@ -399,19 +397,7 @@ test.describe('at every size', () => {
   })
 
   /** The controls in the order Tab meets them, from the sky on and round to it again. */
-  const ORDER = [
-    'use my location',
-    'Look left',
-    'Look right',
-    'Look up',
-    'Look down',
-    'Constellations',
-    'Skills',
-    'Diegox Observatory',
-    'Terminal',
-    'plain view',
-    'Mute',
-  ]
+  const ORDER = ['use my location', 'Diegox Observatory', 'Mute', 'Menu']
 
   test('400 % zoom: the sky keeps a third, and Tab shows every control in full', async ({
     page,
@@ -424,22 +410,30 @@ test.describe('at every size', () => {
     const strip = (await page.locator('.sky-strip').boundingBox())!
     expect(strip.height).toBeLessThanOrEqual(200 * (2 / 3))
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
-    for (const name of ORDER.slice(0, 7)) {
-      await page.keyboard.press('Tab')
-      const focused = page.locator(':focus')
-      await expect(focused).toHaveAccessibleName(name)
-      // A switch is its label: the box inside is hidden.
-      const seen = await focused.evaluate((element) => {
-        const { top, bottom } = (element.closest('.sky-switch') ?? element).getBoundingClientRect()
-        const strip = document.querySelector('.sky-strip')!.getBoundingClientRect()
-        return Math.min(bottom, strip.bottom) - Math.max(top, strip.top) - (bottom - top)
-      })
-      expect(seen, `${name} is in view`).toBeGreaterThan(-1)
-    }
-    await expect(page.locator('.sky-hud .flight-bar button')).toHaveCount(4)
+    const focused = page.locator(':focus')
+    /** How much of it `box` cuts off; 0 is none. */
+    const cut = (box: string) =>
+      focused.evaluate((element, selector) => {
+        const { top, bottom } = element.getBoundingClientRect()
+        const around = document.querySelector(selector)!.getBoundingClientRect()
+        return Math.min(bottom, around.bottom) - Math.max(top, around.top) - (bottom - top)
+      }, box)
+    await page.keyboard.press('Tab')
+    await expect(focused).toHaveAccessibleName('use my location')
+    expect(await cut('.sky-strip')).toBeGreaterThan(-1)
+    await expect(page.locator('.sky-hud .flight-bar button')).toHaveCount(3)
     for (const button of await page.locator('.sky-hud .flight-bar button').all()) {
       const { y, height } = (await button.boundingBox())!
       expect(y + height).toBeLessThanOrEqual(strip.y)
+    }
+    // And the menu's, which scrolls inside itself (feature 013, ME6).
+    await menuButton(page).focus()
+    await page.keyboard.press('Enter')
+    const count = await menu(page).locator('.menu-entries :is(button, input)').count()
+    for (let i = 0; i < count; i++) {
+      await expect(menu(page).locator(':focus')).toHaveCount(1)
+      expect(await cut('.menu'), `entry ${i + 1}`).toBeGreaterThan(-1)
+      await page.keyboard.press('Tab')
     }
   })
 
@@ -447,12 +441,10 @@ test.describe('at every size', () => {
     test.skip(isMobile, 'a keyboard')
     await openHill(page)
     await goIn(page)
-    for (const name of ORDER.slice(0, 7)) {
-      await page.keyboard.press('Tab')
-      await expect(page.locator(':focus')).toHaveAccessibleName(name)
-    }
+    await page.keyboard.press('Tab')
+    await expect(page.locator(':focus')).toHaveAccessibleName(ORDER[0]!)
     await skyArea(page).focus()
-    for (const name of ORDER.slice(7).reverse()) {
+    for (const name of ORDER.slice(1).reverse()) {
       await page.keyboard.press('Shift+Tab')
       await expect(page.locator(':focus')).toHaveAccessibleName(name)
     }
@@ -526,7 +518,7 @@ test.describe('at every size', () => {
         await expect(page.locator('.sky-caption')).toContainText(`Tonight’s sky from ${city}`)
         const out = await page.locator('.sky-strip').evaluate((strip) => {
           const box = strip.getBoundingClientRect()
-          return [...strip.querySelectorAll('.sky-caption, button, .sky-switch')]
+          return [...strip.querySelectorAll('.sky-caption, button, .sky-compass')]
             .filter((part) => {
               const { left, right, top, bottom } = part.getBoundingClientRect()
               return left < 0 || right > innerWidth || top < box.top - 1 || bottom > box.bottom + 1

@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test'
 import { motion } from '../../tokens/generated/tokens.ts'
-import { HELD_BACK, pauseClock } from './support/flight.ts'
+import { HELD_BACK, pauseClock, unfoldAutopilot } from './support/flight.ts'
+import { choose } from './support/menu.ts'
 import {
   announcer,
   expectHill,
@@ -14,7 +15,7 @@ import {
   skyHud,
   turnHalfway,
 } from './support/sky.ts'
-import { lastBlock, open, run, send, step, terminal } from './support/terminal.ts'
+import { lastBlock, open, opener, run, send, step, terminal } from './support/terminal.ts'
 import {
   expect,
   flightHud,
@@ -104,7 +105,7 @@ test('plain view remembered: only the page, and the button leads into the sky (K
   await expectSky(page)
   expect(await page.evaluate(() => localStorage.getItem('sp:view'))).toBe('universe')
   const entries = await page.evaluate(() => history.length)
-  await page.getByRole('button', { name: 'plain view' }).click()
+  await choose(page, 'Plain view')
   await expect(heading(page)).toBeVisible()
   await expect(skyHud(page)).toHaveCount(0)
   await expect(page).toHaveURL(/\/sky$/)
@@ -218,6 +219,7 @@ async function fly(page: Page) {
   await skipWarp(page)
   await expect(flightHud(page)).toHaveAttribute('data-journey', 'flying', { timeout: 30_000 })
   await expect(page).toHaveURL(/\/system$/)
+  await unfoldAutopilot(page)
 }
 const entriesOf = (page: Page) => page.evaluate(() => history.length)
 
@@ -245,7 +247,6 @@ test.describe('from the flight (K11, K12, K14)', () => {
     test.slow()
     await fly(page)
     const entries = await entriesOf(page)
-    // The first flight opens the menu.
     await inTheAutopilot(page).click()
     await expect(layer(page)).toHaveAttribute('data-journey', 'returning')
     await expectSky(page)
@@ -339,7 +340,7 @@ test.describe('open in the terminal (K16 to K20)', () => {
     expect(await entriesOf(page)).toBe(entries + 1)
     await openByTerminal(page, 'sky', '› YOU ARE HERE')
     // Nothing moved: the focus is back on the button that opened the terminal.
-    await expect(skyHud(page).getByRole('button', { name: 'Terminal' })).toBeFocused()
+    await expect(opener(page)).toBeFocused()
     await expect(skyHud(page)).toHaveAttribute('data-journey', 'sky')
     await expect(page).toHaveURL(/\/sky$/)
     // The terminal's own step is gone again.

@@ -213,7 +213,18 @@
     "hold": 700,
     "open": 700,
     "calm": 125,
-    "note": 5000
+    "note": 5000,
+    "out": {
+      "accel": 60,
+      "top": 24,
+      "floor": 0.3,
+      "turn": 9,
+      "past": 2
+    }
+  },
+  "knob": {
+    "reach": 42,
+    "dead": 0.14
   },
   "taglineType": {
     "hold": 3000,
