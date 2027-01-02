@@ -18,6 +18,7 @@ Source of truth: `tokens/motion.json` (feature 01), exported to CSS custom prope
 | Token | Value | Use |
 |---|---|---|
 | `hover` | 120–200 ms (default 160) | Hover and press feedback |
+| `ink` | 260 ms | The next ink sliding into a button |
 | `open` | 400–700 ms (default 550) | Cards, menus, terminal |
 | `scene` | 1.0–1.5 s (default 1.2) | Scene transitions S2–S4 |
 | `flight` | 2–3 s (default 2.5) | Camera swoops, autopilot flights |
@@ -38,11 +39,11 @@ Source of truth: `tokens/motion.json` (feature 01), exported to CSS custom prope
 
 ## Picks
 
-**Buttons · B4** — hover: riso misregistration (red/teal layers shift 2–3 px); press: the button drops onto its hard offset shadow (stamp). **Launch** adds **B3**: the ✦ spark orbits the button like a moon.
+**Buttons** — hover: the next ink slides in from the left (`ink`, `slide`; [D-170](../decisions.md)) and the ✦ goes round the button like a moon, once in 3 s ([D-167](../decisions.md)); only with a mouse. Press: the button drops onto its hard offset shadow (stamp).
 
 **Links** — ink-draw underline (draws left to right on hover, `hover` duration).
 
-**Focus** — dashed `sun` ring on a solid `ink` band, offset 3 px, so it shows on navy and on cream ([D-046](../decisions.md)); never removed, never animated away.
+**Focus** — a thin `sun` line on a solid `ink` band, offset 3 px, so it shows on navy and on cream ([D-046](../decisions.md), [D-168](../decisions.md)); four corner marks where the whole screen has the focus. Never removed, never animated away.
 
 **Cards**
 - **C1 iris** (desktop): the card grows as a circle out of the planet's screen position (`open`, `iris` easing; end radius sized to cover the card).
@@ -117,6 +118,7 @@ On Launch ([D-132](../decisions.md), [D-135](../decisions.md), `lead` tokens) it
 | Parallax, ship trail, stretch effects | Off |
 | The message for a returning visitor ([D-128](../decisions.md)): slides in from 14 px above, `arrive`, `open` | Appears without sliding |
 | Hover scale, stamps | Off; colour and outline changes stay |
+| The next ink and the ✦ at a button | The colour is there at once; the ✦ stands still |
 | Ship cursor | A still rocket at the arrow angle: no flame, trail, stretch or take-off. The docking ring shows without turning |
 | Terminal power-on | Fade |
 | Terminal `plot` | Still drawing |

@@ -1,6 +1,7 @@
 {
   "duration": {
     "hover": 160,
+    "ink": 260,
     "open": 550,
     "scene": 1200,
     "flight": 2500,

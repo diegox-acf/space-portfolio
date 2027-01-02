@@ -39,7 +39,7 @@ The rules every feature must meet. They feed the Spec Kit constitution and each 
 | Ctrl + `` ` `` | Terminal, everywhere; `` ` `` alone only in flight ([D-106](../decisions.md)) |
 | M | Mute, in flight, on an open card and in the sky ([D-147](../decisions.md), [D-149](../decisions.md)) |
 
-- **Focus:** always visible (dashed sun ring on an ink band, [D-046](../decisions.md)); focus moves into cards and the terminal and returns afterwards.
+- **Focus:** always visible (a thin sun line on an ink band, [D-046](../decisions.md), [D-168](../decisions.md)); focus moves into cards and the terminal and returns afterwards.
 - **Announcements:** landing, trap and mode changes are announced through a polite live region.
 - **Reduced motion:** honoured from the OS setting and an in-site toggle; every motion has the mapped calm version ([design/motion.md](../design/motion.md)).
 - **Contrast:** token text pairs tested automatically; AA minimum.

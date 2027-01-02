@@ -20,7 +20,7 @@ The mouse pointer becomes a small **retro rocket** (V2: cream body, red fins, te
 |---|---|
 | Moving | Faces its direction of travel; a short trail of orange halftone dots behind it |
 | Still | Settles to the usual arrow angle (nose up-left, about −125° as in the study) |
-| Over a button or link | **Docks:** flame off, a dashed `sun` ring on an `ink` one around the nose; a click stamps the ring ([D-131](../decisions.md)) |
+| Over a button, a link or the observatory ([D-169](../decisions.md)) | **Docks:** flame off, a dashed `sun` ring on an `ink` one around the nose; a click stamps the ring ([D-131](../decisions.md)) |
 | Over the sky while the ship is on the screen | Gives way to a small **aiming mark**, the reticle made small. Over the flight bar, the autopilot, Settings, the land prompt and the terminal it is the rocket again ([D-131](../decisions.md)) |
 | A card is open (the ship is out of sight) | The rocket, everywhere |
 | Over a destination in the world | Hides; the **planet reticle** (feature 04) takes over |

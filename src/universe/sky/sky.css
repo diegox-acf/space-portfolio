@@ -51,9 +51,6 @@
     z-index: 1;
     touch-action: pinch-zoom;
   }
-  .sky-area:focus-visible {
-    outline-offset: calc(var(--focus-offset) * -1 - var(--focus-ring));
-  }
   .sky-strip {
     position: absolute;
     inset: auto 0 0;
@@ -174,9 +171,6 @@
     border-start-end-radius: var(--radius-pill);
     border-end-end-radius: var(--radius-pill);
   }
-  .sky-look button:focus-visible {
-    outline-offset: calc(var(--focus-ring) * -1);
-  }
   .sky-look canvas {
     flex: 1;
     min-width: 0;
@@ -233,7 +227,7 @@
     color: var(--color-ink);
   }
   .sky-switch:has(:focus-visible) {
-    outline: var(--focus-ring) dashed var(--color-sun);
+    outline: var(--focus-ring) solid var(--color-sun);
     outline-offset: var(--focus-offset);
   }
   /* Forced colours drop the fill, so the system's highlight says which is on. */
@@ -258,4 +252,9 @@
       color: HighlightText;
     }
   }
+}
+
+/* The pill cuts off what lies outside it. Unlayered, as the line it changes (app/globals.css). */
+.sky-look button:focus-visible {
+  outline-offset: calc(var(--focus-ring) * -1);
 }

@@ -83,6 +83,7 @@
 
 :root {
   --duration-hover: 160ms;
+  --duration-ink: 260ms;
   --duration-open: 550ms;
   --duration-scene: 1200ms;
   --duration-flight: 2500ms;
@@ -106,13 +107,15 @@
   --border-thick: 3px;
   --offset-small: 4px;
   --offset-large: 6px;
-  --focus-ring: 3px;
+  --focus-ring: 2px;
   --focus-offset: 3px;
-  --focus-band: 6px;
+  --focus-band: 7px;
+  --focus-mark: 2.5px;
+  --focus-edge: 1px;
+  --focus-corner: 24px;
   --underline-rest: 1px;
   --underline-hover: 2.5px;
   --underline-offset: 4px;
-  --nudge-lift: 2px;
   --nudge-riso: 3px;
   --control-small: 36px;
   --touch: 44px;

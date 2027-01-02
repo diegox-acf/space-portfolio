@@ -15,21 +15,14 @@ test.describe('reduced motion', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/projects/project-1')
     const face = page.locator('.btn-primary .btn-face')
-    const before = await face.evaluate((el) => getComputedStyle(el).backgroundColor)
+    await expect(face).toHaveCSS('background-size', '0px 100%')
     await page.locator('.btn-primary').hover()
-    await expect
-      .poll(() => face.evaluate((el) => getComputedStyle(el).backgroundColor))
-      .not.toBe(before)
+    await expect(face).toHaveCSS('background-size', '100% 100%')
     await expect(face).toHaveCSS('transform', 'none')
-  })
-
-  test('without reduce, hover lifts the button', async ({ page }, info) => {
-    test.skip(info.project.name === 'phone', 'hover is a pointer check')
-    await page.emulateMedia({ reducedMotion: 'no-preference' })
-    await page.goto('/projects/project-1')
-    await page.locator('.btn-primary').hover()
-    const face = page.locator('.btn-primary .btn-face')
-    await expect.poll(() => face.evaluate((el) => getComputedStyle(el).transform)).not.toBe('none')
+    // At once: the ink doesn't slide.
+    expect(await face.evaluate((el) => getComputedStyle(el).transitionProperty)).not.toContain(
+      'background-size',
+    )
   })
 
   test('"Always reduce" without the device setting also stops ::before and ::after moving', async ({
@@ -38,14 +31,14 @@ test.describe('reduced motion', () => {
     await page.emulateMedia({ reducedMotion: 'no-preference' })
     await page.goto('/projects/project-1')
     await page.getByRole('switch', SWITCH).check()
-    const pseudo = (selector: string, which: '::before' | '::after') =>
+    const pseudo = (selector: string, what: 'transitionProperty' | 'animationName') =>
       page
         .locator(selector)
         .first()
-        .evaluate((el, w) => getComputedStyle(el, w).transitionProperty, which)
-    expect(await pseudo('.switch-input', '::before')).not.toContain('transform')
-    expect(await pseudo('.btn-face', '::before')).not.toContain('transform')
-    expect(await pseudo('.btn-face', '::after')).not.toContain('opacity')
+        .evaluate((el, name) => getComputedStyle(el, '::before')[name], what)
+    expect(await pseudo('.switch-input', 'transitionProperty')).not.toContain('transform')
+    await page.locator('.btn-primary').hover()
+    expect(await pseudo('.btn-primary .btn-face', 'animationName')).toBe('none')
   })
 
   test('"Always reduce" applies at once and survives a reload and other pages', async ({

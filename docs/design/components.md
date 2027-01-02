@@ -12,7 +12,7 @@ The DOM building blocks (everything that is not the 3D canvas). All of them use 
 | Spacing | 4 · 8 · 12 · 16 · 24 · 32 · 48 · 64 px |
 | Corners | **6** keys, checkboxes · **10** fields, labels, toasts · **14** cards, panels · **22** phone sheet, console · **pill** buttons, chips |
 | Touch size | 44 px minimum for every control |
-| Focus ring | 3 px dashed `sun`, 3 px offset, on a 6 px solid `ink` band ([D-046](../decisions.md)) |
+| Focus ring | 2 px solid `sun`, 3 px offset, on a 7 px solid `ink` band. The whole screen: four corner marks of 24 px, 2.5 px wide ([D-168](../decisions.md)) |
 
 A surface sets the line colour: `cream` lines on navy, `ink` lines on cream and paper. A cream card on navy counts as paper.
 
@@ -20,8 +20,8 @@ A surface sets the line colour: `cream` lines on navy, `ink` lines on cream and 
 
 | Component | Spec | Accessibility |
 |---|---|---|
-| **Button** | Pill, 44 px tall, 700 at body size. **Primary:** `orange`, 3 px ink border, 4 px ink shadow straight down. **Secondary:** filled with the surface colour (`sky` on navy, `cream` on paper), 3 px line-colour border, 4 px shadow (`void` on navy, `ink` on paper). **Hover (B4):** lifts 2 px, shadow grows to 6 px, red and teal outlines shift out by 3 px. **Press:** drops 4 px onto its shadow (the stamp). **Small:** the button element is 44 px tall (the touch area) and draws a 36 px pill inside it, 13 px text ([D-054](../decisions.md): a margin is not part of the touch area). **Disabled ("unprinted"):** dashed line-colour outline, no fill, no shadow, no hover | Native `<button>`; focus ring; 44 px touch area |
-| **Launch button** | Primary button + B3 orbiting ✦ on hover and focus | Label "Launch" |
+| **Button** | Pill, 44 px tall, 700 at body size. **Primary:** `orange`, 3 px ink border, 4 px ink shadow straight down. **Secondary:** filled with the surface colour (`sky` on navy, `cream` on paper), 3 px line-colour border, 4 px shadow (`void` on navy, `ink` on paper). **Hover:** the next ink slides in from the left, `sun` on orange and on paper, `cream` on navy, with ink text ([D-170](../decisions.md)), and the 16 px ✦ goes round it, 8 px outside (4 px at small and round buttons and the flight's tools; [D-167](../decisions.md)). **Press:** drops 4 px onto its shadow (the stamp). **Small:** the button element is 44 px tall (the touch area) and draws a 36 px pill inside it, 13 px text ([D-054](../decisions.md): a margin is not part of the touch area). **Disabled ("unprinted"):** dashed line-colour outline, no fill, no shadow, no hover | Native `<button>`; focus ring; 44 px touch area |
+| **Launch button** | Primary button with a ▶ | Label "Launch" |
 | **Icon button** | Round, drawn 36 px inside a 44 px element (the touch area), 2 px line-colour border, 19 px icon. Hover fill `horizon` on navy, `sun` on paper; press drops 2 px | `aria-label`; the icon is `aria-hidden` |
 | **Icons** | Line icons on a 24 px grid, 2–2.3 px round strokes in the text colour: autopilot, terminal, sound, muted, menu, share, external, plain view, back, close, info | Decorative |
 | **Mute button** | Round, 44 px, `sky` with a 2 px `cream` edge and a speaker in lines: waves when on, a cross when muted ([D-147](../decisions.md)). At the top right of the landing page, last but `···` in the flight's bar, last in the sky's | Named "Mute", with `aria-pressed`; the name never changes. `M` works in flight, in the sky and on an open card |
@@ -167,7 +167,7 @@ The `···` HUD button opens a cream paper panel (as the autopilot) headed "Set
 The picked render is [space-cursor-study.html](../explorations/space-cursor-study.html) ([D-022](../decisions.md), [D-131](../decisions.md)).
 
 - **Rocket:** 33 px long, nose on the click point; `cream` body, `red` fins, `teal` window, `orange` flame, `ink` outline.
-- **Docking ring:** 24 px, dashed `sun` on a solid `ink` ring, around the nose. A click stamps the same ring once, growing and fading.
+- **Docking ring:** 24 px, dashed `sun` on a solid `ink` ring, around the nose. Over buttons, links and the observatory ([D-169](../decisions.md)). A click stamps the same ring once, growing and fading.
 - **Aiming mark:** the reticle made small, 22 px: a ring, four ticks and a dot, `sun` on `ink`.
 - One of them at a time, never together with the system pointer. Text fields keep the system's text pointer.
 - **The system pointer stays** with forced colours and where the device asks for more contrast ([D-137](../decisions.md)).

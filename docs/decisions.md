@@ -1054,3 +1054,24 @@ Study pages referenced below live in [explorations/](explorations/).
 - **Why:** the words filled about 70 % of the ring and left the bottom empty, so the patch looked unfinished.
 - **The same length in every font:** the words get a fixed room on the ring, so they stay balanced on every system.
 - **Not picked:** P1 the old words spread all the way round, P3 a full badge with a ribbon and "Software developer".
+
+**D-167 · Pointing at a button: the ✦ goes round it** · 2027-01-02 · Picked by Diego in [space-polish-study.html](explorations/space-polish-study.html) (S1, for every button)
+- **Decided:** while the mouse is on a button, the ✦ circles it like a moon, once in 3 s. This holds for every pill button, the flight's and the sky's tools and the round speaker button. The lift and the red and teal outlines of B4 (D-020) are gone. The press keeps its stamp.
+- **Only with a mouse:** a finger would leave the star behind, and the keyboard has its own line (D-168). Under reduced motion the star stands still.
+- **Fixed on the way:** the star around Launch (B3) spun on the button's left corner instead of going round it.
+- **Not picked:** H1 to H5 (a new colour, sliding ink, half pressed, a second line, an underline).
+
+**D-168 · Focus: one thin line, and corner marks for the whole screen** · 2027-01-02 · Picked by Diego in [space-polish-study.html](explorations/space-polish-study.html) (F2, W2)
+- **Decided:** a solid 2 px `sun` line, 3 px away, on a 7 px `ink` band, instead of 3 px dashes. Where the whole screen has the focus, in flight and in the sky, four corner marks with a thin ink edge replace the frame.
+- **The terminal's own lines** are solid too, in its ambers.
+- **Forced colours** drop the corner marks, so there a line inside the window takes their place.
+- **Fixed on the way:** in a card that scrolls and on the sky's look buttons the line was drawn outside, where it is cut off. It is inside now.
+
+**D-169 · The docking ring turns over the observatory too** · 2027-01-02 · Asked for by Diego
+- **Decided:** the observatory on the landing page and in the sky counts as a control, so the rocket docks there as it does on a button (D-131).
+
+**D-170 · The next ink slides in under the star** · 2027-01-02 · Asked for by Diego after seeing D-167 on the built site
+- **Decided:** pointing at a button also slides a second ink in from the left, in 260 ms, like the next colour of a print (H2 in [space-polish-study.html](explorations/space-polish-study.html)): `sun` on orange and on paper, `cream` on navy. The words and icons on it turn to ink. The star keeps going round (D-167).
+- **Why:** the star alone looked too simple.
+- **Not on the sky's Constellations and Skills switches:** there the cream fill says which one is on.
+- **Under reduced motion** the new colour is there at once.

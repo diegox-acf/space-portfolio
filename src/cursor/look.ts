@@ -40,7 +40,8 @@ export function lookFor(state: LookState): Look {
 }
 
 const ROLES = ['button', 'link', 'tab', 'switch', 'checkbox', 'radio', 'menuitem', 'option']
-const PRESSED = `a[href],button,summary,label,input,${ROLES.map((r) => `[role=${r}]`).join()}`
+/** The observatory too: a mouse's way to the sky, beside the sign's link (D-169). */
+const PRESSED = `a[href],button,summary,label,input,.sky-dome,${ROLES.map((r) => `[role=${r}]`).join()}`
 /** These draw their own pointer, or are pages of their own. */
 const BROWSER = 'select,iframe,video[controls],audio[controls]'
 /** Inputs that are pressed, not typed in. */

@@ -19,7 +19,7 @@ Ship a complete, fast, accessible content site, with no 3D, that every later fea
 - Next.js app as a static export, TypeScript strict, pnpm. Folder layout as in [engineering/architecture.md](../engineering/architecture.md).
 - **Design tokens:** one palette file (P1) and one motion file generate the CSS custom properties and the TypeScript constants. See [design/art-direction.md](../design/art-direction.md) and [design/motion.md](../design/motion.md).
 - **Content layer:** typed, validated content per [experience/content-model.md](../experience/content-model.md), filled with placeholders.
-- **Signature pieces built as reusable components now:** mission patch (SVG), spark ✦, paper grain overlay, B4 button, ink-draw link, dashed sun-yellow focus ring.
+- **Signature pieces built as reusable components now:** mission patch (SVG), spark ✦, paper grain overlay, button with the circling ✦ ([D-167](../decisions.md)), ink-draw link, thin sun-yellow focus line ([D-168](../decisions.md)).
 
 **Pages (one static HTML file per route)**
 
@@ -73,7 +73,7 @@ Ship a complete, fast, accessible content site, with no 3D, that every later fea
 - [ ] Colours, spacing, durations and easings come only from tokens (no hard-coded hex values in components).
 - [ ] Lighthouse on a mid-range mobile profile: Performance ≥ 95, Accessibility 100, Best Practices ≥ 95, SEO 100.
 - [ ] LCP < 2.0 s, CLS < 0.05 on a mid-range phone profile; first-load JS within the budget in [engineering/quality.md](../engineering/quality.md).
-- [ ] Every interactive element is reachable by keyboard with the visible dashed focus ring; headings form a correct outline; colour contrast AA.
+- [ ] Every interactive element is reachable by keyboard with the visible focus line; headings form a correct outline; colour contrast AA.
 - [ ] Link previews show the patch, title and description (checked with a preview debugger).
 - [ ] A build check lists remaining placeholders.
 - [ ] The build fails if the content holds a phone number, or a `tel:` or WhatsApp link (covered by a unit test).
