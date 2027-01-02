@@ -18,13 +18,13 @@ A **static Next.js site** (App Router, `output: 'export'`). Every route is a rea
                  └───────────────────────────────────────────────────────────────────────┘
 ```
 
-On the home page in universe mode, the Observatory hero is the first screen and the plain sections follow below it, visible to everyone ([D-057](../decisions.md)). On destinations (feature 04), the plain content is visually replaced by the canvas and cards but stays in the DOM (screen readers and search engines read it). In plain mode the universe is never downloaded.
+On the home page in universe mode, the Observatory hero is the whole page; the sections show only in plain view ([D-172](../decisions.md)). On destinations (feature 04), the plain content is visually replaced by the canvas and cards but stays in the DOM (screen readers and search engines read it). In plain mode the universe is never downloaded.
 
 ## Routes
 
 | Route | Plain page | Universe |
 |---|---|---|
-| `/` | Home with all sections | Observatory hero, the plain sections below ([D-057](../decisions.md)) |
+| `/` | Home with all sections | Observatory hero only ([D-172](../decisions.md)); with a section in the address, the plain page |
 | `/system` | Map as a list | Free flight, no card |
 | `/sky` | What is up tonight, as text | Tonight's sky, on its own screen ([D-138](../decisions.md)) |
 | `/about` | About | Landed on the sun |
@@ -131,7 +131,7 @@ Fixed in the feature 01 plan. `app/`, `content/`, `tokens/`, `scripts/`, `src/ui
 
 ## Persistence
 
-`localStorage` only, prefixed `sp:` — `sp:view`, `sp:motion`, `sp:muted`, `sp:cursor`, `sp:camera`, `sp:last`, `sp:found404`, `sp:hints`, `sp:now` (the slugs of the now items seen on this device, [D-124](../decisions.md): reading `/now` as card, page or terminal text adds them; reading the project, or seeing the message, removes them). No cookies; no backend.
+`localStorage` only, prefixed `sp:` — `sp:view`, `sp:motion`, `sp:muted`, `sp:cursor`, `sp:camera`, `sp:last`, `sp:found404`, `sp:hints`, `sp:keys` (the line of keys is closed, [D-174](../decisions.md)), `sp:pause` ([D-178](../decisions.md)), `sp:now` (the slugs of the now items seen on this device, [D-124](../decisions.md): reading `/now` as card, page or terminal text adds them; reading the project, or seeing the message, removes them). No cookies; no backend.
 
 ## Failure handling
 

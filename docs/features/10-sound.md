@@ -21,7 +21,7 @@ How it sounds: options **A2, E1, H0 and B1** of [space-sound-study.html](../expl
 
 **Background (A2):** four slow chords that melt into each other, generated in code with Web Audio ([D-030](../decisions.md), [D-146](../decisions.md)), started after the unlock, ducked during the warp and in the gravity trap. No audio file.
 
-**Where:** the landing page, the flight and the sky, with the terminal and cards open over them. Plain pages are silent ([D-147](../decisions.md)), and so is the text below the hero, where the mute button is out of sight ([D-149](../decisions.md)).
+**Where:** the landing page, the flight and the sky, with the terminal and cards open over them. Plain pages are silent ([D-147](../decisions.md)).
 
 **Effects (Web Audio, generated in code, no files)**
 
@@ -31,6 +31,7 @@ How it sounds: options **A2, E1, H0 and B1** of [space-sound-study.html](../expl
 | Launch warp | Rising whoosh, up to the flash |
 | Trips to `/dev/null` and home | The same, as short as the trip |
 | Turn to tonight's sky and back | Soft sweep of air |
+| Flying | A deep, soft rumble that follows the speed, stronger with Boost ([D-177](../decisions.md), feature 13) |
 | Landing | Low thump + chime |
 | Card open / close | Paper slide |
 | Terminal keys and switches | Relay clacks; CRT hum while open |
@@ -39,7 +40,7 @@ How it sounds: options **A2, E1, H0 and B1** of [space-sound-study.html](../expl
 | Asteroid return (D-055) | Short whoosh, then a crack as it hits |
 | Gravity trap | Low rumble + "garbage-collected" blip |
 
-**Mute (B1):** a round speaker button at the top right of the hero, the flight and the sky, and a switch in Settings; keyboard shortcut **M** in flight, on an open card and in the sky ([D-147](../decisions.md), [D-149](../decisions.md)); `mute` in the terminal; remembered locally. Muted by default? No: on after the first press, unless the visitor muted before.
+**Mute (B1):** a round speaker button at the top right of the hero, the flight and the sky; keyboard shortcut **M** in flight, on an open card and in the sky ([D-147](../decisions.md), [D-149](../decisions.md)); `mute` in the terminal; remembered locally. Muted by default? No: on after the first press, unless the visitor muted before.
 
 ## Acceptance criteria
 

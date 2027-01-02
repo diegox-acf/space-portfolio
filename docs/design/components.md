@@ -24,7 +24,7 @@ A surface sets the line colour: `cream` lines on navy, `ink` lines on cream and 
 | **Launch button** | Primary button with a ▶ | Label "Launch" |
 | **Icon button** | Round, drawn 36 px inside a 44 px element (the touch area), 2 px line-colour border, 19 px icon. Hover fill `horizon` on navy, `sun` on paper; press drops 2 px | `aria-label`; the icon is `aria-hidden` |
 | **Icons** | Line icons on a 24 px grid, 2–2.3 px round strokes in the text colour: autopilot, terminal, sound, muted, menu, share, external, plain view, back, close, info | Decorative |
-| **Mute button** | Round, 44 px, `sky` with a 2 px `cream` edge and a speaker in lines: waves when on, a cross when muted ([D-147](../decisions.md)). At the top right of the landing page, last but `···` in the flight's bar, last in the sky's | Named "Mute", with `aria-pressed`; the name never changes. `M` works in flight, in the sky and on an open card |
+| **Mute button** | Round, 44 px, `sky` with a 2 px `cream` edge and a speaker in lines: waves when on, a cross when muted ([D-147](../decisions.md)). At the top right of all three screens, left of the menu button ([D-171](../decisions.md)) | Named "Mute", with `aria-pressed`; the name never changes. `M` works in flight, in the sky and on an open card |
 | **Link** | `cream` on navy, `ink` on paper, 700. A 1 px underline at rest, replaced on hover and focus by a 2.5 px line drawn from the left (L1) | Always underlined, so links inside sentences pass WCAG |
 | **Current page** | A 4 px bar under the nav link: `orange` on navy, `orangeInk` on paper | `aria-current="page"` |
 | **Chip** | Pill in the body font, 700 at chip size, 2 px ink border, `paper` fill. Interactive chips (terminal quick commands) turn `sun` on hover | Buttons when interactive |
@@ -56,19 +56,21 @@ Full name (the `h1`: small caps, `sun`, letter-spaced) above the wordmark **DIEG
 | Area | Content |
 |---|---|
 | Top left | Mission patch (small) + "Diegox"; acts as the Observatory button |
-| Top right | Autopilot, Camera, Terminal `>_`, Plain view and, where there is a mouse, the `···` Settings menu ([D-133](../decisions.md)). Feature 10 adds the round mute button after Plain view ([D-147](../decisions.md)) |
-| Bottom centre | Context prompt ("Press E to land" / Land button), first-flight hints |
+| Top right | Speaker and menu ([D-147](../decisions.md), [D-171](../decisions.md)). On a laptop Autopilot stands before them; on a phone it is at the top left, beside the patch |
+| Bottom left | Phone: the joystick ([D-173](../decisions.md)). Laptop: the line of keys ([D-174](../decisions.md)) |
+| Bottom right | Phone: Boost, and Land above it near a place, with the place's name |
+| Bottom centre | Laptop: context prompt with its Land button |
 | Screen edge | Optional off-screen indicator for the nearest or chosen destination |
 
 All HUD controls are real buttons in a logical tab order; the canvas itself is `aria-hidden`.
 
-While a card is open ([D-097](../decisions.md)): Autopilot and Camera are disabled ("unprinted"), Boost, the prompt and the hints are hidden, and Observatory, Terminal and Plain view keep working. In a visit that began by an address, the Observatory button reads "Start from the beginning" on a laptop and "Start" on a phone.
+While a card is open ([D-097](../decisions.md)): Autopilot and the menu's Camera are disabled ("unprinted"), the joystick, Boost, the prompt and the line of keys are hidden, and the Observatory button, the speaker and the menu keep working. In a visit that began by an address, the Observatory button reads "Start from the beginning" on a laptop and "Start" on a phone.
 
 ## Autopilot menu
 
 - Grouped list: About · Now · Projects ▸ 6 · Experiments ▸ 4 · Experience · Stack · Extras ▸ 4 · /dev/null · Contact.
 - Opens as a cream paper panel (3 px ink border, 14 px corners, 6 px shadow); groups expand in place. Rows are small text; hover tints them orange; the newest project is in `orangeInk` with "newest".
-- First flight: open; afterwards folded into the corner button.
+- First flight: open on a laptop, closed on a phone ([D-173](../decisions.md)); afterwards folded into its button.
 - Keyboard: arrow keys move, Enter selects, Esc closes; announced as a menu with item counts.
 
 ## Planet label and reticle
@@ -140,11 +142,13 @@ Anatomy (all variants):
 - Input: labelled text field; output: `aria-live="polite"` log; lamps/switches `aria-hidden`.
 - Colours ([D-109](../decisions.md)): text `#ffb347`, bright `#ffe2a8`, dim `#e0a54e` on glass `#170e03`, from `tokens/terminal.json`, used only here.
 - The phone layout also shows under 760 × 600 px, so at 200 % and 400 % zoom. Phone text is 20/22 px.
-- It opens from three buttons named "Terminal": hero, flight's bar and plain header. Structure, focus and layouts: `specs/005-terminal/contracts/terminal-dom.md`.
+- It opens from "Terminal" in the menu of the three screens ([D-171](../decisions.md)) and from the plain header's button. Structure, focus and layouts: `specs/005-terminal/contracts/terminal-dom.md`.
 
 ## Mobile controls
 
-- **Touch to steer** ([D-074](../decisions.md)): no joystick; holding a finger on the sky flies the ship toward it. **Boost** bottom-left (round, `sun`, held) and **Land** bottom-right (round, `orange`, only in range); the Autopilot button top-left; the camera button ([D-073](../decisions.md)) top-right.
+- **Joystick** (J1, T1, [D-173](../decisions.md)): bottom left, a 124 px ring, `sky` at 72 % with a 2 px `cream` line and four ticks, and a 56 px `cream` knob with a 3 px `ink` edge that moves 42 px at most. The ship turns to where the knob points. A press beside the knob counts at once, so nobody has to drag.
+- **Boost** bottom right, 76 px, `sky` with a `cream` edge, `orange` while held. **Land** (or Warp) above it, 76 px, `sun` with an `ink` edge, only in range, with the place's name above it (B1).
+- The exact sizes are those of [space-phone-study.html](../explorations/space-phone-study.html).
 - All ≥ 44 px, inside the thumb zone, never covering the card.
 
 ## Feed the void input
@@ -158,9 +162,13 @@ Single-line field with a monospace placeholder ("type anything; the void will ta
 - **Checkbox:** 24 px, 6 px corners, 3 px border; checked = `orange` fill with an ink tick. **Radio:** 24 px circle; checked = `orange` with an ink dot (none are needed yet).
 - Every control sits in a label row at least 44 px tall.
 
-## Settings menu
+## Menu
 
-The `···` HUD button opens a cream paper panel (as the autopilot) headed "Settings": one row per switch, text on the left, switch on the right. It holds the ship-cursor, reduced-motion and sound switches, and is only there where there is a mouse ([D-133](../decisions.md)).
+The round burger button at the top right of the landing page, the flight and the sky ([D-171](../decisions.md); it replaces the `···` Settings menu of [D-133](../decisions.md)). On a phone a `cream` sheet from the bottom with the title "Menu" and a close button (M1); on a laptop a `cream` panel under the button. Rows at least 44 px tall: an icon, the words, and on the right a switch or the current value; small links at the end. What it holds on each screen is listed in [features/13-phones-and-flight.md](../features/13-phones-and-flight.md).
+
+## Line of keys
+
+Bottom left of the flight, where there is a mouse ([D-174](../decisions.md)): keys in `sun`, words in `cream`, 13 px mono, with a 2 px `ink` edge around the letters and no box; a ✕ at its end closes it for good, and the menu's switch brings it back.
 
 ## Ship cursor
 

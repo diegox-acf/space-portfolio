@@ -40,7 +40,7 @@ The playable layer: warp from the Observatory into a small retro-poster solar sy
 
 | Action | Desktop | Phone |
 |---|---|---|
-| Thrust / brake | W / S or ↑ / ↓ | Hold a finger on the sky: fly toward it; let go to coast ([D-074](../decisions.md)) |
+| Thrust / brake | W / S or ↑ / ↓ | Hold a finger on the sky: fly toward it; let go to coast ([D-074](../decisions.md)). Feature 13: the joystick ([D-173](../decisions.md)) |
 | Turn | A / D or ← / → | (the same: the ship turns toward the finger) |
 | Boost | Shift | Boost button (held) |
 | Steer by pointer (optional) | Hold the mouse button: fly toward the pointer | – |
@@ -55,11 +55,11 @@ The playable layer: warp from the Observatory into a small retro-poster solar sy
 - Choosing a destination draws a dotted flight path, then flies the ship along it with a GSAP camera flight (2–3 s), ending beside it with the land prompt (the landing comes with feature 04). The ship keeps pace with the destination until the visitor steers; the prompt's Land button works on every device, and E lands from the keyboard (D-083).
 - A click (laptop) or a second tap (phone) on a destination in view starts the autopilot too; a flight key, steering or Boost during the flight hands the ship back ([D-077](../decisions.md)).
 - **Land until feature 04 ([D-076](../decisions.md)):** E or the Land button opens the destination's plain page with the S3 poster swap, without changing the remembered choice.
-- Open the first time (with the controls hint), then folds into a corner button. Fully keyboard-operable (arrow keys, Enter, Esc).
+- Open the first time (with the controls hint), then folds into a corner button. On a phone it starts closed from feature 13 on ([D-173](../decisions.md)). Fully keyboard-operable (arrow keys, Enter, Esc).
 
 **HUD (DOM)**
-- Top: Observatory, Autopilot, Camera view ([D-073](../decisions.md)), Terminal (`>_`), Plain view. Feature 08 adds the `···` Settings menu where there is a mouse ([D-133](../decisions.md)). Feature 10 adds the round mute button ([D-147](../decisions.md)).
-- First-flight hint for controls; the newest planet pulses until the visitor's first Land in this visit (not stored).
+- Top: Observatory, Autopilot, Camera view ([D-073](../decisions.md)), Terminal (`>_`), Plain view. Feature 08 adds the `···` Settings menu where there is a mouse ([D-133](../decisions.md)). Feature 10 adds the round mute button ([D-147](../decisions.md)). Feature 13 puts Camera, Terminal, Plain view and the settings into one menu ([D-171](../decisions.md)).
+- First-flight hint for controls, from feature 13 a line of keys that stays on a laptop ([D-174](../decisions.md)); the newest planet pulses until the visitor's first Land in this visit (not stored).
 - Optional "nearest destination" indicator at the screen edge for off-screen targets.
 
 **Getting back and continuing**
@@ -82,7 +82,7 @@ The playable layer: warp from the Observatory into a small retro-poster solar sy
 
 ## Mobile
 
-Touch to steer ([D-074](../decisions.md)): hold a finger on the sky to fly toward it. **Boost** bottom-left, **Land** bottom-right (only in range), the Autopilot button top-left; the autopilot is the primary way to travel and opens first as a bottom sheet. The camera button stays in the HUD. Lower device tier by default.
+From feature 13 on, a joystick ([D-173](../decisions.md)) replaces this: Touch to steer ([D-074](../decisions.md)): hold a finger on the sky to fly toward it. **Boost** bottom-left, **Land** bottom-right (only in range), the Autopilot button top-left; the autopilot is the primary way to travel and opens first as a bottom sheet. The camera button stays in the HUD. Lower device tier by default.
 
 ## Reduced motion
 
