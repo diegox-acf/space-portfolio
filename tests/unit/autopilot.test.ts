@@ -18,12 +18,15 @@ describe('planAutopilot', () => {
     expect(arrivalDistance(2)).toBeCloseTo(2 * A.arriveScale + A.arrivePad, 6)
   })
 
-  test('only a way longer than any in the system takes more than autopilot.max (D-159)', () => {
+  test('only the way to or from Planet 404 takes more than autopilot.max (D-159)', () => {
     const target = { x: 220, z: 0, radius: 1.5 }
     expect(planAutopilot({ x: 40, z: 0 }, target, 'a').duration).toBe(A.max)
     const long = planAutopilot({ x: -40, z: 0 }, target, 'a').duration
     expect(long).toBeGreaterThan(4)
     expect(long).toBeLessThan(5)
+    // Right across the system, edge to edge.
+    const across = planAutopilot({ x: -96, z: 0 }, { x: 95, z: 0, radius: 0.2 }, 'a').duration
+    expect(across).toBe(A.max)
   })
 
   test('durations stay between autopilot.min and autopilot.max', () => {

@@ -28,14 +28,14 @@ The ship beside the planet, facing it, in free flight. The bar as in any flight.
 
 | # | Situation | What happens | History |
 |---|---|---|---|
-| N6 | **Autopilot home**, or Esc with nothing open (a menu or a printed label goes first) | The ship flies to the usual spot beside Earth and stays in free flight | Replaced by `/system` as it starts |
+| N6 | **Autopilot home**, or Esc with nothing open (a menu or a printed label goes first) | The ship flies to the usual spot beside Earth and stays in free flight. On a first visit the autopilot's list and the flight's hint show there, as after a launch | Replaced by `/system` as it starts |
 | N7 | The visitor steers during that flight | The ship is theirs; outside the edge the box is back | – |
 | N8 | They steer back inside the edge themselves | The box goes | Replaced by `/system` |
 | N9 | **Plain view** | S3 to the page at the same address; `sp:view=plain` | 0 |
 | N10 | They fly up to the planet | No prompt, no card, not found (FR-021) | – |
 | N11 | A pick in the autopilot, or `open` in the terminal | The ship goes there and lands; the address follows as a landing's does | +1 |
 | N12 | Back to the wrong address later | The flight parks, the page shows (rule 28) | – |
-| N13 | The Observatory, tonight's sky, or the terminal notice's "Open the map" | As from any flight | Replaced by `/system` first, then as in any flight |
+| N13 | The Observatory, tonight's sky, or the terminal notice's "Open the map" | As from any flight; the ship stays where it is, so the box is there on coming back | Replaced by `/system` first, then as in any flight |
 
 After N6 and N8 no landing or link reloads the document (research R8).
 

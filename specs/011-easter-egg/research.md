@@ -1,5 +1,7 @@
 # Research: Planet 404
 
+> **Changed by D-159** (Diego's first try): the planet is at 220 units instead of 119.2, and the aim is 0.1 rad instead of 0.15. The numbers below are from before that.
+
 Phase 0 of [plan.md](./plan.md). Each entry: decision, why, what else was looked at. "Tried" means run against this repo on 2026-12-31 with throwaway tests, which are not kept.
 
 ## R1: Where the planet is, and how big

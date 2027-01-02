@@ -113,70 +113,6 @@
     margin-block: 0 var(--spacing-8);
   }
 
-  /* The 404 page (feature 011, N1): a poster, wider than the other pages. The planet is cut off by the
-     page; it hangs low enough for the whole flag to show under the header. */
-  .lost {
-    --art: min(133vw, 32.5rem);
-    position: relative;
-    overflow: hidden;
-    max-width: none;
-    /* Under the planet on a phone: its lower edge is at 86 % of the drawing. */
-    padding-block-start: calc(var(--art) * 0.9 + var(--spacing-8));
-    @variant laptop {
-      --art: min(68vw, 53.75rem);
-      box-sizing: border-box;
-      min-height: calc(var(--art) * 0.84);
-      padding-block-start: calc(var(--art) * 0.28);
-      padding-inline: max(
-        var(--spacing-6),
-        calc((100% - var(--container-page)) / 2 + var(--spacing-6))
-      );
-    }
-  }
-  /* The footer's line is where the page cuts it off. */
-  .lost + .site-footer {
-    margin-block-start: 0;
-  }
-  .lost-words {
-    position: relative;
-    z-index: 1;
-    @variant laptop {
-      max-width: calc(50% - var(--spacing-8));
-    }
-    .page-title {
-      margin-block-end: var(--spacing-3);
-      @variant laptop {
-        font-size: clamp(var(--text-page-title), 3.4vw, 2.75rem);
-      }
-    }
-  }
-  .lost-planet {
-    position: absolute;
-    top: calc(var(--art) * 0.05);
-    inset-inline-end: calc(var(--art) * -0.23);
-    width: var(--art);
-    height: var(--art);
-    overflow: visible;
-    pointer-events: none;
-    @variant laptop {
-      inset-inline: calc(50% - var(--art) * 0.105) auto;
-    }
-  }
-  /* A narrow and very low window, as at 400 % zoom: the words first, the planet under them. */
-  @variant max-laptop {
-    @media (height < 30rem) {
-      .lost {
-        padding-block-start: var(--spacing-8);
-      }
-      .lost-planet {
-        position: relative;
-        inset: 0;
-        display: block;
-        margin: var(--spacing-12) auto 0;
-      }
-    }
-  }
-
   /* Header and footer: cream text and a 3 px cream line (Plain view layout) */
   .site-header {
     padding-block: var(--spacing-2);
@@ -1530,15 +1466,6 @@
     text-align: start;
     cursor: pointer;
   }
-  /* Planet 404, once found: on the list, but not on the map. */
-  .autopilot-apart {
-    display: block;
-    margin-block-start: var(--spacing-1);
-    padding: var(--spacing-2) var(--spacing-3) 0;
-    border-block-start: var(--border-thin) dashed var(--color-ink);
-    font-family: var(--font-mono);
-    font-size: var(--text-label);
-  }
   .autopilot-item:hover,
   .autopilot-item[aria-expanded='true'] {
     background-color: var(--color-paper);
@@ -1696,102 +1623,6 @@
     overflow-wrap: anywhere;
     pointer-events: none;
     animation: news-in var(--duration-open) var(--ease-arrive);
-  }
-  /* "404 · lost in space" beside Planet 404 (feature 011, FR-020): low in the middle, above a phone's
-     Boost button. */
-  .lost-box {
-    position: absolute;
-    inset-inline: 0;
-    bottom: calc(var(--touch) * 1.5 + var(--spacing-8) + env(safe-area-inset-bottom));
-    width: min(27.5rem, 92%);
-    margin-inline: auto;
-    padding: var(--spacing-3);
-    border: var(--border-thick) solid var(--color-ink);
-    border-radius: var(--radius-card);
-    box-shadow: var(--offset-large) var(--offset-large) 0 var(--color-ink);
-    background-color: var(--color-cream);
-    color: var(--color-ink);
-    text-align: center;
-    pointer-events: auto;
-    @media (pointer: fine) {
-      bottom: var(--spacing-8);
-    }
-    /* A small window, as at 400 % zoom: never over the bar's two rows. */
-    @media (height < 30rem) {
-      bottom: var(--spacing-3);
-      max-height: calc(100svh - 2 * var(--touch) - var(--spacing-12));
-      overflow-y: auto;
-    }
-    /* No room above Boost: beside it. */
-    @media (height < 30rem) and (pointer: coarse) {
-      inset-inline: calc(var(--touch) * 1.5 + var(--spacing-6)) var(--spacing-3);
-      width: auto;
-      max-width: 27.5rem;
-    }
-    h2 {
-      margin: 0;
-      font-size: var(--text-tagline);
-      font-weight: var(--font-weight-heavy);
-      line-height: var(--leading-tight);
-    }
-    p {
-      margin: var(--spacing-1) 0 var(--spacing-3);
-    }
-  }
-  /* The camera's name would cover its buttons: under the bar's two rows instead. */
-  .flight-hud:has(.lost-box) .camera-note {
-    top: calc(var(--touch) * 2 + var(--spacing-12));
-    bottom: auto;
-  }
-  .lost-ways {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: var(--spacing-2) var(--spacing-3);
-  }
-  /* On the way through the heliopause (feature 011, D-151): low in the middle, clear of a phone's Boost
-     button and of the prompts; nothing else shows there past the edge. */
-  .leaving {
-    position: absolute;
-    left: 50%;
-    bottom: calc(var(--spacing-12) * 2 + env(safe-area-inset-bottom));
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-3);
-    margin: 0;
-    padding: var(--spacing-2) var(--spacing-4);
-    border: var(--border-thin) solid var(--color-cream);
-    border-radius: var(--radius-pill);
-    background-color: var(--color-sky);
-    font-family: var(--font-mono);
-    font-size: var(--text-small);
-    font-weight: var(--font-weight-bold);
-    /* Two rows where one has no room, as at 400 % zoom. */
-    flex-wrap: wrap;
-    justify-content: center;
-    width: max-content;
-    max-width: calc(100% - var(--spacing-3) * 2);
-    transform: translateX(-50%);
-    pointer-events: none;
-    @variant laptop {
-      bottom: var(--spacing-6);
-    }
-  }
-  .leaving-dots {
-    display: inline-flex;
-    gap: var(--spacing-1);
-  }
-  .leaving-dots > i {
-    width: var(--spacing-2);
-    height: var(--spacing-2);
-    border: var(--border-thin) solid var(--color-sun);
-    border-radius: var(--radius-pill);
-  }
-  .leaving-dots > i[data-zero] {
-    width: var(--spacing-6);
-  }
-  .leaving-dots > i[data-full] {
-    background-color: var(--color-sun);
   }
   /* S2's words, on the closed picture: the HUD around them is hidden. */
   .void-caught {
@@ -2036,39 +1867,6 @@
   }
   .land-card .about-card {
     grid-template-columns: minmax(0, 1fr);
-  }
-  /* Planet 404's "Lost & found" (feature 011). */
-  .lost-facts {
-    display: grid;
-    gap: var(--spacing-2);
-    margin-block-end: 0;
-  }
-  .lost-facts dt {
-    font-weight: var(--font-weight-bold);
-  }
-  .lost-facts dd {
-    margin: 0;
-    overflow-wrap: anywhere;
-  }
-  .lost-patch {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--spacing-4);
-  }
-  .lost-patch .ink-link {
-    display: inline-flex;
-    align-items: center;
-    min-width: var(--touch);
-    min-height: var(--touch);
-  }
-  .lost-command {
-    padding: 0 var(--spacing-1);
-    border-radius: var(--radius-field);
-    background-color: var(--color-ink);
-    color: var(--color-cream);
-    font-family: var(--font-mono);
-    white-space: nowrap;
   }
   .land-card .patch-large {
     width: calc(var(--spacing-16) * 2);
@@ -2529,11 +2327,6 @@ main:focus {
   }
   .land-handle::before {
     background-color: CanvasText;
-  }
-  /* On the way through: the full dots. */
-  .leaving-dots > i[data-full] {
-    forced-color-adjust: none;
-    background-color: Highlight;
   }
   /* The picked role: fills are dropped, so the system highlight says it. */
   .role-tab[aria-selected='true'] {

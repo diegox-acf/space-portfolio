@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { StrictMode } from 'react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
@@ -7,6 +7,7 @@ import { offCv } from '../../content/off-cv.ts'
 import { FOUND_KEY, resetFound } from '../../src/state/found-404.ts'
 import { NOW_KEY, readSeen, resetSeenMemory } from '../../src/state/seen-now.ts'
 import { listen, MUTED_KEY, resetSound, type Report } from '../../src/state/sound.ts'
+import { Announcer } from '../../src/ui/announcer.tsx'
 import { Console } from '../../src/terminal/console.tsx'
 import { text, type Part } from '../../src/terminal/lines.ts'
 import { resetVisitSession, visitSession } from '../../src/terminal/session.ts'
@@ -1320,6 +1321,7 @@ describe('what is heard (feature 010, contracts/moments.md › key, zip)', () =>
 // contracts/terminal.md (feature 011).
 describe('the hidden entry', () => {
   const status = () => screen.getByRole('status')
+  const LATER = { timeout: 3000 }
   const names = () => within(screen.getByRole('list', { name: 'Commands' })).getAllByRole('button')
 
   test('reading it over a plain page finds it, and says so once', async () => {
@@ -1328,7 +1330,7 @@ describe('the hidden entry', () => {
     expect(localStorage.getItem(FOUND_KEY)).toBeNull()
     await userEvent.click(within(last()).getByRole('button', { name: '.planet-404' }))
     expect(localStorage.getItem(FOUND_KEY)).toBe('1')
-    expect(status()).toHaveTextContent(/^Planet 404 found\.$/)
+    await waitFor(() => expect(status()).toHaveTextContent(/^Planet 404 found\.$/), LATER)
     await typeIn('cat .planet-404{Enter}')
     expect(status()).toBeEmptyDOMElement()
   })
@@ -1337,7 +1339,16 @@ describe('the hidden entry', () => {
     here = { space: true, at: null }
     show()
     await typeIn('cat .planet-404{Enter}')
-    expect(status()).toHaveTextContent('Planet 404 found. Its patch is in the corner now.')
+    const says = 'Planet 404 found. Its patch is in the corner now.'
+    await waitFor(() => expect(status()).toHaveTextContent(says), LATER)
+  })
+
+  test('switched off before it is said: the page says it', async () => {
+    render(<Announcer />)
+    const { unmount } = show()
+    await typeIn('cat .planet-404{Enter}')
+    unmount()
+    await waitFor(() => expect(status()).toHaveTextContent('Planet 404 found.'), LATER)
   })
 
   test('the secret command answers only then, and is a chip on a phone', async () => {

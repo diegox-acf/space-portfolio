@@ -86,13 +86,19 @@ export function createWarpPainter(canvas: HTMLCanvasElement): WarpPainter | null
   let height = 1
   let painted = true
 
-  const line = (s: Streak, x: number, y: number, d: number, long: number, flat: number) => {
+  const byColour = [...new Set(streaks.map((s) => s.c))].map(
+    (colour) => [colour, streaks.filter((s) => s.c === colour)] as const,
+  )
+  const trace = (s: Streak, x: number, y: number, d: number, long: number, flat: number) => {
     const cos = Math.cos(s.a)
     const sin = Math.sin(s.a) * flat
-    ctx.strokeStyle = s.c
-    ctx.beginPath()
     ctx.moveTo(x + cos * d, y + sin * d)
     ctx.lineTo(x + cos * (d + long), y + sin * (d + long))
+  }
+  const line = (s: Streak, x: number, y: number, d: number, long: number, flat: number) => {
+    ctx.strokeStyle = s.c
+    ctx.beginPath()
+    trace(s, x, y, d, long, flat)
     ctx.stroke()
   }
   const cover = (colour: string, alpha: number) => {
@@ -200,7 +206,14 @@ export function createWarpPainter(canvas: HTMLCanvasElement): WarpPainter | null
       ctx.lineWidth = 1 + level
       ctx.globalAlpha = Math.min(1, level * 2)
       // The space around the point stays clear: the lamp is there.
-      for (const s of streaks) line(s, x, y, (0.05 + s.d) * u, 2 + level * u * 0.3, 1)
+      // One stroke per colour: this is drawn over the 3D, for seconds.
+      const long = 2 + level * u * 0.3
+      for (const [colour, group] of byColour) {
+        ctx.strokeStyle = colour
+        ctx.beginPath()
+        for (const s of group) trace(s, x, y, (0.05 + s.d) * u, long, 1)
+        ctx.stroke()
+      }
       ctx.globalAlpha = 1
     },
   }

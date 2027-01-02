@@ -284,8 +284,9 @@ export interface Tokens {
     }
     /**
      * Planet 404 (feature 011, D-153, D-154, D-157): seconds, world units, radians, units/s. The way
-     * through starts past `from` from the sun and `near` the lamp, aimed within `aim`, and goes on
-     * within `keep`; `slow…` is the edge's pull meanwhile, and `through` the top speed during `pass`.
+     * through starts past `from` from the sun and `aside` of the line to the lamp, aimed within `aim`,
+     * and goes on within `keep`; `slow…` is the edge's pull meanwhile, and `through` the top speed
+     * during `pass`.
      */
     planet404: {
       /** The lamp's rhythm, 4 · 0 · 4: [seconds, 1 lit or 0 dark]. */

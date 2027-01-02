@@ -13,7 +13,7 @@ import {
 import { offCv } from '../../content/off-cv.ts'
 import { COMMANDS, bootLog, prompt, run, type Context } from '../../src/terminal/commands.ts'
 import { lineText, type Line } from '../../src/terminal/lines.ts'
-import { colophonText, placeText } from '../../src/terminal/place-text.ts'
+import { colophonText, factLines, placeText } from '../../src/terminal/place-text.ts'
 import { buildTree, HIDDEN_PLACE, type Place } from '../../src/terminal/tree.ts'
 import { placeOfZone } from '../../src/sky/place.ts'
 import type { Tonight } from '../../src/sky/tonight.ts'
@@ -547,6 +547,10 @@ describe('the hidden entry', () => {
 
   test('the void takes no offering there', () => {
     expect(said(`echo hi > ${HIDDEN}`)).toEqual(said('echo hi > about'))
+  })
+
+  test('no facts yet: a line says so', () => {
+    expect(factLines([]).map(lineText)).toEqual(['Nobody has handed anything in yet.'])
   })
 
   test('whoami --really: every fact once it is found, and not before', () => {

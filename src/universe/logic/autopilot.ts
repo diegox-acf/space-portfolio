@@ -168,8 +168,9 @@ export function planAutopilot(
     aim(best)
   } else aim(target.stop === 0 ? A.bow : 0)
   const len = Math.hypot(run.ex - run.p0x, run.ez - run.p0z)
-  // Planet 404 is farther than any two places of the system: longer, or it would be a blur (D-159).
-  run.duration = Math.max(A.min, Math.min(A.max, len / A.speed), len / A.farSpeed)
+  // Past the edge, to or from Planet 404: longer, or it would be a blur (D-159).
+  const far = Math.max(Math.hypot(run.p0x, run.p0z), Math.hypot(run.ex, run.ez)) > LAYOUT.edge
+  run.duration = Math.max(A.min, Math.min(A.max, len / A.speed), far ? len / A.farSpeed : 0)
   return run
 }
 

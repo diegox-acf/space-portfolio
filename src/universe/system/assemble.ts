@@ -180,7 +180,9 @@ function* assemble(root: Group, lists: WorldLists, tier: RunningTier, date: numb
   yield
   const belts = addSmall('belts', createBelts(idsOf('asteroid'), tier))
   addSmall('comet', createComet())
+  yield
   const planet404 = addSmall('planet-404', createPlanet404())
+  yield
   const hole = add(createBlackHole()).model
   const orbits = add(createOrbitLines())
   yield

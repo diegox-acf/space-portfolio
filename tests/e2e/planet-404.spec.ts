@@ -26,7 +26,14 @@ import {
 } from './support/terminal.ts'
 import type { ThreeReader } from './support/three-hook.ts'
 import { createTouch } from './support/touch.ts'
-import { expect, flightHud, TEST_DATE, test, waitForUniverse } from './support/universe.ts'
+import {
+  expect,
+  flightHud,
+  recordRequests,
+  TEST_DATE,
+  test,
+  waitForUniverse,
+} from './support/universe.ts'
 
 // Feature 011, quickstart 1 to 10 and 17: the way through the edge, Planet 404, its card, what is
 // found, and that nothing gives it away before. The probe with the hint is the nearest place to it.
@@ -474,6 +481,7 @@ test.describe('in the terminal (16)', () => {
     page,
   }) => {
     await page.addInitScript(() => localStorage.setItem('sp:view', 'plain'))
+    const asked = recordRequests(page)
     await page.goto('/about')
     await open(page)
     // With the terminal's own step, which Back leaves ahead.
@@ -485,6 +493,8 @@ test.describe('in the terminal (16)', () => {
     expect(await found(page)).toBe('1')
     for (const { text } of offCv) await expect(lastBlock(page)).toContainText(text)
     await expect(terminal(page).getByRole('status')).toHaveText('Planet 404 found.')
+    // SC-004: nothing that leaves the browser says so.
+    expect(asked.filter((url) => /404|found/i.test(new URL(url).pathname))).toEqual([])
     const file = page.waitForEvent('download')
     await lastBlock(page).getByRole('link', { name: 'Download the patch as PNG' }).click()
     expect((await file).suggestedFilename()).toBe('planet-404-patch.png')

@@ -21,7 +21,7 @@ describe('the 404 page', () => {
   })
 
   test('the planet is drawn in the page, and only for the eyes', () => {
-    render(<LostPage />)
+    render(<LostRoute />)
     const drawing = screen.getByRole('main').querySelector('svg')
     expect(drawing).toHaveAttribute('aria-hidden', 'true')
     expect(drawing!.querySelectorAll('path').length).toBeGreaterThan(10)
@@ -35,13 +35,17 @@ describe('the 404 page', () => {
     expect(main).toHaveAttribute('tabindex', '-1')
   })
 
-  test('the route and the one Next.js shows in development are the same page', () => {
+  // Next.js copies app/not-found.tsx into every page, so the drawing would weigh on all of them (FR-025).
+  test('the one Next.js shows in development is the same page without the drawing', () => {
     const html = (page: React.ReactElement) => {
       const { container, unmount } = render(page)
+      container.querySelector('svg.lost-planet')?.remove()
       const text = container.innerHTML.replace(/_r_\w+_/g, '')
       unmount()
       return text
     }
     expect(html(<NotFound />)).toBe(html(<LostRoute />))
+    render(<NotFound />)
+    expect(screen.getByRole('main').querySelector('.lost-planet')).toBeNull()
   })
 })

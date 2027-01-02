@@ -40,11 +40,11 @@
 
 ## Acceptance criteria
 
-- [ ] By flight the planet is reachable only past the edge at the lamp, and in the terminal by its hidden name; until it is found it appears in no menu, and never in the sitemap or plain `ls`.
-- [ ] Landing shows the Lost & found card; the patch downloads; the flight and the sky show it in the corner afterwards.
-- [ ] `ls -a`, `cat .planet-404`, `open .planet-404` and `whoami --really` behave as described.
-- [ ] Unknown URLs render the Planet 404 page with a 404 status in the static export, in both modes.
-- [ ] Reduced motion and mobile versions work (on phones, holding a finger on the lamp for three seconds lets you through, [D-074](../decisions.md)).
+- [x] By flight the planet is reachable only past the edge at the lamp, and in the terminal by its hidden name; until it is found it appears in no menu, and never in the sitemap or plain `ls`.
+- [x] Landing shows the Lost & found card; the patch downloads; the flight and the sky show it in the corner afterwards.
+- [x] `ls -a`, `cat .planet-404`, `open .planet-404` and `whoami --really` behave as described.
+- [x] Unknown URLs render the Planet 404 page with a 404 status in the static export, in both modes.
+- [x] Reduced motion and mobile versions work (on phones, holding a finger on the lamp for three seconds lets you through, [D-074](../decisions.md)).
 
 ## Mobile
 

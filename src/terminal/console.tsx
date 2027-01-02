@@ -27,6 +27,7 @@ import {
   stack,
 } from '../../content/index.ts'
 import { motion } from '../../tokens/generated/tokens.ts'
+import { planet404Motion } from '../../tokens/generated/planet-404.ts'
 import { terminal } from '../../tokens/generated/terminal.ts'
 import { FOUND, FOUND_SAYS } from '../lib/lost-found.ts'
 import { nowRead } from '../lib/now-read.ts'
@@ -37,6 +38,7 @@ import { record } from '../state/seen-now.ts'
 import { choose, hear, soundAvailable, soundMuted } from '../state/sound.ts'
 import { onReducedMotionChange, reducedMotion } from '../plain/motion-preference.ts'
 import type { ConsoleProps } from '../plain/terminal-host.tsx'
+import { announce } from '../ui/announcer.tsx'
 import { ChipRow } from './chip-row.tsx'
 import { chips } from './chips.ts'
 import { CommandLine } from './command-line.tsx'
@@ -226,8 +228,13 @@ export function Console({ phase, here, onExit, onGone, onTravel }: ConsoleProps)
         read(effect.place)
         record(nowRead(effect.place))
         // Reading it counts as finding it, over a plain page too (D-152).
-        if (effect.place === PLANET_404 && find())
-          setSaid(here.space && here.at !== '/' ? FOUND_SAYS : FOUND)
+        if (effect.place === PLANET_404 && find()) {
+          const says = here.space && here.at !== '/' ? FOUND_SAYS : FOUND
+          // It is said only this once: after the text, or a screen reader may drop it for that. Off by
+          // then, the page says it.
+          const say = () => (dialog.current?.open ? setSaid(says) : announce(says))
+          setTimeout(say, planet404Motion.announce * 1000)
+        }
       }
       if (effect?.do === 'clear') clear()
       if (effect?.do === 'reboot') again()

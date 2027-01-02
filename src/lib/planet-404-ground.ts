@@ -58,6 +58,8 @@ export function planetColour(latitude: number, longitude: number): PaletteColour
   for (const patch of PATCHES) {
     const x = wrap(longitude - patch.lon) / WIDE
     const y = latitude - patch.lat
+    // No patch reaches past its size: most of them need no more than this.
+    if (Math.abs(x) > patch.size || Math.abs(y) > patch.size) continue
     if (Math.hypot(x, y) < edgeOf(patch, Math.atan2(y, x))) colour = patch.colour
   }
   return colour

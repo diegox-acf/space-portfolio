@@ -51,6 +51,7 @@ import { quietFlight } from './quiet-flight.ts'
 import { Reticle } from './reticle.tsx'
 import { Leaving } from './leaving.tsx'
 import { LostBox } from './lost-box.tsx'
+import '../planet-404.css'
 import { Settings } from './settings.tsx'
 
 export interface HudActions {

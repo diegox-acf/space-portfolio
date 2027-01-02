@@ -156,10 +156,9 @@ export function createLabels(
           nearest = i
         }
       }
-      for (let i = 0; i < placed.length; i++) {
+      // Every name, also one whose place isn't given now: Planet 404's, back inside the edge.
+      for (const [i, tag] of tags.entries()) {
         const p = placed[i]
-        const tag = tags[i]
-        if (!tag) continue
         // Just over the body; small things carry their name closer.
         if (p) scratch.set(p.x, p.y + p.radius + Math.min(0.6, p.radius * 0.6), p.z).project(camera)
         const show =

@@ -40,7 +40,7 @@ Replaces [feature 03's flight-routes.md](../../003-launch-and-flight/contracts/f
 | 21 | A destination | Its page at once; then S4, already in orbit, card open | Its page; nothing 3D is downloaded |
 | 22 | `/system` | The map page; then S4 into free flight beside Earth | The map page |
 | 23 | `/projects`, `/experiments`, `/extras` (001) | Forward to that section of the home page | The same |
-| 24 | `/colophon`, unknown addresses (and `/dev/null` until feature 006) | Always the plain page | The same |
+| 24 | `/colophon` (and `/dev/null` until feature 006). Unknown addresses: [feature 011's not-found.md](../../011-easter-egg/contracts/not-found.md) | Always the plain page | The same |
 
 **The page wins** in rules 21 and 22, and offers "Enter the universe", when before S4 starts:
 - the visitor scrolled, tapped, clicked or pressed a key, or the browser restored a scrolled position;

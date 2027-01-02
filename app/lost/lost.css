@@ -1,0 +1,68 @@
+/* Only the page of a wrong address downloads this (FR-025). */
+@reference '../globals.css';
+
+@layer components {
+  /* The 404 page (feature 011, N1): a poster, wider than the other pages. The planet is cut off by the
+     page; it hangs low enough for the whole flag to show under the header. */
+  .lost {
+    --art: min(133vw, 32.5rem);
+    position: relative;
+    overflow: hidden;
+    max-width: none;
+    /* Under the planet on a phone: its lower edge is at 86 % of the drawing. */
+    padding-block-start: calc(var(--art) * 0.9 + var(--spacing-8));
+    @variant laptop {
+      --art: min(68vw, 53.75rem);
+      box-sizing: border-box;
+      min-height: calc(var(--art) * 0.84);
+      padding-block-start: calc(var(--art) * 0.28);
+      padding-inline: max(
+        var(--spacing-6),
+        calc((100% - var(--container-page)) / 2 + var(--spacing-6))
+      );
+    }
+  }
+  /* The footer's line is where the page cuts it off. */
+  .lost + .site-footer {
+    margin-block-start: 0;
+  }
+  .lost-words {
+    position: relative;
+    z-index: 1;
+    @variant laptop {
+      max-width: calc(50% - var(--spacing-8));
+    }
+    .page-title {
+      margin-block-end: var(--spacing-3);
+      @variant laptop {
+        font-size: clamp(var(--text-page-title), 3.4vw, 2.75rem);
+      }
+    }
+  }
+  .lost-planet {
+    position: absolute;
+    top: calc(var(--art) * 0.05);
+    inset-inline-end: calc(var(--art) * -0.23);
+    width: var(--art);
+    height: var(--art);
+    overflow: visible;
+    pointer-events: none;
+    @variant laptop {
+      inset-inline: calc(50% - var(--art) * 0.105) auto;
+    }
+  }
+  /* A narrow and very low window, as at 400 % zoom: the words first, the planet under them. */
+  @variant max-laptop {
+    @media (height < 30rem) {
+      .lost {
+        padding-block-start: var(--spacing-8);
+      }
+      .lost-planet {
+        position: relative;
+        inset: 0;
+        display: block;
+        margin: var(--spacing-12) auto 0;
+      }
+    }
+  }
+}
