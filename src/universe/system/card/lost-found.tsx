@@ -7,14 +7,11 @@ import { offCv } from '../../../../content/off-cv.ts'
 import type { OffCvFact } from '../../../../content/schema.ts'
 import { planet404Motion } from '../../../../tokens/generated/planet-404.ts'
 import { PLANET_NAME } from '../../../lib/planet-404.ts'
-import { LOST_FOUND } from '../../../lib/lost-found.ts'
+import { FOUND_SAYS, LOST_FOUND, PATCH_FILES } from '../../../lib/lost-found.ts'
 import { find } from '../../../state/found-404.ts'
 import { announce } from '../../../ui/announcer.tsx'
 import { Card } from '../../../ui/cards/parts.tsx'
 import { Patch404 } from '../../../ui/patch-404.tsx'
-
-export const FOUND_SAYS = `${PLANET_NAME} found. Its patch is in the corner now.`
-const FILES = ['SVG', 'PNG'] as const
 
 export function LostFound({
   titleId,
@@ -46,22 +43,16 @@ export function LostFound({
         <Patch404 size="large" />
         <div>
           <h3 className="section-label">{LOST_FOUND.patch}</h3>
-          {FILES.map((kind) => (
-            <a
-              key={kind}
-              className="ink-link"
-              href={`/planet-404-patch.${kind.toLowerCase()}`}
-              download
-              aria-label={`Download the patch as ${kind}`}
-            >
+          {PATCH_FILES.map(({ kind, href, label }) => (
+            <a key={kind} className="ink-link" href={href} download aria-label={label}>
               {kind}
             </a>
           ))}
         </div>
       </div>
       <p className="card-part">
-        One more thing: type <code className="lost-command">{LOST_FOUND.command}</code> in the
-        terminal.
+        {LOST_FOUND.more[0]} <code className="lost-command">{LOST_FOUND.command}</code>{' '}
+        {LOST_FOUND.more[1]}
       </p>
     </Card>
   )

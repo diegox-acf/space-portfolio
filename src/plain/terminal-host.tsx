@@ -222,7 +222,8 @@ export function TerminalHost({ load = loadConsole }: { load?: LoadConsole }) {
     trip.current = null
     const { port, tripStarted } = terminalStore().getState()
     const stays = port?.here()?.at === to
-    if (!port?.go(to)) {
+    // Planet 404 has no page to go to instead (feature 011).
+    if (!port?.go(to) && to.startsWith('/')) {
       const target = new URL(to, window.location.href).pathname
       if (target === pathname) focusHeading()
       else awaited.current = target

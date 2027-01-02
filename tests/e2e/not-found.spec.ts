@@ -9,6 +9,7 @@ import {
   SMALL_WINDOWS,
   stepUntilAttr,
 } from './support/flight.ts'
+import { open, send } from './support/terminal.ts'
 import { expect, flightHud, recordRequests, test, waitForUniverse } from './support/universe.ts'
 
 // Feature 011, contracts/not-found.md, quickstart 11 to 15 and 17: every wrong address.
@@ -244,6 +245,18 @@ test.describe('the scene', () => {
     ]
     expect(Math.hypot(ship.x - planet.x, ship.z - planet.z)).toBeLessThan(10)
     await sameDocument()
+  })
+
+  test('open .planet-404 in the terminal while lost lands there (T043)', async ({ page }) => {
+    await getLost(page)
+    await open(page)
+    // With the terminal's own step, which Back leaves ahead.
+    const before = await entries(page)
+    await send(page, 'open .planet-404')
+    await expect(flightHud(page)).toHaveAttribute('data-journey', 'landed', { timeout: 30_000 })
+    await expect(page.getByRole('dialog', { name: 'Lost & found' })).toBeVisible()
+    await expect(page).toHaveURL('/system')
+    expect(await entries(page)).toBe(before)
   })
 
   test('"Open the map", where the terminal did not load, shows the map and not this page', async ({

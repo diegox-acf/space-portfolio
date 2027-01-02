@@ -1,7 +1,8 @@
 // What Tab makes of the line (contracts/shell.md › Keys on the command line).
 import { terminal } from '../../tokens/generated/terminal.ts'
+import { PLANET_404 } from '../lib/planet-404.ts'
 import { COMMANDS, UNLISTED } from './commands.ts'
-import { isFolder, resolve, type Item, type Tree } from './tree.ts'
+import { isFolder, resolve, TOP, type Item, type Tree } from './tree.ts'
 
 export interface Completion {
   /** The line afterwards; the same one when there is nothing to add. */
@@ -24,6 +25,8 @@ const shown = (item: Item, name = item.name) => (isFolder(item) ? `${name}/` : n
 interface Where {
   tree: Tree
   cwd: string
+  /** Planet 404 has been found (feature 011): its name completes too. */
+  found: boolean
 }
 
 export function complete(line: string, where: Where): Completion {
@@ -34,7 +37,7 @@ export function complete(line: string, where: Where): Completion {
   return same && found.matches.length > 1 ? { ...found, line } : found
 }
 
-function find(line: string, { tree, cwd }: Where): Completion {
+function find(line: string, { tree, cwd, found }: Where): Completion {
   const nothing = { line, matches: [] }
   const [, verb = '', rest] = /^\s*(\S+)(\s[\s\S]*)?$/.exec(line) ?? []
   const command = verb.toLowerCase()
@@ -59,6 +62,10 @@ function find(line: string, { tree, cwd }: Where): Completion {
   const finish = (name: string) => `${verb}${before}${path}${name}`
 
   const folder = resolve(tree, path || cwd, cwd)
+  const atTop = !path || (folder.kind === 'folder' && folder.item.path === TOP)
+  const reads = command === 'cat' || command === 'open'
+  if (found && reads && atTop && stem && PLANET_404.startsWith(stem))
+    return { line: finish(`${PLANET_404} `), matches: [PLANET_404] }
   const here = folder.kind === 'folder' ? folder.item.items.filter(fits) : []
   if (here.length > 0) {
     const [only] = here

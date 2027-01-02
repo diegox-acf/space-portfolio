@@ -192,6 +192,68 @@ test('showMap: from the flight or a card only', () => {
   expect(parkOnMap).toHaveBeenCalledTimes(2)
 })
 
+// contracts/terminal.md (feature 011).
+describe('to Planet 404, found or not', () => {
+  const P = '.planet-404'
+  test('from the hero and the sky by a launch, which it never offers again', () => {
+    for (const from of [() => {}, () => (now().turnIn(), now().turned())]) {
+      journey = createJourneyStore()
+      from()
+      expect(port().go(P)).toBe(true)
+      expect(now()).toMatchObject({ phase: 'warping', continueTo: P, last: null })
+      now().swapped()
+      now().revealed()
+      expect(now()).toMatchObject({ phase: 'flying', area: 'system', autopilot: { target: P } })
+    }
+  })
+  test('a launch there keeps the last mission', () => {
+    landedOn(A)
+    now().takeOff()
+    now().airborne()
+    now().returnToHero()
+    now().swapped()
+    now().revealed()
+    expect(now()).toMatchObject({ phase: 'hero', last: A })
+    port().go(P)
+    expect(now().last).toBe(A)
+  })
+  test('in flight, from a card, and beside the black hole', () => {
+    fly()
+    expect(port().go(P)).toBe(true)
+    expect(now().autopilot.target).toBe(P)
+    journey = createJourneyStore()
+    landedOn(A)
+    port().go(P)
+    expect(now()).toMatchObject({ phase: 'takingOff', wanted: P })
+    journey = createJourneyStore()
+    port().go('/dev/null')
+    now().swapped()
+    now().revealed()
+    now().takeControl()
+    expect(now().area).toBe('void')
+    port().go(P)
+    now().depart()
+    expect(now()).toMatchObject({ phase: 'warping', warp: { direction: 'home' } })
+    now().swapped()
+    now().revealed()
+    expect(now()).toMatchObject({ phase: 'flying', area: 'system', autopilot: { target: P } })
+  })
+  test('while lost beside it: no longer lost', () => {
+    now().printLost(true)
+    now().printed()
+    expect(port().go(P)).toBe(true)
+    expect(now()).toMatchObject({ outside: 'through', autopilot: { target: P } })
+  })
+  test('landed there it says so, and its open card stays', () => {
+    landedOn(P)
+    const before = now()
+    expect(port().here()).toEqual({ space: true, at: P })
+    expect(port().go(P)).toBe(true)
+    expect(now()).toBe(before)
+    expect(openPage).not.toHaveBeenCalled()
+  })
+})
+
 describe("in tonight's sky (feature 009)", () => {
   test('it waits during the turn, and answers there', () => {
     now().turnIn()

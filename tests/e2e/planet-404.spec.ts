@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
 import { motion } from '../../tokens/generated/tokens.ts'
+import { offCv } from '../../content/off-cv.ts'
 import { FOUND_KEY } from '../../src/state/found-404.ts'
 import { LAYOUT } from '../../src/universe/system/layout.ts'
 import {
@@ -13,10 +14,19 @@ import {
   stepUntilAttr,
 } from './support/flight.ts'
 import { openHill, goIn, expectSky, skyHud } from './support/sky.ts'
-import { open, pressShortcut } from './support/terminal.ts'
+import {
+  chip,
+  lastBlock,
+  open,
+  poweredOff,
+  pressShortcut,
+  run,
+  send,
+  terminal,
+} from './support/terminal.ts'
 import type { ThreeReader } from './support/three-hook.ts'
 import { createTouch } from './support/touch.ts'
-import { expect, flightHud, test } from './support/universe.ts'
+import { expect, flightHud, TEST_DATE, test, waitForUniverse } from './support/universe.ts'
 
 // Feature 011, quickstart 1 to 10 and 17: the way through the edge, Planet 404, its card, what is
 // found, and that nothing gives it away before. The probe with the hint is the nearest place to it.
@@ -379,6 +389,109 @@ test.describe('once it is found', () => {
     await page.keyboard.press('Escape')
     await stepUntilAttr(page, 'data-journey', 'approaching')
     await expect(corner(page)).toBeVisible()
+  })
+})
+
+// contracts/terminal.md.
+test.describe('in the terminal (16)', () => {
+  const found = (page: Page) => page.evaluate((key) => localStorage.getItem(key), FOUND_KEY)
+
+  /** Nothing in the console names it: not `ls`, `help`, the chips or Tab (SC-003). */
+  async function noTrace(page: Page) {
+    for (const command of ['help', 'ls', 'cd extras', 'ls -a', 'cd ..']) await run(page, command)
+    await page.getByRole('textbox', { name: 'Command' }).fill('cat .')
+    await page.keyboard.press('Tab')
+    await page.keyboard.press('Tab')
+    await expect(page.getByRole('textbox', { name: 'Command' })).toHaveValue('cat .')
+    expect(await terminal(page).innerHTML()).not.toMatch(/planet[-_ ]?404|--really/i)
+    await run(page, 'whoami --really')
+    await expect(lastBlock(page)).toContainText('not yet… keep exploring')
+  }
+
+  /** `open`, from the console to the card. */
+  async function openIt(page: Page) {
+    await send(page, 'open .planet-404')
+    await expect(lastBlock(page)).toContainText('› AUTOPILOT ENGAGED')
+    await poweredOff(page)
+    expect(await found(page)).toBeNull()
+    await stepUntilAttr(page, 'data-journey', 'landed')
+    await expect(flightHud(page)).toHaveAttribute('data-at', PLANET)
+    await expect(page.getByRole('dialog', { name: 'Lost & found' })).toBeVisible()
+    await expect(page).toHaveURL(/\/system$/)
+    expect(await found(page)).toBe('1')
+  }
+
+  test('in flight: no trace but ls -a; open flies there; then the secret command', async ({
+    page,
+    isMobile,
+  }) => {
+    test.setTimeout(150_000)
+    await flyPaused(page)
+    await open(page)
+    await noTrace(page)
+    await run(page, 'ls -a')
+    await expect(lastBlock(page).getByRole('button', { name: '.planet-404' })).toBeVisible()
+    await run(page, 'cd .planet-404')
+    await expect(lastBlock(page)).toContainText('is not a folder')
+    await openIt(page)
+    await expect(page.locator('#announcer')).toHaveText(/Planet 404/)
+
+    await open(page)
+    if (isMobile) await chip(page, 'whoami --really').click()
+    else await run(page, 'whoami --really')
+    for (const { text } of offCv) await expect(lastBlock(page)).toContainText(text)
+    await run(page, 'ls')
+    await expect(lastBlock(page)).not.toContainText('404')
+    await send(page, 'open .planet-404')
+    await expect(lastBlock(page)).toContainText('› YOU ARE HERE')
+    await poweredOff(page)
+    await expect(page.getByRole('dialog', { name: 'Lost & found' })).toBeVisible()
+  })
+
+  test('from the hero, by a launch; the hero never offers it again', async ({ page }) => {
+    test.setTimeout(150_000)
+    await page.clock.install({ time: TEST_DATE })
+    await page.goto('/')
+    await waitForUniverse(page, 'ready')
+    await expect(page.locator('.universe-scene')).toHaveCSS('opacity', '1')
+    await pauseClock(page)
+    await open(page)
+    await openIt(page)
+    expect(
+      await page.evaluate(() => Object.values(localStorage).concat(location.href).join(' ')),
+    ).not.toContain('planet-404')
+    await page.keyboard.press('Escape')
+    await stepUntilAttr(page, 'data-journey', 'approaching')
+    await page.clock.resume()
+    await page.goBack()
+    const layer = page.locator('.universe-layer')
+    await expect(layer).toHaveAttribute('data-scene', 'observatory', { timeout: 15_000 })
+    await expect(page.getByRole('button', { name: /Launch/ })).toBeVisible()
+    await expect(page.getByRole('button', { name: /Continue/ })).toHaveCount(0)
+  })
+
+  test('on a plain page: cat reads it and finds it, open says there is no way', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => localStorage.setItem('sp:view', 'plain'))
+    await page.goto('/about')
+    await open(page)
+    // With the terminal's own step, which Back leaves ahead.
+    const before = await place(page)
+    await noTrace(page)
+    await send(page, 'open .planet-404')
+    await expect(lastBlock(page)).toContainText('Try cat .planet-404')
+    await run(page, 'cat .planet-404')
+    expect(await found(page)).toBe('1')
+    for (const { text } of offCv) await expect(lastBlock(page)).toContainText(text)
+    await expect(terminal(page).getByRole('status')).toHaveText('Planet 404 found.')
+    const file = page.waitForEvent('download')
+    await lastBlock(page).getByRole('link', { name: 'Download the patch as PNG' }).click()
+    expect((await file).suggestedFilename()).toBe('planet-404-patch.png')
+    await expect(terminal(page)).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(terminal(page)).toHaveCount(0)
+    expect(await place(page)).toBe(before)
   })
 })
 

@@ -73,7 +73,7 @@
 - [X] T036 [US2] Quickstart 11 to 15 and 17 in `tests/e2e/not-found.spec.ts`, laptop and phone: ten made-up addresses with and without scripting (SC-005), axe on the page and the scene, 400 % zoom; then run `tests/e2e/{pages,a11y,security,seo,arrive,switching,failure,flight-routes}.spec.ts`, where `/nope` stays plain today, and fix what broke
 - [X] T037 [US2] Look at the page and the scene, laptop and phone, also with wide fonts, against the study and T001; measure the page's largest text on a slowed phone (SC-006)
 - [X] T038 [US2] Reviews in parallel (TypeScript, React), fixes, all unit and component tests, commit
-- [ ] T039 [US2] **Gate: Diego looks at the poster and the scene on the preview** (pushed with Diego's OK), and flies home
+- [X] T039 [US2] **Gate: Diego looks at the poster and the scene on the preview** (pushed with Diego's OK), and flies home
 
 **Checkpoint**: every wrong address leads somewhere.
 
@@ -82,12 +82,12 @@
 **Goal**: the terminal knows the planet, and keeps it to itself.
 **Independent test**: quickstart 9 and 16.
 
-- [ ] T040 [US3] Write failing tests in `tests/unit/terminal-tree.test.ts` and `tests/unit/terminal-commands.test.ts`, then `ls -a`, `cat`, `open`, `cd` and `whoami --really` in `src/terminal/tree.ts` and `src/terminal/commands.ts`, every row of contracts/terminal.md, before and after it is found
-- [ ] T041 [US3] The card's text in `src/terminal/place-text.ts`, compared with the card in `tests/component/terminal-text.test.tsx`; `cat` marks the planet found and announces it once, also over a plain page (FR-016)
-- [ ] T042 [P] [US3] Write failing tests in `tests/unit/terminal-complete.test.ts` and `tests/unit/terminal-chips.test.ts`, then Tab in `src/terminal/complete.ts` and the suggestion in `src/terminal/chips.ts`: nothing before it is found
-- [ ] T043 [US3] Write failing tests in `tests/unit/terminal-port.test.ts`, then the trip in `src/universe/terminal-port.ts` (FR-015): from the hero, the sky, the flight, the black hole's side, another card and while lost; on a plain page the terminal says so
-- [ ] T044 [US3] Quickstart 9 and 16 in `tests/e2e/planet-404.spec.ts`, laptop and phone, and the search for any trace before it is found (SC-003); then run `tests/e2e/{terminal,terminal-phone,terminal-travel}.spec.ts` and fix what broke
-- [ ] T045 [US3] Reviews in parallel (TypeScript, React), fixes, all unit and component tests, commit
+- [X] T040 [US3] Write failing tests in `tests/unit/terminal-tree.test.ts` and `tests/unit/terminal-commands.test.ts`, then `ls -a`, `cat`, `open`, `cd` and `whoami --really` in `src/terminal/tree.ts` and `src/terminal/commands.ts`, every row of contracts/terminal.md, before and after it is found
+- [X] T041 [US3] The card's text in `src/terminal/place-text.ts`, compared with the card in `tests/component/terminal-text.test.tsx`; `cat` marks the planet found and announces it once, also over a plain page (FR-016)
+- [X] T042 [P] [US3] Write failing tests in `tests/unit/terminal-complete.test.ts` and `tests/unit/terminal-chips.test.ts`, then Tab in `src/terminal/complete.ts` and the suggestion in `src/terminal/chips.ts`: nothing before it is found
+- [X] T043 [US3] Write failing tests in `tests/unit/terminal-port.test.ts`, then the trip in `src/universe/terminal-port.ts` (FR-015): from the hero, the sky, the flight, the black hole's side, another card and while lost; on a plain page the terminal says so
+- [X] T044 [US3] Quickstart 9 and 16 in `tests/e2e/planet-404.spec.ts`, laptop and phone, and the search for any trace before it is found (SC-003); then run `tests/e2e/{terminal,terminal-phone,terminal-travel}.spec.ts` and fix what broke
+- [X] T045 [US3] Reviews in parallel (TypeScript, React), fixes, all unit and component tests, commit
 
 **Checkpoint**: everyone can reach the facts, without 3D too.
 

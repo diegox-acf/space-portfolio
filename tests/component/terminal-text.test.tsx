@@ -29,7 +29,9 @@ import {
   placeText,
   projectText,
 } from '../../src/terminal/place-text.ts'
-import { buildTree } from '../../src/terminal/tree.ts'
+import { buildTree, HIDDEN_PLACE } from '../../src/terminal/tree.ts'
+import { PLANET_NAME } from '../../src/lib/planet-404.ts'
+import { LostFound } from '../../src/universe/system/card/lost-found.tsx'
 import { LandCard } from '../../src/universe/system/card/land-card.tsx'
 import { ExperimentCard } from '../../src/ui/cards/experiment.tsx'
 import { ExtraCard } from '../../src/ui/cards/extra.tsx'
@@ -113,6 +115,10 @@ describe('cat against the plain page', () => {
     const only = [place.where, ...(path === '/now' ? [`Updated ${nowUpdatedAt}`] : [])]
     await compare(placeText(place), pageOf(path, place.name), only)
   })
+
+  // Its page is the card (feature 011).
+  test('.planet-404', () =>
+    compare(placeText(HIDDEN_PLACE), <LostFound titleId="t" />, [PLANET_NAME]))
 
   test('colophon', () => compare(colophonText(), <ColophonPage />))
 })

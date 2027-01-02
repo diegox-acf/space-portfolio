@@ -4,12 +4,13 @@ import { profile, taglineLine } from '../../content/index.ts'
 import { PATCH_ALT, PLOT_ALT } from './drawings.ts'
 import { GAP, text, type Line } from './lines.ts'
 import type { Tonight } from '../sky/tonight.ts'
+import { LOST_FOUND } from '../lib/lost-found.ts'
 import { forWhom, moonLight } from '../sky/words.ts'
 import { SKY } from '../state/start-decision.ts'
 import type { Here } from '../state/terminal-store.ts'
 import { parse, type Command } from './parse.ts'
-import { colophonText, placeText } from './place-text.ts'
-import { isFolder, resolve, TOP, type Item, type Tree } from './tree.ts'
+import { colophonText, factLines, placeText } from './place-text.ts'
+import { HIDDEN_PLACE, isFolder, resolve, TOP, type Item, type Tree } from './tree.ts'
 
 export interface Context {
   tree: Tree
@@ -23,6 +24,8 @@ export interface Context {
   here: Here
   /** `none`: this browser has no sound (feature 010). */
   sound: 'on' | 'off' | 'none'
+  /** Planet 404 has been found on this device (feature 011). */
+  found: boolean
 }
 
 /** What moves once it is printed. */
@@ -84,7 +87,12 @@ function row(item: Item): Line {
 const ls: Runner = ({ args }, { tree, cwd }) => {
   const typed = args.filter((arg) => !arg.startsWith('-')).join(' ')
   const target = resolve(tree, typed || cwd, cwd)
-  if (target.kind === 'folder') return { lines: target.item.items.map(row) }
+  if (target.kind === 'folder') {
+    const { items, path } = target.item
+    // `-a`, alone or among others: the top folder's hidden entry too.
+    const all = path === TOP && args.some((arg) => /^(-[a-z]*a[a-z]*|--all)$/i.test(arg))
+    return { lines: (all ? [...items, HIDDEN_PLACE] : items).map(row) }
+  }
   if (target.kind === 'place') return { lines: [row(target.item)] }
   return notOne('ls', typed, target.kind === 'ambiguous' ? target.choices : [])
 }
@@ -114,6 +122,9 @@ const open: Runner = ({ text: typed }, { tree, cwd, here }) => {
   if (target.kind === 'folder') return say(`open: ${typed} is a folder. Try ls ${typed}`)
   if (target.kind === 'place') {
     const { path } = target.item
+    // It has no page to go to instead.
+    if (target.item === HIDDEN_PLACE && !here.space)
+      return say(`open: there is no way there from a plain page. Try cat ${typed}`)
     return { lines: [departure(path, here)], effect: { do: 'open', to: path } }
   }
   return notOne('open', typed, target.kind === 'ambiguous' ? target.choices : [])
@@ -140,7 +151,10 @@ const cat: Runner = ({ text: typed }, { tree, cwd, here }) => {
     const then = here.space ? lands : 'goes to its page'
     const offer = text([{ run: `open ${path}`, text: `open ${typed}` }, `  ${then}`], 'dim')
     const effect: Effect = { do: 'read', place: path }
-    if (path !== SKY) return { lines: [...placeText(target.item), GAP, offer], effect }
+    if (path !== SKY) {
+      const leads = here.space || target.item !== HIDDEN_PLACE
+      return { lines: [...placeText(target.item), ...(leads ? [GAP, offer] : [])], effect }
+    }
     return {
       lines: [],
       effect,
@@ -224,6 +238,13 @@ const patchLines = (): Line[] => [
   text(`EST. ${year} - ${profile.tagline.lead.toUpperCase()}`, 'dim'),
 ]
 
+/** With `--really` it waits for Planet 404 to be found (FR-017). */
+const whoami: Runner = ({ args }, { found }) => {
+  if (`whoami ${args.join(' ')}`.toLowerCase() !== LOST_FOUND.command)
+    return say(text(profile.fullName, 'bright'), text(profile.nickname, 'dim'), taglineLine())
+  return found ? { lines: factLines() } : say('not yet… keep exploring')
+}
+
 /** Left to be found: neither `help` nor Tab gives them away. */
 export const UNLISTED: ReadonlySet<string> = new Set(['sudo', 'rm'])
 /** They read what follows `>` themselves. */
@@ -235,7 +256,7 @@ export const COMMANDS: Record<string, Runner> = {
   cd,
   cat,
   open,
-  whoami: () => say(text(profile.fullName, 'bright'), text(profile.nickname, 'dim'), taglineLine()),
+  whoami,
   plot: () => ({
     lines: [{ kind: 'drawing', name: 'plot', alt: PLOT_ALT }],
     effect: { do: 'animate', what: 'plot' },

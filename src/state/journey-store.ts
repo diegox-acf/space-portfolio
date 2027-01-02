@@ -256,7 +256,8 @@ export function createJourneyStore(): JourneyStore {
           phase: 'warping',
           warp: { direction: 'out', crossfade: true },
           launchedFromHero: true,
-          last,
+          // Planet 404 isn't offered again on the hero: that would give it away.
+          ...(last !== PLANET_404 && { last }),
           continueTo: last,
         })
       },

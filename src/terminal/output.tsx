@@ -48,10 +48,11 @@ function PartView({ part, reachable, onRun, onLink }: { part: Part } & Printing)
   return (
     <a
       href={href}
+      download={part.file}
       className="terminal-name"
       tabIndex={tabIndex}
       onClick={(event) => {
-        if (isExternal(href) || !plainClick(event)) return
+        if (part.file || isExternal(href) || !plainClick(event)) return
         event.preventDefault()
         onLink(href)
       }}

@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import { experiments, extras, nowItems, projects, roles, stack } from '../../content/index.ts'
 import { destinations } from '../../src/lib/destinations.ts'
-import { buildTree, resolve } from '../../src/terminal/tree.ts'
+import { buildTree, resolve, HIDDEN_PLACE } from '../../src/terminal/tree.ts'
 
 // data-model.md › File system.
 const lists = { projects, experiments, extras, roles, stack, nowItems }
@@ -120,5 +120,27 @@ describe('naming a place', () => {
       '/extras/orbit',
     ])
     expect(resolve(twice, 'orbit', '/extras')).toMatchObject({ item: { path: '/extras/orbit' } })
+  })
+})
+
+// contracts/terminal.md (feature 011).
+describe('the hidden entry', () => {
+  const whole = buildTree({ projects, experiments, extras, roles, stack, nowItems })
+  const hidden = { kind: 'place', item: HIDDEN_PLACE }
+
+  test('by its name only: no folder and no list has it', () => {
+    expect([...whole.places.keys()].join()).not.toContain('404')
+    for (const { items } of whole.folders.values())
+      expect(items.map((item) => item.name).join()).not.toContain('404')
+  })
+  test('like every other name: from any folder, and by a path to the top one', () => {
+    for (const name of ['.planet-404', '/.planet-404', '~/.planet-404', '../.planet-404'])
+      expect(resolve(whole, name, '/projects'), name).toEqual(hidden)
+    expect(resolve(whole, 'projects/../.planet-404', '/')).toEqual(hidden)
+    expect(resolve(whole, '.planet-404/', '/')).toEqual(resolve(whole, './.planet-404', '/'))
+  })
+  test('not in another folder', () => {
+    for (const name of ['projects/.planet-404', './.planet-404', '.planet-40', 'planet-404'])
+      expect(resolve(whole, name, '/projects'), name).toEqual({ kind: 'unknown' })
   })
 })
