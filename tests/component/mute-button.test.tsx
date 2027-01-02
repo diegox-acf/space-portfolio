@@ -4,9 +4,11 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import {
   choose,
   listen,
+  onSound,
   resetSound,
   soundGone,
   soundMuted,
+  soundStarts,
   type Report,
 } from '../../src/state/sound.ts'
 import { Announcer } from '../../src/ui/announcer.tsx'
@@ -25,6 +27,8 @@ beforeEach(() => {
     },
   )
   resetSound()
+  // The first press has come, unless a test says otherwise.
+  soundStarts()
 })
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -51,6 +55,25 @@ describe('the mute button', () => {
     const on = waves()
     act(() => choose(true))
     expect(waves()).not.toBe(on)
+  })
+
+  test('before the first press nothing can be heard: it waits, looks it, and a press starts the sound (D-165)', async () => {
+    resetSound()
+    const started = vi.fn()
+    onSound(started)
+    render(<MuteButton />)
+    const picture = () => button().querySelector('path')!.getAttribute('d')
+    const waiting = picture()
+    expect(button()).toHaveAttribute('aria-pressed', 'true')
+    await userEvent.click(button())
+    // Chosen here, by this press: the gate may open the output.
+    expect(started).toHaveBeenCalledWith(true)
+    expect(soundMuted()).toBe(false)
+    act(soundStarts)
+    expect(button()).toHaveAttribute('aria-pressed', 'false')
+    const playing = picture()
+    act(() => choose(true))
+    expect(new Set([waiting, playing, picture()]).size).toBe(3)
   })
 
   test('the gate knows it by its mark, so it makes no stamp', () => {
@@ -176,6 +199,12 @@ describe('M', () => {
     { key: 'n' },
   ])('leaves %j to the browser', (init) => {
     expect(press(init)).toBe(false)
+    expect(soundMuted()).toBe(false)
+  })
+
+  test('before the first press it starts the sound', () => {
+    resetSound()
+    expect(press()).toBe(true)
     expect(soundMuted()).toBe(false)
   })
 

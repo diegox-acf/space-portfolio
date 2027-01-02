@@ -10,7 +10,7 @@ import { paintedBall } from './build.ts'
 import { LAYOUT } from './layout.ts'
 
 /** The turn that points the near side (+Z) at Earth. */
-export const moonTurn = ({ bodies: { earth, moon } }: Places) =>
+const moonTurn = ({ bodies: { earth, moon } }: Places) =>
   Math.atan2(earth.x - moon.x, earth.z - moon.z)
 
 export function createMoon(): Body {

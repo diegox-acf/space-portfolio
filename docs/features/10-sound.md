@@ -6,18 +6,18 @@
 
 ## Goal
 
-Quiet, characterful sound that makes the poster world feel physical: soft chords in the background and a few small effects of paper and stamps ([D-146](../decisions.md)), all made in code. Never before the first click; mute always visible.
+Quiet, characterful sound that makes the poster world feel physical: soft chords in the background and a few small effects of paper and stamps ([D-146](../decisions.md)), all made in code. Never before the visitor's first press; mute always visible.
 
 How it sounds: options **A2, E1, H0 and B1** of [space-sound-study.html](../explorations/space-sound-study.html), with its values.
 
 ## User stories
 
-- As a visitor, sound starts only after I click something (Launch or any button), never on page load.
+- As a visitor, sound starts only after I press something (a click or a tap anywhere, or a key that flies or looks around), never on page load.
 - As a visitor, I can mute at any time and the site remembers it.
 
 ## Behaviour
 
-**Unlock:** the first click on an interactive element (usually **Launch**) creates the audio context, and is already heard: the sounds' code is there by then ([D-148](../decisions.md)). For a visitor who had muted the site, **M** or `mute` may start it too ([D-150](../decisions.md)). On iPhone this is the same tap that asks for tilt permission.
+**Unlock:** the first press creates the audio context, and is already heard: the sounds' code is there by then ([D-148](../decisions.md)). A press is a click or a tap anywhere, a finger that held the picture, or a key that flies or looks around; not Tab or Escape ([D-165](../decisions.md)). Until then the mute button shows three dots instead of waves and counts as muted, and pressing it starts the sound. For a visitor who had muted the site, **M** or `mute` may start it too ([D-150](../decisions.md)). On iPhone this is the same tap that asks for tilt permission.
 
 **Background (A2):** four slow chords that melt into each other, generated in code with Web Audio ([D-030](../decisions.md), [D-146](../decisions.md)), started after the unlock, ducked during the warp and in the gravity trap. No audio file.
 
@@ -39,7 +39,7 @@ How it sounds: options **A2, E1, H0 and B1** of [space-sound-study.html](../expl
 | Asteroid return (D-055) | Short whoosh, then a crack as it hits |
 | Gravity trap | Low rumble + "garbage-collected" blip |
 
-**Mute (B1):** a round speaker button at the top right of the hero, the flight and the sky, and a switch in Settings; keyboard shortcut **M** in flight, on an open card and in the sky ([D-147](../decisions.md), [D-149](../decisions.md)); `mute` in the terminal; remembered locally. Muted by default? No: on after the first click, unless the visitor muted before.
+**Mute (B1):** a round speaker button at the top right of the hero, the flight and the sky, and a switch in Settings; keyboard shortcut **M** in flight, on an open card and in the sky ([D-147](../decisions.md), [D-149](../decisions.md)); `mute` in the terminal; remembered locally. Muted by default? No: on after the first press, unless the visitor muted before.
 
 ## Acceptance criteria
 

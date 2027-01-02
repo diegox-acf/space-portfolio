@@ -42,7 +42,7 @@ The landing page stays the black hole's: it keeps its made-up stars and only gai
 **What is drawn** ([D-139](../decisions.md))
 - Stars from **our own** star file down to magnitude 6, about 5,000 (N2), compiled from Wikidata, which is public domain ([D-141](../decisions.md)), sized by brightness, tinted slightly by colour index within the P1 palette (cream to sun-yellow).
 - The Moon with its phase and the bright planets, from our own formulas ([D-142](../decisions.md)), at their true places and in poster size (P2).
-- Real constellations, drawn by us between the catalogue stars as faint lines (toggle). Their names show while the visitor looks around, and rest when they stop (L3).
+- Real constellations, drawn by us between the catalogue stars as faint lines (toggle). Their names show with them, also while nothing moves ([D-163](../decisions.md)).
 - **Skill constellations** as an overlay, off at first: stack items as stars (core = bright giants, regular = main sequence, occasional = dwarfs), grouped by category, joined by orange lines with printed labels, spread all round the visitor (K2). The two switches turn each other off, so real and skill lines never mix.
 
 **Looking around**

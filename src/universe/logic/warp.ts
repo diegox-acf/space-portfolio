@@ -32,7 +32,7 @@ export type WarpEvents = { swap?: true; revealed?: true; done?: true }
 export interface WarpFrame {
   /** Night wash over the scene, 0…1. */
   wash: number
-  /** Whether the streaks and the bent light are drawn. */
+  /** Whether the streaks are drawn. */
   streaks: boolean
   /** Eased progress of the streaks, 0…1. */
   progress: number

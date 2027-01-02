@@ -1,17 +1,26 @@
 // Whether anything is heard (feature 010, data-model.md › Gate). It fetches the sounds when the browser
-// is idle, opens the audio output inside the first click, and fades it wherever its button isn't in
-// sight. The output and the file last for the visit, whatever the universe does.
+// is idle, opens the audio output inside the first press (D-165), and fades it wherever its button isn't
+// in sight. The output and the file last for the visit, whatever the universe does.
 import { whenIdle } from '../../plain/after-first-paint.ts'
 import { journeyStore } from '../../state/journey-store.ts'
 import { modeStore } from '../../state/mode-store.ts'
-import { hear, onSound, soundAvailable, soundGone, soundMuted } from '../../state/sound.ts'
+import {
+  hear,
+  onSound,
+  soundAvailable,
+  soundGone,
+  soundMuted,
+  soundStarts,
+} from '../../state/sound.ts'
 
 export type Sounds = Pick<typeof import('../../audio/index.ts'), 'startSound'>
 
 /** Something that can be pressed: it makes a stamp. */
 const PRESSABLE = 'a[href], button, label, input, summary'
-/** The picture itself can be pressed too; the places in it answer for themselves. */
-const PICTURE = '#flight-area, #sky-area, .sky-dome'
+/** Where the visitor flies and looks around, by holding, dragging and keys. */
+const PICTURE = '#flight-area, #sky-area'
+/** Keys that only move the focus or belong to the browser, and the one that mutes. */
+const NOT_A_PRESS = /^(Tab|Escape|Shift|Control|Alt|Meta|m)$/i
 /** Seconds: muting is quick; otherwise a link's stamp is still heard. */
 const MUTE = 0.03
 const LEAVE = 0.3
@@ -93,16 +102,21 @@ const join = () => {
   stamp = -Infinity
 }
 
-/** Only ever inside a click, or the key press that turns the sound on (D-148, D-150). */
+/** Only ever inside a press of the visitor's (D-148, D-165): browsers refuse it anywhere else. */
 const open = () => {
   load()
+  // An iPhone may not have taken the press before for one: it is asked again.
+  if (!playing) output?.resume().catch(() => {})
   if (!output && soundAvailable()) {
     try {
       // An iPhone then mixes it with the visitor's music, and obeys silent mode.
       const { audioSession } = navigator as { audioSession?: { type: string } }
       if (audioSession) audioSession.type = 'ambient'
-      output = new AudioContext()
-      output.resume().catch(() => {})
+      const opened = (output = new AudioContext())
+      // The browser may refuse this press and allow a later one.
+      const begun = () => opened.state === 'running' && soundStarts()
+      opened.onstatechange = begun
+      opened.resume().then(begun, () => {})
     } catch {
       fail()
     }
@@ -115,10 +129,24 @@ const onClick = (event: MouseEvent) => {
   if (soundMuted() || !(event.target instanceof Element)) return
   const pressed = event.target.closest(PRESSABLE)
   // The mute button and its switch speak for themselves.
-  if (pressed?.closest('[data-mutes]') || !(pressed ?? event.target.closest(PICTURE))) return
+  if (pressed?.closest('[data-mutes]')) return
   open()
   if (pressed && !pressed.closest('.terminal')) hear('press')
 }
+
+/** What no click may follow: a finger that held the picture, a mouse button still down, a key (D-165). */
+const onPicture = (event: Event) => {
+  const { type, target } = event
+  if (soundMuted() || !(target instanceof Element && target.closest(PICTURE))) return
+  // A finger that has only gone down may still scroll or zoom: to a browser that is no press yet.
+  if (type === 'pointerdown' && (event as PointerEvent).pointerType !== 'mouse') return
+  if (type === 'keydown') {
+    const { key, altKey, ctrlKey, metaKey } = event as KeyboardEvent
+    if (altKey || ctrlKey || metaKey || NOT_A_PRESS.test(key)) return
+  }
+  open()
+}
+const HANDS = ['pointerdown', 'pointerup', 'touchend', 'keydown']
 
 const onChoice = (here?: boolean) => {
   if (here && !soundMuted()) {
@@ -139,6 +167,7 @@ export function startGate(from: () => Promise<Sounds> = () => import('../../audi
   shown = true
   const visible = () => update()
   document.addEventListener('click', onClick, true)
+  for (const type of HANDS) document.addEventListener(type, onPicture, true)
   document.addEventListener('visibilitychange', visible)
   const stops = [
     onSound(onChoice),
@@ -149,6 +178,7 @@ export function startGate(from: () => Promise<Sounds> = () => import('../../audi
   return () => {
     shown = seen = false
     document.removeEventListener('click', onClick, true)
+    for (const type of HANDS) document.removeEventListener(type, onPicture, true)
     document.removeEventListener('visibilitychange', visible)
     for (const stop of stops) stop()
     update()

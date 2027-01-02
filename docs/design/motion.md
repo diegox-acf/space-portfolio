@@ -52,7 +52,7 @@ Source of truth: `tokens/motion.json` (feature 01), exported to CSS custom prope
 
 | Transition | Used for | Feel |
 |---|---|---|
-| **S1 warp** | Launch (reversed to return to the Observatory, 1.4 s) | A night wash rises while the camera tilts up, stars stretch into streaks, the black hole's bent light sweeps past, the rocket climbs away, a night flash fades on the ship near the sun. Drawn as in `space-flight-study.html`; timetable in the `warp` token ([D-082](../decisions.md)). Shorter, 2 s, for the trip to the black hole and back ([D-116](../decisions.md)). A click on Launch with the ship cursor on: the visitor's own rocket leaves the pointer, leads the way through the stars and is the ship on the other side ([D-132](../decisions.md)) |
+| **S1 warp** | Launch (reversed to return to the Observatory, 1.4 s) | A night wash rises while the camera tilts up, stars stretch into streaks, the rocket climbs away, a night flash fades on the ship near the sun. Drawn as in `space-flight-study.html`; timetable in the `warp` token ([D-082](../decisions.md), [D-160](../decisions.md)). Shorter, 2 s, for the trip to the black hole and back ([D-116](../decisions.md)). A click on Launch with the ship cursor on: the visitor's own rocket leaves the pointer, leads the way through the stars and is the ship on the other side ([D-132](../decisions.md)) |
 | **S2 iris** | Gravity trap into `/dev/null` | The ship stretches like the hero's letters, then a black circle closes on the black hole; "garbage-collected"; it opens beside Earth ([D-117](../decisions.md)) |
 | **S3 poster swap** | Plain view ⇄ universe | One poster slides off as the other slides in |
 | **S4 halftone print-in** | Arrival from a shared link | The scene prints in over the page as growing halftone dots (1 s); the page shows between the dots until they join ([D-096](../decisions.md)) |
@@ -65,7 +65,7 @@ Source of truth: `tokens/motion.json` (feature 01), exported to CSS custom prope
 
 **The telescope** ([D-140](../decisions.md)) — while the visitor points at it or at its sign, or focuses the sign, the observatory lights up and the telescope's tube grows and shrinks a little from where it leaves the dome: 7% at most, 1.6 s for one breath. It settles when they leave. Reduced motion: it only lights up.
 
-**Looking around in the sky** — a drag follows the hand and glides on for a moment after it lets go; a press on an arrow button or key turns one step in 480 ms. The constellations' names show while the view moves and rest 1.8 s after it stops. The brighter stars twinkle by 14 %. Reduced motion: each step is a jump, and nothing glides or twinkles.
+**Looking around in the sky** — a drag follows the hand and glides on for a moment after it lets go; a press on an arrow button or key turns one step in 480 ms. The constellations' names are always there ([D-163](../decisions.md)). The brighter stars twinkle by 14 %. Reduced motion: each step is a jump, and nothing glides or twinkles.
 
 **Terminal** — the console rises (`slide`, `open`), the world dims, the CRT powers on: dot → horizontal line → picture (750 ms, from 300 ms). Power-off reverses it in 400 ms, and the console sinks (`leave`). The boot log takes at most 4 s. These times are in `tokens/terminal.json`. Switch flicks on Enter. `plot`: the black hole's disk turns for six seconds ([D-102](../decisions.md)).
 

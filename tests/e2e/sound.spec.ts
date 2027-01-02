@@ -86,17 +86,56 @@ test.describe('the first press', () => {
 
   test('quickstart 7: the mute button itself makes no sound, then or later', async ({ page }) => {
     await openHero(page)
-    await mute(page).click()
-    await expect(mute(page)).toHaveAttribute('aria-pressed', 'true')
+    await startAndMute(page)
+    await names(page)
     await flyIn(page)
+    await expectSilent(page)
+    expect(await names(page)).toEqual([])
+  })
+
+  test('the button waits for the first press; pressing it starts the sound (D-165)', async ({
+    page,
+  }) => {
+    await openHero(page)
+    await expect(mute(page)).toHaveAttribute('aria-pressed', 'true')
+    await mute(page).click()
+    await expectHeard(page)
+    await expect(mute(page)).toHaveAttribute('aria-pressed', 'false')
+  })
+
+  test('a key that flies starts it on a shared link (D-165)', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'flying with keys needs a keyboard')
+    await page.goto('/system')
+    await expect(flightHud(page)).toHaveAttribute('data-journey', 'flying', { timeout: 30_000 })
+    await foldAutopilotWithKeys(page)
+    await area(page).focus()
     expect(await outputs(page)).toEqual([])
+    await page.keyboard.press('ArrowUp')
+    await expectHeard(page)
+    await expect(mute(page)).toHaveAttribute('aria-pressed', 'false')
+  })
+
+  test('so does a finger that steers, and never taps (D-165)', async ({
+    page,
+    isMobile,
+    touch,
+  }) => {
+    test.skip(!isMobile, 'a phone')
+    await page.goto('/system')
+    await expect(flightHud(page)).toHaveAttribute('data-journey', 'flying', { timeout: 30_000 })
+    const { width, height } = page.viewportSize()!
+    expect(await outputs(page)).toEqual([])
+    await touch.start([{ x: width / 2, y: height * 0.45 }])
+    await page.waitForTimeout(600)
+    await touch.end()
+    await expectHeard(page)
   })
 
   test('quickstart 6: muted, the choice stays, and the file isn’t even asked for', async ({
     page,
   }) => {
     await openHero(page)
-    await mute(page).click()
+    await startAndMute(page)
     const file = recordSoundFile(page)
     await page.reload()
     await waitForUniverse(page, 'ready')
@@ -124,6 +163,14 @@ test.describe('the first press', () => {
     await expect(announcer(page)).toContainText('Sound on')
   })
 })
+
+/** The first press of the button starts the sound, the second mutes it (D-165). */
+async function startAndMute(page: Page) {
+  await mute(page).click()
+  await expect(mute(page)).toHaveAttribute('aria-pressed', 'false')
+  await mute(page).click()
+  await expect(mute(page)).toHaveAttribute('aria-pressed', 'true')
+}
 
 /** Without a click, which would open the output by itself. */
 async function foldAutopilotWithKeys(page: Page) {
@@ -200,7 +247,7 @@ test('quickstart 5: on the landing page only the button, in the sky both', async
   await openHero(page)
   if (!isMobile) {
     await page.keyboard.press('m')
-    await expect(mute(page)).toHaveAttribute('aria-pressed', 'false')
+    expect(await outputs(page)).toEqual([])
   }
   await goIn(page)
   await expectHeard(page)
@@ -388,8 +435,7 @@ test.describe('the button in its places', () => {
     await openHero(page)
     apart(await boxes(page, '.mute-button, .hero button, .hero a'))
     expect(await wide(page)).toBe(true)
-    await mute(page).click()
-    await expect(mute(page)).toHaveAttribute('aria-pressed', 'true')
+    await startAndMute(page)
     await mute(page).click()
     await flyIn(page)
     await foldAutopilotWithKeys(page)
@@ -478,8 +524,7 @@ test.describe('quickstart 11: the letters', () => {
   test.beforeEach(async ({ page }) => {
     test.setTimeout(240_000)
     await openHero(page)
-    // Off and on again: that opens the output, and stays here.
-    await mute(page).click()
+    // The first press starts the sound, and this one stays here.
     await mute(page).click()
     await expectHeard(page)
   })

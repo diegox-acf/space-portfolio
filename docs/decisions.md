@@ -1016,3 +1016,35 @@ Study pages referenced below live in [explorations/](explorations/).
 - **The lane:** out there the ship is held in a wide lane from the edge to the planet, 46 units to each side at the edge and 22 at the planet. Outside it the ship is turned back to it.
 - **A tighter aim:** the count starts within 0.1 rad of the lamp instead of 0.15. The lamp's direction changes less from far away, so more ships would have got through by chance. The edge opens after three seconds, and not before the ship is at it.
 - **The autopilot** takes up to 5 seconds for this way, more than the 3 of any other.
+
+**D-160 · No black hole sweeps past in the launch** · 2027-01-02 · Diego, testing the whole site before launch; changes D-082
+- **Decided:** the launch shows the night, the streaks and the rocket. The black hole's bent light no longer crosses the picture.
+- **Why:** it read as a leftover of the landing page's black hole, not as something the ship flies past.
+
+**D-161 · No landers** · 2027-01-02 · Diego, testing the whole site before launch; changes D-084
+- **Decided:** nothing stands on the ground any more. Projects of scope L get the orbiter, like scope M; on a gas giant they keep the orbiter with the entry probe.
+- **Why:** the lander on the Moon looked like a rover that somebody had left there.
+
+**D-162 · Pluto is called a dwarf planet** · 2027-01-02 · Asked by Diego, testing the whole site before launch
+- **Decided:** Pluto stays where it is, as scenery. Its label reads "Pluto · dwarf planet", and its note says so too.
+- **Why:** it has been a dwarf planet since 2006. It never holds a project: the missions stop at Neptune.
+- **Rejected:** leaving it out, because the Kuiper belt is a real place and Pluto its best-known body.
+
+**D-163 · The constellations keep their names** · 2027-01-02 · Diego, testing the whole site before launch; changes L3 of D-139
+- **Decided:** the names show for as long as the lines do, also while nothing moves. Where two would cover each other, the brighter constellation keeps its name. The Constellations switch takes lines and names away together.
+- **Why:** names that fade have to be chased, by moving the view again and again.
+- **With it goes** the name that came back under a resting mouse: it is always there now.
+
+**D-164 · A phone draws at two pixels for each point** · 2027-01-02 · Diego, on an iPhone 15 Pro Max; changes the device tiers of D-059
+- **Decided:** the detail and the sharpness are two settings now. A phone still draws the fewest stars and rocks, but starts at 2 pixels for each point of the screen, or 1.5 with data saver or a slow connection.
+- **When it gets slow:** the frame-rate watch takes one step at a time, 2 to 1.5 to 1, and never goes back up in a visit. On a phone it steps in below 28 frames a second, so that an iPhone in low power mode, which draws 30 at most, keeps its sharp picture.
+- **Why:** every phone drew at 1, and a screen with 3 pixels for each point shows that as steps.
+- **Laptops** stay as they were: 2, 1.5 or 1 by tier.
+- **Rejected:** 3 pixels for each point, more than twice the work of 2 for a difference that is hard to see.
+
+**D-165 · Any first press starts the sound, and until then the button waits** · 2027-01-02 · Diego: the music sometimes doesn't play until the button is pressed twice; changes D-148 and D-150
+- **The cause:** browsers keep every site silent until the visitor's first press. The site only took a click on a button or a link for one, while the speaker button already looked on.
+- **What starts it now:** a click or a tap anywhere, a finger that held the picture, a mouse button that goes down to steer, and the keys that fly or look around. Not Tab, Escape or the browser's own shortcuts. The soft stamp still belongs to buttons and links.
+- **The speaker button tells the truth:** until the browser lets the sound begin it shows three dots instead of waves and counts as muted. Pressing it then starts the sound; before, that press muted it.
+- **The constitution's sound rule is reworded** to match (1.0.2). Nothing plays before the visitor has done something.
+- **Rejected:** starting by itself on page load. Browsers refuse it, and principle VI forbids it.

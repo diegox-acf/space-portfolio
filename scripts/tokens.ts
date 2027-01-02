@@ -273,8 +273,6 @@ export interface Tokens {
       step: number
       /** After a drag: it moves on if the last move was at most `last` ms ago and faster than `from`. */
       glide: { decay: number; max: number; from: number; stop: number; last: number }
-      /** Names stay this long after the view rests. */
-      namesRest: number
       /** Stars at least as bright as `downTo`; two slow waves. */
       twinkle: { amount: number; downTo: number; every: number; beat: number }
       lens: { laptop: number; phone: number }

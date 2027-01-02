@@ -25,9 +25,9 @@ Reference render: [explorations/space-real-system-study.html](../explorations/sp
 - What lives where: [experience/concept-and-map.md](../experience/concept-and-map.md). The scale rules, clocks and positions: [design/world-3d.md](../design/world-3d.md) › Layout.
 - The eight planets and Pluto on their real ellipses with their real moons, rings and tilts; planets start at today's positions; two clocks ([D-085](../decisions.md)).
 - Earth: real continents, ice, deserts, clouds, city lights on the night side, today's time of day. Around it: the station (Experience), six satellites (Stack), the Moon.
-- Missions: the newest project goes nearest home; scope sets the craft (S flyby, M orbiter, L lander; on a gas giant, an orbiter with an entry probe).
+- Missions: the newest project goes nearest home; scope sets the craft (S flyby, M and L orbiter; L on a gas giant, an orbiter with an entry probe) ([D-161](../decisions.md)).
 - The main belt with the 4 experiment asteroids, the Kuiper belt, the 4 probes leaving the system, the comet (Now, a placeholder until feature 07), the black hole far beyond (a placeholder until feature 06).
-- The flight starts beside Earth, outside every land range on every date, facing the sun ([D-097](../decisions.md)). Uranus, Neptune and Pluto are scenery: a short note when clicked, not in the autopilot.
+- The flight starts beside Earth, outside every land range on every date, facing the sun ([D-097](../decisions.md)). Uranus, Neptune and Pluto, a dwarf planet ([D-162](../decisions.md)), are scenery: a short note when clicked, not in the autopilot.
 - Budgets hold: under 100 draw calls and 150k triangles in view on every tier ([design/world-3d.md](../design/world-3d.md) › Budgets; the study is at the edge; paint grids bring it down, [D-094](../decisions.md)).
 
 **Hover in the world (desktop)**

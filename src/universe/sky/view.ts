@@ -2,7 +2,6 @@
 // by the glide after it, and by steps of a button or a key. Angles in degrees, times in ms; `frame` is
 // told the time, so nothing here has a clock.
 import { skyMotion } from '../../../tokens/generated/sky.ts'
-import { motion } from '../../../tokens/generated/tokens.ts'
 
 /** The side where the Moon and the planets cross the sky: south from the north, and the reverse. */
 export const frontOf = (lat: number) => (lat >= 0 ? 180 : 0)
@@ -21,9 +20,7 @@ interface Way {
   lasts: number
 }
 
-const { glide, step: STEP, namesRest } = skyMotion
-/** A longer frame than this (a tab that comes back) doesn't make the names jump. */
-const LONGEST = 50
+const { glide, step: STEP } = skyMotion
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value))
 const easeOut = (x: number) => 1 - (1 - x) ** 3
 
@@ -35,10 +32,6 @@ export function createView() {
   let held = false
   /** A hand has moved the view, and nobody has been told where it came to rest. */
   let untold = false
-  /** The view has moved since the last frame. */
-  let moved = false
-  let movedAt = -Infinity
-  let last = -Infinity
 
   const bound = (up: number) => clamp(up, 0, room)
 
@@ -48,17 +41,12 @@ export function createView() {
     turn: 0,
     /** Added to the opening height. */
     up: 0,
-    /** How much of the names shows, 0 to 1. */
-    names: 0,
-
-    /** Anew, each time the sky opens. The names show, unless it comes without a move (`calm`). */
-    open(lat: number, calm: boolean) {
+    /** Anew, each time the sky opens. */
+    open(lat: number) {
       view.front = frontOf(lat)
-      view.turn = view.up = view.names = 0
+      view.turn = view.up = 0
       way = null
       held = untold = false
-      moved = !calm
-      movedAt = -Infinity
     },
 
     /** How far up the view can go from the opening height; another window size changes it. */
@@ -77,23 +65,11 @@ export function createView() {
         ? { turn: way.from.turn + way.by.turn, up: way.from.up + way.by.up }
         : { turn: view.turn, up: view.up },
 
-    /** The names show again. */
-    wake() {
-      moved = true
-    },
-
-    /** The names have shown long enough, whatever the next frame's time says. */
-    rested() {
-      moved = false
-      movedAt = -Infinity
-    },
-
     /** A step of a button or a key; one more adds to a step on its way. */
     step(turn: number, up: number, atOnce: boolean): 'moved' | 'top' {
       const aim = view.target()
       const to = { turn: aim.turn + turn, up: bound(aim.up + up) }
       const top = up > 0 && aim.up >= room
-      moved = true
       untold = false
       if (atOnce) {
         Object.assign(view, to)
@@ -119,7 +95,7 @@ export function createView() {
     drag(turn: number, up: number) {
       view.turn += turn
       view.up = bound(view.up + up)
-      moved = untold = true
+      untold = true
     },
     /** Let go at this speed, in degrees per ms. */
     release(turn: number, up: number) {
@@ -150,7 +126,7 @@ export function createView() {
     },
 
     /** One frame. True when a hand's move came to rest in it. */
-    frame(now: number, reduced: boolean): boolean {
+    frame(now: number): boolean {
       if (way) {
         const past = now - (way.since ??= now)
         const share =
@@ -159,17 +135,8 @@ export function createView() {
             : 1 - Math.exp(-past / glide.decay)
         view.turn = way.from.turn + way.by.turn * share
         view.up = way.from.up + way.by.up * share
-        moved = true
         if (past >= way.lasts) way = null
       }
-      if (moved) movedAt = now
-      moved = false
-      const wanted = now - movedAt < namesRest ? 1 : 0
-      const passed = clamp(now - last, 0, LONGEST)
-      last = now
-      view.names = reduced
-        ? wanted
-        : view.names + (wanted - view.names) * (1 - Math.exp(-passed / motion.duration.hover))
       const rests = untold && !held && !way
       if (rests) untold = false
       return rests

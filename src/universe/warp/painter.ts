@@ -1,7 +1,7 @@
 // The S1 warp painter (research R3, data-model.md › Warp): the night wash, the star streaks, the
-// black hole's bent light, the rocket climbing away, and the cream flash, drawn on the
-// `universe-warp` canvas as the flight study draws them. One flash per warp (motion.md: never
-// more than 3 a second). It reads `warpFrame()`; nothing here keeps time.
+// rocket climbing away, and the cream flash, drawn on the `universe-warp` canvas as the flight study
+// draws them, without its passing black hole (D-160). One flash per warp (motion.md: never more than
+// 3 a second). It reads `warpFrame()`; nothing here keeps time.
 import { motion, palette } from '../../../tokens/generated/tokens.ts'
 import { flameOf, ROCKET, type Shape } from '../../cursor/shapes.ts'
 import type { Lead } from '../logic/lead.ts'
@@ -11,12 +11,6 @@ import type { WarpFrame } from '../logic/warp.ts'
 const STREAKS = 340
 const { puffs: PUFFS, stars: AHEAD } = motion.lead
 const COLOURS = [palette.cream, palette.sun, palette.orange] as const
-const BENT: readonly [string, number][] = [
-  [palette.orangeInk, 0.62],
-  [palette.red, 0.5],
-  [palette.orange, 0.38],
-  [palette.sun, 0.26],
-]
 
 interface Streak {
   a: number
@@ -123,24 +117,6 @@ export function createWarpPainter(canvas: HTMLCanvasElement): WarpPainter | null
       line(s, cx, cy, d, len, 0.7)
     }
     ctx.globalAlpha = 1
-    // The black hole's bent light sweeps past.
-    const q = Math.max(0, Math.min(1, (p - 0.3) / 0.45))
-    if (q > 0 && q < 1) {
-      const x = width * (1.25 - 1.5 * q)
-      const y = height * (0.62 - 0.25 * q)
-      const s = u * (0.1 + q * 0.4)
-      ctx.lineWidth = s * 0.11
-      for (const [c, k] of BENT) {
-        ctx.strokeStyle = c
-        ctx.beginPath()
-        ctx.ellipse(x, y, s * (1 + k), s * (0.32 + k * 0.4), -0.18, Math.PI * 1.04, Math.PI * 1.96)
-        ctx.stroke()
-      }
-      ctx.fillStyle = palette.ink
-      ctx.beginPath()
-      ctx.arc(x, y, s * 0.42, 0, Math.PI * 2)
-      ctx.fill()
-    }
     if (ahead) return
     // The rocket climbs and shrinks into the distance. Its flame grows with the speed.
     const size = (u / 540) * (2.2 - 1.8 * p)

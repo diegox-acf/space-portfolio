@@ -15,7 +15,7 @@ Every model is generated in TypeScript from primitives and simple procedural geo
 | Asteroids | `InstancedMesh`: 3–4 noise-displaced icosahedron variants | 80–200 each, ~150 instances |
 | Space station | Cylinders, boxes and tori: a core + 5 docked modules with patches | 5k |
 | Probes (4) | Box body, dish, solar panels | 600 each |
-| Mission craft (6) | Flyby craft on its bent path, orbiter, lander (legs, deck, dish), entry probe (heat-shield cone); boxes, cylinders and cones merged by material | 600–1.5k each |
+| Mission craft (6) | Flyby craft on its bent path, orbiter, entry probe (heat-shield cone); nothing stands on the ground ([D-161](../decisions.md)); boxes, cylinders and cones merged by material | 600–1.5k each |
 | Satellites (6) | Instanced small boxes + panels, two in each of three planes at 55° around Earth | 100 each |
 | Ship (V2 rocket) | Lathe body, 3 fin extrusions, window disc, flame cone | 1.5k |
 | Black hole ([D-053](../decisions.md)) | Void sphere + wide, almost edge-on disk ring with band shader, its far half bent up over the hole as the hump and narrowing to E's arc outline ([D-064](../decisions.md)); outer edge at 4.2 times the hole's radius ([D-069](../decisions.md)) + one camera-facing lensed image (arc below, thin `sun` photon ring). Reference: `explorations/space-blackhole-study.html`, option E | 8k |
@@ -70,14 +70,16 @@ The system is the real one ([D-084](../decisions.md)); the bends below keep it f
 
 Detected at start (GPU benchmark with detect-gpu, screen size, `pointer: coarse`, Save-Data) and adjusted at runtime with drei's `PerformanceMonitor`.
 
-| Tier | DPR cap | Bloom | Stars (hero) | Asteroids | Notes |
+**Sharpness is a setting of its own** ([D-164](../decisions.md)): a laptop's follows its tier, and a phone starts at 2 (1.5 with data saver or a slow connection) although its tier is low. Each time the frame rate stays low, tier and sharpness both go down one step: 2, 1.5, 1. A phone steps down below 28 frames a second.
+
+| Tier | DPR cap (laptop) | Bloom | Stars (hero) | Asteroids | Notes |
 |---|---|---|---|---|---|
 | **High** | 2 | On, from the feature that adds the post pass | all (≈1.6k) | 150 | Lensing distortion on the hero black hole later, if wanted: feature 02 draws the lensing as black hole E's hump (D-060) |
 | **Medium** | 1.5 | Off | all | 100 | Default for laptops without a strong GPU |
-| **Low** | 1 | Off | ≈800 | 50 | Default for phones |
+| **Low** | 1 | Off | ≈800 | 50 | Default for phones, which start at 2 |
 | **None** | – | – | – | – | Plain view (no WebGL or failed benchmark) |
 
-The tier can drop at runtime if frame rate stays low; it never rises above the start tier in a session.
+Neither the tier nor the sharpness rises again in a session.
 
 ## Budgets (per scene, in view)
 

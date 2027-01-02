@@ -48,7 +48,7 @@ Fields that aren't free text use these forms: a month is written `[2025-06]` (sh
 | `title` | string | `[Project 1]` |
 | `tagline` | string | one line |
 | `date` | ISO month | picks the body: the newest goes nearest home (the Moon, Venus, Mars, Mercury, Jupiter, Saturn, then Uranus, Neptune) |
-| `scope` | `'S' \| 'M' \| 'L'` | picks the craft: S flyby, M orbiter, L lander (on a gas giant, an orbiter with an entry probe) |
+| `scope` | `'S' \| 'M' \| 'L'` | picks the craft: S flyby, M and L orbiter (L on a gas giant: an orbiter with an entry probe) |
 | `scopeNote` | string | `[team / size]`, shown as "Scope" in the card's meta row ([D-050](../decisions.md)) |
 | `role` | string | what Diego did |
 | `stack` | string[] | references stack item names |

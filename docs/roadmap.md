@@ -25,7 +25,9 @@ Build order, milestones and scope tiers. Each feature file in `features/` become
 | 09 | [Real-time sky](features/09-real-time-sky.md) | should | 02, 04 (addresses), 05 (terminal) | A second screen at the Observatory: the visitor's real sky at `/sky` ([D-138](decisions.md)). |
 | 10 | [Sound](features/10-sound.md) | could | 02–05 | Adds sounds to moments that already exist. |
 | 11 | [Easter egg: Planet 404](features/11-easter-egg.md) | should | 03, 04, 05 | Needs the world edge, landing and the terminal. |
-| 12 | [Real content + launch](features/12-launch.md) | must | 01–05, plus the 06–11 that are in v1 | Always last: real content, final checks, domain, README. |
+| 13 | Phones and flight (feature file to come) | must | 03–11 | From Diego's own test of the whole site: one menu instead of many buttons on a phone, a joystick, a wider way to Planet 404, a way out of the black hole. |
+| 14 | First impression and space (feature file to come) | should | 02, 04, 07, 09 | From the same test: a loading page of its own, smooth planets, an icy comet, star names. |
+| 12 | [Real content + launch](features/12-launch.md) | must | 01–05, plus the 06–11 that are in v1 | Always last, so it is built after 13 and 14 and keeps its number: older specs point to it. Real content, final checks, domain, README. |
 
 ## Milestones
 
@@ -36,7 +38,7 @@ Build order, milestones and scope tiers. Each feature file in `features/` become
 | **M3 Flyable** | 03, 04 | Launch, fly the real solar system, land, read; URLs per destination | 6–8 days |
 | **M4 Dev toys** | 05, 06, 08 | Terminal, /dev/null, ship cursor | 4–6 days |
 | **M5 Living sky** | 07, 09 | /now comet, the real night sky | 3–4 days |
-| **M6 Polish + launch** | 10, 11, 12 | Sound, Planet 404, real content, final checks, public launch | 3–5 days |
+| **M6 Polish + launch** | 10, 11, 13, 14, 12 | Sound, Planet 404, Diego's polish round, real content, final checks, public launch | 3–5 days, plus the polish round |
 
 Estimates are guesses for a solo developer working with Claude; total roughly 4–6 weeks. Re-estimate after M2, when the 3D style pipeline is proven.
 
